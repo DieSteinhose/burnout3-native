@@ -345,6 +345,9 @@ B3R_EXPORT int b3r_speed_units() { return settings_now().speed_units; }
 B3R_EXPORT int b3r_boot_to() { return settings_now().boot_to; }
 B3R_EXPORT int b3r_idle_pause() { return settings_now().idle_pause ? 1 : 0; }
 B3R_EXPORT int b3r_long_event_end() { return settings_now().long_event_end ? 1 : 0; }
+// splitmusic: SPLIT SCREEN MUSIC (tools/native/split_music.h), read at each of the radio's race updates: 0 off, 1 in the
+// race, 2 from its intro on (SPLIT SCREEN INTRO MUSIC)
+B3R_EXPORT int b3r_split_music() { const auto& s = settings_now(); return !s.split_music ? 0 : s.split_music_intro ? 2 : 1; }
 // hudmods: TAKEDOWN STREAK PITCH (b3settings::Settings::takedown_pitch; tools/native/takedown_pitch.h), read at each takedown
 B3R_EXPORT int b3r_takedown_pitch() { return settings_now().takedown_pitch; }
 // replay1: PC SETTINGS > GAME > MODES > RECORD REPLAYS (native_play reads it once, at the start: src/native/replay_file.h)

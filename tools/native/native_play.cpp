@@ -180,6 +180,7 @@ inline bool race_weather_row_wanted() {
 #include "b3gameview/gameview.h"   // gamemods1: b3gv::set_car_viewer_background   // gamemods1: IDLE PAUSE, END VERY LONG EVENTS   // gamemods1: START AT (the title or the main menu with a profile, without the intro films)
 #include "b3live/extra_vehicles.h"   // customvanilla
 #include "takedown_pitch.h"   // hudmods: TAKEDOWN STREAK PITCH (the takedown sound's pitch by the streak since the last crash)
+#include "split_music.h"   // splitmusic: SPLIT SCREEN MUSIC (the radio in a two-player race)
 #include "training_voice.h"   // 1.3.0 VOICES
 #include "online_message.h"
 #include "custom_soundtrack.h"
@@ -323,6 +324,7 @@ struct Render {
     int (*idle_pause)() = nullptr;        // gamemods1, optional: b3r_idle_pause (an older b3render: the game's)
     int (*long_event_end)() = nullptr;    // gamemods1, optional: b3r_long_event_end (an older b3render: the game's)
     int (*takedown_pitch)() = nullptr;    // hudmods, optional: b3r_takedown_pitch (an older b3render: the game's pitch)
+    int (*split_music)() = nullptr;       // splitmusic, optional: b3r_split_music (an older b3render: off)
     int (*music)(char*, int) = nullptr;   // optional: b3r_music, the playlist mode and music folder (custom_soundtrack.h)
     int (*music_volume)() = nullptr;      // optional: b3r_music_volume, CUSTOM MUSIC VOLUME in percent (musicvol1)
     int (*music_loudness)() = nullptr;    // musicloud, optional: b3r_music_loudness (an older b3render: Even out)
@@ -572,6 +574,7 @@ struct LiveSettings {
     int boot_profile = -1;   // gamemods1: START AT's profile in the save at the boot (1 / 0; -1: not asked, the save read)
     int idle_pause = 1, long_event_end = 1;   // gamemods1: tools/native/game_limits.h (a recording without them: the game's)
     int takedown_pitch = 0;   // hudmods: TAKEDOWN STREAK PITCH (tools/native/takedown_pitch.h; a recording without it: off)
+    int split_music = 0;   // splitmusic: SPLIT SCREEN MUSIC, 0-2 (tools/native/split_music.h; a recording without it: off)
     int music_volume = 100;   // musicvol1: CUSTOM MUSIC VOLUME (custom_soundtrack.h; host audio only, the game never reads it)
     int music_loudness = 1;   // musicloud: CUSTOM MUSIC LOUDNESS (a recording without it: Even out; sound only)
     std::string music_dir;
@@ -1606,6 +1609,7 @@ int main(int argc, char** argv) {
         r.idle_pause = reinterpret_cast<int (*)()>(sym("b3r_idle_pause"));
         r.long_event_end = reinterpret_cast<int (*)()>(sym("b3r_long_event_end"));
         r.takedown_pitch = reinterpret_cast<int (*)()>(sym("b3r_takedown_pitch"));   // hudmods
+        r.split_music = reinterpret_cast<int (*)()>(sym("b3r_split_music"));   // splitmusic
         r.record_replays = reinterpret_cast<int (*)()>(sym("b3r_record_replays"));   // replay1
         r.music = reinterpret_cast<int (*)(char*, int)>(sym("b3r_music"));   // custom soundtrack (remaster-features §6)
         r.music_volume = reinterpret_cast<int (*)()>(sym("b3r_music_volume"));   // musicvol1
@@ -2176,6 +2180,7 @@ int main(int argc, char** argv) {
         bool limits_recorded = false;  // gamemods1: "idle_pause" / "long_event_end" entries are in the recording
         bool game_mods_recorded = false;   // options3: a "game_mods" entry is in the recording
         bool takedown_pitch_recorded = false;   // hudmods: a "takedown_pitch" entry is in the recording
+        bool split_music_recorded = false;      // splitmusic: a "split_music" entry is in the recording
         bool music_volume_recorded = false;   // musicvol1: a "music_volume" entry is in the recording
         bool music_loudness_recorded = false;   // musicloud: a "music_loudness" entry is in the recording
         bool race_time_recorded = false;   // todrace: a "race_time" entry is in the recording
@@ -2311,6 +2316,11 @@ int main(int argc, char** argv) {
             limits_recorded = limits_recorded || g_live.idle_pause == 0 || g_live.long_event_end == 0;
             // hudmods: TAKEDOWN STREAK PITCH, kept from the first VBlank it is on (a recording with it off has no entry: as
             // before). It changes which of the game's takedown sounds play, so a replay plays them as recorded
+            g_live.split_music = r.split_music ? std::clamp(r.split_music(), 0, 2) : 0;
+            if (g_live.split_music != 0 || split_music_recorded) {
+                rrec->setting(v, "split_music", std::to_string(g_live.split_music));
+                split_music_recorded = true;
+            }
             g_live.takedown_pitch = r.takedown_pitch ? (r.takedown_pitch() == 1 ? 1 : 0) : 0;
             if (g_live.takedown_pitch != 0 || takedown_pitch_recorded) {
                 rrec->setting(v, "takedown_pitch", std::to_string(g_live.takedown_pitch));
@@ -2380,6 +2390,7 @@ int main(int argc, char** argv) {
                 else if (op->key == "turn_signals") g_live.turn_signals = op->value == "1";         // blinkers1
                 else if (op->key == "road_rage_parts") g_live.road_rage_parts = op->value == "1";   // rrparts1
                 else if (op->key == "takedown_pitch") g_live.takedown_pitch = op->value == "1" ? 1 : 0;   // hudmods
+                else if (op->key == "split_music") g_live.split_music = std::clamp(std::atoi(op->value.c_str()), 0, 2);   // splitmusic
                 else if (op->key == "now_playing") g_live.now_playing = op->value;   // nowplaying1
                 else if (op->key == "music_volume") g_live.music_volume = std::atoi(op->value.c_str());   // musicvol1
                 else if (op->key == "music_loudness") g_live.music_loudness = op->value == "0" ? 0 : 1;   // musicloud
@@ -2506,6 +2517,10 @@ int main(int argc, char** argv) {
         b3native::TakedownPitch takedown_pitch;
         takedown_pitch.install(hooks, [] { return g_live.on ? g_live.takedown_pitch : g_takedown_pitch ? g_takedown_pitch() : 0; },
                                [] { return static_cast<std::uint64_t>(b3native::platform::vblank_count()); });
+        static int (*g_split_music)() = nullptr;   // splitmusic: PC SETTINGS > AUDIO > RACE SOUNDS > SPLIT SCREEN MUSIC
+        g_split_music = r.split_music;
+        static b3native::SplitMusic split_music;
+        split_music.install(hooks, [] { return g_live.on ? g_live.split_music : g_split_music ? g_split_music() : 0; });
         b3native::TrainingVoice training_voice;   // 1.3.0 VOICES: the race training's narration (English: nothing wrapped)
         if (!g_voice_code.empty()) training_voice.install(hooks, g_voice_code);
         // the ONLINE dialog's words: the port's own instead of the PS2's "no network adaptor" (tools/native/online_message.h;

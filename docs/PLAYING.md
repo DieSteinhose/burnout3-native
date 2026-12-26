@@ -952,6 +952,12 @@ dynamic, older master) is raised only as far as it stays clean. Off plays each f
 once. **OTHER MUSIC APPS** (Windows and Linux, off by default) shows the song Spotify, a browser or any other player is
 playing in the same popup; that music still plays from its own app, so turn the game's RADIO VOLUME down to hear only it.
 
+**SPLIT SCREEN MUSIC** (SETTINGS > AUDIO > RACE SOUNDS, off by default): the game plays no music in a two-player race. On,
+the radio keeps playing there, with the same song list as in a single player race. The DJ stays silent. The pause menu's
+AUDIO page then has the music's volume in split screen too. Player 1's music skip button works there.
+The song starts when you drive off, as in a single player race; with **SPLIT SCREEN INTRO MUSIC** on it already starts in
+the intro before the race.
+
 ### Eliminator in Single Event
 
 With **SETTINGS > EXTRAS > ELIMINATOR** on (the default), SINGLE EVENT > SELECT MODE has **ELIMINATOR** between ROAD RAGE and CRASH: World Tour's Eliminator on any race track,
