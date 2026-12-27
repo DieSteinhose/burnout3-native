@@ -955,8 +955,10 @@ playing in the same popup; that music still plays from its own app, so turn the 
 **SPLIT SCREEN MUSIC** (SETTINGS > AUDIO > RACE SOUNDS, off by default): the game plays no music in a two-player race. On,
 the radio keeps playing there, with the same song list as in a single player race. The DJ stays silent. The pause menu's
 AUDIO page then has the music's volume in split screen too. Player 1's music skip button works there.
-The song starts when you drive off, as in a single player race; with **SPLIT SCREEN INTRO MUSIC** on it already starts in
-the intro before the race.
+
+In a race the song starts when you drive off. With **INTRO MUSIC** (the row below, off by default) it already starts in the
+intro before the race, for one player and, with SPLIT SCREEN MUSIC on, in split screen. In World Tour the DJ, if on, speaks
+first. Crash events have no music, as in the game.
 
 ### Eliminator in Single Event
 

@@ -11,11 +11,14 @@
 // The music skip (func_0012F460: L2 "just pressed" since the last pad read) is asked once a frame, but a split-screen
 // frame reads the pads twice before that, so a press is never new by then. With the setting on, the button is compared
 // with the previous question instead.
-// SPLIT SCREEN INTRO MUSIC (ini `split_music_intro`, default off): in the race's intro the radio's update is func_003F99F0
-// (the DJ's line; the song, already chosen, waits for the race, for one player too). With both settings on it is answered
-// as the race's update is, so the song starts there, and the state it leaves lets the song run on into the race
-// (func_003FA600 stops it only after state 13).
-// Sound and that page only. B3NATIVE_SPLIT_MUSIC=0 / 1 / 2 (2: from the intro on) overrides the settings (tests).
+// INTRO MUSIC (ini `intro_music`, default off; one player too): in the race's intro the radio's update is func_003F99F0. It
+// plays the DJ's line in World Tour (D_01E900B4 0, the DJ on) and nothing in the other modes; the song, already chosen,
+// waits for the race. With the setting on, the race's update starts it there once that update is done (its state 13); in
+// split screen, with SPLIT SCREEN MUSIC, it is started at once. The state it leaves lets the song run on into the race
+// (func_003FA600 stops it only after state 13), whose own update then goes on from there: the DJ's lines between songs come
+// as always.
+// Sound and that page only. B3NATIVE_SPLIT_MUSIC=0..3 (1: SPLIT SCREEN MUSIC, 2: INTRO MUSIC, 3: both) overrides the
+// settings (tests).
 #ifndef B3NATIVE_SPLIT_MUSIC_H
 #define B3NATIVE_SPLIT_MUSIC_H
 
@@ -33,10 +36,14 @@ namespace b3native {
 
 class SplitMusic {
 public:
-    using EnabledFn = int (*)();   // 0 off (the game's), 1 in the race, 2 from its intro on -- read at every call
+    // the settings' bits, read at every call: SPLIT SCREEN MUSIC, INTRO MUSIC (0: the game's)
+    static constexpr int kSplit = 1, kIntro = 2;
+    using EnabledFn = int (*)();
     static constexpr b3host::gaddr kRadioRace = 0x003F8C30u;    // func_003F8C30(radio): the radio's update in a race
     static constexpr b3host::gaddr kRadioIntro = 0x003F99F0u;   // func_003F99F0(radio): the radio's update in a race's intro
     static constexpr b3host::gaddr kResume = 0x003FC520u;       // func_003FC520(radio): the song wanted again
+    static constexpr b3host::gaddr kPrepare = 0x003FC5D0u;      // func_003FC5D0(radio): the chosen song prepared
+    static constexpr b3host::gaddr kPrepared = 0x003FBBB0u;     // func_003FBBB0(radio): ... it is
     static constexpr b3host::gaddr kNoMusicMode = 0x00131E40u;  // func_00131E40(game): a mode without music
     static constexpr b3host::gaddr kAudioPage = 0x003F2FE0u;    // func_003F2FE0(page): the AUDIO page's Prepare
     static constexpr b3host::gaddr kMultiplayer = 0x00131CA0u;  // func_00131CA0(game): a multiplayer game
@@ -48,6 +55,8 @@ public:
     static constexpr std::uint32_t kFlags = 0xE8u;              // radio + 0xE8, bit 0: the song is to play
     static constexpr std::uint32_t kState = 0x174u;             // radio + 0x174: the race update's state
     static constexpr std::int32_t kPlaying = 2;                 // ... 2: a song plays
+    static constexpr std::int32_t kIntroDone = 13;              // ... 13: the intro's update has nothing (more) to say
+    static constexpr std::int32_t kStart = 1;                   // ... 1: the prepared song is started
     static SplitMusic*& instance() { static SplitMusic* p = nullptr; return p; }
 
     // On the hook table's port layer
@@ -67,17 +76,22 @@ public:
             return false;
         }
         enabled_ = enabled;
-        if (const char* e = std::getenv("B3NATIVE_SPLIT_MUSIC"); e && e[0] >= '0' && e[0] <= '2' && !e[1]) env_ = e[0] - '0';
+        if (const char* e = std::getenv("B3NATIVE_SPLIT_MUSIC"); e && e[0] >= '0' && e[0] <= '3' && !e[1]) env_ = e[0] - '0';
         instance() = this;
         return true;
     }
 
 private:
     int setting() const { return env_ >= 0 ? env_ : enabled_ ? enabled_() : 0; }
-    // the setting on, two players, and a mode that has music at all
-    bool active() const {
-        if (setting() < 1 || b3host::load<std::int32_t>(kPlayers) <= 1) return false;
+    bool intro_on() const { return (setting() & kIntro) != 0; }
+    static bool mode_has_music() {
         return b3host::guest_fn<int(void*), kNoMusicMode>::call(&b3host::guest_global<unsigned char>(kGame)) == 0;
+    }
+    // SPLIT SCREEN MUSIC on, two players, and a mode that has music at all
+    bool active() const { return (setting() & kSplit) != 0 && b3host::load<std::int32_t>(kPlayers) > 1 && mode_has_music(); }
+    // one player offline, in a mode that has music
+    static bool one_player() {
+        return b3host::load<std::int32_t>(kPlayers) == 1 && b3host::load<std::uint8_t>(kOnline) == 0 && mode_has_music();
     }
     static void audio_page(const b3host::CallArgs& a, b3host::CallResult& r) {
         SplitMusic& p = *instance();
@@ -127,17 +141,36 @@ private:
     }
     static void intro(const b3host::CallArgs& a, b3host::CallResult& r) {
         SplitMusic& p = *instance();
-        if (p.setting() < 2 || !p.active()) {
-            p.next_intro_(a, r);
+        const b3host::gaddr radio = a.gpr[0].w[0];
+        if (p.active()) {   // split screen: no DJ, the race's answer
+            if (p.intro_on()) p.play(radio);
+            else p.next_intro_(a, r);
             return;
         }
-        p.play(a.gpr[0].w[0]);
+        // one player: the game's update first (World Tour: the DJ's line); once it has nothing (more) to say, the song
+        p.next_intro_(a, r);
+        if (p.intro_on() && p.one_player() && b3host::load<std::int32_t>(radio + kState) == kIntroDone) p.start(a, r, radio);
+    }
+    // one player's song in the intro: the race's update starts it, as it does when the car drives off (its state 1, once the
+    // song is prepared), so the jingle it keeps for the next crash is loaded too
+    void start(const b3host::CallArgs& a, b3host::CallResult& r, b3host::gaddr radio) {
+        void* const self = &b3host::guest_global<unsigned char>(radio);
+        if (b3host::load<std::uint8_t>(radio + kFlags) & 1u) {   // started: the intro's update put its own state back
+            b3host::store<std::int32_t>(radio + kState, kPlaying);
+        } else if (b3host::guest_fn<bool(void*), kPrepared>::call(self)) {
+            log(0, "split_music: the song starts in the intro");
+            b3host::store<std::int32_t>(radio + kState, kStart);
+            next_(a, r);
+        } else {
+            b3host::guest_fn<void(void*), kPrepare>::call(self);   // (after a skip: the next song)
+        }
+    }
+    void log(int which, const char* text) {
+        if (!logged_[which]) std::printf("%s\n", text);
+        logged_[which] = true;
     }
     void play(b3host::gaddr radio) {
-        if (!logged_) {
-            std::printf("split_music: the radio plays on in the split screen\n");
-            logged_ = true;
-        }
+        log(1, "split_music: the radio plays on in the split screen");
         if (!(b3host::load<std::uint8_t>(radio + kFlags) & 1u))
             b3host::guest_fn<void(void*), kResume>::call(&b3host::guest_global<unsigned char>(radio));
         // the music skip is taken only while the radio's update says "a song plays" (func_003FACC0)
@@ -152,7 +185,7 @@ private:
     bool skip_was_down_[2] = {};   // the music skip, at the last question (by controller)
     EnabledFn enabled_ = nullptr;
     int env_ = -1;   // B3NATIVE_SPLIT_MUSIC (-1: not set)
-    bool logged_ = false;
+    bool logged_[2] = {};   // one player, split screen
 };
 
 }  // namespace b3native

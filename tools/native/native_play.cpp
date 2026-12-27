@@ -574,7 +574,7 @@ struct LiveSettings {
     int boot_profile = -1;   // gamemods1: START AT's profile in the save at the boot (1 / 0; -1: not asked, the save read)
     int idle_pause = 1, long_event_end = 1;   // gamemods1: tools/native/game_limits.h (a recording without them: the game's)
     int takedown_pitch = 0;   // hudmods: TAKEDOWN STREAK PITCH (tools/native/takedown_pitch.h; a recording without it: off)
-    int split_music = 0;   // splitmusic: SPLIT SCREEN MUSIC, 0-2 (tools/native/split_music.h; a recording without it: off)
+    int split_music = 0;   // splitmusic: SPLIT SCREEN MUSIC (1) | INTRO MUSIC (2) (tools/native/split_music.h; a recording without it: off)
     int music_volume = 100;   // musicvol1: CUSTOM MUSIC VOLUME (custom_soundtrack.h; host audio only, the game never reads it)
     int music_loudness = 1;   // musicloud: CUSTOM MUSIC LOUDNESS (a recording without it: Even out; sound only)
     std::string music_dir;
@@ -2316,7 +2316,7 @@ int main(int argc, char** argv) {
             limits_recorded = limits_recorded || g_live.idle_pause == 0 || g_live.long_event_end == 0;
             // hudmods: TAKEDOWN STREAK PITCH, kept from the first VBlank it is on (a recording with it off has no entry: as
             // before). It changes which of the game's takedown sounds play, so a replay plays them as recorded
-            g_live.split_music = r.split_music ? std::clamp(r.split_music(), 0, 2) : 0;
+            g_live.split_music = r.split_music ? (r.split_music() & 3) : 0;
             if (g_live.split_music != 0 || split_music_recorded) {
                 rrec->setting(v, "split_music", std::to_string(g_live.split_music));
                 split_music_recorded = true;
@@ -2390,7 +2390,7 @@ int main(int argc, char** argv) {
                 else if (op->key == "turn_signals") g_live.turn_signals = op->value == "1";         // blinkers1
                 else if (op->key == "road_rage_parts") g_live.road_rage_parts = op->value == "1";   // rrparts1
                 else if (op->key == "takedown_pitch") g_live.takedown_pitch = op->value == "1" ? 1 : 0;   // hudmods
-                else if (op->key == "split_music") g_live.split_music = std::clamp(std::atoi(op->value.c_str()), 0, 2);   // splitmusic
+                else if (op->key == "split_music") g_live.split_music = std::atoi(op->value.c_str()) & 3;   // splitmusic
                 else if (op->key == "now_playing") g_live.now_playing = op->value;   // nowplaying1
                 else if (op->key == "music_volume") g_live.music_volume = std::atoi(op->value.c_str());   // musicvol1
                 else if (op->key == "music_loudness") g_live.music_loudness = op->value == "0" ? 0 : 1;   // musicloud
@@ -2517,7 +2517,7 @@ int main(int argc, char** argv) {
         b3native::TakedownPitch takedown_pitch;
         takedown_pitch.install(hooks, [] { return g_live.on ? g_live.takedown_pitch : g_takedown_pitch ? g_takedown_pitch() : 0; },
                                [] { return static_cast<std::uint64_t>(b3native::platform::vblank_count()); });
-        static int (*g_split_music)() = nullptr;   // splitmusic: PC SETTINGS > AUDIO > RACE SOUNDS > SPLIT SCREEN MUSIC
+        static int (*g_split_music)() = nullptr;   // splitmusic: PC SETTINGS > AUDIO > RACE SOUNDS > SPLIT SCREEN MUSIC, INTRO MUSIC
         g_split_music = r.split_music;
         static b3native::SplitMusic split_music;
         split_music.install(hooks, [] { return g_live.on ? g_live.split_music : g_split_music ? g_split_music() : 0; });

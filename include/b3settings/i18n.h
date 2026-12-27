@@ -657,11 +657,12 @@ inline constexpr Entry kFR[] = {   // French
     {"Live.", "Immédiat."},
     {"OTHER MUSIC APPS", "AUTRES APPLIS DE MUSIQUE"},
     {"SPLIT SCREEN MUSIC", "MUSIQUE EN ÉCRAN PARTAGÉ"},   // splitmusic
-    {"SPLIT SCREEN INTRO MUSIC", "MUSIQUE D'INTRO EN ÉCRAN PARTAGÉ"},   // splitmusic
+    {"INTRO MUSIC", "MUSIQUE D'INTRO"},   // splitmusic
     {"On: the radio keeps playing in a two-player race.", "Activé : la radio continue de jouer pendant une course à deux."},
     {"Off: no music in split screen, as in the game.", "Désactivé : pas de musique en écran partagé, comme dans le jeu."},
-    {"On: with SPLIT SCREEN MUSIC, the song starts in the intro before the race.", "Activé : avec MUSIQUE EN ÉCRAN PARTAGÉ, le morceau commence dès l'intro avant la course."},
-    {"Off: it starts when you drive off, as in a single player race.", "Désactivé : il commence au départ, comme dans une course à un joueur."},
+    {"On: the song starts in the intro before the race, in World Tour after the DJ.", "Activé : le morceau commence dès l'intro avant la course, dans le World Tour après le DJ."},
+    {"In split screen this needs SPLIT SCREEN MUSIC.", "En écran partagé, il faut aussi MUSIQUE EN ÉCRAN PARTAGÉ."},
+    {"Off: the song starts when you drive off, as in the game.", "Désactivé : le morceau commence au départ, comme dans le jeu."},
     {"From the next race.", "À partir de la prochaine course."},
     {"Show now playing", "Lecture en cours"},
     {"DEVELOPER", "DÉVELOPPEUR"},
@@ -3144,11 +3145,12 @@ inline constexpr Entry kGE[] = {   // German
     {"Live.", "Sofort."},
     {"OTHER MUSIC APPS", "ANDERE MUSIK-APPS"},
     {"SPLIT SCREEN MUSIC", "MUSIK IM SPLITSCREEN"},   // splitmusic
-    {"SPLIT SCREEN INTRO MUSIC", "INTRO-MUSIK IM SPLITSCREEN"},   // splitmusic
+    {"INTRO MUSIC", "INTRO-MUSIK"},   // splitmusic
     {"On: the radio keeps playing in a two-player race.", "An: Das Radio spielt auch im Rennen zu zweit weiter."},
     {"Off: no music in split screen, as in the game.", "Aus: keine Musik im Splitscreen, wie im Spiel."},
-    {"On: with SPLIT SCREEN MUSIC, the song starts in the intro before the race.", "An: Mit MUSIK IM SPLITSCREEN startet der Song schon im Intro vor dem Rennen."},
-    {"Off: it starts when you drive off, as in a single player race.", "Aus: Er startet beim Losfahren, wie im Rennen für einen Spieler."},
+    {"On: the song starts in the intro before the race, in World Tour after the DJ.", "An: Der Song startet schon im Intro vor dem Rennen, in der World Tour nach dem DJ."},
+    {"In split screen this needs SPLIT SCREEN MUSIC.", "Im Splitscreen muss dafür MUSIK IM SPLITSCREEN an sein."},
+    {"Off: the song starts when you drive off, as in the game.", "Aus: Der Song startet beim Losfahren, wie im Spiel."},
     {"From the next race.", "Ab dem nächsten Rennen."},
     {"Show now playing", "Aktuellen Song zeigen"},
     {"DEVELOPER", "ENTWICKLER"},
@@ -5631,11 +5633,12 @@ inline constexpr Entry kIT[] = {   // Italian
     {"Live.", "Immediato."},
     {"OTHER MUSIC APPS", "ALTRE APP MUSICALI"},
     {"SPLIT SCREEN MUSIC", "MUSICA A SCHERMO DIVISO"},   // splitmusic
-    {"SPLIT SCREEN INTRO MUSIC", "MUSICA INTRO A SCHERMO DIVISO"},   // splitmusic
+    {"INTRO MUSIC", "MUSICA INTRO"},   // splitmusic
     {"On: the radio keeps playing in a two-player race.", "Sì: la radio continua a suonare nelle gare a due."},
     {"Off: no music in split screen, as in the game.", "No: niente musica a schermo diviso, come nel gioco."},
-    {"On: with SPLIT SCREEN MUSIC, the song starts in the intro before the race.", "Sì: con MUSICA A SCHERMO DIVISO, il brano inizia già nell'intro prima della gara."},
-    {"Off: it starts when you drive off, as in a single player race.", "No: inizia alla partenza, come in una gara a un giocatore."},
+    {"On: the song starts in the intro before the race, in World Tour after the DJ.", "Sì: il brano inizia già nell'intro prima della gara, nel World Tour dopo il DJ."},
+    {"In split screen this needs SPLIT SCREEN MUSIC.", "A schermo diviso serve anche MUSICA A SCHERMO DIVISO."},
+    {"Off: the song starts when you drive off, as in the game.", "No: il brano inizia alla partenza, come nel gioco."},
     {"From the next race.", "Dalla prossima gara."},
     {"Show now playing", "Mostra brano"},
     {"DEVELOPER", "SVILUPPO"},
@@ -8118,11 +8121,12 @@ inline constexpr Entry kSP[] = {   // Spanish
     {"Live.", "Al instante."},
     {"OTHER MUSIC APPS", "OTRAS APPS DE MÚSICA"},
     {"SPLIT SCREEN MUSIC", "MÚSICA A PANTALLA DIVIDIDA"},   // splitmusic
-    {"SPLIT SCREEN INTRO MUSIC", "MÚSICA DE INTRO A PANTALLA DIVIDIDA"},   // splitmusic
+    {"INTRO MUSIC", "MÚSICA DE INTRO"},   // splitmusic
     {"On: the radio keeps playing in a two-player race.", "Activado: la radio sigue sonando en las carreras de dos jugadores."},
     {"Off: no music in split screen, as in the game.", "Desactivado: sin música a pantalla dividida, como en el juego."},
-    {"On: with SPLIT SCREEN MUSIC, the song starts in the intro before the race.", "Activado: con MÚSICA A PANTALLA DIVIDIDA, la canción empieza ya en la intro antes de la carrera."},
-    {"Off: it starts when you drive off, as in a single player race.", "Desactivado: empieza al arrancar, como en una carrera de un jugador."},
+    {"On: the song starts in the intro before the race, in World Tour after the DJ.", "Activado: la canción empieza ya en la intro antes de la carrera, en el World Tour después del DJ."},
+    {"In split screen this needs SPLIT SCREEN MUSIC.", "A pantalla dividida también hace falta MÚSICA A PANTALLA DIVIDIDA."},
+    {"Off: the song starts when you drive off, as in the game.", "Desactivado: la canción empieza al arrancar, como en el juego."},
     {"From the next race.", "Desde la próxima carrera."},
     {"Show now playing", "Mostrar canción"},
     {"DEVELOPER", "DESARROLLO"},
@@ -10605,11 +10609,12 @@ inline constexpr Entry kDU[] = {   // Dutch
     {"Live.", "Direct."},
     {"OTHER MUSIC APPS", "ANDERE MUZIEK-APPS"},
     {"SPLIT SCREEN MUSIC", "MUZIEK OP GESPLITST SCHERM"},   // splitmusic
-    {"SPLIT SCREEN INTRO MUSIC", "INTROMUZIEK OP GESPLITST SCHERM"},   // splitmusic
+    {"INTRO MUSIC", "INTROMUZIEK"},   // splitmusic
     {"On: the radio keeps playing in a two-player race.", "Aan: de radio speelt door in een race met twee spelers."},
     {"Off: no music in split screen, as in the game.", "Uit: geen muziek op gesplitst scherm, zoals in het spel."},
-    {"On: with SPLIT SCREEN MUSIC, the song starts in the intro before the race.", "Aan: met MUZIEK OP GESPLITST SCHERM begint het nummer al in de intro voor de race."},
-    {"Off: it starts when you drive off, as in a single player race.", "Uit: het begint bij het wegrijden, zoals in een race met één speler."},
+    {"On: the song starts in the intro before the race, in World Tour after the DJ.", "Aan: het nummer begint al in de intro voor de race, in de World Tour na de DJ."},
+    {"In split screen this needs SPLIT SCREEN MUSIC.", "Op gesplitst scherm is daarvoor MUZIEK OP GESPLITST SCHERM nodig."},
+    {"Off: the song starts when you drive off, as in the game.", "Uit: het nummer begint bij het wegrijden, zoals in het spel."},
     {"From the next race.", "Vanaf de volgende race."},
     {"Show now playing", "Nummer tonen"},
     {"DEVELOPER", "ONTWIKKELAAR"},
@@ -13092,11 +13097,12 @@ inline constexpr Entry kSW[] = {   // Swedish
     {"Live.", "Direkt."},
     {"OTHER MUSIC APPS", "ANDRA MUSIKAPPAR"},
     {"SPLIT SCREEN MUSIC", "MUSIK I DELAD SKÄRM"},   // splitmusic
-    {"SPLIT SCREEN INTRO MUSIC", "INTROMUSIK I DELAD SKÄRM"},   // splitmusic
+    {"INTRO MUSIC", "INTROMUSIK"},   // splitmusic
     {"On: the radio keeps playing in a two-player race.", "På: radion spelar vidare i ett lopp med två spelare."},
     {"Off: no music in split screen, as in the game.", "Av: ingen musik i delad skärm, som i spelet."},
-    {"On: with SPLIT SCREEN MUSIC, the song starts in the intro before the race.", "På: med MUSIK I DELAD SKÄRM börjar låten redan i introt före loppet."},
-    {"Off: it starts when you drive off, as in a single player race.", "Av: den börjar när man kör iväg, som i ett lopp för en spelare."},
+    {"On: the song starts in the intro before the race, in World Tour after the DJ.", "På: låten börjar redan i introt före loppet, i World Tour efter DJ:n."},
+    {"In split screen this needs SPLIT SCREEN MUSIC.", "I delad skärm krävs även MUSIK I DELAD SKÄRM."},
+    {"Off: the song starts when you drive off, as in the game.", "Av: låten börjar när man kör iväg, som i spelet."},
     {"From the next race.", "Från nästa lopp."},
     {"Show now playing", "Visa låten"},
     {"DEVELOPER", "UTVECKLARE"},

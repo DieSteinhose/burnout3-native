@@ -24,7 +24,7 @@ enum : std::uint32_t {
     kRowCustomMusicVolume = 92,   // musicvol1 (CUSTOM MUSIC VOLUME; after PLAYLIST)
     kRowSoundOutput = 93,         // audioq (SOUND OUTPUT; AUDIO > OUTPUT, first)
     kRowSplitMusic = 95,          // splitmusic (SPLIT SCREEN MUSIC; AUDIO > RACE SOUNDS)
-    kRowSplitMusicIntro = 96,     // splitmusic (SPLIT SCREEN INTRO MUSIC; after SPLIT SCREEN MUSIC)
+    kRowIntroMusic = 96,          // splitmusic (INTRO MUSIC; after SPLIT SCREEN MUSIC)
     kRowCustomMusicLoudness = 94, // musicloud (CUSTOM MUSIC LOUDNESS; after CUSTOM MUSIC VOLUME)
     kRowFlashes = 120, kRowHudColour, kRowBoostMode, kRowHudSize,   // accessibility (kRowHudSize = 123: textsize1)
     kRowGhost = 130,   // ghost1 (Time Attack ghosts)
@@ -295,11 +295,10 @@ void audio_rows(Tab& t, const Settings& s, const Env& env) {
     // splitmusic (tools/native/split_music.h): here and not in MUSIC, so the launcher's page has them too
     t.rows.push_back(toggle(kRowSplitMusic, "SPLIT SCREEN MUSIC", s.split_music,
                             "On: the radio keeps playing in a two-player race. Off: no music in split screen, as in the game. Live."));
-    Row intro = toggle(kRowSplitMusicIntro, "SPLIT SCREEN INTRO MUSIC", s.split_music_intro,
-                       "On: with SPLIT SCREEN MUSIC, the song starts in the intro before the race. "
-                       "Off: it starts when you drive off, as in a single player race. From the next race.");
-    intro.disabled = !s.split_music;
-    t.rows.push_back(intro);
+    t.rows.push_back(toggle(kRowIntroMusic, "INTRO MUSIC", s.intro_music,
+                            "On: the song starts in the intro before the race, in World Tour after the DJ. "
+                            "In split screen this needs SPLIT SCREEN MUSIC. "
+                            "Off: the song starts when you drive off, as in the game. From the next race."));
     if (s.extra_rain) {   // extras: EXPERIMENTAL RAIN on: its rain's sound (0..200 %, steps of 10)
         const int pct = std::clamp(s.rain_volume, 0, 200);
         t.rows.push_back(slider(kRowRainVolume, "RAIN VOLUME", 21, std::size_t(pct / 10), std::to_string(pct) + "%",
@@ -1873,7 +1872,7 @@ bool apply_edit(Settings& s, const Edit& e) {
     case kRowPlaylistMode: s.playlist_mode = int(std::min<std::size_t>(v, 2)); return true;   // custom soundtrack
     case kRowOtherMusicApps: s.other_music_apps = v ? 1 : 0; return true;   // nowplaying1
     case kRowSplitMusic: s.split_music = v != 0; return true;   // splitmusic
-    case kRowSplitMusicIntro: s.split_music_intro = v != 0; return true;
+    case kRowIntroMusic: s.intro_music = v != 0; return true;
     case kRowCustomMusicVolume: s.custom_music_volume = int(std::min<std::size_t>(v, 20)) * 10; return true;   // musicvol1
     case kRowSoundOutput: s.sound_output = v ? 1 : 0; return true;   // audioq
     case kRowCustomMusicLoudness: s.custom_music_loudness = v ? 1 : 0; return true;   // musicloud

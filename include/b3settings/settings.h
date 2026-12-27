@@ -230,7 +230,7 @@ struct Settings {
                                       // (the system's now-playing interface; tools/native/now_playing_popup.h; drawn only)
     bool split_music = false;         // splitmusic: SPLIT SCREEN MUSIC, the radio plays in a two-player race too
                                       // (tools/native/split_music.h; sound only)
-    bool split_music_intro = false;   // splitmusic: SPLIT SCREEN INTRO MUSIC, ... from the race's intro on
+    bool intro_music = false;         // splitmusic: INTRO MUSIC, the song starts in the race's intro (one player too)
     // Language (1.0.1, b3asset/language.h): the game's text from the player's own European disc, imported once by the
     // launcher into <preferences>/languages. Host-only: the game opens DATA/GLOBALUS.BIN and HEADUS.BIN as on the US
     // disc and gets that language's GLOBAL<code>.BIN / HEAD<code>.BIN instead (the same string ids). Next start.

@@ -145,7 +145,7 @@ const Key kKeys[] = {
     {"sound_output", nullptr, &Settings::sound_output, 0, 1},                   // audioq (SOUND OUTPUT: 0 Clean, 1 Original)
     {"other_music_apps", nullptr, &Settings::other_music_apps, 0, 1},   // nowplaying1 (remaster-features §6.2)
     {"split_music", &Settings::split_music, nullptr, 0, 0},                // splitmusic (SPLIT SCREEN MUSIC)
-    {"split_music_intro", &Settings::split_music_intro, nullptr, 0, 0},    // splitmusic (SPLIT SCREEN INTRO MUSIC)
+    {"intro_music", &Settings::intro_music, nullptr, 0, 0},                // splitmusic (INTRO MUSIC)
     {"screen_flashes", nullptr, &Settings::screen_flashes, 0, 1},         // accessibility
     {"hud_colour_filter", nullptr, &Settings::hud_colour_filter, 0, 3},
     {"hud_size", nullptr, &Settings::hud_size, 0, 3},                     // textsize1
