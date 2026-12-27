@@ -29,9 +29,10 @@ using namespace b3gen_B3NetworkManager_0026E230;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026E230(b3host::gp<void> a0, int a1, b3host::gp<void> a2) { NATDataMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv(a0.cast<UnkStruct_026E_a164_M>(), a1, a2.cast<void>()); }
 static const bool b3reg_0_0026E230 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_026E_a164_M *, int, void *) -> decltype(NATDataMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv(std::declval<UnkStruct_026E_a164_M *>(), std::declval<int>(), std::declval<void *>()))>(&NATDataMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv)), 0x0026E230u);   // native2: callback address
+void b3direct_0026E230(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; NATDataMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv(a0.cast<UnkStruct_026E_a164_M>(), a1, a2.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager_0026E230[] = {
-    B3_NATIVE_ROW("NATDataMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv", 0x0026E230u, 68u, b3gen_0026E230, matched),
+    B3_NATIVE_ROW_D("NATDataMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv", 0x0026E230u, 68u, b3gen_0026E230, matched, b3direct_0026E230, "PIP:V"),
 };

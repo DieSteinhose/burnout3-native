@@ -199,15 +199,16 @@ using namespace b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPa
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B5730(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager>()->BodyTrafficResponse(a0.cast<CB3CollidingPair>()); }
+void b3direct_001B5730(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager>()->BodyTrafficResponse(a0.cast<CB3CollidingPair>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager::BodyBodyResponse(b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3CollidingPair* p0) -> decltype(BodyBodyResponse(p0)) { return b3host::call_guest<decltype(BodyBodyResponse(p0))>(0x001B4BF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair
-inline auto b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager::CrashTrafficBody(b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3ActiveBody* p0, int p1, int p2, bool p3, bool p4, bool p5) -> decltype(CrashTrafficBody(p0, p1, p2, p3, p4, p5)) { return b3host::call_guest<decltype(CrashTrafficBody(p0, p1, p2, p3, p4, p5))>(0x001B41D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5)); }   // CrashTrafficBody__17CB3PhysicsManagerFP13CB3ActiveBodyiibbb
+inline auto b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager::BodyBodyResponse(b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3CollidingPair* p0) -> decltype(BodyBodyResponse(p0)) { return b3host::guest_fn<decltype(BodyBodyResponse(p0))(decltype(this), decltype(p0)), 0x001B4BF0u>::call(this, p0); }   // BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair
+inline auto b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager::CrashTrafficBody(b3gen_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3ActiveBody* p0, int p1, int p2, bool p3, bool p4, bool p5) -> decltype(CrashTrafficBody(p0, p1, p2, p3, p4, p5)) { return b3host::guest_fn<decltype(CrashTrafficBody(p0, p1, p2, p3, p4, p5))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5)), 0x001B41D0u>::call(this, p0, p1, p2, p3, p4, p5); }   // CrashTrafficBody__17CB3PhysicsManagerFP13CB3ActiveBodyiibbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair[] = {
-    B3_NATIVE_ROW("BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair", 0x001B5730u, 876u, b3gen_001B5730, nonmatching),
+    B3_NATIVE_ROW_D("BodyTrafficResponse__17CB3PhysicsManagerFP16CB3CollidingPair", 0x001B5730u, 876u, b3gen_001B5730, nonmatching, b3direct_001B5730, "GG:V"),
 };

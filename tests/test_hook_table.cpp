@@ -9,7 +9,10 @@
 #include "b3host/native_backend.h"
 #include "hook_table.h"
 #include "../tools/native/online_message.h"
+#include "../tools/native/guest_utf16.h"   // readfix (R17)
+#include "../tools/native/card_words.h"   // audit26
 #include "../tools/native/speed_units.h"
+#include "../include/b3settings/i18n.h"   // jpgame: every language the port has (game_side_words)
 #include "test.h"
 
 #include <cstdio>
@@ -43,7 +46,7 @@ extern "C" int routed_def(int x) {
     return x > 0 ? routed_def(x - 1) + 1 : 0;   // a direct recursive call: a hook sees it too
 }
 
-std::atomic<bool> g_on{true};
+b3host::RowFlag g_on{true};
 std::atomic<std::uint64_t> g_nested{0};
 const NativeOverride kRows[] = {
     {kA, &traced_entry<kA, &native_entry<&gen_a>>, 4, &g_on, &g_nested},
@@ -268,7 +271,7 @@ TEST(published_table_is_what_dispatch_runs) {
     g_log.clear();
     CHECK(call_guest<int>(kA, 2) == 9 + 1000 && g_log == "p gen ");
     // switch-off (explore_standins.h RetailFor): native_override answers none
-    std::atomic<bool> off{false};
+    b3host::RowFlag off{false};
     std::string e;
     CHECK(!t.switch_off("port:retail-for", {0x00100008u}, &off, &e));
     CHECK(native_override(kB) != nullptr);
@@ -319,6 +322,9 @@ TEST(arena_port_regions_are_where_they_always_were) {
     CHECK(GuestArena::kNowPlaying.address == 0x000C0F00u && GuestArena::kNowPlaying.size == 0x300u);   // now_playing_popup.h
     CHECK(GuestArena::kOnlineMessage.address == 0x000C1200u && GuestArena::kOnlineMessage.size == 0x100u);   // online_message.h
     CHECK(GuestArena::kEnd == 0x00100000u);   // the ELF's first PT_LOAD
+    // songs2000: the EA TRAX table in the top block, (44 + 2000) songs of 0x18 bytes; the mods below it
+    CHECK(GuestArena::kEaTraxSongs.address == GuestArena::kModEnd && GuestArena::kEaTraxSongs.address + GuestArena::kEaTraxSongs.size == GuestArena::kEnd);
+    CHECK((44u + 2000u) * 0x18u <= GuestArena::kEaTraxSongs.size);
     CHECK(b3native::arena_port_regions_ok());
 }
 
@@ -337,7 +343,7 @@ TEST(arena_is_deterministic_and_bounded) {
     CHECK(s1[0] == GuestArena::kPortEnd && s1[1] == GuestArena::kPortEnd + 0x40u && s1[2] == GuestArena::kPortEnd + 0x40u + 100u &&
           s1[3] == GuestArena::kPortEnd + 0x1000u);
     CHECK(a1.allocations().size() == 4 && a1.allocations()[2].owner == "mod:b");
-    for (gaddr g : s1) CHECK(g >= GuestArena::kPortEnd && g < GuestArena::kEnd);   // never in the port's block
+    for (gaddr g : s1) CHECK(g >= GuestArena::kPortEnd && g < GuestArena::kModEnd);   // never in the port's blocks
     std::string e;
     // refusals change nothing
     const gaddr at = a1.next();
@@ -346,12 +352,17 @@ TEST(arena_is_deterministic_and_bounded) {
     CHECK(a1.alloc("mod:c", 4, 8192, &e) == 0);
     CHECK(a1.alloc("", 4, 4, &e) == 0);
     CHECK(a1.alloc("mod:c", GuestArena::kEnd, 4, &e) == 0 && e.find("do not fit") != std::string::npos);
+    {   // songs2000: a mod never reaches the top block (the last byte below kModEnd is the last a mod can have)
+        GuestArena a3;
+        const gaddr big = a3.alloc("mod:d", GuestArena::kModEnd - GuestArena::kPortEnd, 16, &e);
+        CHECK(big == GuestArena::kPortEnd && a3.alloc("mod:d", 1, 1, &e) == 0);
+    }
     CHECK(a1.alloc("mod:c", 0xFFFFFFFFu, 1, &e) == 0);
     CHECK(a1.next() == at && a1.allocations().size() == 4);
-    // up to the last byte below the ELF, then nothing
-    const std::uint32_t left = GuestArena::kEnd - a1.next();
-    CHECK(a1.alloc("mod:c", left, 1, &e) == GuestArena::kEnd - left);
-    CHECK(a1.next() == GuestArena::kEnd);
+    // up to the last byte below the port's top block (songs2000; before it: below the ELF), then nothing
+    const std::uint32_t left = GuestArena::kModEnd - a1.next();
+    CHECK(a1.alloc("mod:c", left, 1, &e) == GuestArena::kModEnd - left);
+    CHECK(a1.next() == GuestArena::kModEnd);
     CHECK(a1.alloc("mod:c", 1, 1, &e) == 0);
     a1.reset();
     CHECK(a1.next() == GuestArena::kPortEnd && a1.allocations().empty());
@@ -410,6 +421,23 @@ std::u16string disc_string(std::uint32_t id) {
 }
 
 }  // namespace
+
+// readfix (R17): the port's UTF-8 as the game's UTF-16 -- Japanese (3-byte sequences) one unit a character, as the
+// two-player box's question and the ONLINE dialog's text need; 1- and 2-byte text exactly as the writers before
+TEST(guest_utf16_writes_three_byte_text) {
+    Published p;   // (the guest memory bound)
+    const gaddr at = 0x00300000u;
+    b3native::write_utf16(at, 0x100, "\xE3\x83\x97\xE3\x83\xAC\xE3\x82\xA4\xE4\xB8\xAD");   // "プレイ中"
+    CHECK(get(at) == u"\u30D7\u30EC\u30A4\u4E2D");
+    b3native::write_utf16(at, 0x100, "Caf\xC3\xA9 \xC3\xBC");   // Latin with 2-byte letters: as before
+    CHECK(get(at) == u"Caf\u00E9 \u00FC");
+    b3native::write_utf16(at, 0x100, "a\xF0\x9F\x98\x80" "b");   // outside the BMP: one '?'
+    CHECK(get(at) == u"a?b");
+    b3native::write_utf16(at, 8, "abcdefgh");   // within 8 bytes, its 0 included: 3 units
+    CHECK(get(at) == u"abc");
+    b3native::write_utf16(at, 0x100, "x\xE3\x83");   // a cut sequence: its bytes as they are
+    CHECK(get(at) == u"x\u00E3\u0083");
+}
 
 TEST(online_message_swaps_only_the_disc_text_of_105_and_107) {
     using b3native::OnlineMessage;
@@ -585,6 +613,199 @@ TEST(speed_units_all_sites_or_none) {
     SpeedUnits u;
     CHECK(!u.install(t, [] { return 1; }));
     for (std::size_t i = 1; i < kUnitN; ++i) CHECK(!t.hooked(kUnitRows[i].address));
+}
+
+// audit26 (tools/native/card_words.h): the card's questions and errors in PC words -- every text in the seven
+// languages, Latin-1 only (the game's font), within its slot, and none names the PS2's hardware
+TEST(card_words_pc_wording) {
+    using b3native::CardWords;
+    CHECK(CardWords::kCount == 15 && CardWords::index_of(172) >= 0 && CardWords::index_of(105) < 0);
+    CHECK(CardWords::index_of(187) == 14 && CardWords::slot_at(14) + CardWords::kSlot <= b3native::GuestArena::kPadWords.address + b3native::GuestArena::kPadWords.size);
+    // batch B (B2): the controller messages too, in their own region; the port's number kept where the game puts it
+    CHECK(CardWords::index_of(1) == 11 && CardWords::index_of(133) == 12 && CardWords::index_of(2251) == 13);
+    CHECK(CardWords::slot_at(10) + CardWords::kSlot <= b3native::GuestArena::kCardWords.address + b3native::GuestArena::kCardWords.size);
+    CHECK(CardWords::slot_at(11) == b3native::GuestArena::kPadWords.address);
+    for (const std::size_t k : {std::size_t(11), std::size_t(13)})
+        for (const char* l : {"", "FR", "GE", "IT", "SP", "DU", "SW"}) CHECK(std::string(CardWords::text(k, l)).find("%1") != std::string::npos);
+    for (std::size_t k = 0; k < CardWords::kCount; ++k)
+        for (const char* l : {"", "FR", "GE", "IT", "SP", "DU", "SW"}) {
+            const std::string t = CardWords::text(k, l);
+            CHECK(!t.empty());
+            std::size_t units = 0;
+            for (std::size_t i = 0; i < t.size(); ++i, ++units) {
+                const unsigned char c = static_cast<unsigned char>(t[i]);
+                if (c < 0x80) continue;
+                CHECK(c >= 0xC2 && c <= 0xC3 && i + 1 < t.size());   // (Latin-1: two-byte UTF-8 only)
+                ++i;
+            }
+            CHECK(units + 1 <= CardWords::kSlot / 2);
+            std::string low = t;
+            for (char& ch : low) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            for (const char* w : {"memory card", "ps2", "slot", "console", "format", "dualshock", "analog", "port"}) CHECK(low.find(w) == std::string::npos);
+        }
+    // the region: inside the port's part of the arena, after the online message, clear of the others (GuestArena checks)
+    CHECK(b3native::GuestArena::kCardWords.address == 0x000C5800u && b3native::arena_port_regions_ok());
+}
+
+// perf (fast path, 2026-12-19): a call site with a constant address (guest_fn) keeps its decision -- direct or the ABI,
+// and its row -- while the dispatch generation stands. Every path that changes a call's route changes the generation:
+// checked here at a site already cached (direct), one path at a time, each back to direct after.
+namespace {
+constexpr gaddr kD = 0x00100030u;
+int g_direct_runs = 0, g_entry_runs = 0;
+std::uint64_t direct_d(std::uint64_t x) { ++g_direct_runs; return std::uint64_t(std::int64_t(int(x) * 5)); }
+int gen_d(int x) { ++g_entry_runs; return x * 5; }
+RowFlag g_d_on{true};
+std::atomic<std::uint64_t> g_d_nested{0};
+constexpr std::uint64_t kDCode = detail::kPlanCode<int, int>;
+const NativeOverride kDRows[] = {{kD, &native_entry<&gen_d>, 0, &g_d_on, &g_d_nested, reinterpret_cast<const void*>(&direct_d),
+                                  kDCode, 0, &native_entry<&gen_d>}};
+const TableEntry kDEntries[] = {{kD, "leaf_d", "game:matched", 'i'}};
+using FD = guest_fn<int(int), kD>;
+// which way the last call went: 'D' the direct entry, 'A' the ABI path (the row's entry), '?' neither / both
+char way(int arg = 2) {
+    g_direct_runs = g_entry_runs = 0;
+    CHECK(FD::call(arg) == arg * 5);
+    return g_direct_runs == 1 && g_entry_runs == 0 ? 'D' : g_direct_runs == 0 && g_entry_runs == 1 ? 'A' : '?';
+}
+void oracle_seen(gaddr, const CallArgs&, const CallResult*) {}
+void watch_seen(gaddr, const CallArgs&, const CallResult*) {}
+}  // namespace
+
+TEST(fast_path_site_decision_follows_every_route_change) {
+    static_assert(std::is_same_v<decltype(&direct_d), detail::canon_fn_t<"I:I">>, "the test row's direct entry");
+    Published p;
+    HookTable t;
+    CHECK(t.attach_rows(kDRows, kDEntries, 1, true));
+    CHECK(way() == 'D');
+    CHECK(way() == 'D');   // the site's decision is kept now
+    // call counting (native_boot: set_count_nested)
+    set_count_nested(true);
+    CHECK(way() == 'A');
+    set_count_nested(false);
+    CHECK(way() == 'D');
+    // the oracle (native_boot, boot_oracle.h): the hook and its target
+    g_oracle_hook = &oracle_seen;
+    CHECK(way() == 'D');   // a hook with no target for this address: still direct
+    g_oracle_target = kD;
+    CHECK(way() == 'A');
+    g_oracle_target = 0;
+    g_oracle_hook = nullptr;
+    CHECK(way() == 'D');
+    // the watch (gameview, native_boot): the bits, then the hook; a bit set later (gameview's watch_extra) re-decides
+    WatchBits bits;
+    bits.reset(false);
+    g_watch_bits = &bits;
+    g_watch_hook = &watch_seen;
+    CHECK(way() == 'D');   // not watched
+    bits.set(kD);          // (WatchBits: its only writers change the generation -- gameview's set_bit, watch_extra)
+    CHECK(way() == 'A');
+    bits.reset(false);     // and back: none watched
+    CHECK(way() == 'D');
+    bits.reset(true);      // all watched (native_boot's form)
+    CHECK(way() == 'A');
+    g_watch_hook = nullptr;
+    g_watch_bits = nullptr;
+    CHECK(way() == 'D');
+    // a row's switch (RowFlag: native_table, mods' and the explorer's switch-offs, native_boot): the kept row goes
+    // (off, a call would reach the backend: the site's answers are checked instead)
+    CHECK((DirectCall<int, int>::site_decision<kD, kDCode>().n != nullptr));
+    t.rows()[0].enabled->store(false);
+    CHECK((DirectCall<int, int>::site_decision<kD, kDCode>().n == nullptr));
+    CHECK(!(DirectCall<int, int>::site_decision<kD, kDCode>().direct));
+    CHECK(detail::site_override<kD>() == nullptr);
+    t.rows()[0].enabled->store(true);
+    CHECK(way() == 'D');
+    // a hook (the port's wrappers, the F9 tuning console, code / script mods: all install through the hook table):
+    // the row's entry is a hook now, so the direct entry is not taken; the hook runs, then the row below it
+    Layer<20>::next = nullptr;
+    std::string e;
+    CHECK(t.install("port:fastpath_test", {Layer<20>::at(kD, HookLayer::kPort, "hook")}, &e));
+    g_log.clear();
+    g_direct_runs = g_entry_runs = 0;
+    CHECK(FD::call(2) == 3 * 5 + 1000);   // the hook passes 2 + 1 down and adds 1000
+    CHECK(g_log == "hook " && g_entry_runs == 1 && g_direct_runs == 0);
+}
+
+TEST(fast_path_switch_off_reaches_a_cached_site) {
+    Published p;
+    HookTable t;
+    CHECK(t.attach_rows(kDRows, kDEntries, 1, true));
+    g_d_on = true;
+    CHECK(way() == 'D');
+    RowFlag off{false};
+    std::string e;
+    CHECK(t.switch_off("port:fastpath_off", {kD}, &off, &e));   // (explore_standins / test_missing: another flag)
+    CHECK((DirectCall<int, int>::site_decision<kD, kDCode>().n == nullptr));
+    CHECK(detail::site_override<kD>() == nullptr);
+}
+
+// perf (item 4): a void caller of a row whose plan differs only in its result (I) goes direct and drops the result;
+// a watched address whose definition reports itself (config/native_watch.txt) goes direct too
+namespace {
+constexpr gaddr kE = 0x00100040u;
+int g_e_direct = 0, g_e_entry = 0, g_e_last = 0;
+std::uint64_t direct_e(std::uint64_t x) { ++g_e_direct; g_e_last = int(x); return std::uint64_t(int(x) + 7); }
+int gen_e(int x) { ++g_e_entry; g_e_last = x; return x + 7; }
+RowFlag g_e_on{true};
+std::atomic<std::uint64_t> g_e_nested{0};
+const NativeOverride kERows[] = {{kE, &native_entry<&gen_e>, 0, &g_e_on, &g_e_nested, reinterpret_cast<const void*>(&direct_e),
+                                  detail::kPlanCode<int, int>, 0, &native_entry<&gen_e>}};
+const TableEntry kEEntries[] = {{kE, "leaf_e", "game:matched", 'i'}};
+using FEvoid = guest_fn<void(int), kE>;   // a unit that declares the callee void (its result unused)
+using FEptr = guest_fn<void(void*), kE>;  // a different argument class: never direct
+}  // namespace
+
+TEST(item4_void_caller_goes_direct_and_drops_the_result) {
+    static_assert(detail::kPlanCode<void, int> / 8u == detail::kPlanCode<int, int> / 8u, "plans differ only in the result");
+    Published p;
+    HookTable t;
+    CHECK(t.attach_rows(kERows, kEEntries, 1, true));
+    g_e_direct = g_e_entry = 0;
+    FEvoid::call(5);
+    CHECK(g_e_direct == 1 && g_e_entry == 0 && g_e_last == 5);
+    CHECK((DirectCall<void, int>::site_decision<kE, detail::kPlanCode<void, int>>().discard == 2));   // I
+    g_e_direct = g_e_entry = 0;
+    FEptr::call(nullptr);   // P against I: the ABI path (null: no window)
+    CHECK(g_e_direct == 0 && g_e_entry == 1);
+    set_count_nested(true);   // and the gate still applies
+    g_e_direct = g_e_entry = 0;
+    FEvoid::call(6);
+    CHECK(g_e_direct == 0 && g_e_entry == 1 && g_e_last == 6);
+    set_count_nested(false);
+}
+
+TEST(item4_self_reporting_watched_address_goes_direct) {
+    Published p;
+    HookTable t;
+    CHECK(t.attach_rows(kDRows, kDEntries, 1, true));
+    g_d_on = true;
+    const gaddr* saved = g_self_watch.get();
+    WatchBits bits;
+    bits.reset(false);
+    bits.set(kD);
+    g_watch_bits = &bits;
+    g_watch_hook = &watch_seen;
+    CHECK(way() == 'A');   // watched, not self-reporting: the ABI path (where traced_entry reports it)
+    static constexpr gaddr kSelf[] = {kD, 0u};
+    g_self_watch = kSelf;
+    CHECK(way() == 'D');   // its definition reports itself: direct
+    g_self_watch = saved;
+    CHECK(way() == 'A');
+    g_watch_hook = nullptr;
+    g_watch_bits = nullptr;
+}
+
+
+TEST(game_side_words_card_and_online_message) {   // jpgame: the save / controller messages and the online message in
+    using b3native::CardWords;                    // every language of the port's tables (English never stands in)
+    for (const b3settings::i18n::Table& t : b3settings::i18n::kTables) {
+        for (std::size_t k = 0; k < CardWords::kCount; ++k) {
+            const char* s = CardWords::text(k, t.code);
+            CHECK(s && *s && std::string(s) != CardWords::text(k, ""));
+        }
+        CHECK(std::string(b3native::OnlineMessage::text_for(t.code)) != b3native::OnlineMessage::text_for(""));
+    }
 }
 
 TEST_MAIN("test_hook_table: the hook table and the mod arena (mod kit 2a)")

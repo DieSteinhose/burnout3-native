@@ -98,7 +98,7 @@ TEST(schedule_clock_two_tick_frames) {
     CHECK(c.margin_ms > 5.0 && c.margin_ms < 8.0);   // p95 of the 2..6 ms lags, + 1 ms
 }
 
-// stutter (Fable): a hitch must not keep the delay up. A 200 ms stop of the game thread right after tick 300's VBlank:
+// stutter (review): a hitch must not keep the delay up. A 200 ms stop of the game thread right after tick 300's VBlank:
 // tick 300 arrives 200 ms late, the 12 VBlanks after it start late (marked, b3live::sched_late) and catch up back to
 // back, then all is on time again. The margin stays at most a VBlank over the floor throughout and is back to normal
 // within a second; without the late marks (the clamp and the cap only) it is back once the clamped lags have left the
@@ -178,6 +178,55 @@ TEST(schedule_clock_two_tick_frames_one_latch) {
     CHECK(starved * 100 < frames * 3);
     CHECK_NEAR(c.rate, 59.94, 0.1);
     CHECK(c.margin_ms > 5.0 && c.margin_ms < 8.0);   // p95 of the frames' first ticks' 2..6 ms lags, + 1 ms
+}
+
+// crashrate (a 60 fps cap's crash runs, motion p99 ~40 %): crash mode switches between frames of two ticks (two polls
+// latched back to back, then two VBlanks), stretches of ONE tick per two VBlanks (30 ticks a second) and frames of one tick
+// per VBlank. Drawn at a 60 cap, the shown game time must follow the game's own timeline (tick k at its frame's VBlank)
+// within a frame or two of each switch: the old rate (30 ticks' average) took a second, the display running a tick ahead
+// and holding every other frame.
+TEST(schedule_clock_follows_a_switch_to_half_rate) {
+    const double vb = 1e9 / 59.94;
+    Feed f;
+    std::vector<double> due;   // each tick's place on the game's own timeline (ns)
+    std::mt19937 r(5);
+    std::uniform_int_distribution<int> lag(2000000, 6000000);
+    double t = 1e9;
+    const auto add = [&](double s, double at) {
+        f.sched.push_back(std::uint64_t(s));
+        f.arrive.push_back(std::uint64_t(s) + std::uint64_t(lag(r)));
+        due.push_back(at);
+    };
+    for (int i = 0; i < 150; ++i, t += 2 * vb) { add(t, t); add(t + 300000.0, t + vb); }   // pairs
+    for (int i = 0; i < 150; ++i, t += 2 * vb) add(t, t);                                  // one tick per two VBlanks
+    for (int i = 0; i < 300; ++i, t += vb) add(t, t);                                     // one per VBlank
+    for (int i = 0; i < 150; ++i, t += 2 * vb) add(t, t);                                  // half rate again
+    const auto true_x = [&](double now) {   // the timeline 25 ms late (about the clock's own delay)
+        now -= 25e6;
+        std::size_t i = 1;
+        while (i < due.size() && due[i] < now) ++i;
+        if (i >= due.size()) return double(due.size() - 1);
+        return double(i - 1) + std::clamp((now - due[i - 1]) / (due[i] - due[i - 1]), 0.0, 1.0);
+    };
+    b3replay::DisplayClockT<Feed> c;
+    std::uint64_t frames = 0, off = 0, backwards = 0;
+    double prev = -1, prev_t = -1;
+    for (std::uint64_t now = f.arrive[3]; now + 50000000ull < f.arrive.back(); now += 16666667) {   // a 60 fps cap
+        f.receive_until(now);
+        const double x = c.step_sched(f, 1.0, 1.5, now), tx = true_x(double(now));
+        if (now > f.arrive[60] && prev >= 0) {
+            ++frames;
+            if (x < prev) ++backwards;
+            if (std::fabs((x - prev) - (tx - prev_t)) > 0.25 * (tx - prev_t)) ++off;
+        }
+        prev = x;
+        prev_t = tx;
+    }
+    CHECK(frames > 900);
+    CHECK(backwards == 0);
+    std::printf("  (off %llu of %llu)\n", (unsigned long long)off, (unsigned long long)frames);
+    CHECK(off <= 12);   // three switches: a few frames each (the old rate: 40)
+    CHECK_NEAR(c.rate, 59.94 / 2.0, 0.1);
 }
 
 TEST(no_stamps_falls_back_to_the_arrival_clock) {

@@ -370,9 +370,10 @@ using namespace b3gen_Construct__7CB3GameFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00133BB0(b3host::gp<void> a0) { Construct__7CB3GameFv(a0.cast<UnkStruct_00133BB0_game>()); }
 static const bool b3reg_0_00133BB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00133BB0_game *) -> decltype(Construct__7CB3GameFv(std::declval<UnkStruct_00133BB0_game *>()))>(&Construct__7CB3GameFv)), 0x00133BB0u);   // native2: callback address
+void b3direct_00133BB0(const void* a0_d) { b3host::hp a0{a0_d}; Construct__7CB3GameFv(a0.cast<UnkStruct_00133BB0_game>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Construct__7CB3GameFv::UnkStruct_00133BB0_ob::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_this<decltype(vfunc_8())>(this, offsetof(b3gen_Construct__7CB3GameFv::UnkStruct_00133BB0_ob, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
-inline auto b3gen_Construct__7CB3GameFv::UnkStruct_00133BB0_st::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_this<decltype(vfunc_8())>(this, offsetof(b3gen_Construct__7CB3GameFv::UnkStruct_00133BB0_st, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
+inline auto b3gen_Construct__7CB3GameFv::UnkStruct_00133BB0_ob::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_direct<decltype(vfunc_8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Construct__7CB3GameFv::UnkStruct_00133BB0_ob, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
+inline auto b3gen_Construct__7CB3GameFv::UnkStruct_00133BB0_st::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_direct<decltype(vfunc_8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Construct__7CB3GameFv::UnkStruct_00133BB0_st, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8

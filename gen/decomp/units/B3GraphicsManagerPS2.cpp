@@ -221,13 +221,16 @@ extern "C" int func_00228400(UnkStruct_00228400 * self)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00227ED0(b3host::gp<void> self) { self.cast<CB3GraphicsManager>()->OpenRenderWare(); }
+void b3direct_00227ED0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3GraphicsManager>()->OpenRenderWare(); }
 void b3gen_00228380(b3host::gp<void> a0) { func_00228380(a0.cast<UnkStruct_00228380>()); }
 static const bool b3reg_0_00228380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00228380 *) -> decltype(func_00228380(std::declval<UnkStruct_00228380 *>()))>(&func_00228380)), 0x00228380u);   // native2: callback address
+void b3direct_00228380(const void* a0_d) { b3host::hp a0{a0_d}; func_00228380(a0.cast<UnkStruct_00228380>()); }
 int b3gen_00228400(b3host::gp<void> a0) { return func_00228400(a0.cast<UnkStruct_00228400>()); }
 static const bool b3reg_0_00228400 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00228400 *) -> decltype(func_00228400(std::declval<UnkStruct_00228400 *>()))>(&func_00228400)), 0x00228400u);   // native2: callback address
+std::uint64_t b3direct_00228400(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00228400(a0.cast<UnkStruct_00228400>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtTextureCache::Construct(unsigned int p0, int p1, int p2) -> decltype(Construct(p0, p1, p2)) { return b3host::call_guest<decltype(Construct(p0, p1, p2))>(0x00222120u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Construct__15CGtTextureCacheFUiii
-inline auto CB3GraphicsManager::SetVideoModeParams(RwSkyVideoMode* p0) -> decltype(SetVideoModeParams(p0)) { return b3host::call_guest<decltype(SetVideoModeParams(p0))>(0x00227A20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetVideoModeParams__18CB3GraphicsManagerFP14RwSkyVideoMode
+inline auto CGtTextureCache::Construct(unsigned int p0, int p1, int p2) -> decltype(Construct(p0, p1, p2)) { return b3host::guest_fn<decltype(Construct(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00222120u>::call(this, p0, p1, p2); }   // Construct__15CGtTextureCacheFUiii
+inline auto CB3GraphicsManager::SetVideoModeParams(RwSkyVideoMode* p0) -> decltype(SetVideoModeParams(p0)) { return b3host::guest_fn<decltype(SetVideoModeParams(p0))(decltype(this), decltype(p0)), 0x00227A20u>::call(this, p0); }   // SetVideoModeParams__18CB3GraphicsManagerFP14RwSkyVideoMode

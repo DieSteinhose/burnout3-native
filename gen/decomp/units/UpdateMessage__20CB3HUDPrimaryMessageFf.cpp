@@ -302,10 +302,11 @@ using namespace b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D8280(b3host::gp<void> a0, float a1) { UpdateMessage__20CB3HUDPrimaryMessageFf(a0.cast<UnkStruct_003D8280>(), ps2f(a1)); }
 static const bool b3reg_0_003D8280 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003D8280 *, ps2f) -> decltype(UpdateMessage__20CB3HUDPrimaryMessageFf(std::declval<UnkStruct_003D8280 *>(), std::declval<ps2f>()))>(&UpdateMessage__20CB3HUDPrimaryMessageFf)), 0x003D8280u);   // native2: callback address
+void b3direct_003D8280(const void* a0_d, float a1) { b3host::hp a0{a0_d}; UpdateMessage__20CB3HUDPrimaryMessageFf(a0.cast<UnkStruct_003D8280>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf::CB3HUD::GetAlignPos(b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf::EHUDAlign p0) -> decltype(GetAlignPos(p0)) { return b3host::call_guest<decltype(GetAlignPos(p0))>(0x001A02C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetAlignPos__6CB3HUDF9EHUDAlign
-inline auto b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf::CB3HUD::GetHandlePosition(GtMathPs2::CGtV2d const& p0) -> decltype(GetHandlePosition(p0)) { return b3host::call_guest<decltype(GetHandlePosition(p0))>(0x001A0240u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetHandlePosition__6CB3HUDFRCQ29GtMathPs26CGtV2d
-inline auto b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf::CB3HUD::IsDoingTransition() -> decltype(IsDoingTransition()) { return b3host::call_guest<decltype(IsDoingTransition())>(0x001A0370u, b3host::ptr_arg(this)); }   // IsDoingTransition__6CB3HUDFv
+inline auto b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf::CB3HUD::GetAlignPos(b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf::EHUDAlign p0) -> decltype(GetAlignPos(p0)) { return b3host::guest_fn<decltype(GetAlignPos(p0))(decltype(this), decltype(p0)), 0x001A02C0u>::call(this, p0); }   // GetAlignPos__6CB3HUDF9EHUDAlign
+inline auto b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf::CB3HUD::GetHandlePosition(GtMathPs2::CGtV2d const& p0) -> decltype(GetHandlePosition(p0)) { return b3host::guest_fn<decltype(GetHandlePosition(p0))(decltype(this), decltype(p0)), 0x001A0240u>::call(this, p0); }   // GetHandlePosition__6CB3HUDFRCQ29GtMathPs26CGtV2d
+inline auto b3gen_UpdateMessage__20CB3HUDPrimaryMessageFf::CB3HUD::IsDoingTransition() -> decltype(IsDoingTransition()) { return b3host::guest_fn<decltype(IsDoingTransition())(decltype(this)), 0x001A0370u>::call(this); }   // IsDoingTransition__6CB3HUDFv

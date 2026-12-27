@@ -47,8 +47,9 @@ using namespace b3gen_B3HUDPrimaryMessage_003D80E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D80E0(b3host::gp<void> self, float a0, bool a1, int a2, int a3) { self.cast<b3gen_B3HUDPrimaryMessage_003D80E0::CB3HUDPrimaryMessage>()->UpdateTransition(ps2f(a0), a1, static_cast<EHUDMode>(a2), static_cast<EHUDMode>(a3)); }
+void b3direct_003D80E0(const void* self_d, float a0, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); self.cast<b3gen_B3HUDPrimaryMessage_003D80E0::CB3HUDPrimaryMessage>()->UpdateTransition(ps2f(a0), a1, static_cast<EHUDMode>(a2), static_cast<EHUDMode>(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3HUDPrimaryMessage_003D80E0::CB3HUDPrimaryMessageHandler::ClearMessage(bool p0) -> decltype(ClearMessage(p0)) { return b3host::call_guest<decltype(ClearMessage(p0))>(0x003D5510u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ClearMessage__27CB3HUDPrimaryMessageHandlerFb
+inline auto b3gen_B3HUDPrimaryMessage_003D80E0::CB3HUDPrimaryMessageHandler::ClearMessage(bool p0) -> decltype(ClearMessage(p0)) { return b3host::guest_fn<decltype(ClearMessage(p0))(decltype(this), decltype(p0)), 0x003D5510u>::call(this, p0); }   // ClearMessage__27CB3HUDPrimaryMessageHandlerFb

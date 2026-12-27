@@ -15,9 +15,10 @@ void CB3MenuPageManager::AddComponent(CB3MenuComponentBase *component, int type)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0030D6B0(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<CB3MenuPageManager>()->AddComponent(a0.cast<CB3MenuComponentBase>(), a1); }
+void b3direct_0030D6B0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<CB3MenuPageManager>()->AddComponent(a0.cast<CB3MenuComponentBase>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuPageManager_0030D6B0[] = {
-    B3_NATIVE_ROW("AddComponent__18CB3MenuPageManagerFP20CB3MenuComponentBasei", 0x0030D6B0u, 36u, b3gen_0030D6B0, matched),
+    B3_NATIVE_ROW_D("AddComponent__18CB3MenuPageManagerFP20CB3MenuComponentBasei", 0x0030D6B0u, 36u, b3gen_0030D6B0, matched, b3direct_0030D6B0, "PGI:V"),
 };

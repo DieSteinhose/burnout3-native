@@ -123,9 +123,10 @@ using namespace b3gen_B3BloomPS2_00264920;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00264920(b3host::gp<void> self, b3host::ps2_ulong a0) { self.cast<b3gen_B3BloomPS2_00264920::CB3Bloom>()->RestoreRenderstates(a0); }
+void b3direct_00264920(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); self.cast<b3gen_B3BloomPS2_00264920::CB3Bloom>()->RestoreRenderstates(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BloomPS2_00264920[] = {
-    B3_NATIVE_ROW("RestoreRenderstates__8CB3BloomFUl", 0x00264920u, 168u, b3gen_00264920, matched),
+    B3_NATIVE_ROW_D("RestoreRenderstates__8CB3BloomFUl", 0x00264920u, 168u, b3gen_00264920, matched, b3direct_00264920, "PI:V"),
 };

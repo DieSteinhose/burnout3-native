@@ -47,3 +47,4 @@ using namespace b3gen_B3SoundTrafficManager_00276D00;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00276D00(b3host::gp<void> self) { self.cast<b3gen_B3SoundTrafficManager_00276D00::CB3SoundTrafficManager>()->Release(); }
+void b3direct_00276D00(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundTrafficManager_00276D00::CB3SoundTrafficManager>()->Release(); }

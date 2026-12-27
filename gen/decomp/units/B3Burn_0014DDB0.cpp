@@ -17,3 +17,4 @@ using namespace b3gen_B3Burn_0014DDB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0014DDB0(b3host::gp<void> self) { return static_cast<float>(self.cast<b3gen_B3Burn_0014DDB0::CB3Burn>()->GetSegmentSizeInBurn()); }
+float b3direct_0014DDB0(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3Burn_0014DDB0::CB3Burn>()->GetSegmentSizeInBurn()); }

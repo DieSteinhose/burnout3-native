@@ -66,7 +66,7 @@ void CB3ExplosionManager::UpdateExplosionTrails(ps2f dt)
             if (t->field_20 > 0.8f) s = 1.0f;
             else s = t->field_20 * 1.25f;
             for (int i = 0; i < 3; i++)
-                func_0025F0C0(D_01D9D200, &np, &old, &t->field_10, D_004A5208[i], &uv, &D_004E2E90[i], 1, len, s, s, 1);
+                b3host::Seq{s, s, len, &D_004E2E90[i], &uv, D_004A5208[i], &t->field_10, &old, &np, D_01D9D200}([&](auto&& b3o0_10, auto&& b3o0_9, auto&& b3o0_8, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0025F0C0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), 1, static_cast<decltype(b3o0_8)&&>(b3o0_8), static_cast<decltype(b3o0_9)&&>(b3o0_9), static_cast<decltype(b3o0_10)&&>(b3o0_10), 1); });
             t->field_0 = np;
             t->field_10 += func_00399C30_inl3(D_004C9A10, dt);
             t->field_20 -= dt;
@@ -79,9 +79,10 @@ using namespace b3gen_UpdateExplosionTrails__19CB3ExplosionManagerFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00399C30(b3host::gp<void> self, float a0) { self.cast<b3gen_UpdateExplosionTrails__19CB3ExplosionManagerFf::CB3ExplosionManager>()->UpdateExplosionTrails(ps2f(a0)); }
+void b3direct_00399C30(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_UpdateExplosionTrails__19CB3ExplosionManagerFf::CB3ExplosionManager>()->UpdateExplosionTrails(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateExplosionTrails__19CB3ExplosionManagerFf[] = {
-    B3_NATIVE_ROW("UpdateExplosionTrails__19CB3ExplosionManagerFf", 0x00399C30u, 488u, b3gen_00399C30, nonmatching),
+    B3_NATIVE_ROW_D("UpdateExplosionTrails__19CB3ExplosionManagerFf", 0x00399C30u, 488u, b3gen_00399C30, nonmatching, b3direct_00399C30, "GF:V"),
 };

@@ -89,3 +89,4 @@ using namespace b3gen_B3AICar_00141C10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00141C10(b3host::gp<void> self, bool a0) { self.cast<b3gen_B3AICar_00141C10::CB3AICar>()->OnSetActive(a0); }
+void b3direct_00141C10(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_B3AICar_00141C10::CB3AICar>()->OnSetActive(a0); }

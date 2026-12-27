@@ -306,4 +306,68 @@ TEST(records_gameplay_mods_apart) {
     fs::remove_all(dir, ec);
 }
 
+// readfix (N17 / N18): a race with many options has a long word; on disk it is shortened (readable prefix + hash, the
+// same on every OS), an earlier version's long-named folder is read beside it, its files copied in (never over one)
+TEST(records_long_words_shortened) {
+    using records::disk_name;
+    const std::uint64_t all = ~0ull >> 1;   // (every option bit on; bit 63 off: not EXTRAS COUNT FOR PROGRESS)
+    const std::string word = records::options_folder(all);
+    CHECK(word.size() > 200);
+    const std::string d = disk_name(word);
+    CHECK(d.size() <= records::kDiskNameMax && d.rfind("options-", 0) == 0 && d.find("-h") != std::string::npos);
+    CHECK(disk_name(word) == d);   // (deterministic)
+    CHECK(d == word.substr(0, d.size() - 18) + "-h" + d.substr(d.size() - 16));
+    const std::string short_word = records::options_folder(0x8000u | 0x0800u);   // (mirror: short, as it was)
+    CHECK(disk_name(short_word) == short_word);
+    // two words alike in their first groups get two names
+    const std::string w2 = word.substr(0, word.size() - 1) + "x";
+    CHECK(disk_name(w2) != d && disk_name(w2).substr(0, 20) == d.substr(0, 20));
+    // a 200-character folder: the run's folder is the short one, the old one the long one
+    records::Run r;
+    r.race_options = all;
+    const fs::path base = fs::temp_directory_path() / ("b3records-long-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    CHECK(records::folder(base.string(), r) == (base / d).string());
+    CHECK(records::old_folder(base.string(), r) == (base / word).string());
+    r.race_options = 0x8000u | 0x0800u;
+    CHECK(records::old_folder(base.string(), r).empty());
+    std::error_code ec;
+    fs::remove_all(base, ec);
+}
+
+TEST(records_old_long_folder_better_time) {
+    const fs::path base = fs::temp_directory_path() / ("b3records-adopt-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    records::Run r;
+    r.race_options = 0x8000u;   // (options added one by one up to a word of about 200 characters: an old folder that can exist)
+    for (int bit = 0; bit < 63 && records::options_folder(r.race_options).size() < 190; ++bit)
+        if (bit != 15 && records::options_folder(r.race_options | 1ull << bit).size() <= 230) r.race_options |= 1ull << bit;
+    const std::string word = records::options_folder(r.race_options);
+    CHECK(word.size() >= 190 && word.size() <= 230);
+    const std::string now = records::folder(base.string(), r), old = records::old_folder(base.string(), r);
+    fs::create_directories(fs::path(now));
+    fs::create_directories(fs::path(old));
+    // the old (long) folder: a better lap on this car, and a lap of another car the new folder has none of
+    const std::string a = file_name("US/C1_V1", "COMP/CAR1.BGV"), b = file_name("US/C1_V1", "MUSC/CAR2.BGV");
+    CHECK(save((fs::path(old) / a).string(), make_lap(60, 20)));
+    CHECK(save((fs::path(old) / b).string(), make_lap(64, 20, "MUSC/CAR2.BGV")));
+    CHECK(save((fs::path(now) / a).string(), make_lap(70, 20)));
+    CHECK(records::adopt_old(old, now, word) == 1);   // (only the one the new folder lacks)
+    Lap l;
+    CHECK(load((fs::path(now) / a).string(), l) && l.time == 70);   // (never written over)
+    CHECK(load((fs::path(now) / b).string(), l) && l.time == 64);
+    CHECK(load((fs::path(old) / a).string(), l) && l.time == 60);   // (the old folder kept as it was)
+    CHECK(fs::exists(fs::path(now) / records::kWordFile));
+    {
+        std::ifstream f(fs::path(now) / records::kWordFile);
+        const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        CHECK(text.find(word) != std::string::npos);
+    }
+    // the best of both folders: the old one's 60 s
+    Lap best;
+    std::string path;
+    CHECK(best_for_track(std::vector<std::string>{now, old}, "US/C1_V1", best, &path) && best.time == 60 && path.find(old) == 0);
+    CHECK(records::adopt_old(old, now, word) == 0);   // (again: nothing more to copy)
+    std::error_code ec;
+    fs::remove_all(base, ec);
+}
+
 TEST_MAIN("Time Attack ghosts (src/b3replay/ghost.h)")

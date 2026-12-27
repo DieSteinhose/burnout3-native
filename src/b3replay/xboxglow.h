@@ -15,7 +15,7 @@ namespace b3replay {
 
 // The Xbox looks' strength: the masked texels at this x their own colour (emissive.frag mode 8; a white tube 1.4 in frame
 // units, over the routes' bloom thresholds 0.65-0.75: the bloom makes the glow). Set by eye against the bloom without Xbox
-// footage; $B3_XBOX_GLOW_GAIN overrides it (to match the owner's footage).
+// footage; $B3_XBOX_GLOW_GAIN overrides it (to match a reference footage).
 constexpr float kXboxGlowGain = 1.5f;
 inline float xbox_glow_gain() {
     static const float g = [] {

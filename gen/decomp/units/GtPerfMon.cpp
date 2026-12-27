@@ -22,3 +22,4 @@ using namespace b3gen_GtPerfMon;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002B6C30() { return func_002B6C30(); }
 static const bool b3reg_0_002B6C30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_002B6C30())>(&func_002B6C30)), 0x002B6C30u);   // native2: callback address
+std::uint64_t b3direct_002B6C30() { return b3host::detail::image_of<int>(static_cast<int>(func_002B6C30())); }

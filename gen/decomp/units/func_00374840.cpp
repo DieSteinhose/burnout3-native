@@ -63,10 +63,11 @@ using namespace b3gen_func_00374840;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00374840(b3host::gp<void> a0, int a1, int a2, b3host::gp<void> a3, int a4) { Action__26CB3PlayerCameraStateEditorF14EGtStateActionPvPvPv(a0.cast<UnkStruct_00374840>(), a1, a2, a3.cast<UnkStruct_00374840_a3>(), a4); }
 static const bool b3reg_0_00374840 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00374840 *, int, int, UnkStruct_00374840_a3 *, int) -> decltype(Action__26CB3PlayerCameraStateEditorF14EGtStateActionPvPvPv(std::declval<UnkStruct_00374840 *>(), std::declval<int>(), std::declval<int>(), std::declval<UnkStruct_00374840_a3 *>(), std::declval<int>()))>(&Action__26CB3PlayerCameraStateEditorF14EGtStateActionPvPvPv)), 0x00374840u);   // native2: callback address
+void b3direct_00374840(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; const int a4 = b3host::detail::from_image<int>(a4_d); Action__26CB3PlayerCameraStateEditorF14EGtStateActionPvPvPv(a0.cast<UnkStruct_00374840>(), a1, a2, a3.cast<UnkStruct_00374840_a3>(), a4); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3CameraEditor::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x003744F0u, b3host::ptr_arg(this)); }   // Update__15CB3CameraEditorFv
-inline auto CB3CameraEditor::Prepare(CB3EditorParams* p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x00374510u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__15CB3CameraEditorFP15CB3EditorParams
-inline auto CB3CameraEditor::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x00374500u, b3host::ptr_arg(this)); }   // Release__15CB3CameraEditorFv
+inline auto CB3CameraEditor::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x003744F0u>::call(this); }   // Update__15CB3CameraEditorFv
+inline auto CB3CameraEditor::Prepare(CB3EditorParams* p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x00374510u>::call(this, p0); }   // Prepare__15CB3CameraEditorFP15CB3EditorParams
+inline auto CB3CameraEditor::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x00374500u>::call(this); }   // Release__15CB3CameraEditorFv

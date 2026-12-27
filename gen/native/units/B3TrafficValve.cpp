@@ -119,23 +119,28 @@ void CB3TrafficValve::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00267790(b3host::gp<void> self) { self.cast<CB3TrafficValve>()->Release(); }
+void b3direct_00267790(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficValve>()->Release(); }
 void b3gen_002662B0(b3host::gp<void> self) { self.cast<CB3TrafficValve>()->ResetCrashmodeData(); }
+void b3direct_002662B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficValve>()->ResetCrashmodeData(); }
 void b3gen_00266450(b3host::gp<void> self) { self.cast<CB3TrafficValve>()->RolloutCrashTraffic(); }
+void b3direct_00266450(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficValve>()->RolloutCrashTraffic(); }
 float b3gen_002667E0(b3host::gp<void> self, bool a0, int a1, int a2) { return static_cast<float>(self.cast<CB3TrafficValve>()->GetSpeedAfterLaneChange(a0, a1, a2)); }
+float b3direct_002667E0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return static_cast<float>(self.cast<CB3TrafficValve>()->GetSpeedAfterLaneChange(a0, a1, a2)); }
 void b3gen_00267520(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<CB3TrafficValve>()->GenerateInitialTraffic(a0.cast<CB3StartFinishLine>(), a1); }
+void b3direct_00267520(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<CB3TrafficValve>()->GenerateInitialTraffic(a0.cast<CB3StartFinishLine>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3TrafficValve::FillLaneSection(int p0, int p1, int p2, int p3, CB3StartFinishLine* p4, int p5, bool p6) -> decltype(FillLaneSection(p0, p1, p2, p3, p4, p5, p6)) { return b3host::call_guest<decltype(FillLaneSection(p0, p1, p2, p3, p4, p5, p6))>(0x00266AE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5), b3host::stub_arg<decltype(p6)>(p6)); }   // FillLaneSection__15CB3TrafficValveFiiiiP18CB3StartFinishLineib
-inline auto CB3TrafficValve::RolloutCrashTraffic(int p0) -> decltype(RolloutCrashTraffic(p0)) { return b3host::call_guest<decltype(RolloutCrashTraffic(p0))>(0x002662E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RolloutCrashTraffic__15CB3TrafficValveFi
+inline auto CB3TrafficValve::FillLaneSection(int p0, int p1, int p2, int p3, CB3StartFinishLine* p4, int p5, bool p6) -> decltype(FillLaneSection(p0, p1, p2, p3, p4, p5, p6)) { return b3host::guest_fn<decltype(FillLaneSection(p0, p1, p2, p3, p4, p5, p6))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5), decltype(p6)), 0x00266AE0u>::call(this, p0, p1, p2, p3, p4, p5, p6); }   // FillLaneSection__15CB3TrafficValveFiiiiP18CB3StartFinishLineib
+inline auto CB3TrafficValve::RolloutCrashTraffic(int p0) -> decltype(RolloutCrashTraffic(p0)) { return b3host::guest_fn<decltype(RolloutCrashTraffic(p0))(decltype(this), decltype(p0)), 0x002662E0u>::call(this, p0); }   // RolloutCrashTraffic__15CB3TrafficValveFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficValve[] = {
-    B3_NATIVE_ROW("Release__15CB3TrafficValveFv", 0x00267790u, 108u, b3gen_00267790, matched),
-    B3_NATIVE_ROW("ResetCrashmodeData__15CB3TrafficValveFv", 0x002662B0u, 48u, b3gen_002662B0, matched),
-    B3_NATIVE_ROW("RolloutCrashTraffic__15CB3TrafficValveFv", 0x00266450u, 84u, b3gen_00266450, matched),
-    B3_NATIVE_ROW("GetSpeedAfterLaneChange__15CB3TrafficValveFbii", 0x002667E0u, 40u, b3gen_002667E0, matched),
-    B3_NATIVE_ROW("GenerateInitialTraffic__15CB3TrafficValveFP18CB3StartFinishLinei", 0x00267520u, 288u, b3gen_00267520, matched),
+    B3_NATIVE_ROW_D("Release__15CB3TrafficValveFv", 0x00267790u, 108u, b3gen_00267790, matched, b3direct_00267790, "P:V"),
+    B3_NATIVE_ROW_D("ResetCrashmodeData__15CB3TrafficValveFv", 0x002662B0u, 48u, b3gen_002662B0, matched, b3direct_002662B0, "P:V"),
+    B3_NATIVE_ROW_D("RolloutCrashTraffic__15CB3TrafficValveFv", 0x00266450u, 84u, b3gen_00266450, matched, b3direct_00266450, "P:V"),
+    B3_NATIVE_ROW_D("GetSpeedAfterLaneChange__15CB3TrafficValveFbii", 0x002667E0u, 40u, b3gen_002667E0, matched, b3direct_002667E0, "PIII:F"),
+    B3_NATIVE_ROW_D("GenerateInitialTraffic__15CB3TrafficValveFP18CB3StartFinishLinei", 0x00267520u, 288u, b3gen_00267520, matched, b3direct_00267520, "GPI:V"),
 };

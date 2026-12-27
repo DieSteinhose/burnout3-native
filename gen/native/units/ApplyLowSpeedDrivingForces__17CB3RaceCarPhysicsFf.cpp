@@ -214,9 +214,10 @@ using namespace b3gen_ApplyLowSpeedDrivingForces__17CB3RaceCarPhysicsFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001C38F0(b3host::gp<void> self, float a0) { self.cast<b3gen_ApplyLowSpeedDrivingForces__17CB3RaceCarPhysicsFf::CB3RaceCarPhysics>()->ApplyLowSpeedDrivingForces(ps2f(a0)); }
+void b3direct_001C38F0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_ApplyLowSpeedDrivingForces__17CB3RaceCarPhysicsFf::CB3RaceCarPhysics>()->ApplyLowSpeedDrivingForces(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ApplyLowSpeedDrivingForces__17CB3RaceCarPhysicsFf[] = {
-    B3_NATIVE_ROW("ApplyLowSpeedDrivingForces__17CB3RaceCarPhysicsFf", 0x001C38F0u, 3056u, b3gen_001C38F0, nonmatching),
+    B3_NATIVE_ROW_D("ApplyLowSpeedDrivingForces__17CB3RaceCarPhysicsFf", 0x001C38F0u, 3056u, b3gen_001C38F0, nonmatching, b3direct_001C38F0, "GF:V"),
 };

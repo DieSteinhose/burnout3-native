@@ -62,3 +62,4 @@ void CB3SoundManager::OpenRenderWare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00276990(b3host::gp<void> self) { self.cast<CB3SoundManager>()->OpenRenderWare(); }
+void b3direct_00276990(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundManager>()->OpenRenderWare(); }

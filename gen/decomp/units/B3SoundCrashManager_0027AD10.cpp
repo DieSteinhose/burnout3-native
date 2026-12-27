@@ -150,3 +150,4 @@ using namespace b3gen_B3SoundCrashManager_0027AD10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027AD10(b3host::gp<void> self) { self.cast<b3gen_B3SoundCrashManager_0027AD10::CB3SoundCrashManager>()->UpdateSteam(); }
+void b3direct_0027AD10(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundCrashManager_0027AD10::CB3SoundCrashManager>()->UpdateSteam(); }

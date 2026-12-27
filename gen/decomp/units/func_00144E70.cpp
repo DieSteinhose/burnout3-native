@@ -131,10 +131,11 @@ using namespace b3gen_func_00144E70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00144E70(b3host::gp<void> self) { self.cast<b3gen_func_00144E70::CB3AIDriver>()->func_00144E70(); }
+void b3direct_00144E70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_func_00144E70::CB3AIDriver>()->func_00144E70(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00144E70::CB3AIDriver::CalcCatchupSpeed(b3host::ps2f p0) -> decltype(CalcCatchupSpeed(p0)) { return b3host::call_guest<decltype(CalcCatchupSpeed(p0))>(0x00143FA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CalcCatchupSpeed__11CB3AIDriverFf
-inline auto b3gen_func_00144E70::CB3AIDriver::GetCurrentMinSpeed() -> decltype(GetCurrentMinSpeed()) { return b3host::call_guest<decltype(GetCurrentMinSpeed())>(0x00144810u, b3host::ptr_arg(this)); }   // GetCurrentMinSpeed__11CB3AIDriverFv
-inline auto b3gen_func_00144E70::CB3AIDriver::CalcSpeedMatchSpeed(b3host::ps2f p0) -> decltype(CalcSpeedMatchSpeed(p0)) { return b3host::call_guest<decltype(CalcSpeedMatchSpeed(p0))>(0x00144180u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CalcSpeedMatchSpeed__11CB3AIDriverFf
+inline auto b3gen_func_00144E70::CB3AIDriver::CalcCatchupSpeed(b3host::ps2f p0) -> decltype(CalcCatchupSpeed(p0)) { return b3host::guest_fn<decltype(CalcCatchupSpeed(p0))(decltype(this), decltype(p0)), 0x00143FA0u>::call(this, p0); }   // CalcCatchupSpeed__11CB3AIDriverFf
+inline auto b3gen_func_00144E70::CB3AIDriver::GetCurrentMinSpeed() -> decltype(GetCurrentMinSpeed()) { return b3host::guest_fn<decltype(GetCurrentMinSpeed())(decltype(this)), 0x00144810u>::call(this); }   // GetCurrentMinSpeed__11CB3AIDriverFv
+inline auto b3gen_func_00144E70::CB3AIDriver::CalcSpeedMatchSpeed(b3host::ps2f p0) -> decltype(CalcSpeedMatchSpeed(p0)) { return b3host::guest_fn<decltype(CalcSpeedMatchSpeed(p0))(decltype(this), decltype(p0)), 0x00144180u>::call(this, p0); }   // CalcSpeedMatchSpeed__11CB3AIDriverFf

@@ -50,4 +50,42 @@ TEST(distinct_and_stable) {
     CHECK(rival_scheme("TRACKS/US/C2_V2", 0x00700010u) < kRivalSchemes.size());   // (a network car: by its address)
 }
 
+// The route's name, never the install path: the same paints for one route wherever the game (folder or image) is
+TEST(route_name_not_path) {
+    CHECK(rival_route_name("/mnt/c/Games/b3/TRACKS/US/C3_V1") == "US/C3_V1");
+    CHECK(rival_route_name("C:\\b3\\Burnout 3 (Europe).iso\\TRACKS\\us\\c3_v1\\") == "US/C3_V1");
+    CHECK(rival_route_name("US/C3_V1") == "US/C3_V1" && rival_route_name("x") == "X" && rival_route_name("").empty());
+    for (std::uint32_t k = 2; k < 9; ++k) {
+        const std::uint32_t id = kRivalAiCars + (k - 2) * kRivalAiStride;
+        CHECK(rival_scheme("/home/a/game/TRACKS/US/C3_V1", id) == rival_scheme("D:\\Other\\disc.iso/TRACKS/US/C3_V1", id));
+    }
+}
+
+// rivalpercar: Per car: a model's own scheme, wherever it races; a clash in a race takes the next free one
+TEST(per_car_schemes) {
+    CHECK(rival_car_key("/x/game/VEHICLES/SPRT/CAR6.BGV") == "SPRT/CAR6" && rival_car_key("C:\\g\\PVEH\\comp\\car7.bgv") == "COMP/CAR7");
+    CHECK(rival_car_key("XCUSCAR1") == "XCUSCAR1" && rival_car_key("A/B.C/CAR1") == "B.C/CAR1");
+    // the same model, the same scheme, race after race (whatever its slot)
+    const std::size_t a = rival_car_scheme_of("SPRT/CAR6");
+    CHECK(a < kRivalSchemes.size() && a == rival_car_scheme_of("SPRT/CAR6"));
+    std::array<bool, kRivalSchemes.size()> taken{};
+    CHECK(rival_car_scheme("SPRT/CAR6", taken) == a && taken[a]);
+    // the same model twice in a race: the second takes the next free scheme
+    const std::size_t b = rival_car_scheme("SPRT/CAR6", taken);
+    CHECK(b == (a + 1) % kRivalSchemes.size());
+    // a race's eight cars all different even with one model
+    std::array<bool, kRivalSchemes.size()> all{};
+    std::set<std::size_t> got;
+    for (int k = 0; k < 8; ++k) got.insert(rival_car_scheme("COMP/CAR1", all));
+    CHECK(got.size() == 8);
+    // the models spread over the schemes (the game's cars: at least 12 of the 16 used by 40 models)
+    std::set<std::size_t> spread;
+    for (int k = 1; k <= 40; ++k) spread.insert(rival_car_scheme_of("COMP/CAR" + std::to_string(k)));
+    CHECK(spread.size() >= 12);
+    // a full list (16 taken) still answers
+    std::array<bool, kRivalSchemes.size()> full{};
+    for (bool& t : full) t = true;
+    CHECK(rival_car_scheme("SPRT/CAR6", full) < kRivalSchemes.size());
+}
+
 TEST_MAIN("RIVAL PAINT: the schemes, a race's cars each their own, the same on a track every time (rivalpaint)")

@@ -24,9 +24,10 @@ using namespace b3gen_GtHiResSystemTimerPS2_00375280;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00375280(b3host::gp<void> a0) { GetTime__19CGtHiResSystemTimerFv(a0.cast<b3host::ps2_ulong>()); }
 static const bool b3reg_0_00375280 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong *) -> decltype(GetTime__19CGtHiResSystemTimerFv(std::declval<b3host::ps2_ulong *>()))>(&GetTime__19CGtHiResSystemTimerFv)), 0x00375280u);   // native2: callback address
+void b3direct_00375280(const void* a0_d) { b3host::hp a0{a0_d}; GetTime__19CGtHiResSystemTimerFv(a0.cast<b3host::ps2_ulong>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtHiResSystemTimerPS2_00375280[] = {
-    B3_NATIVE_ROW("GetTime__19CGtHiResSystemTimerFv", 0x00375280u, 84u, b3gen_00375280, matched),
+    B3_NATIVE_ROW_D("GetTime__19CGtHiResSystemTimerFv", 0x00375280u, 84u, b3gen_00375280, matched, b3direct_00375280, "P:V"),
 };

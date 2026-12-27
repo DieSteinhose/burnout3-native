@@ -115,18 +115,23 @@ extern "C" void func_00354CF0(UnkStruct_00354CF0 * self, UnkStruct_00354CF0_a1 *
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00354CF0(b3host::gp<void> a0, b3host::gp<void> a1) { func_00354CF0(a0.cast<UnkStruct_00354CF0>(), a1.cast<UnkStruct_00354CF0_a1>()); }
 static const bool b3reg_0_00354CF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00354CF0 *, UnkStruct_00354CF0_a1 *) -> decltype(func_00354CF0(std::declval<UnkStruct_00354CF0 *>(), std::declval<UnkStruct_00354CF0_a1 *>()))>(&func_00354CF0)), 0x00354CF0u);   // native2: callback address
+void b3direct_00354CF0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_00354CF0(a0.cast<UnkStruct_00354CF0>(), a1.cast<UnkStruct_00354CF0_a1>()); }
 void b3gen_00353980(b3host::gp<void> self) { self.cast<CB3CrashAnalyser>()->Destruct(); }
+void b3direct_00353980(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashAnalyser>()->Destruct(); }
 void b3gen_00353A20(b3host::gp<void> self) { self.cast<CB3CrashAnalyser>()->RenderDebug(); }
+void b3direct_00353A20(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashAnalyser>()->RenderDebug(); }
 float b3gen_00353C00(int a0, int a1) { return static_cast<float>(func_00353C00(a0, a1)); }
 static const bool b3reg_0_00353C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_00353C00(std::declval<int>(), std::declval<int>()))>(&func_00353C00)), 0x00353C00u);   // native2: callback address
+float b3direct_00353C00(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return static_cast<float>(func_00353C00(a0, a1)); }
 b3host::gp<void> b3gen_00354260(b3host::gp<void> self) { return b3host::gp<void>(self.cast<CB3CrashAnalyser>()->GetMostInterestingCluster()); }
+const void* b3direct_00354260(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<CB3CrashAnalyser>()->GetMostInterestingCluster()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashAnalyser[] = {
-    B3_NATIVE_ROW("func_00354CF0", 0x00354CF0u, 108u, b3gen_00354CF0, matched),
-    B3_NATIVE_ROW("Destruct__16CB3CrashAnalyserFv", 0x00353980u, 8u, b3gen_00353980, matched),
-    B3_NATIVE_ROW("RenderDebug__16CB3CrashAnalyserFv", 0x00353A20u, 8u, b3gen_00353A20, matched),
-    B3_NATIVE_ROW("func_00353C00", 0x00353C00u, 44u, b3gen_00353C00, matched),
-    B3_NATIVE_ROW("GetMostInterestingCluster__16CB3CrashAnalyserFv", 0x00354260u, 68u, b3gen_00354260, matched),
+    B3_NATIVE_ROW_D("func_00354CF0", 0x00354CF0u, 108u, b3gen_00354CF0, matched, b3direct_00354CF0, "PG:V"),
+    B3_NATIVE_ROW_D("Destruct__16CB3CrashAnalyserFv", 0x00353980u, 8u, b3gen_00353980, matched, b3direct_00353980, "P:V"),
+    B3_NATIVE_ROW_D("RenderDebug__16CB3CrashAnalyserFv", 0x00353A20u, 8u, b3gen_00353A20, matched, b3direct_00353A20, "P:V"),
+    B3_NATIVE_ROW_D("func_00353C00", 0x00353C00u, 44u, b3gen_00353C00, matched, b3direct_00353C00, "II:F"),
+    B3_NATIVE_ROW_D("GetMostInterestingCluster__16CB3CrashAnalyserFv", 0x00354260u, 68u, b3gen_00354260, matched, b3direct_00354260, "P:P"),
 };

@@ -170,14 +170,15 @@ using namespace b3gen_CollideWheels__17CB3VehiclePhysicsFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CDB70(b3host::gp<void> self) { self.cast<b3gen_CollideWheels__17CB3VehiclePhysicsFv::CB3VehiclePhysics>()->CollideWheels(); }
+void b3direct_001CDB70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_CollideWheels__17CB3VehiclePhysicsFv::CB3VehiclePhysics>()->CollideWheels(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_CollideWheels__17CB3VehiclePhysicsFv::CB3VehiclePhysics::DoWheelLineCollision(GtMathPs2::CGtV3d p0, GtMathPs2::CGtV3d p1, int* p2, b3host::ps2f* p3) -> decltype(DoWheelLineCollision(p0, p1, p2, p3)) { return b3host::call_guest<decltype(DoWheelLineCollision(p0, p1, p2, p3))>(0x001CE1A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // DoWheelLineCollision__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPiPf
+inline auto b3gen_CollideWheels__17CB3VehiclePhysicsFv::CB3VehiclePhysics::DoWheelLineCollision(GtMathPs2::CGtV3d p0, GtMathPs2::CGtV3d p1, int* p2, b3host::ps2f* p3) -> decltype(DoWheelLineCollision(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(DoWheelLineCollision(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x001CE1A0u>::call(this, p0, p1, p2, p3); }   // DoWheelLineCollision__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPiPf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CollideWheels__17CB3VehiclePhysicsFv[] = {
-    B3_NATIVE_ROW("CollideWheels__17CB3VehiclePhysicsFv", 0x001CDB70u, 1580u, b3gen_001CDB70, nonmatching),
+    B3_NATIVE_ROW_D("CollideWheels__17CB3VehiclePhysicsFv", 0x001CDB70u, 1580u, b3gen_001CDB70, nonmatching, b3direct_001CDB70, "G:V"),
 };

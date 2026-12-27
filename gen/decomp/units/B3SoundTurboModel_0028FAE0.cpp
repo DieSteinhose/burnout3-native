@@ -50,8 +50,9 @@ using namespace b3gen_B3SoundTurboModel_0028FAE0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028FAE0(b3host::gp<void> self) { self.cast<b3gen_B3SoundTurboModel_0028FAE0::CB3SoundTurboModel>()->Release(); }
+void b3direct_0028FAE0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundTurboModel_0028FAE0::CB3SoundTurboModel>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTurboModel_0028FAE0::CGtSoundBankManager::UnloadBank(b3gen_B3SoundTurboModel_0028FAE0::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::call_guest<decltype(UnloadBank(p0))>(0x00383FF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
+inline auto b3gen_B3SoundTurboModel_0028FAE0::CGtSoundBankManager::UnloadBank(b3gen_B3SoundTurboModel_0028FAE0::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::guest_fn<decltype(UnloadBank(p0))(decltype(this), decltype(p0)), 0x00383FF0u>::call(this, p0); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank

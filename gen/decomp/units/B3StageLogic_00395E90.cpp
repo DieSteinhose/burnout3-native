@@ -121,3 +121,4 @@ using namespace b3gen_B3StageLogic_00395E90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00395E90(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3StageLogic_00395E90::CB3StageLogic>()->FlapNewBodyPart(a0.cast<CB3RaceCar>()); }
+void b3direct_00395E90(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3StageLogic_00395E90::CB3StageLogic>()->FlapNewBodyPart(a0.cast<CB3RaceCar>()); }

@@ -5,6 +5,8 @@
 #include "save_store.h"
 #include "test.h"
 
+#include "b3settings/i18n.h"   // achl10n
+
 #include <cstdlib>
 #include <cstring>
 
@@ -187,6 +189,18 @@ TEST(complete_profile) {
                 group_digits(p.takedowns()).c_str(), p.cars_driven);
     for (const Achievement& a : list)
         if (std::string(a.id) != "cars") CHECK(a.unlocked());
+}
+
+TEST(achievements_translated) {
+    // achl10n (1.6.0): the 13 from the save, title and description, in every language of the launcher's tables
+    for (const b3settings::i18n::Table& t : b3settings::i18n::kTables)
+        for (const Achievement& a : achievements(ProfileStats{}))
+            for (const char* w : {a.title, a.description}) {
+                bool found = false;
+                for (std::size_t k = 0; k < t.count && !found; ++k) found = std::strcmp(t.entries[k].en, w) == 0 && t.entries[k].text[0] != 0;
+                if (!found) std::printf("  %s lacks: %s\n", t.code, w);
+                CHECK(found);
+            }
 }
 
 }  // namespace

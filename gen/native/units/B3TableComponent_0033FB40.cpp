@@ -18,9 +18,10 @@ using namespace b3gen_B3TableComponent_0033FB40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033FB40(b3host::gp<void> a0, float a1) { Update__17CB3TableComponentFf(a0.cast<void>(), ps2f(a1)); }
 static const bool b3reg_0_0033FB40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, ps2f) -> decltype(Update__17CB3TableComponentFf(std::declval<void *>(), std::declval<ps2f>()))>(&Update__17CB3TableComponentFf)), 0x0033FB40u);   // native2: callback address
+void b3direct_0033FB40(const void* a0_d, float a1) { b3host::hp a0{a0_d}; Update__17CB3TableComponentFf(a0.cast<void>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TableComponent_0033FB40[] = {
-    B3_NATIVE_ROW("Update__17CB3TableComponentFf", 0x0033FB40u, 20u, b3gen_0033FB40, matched),
+    B3_NATIVE_ROW_D("Update__17CB3TableComponentFf", 0x0033FB40u, 20u, b3gen_0033FB40, matched, b3direct_0033FB40, "PF:V"),
 };

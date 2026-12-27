@@ -1,6 +1,7 @@
 // VU0 register binding (b3host/vubind.h; native3 item 3). Not compiled with B3_VU_BIND itself: nothing here is a site.
 #include "b3host/vubind.h"
 #include "b3host/eeasm.h"
+#include "b3host/fiber_tls.h"   // fibersd
 
 #include <cstdio>
 #include <cstring>
@@ -28,6 +29,14 @@ std::vector<Ev>& trace() {
     thread_local std::vector<Ev> t;
     return t;
 }
+namespace {
+// fibersd: the recorded events stay the guest thread's when guest threads are fibers (b3host/fiber_tls.h). (t_pending
+// lives between enter() and leave(), which never switch.)
+using Trace = std::vector<Ev>;
+[[maybe_unused]] const bool g_trace_slot = fiber_tls::add(
+    {"vubind_trace", sizeof(Trace), [](void* s) { ::new (s) Trace(); }, [](void* s) { std::swap(trace(), *static_cast<Trace*>(s)); },
+     [](void* s) { static_cast<Trace*>(s)->~Trace(); }});
+}  // namespace
 
 std::uint32_t site_of(const void* ra) {
 #ifdef _WIN32

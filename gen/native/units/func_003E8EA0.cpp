@@ -81,15 +81,16 @@ using namespace b3gen_func_003E8EA0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003E8EA0(int a0, int a1, b3host::gp<void> a2) { return func_003E8EA0(a0, a1, a2.cast<void>()); }
 static const bool b3reg_0_003E8EA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, void *) -> decltype(func_003E8EA0(std::declval<int>(), std::declval<int>(), std::declval<void *>()))>(&func_003E8EA0)), 0x003E8EA0u);   // native2: callback address
+std::uint64_t b3direct_003E8EA0(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(func_003E8EA0(a0, a1, a2.cast<void>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003E8EA0::CB3HardCodedCrashStageList::IsChallengeOnThisCircuit(b3gen_func_003E8EA0::EB3TrackRegion p0, int p1, int p2) -> decltype(IsChallengeOnThisCircuit(p0, p1, p2)) { return b3host::call_guest<decltype(IsChallengeOnThisCircuit(p0, p1, p2))>(0x003E9150u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // IsChallengeOnThisCircuit__26CB3HardCodedCrashStageListF14EB3TrackRegionii
+inline auto b3gen_func_003E8EA0::CB3HardCodedCrashStageList::IsChallengeOnThisCircuit(b3gen_func_003E8EA0::EB3TrackRegion p0, int p1, int p2) -> decltype(IsChallengeOnThisCircuit(p0, p1, p2)) { return b3host::guest_fn<decltype(IsChallengeOnThisCircuit(p0, p1, p2))(decltype(p0), decltype(p1), decltype(p2)), 0x003E9150u>::call(p0, p1, p2); }   // IsChallengeOnThisCircuit__26CB3HardCodedCrashStageListF14EB3TrackRegionii
 static const bool b3reg_1_003E9150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_func_003E8EA0::EB3TrackRegion, int, int) -> decltype(b3gen_func_003E8EA0::CB3HardCodedCrashStageList::IsChallengeOnThisCircuit(std::declval<b3gen_func_003E8EA0::EB3TrackRegion>(), std::declval<int>(), std::declval<int>()))>(&b3gen_func_003E8EA0::CB3HardCodedCrashStageList::IsChallengeOnThisCircuit)), 0x003E9150u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003E8EA0[] = {
-    B3_NATIVE_ROW("func_003E8EA0", 0x003E8EA0u, 284u, b3gen_003E8EA0, matched),
+    B3_NATIVE_ROW_D("func_003E8EA0", 0x003E8EA0u, 284u, b3gen_003E8EA0, matched, b3direct_003E8EA0, "IIG:I"),
 };

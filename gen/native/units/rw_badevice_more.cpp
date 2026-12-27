@@ -315,18 +315,22 @@ using namespace b3gen_rw_badevice_more;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001E2738() { return CorePluginAttach(); }
 static const bool b3reg_0_001E2738 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CorePluginAttach())>(&CorePluginAttach)), 0x001E2738u);   // native2: callback address
+std::uint64_t b3direct_001E2738() { return b3host::detail::image_of<int>(static_cast<int>(CorePluginAttach())); }
 int b3gen_001FF858() { return _rwDeviceRegisterPlugin(); }
 static const bool b3reg_0_001FF858 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwDeviceRegisterPlugin())>(&_rwDeviceRegisterPlugin)), 0x001FF858u);   // native2: callback address
+std::uint64_t b3direct_001FF858() { return b3host::detail::image_of<int>(static_cast<int>(_rwDeviceRegisterPlugin())); }
 int b3gen_001E33D0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4) { return _rwDeviceSystemRequest(a0.cast<UnkStruct_rwDeviceGetHandle>(), a1, a2.cast<void>(), a3.cast<void>(), a4); }
 static const bool b3reg_0_001E33D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_rwDeviceGetHandle *, int, void *, void *, int) -> decltype(_rwDeviceSystemRequest(std::declval<UnkStruct_rwDeviceGetHandle *>(), std::declval<int>(), std::declval<void *>(), std::declval<void *>(), std::declval<int>()))>(&_rwDeviceSystemRequest)), 0x001E33D0u);   // native2: callback address
+std::uint64_t b3direct_001E33D0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const int a4 = b3host::detail::from_image<int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(_rwDeviceSystemRequest(a0.cast<UnkStruct_rwDeviceGetHandle>(), a1, a2.cast<void>(), a3.cast<void>(), a4))); }
 int b3gen_001E2EA8(b3host::gp<void> a0) { return RwEngineOpen(a0.cast<void>()); }
 static const bool b3reg_0_001E2EA8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(RwEngineOpen(std::declval<void *>()))>(&RwEngineOpen)), 0x001E2EA8u);   // native2: callback address
+std::uint64_t b3direct_001E2EA8(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwEngineOpen(a0.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_badevice_more[] = {
-    B3_NATIVE_ROW("CorePluginAttach", 0x001E2738u, 492u, b3gen_001E2738, rw),
-    B3_NATIVE_ROW("_rwDeviceRegisterPlugin", 0x001FF858u, 184u, b3gen_001FF858, rw),
-    B3_NATIVE_ROW("_rwDeviceSystemRequest", 0x001E33D0u, 260u, b3gen_001E33D0, rw),
-    B3_NATIVE_ROW("RwEngineOpen", 0x001E2EA8u, 316u, b3gen_001E2EA8, rw),
+    B3_NATIVE_ROW_D("CorePluginAttach", 0x001E2738u, 492u, b3gen_001E2738, rw, b3direct_001E2738, ":I"),
+    B3_NATIVE_ROW_D("_rwDeviceRegisterPlugin", 0x001FF858u, 184u, b3gen_001FF858, rw, b3direct_001FF858, ":I"),
+    B3_NATIVE_ROW_D("_rwDeviceSystemRequest", 0x001E33D0u, 260u, b3gen_001E33D0, rw, b3direct_001E33D0, "PIGPI:I"),
+    B3_NATIVE_ROW_D("RwEngineOpen", 0x001E2EA8u, 316u, b3gen_001E2EA8, rw, b3direct_001E2EA8, "G:I"),
 };

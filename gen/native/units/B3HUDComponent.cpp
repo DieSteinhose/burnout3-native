@@ -36,13 +36,16 @@ void CB3HUDComponent::Update()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019F4A0(b3host::gp<void> self, bool a0, int a1, int a2) { self.cast<CB3HUDComponent>()->StartTransition(a0, static_cast<EHUDMode>(a1), static_cast<EHUDMode>(a2)); }
+void b3direct_0019F4A0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3HUDComponent>()->StartTransition(a0, static_cast<EHUDMode>(a1), static_cast<EHUDMode>(a2)); }
 void b3gen_0019F770(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3HUDComponent>()->Construct(a0.cast<CB3HUDManager>()); }
+void b3direct_0019F770(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3HUDComponent>()->Construct(a0.cast<CB3HUDManager>()); }
 void b3gen_0019F780(b3host::gp<void> self) { self.cast<CB3HUDComponent>()->Update(); }
+void b3direct_0019F780(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDComponent>()->Update(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDComponent[] = {
-    B3_NATIVE_ROW("StartTransition__15CB3HUDComponentFb8EHUDMode8EHUDMode", 0x0019F4A0u, 8u, b3gen_0019F4A0, matched),
-    B3_NATIVE_ROW("Construct__15CB3HUDComponentFP13CB3HUDManager", 0x0019F770u, 12u, b3gen_0019F770, matched),
-    B3_NATIVE_ROW("Update__15CB3HUDComponentFv", 0x0019F780u, 8u, b3gen_0019F780, matched),
+    B3_NATIVE_ROW_D("StartTransition__15CB3HUDComponentFb8EHUDMode8EHUDMode", 0x0019F4A0u, 8u, b3gen_0019F4A0, matched, b3direct_0019F4A0, "PIII:V"),
+    B3_NATIVE_ROW_D("Construct__15CB3HUDComponentFP13CB3HUDManager", 0x0019F770u, 12u, b3gen_0019F770, matched, b3direct_0019F770, "PG:V"),
+    B3_NATIVE_ROW_D("Update__15CB3HUDComponentFv", 0x0019F780u, 8u, b3gen_0019F780, matched, b3direct_0019F780, "P:V"),
 };

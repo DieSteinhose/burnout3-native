@@ -105,3 +105,4 @@ using namespace b3gen_RenderAmbientShadow__12CB3ShadowMgrFP25CB3VehicleEssential
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00303170(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, float a2, float a3) { self.cast<b3gen_RenderAmbientShadow__12CB3ShadowMgrFP25CB3VehicleEssentialParamsQ29GtM_8b561fe3::CB3ShadowMgr>()->RenderAmbientShadow(a0.cast<CB3VehicleEssentialParams>(), *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2), ps2f(a3)); }
+void b3direct_00303170(const void* self_d, const void* a0_d, const void* a1_d, float a2, float a3) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_RenderAmbientShadow__12CB3ShadowMgrFP25CB3VehicleEssentialParamsQ29GtM_8b561fe3::CB3ShadowMgr>()->RenderAmbientShadow(a0.cast<CB3VehicleEssentialParams>(), *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2), ps2f(a3)); }

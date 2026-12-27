@@ -79,9 +79,10 @@ using namespace b3gen_B3CrashCombo_00363930;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00363930(b3host::gp<void> self, bool a0) { return b3host::gp<void>(self.cast<b3gen_B3CrashCombo_00363930::CB3CrashCombo>()->GetFirstItem(a0)); }
+const void* b3direct_00363930(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::hptr(self.cast<b3gen_B3CrashCombo_00363930::CB3CrashCombo>()->GetFirstItem(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCombo_00363930[] = {
-    B3_NATIVE_ROW("GetFirstItem__13CB3CrashComboFb", 0x00363930u, 264u, b3gen_00363930, matched),
+    B3_NATIVE_ROW_D("GetFirstItem__13CB3CrashComboFb", 0x00363930u, 264u, b3gen_00363930, matched, b3direct_00363930, "GI:P"),
 };

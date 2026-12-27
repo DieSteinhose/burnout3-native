@@ -60,9 +60,10 @@ using namespace b3gen_B3EnvironmentManager_002BC380;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BC380(b3host::gp<void> self) { self.cast<b3gen_B3EnvironmentManager_002BC380::CB3EnvironmentManager>()->RenderSky(); }
+void b3direct_002BC380(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3EnvironmentManager_002BC380::CB3EnvironmentManager>()->RenderSky(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EnvironmentManager_002BC380[] = {
-    B3_NATIVE_ROW("RenderSky__21CB3EnvironmentManagerFv", 0x002BC380u, 196u, b3gen_002BC380, matched),
+    B3_NATIVE_ROW_D("RenderSky__21CB3EnvironmentManagerFv", 0x002BC380u, 196u, b3gen_002BC380, matched, b3direct_002BC380, "G:V"),
 };

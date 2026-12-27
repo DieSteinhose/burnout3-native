@@ -24,9 +24,10 @@ void CB3NetworkVoIPManager::Construct(CGtNetworkPlayerManager* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0041EAD0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3NetworkVoIPManager>()->Construct(a0.cast<CGtNetworkPlayerManager>()); }
+void b3direct_0041EAD0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3NetworkVoIPManager>()->Construct(a0.cast<CGtNetworkPlayerManager>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkVoIPManagerPS2[] = {
-    B3_NATIVE_ROW("Construct__21CB3NetworkVoIPManagerFP23CGtNetworkPlayerManager", 0x0041EAD0u, 24u, b3gen_0041EAD0, matched),
+    B3_NATIVE_ROW_D("Construct__21CB3NetworkVoIPManagerFP23CGtNetworkPlayerManager", 0x0041EAD0u, 24u, b3gen_0041EAD0, matched, b3direct_0041EAD0, "GP:V"),
 };

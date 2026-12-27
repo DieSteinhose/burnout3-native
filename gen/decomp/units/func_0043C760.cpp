@@ -173,9 +173,10 @@ using namespace b3gen_func_0043C760;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0043C760(int a0, int a1, int a2, int a3) { func_0043C760(a0, a1, a2, a3); }
 static const bool b3reg_0_0043C760 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int, int) -> decltype(func_0043C760(std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_0043C760)), 0x0043C760u);   // native2: callback address
+void b3direct_0043C760(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); func_0043C760(a0, a1, a2, a3); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0043C760::UnkStruct_0043C760_3::vfunc_C0() -> decltype(vfunc_C0()) { return b3host::vcall_this<decltype(vfunc_C0())>(this, offsetof(b3gen_func_0043C760::UnkStruct_0043C760_3, b3_vptr), 0xC0u); }   // T13 virtual, slot 0xC0
-inline auto b3gen_func_0043C760::UnkStruct_0043C760_5::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_func_0043C760::UnkStruct_0043C760_5, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_func_0043C760::UnkStruct_0043C760_3::vfunc_C0() -> decltype(vfunc_C0()) { return b3host::vcall_direct<decltype(vfunc_C0()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0043C760::UnkStruct_0043C760_3, b3_vptr), 0xC0u); }   // T13 virtual, slot 0xC0
+inline auto b3gen_func_0043C760::UnkStruct_0043C760_5::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0043C760::UnkStruct_0043C760_5, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24

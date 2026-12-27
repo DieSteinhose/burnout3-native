@@ -94,10 +94,11 @@ using namespace b3gen_func_00371940;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00371940(b3host::gp<void> a0) { return func_00371940(a0.cast<UnkStruct_71940>()); }
 static const bool b3reg_0_00371940 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_71940 *) -> decltype(func_00371940(std::declval<UnkStruct_71940 *>()))>(&func_00371940)), 0x00371940u);   // native2: callback address
+std::uint64_t b3direct_00371940(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00371940(a0.cast<UnkStruct_71940>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00371940::UnkStruct_71940_file::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00371940::UnkStruct_71940_file, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00371940::UnkStruct_71940_file::vfunc_10(void* p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_this<decltype(vfunc_10(p0, p1))>(this, offsetof(b3gen_func_00371940::UnkStruct_71940_file, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x10
-inline auto b3gen_func_00371940::UnkStruct_71940_file::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_func_00371940::UnkStruct_71940_file, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_func_00371940::UnkStruct_71940_file::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00371940::UnkStruct_71940_file, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00371940::UnkStruct_71940_file::vfunc_10(void* p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_10(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_00371940::UnkStruct_71940_file, b3_vptr), 0x10u, p0, p1); }   // T13 virtual, slot 0x10
+inline auto b3gen_func_00371940::UnkStruct_71940_file::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00371940::UnkStruct_71940_file, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24

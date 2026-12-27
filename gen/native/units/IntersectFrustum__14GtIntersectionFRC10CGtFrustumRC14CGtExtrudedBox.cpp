@@ -74,9 +74,10 @@ using namespace b3gen_IntersectFrustum__14GtIntersectionFRC10CGtFrustumRC14CGtEx
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00274AF0(b3host::gp<void> a0, b3host::gp<void> a1) { return GtIntersection::IntersectFrustum(*a0.cast<const CGtFrustum>(), *a1.cast<const CGtExtrudedBox>()); }
 static const bool b3reg_0_00274AF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtFrustum &, const CGtExtrudedBox &) -> decltype(GtIntersection::IntersectFrustum(std::declval<const CGtFrustum &>(), std::declval<const CGtExtrudedBox &>()))>(&GtIntersection::IntersectFrustum)), 0x00274AF0u);   // native2: callback address
+std::uint64_t b3direct_00274AF0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(GtIntersection::IntersectFrustum(*a0.cast<const CGtFrustum>(), *a1.cast<const CGtExtrudedBox>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectFrustum__14GtIntersectionFRC10CGtFrustumRC14CGtExtrudedBox[] = {
-    B3_NATIVE_ROW("IntersectFrustum__14GtIntersectionFRC10CGtFrustumRC14CGtExtrudedBox", 0x00274AF0u, 208u, b3gen_00274AF0, matched),
+    B3_NATIVE_ROW_D("IntersectFrustum__14GtIntersectionFRC10CGtFrustumRC14CGtExtrudedBox", 0x00274AF0u, 208u, b3gen_00274AF0, matched, b3direct_00274AF0, "GG:I"),
 };

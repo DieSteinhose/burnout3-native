@@ -13,6 +13,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
+#include <memory>
 #include <string>
 
 namespace b3native::platform::disc {
@@ -41,6 +43,15 @@ void set_alias(std::string (*alias)(const std::string& disc_path));
 // a folder or an image) as DATA/GLOBAL<code>.BIN / HEAD<code>.BIN. An empty code or disc: the game's own text. A mod's
 // file for those paths still wins. Returns false (and leaves the game's text) when the disc has no such pair.
 bool set_language(const std::string& disc, const std::string& code);
+// discfix (D1): the code of the language the last set_language refused although its files are there -- its tables are
+// not ones the game can take (b3asset/language.h game_global, head_ok; the file and what is wrong are in the log); empty
+// when it was not refused so
+std::string language_problem();
+// discfix: a mod's DATA/GLOBALUS.BIN or HEADUS.BIN answers for the game's text (set_overlay)
+bool text_from_mod();
+// jpdisc: the game draws in the Japanese disc's font: a table it gets is language.h japanese_font_fixed's (set before
+// set_language)
+void set_japanese_font(bool on);
 // 1.1: the code of the language whose GLOBAL table the game reads (set_language, and no mod's GLOBALUS.BIN over it);
 // empty: the disc's own (or a mod's) text
 std::string language_text();
@@ -52,6 +63,10 @@ std::string language_text();
 // default). False when nothing would be redirected (no such language, or no banks in dj_root).
 bool set_dj_voice(const std::string& dj_root, const std::string& code);
 std::string dj_voice();   // the DJ's language set ("GE"), "" for the English DJ
+// eudisc (1.6.0): a European disc's English movies it lacks (the Fr/De/It disc: OVID/ENGLIS30.M2V, TRC_ENG.M2V,
+// TRD_ENG.M2V) come from its `tag` language's (FRA GER ITA SPA DUT SWE: FRENCH30.M2V, TRC_FRA.M2V ...); its English DJ
+// banks it lacks, from the DJ language set_dj_voice gave with the disc as the root. Empty tag: none (the default)
+void set_disc_movies(const std::string& tag);
 // 1.3.0: the imported languages' folder (<preferences>/languages). The race training's localized pictures
 // (OVID/TRC_<FRA|GER|ITA|SPA>.M2V, TRD_...: the game names them only when tools/native/training_voice.h picks a
 // language's training movie) are its VIDEO/<code>/OVID files when imported, else the US disc's English pictures
@@ -61,8 +76,18 @@ void set_languages_root(const std::string& root);
 // empty: the English DJ), and whether the imported training pictures are used (a run recorded with the English ones
 // plays them: use_training_pictures(false)); training_pictures(code): that language's pictures are imported and read.
 std::string dj_banks(const std::string& disc);   // `disc`: the game folder or image (UTF-8)
+// twoplayer: the same, for a DJ at `dj_root` in language `code`, without setting anything (the planner's: what another
+// LANGUAGE / VOICES setting would give, tools/native/language_plan.h); "" when that root has no such voice
+std::string dj_banks_for(const std::string& dj_root, const std::string& code, const std::string& disc);
+// twoplayer (eudisc): what the DJ plays, wherever its files come from -- the session identity's, so the disc's own DJ
+// and the same DJ imported from that disc compare equal: "<count>:<FNV-1a 64 of the played files' names (the language
+// letter as '?') and sizes>", the played files being the language's files on the disc itself when it has them, else the
+// imported ones the English banks are redirected to; "" the English DJ. dj_content: the run's (after dj_banks' choice)
+std::string dj_content(const std::string& disc);
+std::string dj_content_for(const std::string& dj_root, const std::string& code, const std::string& disc);
 void use_training_pictures(bool imported);
 bool training_pictures(const std::string& code);
+bool training_pictures_in(const std::string& languages_root, const std::string& code);   // (the same, for a given root)
 // B3_DJ_LOG=1 (checks): each DJ bank opened (English or a language's) and OVID/MOVIE.RWS (the training narration) is traced: every line (segment) the stream
 // source seeks to, with the VBlank, and how many of its bytes were read before the next seek or the close
 // ("dj: VBlank <v>: <bank> line <k> (<n> bytes) starts", "dj: <bank> line <k>: <r> of <n> bytes read").
@@ -79,17 +104,29 @@ struct File {
     void close() { *this = File{}; }
     bool is_open() const { return file.is_open(); }
     // `n` bytes at `offset`, all inside the file. A short read is retried (a host file system under load returns them:
-    // the 9P mount of /mnt/c); fatal, with what came back, when the bytes never come.
+    // the 9P mount of /mnt/c), an error that can pass after waits (readbackoff, disc_retry.h: 10 ms doubling, ~2 s);
+    // fatal, with what came back, when the bytes never come.
     void read(std::uint64_t offset, void* dst, std::size_t n) const;
+    mutable bool waited_said = false;   // readbackoff: a read of it waited (said once)
 };
 
 // RW Audio's IOP file reads: handles >= 0 (-1: not on the disc); seek whence 0 start / 1 current / 2 end, the new
 // position or -1; read from the position, the bytes read (0 at the end) or -1 for a bad handle.
 int open(const std::string& guest_path);
+// streamslow: a stream the game will open, its header and segments' starts read ahead now (ReadAhead::warm); nothing
+// when it is not on the disc
+void warm(const std::string& guest_path, std::uint64_t lead = 0);   // (ReadAhead::warm's)
 std::int64_t size(int handle);
 std::int64_t seek(int handle, std::int64_t offset, int whence);
 std::int64_t read(int handle, void* dst, std::uint32_t bytes);
 void close(int handle);
+
+// eu2p (two-player US + European, tools/native/dmgrig.h): bytes that stand in for some files' own while a session runs,
+// by the host file a disc path resolves to (resolve above). Every File opened after this for one of them reads the
+// patched bytes (the game's plain reads, its file system's preloads and read-ahead all go through it). Set before the
+// game starts; an empty map: none (the default).
+void set_session_patches(std::map<std::string, std::shared_ptr<const b3asset::disc::Patches>> by_host);
+std::size_t session_patched_files();
 
 }  // namespace b3native::platform::disc
 

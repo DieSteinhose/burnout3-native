@@ -215,9 +215,10 @@ using namespace b3gen_ResetData__13CB3CrashComboFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003640C0(b3host::gp<void> self) { self.cast<b3gen_ResetData__13CB3CrashComboFv::CB3CrashCombo>()->ResetData(); }
+void b3direct_003640C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_ResetData__13CB3CrashComboFv::CB3CrashCombo>()->ResetData(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ResetData__13CB3CrashComboFv[] = {
-    B3_NATIVE_ROW("ResetData__13CB3CrashComboFv", 0x003640C0u, 420u, b3gen_003640C0, nonmatching),
+    B3_NATIVE_ROW_D("ResetData__13CB3CrashComboFv", 0x003640C0u, 420u, b3gen_003640C0, nonmatching, b3direct_003640C0, "P:V"),
 };

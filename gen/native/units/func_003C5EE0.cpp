@@ -119,15 +119,16 @@ using namespace b3gen_func_003C5EE0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003C5EE0(b3host::gp<void> a0) { func_003C5EE0(a0.cast<UnkStruct_003C5EE0>()); }
 static const bool b3reg_0_003C5EE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003C5EE0 *) -> decltype(func_003C5EE0(std::declval<UnkStruct_003C5EE0 *>()))>(&func_003C5EE0)), 0x003C5EE0u);   // native2: callback address
+void b3direct_003C5EE0(const void* a0_d) { b3host::hp a0{a0_d}; func_003C5EE0(a0.cast<UnkStruct_003C5EE0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003C5EE0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_func_003C5EE0::UnkStruct_003C5EE0_4::vfunc_4C() -> decltype(vfunc_4C()) { return b3host::vcall_this<decltype(vfunc_4C())>(this, offsetof(b3gen_func_003C5EE0::UnkStruct_003C5EE0_4, b3_vptr), 0x4Cu); }   // T13 virtual, slot 0x4C
+inline auto b3gen_func_003C5EE0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_func_003C5EE0::UnkStruct_003C5EE0_4::vfunc_4C() -> decltype(vfunc_4C()) { return b3host::vcall_direct<decltype(vfunc_4C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003C5EE0::UnkStruct_003C5EE0_4, b3_vptr), 0x4Cu); }   // T13 virtual, slot 0x4C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003C5EE0[] = {
-    B3_NATIVE_ROW("func_003C5EE0", 0x003C5EE0u, 208u, b3gen_003C5EE0, matched),
+    B3_NATIVE_ROW_D("func_003C5EE0", 0x003C5EE0u, 208u, b3gen_003C5EE0, matched, b3direct_003C5EE0, "P:V"),
 };

@@ -1,5 +1,6 @@
 // The launcher's showroom picture: src/b3launcher/showroom_view.h.
 #include "showroom_view.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include "b3asset/car.h"
 #include "b3asset/carpaint.h"
@@ -68,6 +69,7 @@ void disc_mesh(float cx, float cz, float y, float rx, float rz, int n, const std
 struct View::Impl {
     std::unique_ptr<b3gfx::Device> dev;
     bool tried = false;
+    int msaa = 8;   // showroomaa: the game's ANTI-ALIASING (set_msaa)
     std::string fail;
     // the loaded car
     bool loaded = false;
@@ -110,7 +112,7 @@ bool View::ready(std::string* why) {
     if (!p.tried) {
         p.tried = true;
         b3gfx::Options opt;
-        opt.msaa = 8;
+        opt.msaa = p.msaa;   // showroomaa: the game's ANTI-ALIASING (was 8 whatever it said)
         p.dev = b3gfx::Device::create(nullptr, opt, &p.fail);
         if (!p.dev && p.fail.empty()) p.fail = "no GPU device";
         if (p.dev) b3asset::set_hd_compressed(p.dev->supports_bc());   // hdgpu
@@ -120,6 +122,17 @@ bool View::ready(std::string* why) {
     }
     if (!p.dev && why) *why = p.fail;
     return p.dev != nullptr;
+}
+
+bool View::set_msaa(int samples) {
+    const int n = samples >= 8 ? 8 : samples >= 4 ? 4 : samples >= 2 ? 2 : 1;
+    if (n == p_->msaa) return false;
+    if (!p_->tried) { p_->msaa = n; return false; }   // (no device yet: made at this count)
+    std::printf("[b3launcher] showroom: ANTI-ALIASING now %s: the device made again\n", n > 1 ? ("MSAA " + std::to_string(n)).c_str() : "off");
+    std::fflush(stdout);
+    p_ = std::make_unique<Impl>();   // (the device and everything loaded on it dropped; set_hd / set_paint are set again before a load)
+    p_->msaa = n;
+    return true;
 }
 
 const char* View::driver() const { return p_->dev ? p_->dev->driver_name() : "none"; }
@@ -163,7 +176,7 @@ bool View::load(const fs::path& game_dir, const CarEntry& c, int paint, std::str
     if (!ready(why)) return false;
     std::vector<std::uint8_t> bytes;
     if (!disc::read_file(c.file, bytes)) {
-        if (why) *why = "cannot read " + c.file.string();
+        if (why) *why = b3settings::fill("cannot read {}", {c.file.string()});
         return false;
     }
     // the paint count and the bounds from the car as the game assembles it (the parts at their frames)

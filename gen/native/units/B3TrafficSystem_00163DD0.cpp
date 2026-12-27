@@ -63,9 +63,10 @@ using namespace b3gen_B3TrafficSystem_00163DD0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00163DD0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3TrafficSystem_00163DD0::CB3TrafficSystem>()->AddToDeadTrafficParamList(a0.cast<CB3TrafficParam>()); }
+void b3direct_00163DD0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3TrafficSystem_00163DD0::CB3TrafficSystem>()->AddToDeadTrafficParamList(a0.cast<CB3TrafficParam>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficSystem_00163DD0[] = {
-    B3_NATIVE_ROW("AddToDeadTrafficParamList__16CB3TrafficSystemFP15CB3TrafficParam", 0x00163DD0u, 180u, b3gen_00163DD0, matched),
+    B3_NATIVE_ROW_D("AddToDeadTrafficParamList__16CB3TrafficSystemFP15CB3TrafficParam", 0x00163DD0u, 180u, b3gen_00163DD0, matched, b3direct_00163DD0, "PG:V"),
 };

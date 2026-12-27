@@ -94,8 +94,9 @@ using namespace b3gen_B3CrashActionDirector_001AE500;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AE500(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<b3gen_B3CrashActionDirector_001AE500::CB3CrashActionDirector>()->StartTrafficCrashing(a0.cast<CB3TrafficPhysics>(), a1); }
+void b3direct_001AE500(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_B3CrashActionDirector_001AE500::CB3CrashActionDirector>()->StartTrafficCrashing(a0.cast<CB3TrafficPhysics>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3CrashActionDirector_001AE500::CB3TrafficPhysics::vfunc_10(int p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_this<decltype(vfunc_10(p0, p1))>(this, offsetof(b3gen_B3CrashActionDirector_001AE500::CB3TrafficPhysics, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x10
+inline auto b3gen_B3CrashActionDirector_001AE500::CB3TrafficPhysics::vfunc_10(int p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_10(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3CrashActionDirector_001AE500::CB3TrafficPhysics, b3_vptr), 0x10u, p0, p1); }   // T13 virtual, slot 0x10

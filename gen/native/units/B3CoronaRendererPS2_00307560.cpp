@@ -52,9 +52,10 @@ using namespace b3gen_B3CoronaRendererPS2_00307560;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00307560(b3host::gp<void> self) { return self.cast<b3gen_B3CoronaRendererPS2_00307560::CB3CoronaDynamicArray>()->Prepare(); }
+std::uint64_t b3direct_00307560(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3CoronaRendererPS2_00307560::CB3CoronaDynamicArray>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CoronaRendererPS2_00307560[] = {
-    B3_NATIVE_ROW("Prepare__21CB3CoronaDynamicArrayFv", 0x00307560u, 184u, b3gen_00307560, matched),
+    B3_NATIVE_ROW_D("Prepare__21CB3CoronaDynamicArrayFv", 0x00307560u, 184u, b3gen_00307560, matched, b3direct_00307560, "P:I"),
 };

@@ -52,9 +52,10 @@ using namespace b3gen_GetMatrix__17CB3CameraKeyFrameFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00446A90(b3host::gp<void> ret, b3host::gp<void> self) { *ret.cast<::GtMathPs2::CGtMatrix3x4>() = self.cast<b3gen_GetMatrix__17CB3CameraKeyFrameFv::CB3CameraKeyFrame>()->GetMatrix(); }
+void b3direct_00446A90(const void* ret_d, const void* self_d) { b3host::hp ret{ret_d}; b3host::hp self{self_d}; *ret.cast<::GtMathPs2::CGtMatrix3x4>() = self.cast<b3gen_GetMatrix__17CB3CameraKeyFrameFv::CB3CameraKeyFrame>()->GetMatrix(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetMatrix__17CB3CameraKeyFrameFv[] = {
-    B3_NATIVE_ROW("GetMatrix__17CB3CameraKeyFrameFv", 0x00446A90u, 1280u, b3gen_00446A90, nonmatching),
+    B3_NATIVE_ROW_D("GetMatrix__17CB3CameraKeyFrameFv", 0x00446A90u, 1280u, b3gen_00446A90, nonmatching, b3direct_00446A90, "PP:V"),
 };

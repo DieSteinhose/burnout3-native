@@ -32,9 +32,10 @@ using namespace b3gen_GtTimer_001D3C90;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001D3C90(b3host::gp<void> a0) { return Prepare__8CGtTimerFv(a0.cast<UnkStruct_1D3C_a164>()); }
 static const bool b3reg_0_001D3C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_1D3C_a164 *) -> decltype(Prepare__8CGtTimerFv(std::declval<UnkStruct_1D3C_a164 *>()))>(&Prepare__8CGtTimerFv)), 0x001D3C90u);   // native2: callback address
+std::uint64_t b3direct_001D3C90(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__8CGtTimerFv(a0.cast<UnkStruct_1D3C_a164>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtTimer_001D3C90[] = {
-    B3_NATIVE_ROW("Prepare__8CGtTimerFv", 0x001D3C90u, 76u, b3gen_001D3C90, matched),
+    B3_NATIVE_ROW_D("Prepare__8CGtTimerFv", 0x001D3C90u, 76u, b3gen_001D3C90, matched, b3direct_001D3C90, "P:I"),
 };

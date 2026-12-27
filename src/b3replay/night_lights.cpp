@@ -2,6 +2,8 @@
 // code is View's as it was, with View's state passed in.
 #include "night_lights.h"
 #include "lights_file.h"
+#include "window_detect.h"
+#include "lights_baked.h"   // lightsbake: the port's night lights, compiled in
 #include "b3port/fileio.h"
 #include "b3port/user_dir.h"
 
@@ -215,6 +217,25 @@ bool head_face_fits(const float uv[4], float ulo, float uhi, float vlo, float vh
     return ulo >= uv[0] - gu && uhi <= uv[2] + gu && vlo >= uv[1] - gv && vhi <= uv[3] + gv;
 }
 
+// a street lamp's tint by its table entry (NightLampName::tint)
+static constexpr float kTint[3][3] = {{1.0f, 0.62f, 0.30f}, {1.0f, 0.86f, 0.66f}, {0.85f, 0.93f, 1.0f}};
+
+const float* lamp_table_tint(const std::string& region, const std::string& texture) {
+    for (const NightLampName& e : night_lamp_names(region))
+        if (texture == e.name) return kTint[std::clamp(e.tint, 0, 2)];
+    return nullptr;
+}
+
+void tint_lamp_heads(const std::string& region, WindowLooks& looks) {
+    for (auto& [tex, w] : looks) {
+        if (!(w.has & LightLine::kLampHeads)) continue;
+        const float* t = lamp_table_tint(region, tex);
+        if (!t) continue;   // (not a street lamp: a tunnel's, a sign's floodlight -- as they were)
+        if (!w.lamp_rgb_set) std::memcpy(w.lamp_rgb, t, sizeof w.lamp_rgb);
+        if (!(w.has & LightLine::kSignLevel)) { w.has |= LightLine::kSignLevel; w.sign_level = head_strength(); }
+    }
+}
+
 void build_lamps(const b3asset::Model& m, const std::string& region, const std::string& route, bool fittings_only,
                  std::vector<NightStreet>& night_streets_out, const std::vector<NightLampName>* names,
                  std::set<std::array<int, 3>>* head_cells, bool flat_heads, std::set<std::array<int, 3>>* painted_cells) {
@@ -231,7 +252,7 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
     std::map<Key, float> ground;   // the lowest listed point per cell (lamp and post triangles alike)
     std::vector<std::array<float, 3>> pts;   // (for the arm's tip: every lamp vertex, by cell)
     std::map<Key, std::vector<std::uint32_t>> cell_pts;
-    // lampsign2 (the owner's ask): a texture with two or more head squares (Chicago's GrnLpst_03: the lens under the head
+    // lampsign2 (the rule): a texture with two or more head squares (Chicago's GrnLpst_03: the lens under the head
     // and a strip the head's sides share with the whole arm) -- a face counts only touching (kHeadTouch) a face of another
     // of its squares: the head, where they meet; the arm and the pole's bits alone are no lamp and do not glow
     struct HeadFace { float lo[3], hi[3]; int rect; std::size_t draw; std::uint32_t first; };
@@ -335,7 +356,7 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
             }
             std::map<std::size_t, unsigned> rects;   // (a fitting's squares, a bit each)
             for (std::size_t j = 0; j < fs.size(); ++j) rects[root(j)] |= 1u << std::min(fs[j].rect, 31);
-            // (lampsign3, the owner's: a fitting of one square counts when it is a box, kHeadBox or more every way -- a head
+            // (lampsign3: a fitting of one square counts when it is a box, kHeadBox or more every way -- a head
             // of the strip alone; the banners' rods and flat bits on Chicago's posts, sharing the strip, are thin or flat)
             std::map<std::size_t, std::array<float, 6>> box;
             for (std::size_t j = 0; j < fs.size(); ++j) {
@@ -499,7 +520,7 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
                                    (l->painted || (!addon.empty() && addon.count({std::size_t(&d - m.draws.data()), i})));
             // (painttube: a larger face's glow is the painted square's coverage below, not the face's whole box)
             if (lamp && head_cells && l->kind == NightLampName::kHead) {
-                // lampsign (the owner's ask): the cells a head's face covers, kHeadCell apart, a little wider -- the emissive
+                // lampsign (the rule): the cells a head's face covers, kHeadCell apart, a little wider -- the emissive
                 // pass lights the square there alone (Chicago's speed signs share the head's corner of the texture: the whole
                 // sign one face, its middle outside the square, so no lamp and no cells there)
                 float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f};
@@ -539,7 +560,6 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
             }
         }
     }
-    static const float kTint[3][3] = {{1.0f, 0.62f, 0.30f}, {1.0f, 0.86f, 0.66f}, {0.85f, 0.93f, 1.0f}};
     for (auto& [key, c] : cells) {
         if (c.used) continue;
         // join neighbouring cells (flood fill): the group's bounds, its highest point, its cells
@@ -571,7 +591,7 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
             base[0] = pos[0];
             base[1] = pos[2];
         } else {
-            // the post (owner, round 3e: the light at the lens): its base is the x / z of its lowest point (the pole's
+            // the post (round 3e: the light at the lens): its base is the x / z of its lowest point (the pole's
             // foot; for an arm in a group of its own, where it leaves the pole); its tip the point of its upper half
             // furthest out from the base. Out 1 m or more (an arm): the lens is the bottom of the head there (the lowest
             // point within 0.9 m of the tip, x / z its mean), 0.1 m under it. Else (a straight post, the head on top):
@@ -636,7 +656,7 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
         l.kind = std::uint8_t(g.kind);
         l.unit = g.unit;
         if (g.kind == NightLampName::kHead) {
-            // nightwin2 (the owner's ask: a head marked on its texture lights down in its own shape): the head's footprint
+            // nightwin2 (the rule: a head marked on its texture lights down in its own shape): the head's footprint
             // seen from above -- its points' main axis over x / z, its length along it and its width across -- kept for
             // the lights file's heads (build_head_lamps: their square pool)
             double n = 0, mx = 0, mz = 0, cxx = 0, czz = 0, cxz = 0;
@@ -674,7 +694,7 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
         }
         if (!merged) night_streets.push_back(l);
     }
-    // (owner, round 3c) an arm lamp whose pole and arm fall in two groups (the arm's cells not next to the pole's) gave
+    // (round 3c) an arm lamp whose pole and arm fall in two groups (the arm's cells not next to the pole's) gave
     // two lamps: the pole's at its top (the bend) and the arm's at the head. A tall group (a pole: 3 m or more high)
     // with a short one (the arm or the head) within 12 m across (motorway arms reach 7-9 m) and 2.5 m in height is the same
     // lamp: the short one stays (lamps stand 25-40 m apart)
@@ -1151,6 +1171,72 @@ std::array<std::uint8_t, 3> night_window_grid(const b3asset::Texture& tx) {
     return {std::uint8_t(std::clamp(mean * 255.0, 8.0, 255.0)), runs(col), runs(row)};
 }
 
+// ---- autowin: a windows facade's panes from its SD texture ----------------------------------------------------------
+
+AutoWindows auto_windows(const b3asset::Texture& tx, const std::vector<std::array<float, 4>>& not_windows) {
+    const std::vector<b3asset::Image>& lv = !tx.original.empty() ? tx.original : tx.levels;   // (the SD texels)
+    if (lv.empty() || lv[0].rgba.empty() || lv[0].w < 8 || lv[0].h < 8) return {};
+    const b3asset::Image& im = lv[0];
+    // the cache: the name, the size, the texels' FNV-1a and the regions left alone (a mod's texture of the same name has
+    // other texels: read again)
+    std::uint64_t h = 1469598103934665603ull;
+    const auto mix = [&h](const void* p, std::size_t n) {
+        const auto* b = static_cast<const std::uint8_t*>(p);
+        for (std::size_t i = 0; i < n; ++i) { h ^= b[i]; h *= 1099511628211ull; }
+    };
+    mix(tx.name.data(), tx.name.size());
+    mix(&im.w, sizeof im.w);
+    mix(&im.h, sizeof im.h);
+    mix(im.rgba.data(), im.rgba.size());
+    for (const auto& r : not_windows) mix(r.data(), sizeof r);
+    static std::mutex m;
+    static std::map<std::uint64_t, AutoWindows> cache;
+    {
+        std::lock_guard<std::mutex> lk(m);
+        if (const auto it = cache.find(h); it != cache.end()) return it->second;
+    }
+    AutoWindows out;
+    const WindowDetect d = detect_windows(im.rgba.data(), im.w, im.h, not_windows);
+    if (!d.rects.empty() && !d.options.empty()) {
+        out.confidence = std::clamp(d.options[0].score / float(d.rects.size()), 0.0f, 1.0f);
+        out.kind = d.options[0].kind;
+        if (out.confidence >= kAutoWindowsMinConfidence && int(d.rects.size()) <= kMaxWinRects) out.rects = d.rects;
+    }
+    std::lock_guard<std::mutex> lk(m);
+    return cache.emplace(h, std::move(out)).first->second;
+}
+
+int autowin_mode(const char* e) {
+    // the default 0 (2026-12-14): the windows drawn in the lights editor are cells on the texture's grid; an automatic
+    // reading must not replace that grid until it keeps the cells drawn on it
+    if (!e || !*e) return 0;
+    return *e == '1' ? 1 : *e == '2' ? 2 : 0;
+}
+
+int add_auto_windows(const std::vector<const b3asset::Texture*>& textures, const std::vector<std::string>& list, WindowLooks& looks,
+                     bool dark_unclear) {
+    int n = 0;
+    std::set<std::string> seen;
+    for (const b3asset::Texture* tx : textures) {
+        if (!tx || !seen.insert(tx->name).second || night_fixture_mode(list, tx->name) != 4) continue;
+        const auto w = looks.find(tx->name);
+        // (the files' own: rectangles drawn, or a grid chosen; a texture told it has none: kNotWindows over the whole)
+        if (w != looks.end() && (w->second.has & (LightLine::kWinRects | LightLine::kWinGrid))) continue;
+        AutoWindows a = auto_windows(*tx, w != looks.end() ? w->second.not_windows : std::vector<std::array<float, 4>>{});
+        if (a.rects.empty()) {
+            if (dark_unclear) looks[tx->name].auto_dark = true;
+            continue;
+        }
+        WindowLook& l = looks[tx->name];
+        l.rects = std::move(a.rects);
+        l.rect_shapes.clear();
+        l.has |= int(LightLine::kWinRects);
+        l.auto_rects = true;
+        ++n;
+    }
+    return n;
+}
+
 // Per frame (View::night_street_frame): the nearest of `lamps` within 120 m whose pool (`range`, the fade's far
 // distance, x the lamp's street_scale) is not wholly outside the view (`vp`: the frame's view_proj), at most `cap`, into
 // `out`; the count
@@ -1356,6 +1442,15 @@ void lamp_coronas(const Camera& cam, const float lamp_corona[3], const std::vect
         quads.push_back(q);
     };
     for (const NightStreet& l : night_streets) {
+        if (l.head_glow) {   // headtint
+            const float a = ua(l.unit);
+            float u[3], v[3];
+            lens_vectors(l, u, v);
+            for (int k = 0; k < 3; ++k) { u[k] *= 2.4f; v[k] *= 2.4f; }
+            const float at[3] = {l.pos[0], l.pos[1] + 0.1f + 0.5f * l.extent, l.pos[2]};   // (the head's middle: the lamp is just under it)
+            if (a > 0.0f) quad(at, u, v, l.colour, 0.55f * l.gain * a, 0.15f);
+            continue;
+        }
         if (!l.glow) continue;   // (nightlights6: a beam head: no glow sprite)
         const float a = ua(l.unit);
         if (!(a > 0.0f)) continue;
@@ -1493,7 +1588,7 @@ void apply_lights(const LightsFile& f, const std::string& version, std::vector<N
         else if (l.kind == LightLine::kFlood) { i = nearest(bp0, l.at); claim = &bclaim; }
         else if (l.kind == LightLine::kGlow) { i = nearest(gp0, l.at); claim = &gclaim; }
         const bool twice = i >= 0 && (*claim)[std::size_t(i)];
-        // (Fable's review: a found light this file's `generated off` removed -- only that marks a light gone before this
+        // (review: a found light this file's `generated off` removed -- only that marks a light gone before this
         //  loop -- is not changed or removed again: the line said so as stale, not counted as done)
         const bool off = i >= 0 && !twice && (l.kind == LightLine::kLamp ? lgone : l.kind == LightLine::kFlood ? bgone : ggone)[std::size_t(i)];
         if (i < 0 || twice || off) {
@@ -1622,7 +1717,7 @@ void apply_lights(const LightsFile& f, const std::string& version, std::vector<N
         }
     }
     if (stale_count > kMaxErrors) r.stale.push_back("and " + std::to_string(stale_count - kMaxErrors) + " more lines matching no light");
-    // (Fable: a ceiling across the layers -- after each, a kind's lights at most kMaxLightsPerKind, the rest left out)
+    // (review: a ceiling across the layers -- after each, a kind's lights at most kMaxLightsPerKind, the rest left out)
     const auto cap = [&](auto& v, const char* what) {
         if (v.size() <= kMaxLightsPerKind) return;
         r.notes.push_back("more than " + std::to_string(kMaxLightsPerKind) + " " + what + ": the rest left out");
@@ -1670,6 +1765,12 @@ void set_mod_lights_folders(std::vector<std::string> folders) {
 
 bool read_text(const std::string& path, std::string& out, std::string* why, std::uintmax_t max) {
     namespace fs = std::filesystem;
+    if (path.rfind(kBakedPrefix, 0) == 0) {   // lightsbake: a file compiled into the renderer
+        for (const baked::File& f : baked::kFiles)
+            if (path.compare(std::strlen(kBakedPrefix), std::string::npos, f.rel) == 0) { out = f.text; return true; }
+        if (why) *why = "not among the built-in lights";
+        return false;
+    }
     std::error_code ec;
     const auto size = fs::file_size(b3io::u8path(path), ec);
     if (ec) { if (why) *why = "cannot read it"; return false; }
@@ -1685,14 +1786,11 @@ bool read_text(const std::string& path, std::string& out, std::string* why, std:
     return true;
 }
 
-std::vector<std::string> find_lights_files(const std::string& route) {
+namespace {
+// the lights folders, the lowest layer first: the port's own, the mods (the lowest priority first: a higher one goes
+// over it), the player's own, then $B3_NIGHT_LIGHT_FILES_DIR
+std::vector<std::filesystem::path> lights_dirs() {
     namespace fs = std::filesystem;
-    std::vector<std::string> out;
-    if (const char* e = std::getenv("B3_NIGHT_LIGHT_FILES"); e && *e == '0') return out;
-    const std::string rel = place_file(route);
-    if (rel.empty()) return out;
-    // the layers, the lowest first: the port's own, the mods (the lowest priority first: a higher one goes over it), the
-    // player's own, then $B3_NIGHT_LIGHT_FILES_DIR
     std::vector<fs::path> dirs;
     dirs.push_back(b3io::exe_dir() / "lights");
 #ifdef __APPLE__
@@ -1704,6 +1802,57 @@ std::vector<std::string> find_lights_files(const std::string& route) {
     }
     dirs.push_back(b3io::user_dir() / "lights");
     if (const char* e = std::getenv("B3_NIGHT_LIGHT_FILES_DIR"); e && *e) dirs.push_back(b3io::u8path(e));
+    return dirs;
+}
+}  // namespace
+
+// lightsbake: the port's night lights are compiled in (lights_baked.h) and are the port's own layer -- unless the program has
+// a lights folder of its own (beside it; the Mac app's Resources), which then replaces them whole (the lights editor's
+// way to try its files in the game, and a check's). B3_NIGHT_BAKED=0: the folders only, as before.
+static bool port_lights_folder() {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (fs::is_directory(b3io::exe_dir() / "lights", ec)) return true;
+#ifdef __APPLE__
+    if (fs::is_directory(b3io::exe_dir().parent_path() / "Resources" / "lights", ec)) return true;
+#endif
+    return false;
+}
+static bool baked_lights_on() {
+    const char* e = std::getenv("B3_NIGHT_BAKED");
+    return !(e && *e == '0') && !port_lights_folder();
+}
+// the built-in file of `rel` ("<region>/<place>.lights"; nullptr: none)
+static std::string slash_rel(std::string r) {   // (a Windows path's separators as the built-in names have them)
+    std::replace(r.begin(), r.end(), '\\', '/');
+    return r;
+}
+static const char* baked_rel(const std::string& rel) {
+    const std::string r = slash_rel(rel);
+    for (const baked::File& f : baked::kFiles)
+        if (r == f.rel) return f.rel;
+    return nullptr;
+}
+// a place's rank in the editor's order (lights_order.txt; places not in it after, in name order)
+static int baked_rank(const std::string& rel) {
+    const std::string place = rel.substr(0, rel.rfind('.'));
+    int i = 0;
+    for (const char* o : baked::kOrder) {
+        if (place == o) return i;
+        ++i;
+    }
+    return 1 << 20;
+}
+
+std::vector<std::string> find_lights_files(const std::string& route) {
+    namespace fs = std::filesystem;
+    std::vector<std::string> out;
+    if (const char* e = std::getenv("B3_NIGHT_LIGHT_FILES"); e && *e == '0') return out;
+    const std::string rel = place_file(route);
+    if (rel.empty()) return out;
+    if (baked_lights_on())   // lightsbake: the port's own layer, built in (no folder of the program's own)
+        if (const char* r = baked_rel(rel)) out.push_back(std::string(kBakedPrefix) + r);
+    const std::vector<fs::path> dirs = lights_dirs();
     std::error_code ec;
     for (const fs::path& d : dirs) {
         const fs::path p = d / b3io::u8path(rel);
@@ -1715,8 +1864,73 @@ std::vector<std::string> find_lights_files(const std::string& route) {
     return out;
 }
 
+LightsFile shared_texture_lines(const std::string& route, const std::vector<std::string>& extra_roots, std::vector<std::string>* from) {
+    namespace fs = std::filesystem;
+    LightsFile out;
+    if (const char* e = std::getenv("B3_NIGHT_LIGHT_FILES"); e && *e == '0') return out;
+    if (const char* e = std::getenv("B3_NIGHT_SHARED_TEXTURES"); e && *e == '0') return out;
+    const std::string rel = place_file(route);
+    if (rel.empty()) return out;
+    const fs::path relp = b3io::u8path(rel);
+    std::vector<fs::path> roots = lights_dirs();
+    for (const std::string& r : extra_roots) roots.push_back(b3io::u8path(r));
+    // review: ordered by layer first (the port's, the mods', the player's own: a later one's line wins, as the place's
+    // own files are layered), then by file time within a layer -- by time alone a newer port file (an update) went over
+    // the player's own edit. The same file reached from two roots counts once, in the higher layer.
+    // lightsbake: the built-in files are the lowest layer (when the program has no lights folder), in the editor's own
+    // order (lights_order.txt: the files' save times, kept once -- a checkout or an unzip gives every file the
+    // same time, and the order then fell back to the folder's listing); a folder's files by their times, as the editor
+    struct F { std::size_t layer; int rank; fs::file_time_type t; std::string path; };
+    std::vector<F> files;
+    const std::string own = slash_rel(rel), region = own.substr(0, own.find('/') + 1);   // ("US/")
+    if (baked_lights_on() && region.size() > 1)
+        for (const baked::File& f : baked::kFiles) {
+            const std::string r = f.rel;
+            if (r.compare(0, region.size(), region) == 0 && r != own)
+                files.push_back({0, baked_rank(r), {}, std::string(kBakedPrefix) + r});
+        }
+    for (std::size_t layer = 0; layer < roots.size(); ++layer) {
+        std::error_code ec;
+        const fs::path dir = roots[layer] / relp.parent_path();
+        if (!fs::is_directory(dir, ec)) continue;
+        // (review: the error_code form throughout: a range-for's ++ throws on an error in mid-listing)
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+            const fs::directory_entry& de = *it;
+            std::error_code fe;
+            if (!de.is_regular_file(fe) || de.path().extension() != ".lights" || de.path().filename() == relp.filename()) continue;
+            const std::string p = b3io::u8string(de.path());
+            const fs::file_time_type t = de.last_write_time(fe);
+            bool have = false;
+            for (F& f : files)
+                if (!have && f.path.rfind(kBakedPrefix, 0) != 0 && fs::equivalent(b3io::u8path(f.path), de.path(), fe)) { f.layer = layer + 1; f.t = t; have = true; }
+            if (!have) files.push_back({layer + 1, 0, t, p});   // (lightsbake: the built-in layer is 0)
+        }
+    }
+    std::stable_sort(files.begin(), files.end(), [](const F& a, const F& b) {
+        return a.layer != b.layer ? a.layer < b.layer : a.rank != b.rank ? a.rank < b.rank : a.t < b.t;
+    });
+    for (const F& f : files) {
+        std::string text;
+        LightsFile lf;
+        if (!read_text(f.path, text) || !parse_lights(text, lf)) continue;
+        int n = 0;
+        for (LightLine& l : lf.lines)
+            if (l.op == LightLine::kTexture && l.only.empty()) { out.lines.push_back(std::move(l)); ++n; }
+        if (n && from) from->push_back(f.path + ": " + std::to_string(n) + " texture line(s)");
+    }
+    return out;
+}
+
 std::vector<LightsLayer> read_lights_layers(const std::string& route, std::vector<std::string>* log) {
     std::vector<LightsLayer> out;
+    {   // lightshare: the region's other places' texture lines, the lowest layer
+        LightsLayer sh;
+        sh.path = kSharedLayerPath;
+        std::vector<std::string> from;
+        sh.file = shared_texture_lines(route, {}, &from);
+        if (log) for (const std::string& f : from) log->push_back("lights: shared textures from " + f);
+        if (!sh.file.lines.empty()) out.push_back(std::move(sh));
+    }
     for (const std::string& path : find_lights_files(route)) {
         std::string text, why;
         LightsLayer l;
@@ -1935,7 +2149,7 @@ void apply_window_looks(const LightsFile& f, const std::string& version, WindowL
             w.lamp_aim = l.lamp_aim;
             w.lamp_painted = l.lamp_painted;   // (painted)
         }
-        if (l.has & LightLine::kLampColour) std::memcpy(w.lamp_rgb, l.lamp_colour, sizeof w.lamp_rgb);
+        if (l.has & LightLine::kLampColour) { std::memcpy(w.lamp_rgb, l.lamp_colour, sizeof w.lamp_rgb); w.lamp_rgb_set = true; }
         if (l.has & LightLine::kSignLevel) w.sign_level = l.sign_level;
         w.has |= int(l.has & (LightLine::kWinLit | LightLine::kWinLevel | LightLine::kWinSeed | LightLine::kWinTint | LightLine::kWinGrid |
                               LightLine::kWinRects | LightLine::kWinSigns | LightLine::kSignLevel | LightLine::kNotWindows |
@@ -2047,7 +2261,7 @@ void add_window_rects(const WindowLooks& looks, WindowTable& out) {
         t[at + 1] = std::uint8_t(v & 0xFF);
     };
     for (const auto& [name, l] : looks) {
-        // nightwin2 (the owner's ask): a lamp head's rect (heads=) glows as a lit lamp: a sign flagged a lamp (its glow
+        // nightwin2 (the rule): a lamp head's rect (heads=) glows as a lit lamp: a sign flagged a lamp (its glow
         // the lamp's colour over the texture's detail), not a ball
         const bool heads = (l.has & LightLine::kLampHeads) && !l.lamp_heads.empty();
         const bool wins = (l.has & LightLine::kWinRects) && !l.rects.empty();
@@ -2061,7 +2275,7 @@ void add_window_rects(const WindowLooks& looks, WindowTable& out) {
                 all.push_back(l.signs[k]);
                 flags.push_back(std::uint8_t((k < l.sign_shapes.size() ? l.sign_shapes[k] : 0) | 4));
             }
-        // beamface (the owner's AS floodlight hoods, shining up at the signs: the lens on top and the housing's underside
+        // beamface (AS floodlight hoods, shining up at the signs: the lens on top and the housing's underside
         // share the texels and both glowed): a beam head (light=beam) aimed up or down glows only on the faces turned that
         // way -- bits 4-5: 1 up, 2 down (aim=manual, a globe: every face)
         const std::uint8_t face = (l.lamp_light == 1 && l.lamp_aim != 2) ? std::uint8_t(l.lamp_aim == 1 ? 1 : 2) : std::uint8_t(0);
@@ -2083,7 +2297,7 @@ void add_window_rects(const WindowLooks& looks, WindowTable& out) {
             v[1] = (v[1] & ~3u) | ((flags[std::size_t(k)] >> 4) & 3u);   // (beamface: the faces it glows on)
             qf[std::size_t(k)] = {float(v[0] & ~3u) / 65535.0f, float(v[1] & ~3u) / 65535.0f, float(v[2] & ~1u) / 65535.0f, float(v[3] & ~1u) / 65535.0f};
         }
-        // the pane grid (the mask, nightlights6 + the owner's pick): per cell of a G x G grid over the texture's square
+        // the pane grid (the mask, nightlights6 + the pick): per cell of a G x G grid over the texture's square
         // the windows that reach into it, and the signs, at most kGridPanes each -- the shader fetches its cell and
         // tests those alone (the same shapes, edges and nearest-centre rule as a search of every rectangle). G the
         // smallest of 32 .. kMaxGrid with no cell over kGridPanes (else the largest: those cells keep their first two)
@@ -2148,7 +2362,7 @@ void add_window_rects(const WindowLooks& looks, WindowTable& out) {
 }
 
 void window_tag(b3gfx::DrawItem& it, std::uint8_t mode, const std::string& name, const WindowLooks& looks, const WindowTable& table) {
-    // nightlights6: the texture's opacity at night (the owner's override: 255 opaque, else its alpha x n / 32; 0 as by day)
+    // nightlights6: the texture's opacity at night (the file's override: 255 opaque, else its alpha x n / 32; 0 as by day)
     it.night_alpha = 0;
     if (const auto w = looks.find(name); w != looks.end() && (w->second.has & LightLine::kNightAlpha))
         it.night_alpha = w->second.night_alpha <= 0.0f ? std::uint8_t(255) : std::uint8_t(std::clamp(std::lround(w->second.night_alpha * 32.0f), 1L, 254L));
@@ -2162,6 +2376,9 @@ void window_tag(b3gfx::DrawItem& it, std::uint8_t mode, const std::string& name,
         else if (mode == 0) it.night_emissive = mode = 9;   // (signs only, an unlit texture: the draw lights them, nothing else;
                                                             //  a windows kind keeps its grid, the signs on it)
     }
+    // autowin: a windows facade with no clear reading, left dark (B3_NIGHT_AUTOWIN 2)
+    if (mode == 4 && it.night_rect_count == 0)
+        if (const auto w = looks.find(name); w != looks.end() && w->second.auto_dark) { it.night_emissive = 0; mode = 0; }
     if (const auto w = looks.find(name); w != looks.end() && (w->second.has & LightLine::kSignLevel))
         it.night_sign_level = std::uint8_t(std::clamp(std::lround(w->second.sign_level * 32.0f), 1L, 255L));
     if (mode != 4) {   // (nightwin2: a lamp head's glow colour in the windows' tint, unused by a draw without windows)
@@ -2171,8 +2388,6 @@ void window_tag(b3gfx::DrawItem& it, std::uint8_t mode, const std::string& name,
     }
     if (const auto w = looks.find(name); w != looks.end()) {
         const WindowLook& l = w->second;
-        if (l.has & LightLine::kWinLit) it.night_lit = std::uint8_t(std::clamp(std::lround(l.lit * 255.0f), 1L, 255L));
-        if (l.has & LightLine::kWinLevel) it.night_level = std::uint8_t(std::clamp(std::lround(l.level * 64.0f), 1L, 255L));
         if (l.has & LightLine::kWinSeed) it.night_seed = std::uint16_t(l.seed);
         if (l.has & LightLine::kWinTint) {
             it.night_tint = std::uint8_t(l.tint);
@@ -2185,6 +2400,16 @@ void window_tag(b3gfx::DrawItem& it, std::uint8_t mode, const std::string& name,
         }
     }
     if (const auto t = table.ids.find(name); t != table.ids.end()) it.night_win = t->second;
+    // winbright: more windows lit, and brighter, than the shader's own 0.42 and x1 (the night's buildings were dark beside the
+    // glass test's whole lit facades); the bloom's cap still holds each window under the glow
+    // (from the look each time, not from the item's last values: a draw can be tagged again). Only the lights files' own
+    // buildings: a facade the port lights by itself, with no line in them, keeps the shader's
+    if (const auto wl = looks.find(name); wl != looks.end()) {
+        const float lit = (wl->second.has & LightLine::kWinLit) ? wl->second.lit : kWindowsLit;
+        const float level = (wl->second.has & LightLine::kWinLevel) ? wl->second.level : 1.0f;
+        it.night_lit = std::uint8_t(std::clamp(std::lround(lit * 255.0f), 1L, 255L));
+        it.night_level = std::uint8_t(std::clamp(std::lround(level * kWindowsLevel * 64.0f), 1L, 255L));
+    }
 }
 
 int draw_unit(const b3asset::DrawRange& d) {
@@ -2425,7 +2650,7 @@ void build_head_lamps(const b3asset::Model& m, const std::string& region, const 
         build_lamps(m, region, route, false, got, &names, head_cells, true, painted_cells);   // (flathead: painted squares too)
         for (NightStreet& s : got) {
             s.manual = true;   // (the file's own: `generated off` keeps them)
-            // nightwin2 (the owner's ask): no glowing ball -- the part of the texture marked glows (its signs= rect) -- and
+            // nightwin2 (the rule): no glowing ball -- the part of the texture marked glows (its signs= rect) -- and
             // the light falls straight from the head in its own shape: a square pool turned and sized as the head (seen
             // from above), widening with the drop
             s.glow = false;
@@ -2445,7 +2670,10 @@ void build_head_lamps(const b3asset::Model& m, const std::string& region, const 
                     }
                 }
             }
+            const float* t = lamp_table_tint(region, tex);   // headtint
             if (line->has & LightLine::kLampColour) std::memcpy(s.colour, line->lamp_colour, sizeof s.colour);
+            else if (t) std::memcpy(s.colour, t, sizeof s.colour);
+            if (t) { s.gain *= head_strength(); s.head_glow = !line->lamp_painted && line->lamp_aim != 1; }
             out.push_back(s);
         }
         if (per_texture) (*per_texture)[tex] = int(got.size());

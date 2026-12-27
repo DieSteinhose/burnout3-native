@@ -8,6 +8,8 @@
 #include <string_view>
 
 #include "glyphdraw.h"
+#include "gameface.h"    // photolang: Japanese in the game's font
+#include "hud_words.h"   // photolang: the labels' words
 
 namespace b3replay {
 
@@ -41,6 +43,42 @@ float width(std::string_view s, float cap, float t) {
     return x;
 }
 
+// photolang: the label words (speedrun.cpp's rows begin with one; longest first, BEST LAP before BEST) in a language: the
+// word, English when it has letters past Latin-1 the game's font does not draw (or no font)
+constexpr HudWord kLabelWords[6] = {HudWord::kBestLap, HudWord::kNewBest, HudWord::kBest, HudWord::kLap, HudWord::kTime, HudWord::kFinish};
+bool beyond_latin1(std::string_view s) {
+    for (char16_t c : face_u16(s))
+        if (c > 0xFF) return true;
+    return false;
+}
+std::string label_word_in(int k, const std::string& lang, const GameFace* face) {
+    const std::string w = hud_word(kLabelWords[k], lang);
+    return beyond_latin1(w) && !face_draws(face, w) ? std::string(hud_word(kLabelWords[k], "")) : w;
+}
+bool by_face(const std::string& w, const GameFace* face) { return beyond_latin1(w) && face_draws(face, w); }
+float word_width(const std::string& w, const GameFace* face, float cap, float t) {
+    return by_face(w, face) ? face_width(*face, w, cap) : b3replay::glyph::text_width(w, cap, t);
+}
+// The label's word (its index in kLabelWords), -1 for none or when it stays English (no translation, or Japanese without
+// the font: then the label takes English's own path, letter by letter); `rest` what follows it (" 3", " 2/5")
+int label_word(std::string_view label, std::string_view& rest, const std::string& lang, const GameFace* face) {
+    for (int k = 0; k < 6; ++k) {
+        const std::string_view en = hud_word(kLabelWords[k], "");
+        if (label.substr(0, en.size()) == en && (label.size() == en.size() || label[en.size()] == ' ')) {
+            rest = label.substr(en.size());
+            return label_word_in(k, lang, face) == en ? -1 : k;
+        }
+    }
+    return -1;
+}
+// The label's width at the small size: English by its letters, as always; in a language the word, then what follows
+float label_width(std::string_view label, const std::string& lang, const GameFace* face, float cap, float t) {
+    std::string_view rest;
+    const int k = lang.empty() ? -1 : label_word(label, rest, lang, face);
+    if (k < 0) return width(label, cap, t);
+    return word_width(label_word_in(k, lang, face), face, cap, t) + std::max(1.0f, 0.22f * cap) + width(rest, cap, t);
+}
+
 void colour(speedrun::Row::Colour c, float (&rgb)[3]) {
     switch (c) {
     case speedrun::Row::kGrey: rgb[0] = rgb[1] = rgb[2] = 0.72f; break;
@@ -53,12 +91,12 @@ void colour(speedrun::Row::Colour c, float (&rgb)[3]) {
 
 }  // namespace
 
-std::array<float, 4> SpeedrunPanel::box(int w, int h, const std::vector<speedrun::Row>& rows) {
+std::array<float, 4> SpeedrunPanel::box(int w, int h, const std::vector<speedrun::Row>& rows, const std::string& language, const GameFace* face) {
     const Metrics m = metrics(h);
     float inner = 0, height = 0;
     for (std::size_t k = 0; k < rows.size(); ++k) {
         const bool big = k == 0;
-        const float lw = width(rows[k].label, m.small_cap, m.small_t);
+        const float lw = rows[k].label.empty() ? 0.0f : label_width(rows[k].label, language, face, m.small_cap, m.small_t);
         const float vw = width(rows[k].value, big ? m.big_cap : m.small_cap, big ? m.big_t : m.small_t);
         inner = std::max(inner, lw + (lw > 0 && vw > 0 ? m.gap : 0) + vw);
         height += (big ? m.big_cap : m.small_cap) + 2 * m.row_gap;
@@ -76,8 +114,20 @@ void SpeedrunPanel::build(int h, std::vector<std::uint8_t>& px) {
     float wb = 0, ws = 0;
     for (char c : kChars) { wb += cell_w(c, m.big_cap, m.big_t); ws += cell_w(c, m.small_cap, m.small_t); }
     const float hb = std::ceil(m.big_cap + 2 * m.big_t + 2), hs = std::ceil(m.small_cap + 2 * m.small_t + 2);
-    tex_w_ = int(std::max(wb, ws) + 8);
-    tex_h_ = int(hb + hs + 8);
+    // photolang: a third row, the labels' words in the language (none for English: the atlas as it always was); the
+    // cells taller than the letters' (the game's font's line stands over the capitals' box)
+    std::array<std::string, kWords> words;
+    float ww = 0;
+    word_h_ = 0;
+    if (!lang_.empty()) {
+        for (int k = 0; k < kWords; ++k) {
+            words[std::size_t(k)] = label_word_in(k, lang_, face_);
+            ww += std::ceil(word_width(words[std::size_t(k)], face_, m.small_cap, m.small_t) + 2 * m.small_t + 2);
+        }
+        word_h_ = std::ceil(1.6f * m.small_cap + 2 * m.small_t + 2);
+    }
+    tex_w_ = int(std::max({wb, ws, ww}) + 8);
+    tex_h_ = int(hb + hs + word_h_ + 8);
     glyph::Canvas cv(tex_w_, tex_h_);
     const float white[4] = {1, 1, 1, 1};
     auto row = [&](float y0, float cap, float t, float ch, std::array<Glyph, 128>& out) {
@@ -99,6 +149,29 @@ void SpeedrunPanel::build(int h, std::vector<std::uint8_t>& px) {
     };
     row(0, m.big_cap, m.big_t, hb, big_);
     row(hb, m.small_cap, m.small_t, hs, small_);
+    if (!lang_.empty()) {   // photolang
+        const float y0 = hb + hs, top = y0 + 0.5f * (word_h_ - m.small_cap);
+        float x = 0;
+        for (int k = 0; k < kWords; ++k) {
+            const std::string& wd = words[std::size_t(k)];
+            const float tw = word_width(wd, face_, m.small_cap, m.small_t), cw = std::ceil(tw + 2 * m.small_t + 2);
+            if (by_face(wd, face_)) {
+                face_text(cv, *face_, wd, x + m.small_t + 1, top, m.small_cap, white);
+            } else {
+                std::vector<glyph::Line> l;
+                glyph::text(wd, x + m.small_t + 1, top, m.small_cap, m.small_t, l);
+                cv.strokes(l, m.small_t, white);
+            }
+            Glyph& g = words_[std::size_t(k)];
+            g.u0 = x / float(tex_w_);
+            g.v0 = y0 / float(tex_h_);
+            g.u1 = (x + cw) / float(tex_w_);
+            g.v1 = (y0 + word_h_) / float(tex_h_);
+            g.w = cw;
+            g.adv = tw + std::max(1.0f, 0.22f * m.small_cap);
+            x += cw;
+        }
+    }
     cv.box(float(tex_w_) - 4, float(tex_h_) - 4, 3, 3, 0, white);
     white_u_ = (float(tex_w_) - 4) / float(tex_w_);
     white_v_ = (float(tex_h_) - 4) / float(tex_h_);
@@ -109,16 +182,21 @@ void SpeedrunPanel::build(int h, std::vector<std::uint8_t>& px) {
     cv.store(px.data(), tex_w_, 0, 0);
 }
 
-void SpeedrunPanel::draw_list(b3gfx::Device& dev, int w, int h, const std::vector<speedrun::Row>& rows, std::vector<b3gfx::DrawItem>& out) {
+void SpeedrunPanel::draw_list(b3gfx::Device& dev, int w, int h, const std::vector<speedrun::Row>& rows, std::vector<b3gfx::DrawItem>& out,
+                              const std::string& language, const GameFace* face) {
     if (epoch_.changed(dev)) tex_ = vb_ = ib_ = b3gfx::kNone;   // a track load released every id (the game's own took them): make them again
     if (w <= 0 || h <= 0 || rows.empty()) return;
-    if (built_h_ != h || tex_ == b3gfx::kNone) {
+    const std::uint32_t face_serial = face && face->ok() ? face->serial : 0;
+    if (built_h_ != h || tex_ == b3gfx::kNone || language != lang_ || face_serial != face_serial_) {
+        lang_ = language;   // photolang
+        face_ = face;
+        face_serial_ = face_serial;
         std::vector<std::uint8_t> px;
         build(h, px);
         dev.update_texture(tex_, tex_w_, tex_h_, px.data());
     }
     const Metrics m = metrics(h);
-    const std::array<float, 4> b = box(w, h, rows);
+    const std::array<float, 4> b = box(w, h, rows, lang_, face_);
     std::vector<b3gfx::Vertex> vs;
     std::vector<std::uint32_t> is;
     // colours as FpsPanel's: the 2D stage draws into the half-intensity GS frame (RGB x 64 / 255, alpha x 128 / 255)
@@ -165,7 +243,17 @@ void SpeedrunPanel::draw_list(b3gfx::Device& dev, int w, int h, const std::vecto
         colour(rows[k].colour, c3);
         const std::uint32_t col = rgba(c3[0], c3[1], c3[2], 1), lab = rgba(0.78f, 0.80f, 0.84f, 1);
         // the label at the left (small, on the value's baseline), the value at the right
-        text(rows[k].label, b[0] + m.pad, y + cap - m.small_cap, false, big ? lab : col);
+        std::string_view rest;
+        const int word = lang_.empty() ? -1 : label_word(rows[k].label, rest, lang_, face_);
+        if (word < 0) {
+            text(rows[k].label, b[0] + m.pad, y + cap - m.small_cap, false, big ? lab : col);
+        } else {   // photolang: the word's cell, then what follows it
+            const Glyph& g = words_[std::size_t(word)];
+            const float top = y + cap - m.small_cap;
+            const float gx = std::round(b[0] + m.pad - m.small_t - 1), gy = std::round(top - 0.5f * (word_h_ - m.small_cap));
+            quad(gx, gy, gx + g.w, gy + word_h_, g.u0, g.v0, g.u1, g.v1, big ? lab : col);
+            text(rest, b[0] + m.pad + g.adv, top, false, big ? lab : col);
+        }
         const float vw = width(rows[k].value, cap, big ? m.big_t : m.small_t);
         text(rows[k].value, b[0] + b[2] - m.pad - vw, y, big, col);
         y += cap + 2 * m.row_gap;

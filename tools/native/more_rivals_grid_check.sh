@@ -21,7 +21,8 @@ fail=""
 n=0
 for t in $(seq "$FIRST" "$LAST"); do
   d="$OUT/t$t"
-  B3NATIVE_MORE_RIVALS=$RIVALS B3NATIVE_MORE_RIVALS_TEST_TRACK=$t B3NATIVE_MORE_RIVALS_TEST_GRID=1 VBLANKS=${VBLANKS:-22000} \
+  # (STRICT=1: the test track and grid are a check run's switches -- native_play ignores them otherwise)
+  B3NATIVE_MORE_RIVALS=$RIVALS B3NATIVE_MORE_RIVALS_TEST_TRACK=$t B3NATIVE_MORE_RIVALS_TEST_GRID=1 VBLANKS=${VBLANKS:-22000} STRICT=1 \
     tools/native/race_check.sh "$NP" "$d" > "$d.log" 2>&1
   line=$(grep -a "more_rivals: grid check" "$d/native_play.log" 2>/dev/null | tail -1)
   spots=$(grep -a "more_rivals: grid:" "$d/native_play.log" 2>/dev/null | tail -1 | sed 's/.*more_rivals: grid: //')

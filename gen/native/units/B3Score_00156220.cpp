@@ -32,9 +32,10 @@ using namespace b3gen_B3Score_00156220;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00156220(b3host::gp<void> self, float a0) { self.cast<b3gen_B3Score_00156220::CB3Score>()->DecrementHealth(ps2f(a0)); }
+void b3direct_00156220(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3Score_00156220::CB3Score>()->DecrementHealth(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_00156220[] = {
-    B3_NATIVE_ROW("DecrementHealth__8CB3ScoreFf", 0x00156220u, 52u, b3gen_00156220, matched),
+    B3_NATIVE_ROW_D("DecrementHealth__8CB3ScoreFf", 0x00156220u, 52u, b3gen_00156220, matched, b3direct_00156220, "PF:V"),
 };

@@ -1,5 +1,5 @@
 #!/bin/bash
-# gen.sh -- ownertests: the owner's unattended test runner's scenarios (run-all-tests.ps1 reads scenarios.json), made from
+# gen.sh -- ownertests: the unattended window test runner's scenarios (run-all-tests.ps1 reads scenarios.json), made from
 # tools/native/race_check.sh's own scripts so they cannot drift from the checked ones. Each base scenario is run through
 # race_check with a capture shim in place of native_play (nothing is played): its --keys, its environment and its
 # pc_settings.ini are recorded; gen.py then writes the runs (README.txt: the list) with the window's changes (paced from

@@ -19,3 +19,4 @@ bool CB3SoundTrafficManager::CanStartHorning()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00276C10(b3host::gp<void> self) { return self.cast<CB3SoundTrafficManager>()->CanStartHorning(); }
+std::uint64_t b3direct_00276C10(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3SoundTrafficManager>()->CanStartHorning())); }

@@ -226,9 +226,10 @@ using namespace b3gen_Update__19CB3SoundTrafficPassFfPQ29GtMathPs26CGtV3dPQ29GtM
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00278020(b3host::gp<void> self, float a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, float a5) { self.cast<b3gen_Update__19CB3SoundTrafficPassFfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3_628cca9f::CB3SoundTrafficPass>()->Update(ps2f(a0), a1.cast<CGtV3d>(), a2.cast<CGtV3d>(), a3.cast<CGtV3d>(), a4.cast<CGtV3d>(), ps2f(a5)); }
+void b3direct_00278020(const void* self_d, float a0, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, float a5) { b3host::hp self{self_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; self.cast<b3gen_Update__19CB3SoundTrafficPassFfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3_628cca9f::CB3SoundTrafficPass>()->Update(ps2f(a0), a1.cast<CGtV3d>(), a2.cast<CGtV3d>(), a3.cast<CGtV3d>(), a4.cast<CGtV3d>(), ps2f(a5)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__19CB3SoundTrafficPassFfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3_628cca9f[] = {
-    B3_NATIVE_ROW("Update__19CB3SoundTrafficPassFfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3df", 0x00278020u, 1840u, b3gen_00278020, nonmatching),
+    B3_NATIVE_ROW_D("Update__19CB3SoundTrafficPassFfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3df", 0x00278020u, 1840u, b3gen_00278020, nonmatching, b3direct_00278020, "GFPPPPF:V"),
 };

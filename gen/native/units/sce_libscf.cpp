@@ -361,69 +361,90 @@ using namespace b3gen_sce_libscf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0024ABB0() { return b3host::gp<void>(GetRomName()); }
 static const bool b3reg_0_0024ABB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(GetRomName())>(&GetRomName)), 0x0024ABB0u);   // native2: callback address
+const void* b3direct_0024ABB0() { return b3host::hptr(GetRomName()); }
 int b3gen_0024AC20() { return IsT10K(); }
 static const bool b3reg_0_0024AC20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(IsT10K())>(&IsT10K)), 0x0024AC20u);   // native2: callback address
+std::uint64_t b3direct_0024AC20() { return b3host::detail::image_of<int>(static_cast<int>(IsT10K())); }
 int b3gen_0024AC60() { return sceScfGetLanguage(); }
 static const bool b3reg_0_0024AC60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceScfGetLanguage())>(&sceScfGetLanguage)), 0x0024AC60u);   // native2: callback address
+std::uint64_t b3direct_0024AC60() { return b3host::detail::image_of<int>(static_cast<int>(sceScfGetLanguage())); }
 void b3gen_0024ACC0(b3host::gp<void> a0) { func_0024ACC0(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024ACC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(func_0024ACC0(std::declval<unsigned char *>()))>(&func_0024ACC0)), 0x0024ACC0u);   // native2: callback address
+void b3direct_0024ACC0(const void* a0_d) { b3host::hp a0{a0_d}; func_0024ACC0(a0.cast<unsigned char>()); }
 int b3gen_0024ACE0() { return sceScfGetAspect(); }
 static const bool b3reg_0_0024ACE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceScfGetAspect())>(&sceScfGetAspect)), 0x0024ACE0u);   // native2: callback address
+std::uint64_t b3direct_0024ACE0() { return b3host::detail::image_of<int>(static_cast<int>(sceScfGetAspect())); }
 int b3gen_0024AD20() { return sceScfGetSpdif(); }
 static const bool b3reg_0_0024AD20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceScfGetSpdif())>(&sceScfGetSpdif)), 0x0024AD20u);   // native2: callback address
+std::uint64_t b3direct_0024AD20() { return b3host::detail::image_of<int>(static_cast<int>(sceScfGetSpdif())); }
 int b3gen_0024AD60() { return sceScfGetTimeZone(); }
 static const bool b3reg_0_0024AD60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceScfGetTimeZone())>(&sceScfGetTimeZone)), 0x0024AD60u);   // native2: callback address
+std::uint64_t b3direct_0024AD60() { return b3host::detail::image_of<int>(static_cast<int>(sceScfGetTimeZone())); }
 int b3gen_0024ADB0() { return sceScfGetDateNotation(); }
 static const bool b3reg_0_0024ADB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceScfGetDateNotation())>(&sceScfGetDateNotation)), 0x0024ADB0u);   // native2: callback address
+std::uint64_t b3direct_0024ADB0() { return b3host::detail::image_of<int>(static_cast<int>(sceScfGetDateNotation())); }
 int b3gen_0024AE18() { return sceScfGetSummerTime(); }
 static const bool b3reg_0_0024AE18 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceScfGetSummerTime())>(&sceScfGetSummerTime)), 0x0024AE18u);   // native2: callback address
+std::uint64_t b3direct_0024AE18() { return b3host::detail::image_of<int>(static_cast<int>(sceScfGetSummerTime())); }
 int b3gen_0024AE80() { return sceScfGetTimeNotation(); }
 static const bool b3reg_0_0024AE80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceScfGetTimeNotation())>(&sceScfGetTimeNotation)), 0x0024AE80u);   // native2: callback address
+std::uint64_t b3direct_0024AE80() { return b3host::detail::image_of<int>(static_cast<int>(sceScfGetTimeNotation())); }
 unsigned int b3gen_0024AEE8(unsigned int a0) { return tobcd(a0); }
 static const bool b3reg_0_0024AEE8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(tobcd(std::declval<unsigned int>()))>(&tobcd)), 0x0024AEE8u);   // native2: callback address
+std::uint64_t b3direct_0024AEE8(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(tobcd(a0))); }
 unsigned int b3gen_0024AF18(unsigned int a0) { return frombcd(a0); }
 static const bool b3reg_0_0024AF18 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(frombcd(std::declval<unsigned int>()))>(&frombcd)), 0x0024AF18u);   // native2: callback address
+std::uint64_t b3direct_0024AF18(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(frombcd(a0))); }
 void b3gen_0024AF38(b3host::gp<void> a0) { convertfrombcd(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024AF38 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(convertfrombcd(std::declval<unsigned char *>()))>(&convertfrombcd)), 0x0024AF38u);   // native2: callback address
+void b3direct_0024AF38(const void* a0_d) { b3host::hp a0{a0_d}; convertfrombcd(a0.cast<unsigned char>()); }
 void b3gen_0024AFA0(b3host::gp<void> a0) { converttobcd(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024AFA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(converttobcd(std::declval<unsigned char *>()))>(&converttobcd)), 0x0024AFA0u);   // native2: callback address
+void b3direct_0024AFA0(const void* a0_d) { b3host::hp a0{a0_d}; converttobcd(a0.cast<unsigned char>()); }
 void b3gen_0024B008(b3host::gp<void> a0) { adddate(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024B008 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(adddate(std::declval<unsigned char *>()))>(&adddate)), 0x0024B008u);   // native2: callback address
+void b3direct_0024B008(const void* a0_d) { b3host::hp a0{a0_d}; adddate(a0.cast<unsigned char>()); }
 void b3gen_0024B0C0(b3host::gp<void> a0) { subdate(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024B0C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(subdate(std::declval<unsigned char *>()))>(&subdate)), 0x0024B0C0u);   // native2: callback address
+void b3direct_0024B0C0(const void* a0_d) { b3host::hp a0{a0_d}; subdate(a0.cast<unsigned char>()); }
 void b3gen_0024B168(b3host::gp<void> a0) { addhour(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024B168 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(addhour(std::declval<unsigned char *>()))>(&addhour)), 0x0024B168u);   // native2: callback address
+void b3direct_0024B168(const void* a0_d) { b3host::hp a0{a0_d}; addhour(a0.cast<unsigned char>()); }
 void b3gen_0024B198(b3host::gp<void> a0) { subhour(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024B198 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(subhour(std::declval<unsigned char *>()))>(&subhour)), 0x0024B198u);   // native2: callback address
+void b3direct_0024B198(const void* a0_d) { b3host::hp a0{a0_d}; subhour(a0.cast<unsigned char>()); }
 void b3gen_0024B1C0(b3host::gp<void> a0, int a1) { AdjustTime(a0.cast<unsigned char>(), a1); }
 static const bool b3reg_0_0024B1C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *, int) -> decltype(AdjustTime(std::declval<unsigned char *>(), std::declval<int>()))>(&AdjustTime)), 0x0024B1C0u);   // native2: callback address
+void b3direct_0024B1C0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); AdjustTime(a0.cast<unsigned char>(), a1); }
 void b3gen_0024B250(b3host::gp<void> a0) { sceScfGetGMTfromRTC(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024B250 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(sceScfGetGMTfromRTC(std::declval<unsigned char *>()))>(&sceScfGetGMTfromRTC)), 0x0024B250u);   // native2: callback address
+void b3direct_0024B250(const void* a0_d) { b3host::hp a0{a0_d}; sceScfGetGMTfromRTC(a0.cast<unsigned char>()); }
 void b3gen_0024B258(b3host::gp<void> a0) { sceScfGetLocalTimefromRTC(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0024B258 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(sceScfGetLocalTimefromRTC(std::declval<unsigned char *>()))>(&sceScfGetLocalTimefromRTC)), 0x0024B258u);   // native2: callback address
+void b3direct_0024B258(const void* a0_d) { b3host::hp a0{a0_d}; sceScfGetLocalTimefromRTC(a0.cast<unsigned char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libscf[] = {
-    B3_NATIVE_ROW("GetRomName", 0x0024ABB0u, 112u, b3gen_0024ABB0, sce),
-    B3_NATIVE_ROW("IsT10K", 0x0024AC20u, 64u, b3gen_0024AC20, sce),
-    B3_NATIVE_ROW("sceScfGetLanguage", 0x0024AC60u, 96u, b3gen_0024AC60, sce),
-    B3_NATIVE_ROW("func_0024ACC0", 0x0024ACC0u, 28u, b3gen_0024ACC0, sce),
-    B3_NATIVE_ROW("sceScfGetAspect", 0x0024ACE0u, 64u, b3gen_0024ACE0, sce),
-    B3_NATIVE_ROW("sceScfGetSpdif", 0x0024AD20u, 60u, b3gen_0024AD20, sce),
-    B3_NATIVE_ROW("sceScfGetTimeZone", 0x0024AD60u, 76u, b3gen_0024AD60, sce),
-    B3_NATIVE_ROW("sceScfGetDateNotation", 0x0024ADB0u, 100u, b3gen_0024ADB0, sce),
-    B3_NATIVE_ROW("sceScfGetSummerTime", 0x0024AE18u, 104u, b3gen_0024AE18, sce),
-    B3_NATIVE_ROW("sceScfGetTimeNotation", 0x0024AE80u, 104u, b3gen_0024AE80, sce),
-    B3_NATIVE_ROW("tobcd", 0x0024AEE8u, 44u, b3gen_0024AEE8, sce),
-    B3_NATIVE_ROW("frombcd", 0x0024AF18u, 32u, b3gen_0024AF18, sce),
-    B3_NATIVE_ROW("convertfrombcd", 0x0024AF38u, 104u, b3gen_0024AF38, sce),
-    B3_NATIVE_ROW("converttobcd", 0x0024AFA0u, 104u, b3gen_0024AFA0, sce),
-    B3_NATIVE_ROW("adddate", 0x0024B008u, 180u, b3gen_0024B008, sce),
-    B3_NATIVE_ROW("subdate", 0x0024B0C0u, 164u, b3gen_0024B0C0, sce),
-    B3_NATIVE_ROW("addhour", 0x0024B168u, 48u, b3gen_0024B168, sce),
-    B3_NATIVE_ROW("subhour", 0x0024B198u, 36u, b3gen_0024B198, sce),
-    B3_NATIVE_ROW("AdjustTime", 0x0024B1C0u, 140u, b3gen_0024B1C0, sce),
-    B3_NATIVE_ROW("sceScfGetGMTfromRTC", 0x0024B250u, 8u, b3gen_0024B250, sce),
-    B3_NATIVE_ROW("sceScfGetLocalTimefromRTC", 0x0024B258u, 72u, b3gen_0024B258, sce),
+    B3_NATIVE_ROW_D("GetRomName", 0x0024ABB0u, 112u, b3gen_0024ABB0, sce, b3direct_0024ABB0, ":P"),
+    B3_NATIVE_ROW_D("IsT10K", 0x0024AC20u, 64u, b3gen_0024AC20, sce, b3direct_0024AC20, ":I"),
+    B3_NATIVE_ROW_D("sceScfGetLanguage", 0x0024AC60u, 96u, b3gen_0024AC60, sce, b3direct_0024AC60, ":I"),
+    B3_NATIVE_ROW_D("func_0024ACC0", 0x0024ACC0u, 28u, b3gen_0024ACC0, sce, b3direct_0024ACC0, "P:V"),
+    B3_NATIVE_ROW_D("sceScfGetAspect", 0x0024ACE0u, 64u, b3gen_0024ACE0, sce, b3direct_0024ACE0, ":I"),
+    B3_NATIVE_ROW_D("sceScfGetSpdif", 0x0024AD20u, 60u, b3gen_0024AD20, sce, b3direct_0024AD20, ":I"),
+    B3_NATIVE_ROW_D("sceScfGetTimeZone", 0x0024AD60u, 76u, b3gen_0024AD60, sce, b3direct_0024AD60, ":I"),
+    B3_NATIVE_ROW_D("sceScfGetDateNotation", 0x0024ADB0u, 100u, b3gen_0024ADB0, sce, b3direct_0024ADB0, ":I"),
+    B3_NATIVE_ROW_D("sceScfGetSummerTime", 0x0024AE18u, 104u, b3gen_0024AE18, sce, b3direct_0024AE18, ":I"),
+    B3_NATIVE_ROW_D("sceScfGetTimeNotation", 0x0024AE80u, 104u, b3gen_0024AE80, sce, b3direct_0024AE80, ":I"),
+    B3_NATIVE_ROW_D("tobcd", 0x0024AEE8u, 44u, b3gen_0024AEE8, sce, b3direct_0024AEE8, "I:I"),
+    B3_NATIVE_ROW_D("frombcd", 0x0024AF18u, 32u, b3gen_0024AF18, sce, b3direct_0024AF18, "I:I"),
+    B3_NATIVE_ROW_D("convertfrombcd", 0x0024AF38u, 104u, b3gen_0024AF38, sce, b3direct_0024AF38, "P:V"),
+    B3_NATIVE_ROW_D("converttobcd", 0x0024AFA0u, 104u, b3gen_0024AFA0, sce, b3direct_0024AFA0, "P:V"),
+    B3_NATIVE_ROW_D("adddate", 0x0024B008u, 180u, b3gen_0024B008, sce, b3direct_0024B008, "P:V"),
+    B3_NATIVE_ROW_D("subdate", 0x0024B0C0u, 164u, b3gen_0024B0C0, sce, b3direct_0024B0C0, "P:V"),
+    B3_NATIVE_ROW_D("addhour", 0x0024B168u, 48u, b3gen_0024B168, sce, b3direct_0024B168, "G:V"),
+    B3_NATIVE_ROW_D("subhour", 0x0024B198u, 36u, b3gen_0024B198, sce, b3direct_0024B198, "G:V"),
+    B3_NATIVE_ROW_D("AdjustTime", 0x0024B1C0u, 140u, b3gen_0024B1C0, sce, b3direct_0024B1C0, "GI:V"),
+    B3_NATIVE_ROW_D("sceScfGetGMTfromRTC", 0x0024B250u, 8u, b3gen_0024B250, sce, b3direct_0024B250, "G:V"),
+    B3_NATIVE_ROW_D("sceScfGetLocalTimefromRTC", 0x0024B258u, 72u, b3gen_0024B258, sce, b3direct_0024B258, "G:V"),
 };

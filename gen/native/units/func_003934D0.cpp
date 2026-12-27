@@ -100,14 +100,15 @@ using namespace b3gen_func_003934D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003934D0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { OnNonFatalCollision__26CB3OfflineSingleCrashLogicFP17CB3RaceCarPhysicsP17CB3TrafficVehicle(a0.cast<UnkStruct_003934D0>(), a1.cast<UnkStruct_003934D0_a1>(), a2.cast<UnkStruct_003934D0_a2>()); }
 static const bool b3reg_0_003934D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003934D0 *, UnkStruct_003934D0_a1 *, UnkStruct_003934D0_a2 *) -> decltype(OnNonFatalCollision__26CB3OfflineSingleCrashLogicFP17CB3RaceCarPhysicsP17CB3TrafficVehicle(std::declval<UnkStruct_003934D0 *>(), std::declval<UnkStruct_003934D0_a1 *>(), std::declval<UnkStruct_003934D0_a2 *>()))>(&OnNonFatalCollision__26CB3OfflineSingleCrashLogicFP17CB3RaceCarPhysicsP17CB3TrafficVehicle)), 0x003934D0u);   // native2: callback address
+void b3direct_003934D0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; OnNonFatalCollision__26CB3OfflineSingleCrashLogicFP17CB3RaceCarPhysicsP17CB3TrafficVehicle(a0.cast<UnkStruct_003934D0>(), a1.cast<UnkStruct_003934D0_a1>(), a2.cast<UnkStruct_003934D0_a2>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003934D0::CB3PhysicsManager::InduceTrafficVehicleCrash(b3gen_func_003934D0::CB3TrafficVehicle* p0, b3gen_func_003934D0::CB3VehiclePhysics* p1, bool p2) -> decltype(InduceTrafficVehicleCrash(p0, p1, p2)) { return b3host::call_guest<decltype(InduceTrafficVehicleCrash(p0, p1, p2))>(0x001B82F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // InduceTrafficVehicleCrash__17CB3PhysicsManagerFP17CB3TrafficVehicleP17CB3VehiclePhysicsb
+inline auto b3gen_func_003934D0::CB3PhysicsManager::InduceTrafficVehicleCrash(b3gen_func_003934D0::CB3TrafficVehicle* p0, b3gen_func_003934D0::CB3VehiclePhysics* p1, bool p2) -> decltype(InduceTrafficVehicleCrash(p0, p1, p2)) { return b3host::guest_fn<decltype(InduceTrafficVehicleCrash(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x001B82F0u>::call(this, p0, p1, p2); }   // InduceTrafficVehicleCrash__17CB3PhysicsManagerFP17CB3TrafficVehicleP17CB3VehiclePhysicsb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003934D0[] = {
-    B3_NATIVE_ROW("OnNonFatalCollision__26CB3OfflineSingleCrashLogicFP17CB3RaceCarPhysicsP17CB3TrafficVehicle", 0x003934D0u, 208u, b3gen_003934D0, matched),
+    B3_NATIVE_ROW_D("OnNonFatalCollision__26CB3OfflineSingleCrashLogicFP17CB3RaceCarPhysicsP17CB3TrafficVehicle", 0x003934D0u, 208u, b3gen_003934D0, matched, b3direct_003934D0, "PGG:V"),
 };

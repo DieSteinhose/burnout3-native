@@ -65,9 +65,10 @@ using namespace b3gen_CalculateHighShelfCoefficients__20CB3SoundDSPDataBlockFfff
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FBB30(b3host::gp<void> self, float a0, float a1, float a2) { self.cast<b3gen_CalculateHighShelfCoefficients__20CB3SoundDSPDataBlockFfff::CB3SoundDSPDataBlock>()->CalculateHighShelfCoefficients(ps2f(a0), ps2f(a1), ps2f(a2)); }
+void b3direct_002FBB30(const void* self_d, float a0, float a1, float a2) { b3host::hp self{self_d}; self.cast<b3gen_CalculateHighShelfCoefficients__20CB3SoundDSPDataBlockFfff::CB3SoundDSPDataBlock>()->CalculateHighShelfCoefficients(ps2f(a0), ps2f(a1), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CalculateHighShelfCoefficients__20CB3SoundDSPDataBlockFfff[] = {
-    B3_NATIVE_ROW("CalculateHighShelfCoefficients__20CB3SoundDSPDataBlockFfff", 0x002FBB30u, 416u, b3gen_002FBB30, nonmatching),
+    B3_NATIVE_ROW_D("CalculateHighShelfCoefficients__20CB3SoundDSPDataBlockFfff", 0x002FBB30u, 416u, b3gen_002FBB30, nonmatching, b3direct_002FBB30, "PFFF:V"),
 };

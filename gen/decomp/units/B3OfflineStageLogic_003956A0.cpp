@@ -114,8 +114,9 @@ using namespace b3gen_B3OfflineStageLogic_003956A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003956A0(b3host::gp<void> self) { return self.cast<b3gen_B3OfflineStageLogic_003956A0::CB3OfflineStageLogic>()->Prepare(); }
+std::uint64_t b3direct_003956A0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3OfflineStageLogic_003956A0::CB3OfflineStageLogic>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OfflineStageLogic_003956A0::CGtTimer::SetSlowMo(int p0) -> decltype(SetSlowMo(p0)) { return b3host::call_guest<decltype(SetSlowMo(p0))>(0x001D3A50u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetSlowMo__8CGtTimerFi
+inline auto b3gen_B3OfflineStageLogic_003956A0::CGtTimer::SetSlowMo(int p0) -> decltype(SetSlowMo(p0)) { return b3host::guest_fn<decltype(SetSlowMo(p0))(decltype(this), decltype(p0)), 0x001D3A50u>::call(this, p0); }   // SetSlowMo__8CGtTimerFi

@@ -960,8 +960,10 @@ using namespace b3gen_rw_basky_camera;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001F5708(b3host::gp<void> a0, b3host::gp<void> a1) { return SkyCameraBeginUpdate(a0.cast<void>(), a1.cast<UnkStruct_skyCamera>()); }
 static const bool b3reg_0_001F5708 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_skyCamera *) -> decltype(SkyCameraBeginUpdate(std::declval<void *>(), std::declval<UnkStruct_skyCamera *>()))>(&SkyCameraBeginUpdate)), 0x001F5708u);   // native2: callback address
+std::uint64_t b3direct_001F5708(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(SkyCameraBeginUpdate(a0.cast<void>(), a1.cast<UnkStruct_skyCamera>()))); }
 void b3gen_001FFE18(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { func_001FFE18(a0.cast<ps2f>(), a1.cast<const ps2f>(), a2.cast<const ps2f>()); }
 static const bool b3reg_0_001FFE18 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f *, const ps2f *, const ps2f *) -> decltype(func_001FFE18(std::declval<ps2f *>(), std::declval<const ps2f *>(), std::declval<const ps2f *>()))>(&func_001FFE18)), 0x001FFE18u);   // native2: callback address
+void b3direct_001FFE18(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; func_001FFE18(a0.cast<ps2f>(), a1.cast<const ps2f>(), a2.cast<const ps2f>()); }
 b3host::gp<void> b3gen_001FFE90(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(func_001FFE90(a0.cast<ps2f>(), a1.cast<const ps2f>(), a2.cast<const ps2f>())); }
 static const bool b3reg_0_001FFE90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f *, const ps2f *, const ps2f *) -> decltype(func_001FFE90(std::declval<ps2f *>(), std::declval<const ps2f *>(), std::declval<const ps2f *>()))>(&func_001FFE90)), 0x001FFE90u);   // native2: callback address
 b3host::gp<void> b3gen_001FFEF0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3) { return b3host::gp<void>(func_001FFEF0(a0.cast<ps2f>(), a1.cast<const ps2f>(), a2, a3.cast<const ps2f>())); }
@@ -972,24 +974,28 @@ b3host::gp<void> b3gen_001FFFD8(b3host::gp<void> a0, b3host::gp<void> a1, int a2
 static const bool b3reg_0_001FFFD8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f *, const ps2f *, int, const ps2f *) -> decltype(func_001FFFD8(std::declval<ps2f *>(), std::declval<const ps2f *>(), std::declval<int>(), std::declval<const ps2f *>()))>(&func_001FFFD8)), 0x001FFFD8u);   // native2: callback address
 int b3gen_001FFA00(b3host::gp<void> a0, b3host::gp<void> a1) { return SkyCameraEndUpdate(a0.cast<void>(), a1.cast<UnkStruct_skyCamera>()); }
 static const bool b3reg_0_001FFA00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_skyCamera *) -> decltype(SkyCameraEndUpdate(std::declval<void *>(), std::declval<UnkStruct_skyCamera *>()))>(&SkyCameraEndUpdate)), 0x001FFA00u);   // native2: callback address
+std::uint64_t b3direct_001FFA00(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(SkyCameraEndUpdate(a0.cast<void>(), a1.cast<UnkStruct_skyCamera>()))); }
 int b3gen_001FFAB8(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2) { return SkyRasterShowRaster(a0.cast<void>(), a1.cast<void>(), a2); }
 static const bool b3reg_0_001FFAB8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *, unsigned int) -> decltype(SkyRasterShowRaster(std::declval<void *>(), std::declval<void *>(), std::declval<unsigned int>()))>(&SkyRasterShowRaster)), 0x001FFAB8u);   // native2: callback address
+std::uint64_t b3direct_001FFAB8(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(SkyRasterShowRaster(a0.cast<void>(), a1.cast<void>(), a2))); }
 int b3gen_001F6108(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2) { return SkyCameraClear(a0.cast<UnkStruct_skyCamera>(), a1.cast<const unsigned char>(), a2); }
 static const bool b3reg_0_001F6108 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_skyCamera *, const unsigned char *, unsigned int) -> decltype(SkyCameraClear(std::declval<UnkStruct_skyCamera *>(), std::declval<const unsigned char *>(), std::declval<unsigned int>()))>(&SkyCameraClear)), 0x001F6108u);   // native2: callback address
+std::uint64_t b3direct_001F6108(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(SkyCameraClear(a0.cast<UnkStruct_skyCamera>(), a1.cast<const unsigned char>(), a2))); }
 void b3gen_0020AEF0(b3host::gp<void> a0) { _rwSkyPipeSetupForCamera(a0.cast<UnkStruct_skyCamera>()); }
 static const bool b3reg_0_0020AEF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_skyCamera *) -> decltype(_rwSkyPipeSetupForCamera(std::declval<UnkStruct_skyCamera *>()))>(&_rwSkyPipeSetupForCamera)), 0x0020AEF0u);   // native2: callback address
+void b3direct_0020AEF0(const void* a0_d) { b3host::hp a0{a0_d}; _rwSkyPipeSetupForCamera(a0.cast<UnkStruct_skyCamera>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_basky_camera[] = {
-    B3_NATIVE_ROW("SkyCameraBeginUpdate", 0x001F5708u, 2556u, b3gen_001F5708, rw),
-    B3_NATIVE_ROW("func_001FFE18", 0x001FFE18u, 116u, b3gen_001FFE18, rw),
+    B3_NATIVE_ROW_D("SkyCameraBeginUpdate", 0x001F5708u, 2556u, b3gen_001F5708, rw, b3direct_001F5708, "PG:I"),
+    B3_NATIVE_ROW_D("func_001FFE18", 0x001FFE18u, 116u, b3gen_001FFE18, rw, b3direct_001FFE18, "PPP:V"),
     B3_NATIVE_ROW("func_001FFE90", 0x001FFE90u, 92u, b3gen_001FFE90, rw),
     B3_NATIVE_ROW("func_001FFEF0", 0x001FFEF0u, 144u, b3gen_001FFEF0, rw),
     B3_NATIVE_ROW("func_001FFF80", 0x001FFF80u, 84u, b3gen_001FFF80, rw),
     B3_NATIVE_ROW("func_001FFFD8", 0x001FFFD8u, 136u, b3gen_001FFFD8, rw),
-    B3_NATIVE_ROW("SkyCameraEndUpdate", 0x001FFA00u, 180u, b3gen_001FFA00, rw),
-    B3_NATIVE_ROW("SkyRasterShowRaster", 0x001FFAB8u, 148u, b3gen_001FFAB8, rw),
-    B3_NATIVE_ROW("SkyCameraClear", 0x001F6108u, 1148u, b3gen_001F6108, rw),
-    B3_NATIVE_ROW("_rwSkyPipeSetupForCamera", 0x0020AEF0u, 760u, b3gen_0020AEF0, rw),
+    B3_NATIVE_ROW_D("SkyCameraEndUpdate", 0x001FFA00u, 180u, b3gen_001FFA00, rw, b3direct_001FFA00, "PP:I"),
+    B3_NATIVE_ROW_D("SkyRasterShowRaster", 0x001FFAB8u, 148u, b3gen_001FFAB8, rw, b3direct_001FFAB8, "PPI:I"),
+    B3_NATIVE_ROW_D("SkyCameraClear", 0x001F6108u, 1148u, b3gen_001F6108, rw, b3direct_001F6108, "PPI:I"),
+    B3_NATIVE_ROW_D("_rwSkyPipeSetupForCamera", 0x0020AEF0u, 760u, b3gen_0020AEF0, rw, b3direct_0020AEF0, "G:V"),
 };

@@ -127,8 +127,9 @@ using namespace b3gen_B3ScoreBonus_00369270;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00369270(b3host::gp<void> self) { self.cast<b3gen_B3ScoreBonus_00369270::CB3ScoreBonus>()->Update(); }
+void b3direct_00369270(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3ScoreBonus_00369270::CB3ScoreBonus>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ScoreBonus_00369270::CB3ScoreBonus::OnEvent(b3gen_B3ScoreBonus_00369270::EScoreBonusEvent p0, int p1, int p2, bool p3) -> decltype(OnEvent(p0, p1, p2, p3)) { return b3host::call_guest<decltype(OnEvent(p0, p1, p2, p3))>(0x00368EF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib
+inline auto b3gen_B3ScoreBonus_00369270::CB3ScoreBonus::OnEvent(b3gen_B3ScoreBonus_00369270::EScoreBonusEvent p0, int p1, int p2, bool p3) -> decltype(OnEvent(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(OnEvent(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00368EF0u>::call(this, p0, p1, p2, p3); }   // OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib

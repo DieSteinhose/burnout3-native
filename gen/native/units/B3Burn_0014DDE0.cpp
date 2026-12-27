@@ -142,14 +142,15 @@ using namespace b3gen_B3Burn_0014DDE0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014DDE0(b3host::gp<void> self, bool a0) { self.cast<b3gen_B3Burn_0014DDE0::CB3Burn>()->SetInfiniteBoost(a0); }
+void b3direct_0014DDE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_B3Burn_0014DDE0::CB3Burn>()->SetInfiniteBoost(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Burn_0014DDE0::UnkStruct_0014DDE0_3::vfunc_B4() -> decltype(vfunc_B4()) { return b3host::vcall_this<decltype(vfunc_B4())>(this, offsetof(b3gen_B3Burn_0014DDE0::UnkStruct_0014DDE0_3, b3_vptr), 0xB4u); }   // T13 virtual, slot 0xB4
+inline auto b3gen_B3Burn_0014DDE0::UnkStruct_0014DDE0_3::vfunc_B4() -> decltype(vfunc_B4()) { return b3host::vcall_direct<decltype(vfunc_B4()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3Burn_0014DDE0::UnkStruct_0014DDE0_3, b3_vptr), 0xB4u); }   // T13 virtual, slot 0xB4
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Burn_0014DDE0[] = {
-    B3_NATIVE_ROW("SetInfiniteBoost__7CB3BurnFb", 0x0014DDE0u, 196u, b3gen_0014DDE0, matched),
+    B3_NATIVE_ROW_D("SetInfiniteBoost__7CB3BurnFb", 0x0014DDE0u, 196u, b3gen_0014DDE0, matched, b3direct_0014DDE0, "GI:V"),
 };

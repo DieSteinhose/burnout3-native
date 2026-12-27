@@ -65,9 +65,10 @@ using namespace b3gen_B3VehicleDeform_003E18E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003E18E0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3VehicleDeform_003E18E0::CB3VehicleDeform>()->GetClosestBitToPoint(a0.cast<const CGtV3d>()); }
+std::uint64_t b3direct_003E18E0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3VehicleDeform_003E18E0::CB3VehicleDeform>()->GetClosestBitToPoint(a0.cast<const CGtV3d>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehicleDeform_003E18E0[] = {
-    B3_NATIVE_ROW("GetClosestBitToPoint__16CB3VehicleDeformFPCQ29GtMathPs26CGtV3d", 0x003E18E0u, 216u, b3gen_003E18E0, matched),
+    B3_NATIVE_ROW_D("GetClosestBitToPoint__16CB3VehicleDeformFPCQ29GtMathPs26CGtV3d", 0x003E18E0u, 216u, b3gen_003E18E0, matched, b3direct_003E18E0, "GP:I"),
 };

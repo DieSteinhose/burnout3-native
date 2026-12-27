@@ -111,9 +111,10 @@ using namespace b3gen_GtLinearMalloc_002F9DD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002F9DD0(b3host::gp<void> a0, short a1) { return b3host::gp<void>(__dt__15CGtLinearMallocFv(a0.cast<CGtLinearMalloc>(), a1)); }
 static const bool b3reg_0_002F9DD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtLinearMalloc *, short) -> decltype(__dt__15CGtLinearMallocFv(std::declval<CGtLinearMalloc *>(), std::declval<short>()))>(&__dt__15CGtLinearMallocFv)), 0x002F9DD0u);   // native2: callback address
+const void* b3direct_002F9DD0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const short a1 = b3host::detail::from_image<short>(a1_d); return b3host::hptr(__dt__15CGtLinearMallocFv(a0.cast<CGtLinearMalloc>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLinearMalloc_002F9DD0[] = {
-    B3_NATIVE_ROW("__dt__15CGtLinearMallocFv", 0x002F9DD0u, 200u, b3gen_002F9DD0, matched),
+    B3_NATIVE_ROW_D("__dt__15CGtLinearMallocFv", 0x002F9DD0u, 200u, b3gen_002F9DD0, matched, b3direct_002F9DD0, "GI:P"),
 };

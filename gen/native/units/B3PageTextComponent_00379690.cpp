@@ -75,8 +75,8 @@ int CB3PageTextComponent::Prepare(const CGtV2d& p0, const CGtV2d& p1, const unsi
     void * parent = scene->field_14;
     field_1C = b3host::pcast<UnkStruct_00379690_frm>(ConstructChild__10CGt2dFrameFv(parent));
     SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv(field_1C);
-    field_1C->field_0 = CGtV2d(p0.X() + 0.5f * kB3PageTextBorder.field_0.X(), p0.Y() + kB3PageTextBorder.field_0.Y());
-    field_1C->field_8 = CGtV2d(p1.X() - kB3PageTextBorder.field_0.X(), p1.Y() - (2.0f + kB3PageTextBorder.field_0.Y()));
+    field_1C->field_0 = b3host::Seq{p0.Y() + kB3PageTextBorder.field_0.Y(), p0.X() + 0.5f * kB3PageTextBorder.field_0.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    field_1C->field_8 = b3host::Seq{p1.Y() - (2.0f + kB3PageTextBorder.field_0.Y()), p1.X() - kB3PageTextBorder.field_0.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     int i = field_8 + 1;
     scene->field_2C[i].field_C = field_1C;
     D_01EA4980.field_0 = CGtV2d(0.0f, 0.0f);
@@ -86,8 +86,7 @@ int CB3PageTextComponent::Prepare(const CGtV2d& p0, const CGtV2d& p1, const unsi
     D_01EA4980.field_14 = 0;
     D_01EA4980.field_16 = 2.0f + p1.Y() / 27.0f;
     field_18 = b3host::pcast<UnkStruct_00379690_obj>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, field_8 + 1, parent));
-    func_002F9690(field_18, CGtV2d(p0.X() + kB3PageTextBorder.field_0.X(), p0.Y() + kB3PageTextBorder.field_0.Y()),
-                  p1.X() - 2.0f * kB3PageTextBorder.field_0.X(), CGtV2d(0.0f, 0.0f), &D_01E90240, p2, &D_01EA4980, p3, 0);
+    b3host::Seq{p3, &D_01EA4980, p2, &D_01E90240, CGtV2d(0.0f, 0.0f), p1.X() - 2.0f * kB3PageTextBorder.field_0.X(), b3host::Seq{p0.Y() + kB3PageTextBorder.field_0.Y(), p0.X() + kB3PageTextBorder.field_0.X()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }), field_18}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_002F9690(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7), 0); });
     field_20 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, field_8, parent);
     Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(field_20, p0, CGtV2d(0.0f, 0.0f), p1, 27, 0);
     field_24 = 0;
@@ -101,9 +100,10 @@ using namespace b3gen_B3PageTextComponent_00379690;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00379690(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3) { return self.cast<b3gen_B3PageTextComponent_00379690::CB3PageTextComponent>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<const unsigned short>(), a3); }
+std::uint64_t b3direct_00379690(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3PageTextComponent_00379690::CB3PageTextComponent>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<const unsigned short>(), a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PageTextComponent_00379690[] = {
-    B3_NATIVE_ROW("Prepare__20CB3PageTextComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPCUsUi", 0x00379690u, 636u, b3gen_00379690, matched),
+    B3_NATIVE_ROW_D("Prepare__20CB3PageTextComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPCUsUi", 0x00379690u, 636u, b3gen_00379690, matched, b3direct_00379690, "GPPPI:I"),
 };

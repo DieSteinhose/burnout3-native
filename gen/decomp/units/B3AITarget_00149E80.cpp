@@ -19,3 +19,4 @@ using namespace b3gen_B3AITarget_00149E80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00149E80(b3host::gp<void> ret, b3host::gp<void> self) { *ret.cast<::GtMathPs2::CGtV3d>() = self.cast<b3gen_B3AITarget_00149E80::CB3AITargetSpline>()->GetTargetPosition(); }
+void b3direct_00149E80(const void* ret_d, const void* self_d) { b3host::hp ret{ret_d}; b3host::hp self{self_d}; *ret.cast<::GtMathPs2::CGtV3d>() = self.cast<b3gen_B3AITarget_00149E80::CB3AITargetSpline>()->GetTargetPosition(); }

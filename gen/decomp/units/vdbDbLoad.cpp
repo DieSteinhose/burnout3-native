@@ -114,9 +114,10 @@ using namespace b3gen_vdbDbLoad;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024FE90(b3host::gp<void> a0) { InitialiseDefaultValues__Q27GtComms20CGtCommsDatabaseGameFv(a0.cast<UnkStruct_vdb_game>()); }
 static const bool b3reg_0_0024FE90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_vdb_game *) -> decltype(InitialiseDefaultValues__Q27GtComms20CGtCommsDatabaseGameFv(std::declval<UnkStruct_vdb_game *>()))>(&InitialiseDefaultValues__Q27GtComms20CGtCommsDatabaseGameFv)), 0x0024FE90u);   // native2: callback address
+void b3direct_0024FE90(const void* a0_d) { b3host::hp a0{a0_d}; InitialiseDefaultValues__Q27GtComms20CGtCommsDatabaseGameFv(a0.cast<UnkStruct_vdb_game>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_vdbDbLoad::UnkStruct_vdb_db::vfunc_10(b3gen_vdbDbLoad::UnkStruct_vdb_entry* p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_this<decltype(vfunc_10(p0))>(this, offsetof(b3gen_vdbDbLoad::UnkStruct_vdb_db, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x10
-inline auto b3gen_vdbDbLoad::UnkStruct_vdb_db::vfunc_14(char const* p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_this<decltype(vfunc_14(p0))>(this, offsetof(b3gen_vdbDbLoad::UnkStruct_vdb_db, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x14
+inline auto b3gen_vdbDbLoad::UnkStruct_vdb_db::vfunc_10(b3gen_vdbDbLoad::UnkStruct_vdb_entry* p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_direct<decltype(vfunc_10(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_vdbDbLoad::UnkStruct_vdb_db, b3_vptr), 0x10u, p0); }   // T13 virtual, slot 0x10
+inline auto b3gen_vdbDbLoad::UnkStruct_vdb_db::vfunc_14(char const* p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_direct<decltype(vfunc_14(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_vdbDbLoad::UnkStruct_vdb_db, b3_vptr), 0x14u, p0); }   // T13 virtual, slot 0x14

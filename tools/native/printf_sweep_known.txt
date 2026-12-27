@@ -1,0 +1,8 @@
+# printf_sweep.py --known: findings reviewed (unit, callee, values the format names, values passed, why it is no fault
+# or how it is fixed). A finding not listed here fails the sweep. Reviewed 2026-12-23 on dev 09b51f71.
+GtLobbyDirtySock_00338C70.cpp b3guest_sprintf 1 0 BroadcastArbitaryMessage: the draft passes "%d," no count (retail passes n); a port row builds the message
+func_00235F80.cpp b3guest_snprintf 4 1 the IP address macro expands to the four byte values (one argument in the text, four in the call)
+func_003FA510.cpp b3guest_sprintf 3 14 more values than the format names: the extra ones are never read
+func_003FBC20.cpp b3guest_sprintf 4 14 more values than the format names: the extra ones are never read
+func_003FD1F0.cpp b3guest_snprintf 1 0 CB3OnlineCrashResultsPage's multiplier "x%d" without its value: fixed by the port row src/native/port_rows/func_003FD1F0.cpp
+sce_libpad2.cpp scePrintf 1 0 libpad2's alignment error: a debug line on an error path (its value missing; nothing shown to the player)

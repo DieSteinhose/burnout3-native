@@ -47,9 +47,10 @@ using namespace b3gen_GtSoundRealVoice_00385540;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00385540(b3host::gp<void> a0, bool a1) { Pause__17CGtSoundRealVoiceFv(a0.cast<UnkStruct_00385540>(), a1); }
 static const bool b3reg_0_00385540 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00385540 *, bool) -> decltype(Pause__17CGtSoundRealVoiceFv(std::declval<UnkStruct_00385540 *>(), std::declval<bool>()))>(&Pause__17CGtSoundRealVoiceFv)), 0x00385540u);   // native2: callback address
+void b3direct_00385540(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); Pause__17CGtSoundRealVoiceFv(a0.cast<UnkStruct_00385540>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundRealVoice_00385540[] = {
-    B3_NATIVE_ROW("Pause__17CGtSoundRealVoiceFv", 0x00385540u, 176u, b3gen_00385540, matched),
+    B3_NATIVE_ROW_D("Pause__17CGtSoundRealVoiceFv", 0x00385540u, 176u, b3gen_00385540, matched, b3direct_00385540, "PI:V"),
 };

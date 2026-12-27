@@ -826,112 +826,149 @@ void CGtLobbyDirtySockCachedPlayerParams::LoadFromString(char* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned char b3gen_00337AA0(b3host::gp<void> self) { return self.cast<const CGtLobbyPS2DirtySock>()->IsLoggedIntoLobby(); }
+std::uint64_t b3direct_00337AA0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<const CGtLobbyPS2DirtySock>()->IsLoggedIntoLobby())); }
 int b3gen_00338950(b3host::gp<void> a0, int a1, int a2) { return func_00338950(a0.cast<UnkStruct_00338950>(), a1, a2); }
 static const bool b3reg_0_00338950 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00338950 *, int, int) -> decltype(func_00338950(std::declval<UnkStruct_00338950 *>(), std::declval<int>(), std::declval<int>()))>(&func_00338950)), 0x00338950u);   // native2: callback address
+std::uint64_t b3direct_00338950(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_00338950(a0.cast<UnkStruct_00338950>(), a1, a2))); }
 void b3gen_0033C820(b3host::gp<void> self, int a0) { self.cast<CGtLobbyPS2DirtySock>()->Construct(a0); }
+void b3direct_0033C820(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CGtLobbyPS2DirtySock>()->Construct(a0); }
 bool b3gen_00335F40(b3host::gp<void> a0) { return func_00335F40(a0.cast<UnkStruct_00335F40>()); }
 static const bool b3reg_0_00335F40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00335F40 *) -> decltype(func_00335F40(std::declval<UnkStruct_00335F40 *>()))>(&func_00335F40)), 0x00335F40u);   // native2: callback address
+std::uint64_t b3direct_00335F40(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00335F40(a0.cast<UnkStruct_00335F40>()))); }
 int b3gen_00335FC0(b3host::gp<void> a0) { return func_00335FC0(a0.cast<UnkStruct_00335FC0>()); }
 static const bool b3reg_0_00335FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00335FC0 *) -> decltype(func_00335FC0(std::declval<UnkStruct_00335FC0 *>()))>(&func_00335FC0)), 0x00335FC0u);   // native2: callback address
+std::uint64_t b3direct_00335FC0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00335FC0(a0.cast<UnkStruct_00335FC0>()))); }
 void b3gen_00336150(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { func_00336150(a0.cast<UnkStruct_00336150>(), a1.cast<void>(), a2); }
 static const bool b3reg_0_00336150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00336150 *, void *, int) -> decltype(func_00336150(std::declval<UnkStruct_00336150 *>(), std::declval<void *>(), std::declval<int>()))>(&func_00336150)), 0x00336150u);   // native2: callback address
+void b3direct_00336150(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); func_00336150(a0.cast<UnkStruct_00336150>(), a1.cast<void>(), a2); }
 int b3gen_003365E0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3) { return func_003365E0(a0.cast<UnkStruct_003365E0>(), a1, a2.cast<void>(), a3); }
 static const bool b3reg_0_003365E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003365E0 *, int, void *, int) -> decltype(func_003365E0(std::declval<UnkStruct_003365E0 *>(), std::declval<int>(), std::declval<void *>(), std::declval<int>()))>(&func_003365E0)), 0x003365E0u);   // native2: callback address
+std::uint64_t b3direct_003365E0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(func_003365E0(a0.cast<UnkStruct_003365E0>(), a1, a2.cast<void>(), a3))); }
 int b3gen_00336640(b3host::gp<void> a0, int a1) { return func_00336640(a0.cast<UnkStruct_00336640>(), a1); }
 static const bool b3reg_0_00336640 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00336640 *, int) -> decltype(func_00336640(std::declval<UnkStruct_00336640 *>(), std::declval<int>()))>(&func_00336640)), 0x00336640u);   // native2: callback address
+std::uint64_t b3direct_00336640(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_00336640(a0.cast<UnkStruct_00336640>(), a1))); }
 int b3gen_00336780(b3host::gp<void> a0) { return func_00336780(a0.cast<void>()); }
 static const bool b3reg_0_00336780 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00336780(std::declval<void *>()))>(&func_00336780)), 0x00336780u);   // native2: callback address
+std::uint64_t b3direct_00336780(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00336780(a0.cast<void>()))); }
 int b3gen_00336790(b3host::gp<void> a0) { return func_00336790(a0.cast<UnkStruct_00336790>()); }
 static const bool b3reg_0_00336790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00336790 *) -> decltype(func_00336790(std::declval<UnkStruct_00336790 *>()))>(&func_00336790)), 0x00336790u);   // native2: callback address
+std::uint64_t b3direct_00336790(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00336790(a0.cast<UnkStruct_00336790>()))); }
 int b3gen_003367A0(b3host::gp<void> self) { return self.cast<CGtLobbyPS2DirtySock>()->GetNumberRankRecords(); }
+std::uint64_t b3direct_003367A0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLobbyPS2DirtySock>()->GetNumberRankRecords())); }
 int b3gen_00336B20(b3host::gp<void> a0, int a1, int a2, int a3, int a4, int a5, int a6) { return func_00336B20(a0.cast<UnkStruct_00336B20>(), a1, a2, a3, a4, a5, a6); }
 static const bool b3reg_0_00336B20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00336B20 *, int, int, int, int, int, int) -> decltype(func_00336B20(std::declval<UnkStruct_00336B20 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_00336B20)), 0x00336B20u);   // native2: callback address
+std::uint64_t b3direct_00336B20(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); const int a6 = b3host::detail::from_image<int>(a6_d); return b3host::detail::image_of<int>(static_cast<int>(func_00336B20(a0.cast<UnkStruct_00336B20>(), a1, a2, a3, a4, a5, a6))); }
 int b3gen_00336DF0(b3host::gp<void> a0) { return func_00336DF0(a0.cast<UnkStruct_00336DF0>()); }
 static const bool b3reg_0_00336DF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00336DF0 *) -> decltype(func_00336DF0(std::declval<UnkStruct_00336DF0 *>()))>(&func_00336DF0)), 0x00336DF0u);   // native2: callback address
+std::uint64_t b3direct_00336DF0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00336DF0(a0.cast<UnkStruct_00336DF0>()))); }
 int b3gen_00337860(b3host::gp<void> self) { return self.cast<CGtLobbyPS2DirtySock>()->GetCurrentLobbyName(); }
+std::uint64_t b3direct_00337860(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLobbyPS2DirtySock>()->GetCurrentLobbyName())); }
 void b3gen_003379B0(int a0, int a1, int a2, int a3) { func_003379B0(a0, a1, a2, a3); }
 static const bool b3reg_0_003379B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int, int) -> decltype(func_003379B0(std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_003379B0)), 0x003379B0u);   // native2: callback address
+void b3direct_003379B0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); func_003379B0(a0, a1, a2, a3); }
 int b3gen_003379C0(b3host::gp<void> a0, int a1, int a2) { return func_003379C0(a0.cast<UnkStruct_003379C0>(), a1, a2); }
 static const bool b3reg_0_003379C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003379C0 *, int, int) -> decltype(func_003379C0(std::declval<UnkStruct_003379C0 *>(), std::declval<int>(), std::declval<int>()))>(&func_003379C0)), 0x003379C0u);   // native2: callback address
+std::uint64_t b3direct_003379C0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_003379C0(a0.cast<UnkStruct_003379C0>(), a1, a2))); }
 int b3gen_003379D0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CGtLobbyPS2DirtySock>()->SendChatMessage(a0.cast<char>()); }
+std::uint64_t b3direct_003379D0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLobbyPS2DirtySock>()->SendChatMessage(a0.cast<char>()))); }
 int b3gen_00337AB0(b3host::gp<void> self) { return self.cast<CGtLobbyPS2DirtySock>()->GetGameID(); }
+std::uint64_t b3direct_00337AB0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLobbyPS2DirtySock>()->GetGameID())); }
 unsigned char b3gen_00337AC0(b3host::gp<void> self) { return self.cast<CGtLobbyPS2DirtySock>()->AmIInGame(); }
+std::uint64_t b3direct_00337AC0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<CGtLobbyPS2DirtySock>()->AmIInGame())); }
 b3host::gp<void> b3gen_00337B00(b3host::gp<void> self) { return b3host::gp<void>(self.cast<CGtLobbyPS2DirtySock>()->GetSessionKey()); }
+const void* b3direct_00337B00(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<CGtLobbyPS2DirtySock>()->GetSessionKey()); }
 b3host::gp<void> b3gen_003380D0(b3host::gp<void> self, int a0) { return b3host::gp<void>(self.cast<const CGtLobbyPS2DirtySock>()->GetAlternateAccountName(a0)); }
+const void* b3direct_003380D0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::hptr(self.cast<const CGtLobbyPS2DirtySock>()->GetAlternateAccountName(a0)); }
 int b3gen_00338C10(int a0, int a1, b3host::gp<void> a2) { return func_00338C10(a0, a1, a2.cast<UnkStruct_00338C10_a2>()); }
 static const bool b3reg_0_00338C10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, UnkStruct_00338C10_a2 *) -> decltype(func_00338C10(std::declval<int>(), std::declval<int>(), std::declval<UnkStruct_00338C10_a2 *>()))>(&func_00338C10)), 0x00338C10u);   // native2: callback address
+std::uint64_t b3direct_00338C10(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00338C10(a0, a1, a2.cast<UnkStruct_00338C10_a2>()))); }
 bool b3gen_00338DF0(b3host::gp<void> self) { return self.cast<CGtLobbyPS2DirtySock>()->HasLaunched(); }
+std::uint64_t b3direct_00338DF0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CGtLobbyPS2DirtySock>()->HasLaunched())); }
 void b3gen_00338E10() { func_00338E10(); }
 static const bool b3reg_0_00338E10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00338E10())>(&func_00338E10)), 0x00338E10u);   // native2: callback address
+void b3direct_00338E10() { func_00338E10(); }
 int b3gen_00338E80(b3host::gp<void> self) { return self.cast<CGtLobbyPS2DirtySock>()->GetLastError(); }
+std::uint64_t b3direct_00338E80(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLobbyPS2DirtySock>()->GetLastError())); }
 void b3gen_003391A0(b3host::gp<void> self) { self.cast<CGtLobbyPS2DirtySock>()->GetNumPlayersInLobby(); }
+void b3direct_003391A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtLobbyPS2DirtySock>()->GetNumPlayersInLobby(); }
 int b3gen_00339380(b3host::gp<void> a0, b3host::gp<void> a1) { return func_00339380(a0.cast<UnkStruct_00339380>(), a1.cast<UnkStruct_00339380_a1>()); }
 static const bool b3reg_0_00339380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00339380 *, UnkStruct_00339380_a1 *) -> decltype(func_00339380(std::declval<UnkStruct_00339380 *>(), std::declval<UnkStruct_00339380_a1 *>()))>(&func_00339380)), 0x00339380u);   // native2: callback address
+std::uint64_t b3direct_00339380(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00339380(a0.cast<UnkStruct_00339380>(), a1.cast<UnkStruct_00339380_a1>()))); }
 void b3gen_0033AC60(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { func_0033AC60(a0.cast<void>(), a1.cast<UnkStruct_0033AC60_a1>(), a2.cast<UnkStruct_0033AC60_a2>()); }
 static const bool b3reg_0_0033AC60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_0033AC60_a1 *, UnkStruct_0033AC60_a2 *) -> decltype(func_0033AC60(std::declval<void *>(), std::declval<UnkStruct_0033AC60_a1 *>(), std::declval<UnkStruct_0033AC60_a2 *>()))>(&func_0033AC60)), 0x0033AC60u);   // native2: callback address
+void b3direct_0033AC60(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; func_0033AC60(a0.cast<void>(), a1.cast<UnkStruct_0033AC60_a1>(), a2.cast<UnkStruct_0033AC60_a2>()); }
 void b3gen_0033ACD0(b3host::gp<void> a0, b3host::gp<void> a1) { func_0033ACD0(a0.cast<UnkStruct_0033ACD0>(), a1.cast<UnkStruct_0033ACD0_a1>()); }
 static const bool b3reg_0_0033ACD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0033ACD0 *, UnkStruct_0033ACD0_a1 *) -> decltype(func_0033ACD0(std::declval<UnkStruct_0033ACD0 *>(), std::declval<UnkStruct_0033ACD0_a1 *>()))>(&func_0033ACD0)), 0x0033ACD0u);   // native2: callback address
+void b3direct_0033ACD0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_0033ACD0(a0.cast<UnkStruct_0033ACD0>(), a1.cast<UnkStruct_0033ACD0_a1>()); }
 int b3gen_0033B400(b3host::gp<void> self) { return self.cast<CGtLobbyPS2DirtySock>()->CheckGameStillExists(); }
+std::uint64_t b3direct_0033B400(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLobbyPS2DirtySock>()->CheckGameStillExists())); }
 int b3gen_0033BB90(b3host::gp<void> a0) { return func_0033BB90(a0.cast<UnkStruct_0033BB90>()); }
 static const bool b3reg_0_0033BB90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0033BB90 *) -> decltype(func_0033BB90(std::declval<UnkStruct_0033BB90 *>()))>(&func_0033BB90)), 0x0033BB90u);   // native2: callback address
+std::uint64_t b3direct_0033BB90(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0033BB90(a0.cast<UnkStruct_0033BB90>()))); }
 int b3gen_0033BC20(b3host::gp<void> a0) { return GetLobbyStatus__20CGtLobbyPS2DirtySockFv(a0.cast<UnkStruct_0033BC20>()); }
 static const bool b3reg_0_0033BC20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0033BC20 *) -> decltype(GetLobbyStatus__20CGtLobbyPS2DirtySockFv(std::declval<UnkStruct_0033BC20 *>()))>(&GetLobbyStatus__20CGtLobbyPS2DirtySockFv)), 0x0033BC20u);   // native2: callback address
+std::uint64_t b3direct_0033BC20(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(GetLobbyStatus__20CGtLobbyPS2DirtySockFv(a0.cast<UnkStruct_0033BC20>()))); }
 void b3gen_0033BD80(b3host::gp<void> a0, int a1, int a2) { func_0033BD80(a0.cast<UnkStruct_0033BD80>(), a1, a2); }
 static const bool b3reg_0_0033BD80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0033BD80 *, int, int) -> decltype(func_0033BD80(std::declval<UnkStruct_0033BD80 *>(), std::declval<int>(), std::declval<int>()))>(&func_0033BD80)), 0x0033BD80u);   // native2: callback address
+void b3direct_0033BD80(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); func_0033BD80(a0.cast<UnkStruct_0033BD80>(), a1, a2); }
 int b3gen_0033BDF0(b3host::gp<void> self, int a0) { return self.cast<CGtLobbyPS2DirtySock>()->GetMemoryRequirements(a0); }
+std::uint64_t b3direct_0033BDF0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLobbyPS2DirtySock>()->GetMemoryRequirements(a0))); }
 void b3gen_0033C670(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { func_0033C670(a0.cast<void>(), a1.cast<UnkStruct_0033C670_a1>(), a2.cast<UnkStruct_0033C670_a2>()); }
 static const bool b3reg_0_0033C670 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_0033C670_a1 *, UnkStruct_0033C670_a2 *) -> decltype(func_0033C670(std::declval<void *>(), std::declval<UnkStruct_0033C670_a1 *>(), std::declval<UnkStruct_0033C670_a2 *>()))>(&func_0033C670)), 0x0033C670u);   // native2: callback address
+void b3direct_0033C670(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; func_0033C670(a0.cast<void>(), a1.cast<UnkStruct_0033C670_a1>(), a2.cast<UnkStruct_0033C670_a2>()); }
 void b3gen_0033C810(b3host::gp<void> self) { self.cast<CGtLobbyPS2DirtySock>()->Destruct(); }
+void b3direct_0033C810(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtLobbyPS2DirtySock>()->Destruct(); }
 void b3gen_0033C8D0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtLobbyDirtySockCachedPlayerParams>()->LoadFromString(a0.cast<char>()); }
+void b3direct_0033C8D0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtLobbyDirtySockCachedPlayerParams>()->LoadFromString(a0.cast<char>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_003365E0::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(UnkStruct_003365E0, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto UnkStruct_00336640::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(UnkStruct_00336640, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto UnkStruct_00336B20::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(UnkStruct_00336B20, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto UnkStruct_00336DF0::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(UnkStruct_00336DF0, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto UnkStruct_0033BB90::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_this<decltype(vfunc_2C())>(this, offsetof(UnkStruct_0033BB90, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
-inline auto CGtLobbyPS2DirtySock::ConvertDirtySockError(int p0) -> decltype(ConvertDirtySockError(p0)) { return b3host::call_guest<decltype(ConvertDirtySockError(p0))>(0x00336F10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ConvertDirtySockError__20CGtLobbyPS2DirtySockFi
+inline auto UnkStruct_003365E0::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_003365E0, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto UnkStruct_00336640::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00336640, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto UnkStruct_00336B20::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00336B20, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto UnkStruct_00336DF0::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00336DF0, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto UnkStruct_0033BB90::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_direct<decltype(vfunc_2C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_0033BB90, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
+inline auto CGtLobbyPS2DirtySock::ConvertDirtySockError(int p0) -> decltype(ConvertDirtySockError(p0)) { return b3host::guest_fn<decltype(ConvertDirtySockError(p0))(decltype(this), decltype(p0)), 0x00336F10u>::call(this, p0); }   // ConvertDirtySockError__20CGtLobbyPS2DirtySockFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock[] = {
-    B3_NATIVE_ROW("IsLoggedIntoLobby__20CGtLobbyPS2DirtySockCFv", 0x00337AA0u, 8u, b3gen_00337AA0, matched),
-    B3_NATIVE_ROW("func_00338950", 0x00338950u, 16u, b3gen_00338950, matched),
-    B3_NATIVE_ROW("Construct__20CGtLobbyPS2DirtySockFi", 0x0033C820u, 76u, b3gen_0033C820, matched),
-    B3_NATIVE_ROW("func_00335F40", 0x00335F40u, 20u, b3gen_00335F40, matched),
-    B3_NATIVE_ROW("func_00335FC0", 0x00335FC0u, 8u, b3gen_00335FC0, matched),
-    B3_NATIVE_ROW("func_00336150", 0x00336150u, 100u, b3gen_00336150, matched),
-    B3_NATIVE_ROW("func_003365E0", 0x003365E0u, 96u, b3gen_003365E0, matched),
-    B3_NATIVE_ROW("func_00336640", 0x00336640u, 148u, b3gen_00336640, matched),
-    B3_NATIVE_ROW("func_00336780", 0x00336780u, 8u, b3gen_00336780, matched),
-    B3_NATIVE_ROW("func_00336790", 0x00336790u, 16u, b3gen_00336790, matched),
-    B3_NATIVE_ROW("GetNumberRankRecords__20CGtLobbyPS2DirtySockFv", 0x003367A0u, 8u, b3gen_003367A0, matched),
-    B3_NATIVE_ROW("func_00336B20", 0x00336B20u, 248u, b3gen_00336B20, matched),
-    B3_NATIVE_ROW("func_00336DF0", 0x00336DF0u, 176u, b3gen_00336DF0, matched),
-    B3_NATIVE_ROW("GetCurrentLobbyName__20CGtLobbyPS2DirtySockFv", 0x00337860u, 12u, b3gen_00337860, matched),
-    B3_NATIVE_ROW("func_003379B0", 0x003379B0u, 12u, b3gen_003379B0, matched),
-    B3_NATIVE_ROW("func_003379C0", 0x003379C0u, 16u, b3gen_003379C0, matched),
-    B3_NATIVE_ROW("SendChatMessage__20CGtLobbyPS2DirtySockFPc", 0x003379D0u, 200u, b3gen_003379D0, matched),
-    B3_NATIVE_ROW("GetGameID__20CGtLobbyPS2DirtySockFv", 0x00337AB0u, 8u, b3gen_00337AB0, matched),
-    B3_NATIVE_ROW("AmIInGame__20CGtLobbyPS2DirtySockFv", 0x00337AC0u, 8u, b3gen_00337AC0, matched),
-    B3_NATIVE_ROW("GetSessionKey__20CGtLobbyPS2DirtySockFv", 0x00337B00u, 8u, b3gen_00337B00, matched),
-    B3_NATIVE_ROW("GetAlternateAccountName__20CGtLobbyPS2DirtySockCFi", 0x003380D0u, 16u, b3gen_003380D0, matched),
-    B3_NATIVE_ROW("func_00338C10", 0x00338C10u, 12u, b3gen_00338C10, matched),
-    B3_NATIVE_ROW("HasLaunched__20CGtLobbyPS2DirtySockFv", 0x00338DF0u, 24u, b3gen_00338DF0, matched),
-    B3_NATIVE_ROW("func_00338E10", 0x00338E10u, 8u, b3gen_00338E10, matched),
-    B3_NATIVE_ROW("GetLastError__20CGtLobbyPS2DirtySockFv", 0x00338E80u, 24u, b3gen_00338E80, matched),
-    B3_NATIVE_ROW("GetNumPlayersInLobby__20CGtLobbyPS2DirtySockFv", 0x003391A0u, 48u, b3gen_003391A0, matched),
-    B3_NATIVE_ROW("func_00339380", 0x00339380u, 60u, b3gen_00339380, matched),
-    B3_NATIVE_ROW("func_0033AC60", 0x0033AC60u, 112u, b3gen_0033AC60, matched),
-    B3_NATIVE_ROW("func_0033ACD0", 0x0033ACD0u, 60u, b3gen_0033ACD0, matched),
-    B3_NATIVE_ROW("CheckGameStillExists__20CGtLobbyPS2DirtySockFv", 0x0033B400u, 172u, b3gen_0033B400, matched),
-    B3_NATIVE_ROW("func_0033BB90", 0x0033BB90u, 136u, b3gen_0033BB90, matched),
-    B3_NATIVE_ROW("GetLobbyStatus__20CGtLobbyPS2DirtySockFv", 0x0033BC20u, 92u, b3gen_0033BC20, matched),
-    B3_NATIVE_ROW("func_0033BD80", 0x0033BD80u, 112u, b3gen_0033BD80, matched),
-    B3_NATIVE_ROW("GetMemoryRequirements__20CGtLobbyPS2DirtySockFi", 0x0033BDF0u, 8u, b3gen_0033BDF0, matched),
-    B3_NATIVE_ROW("func_0033C670", 0x0033C670u, 196u, b3gen_0033C670, matched),
-    B3_NATIVE_ROW("Destruct__20CGtLobbyPS2DirtySockFv", 0x0033C810u, 8u, b3gen_0033C810, matched),
-    B3_NATIVE_ROW("LoadFromString__35CGtLobbyDirtySockCachedPlayerParamsFPc", 0x0033C8D0u, 192u, b3gen_0033C8D0, matched),
+    B3_NATIVE_ROW_D("IsLoggedIntoLobby__20CGtLobbyPS2DirtySockCFv", 0x00337AA0u, 8u, b3gen_00337AA0, matched, b3direct_00337AA0, "P:I"),
+    B3_NATIVE_ROW_D("func_00338950", 0x00338950u, 16u, b3gen_00338950, matched, b3direct_00338950, "PII:I"),
+    B3_NATIVE_ROW_D("Construct__20CGtLobbyPS2DirtySockFi", 0x0033C820u, 76u, b3gen_0033C820, matched, b3direct_0033C820, "GI:V"),
+    B3_NATIVE_ROW_D("func_00335F40", 0x00335F40u, 20u, b3gen_00335F40, matched, b3direct_00335F40, "P:I"),
+    B3_NATIVE_ROW_D("func_00335FC0", 0x00335FC0u, 8u, b3gen_00335FC0, matched, b3direct_00335FC0, "P:I"),
+    B3_NATIVE_ROW_D("func_00336150", 0x00336150u, 100u, b3gen_00336150, matched, b3direct_00336150, "PGI:V"),
+    B3_NATIVE_ROW_D("func_003365E0", 0x003365E0u, 96u, b3gen_003365E0, matched, b3direct_003365E0, "PIGI:I"),
+    B3_NATIVE_ROW_D("func_00336640", 0x00336640u, 148u, b3gen_00336640, matched, b3direct_00336640, "PI:I"),
+    B3_NATIVE_ROW_D("func_00336780", 0x00336780u, 8u, b3gen_00336780, matched, b3direct_00336780, "P:I"),
+    B3_NATIVE_ROW_D("func_00336790", 0x00336790u, 16u, b3gen_00336790, matched, b3direct_00336790, "P:I"),
+    B3_NATIVE_ROW_D("GetNumberRankRecords__20CGtLobbyPS2DirtySockFv", 0x003367A0u, 8u, b3gen_003367A0, matched, b3direct_003367A0, "P:I"),
+    B3_NATIVE_ROW_D("func_00336B20", 0x00336B20u, 248u, b3gen_00336B20, matched, b3direct_00336B20, "PIIIIII:I"),
+    B3_NATIVE_ROW_D("func_00336DF0", 0x00336DF0u, 176u, b3gen_00336DF0, matched, b3direct_00336DF0, "P:I"),
+    B3_NATIVE_ROW_D("GetCurrentLobbyName__20CGtLobbyPS2DirtySockFv", 0x00337860u, 12u, b3gen_00337860, matched, b3direct_00337860, "P:I"),
+    B3_NATIVE_ROW_D("func_003379B0", 0x003379B0u, 12u, b3gen_003379B0, matched, b3direct_003379B0, "IIII:V"),
+    B3_NATIVE_ROW_D("func_003379C0", 0x003379C0u, 16u, b3gen_003379C0, matched, b3direct_003379C0, "PII:I"),
+    B3_NATIVE_ROW_D("SendChatMessage__20CGtLobbyPS2DirtySockFPc", 0x003379D0u, 200u, b3gen_003379D0, matched, b3direct_003379D0, "GP:I"),
+    B3_NATIVE_ROW_D("GetGameID__20CGtLobbyPS2DirtySockFv", 0x00337AB0u, 8u, b3gen_00337AB0, matched, b3direct_00337AB0, "P:I"),
+    B3_NATIVE_ROW_D("AmIInGame__20CGtLobbyPS2DirtySockFv", 0x00337AC0u, 8u, b3gen_00337AC0, matched, b3direct_00337AC0, "P:I"),
+    B3_NATIVE_ROW_D("GetSessionKey__20CGtLobbyPS2DirtySockFv", 0x00337B00u, 8u, b3gen_00337B00, matched, b3direct_00337B00, "G:P"),
+    B3_NATIVE_ROW_D("GetAlternateAccountName__20CGtLobbyPS2DirtySockCFi", 0x003380D0u, 16u, b3gen_003380D0, matched, b3direct_003380D0, "PI:P"),
+    B3_NATIVE_ROW_D("func_00338C10", 0x00338C10u, 12u, b3gen_00338C10, matched, b3direct_00338C10, "IIP:I"),
+    B3_NATIVE_ROW_D("HasLaunched__20CGtLobbyPS2DirtySockFv", 0x00338DF0u, 24u, b3gen_00338DF0, matched, b3direct_00338DF0, "P:I"),
+    B3_NATIVE_ROW_D("func_00338E10", 0x00338E10u, 8u, b3gen_00338E10, matched, b3direct_00338E10, ":V"),
+    B3_NATIVE_ROW_D("GetLastError__20CGtLobbyPS2DirtySockFv", 0x00338E80u, 24u, b3gen_00338E80, matched, b3direct_00338E80, "P:I"),
+    B3_NATIVE_ROW_D("GetNumPlayersInLobby__20CGtLobbyPS2DirtySockFv", 0x003391A0u, 48u, b3gen_003391A0, matched, b3direct_003391A0, "P:V"),
+    B3_NATIVE_ROW_D("func_00339380", 0x00339380u, 60u, b3gen_00339380, matched, b3direct_00339380, "PP:I"),
+    B3_NATIVE_ROW_D("func_0033AC60", 0x0033AC60u, 112u, b3gen_0033AC60, matched, b3direct_0033AC60, "GGP:V"),
+    B3_NATIVE_ROW_D("func_0033ACD0", 0x0033ACD0u, 60u, b3gen_0033ACD0, matched, b3direct_0033ACD0, "GP:V"),
+    B3_NATIVE_ROW_D("CheckGameStillExists__20CGtLobbyPS2DirtySockFv", 0x0033B400u, 172u, b3gen_0033B400, matched, b3direct_0033B400, "P:I"),
+    B3_NATIVE_ROW_D("func_0033BB90", 0x0033BB90u, 136u, b3gen_0033BB90, matched, b3direct_0033BB90, "P:I"),
+    B3_NATIVE_ROW_D("GetLobbyStatus__20CGtLobbyPS2DirtySockFv", 0x0033BC20u, 92u, b3gen_0033BC20, matched, b3direct_0033BC20, "P:I"),
+    B3_NATIVE_ROW_D("func_0033BD80", 0x0033BD80u, 112u, b3gen_0033BD80, matched, b3direct_0033BD80, "PII:V"),
+    B3_NATIVE_ROW_D("GetMemoryRequirements__20CGtLobbyPS2DirtySockFi", 0x0033BDF0u, 8u, b3gen_0033BDF0, matched, b3direct_0033BDF0, "PI:I"),
+    B3_NATIVE_ROW_D("func_0033C670", 0x0033C670u, 196u, b3gen_0033C670, matched, b3direct_0033C670, "GGG:V"),
+    B3_NATIVE_ROW_D("Destruct__20CGtLobbyPS2DirtySockFv", 0x0033C810u, 8u, b3gen_0033C810, matched, b3direct_0033C810, "P:V"),
+    B3_NATIVE_ROW_D("LoadFromString__35CGtLobbyDirtySockCachedPlayerParamsFPc", 0x0033C8D0u, 192u, b3gen_0033C8D0, matched, b3direct_0033C8D0, "GG:V"),
 };

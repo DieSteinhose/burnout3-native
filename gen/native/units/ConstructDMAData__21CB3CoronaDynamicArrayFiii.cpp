@@ -76,15 +76,16 @@ void CB3CoronaDynamicArray::ConstructDMAData(int p0, int p1, int n)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003076D0(b3host::gp<void> self, int a0, int a1, int a2) { self.cast<CB3CoronaDynamicArray>()->ConstructDMAData(a0, a1, a2); }
+void b3direct_003076D0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3CoronaDynamicArray>()->ConstructDMAData(a0, a1, a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3EffectsManager::Alloc(unsigned int p0, unsigned int p1) -> decltype(Alloc(p0, p1)) { return b3host::call_guest<decltype(Alloc(p0, p1))>(0x002630F0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Alloc__17CB3EffectsManagerFUiUi
+inline auto CB3EffectsManager::Alloc(unsigned int p0, unsigned int p1) -> decltype(Alloc(p0, p1)) { return b3host::guest_fn<decltype(Alloc(p0, p1))(decltype(p0), decltype(p1)), 0x002630F0u>::call(p0, p1); }   // Alloc__17CB3EffectsManagerFUiUi
 static const bool b3reg_1_002630F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int) -> decltype(CB3EffectsManager::Alloc(std::declval<unsigned int>(), std::declval<unsigned int>()))>(&CB3EffectsManager::Alloc)), 0x002630F0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ConstructDMAData__21CB3CoronaDynamicArrayFiii[] = {
-    B3_NATIVE_ROW("ConstructDMAData__21CB3CoronaDynamicArrayFiii", 0x003076D0u, 544u, b3gen_003076D0, nonmatching),
+    B3_NATIVE_ROW_D("ConstructDMAData__21CB3CoronaDynamicArrayFiii", 0x003076D0u, 544u, b3gen_003076D0, nonmatching, b3direct_003076D0, "GIII:V"),
 };

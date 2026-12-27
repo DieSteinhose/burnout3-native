@@ -51,7 +51,7 @@ replay() {   # replay <name> <native_play options...>
     --record-pad "$d/pads.txt" --render-args "--offscreen-live $d/shots --shots $SHOTS" "$@" > "$d/native_play.log" 2>&1
   echo "rc $?" > "$d/rc"
   awk -v a="$(date +%s.%N)" -v b="$t0" 'BEGIN { printf "%.2f\n", a - b }' > "$d/wall"
-  grep -o '^native_play: VBlank [0-9]*: ram\( [0-9a-f]\{8\}\)*' "$d/native_play.log" > "$d/ram.txt"
+  grep -o 'native_play: VBlank [0-9]*: ram\( [0-9a-f]\{8\}\)*' "$d/native_play.log" > "$d/ram.txt"
   (cd "$d/shots" && sha256sum live_*_0.png 2>/dev/null) > "$d/shots.txt"
   grep '^native_play: VBlank [0-9]*: loading screen gone' "$d/native_play.log" > "$d/loads.txt"
   echo "fastload_check: $n: $(cat "$d/rc"), $(printf '%.1f' "$(cat "$d/wall")") s wall, $(wc -l < "$d/loads.txt") loading screens, $(wc -l < "$d/ram.txt") RAM hashes, $(wc -l < "$d/shots.txt") shots"

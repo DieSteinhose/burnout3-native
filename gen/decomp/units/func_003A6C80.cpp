@@ -37,3 +37,4 @@ using namespace b3gen_func_003A6C80;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A6C80(b3host::gp<void> a0) { Construct__24CB3ReplaySymbolComponentFv(a0.cast<UnkStruct_003A6C80>()); }
 static const bool b3reg_0_003A6C80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003A6C80 *) -> decltype(Construct__24CB3ReplaySymbolComponentFv(std::declval<UnkStruct_003A6C80 *>()))>(&Construct__24CB3ReplaySymbolComponentFv)), 0x003A6C80u);   // native2: callback address
+void b3direct_003A6C80(const void* a0_d) { b3host::hp a0{a0_d}; Construct__24CB3ReplaySymbolComponentFv(a0.cast<UnkStruct_003A6C80>()); }

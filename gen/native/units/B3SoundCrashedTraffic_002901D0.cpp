@@ -171,15 +171,16 @@ using namespace b3gen_B3SoundCrashedTraffic_002901D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002901D0(b3host::gp<void> self) { self.cast<b3gen_B3SoundCrashedTraffic_002901D0::CB3SoundCrashedTraffic>()->StartSkidVoices(); }
+void b3direct_002901D0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundCrashedTraffic_002901D0::CB3SoundCrashedTraffic>()->StartSkidVoices(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundCrashedTraffic_002901D0::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundCrashedTraffic_002901D0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
-inline auto b3gen_B3SoundCrashedTraffic_002901D0::CGtSoundWave::CalcFrequency() const -> decltype(CalcFrequency()) { return b3host::call_guest<decltype(CalcFrequency())>(0x00389580u, b3host::ptr_arg(this)); }   // CalcFrequency__12CGtSoundWaveCFv
+inline auto b3gen_B3SoundCrashedTraffic_002901D0::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundCrashedTraffic_002901D0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundCrashedTraffic_002901D0::CGtSoundWave::CalcFrequency() const -> decltype(CalcFrequency()) { return b3host::guest_fn<decltype(CalcFrequency())(decltype(this)), 0x00389580u>::call(this); }   // CalcFrequency__12CGtSoundWaveCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashedTraffic_002901D0[] = {
-    B3_NATIVE_ROW("StartSkidVoices__22CB3SoundCrashedTrafficFv", 0x002901D0u, 336u, b3gen_002901D0, matched),
+    B3_NATIVE_ROW_D("StartSkidVoices__22CB3SoundCrashedTrafficFv", 0x002901D0u, 336u, b3gen_002901D0, matched, b3direct_002901D0, "G:V"),
 };

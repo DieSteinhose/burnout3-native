@@ -28,9 +28,10 @@ using namespace b3gen_B3SoundDSPBlock_002FC150;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FC150(b3host::gp<void> self, int a0) { self.cast<b3gen_B3SoundDSPBlock_002FC150::CB3SoundDSPDataBlock>()->SetType(static_cast<EDSPType>(a0)); }
+void b3direct_002FC150(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3SoundDSPBlock_002FC150::CB3SoundDSPDataBlock>()->SetType(static_cast<EDSPType>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDSPBlock_002FC150[] = {
-    B3_NATIVE_ROW("SetType__20CB3SoundDSPDataBlockF8EDSPType", 0x002FC150u, 8u, b3gen_002FC150, matched),
+    B3_NATIVE_ROW_D("SetType__20CB3SoundDSPDataBlockF8EDSPType", 0x002FC150u, 8u, b3gen_002FC150, matched, b3direct_002FC150, "PI:V"),
 };

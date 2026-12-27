@@ -124,9 +124,10 @@ using namespace b3gen_GtLobbyDirtySock_00336F10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00336F10(int a0) { return ConvertDirtySockError__20CGtLobbyPS2DirtySockFi(a0); }
 static const bool b3reg_0_00336F10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(ConvertDirtySockError__20CGtLobbyPS2DirtySockFi(std::declval<int>()))>(&ConvertDirtySockError__20CGtLobbyPS2DirtySockFi)), 0x00336F10u);   // native2: callback address
+std::uint64_t b3direct_00336F10(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(ConvertDirtySockError__20CGtLobbyPS2DirtySockFi(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_00336F10[] = {
-    B3_NATIVE_ROW("ConvertDirtySockError__20CGtLobbyPS2DirtySockFi", 0x00336F10u, 2376u, b3gen_00336F10, matched),
+    B3_NATIVE_ROW_D("ConvertDirtySockError__20CGtLobbyPS2DirtySockFi", 0x00336F10u, 2376u, b3gen_00336F10, matched, b3direct_00336F10, "I:I"),
 };

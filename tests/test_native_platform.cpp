@@ -2,6 +2,7 @@
 // from orig/SLUS_210.50 in tests/r5900_mini.h on random inputs: the return register and every byte of the test area
 // (and the destructor chain word) must be equal. Skips without the retail ELF (B3_RETAIL_ELF).
 #include "b3host/call.h"
+#include "b3host/eeasm.h"   // fibersd: b3asm::state() across a switch
 #include "b3host/native_backend.h"
 #include "platform.h"
 #include "platform_vu0.h"
@@ -14,6 +15,7 @@
 
 #include <atomic>
 #include <bit>
+#include <cstdlib>
 #include <memory>
 #include <random>
 
@@ -81,8 +83,8 @@ void put_string(std::vector<std::uint8_t>& area, std::uint32_t at, std::uint32_t
     area[at + len] = 0;
 }
 
-#define RUN(name, n, ...) do { int bad_ = 0; for (int k_ = 0; k_ < (n); ++k_) if (!(__VA_ARGS__)) ++bad_; \
-    if (bad_) std::printf("    %s: %d of %d differ (%s)\n", name, bad_, (n), g_fail.c_str()); CHECK(bad_ == 0); g_fail.clear(); } while (0)
+#define RUN(name, n, ...) do { int bad_ = 0; for (int k_ = 0; k_ < (n); ++k_) { if (!(__VA_ARGS__)) ++bad_; } \
+    if (bad_) { std::printf("    %s: %d of %d differ (%s)\n", name, bad_, (n), g_fail.c_str()); } CHECK(bad_ == 0); g_fail.clear(); } while (0)
 
 }  // namespace
 
@@ -145,7 +147,7 @@ TEST(c_runtime_against_retail) {
 namespace {
 std::vector<std::pair<std::uint32_t, std::uint32_t>> g_native_calls;
 void fake_ctor(const CallArgs& a, CallResult&) { g_native_calls.push_back({a.gpr[0].w[0], a.gpr[1].w[0]}); }
-std::atomic<bool> g_on{true};
+b3host::RowFlag g_on{true};
 std::atomic<std::uint64_t> g_nested{0};
 }  // namespace
 
@@ -190,7 +192,7 @@ TEST(qsort_against_retail) {
         0x01091023u,   // subu  v0, t0, t1
     };
     for (unsigned k = 0; k < sizeof code / sizeof code[0]; ++k) fx().cpu->poke32(kCmp + 4 * k, code[k]);
-    std::atomic<bool> on{true};
+    b3host::RowFlag on{true};
     std::atomic<std::uint64_t> nested{0};
     const NativeOverride ov{kCmp, &native_cmp, 16, &on, &nested};
     set_native_overrides(&ov, 1);
@@ -246,7 +248,43 @@ TEST(strtol_atoi_rand_against_retail) {
         RUN("strtol edge", 1, same(0x00128F08u, p::strtol_, 'l', {kArea, E, b}, [&](std::vector<std::uint8_t>& ar) {
             std::memcpy(&ar[0], str, std::strlen(str) + 1);
             for (int k = 0; k < 8; ++k) ar[0xC00 + k] = 0; }));
+    RUN("strtoul", 1500, same(0x00129168u, p::strtoul_, 'l', {kArea, rnd(2) ? E : 0, bases[rnd(7)]}, num));   // online 1 (DirtyAddr)
+    static const std::pair<const char*, std::uint32_t> uedge[] = {
+        {"18446744073709551615", 10}, {"18446744073709551616", 10}, {"-1", 10}, {"ffffffffffffffff", 16}, {"10000000000000000", 16},
+        {"-ffffffffffffffff", 16}, {"deadbeef", 16}, {"0xFFFFFFFFFFFFFFFF", 0}, {"0x10000000000000000", 0}};
+    for (const auto& [str, b] : uedge)
+        RUN("strtoul edge", 1, same(0x00129168u, p::strtoul_, 'l', {kArea, E, b}, [&](std::vector<std::uint8_t>& ar) {
+            std::memcpy(&ar[0], str, std::strlen(str) + 1);
+            for (int k = 0; k < 8; ++k) ar[0xC00 + k] = 0; }));
+    // online 1: strtok (the token walk; the position kept at the reent +0x5C, here inside the compared area)
+    auto tokin = [&](std::vector<std::uint8_t>& ar) {
+        static const char alpha[] = "ab,; =\x80";
+        std::string t, dl;
+        for (std::uint32_t k = rnd(14); k > 0; --k) t += alpha[rnd(7)];
+        for (std::uint32_t k = rnd(4); k > 0; --k) dl += alpha[rnd(7)];
+        std::memcpy(&ar[0], t.c_str(), t.size() + 1);
+        std::memcpy(&ar[0x400], dl.c_str(), dl.size() + 1);
+        const std::uint32_t last = rnd(3) == 0 ? 0 : kArea + rnd(static_cast<std::uint32_t>(t.size() + 1));   // a continuing call's saved position
+        for (int k = 0; k < 4; ++k) ar[0xC5C + k] = static_cast<std::uint8_t>(last >> (8 * k));
+    };
+    RUN("strtok first", 1500, same(0x00128BE8u, p::strtok_, 'i', {kArea, kArea + 0x400}, tokin));
+    RUN("strtok continue", 1500, same(0x00128BE8u, p::strtok_, 'i', {0, kArea + 0x400}, tokin));
     RUN("atoi", 800, same(0x0011FD30u, p::atoi_, 'i', {kArea}, num));
+    // online 1: ceil on soft doubles (random magnitudes, signs, integers, zeros, infinities, NaN)
+    RUN("ceil", 2000, same(0x0011D2B0u, p::ceil_, 'l', {[&] {
+        std::uint64_t b;
+        switch (rnd(6)) {
+        case 0: { double d = static_cast<double>(static_cast<std::int32_t>(rng())) / 16.0; std::memcpy(&b, &d, 8); break; }
+        case 1: { double d = static_cast<double>(static_cast<std::int64_t>(rng()) << 8 | rnd(256)); std::memcpy(&b, &d, 8); break; }
+        case 2: b = (std::uint64_t(rnd(2)) << 63) | (rnd(2) ? 0x7FF0000000000000ull : 0ull); break;   // +-0, +-inf
+        case 3: b = (std::uint64_t(rnd(2)) << 63) | (std::uint64_t(rnd(0x7FF)) << 52) | (std::uint64_t(rng()) << 20 ^ rng()); break;
+        case 4: { double d = (static_cast<double>(rng()) / 4294967296.0 - 0.5) * 3.0; std::memcpy(&b, &d, 8); break; }
+        default: b = (std::uint64_t(rng()) << 32) | rng(); break;
+        }
+        return b;
+    }()}, [](std::vector<std::uint8_t>&) {}));
+    RUN("srand", 300, same(0x00125D28u, p::srand_, 'n', {static_cast<std::uint64_t>(rng()) << 32 | rng()}, [&](std::vector<std::uint8_t>& ar) {
+        for (int k = 0; k < 8; ++k) ar[0xCA8 + k] = static_cast<std::uint8_t>(rng()); }));   // online 1
     RUN("rand", 500, same(0x00125D40u, p::rand_, 'i', {}, [&](std::vector<std::uint8_t>& ar) {
         for (int k = 0; k < 8; ++k) ar[0xCA8 + k] = static_cast<std::uint8_t>(rng()); }));
     fx().cpu->poke32(kImpure, saved);
@@ -681,7 +719,7 @@ void fake_vblank_handler(const CallArgs& a, CallResult& r) {
     if (a.gpr[0].w[0] == 2) b3native::platform::wakeup_thread(w, wr);   // cause 2 = VBlank start
     r = CallResult{};
 }
-std::atomic<bool> g_vb_on{true};
+b3host::RowFlag g_vb_on{true};
 std::atomic<std::uint64_t> g_vb_nested{0};
 }  // namespace
 TEST(vblank_sleep_wakeup) {
@@ -1055,7 +1093,7 @@ std::int32_t call(Row f, std::initializer_list<std::uint32_t> v) {
 constexpr gaddr kParams = 0x01000400u;   // ee_thread_t / ee_sema_t blocks
 constexpr gaddr kStacks = 0x01800000u;   // guest thread stacks, 0x1000 each
 constexpr gaddr kEntryLog = 0x00100100u, kEntryWait = 0x00100104u, kEntrySleep = 0x00100108u, kEntryExit = 0x0010010Cu,
-                kEntryThrow = 0x00100110u, kEntrySignal = 0x00100114u;
+                kEntryThrow = 0x00100110u, kEntrySignal = 0x00100114u, kEntryTls = 0x00100118u;
 std::vector<std::int32_t> g_log;   // what the guest threads did, in order
 std::int32_t self() { return call(p::get_thread_id, {}); }
 void entry_log(const CallArgs&, CallResult& r) { g_log.push_back(self()); r = CallResult{}; }
@@ -1077,11 +1115,35 @@ void entry_signal(const CallArgs& a, CallResult& r) {   // SignalSema(argument),
     g_log.push_back(self());
     r = CallResult{};
 }
-std::atomic<bool> g_on{true};
+// fibersd: WaitSema(argument) with references into this thread's thread_locals held across the switch (b3asm's
+// registers, the native call chain's top) and a probe of its stack range; logs id * 1000 + 100 (its thread_locals
+// started fresh, not as its creator's) + 10 (its own values there again after the switch) + 1 (a local is inside the
+// stack thread_stack() reports)
+void entry_tls(const CallArgs& a, CallResult& r) {
+    const std::int32_t me = self();
+    b3asm::State& st = b3asm::state();
+    const bool fresh = st.r == 0x3F800000u && st.vf[5].w[0] == 0 && st.gpr[9].w[1] == 0;
+    st.vf[5].w[0] = 0xF1BE0000u + static_cast<std::uint32_t>(me);
+    st.gpr[9].w[1] = 0x5EED0000u + static_cast<std::uint32_t>(me);
+    native_chain::Scope scope(0x00A00000u + static_cast<gaddr>(me));
+    const unsigned depth = native_chain::t_depth;
+    const gaddr* top = &native_chain::t_chain[depth - 1];
+    const detail::StackRange stack = detail::thread_stack();
+    const auto* pp = static_cast<const std::uint8_t*>(__builtin_frame_address(0));   // (a local may be on ASan's fake stack)
+    const bool on_stack = stack.hi && pp >= stack.lo && pp < stack.hi;
+    call(p::wait_sema, {a.gpr[0].w[0]});   // parked: the main thread and the other threads run meanwhile
+    const bool kept = st.vf[5].w[0] == 0xF1BE0000u + static_cast<std::uint32_t>(me) &&
+                      st.gpr[9].w[1] == 0x5EED0000u + static_cast<std::uint32_t>(me) && native_chain::t_depth == depth &&
+                      *top == 0x00A00000u + static_cast<gaddr>(me) && detail::thread_stack().hi == stack.hi;
+    g_log.push_back(me * 1000 + (fresh ? 100 : 0) + (kept ? 10 : 0) + (on_stack ? 1 : 0));
+    r = CallResult{};
+}
+b3host::RowFlag g_on{true};
 std::atomic<std::uint64_t> g_nested{0};
 const NativeOverride kEntries[] = {{kEntryLog, &entry_log, 1, &g_on, &g_nested},       {kEntryWait, &entry_wait, 1, &g_on, &g_nested},
                                    {kEntrySleep, &entry_sleep, 1, &g_on, &g_nested},   {kEntryExit, &entry_exit, 1, &g_on, &g_nested},
-                                   {kEntryThrow, &entry_throw, 1, &g_on, &g_nested},   {kEntrySignal, &entry_signal, 1, &g_on, &g_nested}};
+                                   {kEntryThrow, &entry_throw, 1, &g_on, &g_nested},   {kEntrySignal, &entry_signal, 1, &g_on, &g_nested},
+                                   {kEntryTls, &entry_tls, 1, &g_on, &g_nested}};
 unsigned g_made = 0;
 // CreateThread with an ee_thread_t for `entry` at `prio`
 std::int32_t make(gaddr entry, std::uint32_t prio) {
@@ -1463,6 +1525,40 @@ TEST(k1_threads_lifecycle) {
     call(p::delete_sema, {u(s3)});
 }
 
+// fibersd: each guest thread's thread_locals are its own across switches -- a reference into them held across a wait
+// sees its own values again; a new thread starts from fresh values; the main thread's are back after each switch.
+// Host threads (B3_FIBERS=0) give that by construction; k1_threads_other_mode runs this again in the other mode.
+TEST(k1_tls_across_switch) {
+    k1::Scope s;
+    namespace p = b3native::platform;
+    using namespace k1;
+    set_main_prio(10);
+    b3asm::State& st = b3asm::state();
+    const b3asm::State saved = st;
+    st.vf[5].w[0] = 0x3A1Bu;
+    st.gpr[9].w[1] = 0x77u;
+    native_chain::Scope scope(0x00B0B0B0u);
+    const unsigned depth = native_chain::t_depth;
+    const std::int32_t sm = sema(0, 2);
+    const std::int32_t ta = make(kEntryTls, 5), tb = make(kEntryTls, 5);
+    start(ta, u(sm));   // runs at once (above the main), marks its own, waits
+    start(tb, u(sm));   // the same: starts fresh although ta's values were just in the same storage
+    CHECK(g_log.empty());
+    auto main_kept = [&] {
+        return st.vf[5].w[0] == 0x3A1Bu && st.gpr[9].w[1] == 0x77u && native_chain::t_depth == depth &&
+               native_chain::t_chain[depth - 1] == 0x00B0B0B0u && detail::t_bounce_n == 0;
+    };
+    CHECK(main_kept());
+    CHECK(call(p::signal_sema, {u(sm)}) == 0);   // ta (the first waiter) runs and ends
+    CHECK(main_kept());
+    CHECK(call(p::signal_sema, {u(sm)}) == 0);
+    CHECK((g_log == Ids{ta * 1000 + 111, tb * 1000 + 111}));
+    CHECK(main_kept());
+    remove({ta, tb});
+    call(p::delete_sema, {u(sm)});
+    st = saved;
+}
+
 // ---- the kernel's time (docs/specs/ee-kernel.md §6-§8): virtual time, alarms, delivery order, the DMAC completion
 // queue, with hand-made expectations from the spec
 namespace {
@@ -1477,7 +1573,7 @@ void k2_dmac(const CallArgs& a, CallResult& r) {
                                b3native::platform::virtual_cycles()});
     r = CallResult{};
 }
-std::atomic<bool> g_k2_on{true};
+b3host::RowFlag g_k2_on{true};
 std::atomic<std::uint64_t> g_k2_nested{0};
 constexpr gaddr kK2Alarm = 0x00100010u, kK2Dmac = 0x00100014u;
 CallArgs k2_args(std::uint32_t a0, std::uint32_t a1 = 0, std::uint32_t a2 = 0, std::uint32_t a3 = 0) {
@@ -1515,7 +1611,16 @@ TEST(k2_alarm_ids_and_release) {
     CHECK(k2_v0(r) == -1);
 }
 
+// logsched: the cycle clock (the cost counter is time) for a test of it; the schedule as it was after (1.6.0's
+// default is the logical one)
+struct CycleClock {
+    bool was = b3native::platform::logical_schedule();
+    CycleClock() { b3native::platform::set_logical_schedule(false); }
+    ~CycleClock() { b3native::platform::set_logical_schedule(was); }
+};
+
 TEST(k2_alarm_order_and_vblank) {
+    CycleClock cycle_clock;
     NativeBackend nb;
     BackendScope scope(nb);
     namespace p = b3native::platform;
@@ -1687,9 +1792,526 @@ TEST(k2_hw_model_queue_rules) {
     }
 }
 
+
+// ---- online 0b: the network adaptor and its configuration (src/native/platform_netcfg.cpp, `native_play --online`) ----
+namespace online0b {
+namespace p = b3native::platform;
+void on(bool v) { if (v) setenv("B3NATIVE_ONLINE", "1", 1); else unsetenv("B3NATIVE_ONLINE"); unsetenv("B3NATIVE_NET_ADAPTER"); }
+CallArgs args(std::initializer_list<std::uint32_t> v) {
+    CallArgs a;
+    unsigned i = 0;
+    for (std::uint32_t x : v) a.gpr[i++] = detail::gpr64(x);
+    a.n_gpr = a.n_fpr = 8;
+    a.sp = kSp;
+    return a;
+}
+std::int32_t row(void (*f)(const CallArgs&, CallResult&), std::initializer_list<std::uint32_t> v) {
+    CallResult r;
+    f(args(v), r);
+    return static_cast<std::int32_t>(detail::low64(r.v0));
+}
+std::string text(gaddr p, unsigned max = 64) {
+    std::string s;
+    for (unsigned i = 0; i < max && load<std::uint8_t>(p + i); ++i) s += static_cast<char>(load<std::uint8_t>(p + i));
+    return s;
+}
+// sceSifCallRpc(client, fn, 0, send, ssize, recv, rsize, 0, 0)
+bool rpc(gaddr client, std::uint32_t fn, gaddr send, std::uint32_t ssize, gaddr recv, std::uint32_t rsize) {
+    return p::netcfg_call_rpc(args({client, fn, 0, send, ssize, recv, rsize, 0}));
+}
+}  // namespace online0b
+
+TEST(online0b_adaptor_off_is_fatal) {
+    Fixture& f = fx();
+    if (!f.ok) { std::printf("  (skipped: no retail ELF)\n"); return; }
+    using namespace online0b;
+    BackendScope scope(*f.nb);
+    on(false);
+    CHECK(!p::online_enabled());
+    CHECK(!p::netcfg_bind_rpc(0x01000000u, 0x75499128u));   // not served: libsif's row then stops the run
+    CHECK_THROWS(p::netcfg_search_module("eznetcnf"));
+    CHECK_THROWS(row(p::netcfg_libnet_initialize, {0x01000000u, 0x2000, 0x2000, 0x20}));
+    CHECK_THROWS(row(p::netcfg_netcnfif_init, {0x01000000u}));
+    CHECK(!p::netcfg_sif_dma(0x00180000u));   // offline B3ROUTE's row refuses it as before
+}
+
+TEST(online0b_modules_and_bind) {
+    Fixture& f = fx();
+    if (!f.ok) { std::printf("  (skipped: no retail ELF)\n"); return; }
+    using namespace online0b;
+    BackendScope scope(*f.nb);
+    on(true);
+    const std::int32_t cnf = p::netcfg_search_module("eznetcnf"), ctl = p::netcfg_search_module("eznetctl_inet");
+    CHECK(cnf >= 0 && ctl >= 0 && cnf != ctl);
+    CHECK(p::netcfg_search_module("eznetcnf") == cnf);   // found again: the same id
+    CHECK(p::netcfg_module_known(cnf) && p::netcfg_module_known(ctl) && !p::netcfg_module_known(0x7F));
+    CHECK_THROWS(p::netcfg_search_module("dev9"));       // no other module is searched for
+    constexpr gaddr c1 = kArea, c2 = kArea + 0x40;
+    CHECK(!p::netcfg_bound(c1));
+    CHECK(!p::netcfg_bind_rpc(c1, 0x80001101u));         // netcnfif's own server: not served here
+    CHECK(p::netcfg_bind_rpc(c1, 0x75499128u) && p::netcfg_bind_rpc(c2, 0x75488909u));
+    CHECK(load<std::uint32_t>(c1 + 0x24) != 0 && load<std::uint32_t>(c2 + 0x24) != 0);   // `serve`: what the wrappers wait for
+    CHECK(p::netcfg_bound(c1) && p::netcfg_bound(c2));
+    CHECK(!rpc(kArea + 0x80, 1, kArea, 0, kArea, 4));    // an unbound client: not served
+    on(false);
+}
+
+TEST(online0b_ezNetCnf_list_and_properties) {
+    Fixture& f = fx();
+    if (!f.ok) { std::printf("  (skipped: no retail ELF)\n"); return; }
+    using namespace online0b;
+    BackendScope scope(*f.nb);
+    on(true);
+    constexpr gaddr client = kArea, blk = kArea + 0x100, list = kArea + 0x800;   // list: 0x800 bytes, 0x1340 for the properties
+    for (unsigned i = 0; i < 0x1400; ++i) store<std::uint8_t>(list + i, 0xEE);
+    CHECK(p::netcfg_bind_rpc(client, 0x75499128u));
+    for (unsigned i = 0; i < 0x180; ++i) store<std::uint8_t>(blk + i, 0);
+    store<std::uint32_t>(blk, list);   // ezNetCnfGetCombinationList: {+0 buffer, +4 flags, +0x10 path}
+    store<std::uint32_t>(blk + 4, 7);
+    CHECK(rpc(client, 1, blk, 0x180, blk, 4));
+    CHECK(load<std::int32_t>(blk) == 1);                    // one combination (a count > 0 is the game's success)
+    CHECK(load<std::int32_t>(list) == 1 && load<std::int32_t>(list + 4) == 1);   // count, default entry (1-based)
+    const gaddr e = list + 0x30;
+    CHECK(load<std::int32_t>(e) == 0);                      // usable (>= 0; the page lists 0 as selectable)
+    CHECK(load<std::int32_t>(e + 4) == 1);                  // ethernet: not the hidden type 3
+    CHECK(text(e + 8) == "pcnet" && text(e + 0x48) == "PC Network" && !text(e + 0x88).empty());
+    CHECK(load<std::uint8_t>(list + 0x30 + 0xC8) == 0 && load<std::uint8_t>(list + 0x7FF) == 0);   // the rest of the 0x800 cleared
+    // GetProperties: {+0 buffer, +0x10 path, +0x110 the combination's name}
+    for (unsigned i = 0; i < 0x180; ++i) store<std::uint8_t>(blk + i, 0);
+    store<std::uint32_t>(blk, list);
+    const char* nm = "pcnet";
+    for (unsigned i = 0; i <= 5; ++i) store<std::uint8_t>(blk + 0x110 + i, static_cast<std::uint8_t>(nm[i]));
+    CHECK(rpc(client, 2, blk, 0x180, blk, 4));
+    CHECK(load<std::int32_t>(blk) >= 0);
+    CHECK(load<std::uint8_t>(list + 0x1340 - 1) == 0 && load<std::uint8_t>(list + 0x1340) == 0xEE);   // exactly 0x1340 bytes written
+    CHECK_THROWS(rpc(client, 9, blk, 0x180, blk, 4));        // a function ezNetCnf has not been asked for
+    on(false);
+}
+
+TEST(online0b_ezNetCtl_interface) {
+    Fixture& f = fx();
+    if (!f.ok) { std::printf("  (skipped: no retail ELF)\n"); return; }
+    using namespace online0b;
+    BackendScope scope(*f.nb);
+    on(true);
+    constexpr gaddr client = kArea + 0x40, w = kArea + 0x200, st = kArea + 0x400;
+    CHECK(p::netcfg_bind_rpc(client, 0x75488909u));
+    auto wait = [&](std::int32_t to) { store<std::int32_t>(w, to); rpc(client, 4, w, 4, w, 4); return load<std::int32_t>(w); };
+    CHECK(wait(10) == -1);                                   // nothing happened: the timeout
+    CHECK(rpc(client, 0, 0, 0, w, 4) && load<std::uint32_t>(w) != 0);   // the properties' IOP buffer
+    // the DMA to that buffer, as dmaIOP sets it (data, addr, size, mode)
+    store<std::uint32_t>(kArea + 0x300 + 4, load<std::uint32_t>(w));
+    CHECK(p::netcfg_sif_dma(load<std::uint32_t>(w)));   // taken (sif_set_dma asks before it refuses a transfer)
+    CHECK(!p::netcfg_sif_dma(load<std::uint32_t>(w) + 0x100));
+    CHECK(rpc(client, 1, 0, 0, w, 4));                       // set the properties
+    CHECK(wait(2000) == 1 && wait(2000) == -1);              // event 1 once (ezNetCtlSetProperties returns it)
+    auto status = [&] { rpc(client, 3, 0, 0, st, 0x180); return load<std::int32_t>(st + 0x110 + 0x30); };
+    CHECK(status() == 0);                                    // down: state 0
+    CHECK(rpc(client, 5, 0, 0, w, 4) && load<std::int32_t>(w) == 0);   // up
+    CHECK(load<std::int32_t>(st) == 0 && text(st + 0x10).empty());
+    CHECK(status() == 3 && status() == 3);                   // connected at the first poll (the game's loop leaves at 3;
+                                                             // "starting" first cost it a second: ONLINE at once)
+    CHECK(load<std::int32_t>(st + 0x110 + 0x34) == 0);       // ethernet: its 30 s limit, never reached
+    CHECK(rpc(client, 6, 0, 0, w, 4));                       // down: event 11 (func_0022DA60 waits for it)
+    CHECK(wait(10000) == 11 && wait(10000) == -1);
+    CHECK(status() == 0);
+    CHECK_THROWS(rpc(client, 8, 0, 0, w, 4));
+    on(false);
+}
+
+TEST(online0b_libnet_and_inet_rows) {
+    Fixture& f = fx();
+    if (!f.ok) { std::printf("  (skipped: no retail ELF)\n"); return; }
+    using namespace online0b;
+    BackendScope scope(*f.nb);
+    on(true);
+    constexpr gaddr ctx = kArea, h = kArea + 0x100, id = kArea + 0x120, ifc = kArea + 0x140, ife = kArea + 0x180, ip = kArea + 0x1C0, mask = kArea + 0x200;
+    // func_0022DB20's sequence (the connected branch, then the existing-connection one)
+    row(p::netcfg_sif_minit_rpc, {0});
+    CHECK(row(p::netcfg_libnet_initialize, {ctx, 0x2000, 0x2000, 0x20}) >= 0);
+    CHECK(row(p::netcfg_libnet_register, {ctx, h}) >= 0);
+    CHECK(row(p::netcfg_libnet_wait_get_address, {ctx, h, id, 1, ifc, 0}) >= 0);
+    CHECK(load<std::int32_t>(id) == 1);
+    CHECK(row(p::netcfg_inet_address2string, {ctx, h, ip, 16, ifc}) == 0 && text(ip) == "192.168.0.10");
+    CHECK(row(p::netcfg_inet_interface_control, {ctx, h, 1, 13, mask, 16}) == 0);
+    CHECK(row(p::netcfg_inet_address2string, {ctx, h, ip, 16, mask}) == 0 && text(ip) == "255.255.255.0");
+    store<std::int32_t>(id, 0);
+    CHECK(row(p::netcfg_inet_get_interface_list, {ctx, h, id, 1}) == 1 && load<std::int32_t>(id) == 1);
+    CHECK(row(p::netcfg_inet_interface_control, {ctx, h, 1, 9, ife, 16}) == 0);
+    CHECK(row(p::netcfg_inet_address2string, {ctx, h, ip, 16, ife}) == 0 && text(ip) == "192.168.0.10");
+    CHECK(row(p::netcfg_inet_address2string, {ctx, h, ip, 8, ife}) < 0);   // a short buffer
+    CHECK_THROWS(row(p::netcfg_inet_interface_control, {ctx, h, 1, 7, mask, 16}));
+    // the text to the address, as libinsck's: the first octet in the first byte
+    const char* t = "192.168.0.10";
+    for (unsigned i = 0; i <= 12; ++i) store<std::uint8_t>(ip + i, static_cast<std::uint8_t>(t[i]));
+    CHECK(row(p::netcfg_insock_inet_aton, {ip, mask}) == 1);
+    CHECK(load<std::uint8_t>(mask) == 192 && load<std::uint8_t>(mask + 3) == 10);
+    CHECK(static_cast<std::uint32_t>(row(p::netcfg_insock_inet_addr, {ip})) == 0x0A00A8C0u);
+    const char* bad[] = {"192.168.0", "1.2.3.256", "a.b.c.d", "1.2.3.4x", ""};
+    for (const char* b : bad) {
+        for (unsigned i = 0; i <= std::strlen(b); ++i) store<std::uint8_t>(ip + i, static_cast<std::uint8_t>(b[i]));
+        CHECK(row(p::netcfg_insock_inet_aton, {ip, mask}) == 0);
+        CHECK(row(p::netcfg_insock_inet_addr, {ip}) == -1);
+    }
+    CHECK(row(p::netcfg_libnet_unregister, {ctx, h}) == 0 && row(p::netcfg_libnet_terminate, {ctx}) == 0 && row(p::netcfg_insock_terminate, {0}) == 0);
+    CHECK(static_cast<std::uint32_t>(row(p::netcfg_insock_swap32, {0x11223344u})) == 0x44332211u);
+    CHECK(row(p::netcfg_insock_swap16, {0x0E4Au}) == 0x4A0E && row(p::netcfg_insock_swap16, {0x12340E4Au}) == 0x4A0E);   // the high half dropped
+    // the datagram socket of func_0022E110 case 6: socket(2, 2, 0), bind({family 2, port, address}, 16)
+    const std::int32_t s1 = row(p::netcfg_insock_socket, {2, 2, 0}), s2 = row(p::netcfg_insock_socket, {2, 2, 0});
+    CHECK(s1 >= 0 && s2 > s1);
+    CHECK_THROWS(row(p::netcfg_insock_socket, {2, 1, 0}));   // TCP: not modelled
+    for (unsigned i = 0; i < 16; ++i) store<std::uint8_t>(ip + i, 0);
+    store<std::uint8_t>(ip + 1, 2);
+    CHECK(row(p::netcfg_insock_bind, {static_cast<std::uint32_t>(s1), ip, 16}) == 0);
+    CHECK_THROWS(row(p::netcfg_insock_bind, {static_cast<std::uint32_t>(s1), ip, 28}));
+    CHECK(row(p::netcfg_insock_shutdown, {static_cast<std::uint32_t>(s1), 2}) == 0);
+    CHECK(row(p::netcfg_create_mc2_thread, {1}) > 0);
+    row(p::netcfg_netcnfif_init, {ctx});
+    row(p::netcfg_delete_mc2_thread, {1});
+    row(p::netcfg_netcnfif_term, {});
+    on(false);
+}
+
+
+TEST(online0b_dirtysock_online_rows) {
+    Fixture& f = fx();
+    if (!f.ok) { std::printf("  (skipped: no retail ELF)\n"); return; }
+    using namespace online0b;
+    BackendScope scope(*f.nb);
+    constexpr std::uint32_t N = 0x6E657477, SESS = 0x73657373;
+    constexpr gaddr bind = kArea, reply = kArea + 0x40, recv = kArea + 0x100;
+    auto fcc = [](const char* t) { return static_cast<std::uint32_t>(t[0]) << 24 | static_cast<std::uint32_t>(t[1]) << 16 | static_cast<std::uint32_t>(t[2]) << 8 | static_cast<std::uint32_t>(t[3]); };
+    // a waited call: the done word 1 and the reply word's address on the stack as the row reads them (sp+0, sp+8)
+    auto call = [&](std::uint32_t svc, const char* fn, std::uint32_t mode, std::uint32_t handle, std::uint32_t sel, gaddr rbuf, std::uint32_t rlen, std::uint32_t done, gaddr done_arg) {
+        p::dirtysock_bind(args({bind, svc, fcc(fn)}), *std::make_unique<CallResult>());
+        store<std::uint32_t>(kSp, done);
+        store<std::uint32_t>(kSp + 8, done_arg);
+        CallResult r;
+        p::dirtysock_call(args({bind, mode, handle, sel, 0, 0, rbuf, rlen}), r);
+        return load<std::int32_t>(reply);
+    };
+    // off: the no-network answers
+    on(false);
+    store<std::uint32_t>(reply, 0x55);
+    CHECK(call(N, "star", 1, 0, 0, 0, 0, 1, reply) == -1);
+    CHECK(call(SESS, "crea", 1, 0, 0x1000, 0, 0, 1, reply) == 0);
+    on(true);
+    CHECK(call(N, "crea", 1, 0, 0, 0, 0, 1, reply) == 1);
+    CHECK(call(N, "star", 1, 1, 0, 0, 0, 1, reply) == 0);                         // the network comes up
+    CHECK(call(N, "stat", 1, 1, fcc("host"), 0, 0, 1, reply) == static_cast<std::int32_t>(0xC0A8000Au));
+    CHECK(call(N, "stat", 1, 1, fcc("addr"), 0, 0, 1, reply) == static_cast<std::int32_t>(0xC0A8000Au));
+    CHECK(call(N, "stat", 1, 1, fcc("plug"), 0, 0, 1, reply) == 1);
+    CHECK((call(N, "stat", 1, 1, fcc("type"), 0, 0, 1, reply) >> 2 & 1) == 1);   // broadband
+    for (unsigned i = 0; i < 16; ++i) store<std::uint8_t>(recv + i, 0xEE);
+    call(N, "stat", 5, 1, fcc("macx"), recv, 16, 1, 0);
+    CHECK(load<std::uint8_t>(recv) == 0x02 && load<std::uint8_t>(recv + 5) == 0x01 && load<std::uint8_t>(recv + 6) == 0);   // 6 bytes, the area cleared
+    CHECK(call(N, "stat", 1, 1, fcc("stop"), 0, 0, 1, reply) == 0);
+    // sessions: a handle each; conn is taken, then a receive gets the close frame (queued for RpcDone)
+    const std::int32_t s1 = call(SESS, "crea", 1, 0, 0x8000, 0, 0, 1, reply), s2 = call(SESS, "crea", 1, 0, 0x8000, 0, 0, 1, reply);
+    CHECK(s1 > 0 && s2 > s1);
+    for (unsigned i = 0; i < 16; ++i) store<std::uint8_t>(recv + i, 0xEE);
+    call(SESS, "conn", 2, static_cast<std::uint32_t>(s1), 0, 0, 0, 0, 0);
+    call(SESS, "recv", 0, static_cast<std::uint32_t>(s1), 0, recv, 0x1000, 0x004032D8u, kArea + 0x300);
+    const std::uint8_t want[12] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFE, 0xFE, 0xFE, 0xFE, 0, 0, 0, 12};
+    CHECK(std::memcmp(f.nb->ram().data() + recv, want, 12) == 0 && load<std::uint8_t>(recv + 12) == 0xEE);
+    for (unsigned i = 0; i < 16; ++i) store<std::uint8_t>(recv + i, 0xEE);
+    call(SESS, "recv", 0, static_cast<std::uint32_t>(s2), 0, recv, 0x1000, 0x004032D8u, kArea + 0x300);   // another session: nothing
+    CHECK(load<std::uint8_t>(recv) == 0xEE);
+    on(false);
+}
+
+// online phase 1: --online-host: the sessions are answered by the embedded lobby (online_lobby.cpp) through the `sess` rows
+TEST(online1_dirtysock_lobby_rows) {
+    Fixture& f = fx();
+    if (!f.ok) { std::printf("  (skipped: no retail ELF)\n"); return; }
+    using namespace online0b;
+    BackendScope scope(*f.nb);
+    constexpr std::uint32_t SESS = 0x73657373, HTPS = 0x68747073;
+    constexpr gaddr bind = kArea, reply = kArea + 0x40, rbuf = kArea + 0x200, list = kArea + 0x100, blk = kArea + 0x120, nm = kArea + 0x140, sbuf = kArea + 0x600;
+    auto fcc = [](const char* t) { return static_cast<std::uint32_t>(t[0]) << 24 | static_cast<std::uint32_t>(t[1]) << 16 | static_cast<std::uint32_t>(t[2]) << 8 | static_cast<std::uint32_t>(t[3]); };
+    auto call = [&](std::uint32_t svc, const char* fn, std::uint32_t mode, std::uint32_t handle, std::uint32_t sel, gaddr sendp, gaddr rb, std::uint32_t rlen, std::uint32_t done, gaddr done_arg) {
+        p::dirtysock_bind(args({bind, svc, fcc(fn)}), *std::make_unique<CallResult>());
+        store<std::uint32_t>(kSp, done);
+        store<std::uint32_t>(kSp + 8, done_arg);
+        CallResult r;
+        p::dirtysock_call(args({bind, mode, handle, sel, sendp, 0, rb, rlen}), r);
+        return load<std::int32_t>(reply);
+    };
+    // a frame sent by `sess send`: the list {12, header}, {body length, body}, {0, 0}
+    auto send = [&](std::uint32_t h, const char* kind, const std::string& body) {
+        const std::uint32_t total = 12 + static_cast<std::uint32_t>(body.size());
+        for (unsigned i = 0; i < 12; ++i) store<std::uint8_t>(sbuf + i, 0);
+        for (unsigned i = 0; i < 4; ++i) store<std::uint8_t>(sbuf + i, static_cast<std::uint8_t>(kind[i]));
+        store<std::uint8_t>(sbuf + 10, static_cast<std::uint8_t>(total >> 8));
+        store<std::uint8_t>(sbuf + 11, static_cast<std::uint8_t>(total));
+        for (std::size_t i = 0; i < body.size(); ++i) store<std::uint8_t>(sbuf + 12 + static_cast<gaddr>(i), static_cast<std::uint8_t>(body[i]));
+        store<std::uint32_t>(list + 0x80, 12); store<std::uint32_t>(list + 0x84, sbuf);
+        store<std::uint32_t>(list + 0x88, static_cast<std::uint32_t>(body.size())); store<std::uint32_t>(list + 0x8C, sbuf + 12);
+        store<std::uint32_t>(list + 0x90, 0); store<std::uint32_t>(list + 0x94, 0);
+        call(SESS, "send", 2, h, 0, list + 0x80, 0, 0, 0, 0);
+    };
+    // one waiting receive, its delivery by RpcDone: the frame in the buffer, its kind and code
+    auto recv = [&](std::uint32_t h) {
+        for (unsigned i = 0; i < 64; ++i) store<std::uint8_t>(rbuf + i, 0xEE);
+        store<std::uint32_t>(kArea + 0x300, 0);
+        call(SESS, "recv", 0, h, 0, 0, rbuf, 0x1000, 0x004032D8u, kArea + 0x300);
+        return std::string(reinterpret_cast<const char*>(f.nb->ram().data() + rbuf), 64);
+    };
+    on(true);
+    setenv("B3NATIVE_ONLINE_HOST", "1", 1);
+    const std::int32_t h = call(SESS, "crea", 1, 0, 0x8000, 0, 0, 0, 1, reply);
+    CHECK(h > 0);
+    // conn to the redirector by name, port 21801
+    store<std::uint8_t>(blk + 2, 21801 >> 8); store<std::uint8_t>(blk + 3, 21801 & 255);
+    for (unsigned i = 4; i < 8; ++i) store<std::uint8_t>(blk + i, 0);
+    const char* nmtext = "ps2burnout05.ea.com";
+    for (unsigned i = 0; i <= std::strlen(nmtext); ++i) store<std::uint8_t>(nm + i, static_cast<std::uint8_t>(nmtext[i]));
+    store<std::uint32_t>(list, 0x10); store<std::uint32_t>(list + 4, blk);
+    store<std::uint32_t>(list + 8, static_cast<std::uint32_t>(std::strlen(nmtext)) + 1); store<std::uint32_t>(list + 12, nm);
+    call(SESS, "conn", 2, static_cast<std::uint32_t>(h), 1, list, 0, 0, 0, 0);
+    // stat: connected, the peer's port, the local address (the adaptor's)
+    store<std::uint32_t>(kArea + 0x700, 0);
+    call(SESS, "stat", 4, static_cast<std::uint32_t>(h), 0, 0, kArea + 0x700, 0x30, 1, reply);
+    CHECK(load<std::uint32_t>(kArea + 0x700) != 0 && load<std::uint8_t>(kArea + 0x700 + 0x12) == (21801 >> 8) && load<std::uint8_t>(kArea + 0x700 + 0x13) == (21801 & 255));
+    CHECK(load<std::uint8_t>(kArea + 0x700 + 0x24) == 0xC0 && load<std::uint8_t>(kArea + 0x700 + 0x27) == 0x0A);
+    // the connected frame first (kind -1, code -1), then one frame per receive
+    std::string got = recv(static_cast<std::uint32_t>(h));   // (the callbacks run at RpcDone, which needs the ea track: not here)
+    CHECK(static_cast<std::uint8_t>(got[0]) == 0xFF && static_cast<std::uint8_t>(got[7]) == 0xFF && got[11] == 12);
+    send(static_cast<std::uint32_t>(h), "@tic", "RC4+MD5-V2");
+    send(static_cast<std::uint32_t>(h), "@dir", "VERS=FLM/A1\nSKU=FLAME\n");
+    recv(static_cast<std::uint32_t>(h));
+    got = std::string(reinterpret_cast<const char*>(f.nb->ram().data() + rbuf), 64);
+    CHECK(got.substr(0, 4) == "@tic" && static_cast<std::uint8_t>(got[11]) > 12);   // the @tic reply alone: the @dir one waits
+    recv(static_cast<std::uint32_t>(h));
+    got = std::string(reinterpret_cast<const char*>(f.nb->ram().data() + rbuf), 64);
+    CHECK(got.substr(0, 4) == "@dir" && got.substr(12, 5) == "ADDR=");
+    // htps: a transfer takes the port's own page: info 'body' is its length, data hands it over
+    const std::int32_t hh = call(HTPS, "crea", 1, 0, 0x1000, 0, 0, 0, 1, reply);
+    CHECK(hh > 0);
+    const char* url = "http://example.invalid/page.txt";
+    for (unsigned i = 0; i <= std::strlen(url); ++i) store<std::uint8_t>(nm + i, static_cast<std::uint8_t>(url[i]));
+    call(HTPS, "get ", 1, static_cast<std::uint32_t>(hh), 3, nm, 0, 0, 1, reply);
+    const std::int32_t len = call(HTPS, "info", 1, static_cast<std::uint32_t>(hh), fcc("body"), 0, 0, 0, 1, reply);
+    CHECK(len > 20);
+    CHECK(call(HTPS, "info", 1, static_cast<std::uint32_t>(hh), fcc("code"), 0, 0, 0, 1, reply) == 200);
+    call(HTPS, "data", 0, static_cast<std::uint32_t>(hh), 0, 0, rbuf, 0x1000, 0x00403740u, kArea + 0x380);
+    CHECK(load<std::uint8_t>(rbuf) == '%' && load<std::uint8_t>(rbuf + 1) == '}' && load<std::uint8_t>(rbuf + len - 1) == '{');
+    unsetenv("B3NATIVE_ONLINE_HOST");
+    on(false);
+}
+
+TEST(online0b_allocator_sscanf_dnas_headset) {
+    Fixture& f = fx();
+    if (!f.ok) { std::printf("  (skipped: no retail ELF)\n"); return; }
+    using namespace online0b;
+    BackendScope scope(*f.nb);
+    on(true);
+    // CGtMalloc: the pool Create was given (mpBuffer 0x4E2ED0, mnPoolSize 0x4E1E94, mnPoolOffset 0x4E2ECC)
+    constexpr gaddr pool = 0x01100000u;
+    constexpr std::uint32_t psize = 0x4000;
+    for (unsigned i = 0; i < 64; ++i) store<std::uint8_t>(pool + i, 0);
+    store<std::uint32_t>(0x004E2ED0u, pool);
+    store<std::uint32_t>(0x004E1E94u, psize);
+    store<std::uint32_t>(0x004E2ECCu, 0);
+    const std::int32_t a1 = row(p::netcfg_gt_malloc, {0x004E2DA4u, 100}), a2 = row(p::netcfg_gt_malloc, {0x004E2DA4u, 0x15F8}), a3 = row(p::netcfg_gt_malloc, {0x004E2DA4u, 1});
+    CHECK(a1 > 0 && a2 > a1 && a3 > a2 && (a1 & 15) == 0 && (a2 & 15) == 0 && (a3 & 15) == 0);
+    CHECK(static_cast<std::uint32_t>(a1) >= pool + 16 && static_cast<std::uint32_t>(a3) < pool + psize);
+    CHECK(a2 - a1 == 0x70 + 0 || a2 - a1 >= 100 + 16);                              // no overlap
+    row(p::netcfg_gt_free, {0x004E2DA4u, static_cast<std::uint32_t>(a2)});
+    const std::int32_t a4 = row(p::netcfg_gt_malloc, {0x004E2DA4u, 0x1000});         // fits the freed block
+    CHECK(a4 == a2);
+    row(p::netcfg_gt_free, {0x004E2DA4u, static_cast<std::uint32_t>(a4)});
+    row(p::netcfg_gt_free, {0x004E2DA4u, static_cast<std::uint32_t>(a1)});
+    row(p::netcfg_gt_free, {0x004E2DA4u, static_cast<std::uint32_t>(a3)});
+    CHECK(row(p::netcfg_gt_malloc, {0x004E2DA4u, psize - 64}) == a1);                // all merged again: one block of the whole pool
+    CHECK(row(p::netcfg_gt_malloc, {0x004E2DA4u, psize}) == 0);                      // too big: 0
+    CHECK_THROWS(row(p::netcfg_gt_free, {0x004E2DA4u, 0x01234560u}));                // outside the pool
+    row(p::netcfg_gt_free, {0x004E2DA4u, 0});                                        // null: nothing
+    CHECK(row(p::netcfg_gt_malloc, {0x004E2DA4u, 0xFFFFFFF0u}) == 0);
+    // sscanf: "%d.%d.%d.%d" as the NAT code uses it, and the other conversions
+    constexpr gaddr in = kArea + 0x600, fmt = kArea + 0x700, out = kArea + 0x780;
+    auto put = [&](gaddr at, const char* t) { for (unsigned i = 0; i <= std::strlen(t); ++i) store<std::uint8_t>(at + i, static_cast<std::uint8_t>(t[i])); };
+    put(in, "192.168.0.10"); put(fmt, "%d.%d.%d.%d");
+    CHECK(row(p::netcfg_sscanf, {in, fmt, out, out + 4, out + 8, out + 12}) == 4);
+    CHECK(load<std::int32_t>(out) == 192 && load<std::int32_t>(out + 4) == 168 && load<std::int32_t>(out + 8) == 0 && load<std::int32_t>(out + 12) == 10);
+    put(in, "10.0.x"); CHECK(row(p::netcfg_sscanf, {in, fmt, out, out + 4, out + 8, out + 12}) == 2);
+    put(in, ""); CHECK(row(p::netcfg_sscanf, {in, fmt, out, out + 4, out + 8, out + 12}) == -1);
+    put(in, "  -42 ff name rest"); put(fmt, "%d %x %s");
+    store<std::uint8_t>(out + 0x40, 0);
+    CHECK(row(p::netcfg_sscanf, {in, fmt, out, out + 4, out + 0x40}) == 3);
+    CHECK(load<std::int32_t>(out) == -42 && load<std::int32_t>(out + 4) == 0xFF && text(out + 0x40) == "name");
+    put(fmt, "%f"); CHECK_THROWS(row(p::netcfg_sscanf, {in, fmt, out}));
+    // DNAS: passed at once
+    CHECK(row(p::netcfg_dnas_init, {0x01100000u, 0x1000}) == 0);
+    CHECK(row(p::netcfg_dnas_exports, {out, 1}) == 0);
+    CHECK(row(p::netcfg_dnas_poll, {1}) == 0);                                       // not busy
+    for (unsigned i = 0; i < 16; ++i) store<std::uint8_t>(out + i, 0xEE);
+    CHECK(row(p::netcfg_dnas_result, {out}) == 0 && load<std::int32_t>(out) == 0 && load<std::uint8_t>(out + 8) == 0xEE);   // err 0 (>= 0 is success)
+    row(p::netcfg_dnas_shutdown, {});
+    // the headset library: nothing there
+    store<std::int32_t>(out, 1);
+    CHECK(row(p::netcfg_lgaud_enum_hint, {out}) == 0 && load<std::int32_t>(out) == 0);
+    CHECK(static_cast<std::uint32_t>(row(p::netcfg_lgaud_enumerate, {0, out})) == 0x80000004u);
+    row(p::netcfg_lgaud_init, {0, 0});
+    row(p::netcfg_lgaud_close, {1});
+    // libinsck's errno word and the receive that times out
+    const std::int32_t loc = row(p::netcfg_insock_errno_loc, {});
+    CHECK(row(p::netcfg_insock_recvfrom, {1, 0, 0, 0, 0, 0}) == -1 && load<std::int32_t>(static_cast<std::uint32_t>(loc)) == 0x71);
+    CHECK(row(p::netcfg_insock_sendto, {1, 0, 48, 0, 0, 16}) == 48);
+    on(false);
+}
+
+// online M1b: the crash-replay arrival callbacks as rows, against retail (func_0026E400, ReplayBodyMessageArrivedCallback
+// 0x26E380) with GetPlayerByID hooked on both sides: equal for every chunk the sender can send; a chunk outside the
+// header's length, at an odd offset or longer than 1000 bytes is taken without a copy; a header's length is capped.
+namespace {
+constexpr gaddr kGetPlayer = 0x002366E0u;
+gaddr g_player = 0;
+void fake_get_player(const CallArgs&, CallResult& r) { r = CallResult{}; r.v0 = detail::gpr64(detail::sext32(g_player)); }
+}  // namespace
+TEST(online_m1b_replay_rows_against_retail) {
+    if (!fx().ok) { std::printf("    (skipped: no retail ELF)\n"); return; }
+    BackendScope scope(*fx().nb);
+    Fixture& f = fx();
+    const NativeOverride table[] = {{kGetPlayer, &fake_get_player, 1, &g_on, &g_nested}};
+    set_native_overrides(table, 1);
+    f.cpu->hooks[kGetPlayer] = [](mini::R5900& c) { c.set_gpr64(2, g_player); };
+    constexpr gaddr kMsg = kArea, kPlayer = kArea + 0x400, kStream = kArea + 0x900, kHeader = kArea + 0xF80;
+    auto globals = [&](gaddr hdr, gaddr stream) {
+        f.cpu->poke32(0x0051B85Cu, hdr); store<std::uint32_t>(0x0051B85Cu, hdr);
+        f.cpu->poke32(0x0051B860u, stream); store<std::uint32_t>(0x0051B860u, stream);
+    };
+    auto put32 = [](std::vector<std::uint8_t>& area, std::uint32_t at, std::uint32_t v) { std::memcpy(&area[at], &v, 4); };
+    // in range: the rows do what retail does (the stream holds 1536 bytes from kStream: chunks at 0 and 1000)
+    int bad = 0;
+    for (int k = 0; k < 300; ++k) {
+        g_player = rng() % 8 ? kPlayer : 0;
+        const bool share = rng() % 8 != 0;   // (the two buffers come together: no header, no copy on our side)
+        globals(share ? kHeader : 0, share ? kStream : 0);
+        const std::uint32_t t = (rng() % 2) * 1000, len = t ? rng() % 537 : rng() % 1001, total = t + len + rng() % 30;
+        const std::uint32_t flag = rng() % 4 ? 1 : 0, prev = rng() % 3 ? 0xFFFFFFFFu : t + (rng() % 2 ? 0 : 0x10);
+        auto setup = [&](std::vector<std::uint8_t>& area) {
+            for (std::uint32_t i = 0; i < 0x1000; ++i) area[i] = static_cast<std::uint8_t>(rng());
+            put32(area, 0, flag | (rng() & 0xF0)); put32(area, 0x10, len); put32(area, 0x14, t);
+            put32(area, 0x400 + 0x4FC, prev); put32(area, 0xF80 + 0x14, total);
+        };
+        if (!same(0x0026E380u, b3native::platform::online_replay_body_arrived, 'n', {kMsg, 0, 0x01000F00u}, setup)) ++bad;
+        if (!same(0x0026E400u, b3native::platform::online_replay_header_arrived, 'n', {kMsg, 0, 0x01000F00u}, [&](std::vector<std::uint8_t>& area) {
+                setup(area);
+                put32(area, 0x10 + 0x14, rng() % 0x4000);   // the header's own stream length, in range
+            }))
+            ++bad;
+    }
+    if (bad) std::printf("    %d of 600 differ (%s)\n", bad, g_fail.c_str());
+    CHECK(bad == 0);
+    g_fail.clear();
+    // out of range: nothing written to the stream, the message taken
+    g_player = kPlayer;
+    globals(kHeader, kStream);
+    struct Case { std::int32_t t, len, total; };
+    for (const Case c : {Case{0, 2000, 4000}, Case{500, 10, 4000}, Case{1000, 900, 1200}, Case{0x7FFFFC18, 1000, 0x7FFFFFFF}, Case{1000, -5, 4000}}) {
+        for (std::uint32_t i = 0; i < 0x1000; ++i) store<std::uint8_t>(kArea + i, 0xAB);
+        store<std::uint32_t>(kMsg, 1); store<std::int32_t>(kMsg + 0x10, c.len); store<std::int32_t>(kMsg + 0x14, c.t);
+        store<std::uint32_t>(kPlayer + 0x4FC, 0xFFFFFFFFu); store<std::int32_t>(kHeader + 0x14, c.total);
+        b3host::CallResult r;
+        b3native::platform::online_replay_body_arrived(online0b::args({kMsg, 0, 0x01000F00u}), r);
+        bool untouched = true;
+        for (std::uint32_t i = 0; i < 0x600; ++i) untouched &= load<std::uint8_t>(kStream + i) == 0xAB;
+        // (the player's position stays: a bogus offset cannot hold back the real chunks after it)
+        CHECK(untouched && (load<std::uint32_t>(kMsg) & 1) == 0 && load<std::int32_t>(kPlayer + 0x4FC) == -1);
+    }
+    // a header whose stream length is beyond any replay: capped
+    store<std::uint32_t>(kMsg, 1); store<std::int32_t>(kMsg + 0x10 + 0x14, 0x7FFFFFFF);
+    b3host::CallResult r;
+    b3native::platform::online_replay_header_arrived(online0b::args({kMsg, 0, 0x01000F00u}), r);
+    CHECK(load<std::int32_t>(kHeader + 0x14) == 0x4000 && load<std::uint8_t>(kPlayer + 0x4F8) == 1);
+    globals(0, 0);
+    f.cpu->hooks.erase(kGetPlayer);
+    set_native_overrides(nullptr, 0);
+}
+// online M4: Party Crash's StartReplay (0x392740) as retail: field_68 = 6, then CB3OnlineStageLogic::StartReplay's v0
+// (its tail call; that callee faked on both sides, returning a value the test picks)
+namespace {
+constexpr gaddr kStageStartReplay = 0x003906A0u;
+std::uint32_t g_start_replay_ret = 0;
+void fake_stage_start_replay(const CallArgs&, CallResult& r) { r = CallResult{}; r.v0 = detail::gpr64(g_start_replay_ret); }
+}  // namespace
+TEST(online_m4_turn_based_start_replay_against_retail) {
+    if (!fx().ok) { std::printf("    (skipped: no retail ELF)\n"); return; }
+    BackendScope scope(*fx().nb);
+    Fixture& f = fx();
+    const NativeOverride table[] = {{kStageStartReplay, &fake_stage_start_replay, 1, &g_on, &g_nested}};
+    set_native_overrides(table, 1);
+    f.cpu->hooks[kStageStartReplay] = [](mini::R5900& c) { c.set_gpr64(2, g_start_replay_ret); };
+    int bad = 0;
+    for (std::uint32_t v : {1u, 0u, 7u}) {
+        g_start_replay_ret = v;
+        if (!same(0x00392740u, b3native::platform::online_turn_based_start_replay, 'i', {kArea}, [](std::vector<std::uint8_t>& area) {
+                for (std::uint32_t i = 0; i < 0x200; ++i) area[i] = static_cast<std::uint8_t>(rng());
+            }))
+            ++bad;
+    }
+    CHECK(bad == 0 && load<std::int32_t>(kArea + 0x68) == 6);
+    g_fail.clear();
+    f.cpu->hooks.erase(kStageStartReplay);
+    set_native_overrides(nullptr, 0);
+}
+// online M1b: the game socket keeps a datagram only from the loopback, from a player's port, whole and at most 1472 bytes
+TEST(online_m1b_game_datagram_filter) {
+    namespace p = b3native::platform;
+    unsetenv("B3NATIVE_ONLINE_PORT");
+    unsetenv("B3NATIVE_ONLINE_JOIN");
+    const std::uint16_t base = 47101;   // game_port(0) with the default link port 47100
+    CHECK(p::game_datagram_from(0x7F000001u, base, 48, 2048) == 0 && p::game_datagram_from(0x7F000001u, base + 1, 1472, 2048) == 1);
+    CHECK(p::game_datagram_from(0x7F000001u, base + 1 + 48, 48, 2048) == -1 && p::game_datagram_from(0x7F000001u, base - 1, 48, 2048) == -1);
+    CHECK(p::game_datagram_from(0x7F000001u, base + 6, 48, 2048) == 6);   // M8: indices past a game's six (a server's players)
+    CHECK(p::game_datagram_from(0xC0A8000Bu, base + 1, 48, 2048) == -1);   // not the loopback
+    CHECK(p::game_datagram_from(0x7F000001u, base, 1473, 4096) == -1);     // over a frame's payload
+    CHECK(p::game_datagram_from(0x7F000001u, base, 600, 512) == -1);       // more than the game's buffer: dropped, not cut
+}
 // extreme5: the frame budget's headroom (platform.h set_work_scale). Last in the file: the clock is the process's, and
 // the work's offset stays after the scale is back to 1.
+// logsched: in the logical schedule guest code takes no time -- cost alone moves no clock; a run of one VBlank's cost
+// with no wait is a spin: the clock jumps to the next event (the VBlank)
+TEST(logsched_cost_is_not_time) {
+    struct Logical {   // (and the idle hook the logical schedule installs: the test's own)
+        bool was = b3native::platform::logical_schedule();
+        void (*hook)() = b3host::g_idle_hook;
+        Logical() { b3native::platform::set_logical_schedule(true); }
+        ~Logical() { b3native::platform::set_logical_schedule(was); b3host::g_idle_hook = hook; }
+    } logical;
+    NativeBackend nb;
+    BackendScope scope(nb);
+    namespace p = b3native::platform;
+    nb.set_stack_pointer(0x01F00000u);
+    p::vblank();
+    p::arm_virtual_time(nb);
+    const std::uint64_t v0 = p::virtual_cycles();
+    const std::uint64_t n0 = p::vblank_count();
+    const std::uint64_t bound = std::uint64_t{p::spin_vblanks()} * 4915200u;
+    CHECK(p::spin_vblanks() == 4);
+    nb.add_cost(100000);
+    p::time_check();
+    CHECK(p::virtual_cycles() == v0 && p::vblank_count() == n0);   // work, no time
+    // a loop that re-arms the clock every pass (a DMA kick, an alarm set, a SIF send) still meets the guard: it counts
+    // from the clock's last move, not from the last arming
+    std::uint64_t spent = 100000;
+    while (p::vblank_count() == n0 && spent < 2 * bound) {
+        nb.add_cost(50000);
+        spent += 50000;
+        p::rearm_virtual_time();
+        p::time_check();
+    }
+    CHECK(p::vblank_count() == n0 + 1 && spent >= bound && spent < bound + 50000);   // the spin guard, at the bound
+    CHECK(p::virtual_cycles() == p::next_vblank_start(v0 + 1));                       // moved as a wait: to the VBlank
+    const std::uint64_t n1 = p::vblank_count();
+    nb.add_cost(bound - 1);                                                           // counted again from that move
+    p::time_check();
+    CHECK(p::vblank_count() == n1);
+}
+
 TEST(extreme5_work_scale) {
+    CycleClock cycle_clock;
     NativeBackend nb;
     BackendScope scope(nb);
     namespace p = b3native::platform;
@@ -1731,6 +2353,34 @@ TEST(extreme5_work_scale) {
     CHECK(p::work_scale() == 1);
     g_k2 = nullptr;
     set_native_overrides(nullptr, 0);
+}
+
+// fibersd: the kernel-thread tests again in the other mode (host threads when the default is fibers, and the other way);
+// the mode is per process and set while only the main thread is alive
+TEST(k1_threads_other_mode) {
+    namespace p = b3native::platform;
+    const bool fibers = p::fibers_on();
+    p::set_fibers_for_test(!fibers);
+    if (p::fibers_on() == fibers) {
+        t::skip("fibers not supported here");
+        return;
+    }
+    std::printf("    (guest threads as %s)\n", fibers ? "host threads" : "fibers");
+    k1_threads_priority();
+    k1_threads_waiters();
+    k1_threads_lifecycle();
+    k1_tls_across_switch();
+    p::set_fibers_for_test(fibers);
+}
+
+namespace b3native::platform { extern std::vector<OnlineChatLine> g_room_chat; }   // (platform_dirtysock.cpp: the ROOM's chat card)
+// onlscreens W27: the last game's chat is not carried into the next friend's ROOM -- every change of lobby passes
+// online_leave(), which empties it (a leave from RESULTS, a kick, a host gone: only leave_room cleared it before)
+TEST(online_leave_clears_the_rooms_chat) {
+    b3native::platform::g_room_chat.push_back({"Ben", "gg"});
+    CHECK(!b3native::platform::online_room_chat().empty());
+    b3native::platform::online_leave();
+    CHECK(b3native::platform::online_room_chat().empty());
 }
 
 TEST_MAIN("native platform tier: C runtime vs retail")

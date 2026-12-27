@@ -62,9 +62,10 @@ using namespace b3gen_B3OnlineLobbyPage_003120E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003120E0(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<b3gen_B3OnlineLobbyPage_003120E0::CB3OnlineLobbyPage>()->GetCarClass(a0); }
+std::uint64_t b3direct_003120E0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3OnlineLobbyPage_003120E0::CB3OnlineLobbyPage>()->GetCarClass(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_003120E0[] = {
-    B3_NATIVE_ROW("GetCarClass__18CB3OnlineLobbyPageFUl", 0x003120E0u, 296u, b3gen_003120E0, matched),
+    B3_NATIVE_ROW_D("GetCarClass__18CB3OnlineLobbyPageFUl", 0x003120E0u, 296u, b3gen_003120E0, matched, b3direct_003120E0, "PI:I"),
 };

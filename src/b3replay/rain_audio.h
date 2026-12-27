@@ -97,10 +97,10 @@ public:
     // rainfe (a tester: the rain kept playing in the menus after a rain race): the renderer sets the rain's state at
     // each race frame it draws (View::rain_audio_frame); a state not set again within kHoldNs is off (the front end, a
     // loading screen, results without the race: no race frame), so the rain fades out over its slew (~0.35 s). A second
-    // (Fable): a render hitch does not dip the rain; the menus still go quiet promptly. A set time newer than now (the
+    // (review): a render hitch does not dip the rain; the menus still go quiet promptly. A set time newer than now (the
     // renderer's and the game thread's reads of the clock crossing) is live.
     static constexpr std::uint64_t kHoldNs = 1000000000;   // 1 s
-    // rainpause (Fable): the rain follows the game's own sound: on while it rains and the race's clock runs, off (faded)
+    // rainpause (review): the rain follows the game's own sound: on while it rains and the race's clock runs, off (faded)
     // while the pause menu is up (its PC SETTINGS included: the pause stays up under it) and in photo mode; results over
     // the race and the game's replay keep it (neither is a pause)
     static bool sounding(bool raining, bool clock_running, bool game_paused, bool photo_mode) {

@@ -529,48 +529,62 @@ using namespace b3gen_rw_bamemory;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001DBF60(b3host::gp<void> a0) { _RwFreeListFree(a0.cast<UnkStruct_FreeListCreate>()); }
 static const bool b3reg_0_001DBF60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_FreeListCreate *) -> decltype(_RwFreeListFree(std::declval<UnkStruct_FreeListCreate *>()))>(&_RwFreeListFree)), 0x001DBF60u);   // native2: callback address
+void b3direct_001DBF60(const void* a0_d) { b3host::hp a0{a0_d}; _RwFreeListFree(a0.cast<UnkStruct_FreeListCreate>()); }
 int b3gen_001DB7A8(b3host::gp<void> a0) { return RwFreeListDestroy(a0.cast<UnkStruct_FreeListCreate>()); }
 static const bool b3reg_0_001DB7A8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_FreeListCreate *) -> decltype(RwFreeListDestroy(std::declval<UnkStruct_FreeListCreate *>()))>(&RwFreeListDestroy)), 0x001DB7A8u);   // native2: callback address
+std::uint64_t b3direct_001DB7A8(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwFreeListDestroy(a0.cast<UnkStruct_FreeListCreate>()))); }
 b3host::gp<void> b3gen_001DC020(int a0, int a1, int a2, int a3, b3host::gp<void> a4, unsigned int a5) { return b3host::gp<void>(FreeListCreate(a0, a1, a2, a3, a4.cast<void>(), a5)); }
 static const bool b3reg_0_001DC020 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int, int, void *, unsigned int) -> decltype(FreeListCreate(std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<void *>(), std::declval<unsigned int>()))>(&FreeListCreate)), 0x001DC020u);   // native2: callback address
+const void* b3direct_001DC020(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d, std::uint64_t a5_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); b3host::hp a4{a4_d}; const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); return b3host::hptr(FreeListCreate(a0, a1, a2, a3, a4.cast<void>(), a5)); }
 b3host::gp<void> b3gen_001DAFC8(int a0, int a1, int a2, int a3, b3host::gp<void> a4, unsigned int a5) { return b3host::gp<void>(RwFreeListCreateAndPreallocateSpace(a0, a1, a2, a3, a4.cast<void>(), a5)); }
 static const bool b3reg_0_001DAFC8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int, int, void *, unsigned int) -> decltype(RwFreeListCreateAndPreallocateSpace(std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<void *>(), std::declval<unsigned int>()))>(&RwFreeListCreateAndPreallocateSpace)), 0x001DAFC8u);   // native2: callback address
+const void* b3direct_001DAFC8(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d, std::uint64_t a5_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); b3host::hp a4{a4_d}; const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); return b3host::hptr(RwFreeListCreateAndPreallocateSpace(a0, a1, a2, a3, a4.cast<void>(), a5)); }
 b3host::gp<void> b3gen_001DB798() { return b3host::gp<void>(RwOsGetMemoryInterface()); }
 static const bool b3reg_0_001DB798 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwOsGetMemoryInterface())>(&RwOsGetMemoryInterface)), 0x001DB798u);   // native2: callback address
+const void* b3direct_001DB798() { return b3host::hptr(RwOsGetMemoryInterface()); }
 void b3gen_001DBE08() { _rwMemoryClose(); }
 static const bool b3reg_0_001DBE08 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwMemoryClose())>(&_rwMemoryClose)), 0x001DBE08u);   // native2: callback address
+void b3direct_001DBE08() { _rwMemoryClose(); }
 int b3gen_001DBE58(b3host::gp<void> a0) { return _rwMemoryOpen(a0.cast<const UnkStruct_RwOsGetMemoryInterface>()); }
 static const bool b3reg_0_001DBE58 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const UnkStruct_RwOsGetMemoryInterface *) -> decltype(_rwMemoryOpen(std::declval<const UnkStruct_RwOsGetMemoryInterface *>()))>(&_rwMemoryOpen)), 0x001DBE58u);   // native2: callback address
+std::uint64_t b3direct_001DBE58(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_rwMemoryOpen(a0.cast<const UnkStruct_RwOsGetMemoryInterface>()))); }
 void b3gen_001DBF58(int a0) { _rwFreeListEnable(a0); }
 static const bool b3reg_0_001DBF58 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(_rwFreeListEnable(std::declval<int>()))>(&_rwFreeListEnable)), 0x001DBF58u);   // native2: callback address
+void b3direct_001DBF58(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); _rwFreeListEnable(a0); }
 b3host::gp<void> b3gen_001DC390(unsigned int a0) { return b3host::gp<void>(HMalloc(a0)); }
 static const bool b3reg_0_001DC390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(HMalloc(std::declval<unsigned int>()))>(&HMalloc)), 0x001DC390u);   // native2: callback address
+const void* b3direct_001DC390(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::hptr(HMalloc(a0)); }
 b3host::gp<void> b3gen_001DC3B0(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(HRealloc(a0.cast<void>(), a1)); }
 static const bool b3reg_0_001DC3B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int) -> decltype(HRealloc(std::declval<void *>(), std::declval<unsigned int>()))>(&HRealloc)), 0x001DC3B0u);   // native2: callback address
+const void* b3direct_001DC3B0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(HRealloc(a0.cast<void>(), a1)); }
 b3host::gp<void> b3gen_001DC3D0(unsigned int a0, unsigned int a1) { return b3host::gp<void>(HCalloc(a0, a1)); }
 static const bool b3reg_0_001DC3D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int) -> decltype(HCalloc(std::declval<unsigned int>(), std::declval<unsigned int>()))>(&HCalloc)), 0x001DC3D0u);   // native2: callback address
+const void* b3direct_001DC3D0(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(HCalloc(a0, a1)); }
 b3host::gp<void> b3gen_001DB338(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(_rwFreeListAllocReal(a0.cast<UnkStruct_FreeListCreate>(), a1)); }
 static const bool b3reg_0_001DB338 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_FreeListCreate *, unsigned int) -> decltype(_rwFreeListAllocReal(std::declval<UnkStruct_FreeListCreate *>(), std::declval<unsigned int>()))>(&_rwFreeListAllocReal)), 0x001DB338u);   // native2: callback address
+const void* b3direct_001DB338(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(_rwFreeListAllocReal(a0.cast<UnkStruct_FreeListCreate>(), a1)); }
 b3host::gp<void> b3gen_001DBBB8(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2) { return b3host::gp<void>(RwFreeListForAllUsed(a0.cast<UnkStruct_FreeListCreate>(), b3host::by_value<UnkFn_001DBBB8>(a1), a2.cast<void>())); }
 static const bool b3reg_0_001DBBB8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_FreeListCreate *, UnkFn_001DBBB8, void *) -> decltype(RwFreeListForAllUsed(std::declval<UnkStruct_FreeListCreate *>(), std::declval<UnkFn_001DBBB8>(), std::declval<void *>()))>(&RwFreeListForAllUsed)), 0x001DBBB8u);   // native2: callback address
+const void* b3direct_001DBBB8(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(RwFreeListForAllUsed(a0.cast<UnkStruct_FreeListCreate>(), b3host::by_value<UnkFn_001DBBB8>(a1), a2.cast<void>())); }
 b3host::gp<void> b3gen_001DB8A8(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwFreeListFreeReal(a0.cast<UnkStruct_FreeListCreate>(), a1.cast<void>())); }
 static const bool b3reg_0_001DB8A8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_FreeListCreate *, void *) -> decltype(_rwFreeListFreeReal(std::declval<UnkStruct_FreeListCreate *>(), std::declval<void *>()))>(&_rwFreeListFreeReal)), 0x001DB8A8u);   // native2: callback address
+const void* b3direct_001DB8A8(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwFreeListFreeReal(a0.cast<UnkStruct_FreeListCreate>(), a1.cast<void>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_bamemory[] = {
-    B3_NATIVE_ROW("_RwFreeListFree", 0x001DBF60u, 188u, b3gen_001DBF60, rw),
-    B3_NATIVE_ROW("RwFreeListDestroy", 0x001DB7A8u, 216u, b3gen_001DB7A8, rw),
-    B3_NATIVE_ROW("FreeListCreate", 0x001DC020u, 876u, b3gen_001DC020, rw),
-    B3_NATIVE_ROW("RwFreeListCreateAndPreallocateSpace", 0x001DAFC8u, 880u, b3gen_001DAFC8, rw),
-    B3_NATIVE_ROW("RwOsGetMemoryInterface", 0x001DB798u, 12u, b3gen_001DB798, rw),
-    B3_NATIVE_ROW("_rwMemoryClose", 0x001DBE08u, 76u, b3gen_001DBE08, rw),
-    B3_NATIVE_ROW("_rwMemoryOpen", 0x001DBE58u, 256u, b3gen_001DBE58, rw),
-    B3_NATIVE_ROW("_rwFreeListEnable", 0x001DBF58u, 8u, b3gen_001DBF58, rw),
-    B3_NATIVE_ROW("HMalloc", 0x001DC390u, 28u, b3gen_001DC390, rw),
-    B3_NATIVE_ROW("HRealloc", 0x001DC3B0u, 28u, b3gen_001DC3B0, rw),
-    B3_NATIVE_ROW("HCalloc", 0x001DC3D0u, 28u, b3gen_001DC3D0, rw),
-    B3_NATIVE_ROW("_rwFreeListAllocReal", 0x001DB338u, 676u, b3gen_001DB338, rw),
-    B3_NATIVE_ROW("RwFreeListForAllUsed", 0x001DBBB8u, 588u, b3gen_001DBBB8, rw),
-    B3_NATIVE_ROW("_rwFreeListFreeReal", 0x001DB8A8u, 408u, b3gen_001DB8A8, rw),
+    B3_NATIVE_ROW_D("_RwFreeListFree", 0x001DBF60u, 188u, b3gen_001DBF60, rw, b3direct_001DBF60, "G:V"),
+    B3_NATIVE_ROW_D("RwFreeListDestroy", 0x001DB7A8u, 216u, b3gen_001DB7A8, rw, b3direct_001DB7A8, "G:I"),
+    B3_NATIVE_ROW_D("FreeListCreate", 0x001DC020u, 876u, b3gen_001DC020, rw, b3direct_001DC020, "IIIIGI:P"),
+    B3_NATIVE_ROW_D("RwFreeListCreateAndPreallocateSpace", 0x001DAFC8u, 880u, b3gen_001DAFC8, rw, b3direct_001DAFC8, "IIIIGI:P"),
+    B3_NATIVE_ROW_D("RwOsGetMemoryInterface", 0x001DB798u, 12u, b3gen_001DB798, rw, b3direct_001DB798, ":P"),
+    B3_NATIVE_ROW_D("_rwMemoryClose", 0x001DBE08u, 76u, b3gen_001DBE08, rw, b3direct_001DBE08, ":V"),
+    B3_NATIVE_ROW_D("_rwMemoryOpen", 0x001DBE58u, 256u, b3gen_001DBE58, rw, b3direct_001DBE58, "P:I"),
+    B3_NATIVE_ROW_D("_rwFreeListEnable", 0x001DBF58u, 8u, b3gen_001DBF58, rw, b3direct_001DBF58, "I:V"),
+    B3_NATIVE_ROW_D("HMalloc", 0x001DC390u, 28u, b3gen_001DC390, rw, b3direct_001DC390, "I:P"),
+    B3_NATIVE_ROW_D("HRealloc", 0x001DC3B0u, 28u, b3gen_001DC3B0, rw, b3direct_001DC3B0, "PI:P"),
+    B3_NATIVE_ROW_D("HCalloc", 0x001DC3D0u, 28u, b3gen_001DC3D0, rw, b3direct_001DC3D0, "II:P"),
+    B3_NATIVE_ROW_D("_rwFreeListAllocReal", 0x001DB338u, 676u, b3gen_001DB338, rw, b3direct_001DB338, "GI:P"),
+    B3_NATIVE_ROW_D("RwFreeListForAllUsed", 0x001DBBB8u, 588u, b3gen_001DBBB8, rw, b3direct_001DBBB8, "GIP:P"),
+    B3_NATIVE_ROW_D("_rwFreeListFreeReal", 0x001DB8A8u, 408u, b3gen_001DB8A8, rw, b3direct_001DB8A8, "GG:P"),
 };

@@ -32,20 +32,27 @@ public:
     static constexpr unsigned kDenormalsAreZero = 0x0040;  // DAZ
     // rt1: compiler barriers on both sides of the MXCSR write (with -frounding-math on the units that compute under it:
     // the float operations then cannot be scheduled across it either)
+    // vu0env (2026-12-19): no write when MXCSR already holds the mode (the game thread runs in it: every VU0 launch and
+    // native override entered it again, a getcsr and two setcsr, about 1.5% of gameplay). The mode bits are the same either
+    // way; what the skipped restore would also have done is clear the exception flags raised in the scope, which nothing
+    // reads (MXCSR's sticky bits are only saved and restored whole, by the fibers)
     Ps2FloatEnv() : saved_(_mm_getcsr()) {
         __asm__ __volatile__("" ::: "memory");
-        _mm_setcsr((saved_ & ~0x6000u) | kRoundTowardZero | kFlushToZero | kDenormalsAreZero);
+        const unsigned want = (saved_ & ~0x6000u) | kRoundTowardZero | kFlushToZero | kDenormalsAreZero;
+        same_ = want == saved_;
+        if (!same_) _mm_setcsr(want);
         __asm__ __volatile__("" ::: "memory");
     }
     ~Ps2FloatEnv() {
         __asm__ __volatile__("" ::: "memory");
-        _mm_setcsr(saved_);
+        if (!same_) _mm_setcsr(saved_);
         __asm__ __volatile__("" ::: "memory");
     }
     Ps2FloatEnv(const Ps2FloatEnv&) = delete;
     Ps2FloatEnv& operator=(const Ps2FloatEnv&) = delete;
 private:
     unsigned saved_;
+    bool same_;
 };
 // rt1: the host's default environment (round to nearest, no FTZ / DAZ) inside a Ps2FloatEnv scope -- for the few
 // reference operations whose double staging assumes it (b3fp::hw::vu_div / vu_sqrt, ps2float_hw.h)
@@ -81,12 +88,18 @@ public:
     static constexpr std::uint64_t kFlushToZero = std::uint64_t{1} << 24;      // FPCR FZ (inputs and outputs, AH = 0)
     static std::uint64_t read() { std::uint64_t v; __asm__ __volatile__("mrs %0, fpcr" : "=r"(v) : : "memory"); return v; }
     static void write(std::uint64_t v) { __asm__ __volatile__("msr fpcr, %0" : : "r"(v) : "memory"); }
-    Ps2FloatEnv() : saved_(read()) { write((saved_ & ~kRModeMask) | kRoundTowardZero | kFlushToZero); }
-    ~Ps2FloatEnv() { write(saved_); }
+    // vu0env: no write when FPCR already holds the mode (see the x86 one; FPCR has no sticky flags, FPSR holds them)
+    Ps2FloatEnv() : saved_(read()) {
+        const std::uint64_t want = (saved_ & ~kRModeMask) | kRoundTowardZero | kFlushToZero;
+        same_ = want == saved_;
+        if (!same_) write(want);
+    }
+    ~Ps2FloatEnv() { if (!same_) write(saved_); }
     Ps2FloatEnv(const Ps2FloatEnv&) = delete;
     Ps2FloatEnv& operator=(const Ps2FloatEnv&) = delete;
 private:
     std::uint64_t saved_;
+    bool same_;
 };
 // rt1: see the x86 DefaultFloatEnv: FPCR RMode = 00 (nearest), FZ = 0
 class DefaultFloatEnv {

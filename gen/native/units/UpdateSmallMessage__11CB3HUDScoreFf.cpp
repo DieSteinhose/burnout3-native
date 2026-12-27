@@ -489,18 +489,19 @@ using namespace b3gen_UpdateSmallMessage__11CB3HUDScoreFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A2700(b3host::gp<void> self, float a0) { self.cast<b3gen_UpdateSmallMessage__11CB3HUDScoreFf::CB3HUDScore>()->UpdateSmallMessage(ps2f(a0)); }
+void b3direct_001A2700(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_UpdateSmallMessage__11CB3HUDScoreFf::CB3HUDScore>()->UpdateSmallMessage(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::UnkStruct_001A2700_gm::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(b3gen_UpdateSmallMessage__11CB3HUDScoreFf::UnkStruct_001A2700_gm, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
-inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::UnkStruct_001A2700_vm2::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_this<decltype(vfunc_9C())>(this, offsetof(b3gen_UpdateSmallMessage__11CB3HUDScoreFf::UnkStruct_001A2700_vm2, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
-inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::CB3Score::GetRaceCheckpoint(int p0, int p1) -> decltype(GetRaceCheckpoint(p0, p1)) { return b3host::call_guest<decltype(GetRaceCheckpoint(p0, p1))>(0x0015A7D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetRaceCheckpoint__8CB3ScoreFii
-inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::CB3Score::GetTotalRaceAmount() -> decltype(GetTotalRaceAmount()) { return b3host::call_guest<decltype(GetTotalRaceAmount())>(0x0015A9C0u, b3host::ptr_arg(this)); }   // GetTotalRaceAmount__8CB3ScoreFv
-inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::CB3Score::GetRaceCheckpointTime(int p0) -> decltype(GetRaceCheckpointTime(p0)) { return b3host::call_guest<decltype(GetRaceCheckpointTime(p0))>(0x0015A750u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRaceCheckpointTime__8CB3ScoreFi
+inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::UnkStruct_001A2700_gm::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_UpdateSmallMessage__11CB3HUDScoreFf::UnkStruct_001A2700_gm, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::UnkStruct_001A2700_vm2::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_direct<decltype(vfunc_9C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_UpdateSmallMessage__11CB3HUDScoreFf::UnkStruct_001A2700_vm2, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
+inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::CB3Score::GetRaceCheckpoint(int p0, int p1) -> decltype(GetRaceCheckpoint(p0, p1)) { return b3host::guest_fn<decltype(GetRaceCheckpoint(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0015A7D0u>::call(this, p0, p1); }   // GetRaceCheckpoint__8CB3ScoreFii
+inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::CB3Score::GetTotalRaceAmount() -> decltype(GetTotalRaceAmount()) { return b3host::guest_fn<decltype(GetTotalRaceAmount())(decltype(this)), 0x0015A9C0u>::call(this); }   // GetTotalRaceAmount__8CB3ScoreFv
+inline auto b3gen_UpdateSmallMessage__11CB3HUDScoreFf::CB3Score::GetRaceCheckpointTime(int p0) -> decltype(GetRaceCheckpointTime(p0)) { return b3host::guest_fn<decltype(GetRaceCheckpointTime(p0))(decltype(this), decltype(p0)), 0x0015A750u>::call(this, p0); }   // GetRaceCheckpointTime__8CB3ScoreFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateSmallMessage__11CB3HUDScoreFf[] = {
-    B3_NATIVE_ROW("UpdateSmallMessage__11CB3HUDScoreFf", 0x001A2700u, 4248u, b3gen_001A2700, nonmatching),
+    B3_NATIVE_ROW_D("UpdateSmallMessage__11CB3HUDScoreFf", 0x001A2700u, 4248u, b3gen_001A2700, nonmatching, b3direct_001A2700, "GF:V"),
 };

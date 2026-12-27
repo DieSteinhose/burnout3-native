@@ -29,9 +29,10 @@ int CGtUnicodeUtils::Compare(unsigned short *a, unsigned short *b)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0035EFA0(b3host::gp<void> a0, b3host::gp<void> a1) { return CGtUnicodeUtils::Compare(a0.cast<unsigned short>(), a1.cast<unsigned short>()); }
 static const bool b3reg_0_0035EFA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned short *, unsigned short *) -> decltype(CGtUnicodeUtils::Compare(std::declval<unsigned short *>(), std::declval<unsigned short *>()))>(&CGtUnicodeUtils::Compare)), 0x0035EFA0u);   // native2: callback address
+std::uint64_t b3direct_0035EFA0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(CGtUnicodeUtils::Compare(a0.cast<unsigned short>(), a1.cast<unsigned short>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtUnicodeUtils[] = {
-    B3_NATIVE_ROW("Compare__15CGtUnicodeUtilsFPUsPUs", 0x0035EFA0u, 124u, b3gen_0035EFA0, matched),
+    B3_NATIVE_ROW_D("Compare__15CGtUnicodeUtilsFPUsPUs", 0x0035EFA0u, 124u, b3gen_0035EFA0, matched, b3direct_0035EFA0, "GG:I"),
 };

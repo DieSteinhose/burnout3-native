@@ -5,5 +5,11 @@
 #define B3PORT_NATIVE_WATCH(X) \
     X(0x001D5FB0u) \
     X(0x00214610u) \
+    X(0x00219A20u) \
+    X(0x00219CA0u) \
+    X(0x00219D50u) \
+    X(0x00219F20u) \
+    X(0x0021A0F0u) \
+    X(0x0021A4F0u) \
 
 #endif

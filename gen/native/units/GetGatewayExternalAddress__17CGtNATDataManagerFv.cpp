@@ -220,17 +220,18 @@ using namespace b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00233410(b3host::gp<void> a0) { return GetGatewayExternalAddress__17CGtNATDataManagerFv(a0.cast<UnkStruct_00231B30>()); }
 static const bool b3reg_0_00233410 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00231B30 *) -> decltype(GetGatewayExternalAddress__17CGtNATDataManagerFv(std::declval<UnkStruct_00231B30 *>()))>(&GetGatewayExternalAddress__17CGtNATDataManagerFv)), 0x00233410u);   // native2: callback address
+std::uint64_t b3direct_00233410(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(GetGatewayExternalAddress__17CGtNATDataManagerFv(a0.cast<UnkStruct_00231B30>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock::vfunc_28(int p0, int p1) -> decltype(vfunc_28(p0, p1)) { return b3host::vcall_this<decltype(vfunc_28(p0, p1))>(this, offsetof(b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock, b3_vptr), 0x28u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x28
-inline auto b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_this<decltype(vfunc_2C())>(this, offsetof(b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
-inline auto b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock::vfunc_30(void* p0, int p1) -> decltype(vfunc_30(p0, p1)) { return b3host::vcall_this<decltype(vfunc_30(p0, p1))>(this, offsetof(b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock, b3_vptr), 0x30u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x30
-inline auto b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock::vfunc_34(void* p0, int p1) -> decltype(vfunc_34(p0, p1)) { return b3host::vcall_this<decltype(vfunc_34(p0, p1))>(this, offsetof(b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock, b3_vptr), 0x34u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x34
+inline auto b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock::vfunc_28(int p0, int p1) -> decltype(vfunc_28(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_28(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock, b3_vptr), 0x28u, p0, p1); }   // T13 virtual, slot 0x28
+inline auto b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_direct<decltype(vfunc_2C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
+inline auto b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock::vfunc_30(void* p0, int p1) -> decltype(vfunc_30(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_30(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock, b3_vptr), 0x30u, p0, p1); }   // T13 virtual, slot 0x30
+inline auto b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock::vfunc_34(void* p0, int p1) -> decltype(vfunc_34(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_34(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_GetGatewayExternalAddress__17CGtNATDataManagerFv::UnkStruct_00231B30_sock, b3_vptr), 0x34u, p0, p1); }   // T13 virtual, slot 0x34
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetGatewayExternalAddress__17CGtNATDataManagerFv[] = {
-    B3_NATIVE_ROW("GetGatewayExternalAddress__17CGtNATDataManagerFv", 0x00233410u, 2108u, b3gen_00233410, nonmatching),
+    B3_NATIVE_ROW_D("GetGatewayExternalAddress__17CGtNATDataManagerFv", 0x00233410u, 2108u, b3gen_00233410, nonmatching, b3direct_00233410, "G:I"),
 };

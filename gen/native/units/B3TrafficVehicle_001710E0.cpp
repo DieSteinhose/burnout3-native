@@ -148,9 +148,10 @@ using namespace b3gen_B3TrafficVehicle_001710E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001710E0(b3host::gp<void> self, b3host::gp<void> a0, int a1, float a2) { return self.cast<b3gen_B3TrafficVehicle_001710E0::CB3TrafficVehicle>()->ApplyNiceOncomingBehaviour(a0.cast<CB3TrafficRaceCarInfo>(), a1, ps2f(a2)); }
+std::uint64_t b3direct_001710E0(const void* self_d, const void* a0_d, std::uint64_t a1_d, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3TrafficVehicle_001710E0::CB3TrafficVehicle>()->ApplyNiceOncomingBehaviour(a0.cast<CB3TrafficRaceCarInfo>(), a1, ps2f(a2)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficVehicle_001710E0[] = {
-    B3_NATIVE_ROW("ApplyNiceOncomingBehaviour__17CB3TrafficVehicleFP21CB3TrafficRaceCarInfoif", 0x001710E0u, 956u, b3gen_001710E0, matched),
+    B3_NATIVE_ROW_D("ApplyNiceOncomingBehaviour__17CB3TrafficVehicleFP21CB3TrafficRaceCarInfoif", 0x001710E0u, 956u, b3gen_001710E0, matched, b3direct_001710E0, "GPIF:I"),
 };

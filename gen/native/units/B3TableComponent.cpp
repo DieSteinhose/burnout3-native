@@ -96,17 +96,21 @@ void CB3TableComponent::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00340420(b3host::gp<void> self) { self.cast<CB3TableComponent>()->Construct(); }
+void b3direct_00340420(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TableComponent>()->Construct(); }
 float b3gen_0033F3E0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return static_cast<float>(GetCarIconSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(a0.cast<UnkStruct_0033F3E0>(), a1.cast<void>(), a2.cast<UnkStruct_0033F3E0_a2>())); }
 static const bool b3reg_0_0033F3E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0033F3E0 *, void *, UnkStruct_0033F3E0_a2 *) -> decltype(GetCarIconSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(std::declval<UnkStruct_0033F3E0 *>(), std::declval<void *>(), std::declval<UnkStruct_0033F3E0_a2 *>()))>(&GetCarIconSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv)), 0x0033F3E0u);   // native2: callback address
+float b3direct_0033F3E0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return static_cast<float>(GetCarIconSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(a0.cast<UnkStruct_0033F3E0>(), a1.cast<void>(), a2.cast<UnkStruct_0033F3E0_a2>())); }
 void b3gen_0033F400(b3host::gp<void> a0) { GetConnectionSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(a0.cast<UnkStruct_0033F400>()); }
 static const bool b3reg_0_0033F400 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0033F400 *) -> decltype(GetConnectionSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(std::declval<UnkStruct_0033F400 *>()))>(&GetConnectionSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv)), 0x0033F400u);   // native2: callback address
+void b3direct_0033F400(const void* a0_d) { b3host::hp a0{a0_d}; GetConnectionSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(a0.cast<UnkStruct_0033F400>()); }
 void b3gen_0033F420(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<CB3TableComponent>()->GetImageAndTextSize(a0.cast<GtMathPs2::CGtV2d>(), *a1.cast<const CGt2dFrame>(), a2.cast<const void>()); }
+void b3direct_0033F420(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<CB3TableComponent>()->GetImageAndTextSize(a0.cast<GtMathPs2::CGtV2d>(), *a1.cast<const CGt2dFrame>(), a2.cast<const void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TableComponent[] = {
-    B3_NATIVE_ROW("Construct__17CB3TableComponentFv", 0x00340420u, 44u, b3gen_00340420, matched),
-    B3_NATIVE_ROW("GetCarIconSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x0033F3E0u, 20u, b3gen_0033F3E0, matched),
-    B3_NATIVE_ROW("GetConnectionSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x0033F400u, 20u, b3gen_0033F400, matched),
-    B3_NATIVE_ROW("GetImageAndTextSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x0033F420u, 128u, b3gen_0033F420, matched),
+    B3_NATIVE_ROW_D("Construct__17CB3TableComponentFv", 0x00340420u, 44u, b3gen_00340420, matched, b3direct_00340420, "P:V"),
+    B3_NATIVE_ROW_D("GetCarIconSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x0033F3E0u, 20u, b3gen_0033F3E0, matched, b3direct_0033F3E0, "PGP:F"),
+    B3_NATIVE_ROW_D("GetConnectionSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x0033F400u, 20u, b3gen_0033F400, matched, b3direct_0033F400, "P:V"),
+    B3_NATIVE_ROW_D("GetImageAndTextSize__17CB3TableComponentFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x0033F420u, 128u, b3gen_0033F420, matched, b3direct_0033F420, "GPGP:V"),
 };

@@ -50,9 +50,10 @@ int CB3AIAvoidanceMap::GetSafestChannel()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0013E790(b3host::gp<void> self) { return self.cast<CB3AIAvoidanceMap>()->GetSafestChannel(); }
+std::uint64_t b3direct_0013E790(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3AIAvoidanceMap>()->GetSafestChannel())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAvoidance_0013E790[] = {
-    B3_NATIVE_ROW("GetSafestChannel__17CB3AIAvoidanceMapFv", 0x0013E790u, 396u, b3gen_0013E790, matched),
+    B3_NATIVE_ROW_D("GetSafestChannel__17CB3AIAvoidanceMapFv", 0x0013E790u, 396u, b3gen_0013E790, matched, b3direct_0013E790, "P:I"),
 };

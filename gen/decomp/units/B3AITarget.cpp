@@ -16,8 +16,9 @@ void CB3AITarget::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014DD40(b3host::gp<void> self) { self.cast<CB3AITarget>()->Construct(); }
+void b3direct_0014DD40(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AITarget>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3AIAggressionBehaviour::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00331DA0u, b3host::ptr_arg(this)); }   // Construct__24CB3AIAggressionBehaviourFv
+inline auto CB3AIAggressionBehaviour::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00331DA0u>::call(this); }   // Construct__24CB3AIAggressionBehaviourFv

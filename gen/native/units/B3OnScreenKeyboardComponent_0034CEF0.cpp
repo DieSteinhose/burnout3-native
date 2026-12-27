@@ -51,14 +51,15 @@ using namespace b3gen_B3OnScreenKeyboardComponent_0034CEF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034CEF0(b3host::gp<void> self, b3host::gp<void> a0, bool a1) { self.cast<b3gen_B3OnScreenKeyboardComponent_0034CEF0::CB3OnScreenKeyboardComponent>()->SetDisplayText(a0.cast<unsigned short>(), a1); }
+void b3direct_0034CEF0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_B3OnScreenKeyboardComponent_0034CEF0::CB3OnScreenKeyboardComponent>()->SetDisplayText(a0.cast<unsigned short>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnScreenKeyboardComponent_0034CEF0::CB3OnScreenKeyboardComponent::MoveCursorRight() -> decltype(MoveCursorRight()) { return b3host::call_guest<decltype(MoveCursorRight())>(0x0034D040u, b3host::ptr_arg(this)); }   // MoveCursorRight__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnScreenKeyboardComponent_0034CEF0::CB3OnScreenKeyboardComponent::MoveCursorRight() -> decltype(MoveCursorRight()) { return b3host::guest_fn<decltype(MoveCursorRight())(decltype(this)), 0x0034D040u>::call(this); }   // MoveCursorRight__28CB3OnScreenKeyboardComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_0034CEF0[] = {
-    B3_NATIVE_ROW("SetDisplayText__28CB3OnScreenKeyboardComponentFPUsb", 0x0034CEF0u, 156u, b3gen_0034CEF0, matched),
+    B3_NATIVE_ROW_D("SetDisplayText__28CB3OnScreenKeyboardComponentFPUsb", 0x0034CEF0u, 156u, b3gen_0034CEF0, matched, b3direct_0034CEF0, "PPI:V"),
 };

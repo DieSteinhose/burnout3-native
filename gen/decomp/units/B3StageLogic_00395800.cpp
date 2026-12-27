@@ -115,8 +115,9 @@ using namespace b3gen_B3StageLogic_00395800;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00395800(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { OnTakedown__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar(a0.cast<UnkStruct_ST_self>(), a1.cast<void>(), a2.cast<UnkStruct_ST_car>()); }
 static const bool b3reg_0_00395800 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_ST_self *, void *, UnkStruct_ST_car *) -> decltype(OnTakedown__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar(std::declval<UnkStruct_ST_self *>(), std::declval<void *>(), std::declval<UnkStruct_ST_car *>()))>(&OnTakedown__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar)), 0x00395800u);   // native2: callback address
+void b3direct_00395800(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; OnTakedown__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar(a0.cast<UnkStruct_ST_self>(), a1.cast<void>(), a2.cast<UnkStruct_ST_car>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3StageLogic_00395800::UnkStruct_ST_self::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_this<decltype(vfunc_B8())>(this, offsetof(b3gen_B3StageLogic_00395800::UnkStruct_ST_self, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8
+inline auto b3gen_B3StageLogic_00395800::UnkStruct_ST_self::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_direct<decltype(vfunc_B8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3StageLogic_00395800::UnkStruct_ST_self, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8

@@ -28,11 +28,13 @@ int B3Im3d::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00365450(b3host::gp<void> self, bool a0) { self.cast<B3Im3d>()->SetBackfaceCull(a0); }
+void b3direct_00365450(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<B3Im3d>()->SetBackfaceCull(a0); }
 int b3gen_00365880(b3host::gp<void> self) { return self.cast<B3Im3d>()->Construct(); }
+std::uint64_t b3direct_00365880(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<B3Im3d>()->Construct())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Im3DPS2[] = {
-    B3_NATIVE_ROW("SetBackfaceCull__6B3Im3dFb", 0x00365450u, 8u, b3gen_00365450, matched),
-    B3_NATIVE_ROW("Construct__6B3Im3dFv", 0x00365880u, 12u, b3gen_00365880, matched),
+    B3_NATIVE_ROW_D("SetBackfaceCull__6B3Im3dFb", 0x00365450u, 8u, b3gen_00365450, matched, b3direct_00365450, "GI:V"),
+    B3_NATIVE_ROW_D("Construct__6B3Im3dFv", 0x00365880u, 12u, b3gen_00365880, matched, b3direct_00365880, "P:I"),
 };

@@ -117,9 +117,10 @@ using namespace b3gen_B3SoundHUDManager_00286AD0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00286AD0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<b3gen_B3SoundHUDManager_00286AD0::CB3HUDSoundManager>()->Shunt(*a0.cast<::GtMathPs2::CGtV3d>(), a1.cast<CB3RaceCarPhysics>(), a2.cast<CB3RaceCarPhysics>()); }
+void b3direct_00286AD0(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_B3SoundHUDManager_00286AD0::CB3HUDSoundManager>()->Shunt(*a0.cast<::GtMathPs2::CGtV3d>(), a1.cast<CB3RaceCarPhysics>(), a2.cast<CB3RaceCarPhysics>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundHUDManager_00286AD0::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundHUDManager_00286AD0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
-inline auto b3gen_B3SoundHUDManager_00286AD0::CB3SoundGameModeManager::TriggerSpotDucker(b3host::ps2f p0) -> decltype(TriggerSpotDucker(p0)) { return b3host::call_guest<decltype(TriggerSpotDucker(p0))>(0x00289320u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerSpotDucker__23CB3SoundGameModeManagerFf
+inline auto b3gen_B3SoundHUDManager_00286AD0::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundHUDManager_00286AD0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundHUDManager_00286AD0::CB3SoundGameModeManager::TriggerSpotDucker(b3host::ps2f p0) -> decltype(TriggerSpotDucker(p0)) { return b3host::guest_fn<decltype(TriggerSpotDucker(p0))(decltype(this), decltype(p0)), 0x00289320u>::call(this, p0); }   // TriggerSpotDucker__23CB3SoundGameModeManagerFf

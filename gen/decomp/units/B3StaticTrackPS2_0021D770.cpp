@@ -149,3 +149,4 @@ using namespace b3gen_B3StaticTrackPS2_0021D770;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021D770(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3StaticTrackPS2_0021D770::CB3StaticTrack>()->RenderStaticObject(*a0.cast<const CB3StaticTrackObject>()); }
+void b3direct_0021D770(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3StaticTrackPS2_0021D770::CB3StaticTrack>()->RenderStaticObject(*a0.cast<const CB3StaticTrackObject>()); }

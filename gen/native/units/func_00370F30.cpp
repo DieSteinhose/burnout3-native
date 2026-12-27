@@ -270,17 +270,18 @@ using namespace b3gen_func_00370F30;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00370F30(b3host::gp<void> a0) { return func_00370F30(a0.cast<UnkStruct_00370F30>()); }
 static const bool b3reg_0_00370F30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00370F30 *) -> decltype(func_00370F30(std::declval<UnkStruct_00370F30 *>()))>(&func_00370F30)), 0x00370F30u);   // native2: callback address
+std::uint64_t b3direct_00370F30(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00370F30(a0.cast<UnkStruct_00370F30>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00370F30::UnkStruct_D_01E3CD44::vfunc_94() -> decltype(vfunc_94()) { return b3host::vcall_this<decltype(vfunc_94())>(this, offsetof(b3gen_func_00370F30::UnkStruct_D_01E3CD44, b3_vptr), 0x94u); }   // T13 virtual, slot 0x94
-inline auto b3gen_func_00370F30::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
-inline auto b3gen_func_00370F30::CB3BuddyDisplayComponent::SetFocus(bool p0) -> decltype(SetFocus(p0)) { return b3host::call_guest<decltype(SetFocus(p0))>(0x00366440u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetFocus__24CB3BuddyDisplayComponentFb
-inline auto b3gen_func_00370F30::CB3OnScreenKeyboardComponent::RegisterKeyboardCallbacks() -> decltype(RegisterKeyboardCallbacks()) { return b3host::call_guest<decltype(RegisterKeyboardCallbacks())>(0x0034D8D0u, b3host::ptr_arg(this)); }   // RegisterKeyboardCallbacks__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_func_00370F30::UnkStruct_D_01E3CD44::vfunc_94() -> decltype(vfunc_94()) { return b3host::vcall_direct<decltype(vfunc_94()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00370F30::UnkStruct_D_01E3CD44, b3_vptr), 0x94u); }   // T13 virtual, slot 0x94
+inline auto b3gen_func_00370F30::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
+inline auto b3gen_func_00370F30::CB3BuddyDisplayComponent::SetFocus(bool p0) -> decltype(SetFocus(p0)) { return b3host::guest_fn<decltype(SetFocus(p0))(decltype(this), decltype(p0)), 0x00366440u>::call(this, p0); }   // SetFocus__24CB3BuddyDisplayComponentFb
+inline auto b3gen_func_00370F30::CB3OnScreenKeyboardComponent::RegisterKeyboardCallbacks() -> decltype(RegisterKeyboardCallbacks()) { return b3host::guest_fn<decltype(RegisterKeyboardCallbacks())(decltype(this)), 0x0034D8D0u>::call(this); }   // RegisterKeyboardCallbacks__28CB3OnScreenKeyboardComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00370F30[] = {
-    B3_NATIVE_ROW("func_00370F30", 0x00370F30u, 500u, b3gen_00370F30, matched),
+    B3_NATIVE_ROW_D("func_00370F30", 0x00370F30u, 500u, b3gen_00370F30, matched, b3direct_00370F30, "G:I"),
 };

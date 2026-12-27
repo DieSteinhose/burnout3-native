@@ -141,9 +141,10 @@ using namespace b3gen_SetupCamera__14CB3SunRendererFQ29GtMathPs26CGtV3dQ29GtMath
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024D110(b3host::gp<void> a0, b3host::gp<void> a1, float a2, float a3) { CB3SunRenderer::SetupCamera(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV4d>(), ps2f(a2), ps2f(a3)); }
 static const bool b3reg_0_0024D110 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV3d, CGtV4d, ps2f, ps2f) -> decltype(CB3SunRenderer::SetupCamera(std::declval<CGtV3d>(), std::declval<CGtV4d>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&CB3SunRenderer::SetupCamera)), 0x0024D110u);   // native2: callback address
+void b3direct_0024D110(const void* a0_d, const void* a1_d, float a2, float a3) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; CB3SunRenderer::SetupCamera(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV4d>(), ps2f(a2), ps2f(a3)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetupCamera__14CB3SunRendererFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV4dff[] = {
-    B3_NATIVE_ROW("SetupCamera__14CB3SunRendererFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV4dff", 0x0024D110u, 592u, b3gen_0024D110, nonmatching),
+    B3_NATIVE_ROW_D("SetupCamera__14CB3SunRendererFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV4dff", 0x0024D110u, 592u, b3gen_0024D110, nonmatching, b3direct_0024D110, "PPFF:V"),
 };

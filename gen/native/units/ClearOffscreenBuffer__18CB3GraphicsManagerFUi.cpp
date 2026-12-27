@@ -82,9 +82,10 @@ using namespace b3gen_ClearOffscreenBuffer__18CB3GraphicsManagerFUi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00222F70(b3host::gp<void> self, unsigned int a0) { self.cast<b3gen_ClearOffscreenBuffer__18CB3GraphicsManagerFUi::CB3GraphicsManager>()->ClearOffscreenBuffer(a0); }
+void b3direct_00222F70(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<b3gen_ClearOffscreenBuffer__18CB3GraphicsManagerFUi::CB3GraphicsManager>()->ClearOffscreenBuffer(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ClearOffscreenBuffer__18CB3GraphicsManagerFUi[] = {
-    B3_NATIVE_ROW("ClearOffscreenBuffer__18CB3GraphicsManagerFUi", 0x00222F70u, 444u, b3gen_00222F70, nonmatching),
+    B3_NATIVE_ROW_D("ClearOffscreenBuffer__18CB3GraphicsManagerFUi", 0x00222F70u, 444u, b3gen_00222F70, nonmatching, b3direct_00222F70, "GI:V"),
 };

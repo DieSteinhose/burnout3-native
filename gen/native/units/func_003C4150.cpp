@@ -214,15 +214,16 @@ using namespace b3gen_func_003C4150;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003C4150(b3host::gp<void> a0, int a1, int a2, int a3) { return func_003C4150(a0.cast<UnkStruct_003C4150>(), a1, a2, a3); }
 static const bool b3reg_0_003C4150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003C4150 *, int, int, int) -> decltype(func_003C4150(std::declval<UnkStruct_003C4150 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_003C4150)), 0x003C4150u);   // native2: callback address
+std::uint64_t b3direct_003C4150(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(func_003C4150(a0.cast<UnkStruct_003C4150>(), a1, a2, a3))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003C4150::CB3SatNavComponent::Prepare(b3gen_func_003C4150::ESatMapLevel p0, b3gen_func_003C4150::EB3TrackRegion p1, b3gen_func_003C4150::ESatMapEnterDirection p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2))>(0x003AEFC0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Prepare__18CB3SatNavComponentF12ESatMapLevel14EB3TrackRegion21ESatMapEnterDirection
-inline auto b3gen_func_003C4150::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto b3gen_func_003C4150::CB3SatNavComponent::Prepare(b3gen_func_003C4150::ESatMapLevel p0, b3gen_func_003C4150::EB3TrackRegion p1, b3gen_func_003C4150::ESatMapEnterDirection p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x003AEFC0u>::call(this, p0, p1, p2); }   // Prepare__18CB3SatNavComponentF12ESatMapLevel14EB3TrackRegion21ESatMapEnterDirection
+inline auto b3gen_func_003C4150::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003C4150[] = {
-    B3_NATIVE_ROW("func_003C4150", 0x003C4150u, 656u, b3gen_003C4150, matched),
+    B3_NATIVE_ROW_D("func_003C4150", 0x003C4150u, 656u, b3gen_003C4150, matched, b3direct_003C4150, "GIII:I"),
 };

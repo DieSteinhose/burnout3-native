@@ -71,16 +71,17 @@ using namespace b3gen_func_00270D00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00270D00(b3host::gp<void> a0) { func_00270D00(a0.cast<UnkStruct_00270D00>()); }
 static const bool b3reg_0_00270D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00270D00 *) -> decltype(func_00270D00(std::declval<UnkStruct_00270D00 *>()))>(&func_00270D00)), 0x00270D00u);   // native2: callback address
+void b3direct_00270D00(const void* a0_d) { b3host::hp a0{a0_d}; func_00270D00(a0.cast<UnkStruct_00270D00>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00270D00::UnkStruct_00270D00_o::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00270D00::UnkStruct_00270D00_o, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00270D00::UnkStruct_00270D00_o2::vfunc_1C() -> decltype(vfunc_1C()) { return b3host::vcall_this<decltype(vfunc_1C())>(this, offsetof(b3gen_func_00270D00::UnkStruct_00270D00_o2, b3_vptr), 0x1Cu); }   // T13 virtual, slot 0x1C
-inline auto b3gen_func_00270D00::UnkStruct_00270D00_o3::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_this<decltype(vfunc_8())>(this, offsetof(b3gen_func_00270D00::UnkStruct_00270D00_o3, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
+inline auto b3gen_func_00270D00::UnkStruct_00270D00_o::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00270D00::UnkStruct_00270D00_o, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00270D00::UnkStruct_00270D00_o2::vfunc_1C() -> decltype(vfunc_1C()) { return b3host::vcall_direct<decltype(vfunc_1C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00270D00::UnkStruct_00270D00_o2, b3_vptr), 0x1Cu); }   // T13 virtual, slot 0x1C
+inline auto b3gen_func_00270D00::UnkStruct_00270D00_o3::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_direct<decltype(vfunc_8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00270D00::UnkStruct_00270D00_o3, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00270D00[] = {
-    B3_NATIVE_ROW("func_00270D00", 0x00270D00u, 268u, b3gen_00270D00, matched),
+    B3_NATIVE_ROW_D("func_00270D00", 0x00270D00u, 268u, b3gen_00270D00, matched, b3direct_00270D00, "G:V"),
 };

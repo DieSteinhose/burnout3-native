@@ -98,9 +98,10 @@ using namespace b3gen_B3MemoryManager_003E7AD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E7AD0(b3host::gp<void> a0, int a1, int a2) { ReleaseBlock__16CB3MemoryManagerF14EB3MemoryBlocki(a0.cast<UnkStruct_ReleaseBlock>(), a1, a2); }
 static const bool b3reg_0_003E7AD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_ReleaseBlock *, int, int) -> decltype(ReleaseBlock__16CB3MemoryManagerF14EB3MemoryBlocki(std::declval<UnkStruct_ReleaseBlock *>(), std::declval<int>(), std::declval<int>()))>(&ReleaseBlock__16CB3MemoryManagerF14EB3MemoryBlocki)), 0x003E7AD0u);   // native2: callback address
+void b3direct_003E7AD0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); ReleaseBlock__16CB3MemoryManagerF14EB3MemoryBlocki(a0.cast<UnkStruct_ReleaseBlock>(), a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MemoryManager_003E7AD0[] = {
-    B3_NATIVE_ROW("ReleaseBlock__16CB3MemoryManagerF14EB3MemoryBlocki", 0x003E7AD0u, 616u, b3gen_003E7AD0, matched),
+    B3_NATIVE_ROW_D("ReleaseBlock__16CB3MemoryManagerF14EB3MemoryBlocki", 0x003E7AD0u, 616u, b3gen_003E7AD0, matched, b3direct_003E7AD0, "PII:V"),
 };

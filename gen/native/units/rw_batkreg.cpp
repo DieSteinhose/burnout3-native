@@ -340,36 +340,46 @@ using namespace b3gen_rw_batkreg;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_001DE180(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(func_001DE180(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001DE180 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(func_001DE180(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&func_001DE180)), 0x001DE180u);   // native2: callback address
+const void* b3direct_001DE180(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(func_001DE180(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001DE188(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(func_001DE188(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001DE188 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(func_001DE188(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&func_001DE188)), 0x001DE188u);   // native2: callback address
+const void* b3direct_001DE188(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(func_001DE188(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001DE190(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3) { return b3host::gp<void>(func_001DE190(a0.cast<void>(), a1.cast<const void>(), a2, a3)); }
 static const bool b3reg_0_001DE190 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, const void *, int, int) -> decltype(func_001DE190(std::declval<void *>(), std::declval<const void *>(), std::declval<int>(), std::declval<int>()))>(&func_001DE190)), 0x001DE190u);   // native2: callback address
+const void* b3direct_001DE190(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::hptr(func_001DE190(a0.cast<void>(), a1.cast<const void>(), a2, a3)); }
 void b3gen_001DE138(b3host::gp<void> a0, b3host::gp<void> a1) { rwDestroyEntry(a0.cast<void>(), a1.cast<void>()); }
 static const bool b3reg_0_001DE138 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *) -> decltype(rwDestroyEntry(std::declval<void *>(), std::declval<void *>()))>(&rwDestroyEntry)), 0x001DE138u);   // native2: callback address
+void b3direct_001DE138(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; rwDestroyEntry(a0.cast<void>(), a1.cast<void>()); }
 int b3gen_001DDA68() { return _rwPluginRegistryClose(); }
 static const bool b3reg_0_001DDA68 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwPluginRegistryClose())>(&_rwPluginRegistryClose)), 0x001DDA68u);   // native2: callback address
+std::uint64_t b3direct_001DDA68() { return b3host::detail::image_of<int>(static_cast<int>(_rwPluginRegistryClose())); }
 int b3gen_001DDB98(b3host::gp<void> a0, int a1, unsigned int a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5) { return _rwPluginRegistryAddPlugin(a0.cast<UnkStruct_TKList>(), a1, a2, a3.cast<void>(), a4.cast<void>(), a5.cast<void>()); }
 static const bool b3reg_0_001DDB98 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_TKList *, int, unsigned int, void *, void *, void *) -> decltype(_rwPluginRegistryAddPlugin(std::declval<UnkStruct_TKList *>(), std::declval<int>(), std::declval<unsigned int>(), std::declval<void *>(), std::declval<void *>(), std::declval<void *>()))>(&_rwPluginRegistryAddPlugin)), 0x001DDB98u);   // native2: callback address
+std::uint64_t b3direct_001DDB98(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d, const void* a4_d, const void* a5_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; return b3host::detail::image_of<int>(static_cast<int>(_rwPluginRegistryAddPlugin(a0.cast<UnkStruct_TKList>(), a1, a2, a3.cast<void>(), a4.cast<void>(), a5.cast<void>()))); }
 int b3gen_001DDEF8() { return _rwPluginRegistryOpen(); }
 static const bool b3reg_0_001DDEF8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwPluginRegistryOpen())>(&_rwPluginRegistryOpen)), 0x001DDEF8u);   // native2: callback address
+std::uint64_t b3direct_001DDEF8() { return b3host::detail::image_of<int>(static_cast<int>(_rwPluginRegistryOpen())); }
 int b3gen_001DDF58(b3host::gp<void> a0, int a1) { return _rwPluginRegistrySetStaticPluginsSize(a0.cast<UnkStruct_TKList>(), a1); }
 static const bool b3reg_0_001DDF58 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_TKList *, int) -> decltype(_rwPluginRegistrySetStaticPluginsSize(std::declval<UnkStruct_TKList *>(), std::declval<int>()))>(&_rwPluginRegistrySetStaticPluginsSize)), 0x001DDF58u);   // native2: callback address
+std::uint64_t b3direct_001DDF58(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(_rwPluginRegistrySetStaticPluginsSize(a0.cast<UnkStruct_TKList>(), a1))); }
 b3host::gp<void> b3gen_001DDFD0(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwPluginRegistryInitObject(a0.cast<UnkStruct_TKList>(), a1.cast<void>())); }
 static const bool b3reg_0_001DDFD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_TKList *, void *) -> decltype(_rwPluginRegistryInitObject(std::declval<UnkStruct_TKList *>(), std::declval<void *>()))>(&_rwPluginRegistryInitObject)), 0x001DDFD0u);   // native2: callback address
+const void* b3direct_001DDFD0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwPluginRegistryInitObject(a0.cast<UnkStruct_TKList>(), a1.cast<void>())); }
 b3host::gp<void> b3gen_001DE068(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwPluginRegistryDeInitObject(a0.cast<UnkStruct_TKList>(), a1.cast<void>())); }
 static const bool b3reg_0_001DE068 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_TKList *, void *) -> decltype(_rwPluginRegistryDeInitObject(std::declval<UnkStruct_TKList *>(), std::declval<void *>()))>(&_rwPluginRegistryDeInitObject)), 0x001DE068u);   // native2: callback address
+const void* b3direct_001DE068(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwPluginRegistryDeInitObject(a0.cast<UnkStruct_TKList>(), a1.cast<void>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_batkreg[] = {
-    B3_NATIVE_ROW("func_001DE180", 0x001DE180u, 8u, b3gen_001DE180, rw),
-    B3_NATIVE_ROW("func_001DE188", 0x001DE188u, 8u, b3gen_001DE188, rw),
-    B3_NATIVE_ROW("func_001DE190", 0x001DE190u, 8u, b3gen_001DE190, rw),
-    B3_NATIVE_ROW("rwDestroyEntry", 0x001DE138u, 72u, b3gen_001DE138, rw),
-    B3_NATIVE_ROW("_rwPluginRegistryClose", 0x001DDA68u, 304u, b3gen_001DDA68, rw),
-    B3_NATIVE_ROW("_rwPluginRegistryAddPlugin", 0x001DDB98u, 864u, b3gen_001DDB98, rw),
-    B3_NATIVE_ROW("_rwPluginRegistryOpen", 0x001DDEF8u, 76u, b3gen_001DDEF8, rw),
-    B3_NATIVE_ROW("_rwPluginRegistrySetStaticPluginsSize", 0x001DDF58u, 68u, b3gen_001DDF58, rw),
-    B3_NATIVE_ROW("_rwPluginRegistryInitObject", 0x001DDFD0u, 152u, b3gen_001DDFD0, rw),
-    B3_NATIVE_ROW("_rwPluginRegistryDeInitObject", 0x001DE068u, 96u, b3gen_001DE068, rw),
+    B3_NATIVE_ROW_D("func_001DE180", 0x001DE180u, 8u, b3gen_001DE180, rw, b3direct_001DE180, "GII:P"),
+    B3_NATIVE_ROW_D("func_001DE188", 0x001DE188u, 8u, b3gen_001DE188, rw, b3direct_001DE188, "GII:P"),
+    B3_NATIVE_ROW_D("func_001DE190", 0x001DE190u, 8u, b3gen_001DE190, rw, b3direct_001DE190, "GPII:P"),
+    B3_NATIVE_ROW_D("rwDestroyEntry", 0x001DE138u, 72u, b3gen_001DE138, rw, b3direct_001DE138, "GP:V"),
+    B3_NATIVE_ROW_D("_rwPluginRegistryClose", 0x001DDA68u, 304u, b3gen_001DDA68, rw, b3direct_001DDA68, ":I"),
+    B3_NATIVE_ROW_D("_rwPluginRegistryAddPlugin", 0x001DDB98u, 864u, b3gen_001DDB98, rw, b3direct_001DDB98, "GIIGGG:I"),
+    B3_NATIVE_ROW_D("_rwPluginRegistryOpen", 0x001DDEF8u, 76u, b3gen_001DDEF8, rw, b3direct_001DDEF8, ":I"),
+    B3_NATIVE_ROW_D("_rwPluginRegistrySetStaticPluginsSize", 0x001DDF58u, 68u, b3gen_001DDF58, rw, b3direct_001DDF58, "PI:I"),
+    B3_NATIVE_ROW_D("_rwPluginRegistryInitObject", 0x001DDFD0u, 152u, b3gen_001DDFD0, rw, b3direct_001DDFD0, "GP:P"),
+    B3_NATIVE_ROW_D("_rwPluginRegistryDeInitObject", 0x001DE068u, 96u, b3gen_001DE068, rw, b3direct_001DE068, "GP:P"),
 };

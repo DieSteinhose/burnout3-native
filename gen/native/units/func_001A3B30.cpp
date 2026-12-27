@@ -66,8 +66,7 @@ extern "C" void func_001A3B30(UnkStruct_001A3B30 *self, ps2f)
             s = D_004E0798 * func_001A3B30_inl1(v);
         }
         PrintInt__10CGtUnicodeFPUsii(self->field_30, b3host::icast<int>(s), 0, 0);
-        func_003824D0(self->field_20, self->field_40, CGtV2d(1.0f, D_00665ED0.field_0->field_10), 48.0f, colours->field_60,
-                      GtMathPs2::Interpolate(colours->field_60, colours->field_30, 0.75f), self->field_30, 0x71, 1.5f, D_004E08A8);
+        b3host::Seq{D_004E08A8, self->field_30, GtMathPs2::Interpolate(colours->field_60, colours->field_30, 0.75f), colours->field_60, CGtV2d(1.0f, D_00665ED0.field_0->field_10), self->field_40, self->field_20}([&](auto&& b3o0_9, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), 48.0f, static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), 0x71, 1.5f, static_cast<decltype(b3o0_9)&&>(b3o0_9)); });
         self->field_48 = self->field_2C->field_B0.W();
     }
 }
@@ -78,9 +77,10 @@ using namespace b3gen_func_001A3B30;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A3B30(b3host::gp<void> a0, float a1) { func_001A3B30(a0.cast<UnkStruct_001A3B30>(), ps2f(a1)); }
 static const bool b3reg_0_001A3B30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A3B30 *, ps2f) -> decltype(func_001A3B30(std::declval<UnkStruct_001A3B30 *>(), std::declval<ps2f>()))>(&func_001A3B30)), 0x001A3B30u);   // native2: callback address
+void b3direct_001A3B30(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_001A3B30(a0.cast<UnkStruct_001A3B30>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001A3B30[] = {
-    B3_NATIVE_ROW("func_001A3B30", 0x001A3B30u, 308u, b3gen_001A3B30, nonmatching),
+    B3_NATIVE_ROW_D("func_001A3B30", 0x001A3B30u, 308u, b3gen_001A3B30, nonmatching, b3direct_001A3B30, "PF:V"),
 };

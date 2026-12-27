@@ -90,9 +90,10 @@ using namespace b3gen_GtPS2LibNet_0022E9D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0022E9D0(b3host::gp<void> self, int a0, int a1) { return self.cast<b3gen_GtPS2LibNet_0022E9D0::CGtPS2LibNet>()->Connect(a0, a1); }
+std::uint64_t b3direct_0022E9D0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtPS2LibNet_0022E9D0::CGtPS2LibNet>()->Connect(a0, a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtPS2LibNet_0022E9D0[] = {
-    B3_NATIVE_ROW("Connect__12CGtPS2LibNetFii", 0x0022E9D0u, 324u, b3gen_0022E9D0, matched),
+    B3_NATIVE_ROW_D("Connect__12CGtPS2LibNetFii", 0x0022E9D0u, 324u, b3gen_0022E9D0, matched, b3direct_0022E9D0, "GII:I"),
 };

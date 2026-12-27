@@ -65,6 +65,9 @@ extern "C" int Prepare__18CB3BehaviourOffsetFPv(UnkStruct_002E32E0 * self, UnkSt
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E2700(b3host::gp<void> self) { self.cast<CB3BehaviourOffset>()->Construct(); }
+void b3direct_002E2700(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourOffset>()->Construct(); }
 void b3gen_002E2720(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourOffset>()->Release(a0.cast<void>()); }
+void b3direct_002E2720(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourOffset>()->Release(a0.cast<void>()); }
 int b3gen_002E32E0(b3host::gp<void> a0, b3host::gp<void> a1) { return Prepare__18CB3BehaviourOffsetFPv(a0.cast<UnkStruct_002E32E0>(), a1.cast<UnkStruct_002E32E0_a1>()); }
 static const bool b3reg_0_002E32E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002E32E0 *, UnkStruct_002E32E0_a1 *) -> decltype(Prepare__18CB3BehaviourOffsetFPv(std::declval<UnkStruct_002E32E0 *>(), std::declval<UnkStruct_002E32E0_a1 *>()))>(&Prepare__18CB3BehaviourOffsetFPv)), 0x002E32E0u);   // native2: callback address
+std::uint64_t b3direct_002E32E0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__18CB3BehaviourOffsetFPv(a0.cast<UnkStruct_002E32E0>(), a1.cast<UnkStruct_002E32E0_a1>()))); }

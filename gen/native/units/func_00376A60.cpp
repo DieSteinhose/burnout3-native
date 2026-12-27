@@ -199,18 +199,19 @@ using namespace b3gen_func_00376A60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00376A60(b3host::gp<void> a0, int a1) { return func_00376A60(a0.cast<UnkStruct_00376A60>(), a1); }
 static const bool b3reg_0_00376A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00376A60 *, int) -> decltype(func_00376A60(std::declval<UnkStruct_00376A60 *>(), std::declval<int>()))>(&func_00376A60)), 0x00376A60u);   // native2: callback address
+std::uint64_t b3direct_00376A60(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(func_00376A60(a0.cast<UnkStruct_00376A60>(), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00376A60::CGtLobbyPS2DirtySock::GetRankingData(int p0, int p1, char* p2, int p3) -> decltype(GetRankingData(p0, p1, p2, p3)) { return b3host::call_guest<decltype(GetRankingData(p0, p1, p2, p3))>(0x00336950u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // GetRankingData__20CGtLobbyPS2DirtySockFiiPci
-inline auto b3gen_func_00376A60::CGtLobbyPS2DirtySock::GetNumberRankRecords() -> decltype(GetNumberRankRecords()) { return b3host::call_guest<decltype(GetNumberRankRecords())>(0x003367A0u, b3host::ptr_arg(this)); }   // GetNumberRankRecords__20CGtLobbyPS2DirtySockFv
-inline auto b3gen_func_00376A60::UnkStruct_D_01E3CD44::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_this<decltype(vfunc_58())>(this, offsetof(b3gen_func_00376A60::UnkStruct_D_01E3CD44, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
-inline auto b3gen_func_00376A60::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00376A60::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00376A60::UnkStruct_D_01E8D490::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00376A60::UnkStruct_D_01E8D490, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00376A60::CGtLobbyPS2DirtySock::GetRankingData(int p0, int p1, char* p2, int p3) -> decltype(GetRankingData(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(GetRankingData(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00336950u>::call(this, p0, p1, p2, p3); }   // GetRankingData__20CGtLobbyPS2DirtySockFiiPci
+inline auto b3gen_func_00376A60::CGtLobbyPS2DirtySock::GetNumberRankRecords() -> decltype(GetNumberRankRecords()) { return b3host::guest_fn<decltype(GetNumberRankRecords())(decltype(this)), 0x003367A0u>::call(this); }   // GetNumberRankRecords__20CGtLobbyPS2DirtySockFv
+inline auto b3gen_func_00376A60::UnkStruct_D_01E3CD44::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_direct<decltype(vfunc_58()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00376A60::UnkStruct_D_01E3CD44, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
+inline auto b3gen_func_00376A60::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00376A60::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00376A60::UnkStruct_D_01E8D490::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00376A60::UnkStruct_D_01E8D490, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00376A60[] = {
-    B3_NATIVE_ROW("func_00376A60", 0x00376A60u, 1276u, b3gen_00376A60, nonmatching),
+    B3_NATIVE_ROW_D("func_00376A60", 0x00376A60u, 1276u, b3gen_00376A60, nonmatching, b3direct_00376A60, "GI:I"),
 };

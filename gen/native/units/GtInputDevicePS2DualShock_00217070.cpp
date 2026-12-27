@@ -94,15 +94,16 @@ using namespace b3gen_GtInputDevicePS2DualShock_00217070;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217070(b3host::gp<void> self) { self.cast<b3gen_GtInputDevicePS2DualShock_00217070::CGtInputDevicePS2DualShock>()->UpdateVibration(); }
+void b3direct_00217070(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtInputDevicePS2DualShock_00217070::CGtInputDevicePS2DualShock>()->UpdateVibration(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtInputDevicePS2DualShock_00217070::CGtInputManagerPS2Pad2::GetSocketNumber(b3gen_GtInputDevicePS2DualShock_00217070::EGtPS2InputPort p0) -> decltype(GetSocketNumber(p0)) { return b3host::call_guest<decltype(GetSocketNumber(p0))>(0x00214A00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetSocketNumber__22CGtInputManagerPS2Pad2F15EGtPS2InputPort
-inline auto b3gen_GtInputDevicePS2DualShock_00217070::CGtInputManagerPS2Pad2::GetConnectedDeviceID(b3gen_GtInputDevicePS2DualShock_00217070::EGtPS2InputPort p0) -> decltype(GetConnectedDeviceID(p0)) { return b3host::call_guest<decltype(GetConnectedDeviceID(p0))>(0x00214A40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetConnectedDeviceID__22CGtInputManagerPS2Pad2F15EGtPS2InputPort
+inline auto b3gen_GtInputDevicePS2DualShock_00217070::CGtInputManagerPS2Pad2::GetSocketNumber(b3gen_GtInputDevicePS2DualShock_00217070::EGtPS2InputPort p0) -> decltype(GetSocketNumber(p0)) { return b3host::guest_fn<decltype(GetSocketNumber(p0))(decltype(this), decltype(p0)), 0x00214A00u>::call(this, p0); }   // GetSocketNumber__22CGtInputManagerPS2Pad2F15EGtPS2InputPort
+inline auto b3gen_GtInputDevicePS2DualShock_00217070::CGtInputManagerPS2Pad2::GetConnectedDeviceID(b3gen_GtInputDevicePS2DualShock_00217070::EGtPS2InputPort p0) -> decltype(GetConnectedDeviceID(p0)) { return b3host::guest_fn<decltype(GetConnectedDeviceID(p0))(decltype(this), decltype(p0)), 0x00214A40u>::call(this, p0); }   // GetConnectedDeviceID__22CGtInputManagerPS2Pad2F15EGtPS2InputPort
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputDevicePS2DualShock_00217070[] = {
-    B3_NATIVE_ROW("UpdateVibration__26CGtInputDevicePS2DualShockFv", 0x00217070u, 340u, b3gen_00217070, matched),
+    B3_NATIVE_ROW_D("UpdateVibration__26CGtInputDevicePS2DualShockFv", 0x00217070u, 340u, b3gen_00217070, matched, b3direct_00217070, "G:V"),
 };

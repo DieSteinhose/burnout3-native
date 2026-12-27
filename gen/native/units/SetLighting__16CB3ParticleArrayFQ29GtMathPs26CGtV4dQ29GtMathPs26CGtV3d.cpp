@@ -69,7 +69,7 @@ void CB3ParticleArray::SetLighting(CGtV4d colour, CGtV3d dir)
 CGtV3d v;
     UnkStruct_00254D50_pad pq;
     v = d;
-    v.Set(d.X(), func_00254D50_inl4(d.Y(), field_E4->field_58), d.Z());
+    b3host::Seq{v, d.Z(), b3host::Seq{field_E4->field_58, d.Y()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00254D50_inl4(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), d.X()}([&](auto&& b3o0_o, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
     XAxisType len = v.GetLength();
     if ((b3host::icast<b3host::ps2_ulong>(len.lVector) & 0x7F800000) <= 0x37800000) v.Set(0.0f, -1.0f, 0.0f);
     v.Normalise();
@@ -83,9 +83,10 @@ using namespace b3gen_SetLighting__16CB3ParticleArrayFQ29GtMathPs26CGtV4dQ29GtMa
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00254D50(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_SetLighting__16CB3ParticleArrayFQ29GtMathPs26CGtV4dQ29GtMathPs26CGtV3d::CB3ParticleArray>()->SetLighting(*a0.cast<::GtMathPs2::CGtV4d>(), *a1.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_00254D50(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_SetLighting__16CB3ParticleArrayFQ29GtMathPs26CGtV4dQ29GtMathPs26CGtV3d::CB3ParticleArray>()->SetLighting(*a0.cast<::GtMathPs2::CGtV4d>(), *a1.cast<::GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetLighting__16CB3ParticleArrayFQ29GtMathPs26CGtV4dQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("SetLighting__16CB3ParticleArrayFQ29GtMathPs26CGtV4dQ29GtMathPs26CGtV3d", 0x00254D50u, 448u, b3gen_00254D50, nonmatching),
+    B3_NATIVE_ROW_D("SetLighting__16CB3ParticleArrayFQ29GtMathPs26CGtV4dQ29GtMathPs26CGtV3d", 0x00254D50u, 448u, b3gen_00254D50, nonmatching, b3direct_00254D50, "PPP:V"),
 };

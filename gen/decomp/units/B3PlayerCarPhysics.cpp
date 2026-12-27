@@ -71,4 +71,6 @@ int CB3StageLogic::IsCrashType()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BB6B0(b3host::gp<void> a0) { func_001BB6B0(a0.cast<UnkStruct_001BB6B0>()); }
 static const bool b3reg_0_001BB6B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001BB6B0 *) -> decltype(func_001BB6B0(std::declval<UnkStruct_001BB6B0 *>()))>(&func_001BB6B0)), 0x001BB6B0u);   // native2: callback address
+void b3direct_001BB6B0(const void* a0_d) { b3host::hp a0{a0_d}; func_001BB6B0(a0.cast<UnkStruct_001BB6B0>()); }
 int b3gen_001BD630(b3host::gp<void> self) { return self.cast<CB3StageLogic>()->IsCrashType(); }
+std::uint64_t b3direct_001BD630(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3StageLogic>()->IsCrashType())); }

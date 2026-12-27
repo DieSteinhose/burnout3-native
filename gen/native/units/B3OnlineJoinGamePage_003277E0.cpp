@@ -132,9 +132,10 @@ using namespace b3gen_B3OnlineJoinGamePage_003277E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003277E0(b3host::gp<void> self, int a0, int a1) { self.cast<b3gen_B3OnlineJoinGamePage_003277E0::CB3OnlineJoinGamePage>()->SetMode(a0, static_cast<EB3MenuChoicesOnline>(a1)); }
+void b3direct_003277E0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_B3OnlineJoinGamePage_003277E0::CB3OnlineJoinGamePage>()->SetMode(a0, static_cast<EB3MenuChoicesOnline>(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineJoinGamePage_003277E0[] = {
-    B3_NATIVE_ROW("SetMode__21CB3OnlineJoinGamePageFi20EB3MenuChoicesOnline", 0x003277E0u, 780u, b3gen_003277E0, matched),
+    B3_NATIVE_ROW_D("SetMode__21CB3OnlineJoinGamePageFi20EB3MenuChoicesOnline", 0x003277E0u, 780u, b3gen_003277E0, matched, b3direct_003277E0, "GII:V"),
 };

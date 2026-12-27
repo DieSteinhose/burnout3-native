@@ -5,8 +5,14 @@
 #include "lights_file.h"
 #include "far_bins.h"
 
+#include <algorithm>
+#include <array>
+#include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <set>
 #include <vector>
@@ -234,7 +240,7 @@ TEST(lights_file_applied) {
     CHECK(lamps.size() == before.size() && r.added == 0 && r.stale.empty());
 }
 
-// Fable's review (a mod's file is not trusted): every value finite as a float and bounded; caps on lines and errors
+// review (a mod's file is not trusted): every value finite as a float and bounded; caps on lines and errors
 TEST(lights_file_bounds_and_caps) {
     LightsFile f;
     parse_lights("add lamp pos=1e300,0,0\nadd lamp pos=1,2,3 gain=99\nadd lamp pos=nan,0,0\nadd lamp pos=1,2,3 only=X1\n"
@@ -288,7 +294,7 @@ TEST(lights_files_layered) {
     CHECK(lamps.size() == 1u && lamps[0].pos[0] == 50.0f && lamps[0].gain == 0.5f && glows.empty());
 }
 
-// Fable's leftovers: the stale report capped, labels cut at 64, a ceiling per kind after each layer
+// review's leftovers: the stale report capped, labels cut at 64, a ceiling per kind after each layer
 TEST(lights_file_report_and_ceiling_caps) {
     std::string text = "# b3lights 1\nadd lamp pos=1,2,3 label=\"" + std::string(100, 'x') + "\"\n";
     for (int k = 0; k < 40; ++k) text += "remove glow @" + std::to_string(1000 + k * 10) + ",0,0\n";
@@ -435,7 +441,7 @@ TEST(night_alpha) {
     CHECK(a.night_alpha == 255 && b.night_alpha == 64 && c.night_alpha == 0);
 }
 
-// nightlights6: a helper's file merged into the owner's -- theirs alone added, the same kept once, a light within 1 m
+// nightlights6: another lights file merged into the port's -- theirs alone added, the same kept once, a light within 1 m
 // or a texture set differently both ways a conflict (mine until picked)
 TEST(merge_lights_files) {
     LightsFile mine, theirs;
@@ -464,7 +470,7 @@ TEST(merge_lights_files) {
     CHECK(line_text(mine.lines[0]).rfind("add lamp", 0) == 0);
 }
 
-// nightlights6 (Fable's review): a file at every limit written and read back the same; one past a limit the reader
+// nightlights6 (review): a file at every limit written and read back the same; one past a limit the reader
 // rejects (so the editor's save, which checks its file reads back whole, refuses it)
 TEST(limits_round_trip) {
     LightsFile f;
@@ -504,7 +510,7 @@ TEST(limits_round_trip) {
     CHECK(!back.errors.empty() && back.lines.size() + 1 == over.lines.size() && back.kept.size() == 1u);
 }
 
-// nightlights6 (Fable's review): the rectangles' table has a ceiling -- a file of large runs on many textures cannot
+// nightlights6 (review): the rectangles' table has a ceiling -- a file of large runs on many textures cannot
 // grow it past kMaxWinTableTexels; the textures past it stay on the grid
 TEST(window_table_ceiling) {
     WindowLooks looks;
@@ -523,7 +529,7 @@ TEST(window_table_ceiling) {
     CHECK(it.night_rect_count == 0);
 }
 
-// the owner's pick (the mask bake): a texture's pane grid finds, at every point, the same pane a search of all its
+// the pick (the mask bake): a texture's pane grid finds, at every point, the same pane a search of all its
 // rectangles finds (inside it; the nearest centre in texels where two overlap) -- read back from the table's bytes as
 // emissive.frag reads them. Random panes, some overlapping, some tiny; then a crowded texture (every pane over the whole
 // square): the largest grid, its crowded cells counted
@@ -594,7 +600,7 @@ TEST(window_grid_matches_search) {
     CHECK((t2.rects[a0] << 8 | t2.rects[a0 + 1]) == kMaxGrid && t2.crowded_cells == 2 * kMaxGrid * kMaxGrid);
 }
 
-// Fable's review (3, 5): a file's parsed size bounded -- a few generated / farglow lines, its lines and rectangles as a
+// review (3, 5): a file's parsed size bounded -- a few generated / farglow lines, its lines and rectangles as a
 // whole; the rest kept as written (an error line each)
 TEST(lights_file_caps) {
     std::string a;
@@ -622,7 +628,7 @@ TEST(lights_file_caps) {
     CHECK(h.lines.size() == std::size_t(kMaxRectEntries / 1024) && h.kept.size() == 200u - std::size_t(kMaxRectEntries / 1024));
 }
 
-// Fable's review (4): a change or remove of a found light in a file that turns the generated lights off -- stale, not done
+// review (4): a change or remove of a found light in a file that turns the generated lights off -- stale, not done
 TEST(generated_off_stale_change) {
     LightsFile f;
     CHECK(parse_lights("generated lamps off\nchange lamp @0,8,0 gain=2\nremove lamp @10,8,0\n", f) && f.errors.empty());
@@ -637,7 +643,7 @@ TEST(generated_off_stale_change) {
     CHECK(!r.stale.empty() && r.stale[0].find("generated lights are off") != std::string::npos);
 }
 
-// nightlights6 (the owner's): `generated off` removes the found lights of those kinds, not a file's own; round trip
+// nightlights6: `generated off` removes the found lights of those kinds, not a file's own; round trip
 TEST(generated_off) {
     LightsFile f, g, h;
     CHECK(parse_lights("generated off\nadd lamp pos=1,2,3\n", f) && f.errors.empty() && f.lines.size() == 2u);
@@ -662,7 +668,7 @@ TEST(generated_off) {
     CHECK(lamps[0].manual && lamps[1].manual);   // (the earlier file's and this file's own)
 }
 
-// headshape (the owner's: ATB_TollBooth's round lamp glowed a square): a head's shape as a window's -- ":e" / ":a" in the
+// headshape (ATB_TollBooth's round lamp glowed a square): a head's shape as a window's -- ":e" / ":a" in the
 // file, kept through the looks into the window table's flags; a plain head stays a rectangle, written as before
 TEST(lamp_head_shapes) {
     LightsFile f, plain;
@@ -695,7 +701,7 @@ TEST(lamp_head_shapes) {
     CHECK(diff >= 1u);
 }
 
-// beamface (the owner's AS floodlight hoods shining up at the signs: the lens and the housing's underside share the
+// beamface (AS floodlight hoods shining up at the signs: the lens and the housing's underside share the
 // texels): a beam head aimed up or down marks its rectangle's faces (v0's low bits: 1 up, 2 down); a globe or a manual
 // aim none -- the table otherwise the same
 TEST(beam_head_faces) {
@@ -722,7 +728,7 @@ TEST(beam_head_faces) {
     CHECK(du >= 1u && dd >= 1u);
 }
 
-// beamaim (the owner's AS sign floodlights): a beam aimed up aims at the nearest point of a board above it (a large
+// beamaim (AS sign floodlights): a beam aimed up aims at the nearest point of a board above it (a large
 // face turned to it, within kBoardReach); without one, straight up; a globe aimed up and a beam aimed down as before
 TEST(beam_aims_at_the_board) {
     b3asset::Model m;
@@ -776,11 +782,11 @@ TEST(beam_aims_at_the_board) {
     CHECK(none.dir[1] > 0.999f);
 }
 
-// flathead (the owner's EU/C2 petrol station: round ceiling lamps painted on the canopy's one big face): a head square
+// flathead (EU/C2 petrol station: round ceiling lamps painted on the canopy's one big face): a head square
 // no triangle's middle falls in gets a lamp where its UV centre lies on each face (each repeat), out from the face and
 // aimed down from a ceiling, its footprint lit; a square with faces of its own, an add-on square and the port's own
 // scan are as before
-// paintfit (the owner's AS/C2 HK_Midparking2, a car park ceiling's painted tubes: 2 rects, 0 lamps): a square holding a
+// paintfit (AS/C2 HK_Midparking2, a car park ceiling's painted tubes: 2 rects, 0 lamps): a square holding a
 // big tiled face's middle by chance still gets its painted lamps on every repeat; a small face whose UVs wrap round a
 // fixture still counts as the square's own
 TEST(paint_fit_large_face_middle) {
@@ -957,7 +963,7 @@ TEST(flat_lamp_heads) {
     build_head_lamps(m, "EU", "TRACKS/EU/X_V1", lamp_heads({&f3}, "V1"), lamps, &per);
     CHECK(per["canopy"] == 4);   // (the first square painted: 4; the second its own faces: none; the third an add-on: none)
     for (const NightStreet& l : lamps) CHECK(std::fabs(std::fmod(l.pos[0], 5.0f) - 3.125f) < 0.01f);
-    // (painted, the owner's R_tunnel2 / R_tunnel_A: a square with a face of its own gets painted lamps only with
+    // (painted, R_tunnel2 / R_tunnel_A: a square with a face of its own gets painted lamps only with
     // lamps=painted -- and then its own face glows but makes no lamp; the key read and written back)
     LightsFile pf, pn;
     CHECK(parse_lights("texture canopy = default heads=0.8,0.8,0.85,0.85\n", pn) && pn.errors.empty() && !pn.lines[0].lamp_painted);
@@ -983,7 +989,7 @@ TEST(flat_lamp_heads) {
     CHECK(own.empty());
 }
 
-// headfoot (the owner's US/C1 WF_OrnateLamp1: the ring at the post's foot takes the globes' spot of the texture): a piece
+// headfoot (US/C1 WF_OrnateLamp1: the ring at the post's foot takes the globes' spot of the texture): a piece
 // of a post more than kFootDrop below its highest piece neither glows nor places the lamp; pieces at the head's height
 // (three globes) and a low piece on its own post stay
 TEST(lamp_head_foot) {
@@ -1146,7 +1152,7 @@ TEST(lamp_heads_region_rule) {
         c2.clear();
         build_head_lamps(m2, "US", "TRACKS/US/X_V1", lamp_heads({&f3}, "V1"), l2, nullptr, &c2);
         CHECK(l2.size() == 2u && c2.count(cell(-0.4f, 8, 0.1f)) && !c2.count(cell(60.6f, 8, 0.1f)) && !c2.count(cell(60.9f, 8, 0.1f)));
-        // (tunnelpanel: a third square as large as the first two is a head of its own -- the owner's tunnel panels -- so the
+        // (tunnelpanel: a third square as large as the first two is a head of its own -- the tunnel panels -- so the
         // pole's foot spot drawn that large is a lamp: one more, and it glows)
         LightsFile f4;
         CHECK(parse_lights("texture postatlas = default heads=0.25,0.25,0.4,0.4;0.55,0.55,0.7,0.7;0.75,0.75,0.9,0.9\n", f4) && f4.errors.empty());
@@ -1415,5 +1421,193 @@ TEST(beam_fades_by_distance_and_cap) {
 }
 
 }  // namespace
+
+// autowin (2026-12-14): a windows facade without rectangles of its own takes the panes window_detect finds in its SD
+// texture when the reading is clear (a regular grid of panes), else nothing (its grid as before); a stained wall never
+// qualifies; the file's rects or grid= win; the same texels give the same panes (cached)
+namespace {
+b3asset::Image facade(int w, int h, int cols, int rows, std::uint8_t wall, std::uint8_t glass) {
+    b3asset::Image im;
+    im.w = w;
+    im.h = h;
+    im.rgba.assign(std::size_t(w) * std::size_t(h) * 4, 255);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            const int cx = x * cols / w, cy = y * rows / h;
+            const float fx = float(x) / float(w) * float(cols) - float(cx), fy = float(y) / float(h) * float(rows) - float(cy);
+            const bool pane = fx > 0.25f && fx < 0.75f && fy > 0.2f && fy < 0.7f;
+            const std::uint8_t v = std::uint8_t(pane ? glass : wall + ((x * 7 + y * 13) % 9));   // (a little texture in the wall)
+            std::uint8_t* p = &im.rgba[(std::size_t(y) * std::size_t(w) + std::size_t(x)) * 4];
+            p[0] = v; p[1] = v; p[2] = std::uint8_t(v * 9 / 10);
+        }
+    return im;
+}
+b3asset::Image stained(int w, int h) {   // a plaster wall with irregular dark stains and streaks (no windows)
+    b3asset::Image im;
+    im.w = w;
+    im.h = h;
+    im.rgba.assign(std::size_t(w) * std::size_t(h) * 4, 255);
+    std::uint32_t r = 12345;
+    const auto rnd = [&r] { r = r * 1664525u + 1013904223u; return r >> 8; };
+    std::vector<std::array<int, 3>> blobs;
+    for (int k = 0; k < 14; ++k) blobs.push_back({int(rnd() % unsigned(w)), int(rnd() % unsigned(h)), 3 + int(rnd() % 14)});
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            int v = 190 + int(rnd() % 12);
+            for (const auto& b : blobs) {
+                const int dx = x - b[0], dy = (y - b[1]) / 3;   // (streaks: taller than wide)
+                if (dx * dx + dy * dy < b[2] * b[2]) v -= 70;
+            }
+            std::uint8_t* p = &im.rgba[(std::size_t(y) * std::size_t(w) + std::size_t(x)) * 4];
+            p[0] = p[1] = p[2] = std::uint8_t(std::clamp(v, 0, 255));
+        }
+    return im;
+}
+}  // namespace
+
+TEST(autowin_facade_found_stain_not) {
+    b3asset::Texture f;
+    f.name = "Test_Facade";
+    f.levels.push_back(facade(128, 128, 4, 5, 200, 40));
+    const b3night::AutoWindows a = b3night::auto_windows(f);
+    CHECK(a.rects.size() == 20 && a.confidence >= b3night::kAutoWindowsMinConfidence);
+    for (const auto& q : a.rects) CHECK(q[0] >= 0 && q[2] <= 1 && q[0] < q[2] && q[1] < q[3]);
+    const b3night::AutoWindows b = b3night::auto_windows(f);   // (the same texels: the same panes)
+    CHECK(b.rects == a.rects && b.confidence == a.confidence);
+    b3asset::Texture w;
+    w.name = "Test_Stained";
+    w.levels.push_back(stained(128, 128));
+    CHECK(b3night::auto_windows(w).rects.empty());
+    // an HD pack's replacement: read from the SD texels it keeps (here the HD picture a stained wall, the SD a facade)
+    b3asset::Texture hd;
+    hd.name = "Test_HD";
+    hd.levels.push_back(stained(256, 256));
+    hd.original.push_back(facade(128, 128, 4, 5, 200, 40));
+    hd.hd = true;
+    CHECK(b3night::auto_windows(hd).rects.size() == 20);
+}
+
+TEST(autowin_into_the_looks) {
+    b3asset::Texture f, g, h, k, plain;
+    f.name = "Fac_A";
+    g.name = "Fac_B";
+    h.name = "Fac_C";
+    k.name = "Fac_D";
+    plain.name = "Not_Windows";
+    for (b3asset::Texture* t : {&f, &g, &h, &k, &plain}) t->levels.push_back(facade(128, 128, 4, 5, 200, 40));
+    k.levels[0] = stained(128, 128);
+    const std::vector<std::string> list = {"Fac_A%", "Fac_B%", "Fac_C%", "Fac_D%", "Not_Windows"};
+    b3night::WindowLooks looks;
+    looks["Fac_B"].rects = {{0.1f, 0.1f, 0.2f, 0.2f}};   // drawn in a file: kept
+    looks["Fac_B"].has = int(b3night::LightLine::kWinRects);
+    looks["Fac_C"].grid[0] = 3;                          // a grid chosen in a file: kept
+    looks["Fac_C"].has = int(b3night::LightLine::kWinGrid);
+    const int n = b3night::add_auto_windows({&f, &g, &h, &k, &plain, &f}, list, looks);
+    CHECK(n == 1);
+    CHECK(looks["Fac_A"].auto_rects && looks["Fac_A"].rects.size() == 20 && (looks["Fac_A"].has & int(b3night::LightLine::kWinRects)));
+    CHECK(!looks["Fac_B"].auto_rects && looks["Fac_B"].rects.size() == 1);
+    CHECK(!looks["Fac_C"].auto_rects && looks["Fac_C"].rects.empty());
+    CHECK(!looks.count("Fac_D") && !looks.count("Not_Windows"));   // (a stained wall: nothing; not a windows texture: untouched)
+    // the table takes them as any rectangles: the draw is a windows draw with those panes
+    b3night::WindowTable t;
+    b3night::add_window_rects(looks, t);
+    CHECK(t.rect_at.count("Fac_A") && t.rect_at["Fac_A"].second == 20);
+    // dark_unclear: the stained one is left dark (its draw no window draw), the others as above
+    b3night::WindowLooks dl;
+    CHECK(b3night::add_auto_windows({&f, &k}, list, dl, true) == 1 && dl["Fac_D"].auto_dark && !dl["Fac_A"].auto_dark);
+    b3night::WindowTable t2;
+    b3night::add_window_rects(dl, t2);
+    b3gfx::DrawItem di;
+    di.night_emissive = 4;
+    b3night::window_tag(di, 4, "Fac_D", dl, t2);
+    CHECK(di.night_emissive == 0);
+    b3gfx::DrawItem da;
+    da.night_emissive = 4;
+    b3night::window_tag(da, 4, "Fac_A", dl, t2);
+    CHECK(da.night_emissive == 4 && da.night_rect_count == 20);
+    CHECK(b3night::autowin_mode(nullptr) == 0 && b3night::autowin_mode("0") == 0 && b3night::autowin_mode("1") == 1 && b3night::autowin_mode("2") == 2 && b3night::autowin_mode("x") == 0);
+}
+
+// lightshare: the region's other places' texture lines under a place's own; cells, lights and only= lines stay home;
+// a texture in two other files: the later saved wins
+TEST(lightshare_region_textures) {
+    namespace fs = std::filesystem;
+    const fs::path root = fs::temp_directory_path() / "b3_lightshare_test";
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    fs::create_directories(root / "US", ec);
+    const auto put = [&](const char* name, const char* text) { std::ofstream(root / "US" / name) << text; };
+    put("C1.lights", "# b3lights 1\ntexture Own = windows rects=0.1,0.1,0.2,0.2\n");
+    put("C2.lights", "# b3lights 1\ntexture Shop = neon signs=0.1,0.1,0.2,0.2\ntexture Both = neon signs=0.1,0.1,0.2,0.2\n"
+                     "texture Vone = neon signs=0.3,0.3,0.4,0.4 only=V1\nlamp at 1,2,3\n");
+    put("C3.lights", "# b3lights 1\ntexture Both = panel signs=0.5,0.5,0.6,0.6\n");
+    fs::last_write_time(root / "US" / "C2.lights", fs::file_time_type::clock::now() - std::chrono::hours(2), ec);
+    fs::last_write_time(root / "US" / "C3.lights", fs::file_time_type::clock::now() - std::chrono::hours(1), ec);
+    setenv("B3_NIGHT_LIGHT_FILES_DIR", root.string().c_str(), 1);
+    const LightsFile f = shared_texture_lines("TRACKS/US/C1_V1");
+    std::map<std::string, int> seen;
+    std::string last_both;
+    for (const LightLine& l : f.lines) {
+        CHECK(l.op == LightLine::kTexture);
+        ++seen[l.texture];
+        if (l.texture == "Both") last_both = line_text(l);
+    }
+    CHECK(seen.count("Shop") == 1 && seen.count("Own") == 0 && seen.count("Vone") == 0);
+    CHECK(last_both.find("0.5") != std::string::npos);   // (C3, saved later, last: it wins)
+    // review: a higher layer wins whatever the file times -- a newer file in a lower layer (the port's, after an update)
+    // never goes over an older one of the layer above (the player's own edit)
+    const fs::path upper = root / "upper";
+    fs::create_directories(upper / "US", ec);
+    std::ofstream(upper / "US" / "C4.lights") << "# b3lights 1\ntexture Both = panel signs=0.7,0.7,0.8,0.8\n";
+    fs::last_write_time(upper / "US" / "C4.lights", fs::file_time_type::clock::now() - std::chrono::hours(5), ec);
+    const LightsFile g = shared_texture_lines("TRACKS/US/C1_V1", {upper.string()});
+    last_both.clear();
+    for (const LightLine& l : g.lines)
+        if (l.texture == "Both") last_both = line_text(l);
+    CHECK(last_both.find("0.7") != std::string::npos);   // (the upper layer's, though the oldest)
+    unsetenv("B3_NIGHT_LIGHT_FILES_DIR");
+    fs::remove_all(root, ec);
+}
+
+// each lamp in reach and view is drawn once: its weight in the beam pass's pools and in the far tier together never
+// past 1 (no lamp twice), and exactly 1 for every lamp past the cap's cut and every lamp nearer than the rank fade's 8
+// slots. Weights: each tier's gain over the lamp's own factor (height 10 m: 0.85; far strength 1)
+TEST(each_lamp_drawn_once) {
+    const float vp[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0};
+    std::vector<NightStreet> lamps;   // a busy street: 70 lamps 3 .. 141 m ahead, both sides
+    for (int i = 0; i < 70; ++i) {
+        NightStreet l{};
+        l.pos[0] = (i & 1) ? 6.0f : -6.0f;
+        l.pos[1] = 10.0f;
+        l.pos[2] = 3.0f + 2.0f * float(i);
+        l.colour[0] = 1; l.colour[1] = 0.8f; l.colour[2] = 0.5f;
+        l.height = 10.0f;
+        lamps.push_back(l);
+    }
+    const float eye[3] = {0, 2, 0};
+    std::vector<b3gfx::FrameParams::Night::Street> near(b3gfx::FrameParams::Night::kMaxStreet);
+    std::vector<b3gfx::FrameParams::Night::FarStreet> far(b3gfx::FrameParams::Night::kMaxFarStreet);
+    float cut = 0, from = 0;
+    int seen = 0;
+    const int kn = select_lamps(lamps, eye, vp, 24.0f, 12.0f, 32, near.data(), &cut, &seen);
+    const int kf = select_far_lamps(lamps, eye, vp, 24.0f, 12.0f, cut, 1.0f, b3gfx::FrameParams::Night::kMaxFarStreet, far.data(), &from);
+    CHECK(kn == 32 && seen == 59 && cut < 120.0f);   // (59 within 120 m: z 3 .. 119)
+    const float own = std::clamp(0.35f + 10.0f / 20.0f, 0.6f, 1.0f);
+    std::map<float, float> w;   // by the lamp's distance ahead
+    for (int i = 0; i < kn; ++i) w[near[std::size_t(i)].pos[2]] += near[std::size_t(i)].gain / own;
+    for (int i = 0; i < kf; ++i) w[far[std::size_t(i)].pos[2]] += far[std::size_t(i)].gain / own;
+    CHECK(w.size() == lamps.size());
+    const float rank_from = std::sqrt(std::pow(3.0f + 2.0f * 23.0f, 2.0f) + 100.0f);   // (slot 24: the rank fade's first)
+    int whole = 0;
+    for (const auto& [z, wt] : w) {
+        const float d = std::sqrt(z * z + 100.0f);
+        CHECK(wt <= 1.0f + 1e-3f);
+        if (d >= cut || d < rank_from) {
+            CHECK(std::fabs(wt - 1.0f) < 1e-3f);
+            ++whole;
+        }
+    }
+    CHECK(whole > 50);
+}
 
 TEST_MAIN("night lights (src/b3replay/night_lights.h)")

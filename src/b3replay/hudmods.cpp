@@ -1,6 +1,8 @@
 // hudmods.cpp -- the race HUD's opt-in additions (hudmods.h).
 #include "hudmods.h"
 
+#include <map>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -123,23 +125,87 @@ void HudMods::shake_boost_bars(HudFrame& f) {
     }
 }
 
+bool HudMods::has_boost_messages(const HudFrame& f) {
+    for (const HudDraw& d : f.draws)
+        if (d.object >= 0 && std::size_t(d.object) < f.objects.size() && f.objects[std::size_t(d.object)].pc == kHudBoostMessageRender &&
+            !d.tri.empty())
+            return true;
+    return false;
+}
+
+namespace {
+bool popup_draw(const HudFrame& f, const HudDraw& d) {
+    if (d.object < 0 || std::size_t(d.object) >= f.objects.size() || d.tri.empty()) return false;
+    const int comp = f.objects[std::size_t(d.object)].component;
+    if (comp < 0 || std::size_t(comp) >= f.components.size()) return false;
+    const HudComponent& c = f.components[std::size_t(comp)];
+    if (!(c.vtable == kHudPrimaryMessageVtable || c.addr == kHudPrimaryMessageP1 || c.addr == kHudPrimaryMessageP2)) return false;
+    // popupelim: the Eliminator's caption stays (popup_keep.h: its text, icon and score objects, by address)
+    const std::uint32_t obj = f.objects[std::size_t(d.object)].addr;
+    for (const std::uint32_t k : f.popup_keep)
+        if (k && k == obj) return false;
+    return true;
+}
+}  // namespace
+
+bool HudMods::has_popups(const HudFrame& f) {
+    for (const HudDraw& d : f.draws)
+        if (popup_draw(f, d)) return true;
+    return false;
+}
+
+int HudMods::hide_popups(HudFrame& f) {
+    int n = 0;
+    std::map<std::uint32_t, int> by_pc;   // (the trace: which objects make the pop-ups)
+    for (HudDraw& d : f.draws)
+        if (popup_draw(f, d)) {
+            ++by_pc[f.objects[std::size_t(d.object)].pc];
+            d.tri.clear();
+            ++n;
+        }
+    if (n && trace_on()) {
+        std::fprintf(stderr, "hudmods: frame %u: %d pop-up draws hidden:", f.serial, n);
+        for (const auto& [pc, k] : by_pc) std::fprintf(stderr, " %08x x%d", pc, k);
+        std::fprintf(stderr, "\n");
+    }
+    return n;
+}
+
+int HudMods::hide_boost_messages(HudFrame& f) {
+    int n = 0;
+    for (HudDraw& d : f.draws)
+        if (d.object >= 0 && std::size_t(d.object) < f.objects.size() && f.objects[std::size_t(d.object)].pc == kHudBoostMessageRender &&
+            !d.tri.empty()) {
+            d.tri.clear();
+            ++n;
+        }
+    if (n && trace_on()) std::fprintf(stderr, "hudmods: frame %u: %d boost message draws hidden\n", f.serial, n);
+    return n;
+}
+
 std::shared_ptr<const HudFrame> HudMods::apply(const std::shared_ptr<const HudFrame>& in, const HudModOptions& o) {
-    if (!in || (!o.rpm_meter && !o.boost_shake) || in->gauges.empty()) {
+    const bool gauges = (o.rpm_meter || o.boost_shake) && in && !in->gauges.empty();
+    if (!in || (!gauges && !o.hide_boost_messages && !o.hide_popups)) {
         src_.reset();
         out_.reset();
         return in;
     }
     if (in == src_ && o == opts_ && out_) return out_;
     bool any = false;
-    for (const HudGauge& g : in->gauges) any = any || (o.rpm_meter && g.kind == 1) || (o.boost_shake && g.kind == 2 && g.boosting);
-    if (!any) {
+    if (gauges)
+        for (const HudGauge& g : in->gauges) any = any || (o.rpm_meter && g.kind == 1) || (o.boost_shake && g.kind == 2 && g.boosting);
+    const bool messages = o.hide_boost_messages && has_boost_messages(*in);
+    const bool popups = o.hide_popups && has_popups(*in);
+    if (!any && !messages && !popups) {
         src_.reset();
         out_.reset();
         return in;
     }
     auto f = std::make_shared<HudFrame>(*in);
-    if (o.boost_shake) shake_boost_bars(*f);   // before the meter: the meter never shakes
-    if (o.rpm_meter) add_rpm_meter(*f);
+    if (messages) hide_boost_messages(*f);
+    if (popups) hide_popups(*f);
+    if (any && o.boost_shake) shake_boost_bars(*f);   // before the meter: the meter never shakes
+    if (any && o.rpm_meter) add_rpm_meter(*f);
     src_ = in;
     opts_ = o;
     out_ = std::move(f);

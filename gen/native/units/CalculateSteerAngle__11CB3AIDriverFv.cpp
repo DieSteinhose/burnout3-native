@@ -160,9 +160,10 @@ using namespace b3gen_CalculateSteerAngle__11CB3AIDriverFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001450C0(b3host::gp<void> self) { self.cast<b3gen_CalculateSteerAngle__11CB3AIDriverFv::CB3AIDriver>()->CalculateSteerAngle(); }
+void b3direct_001450C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_CalculateSteerAngle__11CB3AIDriverFv::CB3AIDriver>()->CalculateSteerAngle(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CalculateSteerAngle__11CB3AIDriverFv[] = {
-    B3_NATIVE_ROW("CalculateSteerAngle__11CB3AIDriverFv", 0x001450C0u, 1600u, b3gen_001450C0, nonmatching),
+    B3_NATIVE_ROW_D("CalculateSteerAngle__11CB3AIDriverFv", 0x001450C0u, 1600u, b3gen_001450C0, nonmatching, b3direct_001450C0, "G:V"),
 };

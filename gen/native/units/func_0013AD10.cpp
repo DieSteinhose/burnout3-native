@@ -24,9 +24,10 @@ using namespace b3gen_func_0013AD10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0013AD10() { return GetChallengeUnlockedCount__10CB3ProfileFv(); }
 static const bool b3reg_0_0013AD10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(GetChallengeUnlockedCount__10CB3ProfileFv())>(&GetChallengeUnlockedCount__10CB3ProfileFv)), 0x0013AD10u);   // native2: callback address
+std::uint64_t b3direct_0013AD10() { return b3host::detail::image_of<int>(static_cast<int>(GetChallengeUnlockedCount__10CB3ProfileFv())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0013AD10[] = {
-    B3_NATIVE_ROW("GetChallengeUnlockedCount__10CB3ProfileFv", 0x0013AD10u, 24u, b3gen_0013AD10, matched),
+    B3_NATIVE_ROW_D("GetChallengeUnlockedCount__10CB3ProfileFv", 0x0013AD10u, 24u, b3gen_0013AD10, matched, b3direct_0013AD10, ":I"),
 };

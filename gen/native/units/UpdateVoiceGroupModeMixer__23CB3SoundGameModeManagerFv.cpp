@@ -79,9 +79,10 @@ using namespace b3gen_UpdateVoiceGroupModeMixer__23CB3SoundGameModeManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00289080(b3host::gp<void> self) { self.cast<b3gen_UpdateVoiceGroupModeMixer__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager>()->UpdateVoiceGroupModeMixer(); }
+void b3direct_00289080(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateVoiceGroupModeMixer__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager>()->UpdateVoiceGroupModeMixer(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateVoiceGroupModeMixer__23CB3SoundGameModeManagerFv[] = {
-    B3_NATIVE_ROW("UpdateVoiceGroupModeMixer__23CB3SoundGameModeManagerFv", 0x00289080u, 664u, b3gen_00289080, nonmatching),
+    B3_NATIVE_ROW_D("UpdateVoiceGroupModeMixer__23CB3SoundGameModeManagerFv", 0x00289080u, 664u, b3gen_00289080, nonmatching, b3direct_00289080, "G:V"),
 };

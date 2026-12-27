@@ -151,24 +151,30 @@ using namespace b3gen_rwa_rwavirtualliste;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002AEA50(b3host::gp<void> a0) { return b3host::gp<void>(_RwaVirtualListenerCreate(a0.cast<RwaVirtualListener>())); }
 static const bool b3reg_0_002AEA50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualListener *) -> decltype(_RwaVirtualListenerCreate(std::declval<RwaVirtualListener *>()))>(&_RwaVirtualListenerCreate)), 0x002AEA50u);   // native2: callback address
+const void* b3direct_002AEA50(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_RwaVirtualListenerCreate(a0.cast<RwaVirtualListener>())); }
 b3host::gp<void> b3gen_002AEB50() { return b3host::gp<void>(RwaVirtualListenerUnregister()); }
 static const bool b3reg_0_002AEB50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaVirtualListenerUnregister())>(&RwaVirtualListenerUnregister)), 0x002AEB50u);   // native2: callback address
+const void* b3direct_002AEB50() { return b3host::hptr(RwaVirtualListenerUnregister()); }
 b3host::gp<void> b3gen_002AEBA0() { return b3host::gp<void>(RwaVirtualListenerRegisterUsingInterface()); }
 static const bool b3reg_0_002AEBA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaVirtualListenerRegisterUsingInterface())>(&RwaVirtualListenerRegisterUsingInterface)), 0x002AEBA0u);   // native2: callback address
+const void* b3direct_002AEBA0() { return b3host::hptr(RwaVirtualListenerRegisterUsingInterface()); }
 b3host::gp<void> b3gen_002AEF00(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3) { return b3host::gp<void>(RwaVirtualListenerCreate(a0, a1, a2, a3)); }
 static const bool b3reg_0_002AEF00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32) -> decltype(RwaVirtualListenerCreate(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaVirtualListenerCreate)), 0x002AEF00u);   // native2: callback address
+const void* b3direct_002AEF00(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::hptr(RwaVirtualListenerCreate(a0, a1, a2, a3)); }
 b3host::gp<void> b3gen_002AEF30() { return b3host::gp<void>(RwaVirtualListenerInterfaceUnregister()); }
 static const bool b3reg_0_002AEF30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaVirtualListenerInterfaceUnregister())>(&RwaVirtualListenerInterfaceUnregister)), 0x002AEF30u);   // native2: callback address
+const void* b3direct_002AEF30() { return b3host::hptr(RwaVirtualListenerInterfaceUnregister()); }
 b3host::gp<void> b3gen_002AEF40() { return b3host::gp<void>(RwaVirtualListenerInterfaceRegister()); }
 static const bool b3reg_0_002AEF40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaVirtualListenerInterfaceRegister())>(&RwaVirtualListenerInterfaceRegister)), 0x002AEF40u);   // native2: callback address
+const void* b3direct_002AEF40() { return b3host::hptr(RwaVirtualListenerInterfaceRegister()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwavirtualliste[] = {
-    B3_NATIVE_ROW("_RwaVirtualListenerCreate", 0x002AEA50u, 256u, b3gen_002AEA50, rwa),
-    B3_NATIVE_ROW("RwaVirtualListenerUnregister", 0x002AEB50u, 72u, b3gen_002AEB50, rwa),
-    B3_NATIVE_ROW("RwaVirtualListenerRegisterUsingInterface", 0x002AEBA0u, 860u, b3gen_002AEBA0, rwa),
-    B3_NATIVE_ROW("RwaVirtualListenerCreate", 0x002AEF00u, 36u, b3gen_002AEF00, rwa),
-    B3_NATIVE_ROW("RwaVirtualListenerInterfaceUnregister", 0x002AEF30u, 12u, b3gen_002AEF30, rwa),
-    B3_NATIVE_ROW("RwaVirtualListenerInterfaceRegister", 0x002AEF40u, 112u, b3gen_002AEF40, rwa),
+    B3_NATIVE_ROW_D("_RwaVirtualListenerCreate", 0x002AEA50u, 256u, b3gen_002AEA50, rwa, b3direct_002AEA50, "G:P"),
+    B3_NATIVE_ROW_D("RwaVirtualListenerUnregister", 0x002AEB50u, 72u, b3gen_002AEB50, rwa, b3direct_002AEB50, ":P"),
+    B3_NATIVE_ROW_D("RwaVirtualListenerRegisterUsingInterface", 0x002AEBA0u, 860u, b3gen_002AEBA0, rwa, b3direct_002AEBA0, ":P"),
+    B3_NATIVE_ROW_D("RwaVirtualListenerCreate", 0x002AEF00u, 36u, b3gen_002AEF00, rwa, b3direct_002AEF00, "IIII:P"),
+    B3_NATIVE_ROW_D("RwaVirtualListenerInterfaceUnregister", 0x002AEF30u, 12u, b3gen_002AEF30, rwa, b3direct_002AEF30, ":P"),
+    B3_NATIVE_ROW_D("RwaVirtualListenerInterfaceRegister", 0x002AEF40u, 112u, b3gen_002AEF40, rwa, b3direct_002AEF40, ":P"),
 };

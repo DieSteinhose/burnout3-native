@@ -203,15 +203,16 @@ using namespace b3gen_func_0037C570;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0037C570(b3host::gp<void> a0) { func_0037C570(a0.cast<UnkStruct_0037C570>()); }
 static const bool b3reg_0_0037C570 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0037C570 *) -> decltype(func_0037C570(std::declval<UnkStruct_0037C570 *>()))>(&func_0037C570)), 0x0037C570u);   // native2: callback address
+void b3direct_0037C570(const void* a0_d) { b3host::hp a0{a0_d}; func_0037C570(a0.cast<UnkStruct_0037C570>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0037C570::CGtLobbyPS2DirtySock::CreatePersona(char* p0) -> decltype(CreatePersona(p0)) { return b3host::call_guest<decltype(CreatePersona(p0))>(0x0033A850u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CreatePersona__20CGtLobbyPS2DirtySockFPc
-inline auto b3gen_func_0037C570::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto b3gen_func_0037C570::CGtLobbyPS2DirtySock::CreatePersona(char* p0) -> decltype(CreatePersona(p0)) { return b3host::guest_fn<decltype(CreatePersona(p0))(decltype(this), decltype(p0)), 0x0033A850u>::call(this, p0); }   // CreatePersona__20CGtLobbyPS2DirtySockFPc
+inline auto b3gen_func_0037C570::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0037C570[] = {
-    B3_NATIVE_ROW("func_0037C570", 0x0037C570u, 664u, b3gen_0037C570, matched),
+    B3_NATIVE_ROW_D("func_0037C570", 0x0037C570u, 664u, b3gen_0037C570, matched, b3direct_0037C570, "P:V"),
 };

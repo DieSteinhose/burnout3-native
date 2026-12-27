@@ -45,22 +45,26 @@ extern "C" bool func_00319360(CB3MenuComponentSelectionData *self)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003192F0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3ScrollingTextData>()->SetData(a0.cast<const unsigned short>()); }
+void b3direct_003192F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3ScrollingTextData>()->SetData(a0.cast<const unsigned short>()); }
 void b3gen_00319300(b3host::gp<void> self, int a0) { self.cast<CB3ScrollingTextData>()->SetData(static_cast<EGlobalStrings>(a0)); }
+void b3direct_00319300(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3ScrollingTextData>()->SetData(static_cast<EGlobalStrings>(a0)); }
 bool b3gen_00319330(b3host::gp<void> a0) { return func_00319330(a0.cast<CB3MenuComponentSelectionData>()); }
 static const bool b3reg_0_00319330 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3MenuComponentSelectionData *) -> decltype(func_00319330(std::declval<CB3MenuComponentSelectionData *>()))>(&func_00319330)), 0x00319330u);   // native2: callback address
+std::uint64_t b3direct_00319330(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00319330(a0.cast<CB3MenuComponentSelectionData>()))); }
 bool b3gen_00319360(b3host::gp<void> a0) { return func_00319360(a0.cast<CB3MenuComponentSelectionData>()); }
 static const bool b3reg_0_00319360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3MenuComponentSelectionData *) -> decltype(func_00319360(std::declval<CB3MenuComponentSelectionData *>()))>(&func_00319360)), 0x00319360u);   // native2: callback address
+std::uint64_t b3direct_00319360(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00319360(a0.cast<CB3MenuComponentSelectionData>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3Strings::GetString(int p0) -> decltype(GetString(p0)) { return b3host::call_guest<decltype(GetString(p0))>(0x00271A00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // func_00271A00
+inline auto CB3Strings::GetString(int p0) -> decltype(GetString(p0)) { return b3host::guest_fn<decltype(GetString(p0))(decltype(this), decltype(p0)), 0x00271A00u>::call(this, p0); }   // func_00271A00
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuComponentBase_003192F0[] = {
-    B3_NATIVE_ROW("SetData__20CB3ScrollingTextDataFPCUs", 0x003192F0u, 8u, b3gen_003192F0, matched),
-    B3_NATIVE_ROW("SetData__20CB3ScrollingTextDataF14EGlobalStrings", 0x00319300u, 48u, b3gen_00319300, matched),
-    B3_NATIVE_ROW("func_00319330", 0x00319330u, 48u, b3gen_00319330, matched),
-    B3_NATIVE_ROW("func_00319360", 0x00319360u, 40u, b3gen_00319360, matched),
+    B3_NATIVE_ROW_D("SetData__20CB3ScrollingTextDataFPCUs", 0x003192F0u, 8u, b3gen_003192F0, matched, b3direct_003192F0, "PG:V"),
+    B3_NATIVE_ROW_D("SetData__20CB3ScrollingTextDataF14EGlobalStrings", 0x00319300u, 48u, b3gen_00319300, matched, b3direct_00319300, "PI:V"),
+    B3_NATIVE_ROW_D("func_00319330", 0x00319330u, 48u, b3gen_00319330, matched, b3direct_00319330, "P:I"),
+    B3_NATIVE_ROW_D("func_00319360", 0x00319360u, 40u, b3gen_00319360, matched, b3direct_00319360, "P:I"),
 };

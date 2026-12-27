@@ -54,15 +54,16 @@ using namespace b3gen_func_00384F80;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00384F80(b3host::gp<void> a0) { return func_00384F80(a0.cast<UnkStruct_00384F80>()); }
 static const bool b3reg_0_00384F80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00384F80 *) -> decltype(func_00384F80(std::declval<UnkStruct_00384F80 *>()))>(&func_00384F80)), 0x00384F80u);   // native2: callback address
+std::uint64_t b3direct_00384F80(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00384F80(a0.cast<UnkStruct_00384F80>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00384F80::CGtSoundVoiceManager::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x00389080u, b3host::ptr_arg(this)); }   // Release__20CGtSoundVoiceManagerFv
-inline auto b3gen_func_00384F80::CGtSoundListenerManager::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x00384C70u, b3host::ptr_arg(this)); }   // Release__23CGtSoundListenerManagerFv
+inline auto b3gen_func_00384F80::CGtSoundVoiceManager::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x00389080u>::call(this); }   // Release__20CGtSoundVoiceManagerFv
+inline auto b3gen_func_00384F80::CGtSoundListenerManager::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x00384C70u>::call(this); }   // Release__23CGtSoundListenerManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00384F80[] = {
-    B3_NATIVE_ROW("func_00384F80", 0x00384F80u, 76u, b3gen_00384F80, matched),
+    B3_NATIVE_ROW_D("func_00384F80", 0x00384F80u, 76u, b3gen_00384F80, matched, b3direct_00384F80, "G:I"),
 };

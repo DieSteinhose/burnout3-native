@@ -16,6 +16,8 @@ namespace {
 constexpr char kSep = '\x1F';
 }  // namespace
 
+const char* command_name(Command c) { return c == Command::kPrevious ? "previous" : "next"; }
+
 std::string describe(const Track& t) {
     if (t.status == Status::kNone) return "nothing playing";
     std::string s;
@@ -86,6 +88,25 @@ public:
             return false;
         }
         out = t;
+        return true;
+    }
+    // musicskip (tests, scripts): each command a line ("next" / "previous") appended to <file>.commands; the file
+    // saying nocommand=1 refuses them
+    bool command(Command c, std::string* why) override {
+        {
+            std::ifstream f(b3io::u8path(path_), std::ios::binary);
+            for (std::string line; f && std::getline(f, line);)
+                if (line.rfind("nocommand=1", 0) == 0) {
+                    if (why) *why = "the file says the player refuses";
+                    return false;
+                }
+        }
+        std::ofstream o(b3io::u8path(path_ + ".commands"), std::ios::binary | std::ios::app);
+        o << command_name(c) << '\n';
+        if (!o) {
+            if (why) *why = "cannot write " + path_ + ".commands";
+            return false;
+        }
         return true;
     }
 
@@ -196,6 +217,15 @@ std::uint64_t Poller::providers_created() const {
     return created_;
 }
 
+void Poller::request(Command c) {
+    {
+        std::lock_guard<std::mutex> lock(m_);
+        if (!enabled_ || commands_.size() >= 4) return;
+        commands_.push_back(c);
+    }
+    cv_.notify_all();
+}
+
 void Poller::poll_once() {
     std::unique_lock<std::mutex> lock(m_);
     step(lock);
@@ -232,6 +262,26 @@ void Poller::step(std::unique_lock<std::mutex>& lock) {
         if (!enabled_) return;   // switched off meanwhile: released at the next step
     }
     Provider* p = provider_.get();
+    // musicskip: the queued commands first (the player the last read showed), then the read (which may see the new song)
+    for (std::vector<Command> cmds = std::move(commands_); !cmds.empty(); cmds.clear()) {
+        commands_.clear();
+        lock.unlock();
+        std::uint64_t done = 0, failed = 0;
+        std::string cwhy;
+        for (const Command c : cmds) {
+            std::string w;
+            if (p->command(c, &w)) ++done;
+            else {
+                ++failed;
+                cwhy = w.empty() ? std::string("the player did not take it") : w;
+            }
+        }
+        lock.lock();
+        snap_.commands += done;
+        snap_.command_failures += failed;
+        if (failed) snap_.command_why = cwhy;
+        if (!enabled_) return;
+    }
     lock.unlock();
     Track t;
     std::string why;

@@ -172,9 +172,10 @@ using namespace b3gen_B3OfflineRoadRageLogic_0038C120;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0038C120(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { RaceCarKilled__23CB3OfflineRoadRageLogicFP10CB3RaceCarP10CB3RaceCar(a0.cast<UnkStruct_0038C120>(), a1.cast<UnkStruct_0038C120_car>(), a2.cast<UnkStruct_0038C120_car>()); }
 static const bool b3reg_0_0038C120 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0038C120 *, UnkStruct_0038C120_car *, UnkStruct_0038C120_car *) -> decltype(RaceCarKilled__23CB3OfflineRoadRageLogicFP10CB3RaceCarP10CB3RaceCar(std::declval<UnkStruct_0038C120 *>(), std::declval<UnkStruct_0038C120_car *>(), std::declval<UnkStruct_0038C120_car *>()))>(&RaceCarKilled__23CB3OfflineRoadRageLogicFP10CB3RaceCarP10CB3RaceCar)), 0x0038C120u);   // native2: callback address
+void b3direct_0038C120(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; RaceCarKilled__23CB3OfflineRoadRageLogicFP10CB3RaceCarP10CB3RaceCar(a0.cast<UnkStruct_0038C120>(), a1.cast<UnkStruct_0038C120_car>(), a2.cast<UnkStruct_0038C120_car>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OfflineRoadRageLogic_0038C120[] = {
-    B3_NATIVE_ROW("RaceCarKilled__23CB3OfflineRoadRageLogicFP10CB3RaceCarP10CB3RaceCar", 0x0038C120u, 568u, b3gen_0038C120, matched),
+    B3_NATIVE_ROW_D("RaceCarKilled__23CB3OfflineRoadRageLogicFP10CB3RaceCarP10CB3RaceCar", 0x0038C120u, 568u, b3gen_0038C120, matched, b3direct_0038C120, "PPG:V"),
 };

@@ -71,9 +71,10 @@ using namespace b3gen_B3MenuPageManager_0030DE10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0030DE10(b3host::gp<void> a0) { return Prepare__18CB3MenuPageManagerFv(a0.cast<CB3MenuPageManager>()); }
 static const bool b3reg_0_0030DE10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3MenuPageManager *) -> decltype(Prepare__18CB3MenuPageManagerFv(std::declval<CB3MenuPageManager *>()))>(&Prepare__18CB3MenuPageManagerFv)), 0x0030DE10u);   // native2: callback address
+std::uint64_t b3direct_0030DE10(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__18CB3MenuPageManagerFv(a0.cast<CB3MenuPageManager>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::call_guest<decltype(SetIdentity())>(0x001D5DC0u, b3host::ptr_arg(this)); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
-inline auto CB3MenuStringBuffer::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x003B8900u, b3host::ptr_arg(this)); }   // Prepare__19CB3MenuStringBufferFv
+inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::guest_fn<decltype(SetIdentity())(decltype(this)), 0x001D5DC0u>::call(this); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
+inline auto CB3MenuStringBuffer::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x003B8900u>::call(this); }   // Prepare__19CB3MenuStringBufferFv

@@ -218,23 +218,24 @@ using namespace b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002EF0F0(b3host::gp<void> self) { self.cast<b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CB3TrafficDebug>()->RenderSpatialTriggers(); }
+void b3direct_002EF0F0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CB3TrafficDebug>()->RenderSpatialTriggers(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::SetTexture(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00365510u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__6B3Im3dFP10CGtTexture
+inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::SetTexture(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(p0)), 0x00365510u>::call(p0); }   // SetTexture__6B3Im3dFP10CGtTexture
 static const bool b3reg_1_00365510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CGtTexture*) -> decltype(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::SetTexture(std::declval<b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CGtTexture*>()))>(&b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::SetTexture)), 0x00365510u);   // native2: callback address
-inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::EndRendering() -> decltype(EndRendering()) { return b3host::call_guest<decltype(EndRendering())>(0x003655A0u); }   // EndRendering__6B3Im3dFv
+inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::EndRendering() -> decltype(EndRendering()) { return b3host::guest_fn<decltype(EndRendering())(), 0x003655A0u>::call(); }   // EndRendering__6B3Im3dFv
 static const bool b3reg_3_003655A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::EndRendering())>(&b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::EndRendering)), 0x003655A0u);   // native2: callback address
-inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::RenderTrilist(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CB3Im3dVertex const* p0, int p1) -> decltype(RenderTrilist(p0, p1)) { return b3host::call_guest<decltype(RenderTrilist(p0, p1))>(0x00364B70u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // RenderTrilist__6B3Im3dFPC13CB3Im3dVertexi
+inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::RenderTrilist(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CB3Im3dVertex const* p0, int p1) -> decltype(RenderTrilist(p0, p1)) { return b3host::guest_fn<decltype(RenderTrilist(p0, p1))(decltype(p0), decltype(p1)), 0x00364B70u>::call(p0, p1); }   // RenderTrilist__6B3Im3dFPC13CB3Im3dVertexi
 static const bool b3reg_5_00364B70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CB3Im3dVertex const*, int) -> decltype(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::RenderTrilist(std::declval<b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::CB3Im3dVertex const*>(), std::declval<int>()))>(&b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::RenderTrilist)), 0x00364B70u);   // native2: callback address
-inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::BeginRendering() -> decltype(BeginRendering()) { return b3host::call_guest<decltype(BeginRendering())>(0x00365640u); }   // BeginRendering__6B3Im3dFv
+inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::BeginRendering() -> decltype(BeginRendering()) { return b3host::guest_fn<decltype(BeginRendering())(), 0x00365640u>::call(); }   // BeginRendering__6B3Im3dFv
 static const bool b3reg_7_00365640 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::BeginRendering())>(&b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::BeginRendering)), 0x00365640u);   // native2: callback address
-inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::SetZWrite(bool p0) -> decltype(SetZWrite(p0)) { return b3host::call_guest<decltype(SetZWrite(p0))>(0x00365460u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetZWrite__6B3Im3dFb
+inline auto b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::SetZWrite(bool p0) -> decltype(SetZWrite(p0)) { return b3host::guest_fn<decltype(SetZWrite(p0))(decltype(p0)), 0x00365460u>::call(p0); }   // SetZWrite__6B3Im3dFb
 static const bool b3reg_9_00365460 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool) -> decltype(b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::SetZWrite(std::declval<bool>()))>(&b3gen_RenderSpatialTriggers__15CB3TrafficDebugFv::B3Im3d::SetZWrite)), 0x00365460u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderSpatialTriggers__15CB3TrafficDebugFv[] = {
-    B3_NATIVE_ROW("RenderSpatialTriggers__15CB3TrafficDebugFv", 0x002EF0F0u, 3332u, b3gen_002EF0F0, nonmatching),
+    B3_NATIVE_ROW_D("RenderSpatialTriggers__15CB3TrafficDebugFv", 0x002EF0F0u, 3332u, b3gen_002EF0F0, nonmatching, b3direct_002EF0F0, "G:V"),
 };

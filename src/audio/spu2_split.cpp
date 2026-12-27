@@ -1,5 +1,6 @@
 // spu2thread: the mixer with its mixing on a thread of its own (spu2_split.h)
 #include "spu2_split.h"
+#include "b3port/usable_threads.h"   // weakcpu
 
 #include <algorithm>
 #include <chrono>
@@ -18,6 +19,7 @@
 #elif defined(__linux__)
 #include <sched.h>
 #endif
+#include "../native/win_sched.h"   // winpace
 
 namespace b3audio {
 
@@ -103,22 +105,65 @@ void Spu2SplitMixer::sync() {
 }
 
 void Spu2SplitMixer::replay(Batch& b) {
-    Spu2MixerImpl& m = *full_;
     for (const Entry& e : b.ops) {
-        switch (e.op) {
-        case Op::Param: m.set_param(e.t, e.entry, static_cast<uint16_t>(e.value)); break;
-        case Op::Addr: m.set_addr(e.t, e.entry, e.value); break;
-        case Op::Switch: m.set_switch(e.t, e.entry, e.value); break;
-        case Op::CoreAttr: m.set_core_attr(e.t, e.entry, static_cast<uint16_t>(e.value)); break;
-        case Op::Effect: m.set_effect_attr(e.t, e.core, e.fx); break;
-        case Op::Trans: m.voice_trans(e.t, e.core, e.value, e.n ? b.bytes.data() + e.data : nullptr, e.n); break;
-        case Op::Advance: m.render_to(e.t); break;
-        case Op::HardClip: m.set_hard_clip(e.value != 0); break;
+        if (e.op == Op::Enhanced) {   // soundc C6a
+            switch_enhanced(e.value != 0);
+            continue;
+        }
+        for (Spu2MixerImpl* mp : {full_.get(), enh_.get()}) {   // (the Enhanced copy: the same calls)
+            if (!mp) continue;
+            Spu2MixerImpl& m = *mp;
+            switch (e.op) {
+            case Op::Param: m.set_param(e.t, e.entry, static_cast<uint16_t>(e.value)); break;
+            case Op::Addr: m.set_addr(e.t, e.entry, e.value); break;
+            case Op::Switch: m.set_switch(e.t, e.entry, e.value); break;
+            case Op::CoreAttr: m.set_core_attr(e.t, e.entry, static_cast<uint16_t>(e.value)); break;
+            case Op::Effect: m.set_effect_attr(e.t, e.core, e.fx); break;
+            case Op::Trans: m.voice_trans(e.t, e.core, e.value, e.n ? b.bytes.data() + e.data : nullptr, e.n); break;
+            case Op::Advance: m.render_to(e.t); break;
+            case Op::HardClip: if (&m == full_.get()) m.set_hard_clip(e.value != 0); break;   // (Enhanced: the limiter always)
+            case Op::MusicBoost: {   // boostmusic: the voices in t, the target's bits in value
+                float target;
+                std::memcpy(&target, &e.value, 4);
+                m.set_music_boost(e.t, target);
+                break;
+            }
+            case Op::Mirror: m.set_mirror(e.value != 0); break;   // oldbugs
+            case Op::Enhanced: break;
+            }
         }
     }
 }
 
+// soundc C6a: the frames made so far, from the instance that plays (the Enhanced copy's while it is on, the full mixer's
+// dropped then), appended to out
+void Spu2SplitMixer::collect(std::vector<int16_t>& out) {
+    int16_t buf[2 * 2048];
+    Spu2MixerImpl& src = enh_ ? *enh_ : *full_;
+    for (size_t n; (n = src.read_output(buf, 2048)) > 0;) out.insert(out.end(), buf, buf + 2 * n);
+    if (enh_)
+        while (full_->read_output(buf, 2048) > 0) {}
+}
+
+void Spu2SplitMixer::switch_enhanced(bool on) {
+    if (on == (enh_ != nullptr)) return;
+    collect(pend_);   // (the frames up to the switch, from the instance that made them)
+    if (on) {
+        enh_ = std::make_unique<Spu2MixerImpl>(*full_);   // (its output ring empty: collect read it)
+        enh_->set_sinc(true);
+        enh_->set_hard_clip(false);
+    } else {
+        enh_.reset();
+    }
+}
+
 void Spu2SplitMixer::worker() {
+#ifdef _WIN32
+    b3native::winsched::MmcssScope mmcss(L"Audio");   // winpace: the thread that feeds the sound kept on time (win_sched.h)
+    static std::atomic<bool> told{false};   // (once: a mixer is made again at each IOP reset)
+    if (!told.exchange(true))
+        std::fprintf(stderr, "spu2: winpace: the mixing thread in MMCSS \"Audio\": %s\n", mmcss.is_on() ? "yes" : "no (refused, not on this system, or B3_WINPOWER=0)");
+#endif
     for (;;) {
         Batch b;
         {
@@ -132,19 +177,59 @@ void Spu2SplitMixer::worker() {
         }
         const auto t0 = std::chrono::steady_clock::now();
         replay(b);
-        int16_t buf[2 * 2048];
         std::vector<int16_t> out;
-        for (size_t n; (n = full_->read_output(buf, 2048)) > 0;) out.insert(out.end(), buf, buf + 2 * n);
+        out.swap(pend_);   // (frames collected at an Enhanced switch in the batch, then the rest)
+        collect(out);
+        {
+            std::lock_guard<std::mutex> l(m_);
+            out_q_.insert(out_q_.end(), out.begin(), out.end());
+        }
+        deliver_ready();   // sndthread: the posted VBlanks this batch completed, pushed before done_t_ says they are mixed
         const uint64_t ns = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count());
         {
             std::lock_guard<std::mutex> l(m_);
             ++done_;
             done_t_ = full_->time();
-            out_q_.insert(out_q_.end(), out.begin(), out.end());
             busy_ns_ += ns;
         }
         cv_done_.notify_one();
     }
+}
+
+// sndthread: on the mixing thread, after a batch: each posted VBlank the full mixer has reached, its frames out of
+// out_q_ (the ones a read_output at that VBlank would have taken), then the push -- outside the lock; done_t_ (what a
+// read_output on the game thread waits for) moves only after, so the device gets the frames in order
+void Spu2SplitMixer::deliver_ready() {
+    for (;;) {
+        Out o;
+        std::vector<int16_t> lr;
+        uint64_t first = 0;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            if (outs_.empty() || outs_.front().to > full_->time()) return;
+            o = std::move(outs_.front());
+            outs_.pop_front();
+            first = delivered_;
+            const size_t n = static_cast<size_t>(std::min<uint64_t>(o.to - std::min(o.to, delivered_), out_q_.size() / 2));
+            lr.assign(out_q_.begin(), out_q_.begin() + std::ptrdiff_t(2 * n));
+            out_q_.erase(out_q_.begin(), out_q_.begin() + std::ptrdiff_t(2 * n));
+            delivered_ += n;
+        }
+        if (push_ && !lr.empty()) push_(lr.data(), lr.size() / 2, first, o);
+    }
+}
+
+void Spu2SplitMixer::post_out(Out o) {
+    o.to = ctl_.time();
+    read_at_ = mark_ = read_to_ = o.to;   // (the frames up to here are the thread's to deliver; a read_output now takes none)
+    {
+        std::lock_guard<std::mutex> l(m_);
+        outs_.push_back(std::move(o));   // (before the batch that reaches it: the thread finds it when it has replayed that)
+    }
+    Entry e{Op::Advance};   // (always a batch: the thread wakes for it, replays up to `to` and delivers)
+    e.t = read_at_;
+    log(e);
+    flush();
 }
 
 void Spu2SplitMixer::promote() {
@@ -164,16 +249,24 @@ void Spu2SplitMixer::promote() {
                      "the game thread until it can\n", reason_, ctl_.trip_voice(), ctl_.trip_block(), static_cast<unsigned long long>(ctl_.time()));
     ctl_.adopt(*full_);
     full_.reset();
+    enh_.reset();   // (soundc C6a: inline, the exact frames; taken up again at the demote)
     inline_ = true;
     inline_from_ = ctl_.time();
 }
 
 void Spu2SplitMixer::demote() {
     full_ = std::make_unique<Spu2MixerImpl>(ctl_);   // (the output drained: nothing of it to carry)
+    if (enh_wanted_) {   // soundc C6a
+        enh_ = std::make_unique<Spu2MixerImpl>(ctl_);
+        enh_->set_mode(Spu2MixerImpl::Mode::Full);
+        enh_->set_sinc(true);
+        enh_->set_hard_clip(false);
+    }
     ctl_.set_mode(Spu2MixerImpl::Mode::Control);
     inline_samples_ += ctl_.time() - inline_from_;
     inline_ = false;
     queue_.clear();
+    outs_.clear();   // (all delivered before the trip: sync waited for them)
     posted_ = done_ = 0;
     posted_at_ = logged_t_ = ctl_.time();
     stop_ = sleeping_ = false;
@@ -306,7 +399,11 @@ size_t Spu2SplitMixer::read_output(int16_t* lr, size_t max_frames) {
     if (kind_ == Kind::Check) {
         sync();
         check("the output read", true);
-        return full_->read_output(lr, max_frames);
+        collect(pend_);   // (soundc C6a: the playing instance's frames, in order)
+        const size_t n = std::min(max_frames, pend_.size() / 2);
+        std::copy(pend_.begin(), pend_.begin() + std::ptrdiff_t(2 * n), lr);
+        pend_.erase(pend_.begin(), pend_.begin() + std::ptrdiff_t(2 * n));
+        return n;
     }
     if (ctl_.time() != read_at_) {   // a new VBlank's read: the frames up to now (lag: up to the previous VBlank's read)
         read_at_ = ctl_.time();
@@ -327,6 +424,29 @@ size_t Spu2SplitMixer::read_output(int16_t* lr, size_t max_frames) {
     return take(lr, max_frames);
 }
 
+size_t Spu2SplitMixer::drain_at_exit(int16_t* lr, size_t max_frames) {
+    if (inline_ || kind_ != Kind::Thread) return 0;
+    flush();
+    {
+        std::unique_lock<std::mutex> l(m_);
+        cv_done_.wait(l, [this] { return done_ == posted_; });   // (deliver_ready ran after each batch: the posts pushed)
+    }
+    read_to_ = mark_;   // the last read's point
+    return take(lr, max_frames);
+}
+
+void Spu2SplitMixer::set_enhanced(bool on) {   // soundc C6a
+    if (on == enh_wanted_) return;
+    enh_wanted_ = on;
+    if (inline_) return;   // (taken up at the demote)
+    Entry a{Op::Advance};   // (at the control mixer's time, as set_hard_clip)
+    a.t = ctl_.time();
+    log(a);
+    Entry e{Op::Enhanced};
+    e.value = on ? 1 : 0;
+    log(e);
+}
+
 void Spu2SplitMixer::set_hard_clip(bool on) {
     if (inline_) return ctl_.set_hard_clip(on);
     Entry a{Op::Advance};   // (at the control mixer's time, as the inline mixer takes it: get_* may have advanced it unlogged)
@@ -337,33 +457,44 @@ void Spu2SplitMixer::set_hard_clip(bool on) {
     log(e);
 }
 
-int hardware_threads() {
-    if (const char* e = std::getenv("B3_AUTO_CAP_THREADS"); e && *e) return std::atoi(e);   // (dev: as the frame cap's Auto)
-    int n = static_cast<int>(std::thread::hardware_concurrency());
-#if defined(_WIN32)
-    DWORD_PTR proc = 0, sys = 0;
-    if (GetProcessAffinityMask(GetCurrentProcess(), &proc, &sys) && proc) {
-        int k = 0;
-        for (DWORD_PTR m = proc; m; m &= m - 1) ++k;
-        if (k > 0 && (n <= 0 || k < n)) n = k;
-    }
-#elif defined(__linux__)
-    cpu_set_t set;
-    CPU_ZERO(&set);
-    if (sched_getaffinity(0, sizeof set, &set) == 0) {
-        const int k = CPU_COUNT(&set);
-        if (k > 0 && (n <= 0 || k < n)) n = k;
-    }
-#endif
-    return n;
+void Spu2SplitMixer::set_music_boost(uint64_t voices, float target) {   // boostmusic
+    if (inline_) return ctl_.set_music_boost(voices, target);
+    Entry a{Op::Advance};   // (at the control mixer's time, as set_hard_clip)
+    a.t = ctl_.time();
+    log(a);
+    Entry e{Op::MusicBoost};
+    e.t = voices;
+    std::memcpy(&e.value, &target, 4);
+    log(e);
 }
 
-std::unique_ptr<Spu2Mixer> make_spu2_mixer() {
+void Spu2SplitMixer::set_mirror(bool on) {   // oldbugs: MIRROR MODE
+    ctl_.set_mirror(on);   // (kept on the control mixer too: an instance made from it later has it)
+    if (inline_) return;
+    Entry a{Op::Advance};   // (at the control mixer's time, as set_music_boost)
+    a.t = ctl_.time();
+    log(a);
+    Entry e{Op::Mirror};
+    e.value = on ? 1 : 0;
+    log(e);
+}
+
+int hardware_threads() {
+    return b3port::usable_threads();   // weakcpu: the affinity mask counts (b3port/usable_threads.h); B3_AUTO_CAP_THREADS (dev)
+}
+
+std::unique_ptr<Spu2Mixer> make_spu2_mixer(bool thread_push) {
     const char* e = std::getenv("B3_SPU2_SPLIT");
     const std::string v = e ? e : "";
     if (v == "0" || v == "inline") return std::make_unique<Spu2MixerImpl>();
-    if (v == "check") return std::make_unique<Spu2SplitMixer>(Spu2SplitMixer::Kind::Check);
+    // soundc: B3_SOUND_MODEL=check -- the lazy control mode (spu2_lazy.cpp) checked against the full mixer at every run()
+    const char* sm = std::getenv("B3_SOUND_MODEL");
+    if (v == "check" || (sm && std::string(sm) == "check")) return std::make_unique<Spu2SplitMixer>(Spu2SplitMixer::Kind::Check);
     const int threads = hardware_threads();
+    if (thread_push && (threads <= 0 || threads >= 2)) {   // sndthread: every PC (the caller gives the push); soundc: every run
+        std::fprintf(stderr, "spu2: the mixer's own thread (%d hardware threads): the frames are pushed as they are mixed\n", threads);
+        return std::make_unique<Spu2SplitMixer>(Spu2SplitMixer::Kind::Thread);
+    }
     if (v != "1" && (threads <= 0 || threads > kSplitMaxThreads)) return std::make_unique<Spu2MixerImpl>();
     std::fprintf(stderr, "spu2: the mixer's own thread (%s; %d hardware threads): the sound reaches the device one VBlank later\n",
                  v == "1" ? "B3_SPU2_SPLIT=1" : "4 or fewer hardware threads", threads);

@@ -63,8 +63,8 @@ extern "C" void DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMa
             unsigned char *s = map[idx];
             while (s[0] != 0 || s[2] != 0 || s[1] != 0 || s[3] != 0) {
                 b3host::GuestLocal<CGtLine> b3_esc_line; CGtLine &line = *b3_esc_line; /* decomp2host T31: escapes into guest memory */
-                line.mStart = func_00130390_inl1(func_00130390_inl1(cursor, func_00130390_inl2((ps2f)s[0], m->mRight * nk)), func_00130390_inl2((ps2f)s[1], CGtV3d(m->mUp * k)));
-                line.mEnd = func_00130390_inl1(func_00130390_inl1(cursor, func_00130390_inl2((ps2f)s[2], m->mRight * nk)), func_00130390_inl2((ps2f)s[3], CGtV3d(m->mUp * k)));
+                line.mStart = b3host::Seq{func_00130390_inl2((ps2f)s[1], CGtV3d(m->mUp * k)), func_00130390_inl1(cursor, func_00130390_inl2((ps2f)s[0], m->mRight * nk))}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00130390_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+                line.mEnd = b3host::Seq{func_00130390_inl2((ps2f)s[3], CGtV3d(m->mUp * k)), func_00130390_inl1(cursor, func_00130390_inl2((ps2f)s[2], m->mRight * nk))}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00130390_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
                 DrawLine__15CB3DebugManagerFRC7CGtLineQ29GtMathPs26CGtV4d(self, line, &col);
                 s += 4;
             }
@@ -80,9 +80,10 @@ using namespace b3gen_DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00130390(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, float a4, b3host::gp<void> a5) { DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4fQ29GtMathPs26CGtV4d(a0.cast<CB3DebugManager>(), a1.cast<const char>(), a2.cast<const CGtV3d>(), a3.cast<CGtMatrix3x4>(), ps2f(a4), a5.cast<const CGtV4d>()); }
 static const bool b3reg_0_00130390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3DebugManager *, const char *, const CGtV3d *, CGtMatrix3x4 *, ps2f, const CGtV4d *) -> decltype(DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4fQ29GtMathPs26CGtV4d(std::declval<CB3DebugManager *>(), std::declval<const char *>(), std::declval<const CGtV3d *>(), std::declval<CGtMatrix3x4 *>(), std::declval<ps2f>(), std::declval<const CGtV4d *>()))>(&DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4fQ29GtMathPs26CGtV4d)), 0x00130390u);   // native2: callback address
+void b3direct_00130390(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, float a4, const void* a5_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a5{a5_d}; DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4fQ29GtMathPs26CGtV4d(a0.cast<CB3DebugManager>(), a1.cast<const char>(), a2.cast<const CGtV3d>(), a3.cast<CGtMatrix3x4>(), ps2f(a4), a5.cast<const CGtV4d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs21_d4533381[] = {
-    B3_NATIVE_ROW("DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4fQ29GtMathPs26CGtV4d", 0x00130390u, 940u, b3gen_00130390, nonmatching),
+    B3_NATIVE_ROW_D("DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4fQ29GtMathPs26CGtV4d", 0x00130390u, 940u, b3gen_00130390, nonmatching, b3direct_00130390, "PGPGFP:V"),
 };

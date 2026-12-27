@@ -14,6 +14,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -68,17 +69,65 @@ bool holds_settings(const std::filesystem::path& data_dir);
 // launcher's Saves page, "saves_dir = <UTF-8 path>" in <data_dir>/launcher.ini (src/b3launcher/core.h Config). Empty
 // when none is chosen (or no such file): the default, default_saves_root(). native_play uses it when started without
 // --saves / $B3NATIVE_SAVES_ROOT, in a window.
-std::filesystem::path chosen_saves_root(const std::filesystem::path& data_dir);
+// T2 (review): `unread` (if given): launcher.ini is there but did not read, even after a few tries (then empty: never
+// taken as "none chosen")
+std::filesystem::path chosen_saves_root(const std::filesystem::path& data_dir, bool* unread = nullptr);
 // A path from launcher.ini's UTF-8 text (on Windows a std::string path would be the ANSI code page).
 std::filesystem::path path_from_utf8(const std::string& s);
 
 // True when `root` holds a save of the layout above: a profile-N.sav or a profile-N folder (N 1..5).
 bool has_saves(const std::filesystem::path& root);
-// 1.1: the saves of `from` copied into `to` (made when missing), for a change of save folder: profile-N.sav and its
-// .sav.bak, the profile-N folders, active-slot.txt and backups/. Nothing in `to` is replaced: a file already there is
-// left as it is (and counted in *kept). The number of files copied; -1 (and *error) when one could not be (those
-// copied stay). `from` is not changed.
+// 1.1: the saves of `from` copied into `to` (made when missing), for a change of save folder: profile-N.sav, its .sav.bak
+// and .sav.unfinished, the profile-N folders, active-slot.txt and backups/; saves160: records/, achievements/,
+// nemesis.txt, aside/ and the saves kept beside a file (profile-N-set-aside-*, -unsaved-*, -unreadable-*). Nothing in
+// `to` is replaced: a file already there is left as it is (and counted in *kept). Each file goes whole (a temporary name,
+// then renamed); <to>/.b3-copy-unfinished lists what this copy put there until it ends, so a copy cut short is finished
+// by the next call (its files counted as copied). The number of files copied; -1 (and *error) when one could not be
+// (those copied stay, listed). `from` is not changed.
 int copy_saves(const std::filesystem::path& from, const std::filesystem::path& to, std::string* error = nullptr, int* kept = nullptr);
+
+// saves160 (L2): a file's progress beside its save -- its records (records/<N>/), achievements
+// (achievements/<N>-p<k>.json) and rivals (its lines of nemesis.txt) -- belongs to the save in profile-N.sav. When
+// another profile's save takes the file (an import, Use it, Set aside), that progress moves to <root>/aside/<N>-<stamp>/
+// (records/, achievements/p<k>.json, nemesis.txt, and save.sav: a copy of the save it belongs to; <stamp> the old save's
+// backup's, or "set-aside-<stamp>"), all or nothing: what moved goes back on a failure, and the folder is removed only
+// when all of it did (else it stays, named in *error). When a save of that profile comes back into a file (the .bak, a
+// backup, a set-aside file: the same bytes, or same_profile), its progress comes back with it, each piece the file does
+// not have (a piece that cannot move, or one the file has with other contents, stays in the folder, named in *note).
+// No player's progress is ever removed to keep the folder small: only an exact duplicate (the same save and files) goes;
+// the launcher's Saves page shows what is kept (aside_info) and removes it on request (remove_aside).
+inline constexpr const char* kProgressAside = "aside";
+// slot `slot`'s progress moved aside under `stamp` with a copy of `save` (the save it belongs to). Empty (nothing moved,
+// *error untouched) when the slot has no progress; empty and *error when a step failed.
+std::filesystem::path aside_progress(const std::filesystem::path& root, int slot, const std::string& stamp,
+                                     const std::filesystem::path& save, std::string* error = nullptr);
+// the progress put aside with a save of this profile (these bytes, or same_profile; this slot's first, then the newest)
+// brought back as slot `slot`'s. The folder it came from (gone when all of it came back), or empty.
+std::filesystem::path bring_back_progress(const std::filesystem::path& root, int slot, const Bytes& save_bytes, std::string* note = nullptr);
+// P3 (review): slot `slot`'s save with its progress aside (a crash between the move and the save's write, a restore cut
+// short): brought back -- T1: only from this file's own folders whose save.sav has the save's exact or canonical bytes
+// (never another file's progress by same_profile, which stays for an explicit import). Asked by the launcher's refresh
+// and the game's start.
+std::filesystem::path recover_progress(const std::filesystem::path& root, int slot, std::string* note = nullptr);
+struct AsideInfo {
+    std::size_t folders = 0;
+    std::uintmax_t bytes = 0;
+};
+AsideInfo aside_info(const std::filesystem::path& root);
+bool remove_aside(const std::filesystem::path& root, std::string* error = nullptr);   // the launcher's Remove (asked first)
+// tests: `fail` says whether a step fails ("aside.copy", "aside.records", "aside.achievement", "aside.nemesis",
+// "aside.nemesis.replace", "aside.mkdir", "undo.rename", "undo.nemesis", "restore.records", "restore.achievement",
+// "restore.nemesis", "copy.file"); empty: none
+void set_save_fault(std::function<bool(const std::string& step)> fail);
+// the in-game IMPORT SAVE: the running session's races and achievements are the old profile's, never written for
+// `slot` again until the game starts anew (records, achievements and rivals ask progress_frozen)
+void freeze_progress(int slot);
+bool progress_frozen(int slot);
+// whether `a` and `b` are saves of one profile: their game directories (BASLUS-21050) were made at the same moment (the
+// card keeps the time the profile's first save made the directory; one before 2004 -- a console's default clock -- does
+// not count) and their profiles have the same names. Else another profile: an import of a format without times
+// (.max) gives the import's time; its progress is put aside, never lost or merged.
+bool same_profile(const Directories& a, const Directories& b);
 
 std::filesystem::path profile_file(const std::filesystem::path& root, int slot);
 std::filesystem::path legacy_profile_folder(const std::filesystem::path& root, int slot);
@@ -98,6 +147,8 @@ std::optional<LoadedProfile> load_profile(const std::filesystem::path& root, int
 // then the old one is kept in backups/ (once per content: a retry makes no second copy) and replaced in one step. On
 // any failure profile-N.sav and every backup are as they were.
 bool store_profile(const std::filesystem::path& root, int slot, const Directories& dirs, std::string* error = nullptr);
+// audit22: the same with the .sav's bytes already made (write_sav(dirs))
+bool store_profile_bytes(const std::filesystem::path& root, int slot, const Bytes& bytes, std::string* error = nullptr);
 // fsrobust: true when `root` is a folder. When it is not: with `create` it is made (the default folder, or one named
 // on the command line); without, false and *error says the folder is not there (a chosen folder: not made).
 bool saves_root_ready(const std::filesystem::path& root, bool create, std::string* error = nullptr);
@@ -123,6 +174,28 @@ std::filesystem::path set_aside_profile(const std::filesystem::path& root, int s
 // saveflow: the saves a game wrote beside slot `slot`'s file because profile-N.sav changed while it ran (or a save was
 // imported in it): profile-N-unsaved-<stamp>.sav in `root`, newest first.
 std::vector<std::filesystem::path> unsaved_saves(const std::filesystem::path& root, int slot);
+// langfix: where a save the game could not write to the save folder at its end is copied (flush_at_exit's rescue_dir):
+// `data_dir`/unsaved (portable mode: this computer's own folder's, the stick may be the trouble); and the copies of slot
+// `slot` there (profile-N-<stamp>.sav), newest first: the launcher's Saves page offers them as unsaved_saves' (Use it).
+std::filesystem::path exit_copies_dir(const std::filesystem::path& data_dir);
+std::vector<std::filesystem::path> exit_copies(const std::filesystem::path& dir, int slot);
+// langfix (review): a copy's origin, written beside it (<copy without .sav>.txt): the save folder it was not written
+// to and the disc's release ("US", "EU", "JP", "KR") -- the folder is shared by the whole install, so the launcher
+// offers a copy only for that save folder and disc. known: false for a copy without it (an older one)
+struct ExitCopyOrigin {
+    bool known = false;
+    std::filesystem::path saves;
+    std::string release;
+};
+ExitCopyOrigin exit_copy_origin(const std::filesystem::path& copy);
+// Where a copy of `origin` belongs, seen from save folder `saves` played from a disc of `release` ("": not known, the
+// folder alone decides): this folder; another (the recorded folder is there and is another one, or the disc differs);
+// or not known (no record, or the recorded folder is not there now: renamed, moved, another drive letter) -- a copy
+// never vanishes from the page for that, it is shown as from an unknown save folder
+enum class CopyPlace { kHere, kElsewhere, kUnknown };
+CopyPlace exit_copy_place(const ExitCopyOrigin& origin, const std::filesystem::path& saves, const std::string& release);
+// The disc's release this run plays from, recorded with a copy (native_play, once the disc is known)
+void set_exit_copy_release(const std::string& release);
 // saveflow: the launcher's "Use it": `from` (one of unsaved_saves) becomes slot `slot`'s profile-N.sav as an import does
 // (import_profile: the current one kept as profile-N.sav.bak and in backups/; a damaged one refused). Refused while a
 // game on this computer plays from `root` (folder_lock_holder: it would save over it). False (and *error): nothing changed.
@@ -160,13 +233,17 @@ bool write_active_slot(const std::filesystem::path& root, int slot, std::string*
 
 // The game's save from any importable file or folder (save_formats.h read_any), as the card directories to store:
 // times missing from the format (.max) set to `now_unix`. nullopt (and *error) when there is no Burnout 3 save in it.
+// saveconv: `release` (optional) gets the save folder's name in `from` (BASLUS-21050, or another release's that it was
+// renamed from: save_formats.h game_save)
 std::optional<Directories> import_game_save(const std::filesystem::path& from, std::int64_t now_unix,
-                                            std::string* error = nullptr);
+                                            std::string* error = nullptr, std::string* release = nullptr);
 // Replaces slot `slot`'s .sav with the save in `from` (the old one kept as profile-N.sav.bak and in backups/; false,
 // nothing changed, when it cannot be kept). `root` must be there, as store_profile. saveflow: a save the game would call
 // corrupt (game_save_intact) is refused (import_game_save reads it as it is).
+// saves160 (L2): the old save's progress moved aside when another profile's save takes the file (aside_progress);
+// `progress_aside` (if given) gets its folder (empty: none moved)
 bool import_profile(const std::filesystem::path& root, int slot, const std::filesystem::path& from, std::int64_t now_unix,
-                    std::string* error = nullptr);
+                    std::string* error = nullptr, std::string* release = nullptr, std::filesystem::path* progress_aside = nullptr);
 
 // The card the game sees, kept in its profile's .sav (the card in platform_dbc.cpp's slot): slot N's contents
 // as a freshly formatted card (SaveCard, save_card.h), and every save the game makes written back to
@@ -174,12 +251,29 @@ bool import_profile(const std::filesystem::path& root, int slot, const std::file
 // files exactly as the game wrote them) -- with $B3NATIVE_CARD_PERSIST=1 (native_play sets it unless given); else the
 // writes stay in the image (native_boot / native_check proofs on a reference folder). Export / import requests (any
 // thread: the SETTINGS page) run on the game's thread in tick().
+// audit22 (architecture audit §2.2): with $B3NATIVE_CARD_ASYNC=1 (native_play sets it in a window run) the settled
+// save's disk work runs on a worker: the bytes are made on the game's thread at the VBlank it settles (the same bytes),
+// the check that profile-N.sav is as the game last saw it, the synced write, the backup and the replace on the worker,
+// and its result (SAVED, or SAVE FAILED and the retry) is taken at a later tick(). One write at a time: a save that
+// settles while one is on the disk waits for it. flush(), flush_at_exit(), an import and the destructor wait for the
+// write first. Else (checks, offscreen) all on the game's thread, as before.
+// The behaviour golden's save item (tools/native/behaviour_digest.h B3NATIVE_SAVE_DIGEST; checks only): told of each save
+// the game completed -- the card's image at the flush that follows it, on the game's thread, a replay's throwaway card
+// included (read only; nothing else changes)
+// (writes: the card's write count, the same for a save retried after a failed write: told once by the observer itself)
+inline void (*g_flush_observer)(const std::uint8_t* image, std::size_t size, std::uint64_t writes) = nullptr;
+
 class ProfileCard {
 public:
     static constexpr std::uint64_t kSettleVBlanks = 60;
 
     explicit ProfileCard(std::filesystem::path root);
     ~ProfileCard();   // flushes a pending save
+    // playerpath: "SAVING..." as the save's status -- the window's save bubble -- while a write the game waits
+    // for has taken more than kSavingNoticeMs (native_play's save_status asks, on the renderer's thread: the game's is in
+    // the write); any thread
+    static constexpr int kSavingNoticeMs = 500;
+    void announce_saving() { set_status(true, "SAVING...", true); }
 
     // false (and *error) when the slot's file cannot be read: the card is then empty and nothing is written this session
     // (the file is left for the user; status() says so). saveflow: also when the game's save in it is damaged
@@ -229,6 +323,14 @@ public:
     // `throwaway` (a replay's temporary card, deleted at the end): nothing is written, kept beside or copied, no status
     // and no notice (empty): the replay's saves are not the player's, and a rescue copy would look like real progress.
     std::string flush_at_exit(const std::filesystem::path& rescue_dir, bool throwaway = false);
+    // langfix: what the last flush_at_exit that did not write did: the game was still saving (the last complete save
+    // kept), and the copy it made in rescue_dir (empty: none) -- the player's box says them
+    bool exit_unfinished() const { return exit_unfinished_; }
+    const std::filesystem::path& exit_copy() const { return exit_copy_; }
+    // audit22: the settled save written on a worker ($B3NATIVE_CARD_ASYNC=1, or set here); a write on the disk now
+    bool async() const { return async_; }
+    void set_async(bool on) { async_ = on; }
+    bool write_in_flight() const { return job_ != nullptr; }
 
     enum class Request { kNone, kExport, kImport };
     // Any thread. The result arrives in status() (serial bumped) after the next tick().
@@ -243,7 +345,7 @@ public:
 private:
     void run(Request r, const std::filesystem::path& path);
     void set_status(bool ok, std::string text, bool log = true);
-    void redirect(const std::string& why);   // saveflow: this session's saves to side_
+    void redirect(const std::string& why, std::filesystem::path side = {});   // saveflow: this session's saves to side_ (or `side`)
     struct DiskMark {                          // saveflow: profile-N.sav as the game last saw it
         bool known = true;                     // false: it could not be read whole (held by another program?)
         bool exists = false;
@@ -254,12 +356,26 @@ private:
     // holding it for a moment, as b3io::commit_replace), then `known` is false
     DiskMark mark() const;
     bool unchanged(const DiskMark& now) const;
+    static DiskMark mark_of(const std::filesystem::path& p, int& fail_reads);   // (mark() of any file; any thread)
+    static bool same_mark(const DiskMark& was, const DiskMark& now);
+    // audit22: one flush in three parts -- the bytes made (the game's thread), the disk work (here or on the worker),
+    // the result taken (the game's thread: the card's counters, the log lines, the status)
+    struct Write;
+    struct Job;
+    bool prepare(Write& w, std::string* error);
+    static void write_out(Write& w);
+    bool take(Write& w, std::string* error);
+    void after_flush(bool ok, const std::string& err, std::uint64_t vblank);   // tick's retry and notices
+    void finish_job();   // the write on the disk waited for, its result taken
 
     std::filesystem::path root_;
     SaveCard card_;
     int slot_ = 1;
     ProfileSource source_ = ProfileSource::kNone;
     bool persist_ = true;
+    // R6: saving was off only because the file could not be read at attach (not a proof tool's card): an in-game
+    // IMPORT SAVE turns it on again, to the side file only (redirect), as its notice says
+    bool unread_off_ = false;
     bool failing_ = false;   // fsrobust: the last flush failed (the status said so; it says again when one succeeds)
     int failures_ = 0;       // fsrobust: failed flushes in the current run of them
     std::string blocked_;    // saveflow: why saves are not written this session (the notice); empty: they are
@@ -268,6 +384,10 @@ private:
     bool locked_ = false;    // saveflow: this game holds the folder's lock
     bool throwaway_ = false;   // saveflow: B3NATIVE_CARD_THROWAWAY=1 (a replay's card): no lock, no SAVED notice, no copies
     std::uint64_t seen_writes_ = 0, flushed_writes_ = 0, last_change_ = 0, now_ = 0, retry_at_ = 0;
+    bool async_ = false;     // audit22
+    bool exit_unfinished_ = false;   // langfix: flush_at_exit's outcome (above)
+    std::filesystem::path exit_copy_;
+    Job* job_ = nullptr;     // audit22: the write on the disk (null: none)
     struct Shared;
     Shared* shared_;
 };

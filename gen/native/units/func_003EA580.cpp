@@ -183,15 +183,16 @@ using namespace b3gen_func_003EA580;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003EA580() { func_003EA580(); }
 static const bool b3reg_0_003EA580 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003EA580())>(&func_003EA580)), 0x003EA580u);   // native2: callback address
+void b3direct_003EA580() { func_003EA580(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003EA580::CB3HardCodedTrackList::FindTrack(b3host::ps2_ulong p0) -> decltype(FindTrack(p0)) { return b3host::call_guest<decltype(FindTrack(p0))>(0x003EAB90u, b3host::stub_arg<decltype(p0)>(p0)); }   // FindTrack__21CB3HardCodedTrackListFUl
+inline auto b3gen_func_003EA580::CB3HardCodedTrackList::FindTrack(b3host::ps2_ulong p0) -> decltype(FindTrack(p0)) { return b3host::guest_fn<decltype(FindTrack(p0))(decltype(p0)), 0x003EAB90u>::call(p0); }   // FindTrack__21CB3HardCodedTrackListFUl
 static const bool b3reg_1_003EAB90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_func_003EA580::CB3HardCodedTrackList::FindTrack(std::declval<b3host::ps2_ulong>()))>(&b3gen_func_003EA580::CB3HardCodedTrackList::FindTrack)), 0x003EAB90u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003EA580[] = {
-    B3_NATIVE_ROW("func_003EA580", 0x003EA580u, 556u, b3gen_003EA580, matched),
+    B3_NATIVE_ROW_D("func_003EA580", 0x003EA580u, 556u, b3gen_003EA580, matched, b3direct_003EA580, ":V"),
 };

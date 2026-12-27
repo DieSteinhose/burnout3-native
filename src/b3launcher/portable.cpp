@@ -1,5 +1,6 @@
 // portable.cpp -- portable mode's moves (portable.h)
 #include "portable.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include "b3port/fileio.h"
 #include "b3port/user_dir.h"
@@ -42,7 +43,7 @@ bool rename_dir(const fs::path& a, const fs::path& b, std::string* why) {
     std::error_code ec;
     for (int attempt = 0; attempt < 5; ++attempt) {
         if (fs::exists(fs::symlink_status(b, ec))) {
-            if (why) *why = utf8(b) + " is there already";
+            if (why) *why = b3settings::fill("{} is there already", {utf8(b)});
             return false;
         }
         fs::rename(a, b, ec);
@@ -51,7 +52,7 @@ bool rename_dir(const fs::path& a, const fs::path& b, std::string* why) {
         ::Sleep(200);
 #endif
     }
-    if (why) *why = "cannot rename " + utf8(a) + " to " + utf8(b.filename()) + ": " + ec.message();
+    if (why) *why = b3settings::fill("cannot rename {} to {}: {}", {utf8(a), utf8(b.filename()), ec.message()});
     return false;
 }
 
@@ -89,9 +90,9 @@ std::optional<std::uint64_t> file_hash(const fs::path& p, Progress* progress, st
 bool copy_file_hashed(const fs::path& from, const fs::path& to, std::uint64_t& hash, std::uintmax_t& size, Progress* progress,
                       std::string* why) {
     std::ifstream in(from, std::ios::binary);
-    if (!in) return (why && (*why = "cannot read " + utf8(from), true)), false;
+    if (!in) return (why && (*why = b3settings::fill("cannot read {}", {utf8(from)}), true)), false;
     std::ofstream out(to, std::ios::binary | std::ios::trunc);
-    if (!out) return (why && (*why = "cannot write " + utf8(to), true)), false;
+    if (!out) return (why && (*why = b3settings::fill("cannot write {}", {utf8(to)}), true)), false;
     std::vector<char> buf(kChunk);
     hash = kFnvOffset;
     size = 0;
@@ -101,14 +102,14 @@ bool copy_file_hashed(const fs::path& from, const fs::path& to, std::uint64_t& h
         if (got == 0) break;
         hash = fnv(hash, buf.data(), got);
         size += got;
-        if (!out.write(buf.data(), std::streamsize(got))) return (why && (*why = "cannot write " + utf8(to) + " (the disk full?)", true)), false;
+        if (!out.write(buf.data(), std::streamsize(got))) return (why && (*why = b3settings::fill("cannot write {} (is the disk full?)", {utf8(to)}), true)), false;
         if (progress) progress->done += got;
     }
     if (in.bad()) return (why && (*why = "cannot read " + utf8(from), true)), false;
     out.flush();
-    if (!out) return (why && (*why = "cannot write " + utf8(to) + " (the disk full?)", true)), false;
+    if (!out) return (why && (*why = b3settings::fill("cannot write {} (is the disk full?)", {utf8(to)}), true)), false;
     out.close();
-    if (!out) return (why && (*why = "cannot write " + utf8(to), true)), false;
+    if (!out) return (why && (*why = b3settings::fill("cannot write {}", {utf8(to)}), true)), false;
     std::error_code ec;
     const auto t = fs::last_write_time(from, ec);   // (the saves' "last saved" and the logs' order)
     if (!ec) fs::last_write_time(to, t, ec);
@@ -197,7 +198,7 @@ std::optional<Plan> plan(bool to_portable, const fs::path& exe_dir, const fs::pa
     Plan p;
     p.to_portable = to_portable;
     if (to_portable) {
-        if (fs::exists(fs::symlink_status(b3io::portable_root(exe_dir), ec))) return no(utf8(b3io::portable_root(exe_dir)) + " is a file, not a folder");
+        if (fs::exists(fs::symlink_status(b3io::portable_root(exe_dir), ec))) return no(b3settings::fill("{} is a file, not a folder", {utf8(b3io::portable_root(exe_dir))}));
         p.from = platform;
         p.to = b3io::portable_dir(exe_dir);
         p.from_top = platform;
@@ -223,8 +224,8 @@ std::optional<Plan> plan(bool to_portable, const fs::path& exe_dir, const fs::pa
                 if (d.native().size() > longest.native().size()) longest = d;
         }
         if (longest.native().size() > path_limit)
-            return no("a path would be too long for Windows (" + std::to_string(longest.native().size()) + " characters, the limit is " +
-                      std::to_string(path_limit) + "): " + utf8(longest) + ". Move the game to a folder with a shorter path, such as C:\\Games\\Burnout 3");
+            return no(b3settings::fill("a path would be too long for Windows ({} characters, the limit is {}): {}. Move the game to a folder with a shorter path, such as C:\\Games\\Burnout 3",
+                          {std::to_string(longest.native().size()), std::to_string(path_limit), utf8(longest)}));
     }
     const fs::path where = p.partial_top.parent_path();
     fs::path probe = where;
@@ -273,11 +274,11 @@ Result move(const Plan& p, Keep keep, const std::string& stamp, Progress* progre
         return r;
     };
     fs::create_directories(p.partial, ec);
-    if (ec || !fs::is_directory(p.partial, ec)) return abort("cannot make " + utf8(p.partial) + (ec ? ": " + ec.message() : std::string()));
+    if (ec || !fs::is_directory(p.partial, ec)) return abort(ec ? b3settings::fill("cannot make {}: {}", {utf8(p.partial), ec.message()}) : b3settings::fill("cannot make {}", {utf8(p.partial)}));
     std::vector<Copied> copied;
     if (fs::is_directory(p.from, ec)) {
         for (fs::recursive_directory_iterator it(p.from, ec), end; it != end; it.increment(ec)) {
-            if (ec) return abort("cannot list " + utf8(p.from) + ": " + ec.message());
+            if (ec) return abort(b3settings::fill("cannot list {}: {}", {utf8(p.from), ec.message()}));
             if (progress && progress->cancel) return abort("cancelled");
             const fs::path rel = it->path().lexically_relative(p.from);
             const fs::path dst = p.partial / rel;
@@ -285,21 +286,21 @@ Result move(const Plan& p, Keep keep, const std::string& stamp, Progress* progre
             const fs::file_status st = it->symlink_status(e);
             if (fs::is_directory(st)) {
                 fs::create_directories(dst, e);
-                if (e) return abort("cannot make " + utf8(dst) + ": " + e.message());
+                if (e) return abort(b3settings::fill("cannot make {}: {}", {utf8(dst), e.message()}));
             } else if (fs::is_regular_file(st)) {
                 Copied c{rel, 0, 0, {}};
                 std::error_code te;
                 c.time = fs::last_write_time(it->path(), te);   // (before the copy: a write during it shows below)
                 std::string w;
-                if (faulty(Fault::kCopy, rel)) return abort("cannot write " + utf8(dst) + " (a test's failure)");
+                if (faulty(Fault::kCopy, rel)) return abort(b3settings::fill("cannot write {} (a test's failure)", {utf8(dst)}));
                 if (!copy_file_hashed(it->path(), dst, c.hash, c.size, progress, &w)) return abort(w);
                 copied.push_back(c);
             } else if (fs::is_symlink(st)) {
                 fs::copy_symlink(it->path(), dst, e);   // (as it is: never followed out of the folder)
-                if (e) return abort("cannot copy the link " + utf8(it->path()) + ": " + e.message());
+                if (e) return abort(b3settings::fill("cannot copy the link {}: {}", {utf8(it->path()), e.message()}));
             }
         }
-        if (ec) return abort("cannot list " + utf8(p.from) + ": " + ec.message());
+        if (ec) return abort(b3settings::fill("cannot list {}: {}", {utf8(p.from), ec.message()}));
     }
     // 2. every file read back: its size and hash as the source's
     if (progress) progress->step = 1;
@@ -309,7 +310,7 @@ Result move(const Plan& p, Keep keep, const std::string& stamp, Progress* progre
         const fs::path dst = p.partial / c.rel;
         const auto h = file_hash(dst, progress, &n);
         if (faulty(Fault::kVerify, c.rel) || !h || *h != c.hash || n != c.size)
-            return abort("the copy of " + utf8(c.rel) + " does not match the original (" + utf8(dst.parent_path()) + "): nothing was moved");
+            return abort(b3settings::fill("the copy of {} does not match the original ({}): nothing was moved", {utf8(c.rel), utf8(dst.parent_path())}));
     }
     // 2b. the source as it was when copied: the same files, sizes and times (a game started from Steam meanwhile, a
     // second launcher, a sync client: anything that wrote there aborts the move, the source as it now is)
@@ -328,8 +329,8 @@ Result move(const Plan& p, Keep keep, const std::string& stamp, Progress* progre
         }
         if (faulty(Fault::kChanged, p.from)) same = false;
         if (!same)
-            return abort("files in " + utf8(p.from) + " changed while they were copied" + (changed.empty() ? std::string() : " (" + utf8(changed) + ")") +
-                         ": nothing was moved; close the game and try again");
+            return abort(changed.empty() ? b3settings::fill("files in {} changed while they were copied: nothing was moved; close the game and try again", {utf8(p.from)})
+                                         : b3settings::fill("files in {} changed while they were copied ({}): nothing was moved; close the game and try again", {utf8(p.from), utf8(changed)}));
     }
     r.files = copied.size();
     for (const Copied& c : copied) r.bytes += c.size;
@@ -341,13 +342,13 @@ Result move(const Plan& p, Keep keep, const std::string& stamp, Progress* progre
     if (!p.to_portable && fs::exists(fs::symlink_status(p.to_top, ec))) {   // off: this computer's own data, set aside
         aside = dated(p.to_top, "aside", stamp);
         std::string w;
-        if (aside.empty() || !rename_dir(p.to_top, aside, &w)) return abort(w.empty() ? "cannot set " + utf8(p.to_top) + " aside" : w);
+        if (aside.empty() || !rename_dir(p.to_top, aside, &w)) return abort(w.empty() ? b3settings::fill("cannot set {} aside", {utf8(p.to_top)}) : w);
     }
     {
         std::string w;
         if (faulty(Fault::kRenameIn, p.partial_top) || !rename_dir(p.partial_top, p.to_top, &w)) {
             if (!aside.empty()) rename_dir(aside, p.to_top, nullptr);   // put back
-            return abort(w.empty() ? "cannot rename " + utf8(p.partial_top) + " to " + utf8(p.to_top.filename()) : w);
+            return abort(w.empty() ? b3settings::fill("cannot rename {} to {}", {utf8(p.partial_top), utf8(p.to_top.filename())}) : w);
         }
     }
     // 4. the folder moved from, under a dated name
@@ -360,8 +361,7 @@ Result move(const Plan& p, Keep keep, const std::string& stamp, Progress* progre
                 // on: the install is portable with a checked copy; the old folder stays where it was (said)
                 r.ok = true;
                 r.aside = aside;
-                r.note = "The old folder " + utf8(p.from_top) + " could not be renamed (" + (w.empty() ? std::string("a test's failure") : w) +
-                         "); it is left as it was and no longer used.";
+                r.note = b3settings::fill("The old folder {} could not be renamed ({}); it is left as it was and no longer used.", {utf8(p.from_top), w.empty() ? std::string("a test's failure") : w});
                 return r;
             }
             // off: appdata/ still there would keep the install portable: the copy undone, this computer's data back
@@ -425,10 +425,10 @@ void clear_record(const fs::path& data_dir) {
 bool remove_old(const fs::path& old_kept, std::string* why) {
     const std::string name = utf8(old_kept.filename());
     const bool ours = name.find(".moved-") != std::string::npos || name.find(".aside-") != std::string::npos;
-    if (old_kept.empty() || !ours) return (why && (*why = "not a folder the move set aside: " + utf8(old_kept), true)), false;
+    if (old_kept.empty() || !ours) return (why && (*why = b3settings::fill("not a folder the move set aside: {}", {utf8(old_kept)}), true)), false;
     std::error_code ec;
     if (!fs::exists(fs::symlink_status(old_kept, ec))) return true;   // gone already
-    if (!b3mod::remove_tree(old_kept)) return (why && (*why = "cannot remove all of " + utf8(old_kept) + " (a file in it open?)", true)), false;
+    if (!b3mod::remove_tree(old_kept)) return (why && (*why = b3settings::fill("cannot remove all of {} (is a file in it open?)", {utf8(old_kept)}), true)), false;
     return true;
 }
 

@@ -243,6 +243,55 @@ void PadSeats::removed(std::uint32_t id) {
     waiting_.erase(std::remove(waiting_.begin(), waiting_.end(), id), waiting_.end());
 }
 
+std::vector<std::uint32_t> PadSeats::order() const {
+    std::vector<std::uint32_t> out;
+    for (std::uint32_t s : seats_)
+        if (s) out.push_back(s);
+    out.insert(out.end(), waiting_.begin(), waiting_.end());
+    return out;
+}
+
+void PadSeats::rekey(const std::vector<std::pair<std::uint32_t, std::uint32_t>>& old_to_new) {
+    const auto to = [&](std::uint32_t id) -> std::uint32_t {
+        for (const auto& [o, n] : old_to_new)
+            if (o == id) return n;
+        return 0;
+    };
+    for (std::uint32_t& s : seats_) s = s ? to(s) : 0;
+    std::vector<std::uint32_t> w;
+    for (std::uint32_t id : waiting_)
+        if (const std::uint32_t n = to(id)) w.push_back(n);
+    waiting_ = std::move(w);
+    for (std::uint32_t& s : seats_)   // a seat emptied: the oldest waiting pad takes it, as removed() does
+        if (s == 0 && !waiting_.empty()) { s = waiting_.front(); waiting_.erase(waiting_.begin()); }
+}
+
+std::vector<std::pair<std::uint32_t, std::uint32_t>> match_pads(const std::vector<PadIdentity>& old, const std::vector<PadIdentity>& now) {
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> out;
+    for (const PadIdentity& o : old) out.emplace_back(o.id, 0);
+    std::vector<bool> used(now.size(), false);
+    // the passes, strongest first: the same path, the same serial, the same vendor and product, any
+    const auto same = [](int pass, const PadIdentity& a, const PadIdentity& b) {
+        switch (pass) {
+        case 0: return !a.path.empty() && a.path == b.path;
+        case 1: return !a.serial.empty() && a.serial == b.serial;
+        case 2: return a.vendor == b.vendor && a.product == b.product;
+        default: return true;
+        }
+    };
+    for (int pass = 0; pass < 4; ++pass)
+        for (std::size_t i = 0; i < old.size(); ++i) {
+            if (out[i].second) continue;
+            for (std::size_t j = 0; j < now.size(); ++j)
+                if (!used[j] && now[j].id && same(pass, old[i], now[j])) {
+                    out[i].second = now[j].id;
+                    used[j] = true;
+                    break;
+                }
+        }
+    return out;
+}
+
 PadSeats::Role PadSeats::role(std::uint32_t id) const {
     if (id == 0) return Role::None;
     if (seats_[0] == id) return Role::Player1;

@@ -62,7 +62,7 @@ struct NightLook {
     // nightlights (§17.2): the projected beam (beam.frag): the spill's inner / outer half angle (deg), falloff d0 (m),
     // the spill's gain, fade start / end (m), dip (deg), lamp height above the ground (m), the hot core's inner / outer
     // half angle (deg) and gain; $B3_NIGHT_SPOT sets them in this order
-    float spot[11] = {12.0f, 34.0f, 16.0f, 2.2f, 45.0f, 75.0f, 2.0f, 0.6f, 3.0f, 9.0f, 5.0f};   // 1.3.0: spill to 34 deg (owner: more spread)
+    float spot[11] = {12.0f, 34.0f, 16.0f, 2.2f, 45.0f, 75.0f, 2.0f, 0.6f, 3.0f, 9.0f, 5.0f};   // 1.3.0: spill to 34 deg (more spread)
     // headbeam (HEADLIGHT BEAMS Shaped, remaster-features §53): the low beam's pattern in the lamp's own frame (degrees from
     // the car's level axis; below is negative): the hotspot's centre, the cut-off's centre and softness, the hotspot's
     // and the spread's half widths (sigma) across and up / down, their gains, falloff d0 (m), fade start / end (m), the
@@ -154,6 +154,7 @@ struct NightStreet {
     // point. It lights from its point nearest each pixel and glows as that rectangle
     float lens[2] = {0, 0}, along[3] = {1, 0, 0};
     int unit = -1;   // nightlights5: the track unit its geometry is in (its glow drawn while the game draws the unit; -1 always)
+    bool head_glow = false;   // headtint: a street lamp's drawn head: a soft halo in the head's own flat shape (no ball)
     bool glow = true;   // nightlights6: its glow sprite drawn (a file's `light=beam` head: the pool alone)
     // nightwin2: a lights file's head (heads=): its pool a square in the lens' shape (the lens: the head seen from above);
     // head_lens / head_along: that footprint, found for every atlas head (build_lamps), used by the file's heads alone
@@ -250,7 +251,7 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
                  std::set<std::array<int, 3>>* head_cells = nullptr,   // (lampsign: the heads' faces' cells, kHeadCell apart)
                  bool flat_heads = false,   // (flathead: a head square no face is in: lamps painted on larger faces)
                  std::set<std::array<int, 3>>* painted_cells = nullptr);   // (painttube: the painted squares' cells; null: head_cells)
-// flathead (the owner's EU/C2 petrol station: round ceiling lights painted on the canopy's one big face): with
+// flathead (EU/C2 petrol station: round ceiling lights painted on the canopy's one big face): with
 // `flat_heads` (a lights file's heads, build_head_lamps), a head square of the first kHeadMain on its texture that no
 // triangle's middle falls in -- painted on faces larger than itself -- gets a lamp wherever its UV centre lies on a face
 // of the texture (each repeat of the texture over a face its own; lamps kFlatHeadMerge apart at least), kFlatHeadOut out
@@ -258,7 +259,7 @@ void build_lamps(const b3asset::Model& m, const std::string& region, const std::
 // aimed that way; the square's footprint on the face its pool's size and, on a face that fits it, its cells (the glow;
 // on a larger face the glow is painttube's, below)
 constexpr float kFlatHeadMerge = 0.5f, kFlatHeadOut = 0.1f;
-// paintfit (the owner's AS/C2 HK_Midparking2: two fluorescent tubes painted on a car park ceiling tiled over big faces, 2
+// paintfit (AS/C2 HK_Midparking2: two fluorescent tubes painted on a car park ceiling tiled over big faces, 2
 // rects, 0 lamps): "faces of its own" are faces that fit the square -- a triangle whose UV extent, in the repeat of its
 // middle, lies within the square grown by kHeadFit of its size each way; a larger face whose middle falls in the square
 // by chance (the ceiling's big tiled triangles: 11-47 m on AS/C2 and US/M1) no longer counts, so the square's painted
@@ -267,10 +268,10 @@ constexpr float kFlatHeadMerge = 0.5f, kFlatHeadOut = 0.1f;
 constexpr float kHeadFit = 0.5f, kHeadPaintFace = 2.0f;
 bool head_face_fits(const float uv[4], float ulo, float uhi, float vlo, float vhi);
 // painted (lamps=painted): those lamps for every head of the first squares, faces of its own or not; its own faces then
-// glow but make no lamp and go through none of the fitting rules (the owner's R_tunnel_A: the panels painted along long
+// glow but make no lamp and go through none of the fitting rules (R_tunnel_A: the panels painted along long
 // strip faces whose UVs run across the texture -- a triangle's middle in a square by chance -- lit whole, half or not,
 // with lamps beside them; R_tunnel2's red lights)
-// headfoot (the owner's US/C1 WF_OrnateLamp1: the ring at the post's foot shares the globes' spot of the texture and glowed,
+// headfoot (US/C1 WF_OrnateLamp1: the ring at the post's foot shares the globes' spot of the texture and glowed,
 // and the post's lamp hung under it): also with `flat_heads`, a texture's head faces grouped into pieces (touching,
 // kHeadTouch) and the pieces into posts (their middles kFootPost or less apart across); a piece whose top is more than
 // kFootDrop below the bottom of its post's highest piece -- the foot -- neither glows nor makes or places a lamp
@@ -291,14 +292,14 @@ constexpr float kHeadBox = 0.3f;
 // face the first two kept, and make no lamp themselves (Chicago's GrnLpst_New: the piece under the head takes one spot
 // of the texture its pole's foot shares -- the foot is no lamp)
 constexpr int kHeadMain = 2;
-// tunnelpanel (the owner's EU/C3 R_tunnel_A: four squares on the tunnel's light panels, the fourth -- a panel of its own,
+// tunnelpanel (EU/C3 R_tunnel_A: four squares on the tunnel's light panels, the fourth -- a panel of its own,
 // used alone over a long stretch -- taken as an add-on, so it neither glowed nor lit there): a square after the first two
 // is an add-on only when it is small beside them -- its UV area under kAddonArea of the smaller of the first two (the add-
 // ons drawn so far, Chicago's lens and under-head pieces, are a tenth or less); a larger one is a head of its own
 constexpr float kAddonArea = 0.25f;
 constexpr std::uint32_t kHeadWin = 0xFFFFFFu;
 constexpr std::uint8_t kHeadState = 3;
-// painttube (the owner's AS/C2 car park tubes, HK_Midparking2 / 5 with lamps=painted: the glow a blotchy, burnt-out blob
+// painttube (AS/C2 car park tubes, HK_Midparking2 / 5 with lamps=painted: the glow a blotchy, burnt-out blob
 // with holes): where a head square is painted on a larger face of its texture -- one that does not fit the square
 // (kHeadFit) and is kHeadPaintFace or more -- its glow has cells of its own state, kHeadPaintedState, where the square
 // shows on such a face (every triangle, every repeat, sampled kPaintCellStep apart, edges too, each sample's kPaintCell cells
@@ -310,7 +311,7 @@ constexpr std::uint8_t kHeadState = 3;
 constexpr std::uint8_t kHeadPaintedState = 4;
 constexpr float kPaintCellStep = 0.12f, kPaintCellPad = 0.09f;   // (each sample's cell and those within the pad: half the step's diagonal, a bit more)
 // (the painted cells kPaintCell apart, keyed with face 1 -- window_key(kHeadWin, cell, 1, 0, 0) -- four times fewer on a
-// ceiling than kHeadCell's: the owner's AS/C2, 1.35M head cells before, past the table's 1 << 20 slots, now ~0.4M)
+// ceiling than kHeadCell's: AS/C2, 1.35M head cells before, past the table's 1 << 20 slots, now ~0.4M)
 constexpr float kPaintCell = 0.5f;
 // nightlights6 (the region rule): the lights files' lamp heads (later layers over earlier ones, texture by texture), the
 // region table without those textures (the port's own scan then leaves them alone), and the heads' lamps -- one a piece,
@@ -319,7 +320,7 @@ struct LampHeads {
     std::map<std::string, const LightLine*> lines;   // (the texture's last line with heads=)
 };
 LampHeads lamp_heads(const std::vector<const LightsFile*>& layers, const std::string& version);
-// beamaim (the owner's AS sign floodlights: hoods below the signs, set light=beam aim=up, lit the sky): a beam head aimed
+// beamaim (AS sign floodlights: hoods below the signs, set light=beam aim=up, lit the sky): a beam head aimed
 // up aims its lamp at the nearest point of a large face (a triangle of kBoardArea m2 or more: a board, not the hood, its
 // arm or the scaffold's struts) within kBoardReach of it, at least kBoardRise (the sine) above the level, the face turned
 // towards the lamp (|cos| kBoardFacing or more) -- the point nearest kBoardLift above the lamp (the AS hoods stand level
@@ -395,17 +396,26 @@ int select_far_lamps(const std::vector<NightStreet>& lamps, const float eye[3], 
 int select_areas(const std::vector<NightStrip>& strips, const std::vector<NightRect>& rects, const float eye[3], const float vp[16], int cap,
                  b3gfx::FrameParams::Night::Area* out);
 
-// nightlights2 (layered, Fable's review): a place's lights files, each applied over the ones before it, the lowest first:
+// nightlights2 (layered, review): a place's lights files, each applied over the ones before it, the lowest first:
 // the port's own (<program folder>/lights; macOS: also the app's Contents/Resources/lights), the active mods' [lights]
 // folders (set_mod_lights_folders: in load order, the highest priority first; applied the lowest first, so a higher one
 // goes over it), the player's own (<user data folder>/lights), then $B3_NIGHT_LIGHT_FILES_DIR. A file's change / remove
 // lines match the lights as they stand before it, so a player's file can change or remove a shipped light. None with
 // $B3_NIGHT_LIGHT_FILES=0.
+// lightsbake: a path naming a built-in lights file (lights_baked.h) -- "baked:<region>/<place>.lights"
+inline constexpr const char* kBakedPrefix = "baked:";
 std::vector<std::string> find_lights_files(const std::string& route);
 std::string user_lights_file(const std::string& route);   // where the player's own file for the place is (or would be)
 // the layers read and parsed, in order (a file not read or not a lights file left out; `log`: a line for each, and each
 // line of a file not understood)
 struct LightsLayer { std::string path; LightsFile file; };
+// lightshare (the rule: a texture done on one place is done on every place of the region that uses it): the
+// texture lines of the region's other places' files -- in every lights folder (the layers' and `extra_roots`), not
+// this place's own --, the oldest file first (a texture in two of them: the latest saved wins), lines for every version
+// (no only=) alone. The lowest layer: a place's own texture line goes over it. Cells and lights stay with their place.
+LightsFile shared_texture_lines(const std::string& route, const std::vector<std::string>& extra_roots = {},
+                                std::vector<std::string>* from = nullptr);
+constexpr const char* kSharedLayerPath = "(textures from the region's other places)";
 std::vector<LightsLayer> read_lights_layers(const std::string& route, std::vector<std::string>* log = nullptr);
 void set_mod_lights_folders(std::vector<std::string> folders);
 // a larger file is not read (a mod's file is not trusted); nightlights6: 8 MB (a place's drawn windows can pass 1 MB), the
@@ -429,7 +439,10 @@ struct WindowLook {
     std::uint8_t lamp_light = 0, lamp_aim = 0;
     bool lamp_painted = false;                            // (painted: lamps=painted)
     float lamp_rgb[3] = {1.0f, 0.86f, 0.66f};   // (nightwin2: a lamp head's glow, its lampcolour=; the warm white)
+    bool lamp_rgb_set = false;                  // (its lampcolour= given: else its lamp's tint in the region's table, tint_lamp_heads)
     float sign_level = 1.0f;
+    bool auto_rects = false;   // (autowin: rects found by window_detect, no file's: the lights editor shows them as such)
+    bool auto_dark = false;    // (autowin, dark_unclear: no clear reading and no file's rects or grid: left dark)
     bool operator==(const WindowLook&) const = default;
 };
 using WindowLooks = std::map<std::string, WindowLook>;
@@ -463,10 +476,10 @@ struct WindowTable {
     std::map<std::string, std::pair<int, int>> rect_at;   // (the block's first texel, windows); the signs follow the windows
     std::map<std::string, int> sign_count;
 };
-// nightlights6 (Fable's review: a small file of runs could ask for gigabytes): the rectangles' table at most this many
+// nightlights6 (review: a small file of runs could ask for gigabytes): the rectangles' table at most this many
 // texels (16 MB); a texture whose block would pass it stays on the grid (one log line)
 constexpr int kMaxWinTableTexels = 1 << 22;
-// the owner's pick (the mask bake): a texture's panes as a grid -- per cell of G x G the windows reaching into it and the
+// the pick (the mask bake): a texture's panes as a grid -- per cell of G x G the windows reaching into it and the
 // signs, kGridPanes each (16-bit numbers + 1; 0 none); G 32 .. kMaxGrid, the smallest with no crowded cell. The shader
 // fetches one cell and tests those panes (emissive.frag rect_hit). A block: a header texel (G), the windows' grid (two
 // texels a cell: four pane numbers), the signs' grid, then two texels a rectangle. kMaxWinTableTexels bounds the whole
@@ -475,10 +488,35 @@ constexpr int kGridPanes = 4, kMaxGrid = 256;   // (4: two texels a cell and sid
 static_assert(2 * 1024 + 1 < 65536, "a pane's number + 1 is 16-bit (kMaxWinRects windows + as many signs)");
 // nightlights6: the looks' window rectangles into the table (after build_window_table)
 void add_window_rects(const WindowLooks& looks, WindowTable& out);
+// headtint: a drawn lamp head (heads=) without a lampcolour= takes the tint its post has in the region's lamp table (sodium
+// orange for the street posts, warm white for the town lamps), its light and its glow alike; both head_strength() times as
+// strong. lamp_table_tint: the table's tint for a texture (null: not in it, the warm white)
+const float* lamp_table_tint(const std::string& region, const std::string& texture);
+constexpr float kWindowsLit = 0.58f, kWindowsLevel = 1.2f;   // winbright: a lights file's windows texture: its lit share (without its own lit=), its level's scale
+void tint_lamp_heads(const std::string& region, WindowLooks& looks);
+inline float head_strength() {
+    static const float s = [] { const char* e = std::getenv("B3_NIGHT_HEADS"); const float v = e ? float(std::atof(e)) : 0.0f; return v > 0.0f ? v : 1.8f; }();
+    return s;
+}
 // lampsign: the heads' cells into the table's keys (after build_window_table; the keys grow as needed)
 void add_head_cells(const std::set<std::array<int, 3>>& cells, WindowTable& out, std::uint8_t state = kHeadState);
 // the layers' cells lines (later layers over earlier ones, cell by cell) as a table
 void build_window_table(const std::vector<const LightsFile*>& layers, const std::string& version, WindowTable& out);
+// autowin (2026-12-14): a windows facade ('%', or a lights file's "windows") with no rectangles of its own in the files
+// gets the panes window_detect finds in its SD texture (the game's own, not an HD pack's: an HD replacement keeps its UV
+// layout) when the reading is clear -- confidence (the reading's score per pane: about one size, pane-shaped, in rows
+// and columns) at least kAutoWindowsMinConfidence; else it stays dark (autowin_mode 2, the default; 1: the grid). The same result for the same texels
+// (deterministic), each texture read once per process (cached by name and texels). A file's rects, or its grid=, win.
+constexpr float kAutoWindowsMinConfidence = 0.6f;
+struct AutoWindows { std::vector<std::array<float, 4>> rects; float confidence = 0; std::string kind; };
+AutoWindows auto_windows(const b3asset::Texture& tx, const std::vector<std::array<float, 4>>& not_windows = {});
+// every such texture of `textures` (the fixture list after the files' texture lines) into `looks`; how many got panes.
+// dark_unclear: one with no clear reading is left dark (auto_dark) instead of lit by the grid
+int add_auto_windows(const std::vector<const b3asset::Texture*>& textures, const std::vector<std::string>& list, WindowLooks& looks,
+                     bool dark_unclear = false);
+// $B3_NIGHT_AUTOWIN: 0 off (the default: the grid for every texture without rects, as before autowin; the editor's cells
+// are on that grid), 1 clear readings' panes and the grid for the rest, 2 clear readings' panes and the rest dark
+int autowin_mode(const char* env);
 // a draw's windows from the looks and the table (after fixture_tag, with the mode it gave: a windows draw only)
 void window_tag(b3gfx::DrawItem& it, std::uint8_t mode, const std::string& name, const WindowLooks& looks, const WindowTable& table);
 

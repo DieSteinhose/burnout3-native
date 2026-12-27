@@ -28,15 +28,16 @@ void CB3VehiclePhysics::DetachAll(bool bFlap)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CC3B0(b3host::gp<void> self, bool a0) { self.cast<CB3VehiclePhysics>()->DetachAll(a0); }
+void b3direct_001CC3B0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<CB3VehiclePhysics>()->DetachAll(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3VehicleDeform::GetFlyingObjectIndex(CB3VehicleData* p0, EVehicleFlyingBit p1) -> decltype(GetFlyingObjectIndex(p0, p1)) { return b3host::call_guest<decltype(GetFlyingObjectIndex(p0, p1))>(0x003E7600u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetFlyingObjectIndex__16CB3VehicleDeformFP14CB3VehicleData17EVehicleFlyingBit
+inline auto CB3VehicleDeform::GetFlyingObjectIndex(CB3VehicleData* p0, EVehicleFlyingBit p1) -> decltype(GetFlyingObjectIndex(p0, p1)) { return b3host::guest_fn<decltype(GetFlyingObjectIndex(p0, p1))(decltype(p0), decltype(p1)), 0x003E7600u>::call(p0, p1); }   // GetFlyingObjectIndex__16CB3VehicleDeformFP14CB3VehicleData17EVehicleFlyingBit
 static const bool b3reg_1_003E7600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3VehicleData*, EVehicleFlyingBit) -> decltype(CB3VehicleDeform::GetFlyingObjectIndex(std::declval<CB3VehicleData*>(), std::declval<EVehicleFlyingBit>()))>(&CB3VehicleDeform::GetFlyingObjectIndex)), 0x003E7600u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehiclePhysics_001CC3B0[] = {
-    B3_NATIVE_ROW("DetachAll__17CB3VehiclePhysicsFb", 0x001CC3B0u, 268u, b3gen_001CC3B0, matched),
+    B3_NATIVE_ROW_D("DetachAll__17CB3VehiclePhysicsFb", 0x001CC3B0u, 268u, b3gen_001CC3B0, matched, b3direct_001CC3B0, "PI:V"),
 };

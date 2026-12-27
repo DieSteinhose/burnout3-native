@@ -78,9 +78,10 @@ using namespace b3gen_func_003F8AA0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003F8AA0(b3host::gp<void> a0, b3host::ps2_ulong a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, int a5, int a6) { func_003F8AA0(a0.cast<void>(), a1, a2.cast<void>(), a3.cast<UnkStruct_003F8AA0_a3>(), a4.cast<UnkStruct_003F8AA0_t0>(), a5, a6); }
 static const bool b3reg_0_003F8AA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, b3host::ps2_ulong, void *, UnkStruct_003F8AA0_a3 *, UnkStruct_003F8AA0_t0 *, int, int) -> decltype(func_003F8AA0(std::declval<void *>(), std::declval<b3host::ps2_ulong>(), std::declval<void *>(), std::declval<UnkStruct_003F8AA0_a3 *>(), std::declval<UnkStruct_003F8AA0_t0 *>(), std::declval<int>(), std::declval<int>()))>(&func_003F8AA0)), 0x003F8AA0u);   // native2: callback address
+void b3direct_003F8AA0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d, std::uint64_t a5_d, std::uint64_t a6_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; const int a5 = b3host::detail::from_image<int>(a5_d); const int a6 = b3host::detail::from_image<int>(a6_d); func_003F8AA0(a0.cast<void>(), a1, a2.cast<void>(), a3.cast<UnkStruct_003F8AA0_a3>(), a4.cast<UnkStruct_003F8AA0_t0>(), a5, a6); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003F8AA0[] = {
-    B3_NATIVE_ROW("func_003F8AA0", 0x003F8AA0u, 348u, b3gen_003F8AA0, matched),
+    B3_NATIVE_ROW_D("func_003F8AA0", 0x003F8AA0u, 348u, b3gen_003F8AA0, matched, b3direct_003F8AA0, "GIGPPII:V"),
 };

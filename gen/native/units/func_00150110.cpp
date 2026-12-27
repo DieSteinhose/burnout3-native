@@ -23,14 +23,15 @@ using namespace b3gen_func_00150110;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00150110(b3host::gp<void> a0) { func_00150110(a0.cast<CB3RaceCar>()); }
 static const bool b3reg_0_00150110 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3RaceCar *) -> decltype(func_00150110(std::declval<CB3RaceCar *>()))>(&func_00150110)), 0x00150110u);   // native2: callback address
+void b3direct_00150110(const void* a0_d) { b3host::hp a0{a0_d}; func_00150110(a0.cast<CB3RaceCar>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3RaceCar::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00152770u, b3host::ptr_arg(this)); }   // Update__10CB3RaceCarFv
+inline auto CB3RaceCar::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00152770u>::call(this); }   // Update__10CB3RaceCarFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00150110[] = {
-    B3_NATIVE_ROW("func_00150110", 0x00150110u, 8u, b3gen_00150110, matched),
+    B3_NATIVE_ROW_D("func_00150110", 0x00150110u, 8u, b3gen_00150110, matched, b3direct_00150110, "P:V"),
 };

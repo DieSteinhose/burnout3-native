@@ -87,7 +87,9 @@ native_play: mods: my-script: script loaded (0 replaced, 2 wrapped, 1 settings, 
   `b3.call` or `call:next()`, nor another script's hooks the game reaches meanwhile) may add up
   to 1 second per VBlank (10 seconds for the main chunk and `on_load`), wall clock. This is for what the budget cannot
   count: time inside Lua's C library, where no instruction runs (a pattern that backtracks, as several `.-` on a long
-  string). It is looked at by the budget's count, at each memory allocation and at each step of a pattern search; past
+  string, `table.move` over a huge range). It is looked at by the budget's count, at each memory allocation, at each
+  step of a pattern search, at each element the table library reads or writes, at each read of `load`'s reader and in
+  the comparisons of a plain `string.find`; past
   it the script is stopped as past its budget (`it ran for more than 1000 ms in one VBlank (its time limit: ...)`). A
   script within its budget is far from it, so it never changes a run that plays back.
 - **Memory.** Its Lua state may hold up to `memory` megabytes; past that, the allocation fails, and the script is
@@ -101,8 +103,25 @@ its drawing ends, its Lua state is closed. The game goes on. With Developer mods
 (hot reload, below).
 
 What the budget does not see, the time limit and the memory cap bound: a single call into Lua's C library runs no
-instruction (`table.concat` and the like are bounded by the memory cap; a pattern search, by the time limit).
-`string.rep` gives `""` at once when the result is empty and refuses a result larger than the memory cap.
+instruction (`table.concat` and the like are bounded by the memory cap; a pattern search and the table library's loops,
+by the time limit). `string.rep` gives `""` at once when the result is empty and refuses a result larger than the memory
+cap.
+
+**No finalizers.** `setmetatable` refuses a metatable with a `__gc` field: Lua runs a finalizer with the budget's count
+off, so one that does not end could not be stopped. (A `__gc` added to a metatable after `setmetatable` is never called,
+as in plain Lua.) `__close` (to-be-closed variables) works and is counted as usual.
+
+**The game's own errors are not the script's.** When the game's code a script called (`b3.call`, `call:next()`) ends
+with an error, or the game ends a thread or the run while inside it, a `pcall` in the script does not catch it: the
+script's call is ended there and the game goes on as if no script had been there. A fatal error of the game also stops
+the script; the others do not.
+
+**One game thread at a time.** While a script is inside the game's code it called and that code waits, another game
+thread may reach one of its hooks or callbacks: that one runs without the script (the game's call as without the mod),
+counted in the log (the 1st, 10th, 100th, ... and the total at the end). **A known limit:** a script has one Lua state for every
+game thread, so a hook on a function another game thread runs is skipped for as long as a call of the script into the
+game's code is waiting (most scripts never see it: the game's own main thread runs nearly every function). A state per
+game thread would lift it, at the price of a script's callbacks running interleaved; it is not planned now.
 
 ## Determinism
 

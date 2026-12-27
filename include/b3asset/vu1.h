@@ -95,6 +95,7 @@ public:
     Vu1Stats stats;
 
 private:
+    friend struct Vu1AotAccess;   // perfparticles: the generated particle program runs on this state (src/b3asset/vu1_aot_rt.h)
     struct PendingFlags { std::uint64_t ready; std::uint32_t mac, status; };
     struct PendingClip { std::uint64_t ready; std::uint32_t bits; };
     VuMemory& mem_;

@@ -44,15 +44,19 @@ void CB3SoundRaceCarManager::RelinquishRaceCar(CB3SoundRaceCar* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002ED680(b3host::gp<void> self) { return self.cast<CB3SoundRaceCarManager>()->Prepare(); }
+std::uint64_t b3direct_002ED680(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundRaceCarManager>()->Prepare())); }
 void b3gen_002ED3D0(b3host::gp<void> self) { self.cast<CB3SoundRaceCarManager>()->Release(); }
+void b3direct_002ED3D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundRaceCarManager>()->Release(); }
 void b3gen_002EEFC0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3SoundRaceCarManager>()->RelinquishRaceCar(a0.cast<CB3SoundRaceCar>()); }
+void b3direct_002EEFC0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3SoundRaceCarManager>()->RelinquishRaceCar(a0.cast<CB3SoundRaceCar>()); }
 void b3gen_002ED3C0(b3host::gp<void> self) { self.cast<CB3SoundRaceCarManager>()->Destruct(); }
+void b3direct_002ED3C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundRaceCarManager>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundRaceCarManager[] = {
-    B3_NATIVE_ROW("Prepare__22CB3SoundRaceCarManagerFv", 0x002ED680u, 8u, b3gen_002ED680, matched),
-    B3_NATIVE_ROW("Release__22CB3SoundRaceCarManagerFv", 0x002ED3D0u, 8u, b3gen_002ED3D0, matched),
-    B3_NATIVE_ROW("RelinquishRaceCar__22CB3SoundRaceCarManagerFP15CB3SoundRaceCar", 0x002EEFC0u, 20u, b3gen_002EEFC0, matched),
-    B3_NATIVE_ROW("Destruct__22CB3SoundRaceCarManagerFv", 0x002ED3C0u, 8u, b3gen_002ED3C0, matched),
+    B3_NATIVE_ROW_D("Prepare__22CB3SoundRaceCarManagerFv", 0x002ED680u, 8u, b3gen_002ED680, matched, b3direct_002ED680, "P:I"),
+    B3_NATIVE_ROW_D("Release__22CB3SoundRaceCarManagerFv", 0x002ED3D0u, 8u, b3gen_002ED3D0, matched, b3direct_002ED3D0, "P:V"),
+    B3_NATIVE_ROW_D("RelinquishRaceCar__22CB3SoundRaceCarManagerFP15CB3SoundRaceCar", 0x002EEFC0u, 20u, b3gen_002EEFC0, matched, b3direct_002EEFC0, "PP:V"),
+    B3_NATIVE_ROW_D("Destruct__22CB3SoundRaceCarManagerFv", 0x002ED3C0u, 8u, b3gen_002ED3C0, matched, b3direct_002ED3C0, "P:V"),
 };

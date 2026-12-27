@@ -115,9 +115,10 @@ using namespace b3gen_func_00162BF0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00162BF0(b3host::gp<void> a0) { return UpdateNodes__15CB3TrafficParamFv(a0.cast<UnkStruct_00162BF0>()); }
 static const bool b3reg_0_00162BF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00162BF0 *) -> decltype(UpdateNodes__15CB3TrafficParamFv(std::declval<UnkStruct_00162BF0 *>()))>(&UpdateNodes__15CB3TrafficParamFv)), 0x00162BF0u);   // native2: callback address
+std::uint64_t b3direct_00162BF0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(UpdateNodes__15CB3TrafficParamFv(a0.cast<UnkStruct_00162BF0>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00162BF0[] = {
-    B3_NATIVE_ROW("UpdateNodes__15CB3TrafficParamFv", 0x00162BF0u, 656u, b3gen_00162BF0, matched),
+    B3_NATIVE_ROW_D("UpdateNodes__15CB3TrafficParamFv", 0x00162BF0u, 656u, b3gen_00162BF0, matched, b3direct_00162BF0, "G:I"),
 };

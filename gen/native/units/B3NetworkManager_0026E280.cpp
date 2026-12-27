@@ -46,9 +46,10 @@ using namespace b3gen_B3NetworkManager_0026E280;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026E280(bool a0, b3host::gp<void> a1, b3host::gp<void> a2) { ReplayBodyMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv(a0, a1.cast<UnkStruct_Rbm_msg>(), a2.cast<void>()); }
 static const bool b3reg_0_0026E280 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool, UnkStruct_Rbm_msg *, void *) -> decltype(ReplayBodyMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv(std::declval<bool>(), std::declval<UnkStruct_Rbm_msg *>(), std::declval<void *>()))>(&ReplayBodyMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv)), 0x0026E280u);   // native2: callback address
+void b3direct_0026E280(std::uint64_t a0_d, const void* a1_d, const void* a2_d) { const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; ReplayBodyMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv(a0, a1.cast<UnkStruct_Rbm_msg>(), a2.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager_0026E280[] = {
-    B3_NATIVE_ROW("ReplayBodyMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv", 0x0026E280u, 196u, b3gen_0026E280, matched),
+    B3_NATIVE_ROW_D("ReplayBodyMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv", 0x0026E280u, 196u, b3gen_0026E280, matched, b3direct_0026E280, "IPP:V"),
 };

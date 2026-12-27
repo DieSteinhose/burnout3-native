@@ -60,3 +60,4 @@ using namespace b3gen_memMgrSize;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00222300(b3host::gp<void> a0, int a1) { return GetBlockSize__19CB3MemoryManagerPS2CF14EB3MemoryBlock(a0.cast<UnkStruct_mm>(), a1); }
 static const bool b3reg_0_00222300 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_mm *, int) -> decltype(GetBlockSize__19CB3MemoryManagerPS2CF14EB3MemoryBlock(std::declval<UnkStruct_mm *>(), std::declval<int>()))>(&GetBlockSize__19CB3MemoryManagerPS2CF14EB3MemoryBlock)), 0x00222300u);   // native2: callback address
+std::uint64_t b3direct_00222300(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(GetBlockSize__19CB3MemoryManagerPS2CF14EB3MemoryBlock(a0.cast<UnkStruct_mm>(), a1))); }

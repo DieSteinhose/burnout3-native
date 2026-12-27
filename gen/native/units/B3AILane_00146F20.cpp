@@ -120,9 +120,10 @@ using namespace b3gen_B3AILane_00146F20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00146F20(b3host::gp<void> self, b3host::gp<void> a0, signed char a1) { return b3host::gp<void>(self.cast<b3gen_B3AILane_00146F20::CB3AILane>()->UpdateDrivableSegmentIndex(a0.cast<unsigned short>(), a1)); }
+const void* b3direct_00146F20(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const signed char a1 = b3host::detail::from_image<signed char>(a1_d); return b3host::hptr(self.cast<b3gen_B3AILane_00146F20::CB3AILane>()->UpdateDrivableSegmentIndex(a0.cast<unsigned short>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AILane_00146F20[] = {
-    B3_NATIVE_ROW("UpdateDrivableSegmentIndex__9CB3AILaneFPUsSc", 0x00146F20u, 604u, b3gen_00146F20, matched),
+    B3_NATIVE_ROW_D("UpdateDrivableSegmentIndex__9CB3AILaneFPUsSc", 0x00146F20u, 604u, b3gen_00146F20, matched, b3direct_00146F20, "GPI:P"),
 };

@@ -328,4 +328,17 @@ TEST(rows_for_the_panel) {
 
 }  // namespace
 
+// readfix (N17 / N18): an earlier version's long-named folder's better marks are kept (each mark on its own)
+TEST(merge_marks_keeps_the_better) {
+    using namespace b3replay::speedrun;
+    Best now, old;
+    now.time = 100; now.splits = {50, 50}; now.best_lap = 45;
+    old.time = 95; old.splits = {48, 47}; old.best_lap = 46;
+    CHECK(merge_marks(now, old));
+    CHECK(now.time == 95 && now.splits.size() == 2 && now.splits[0] == 48 && now.best_lap == 45);
+    CHECK(!merge_marks(now, old));   // (nothing better left)
+    Best none;
+    CHECK(!merge_marks(now, none) && now.time == 95);
+}
+
 TEST_MAIN("the speedrun timer (src/b3replay/speedrun.h)")

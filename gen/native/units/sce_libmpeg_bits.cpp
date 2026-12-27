@@ -253,33 +253,42 @@ using namespace b3gen_sce_libmpeg_bits;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001073F8(b3host::gp<void> a0, unsigned int a1) { _sendIpuCommand(a0.cast<UnkStruct_sceMpegData>(), a1); }
 static const bool b3reg_0_001073F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *, unsigned int) -> decltype(_sendIpuCommand(std::declval<UnkStruct_sceMpegData *>(), std::declval<unsigned int>()))>(&_sendIpuCommand)), 0x001073F8u);   // native2: callback address
+void b3direct_001073F8(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); _sendIpuCommand(a0.cast<UnkStruct_sceMpegData>(), a1); }
 void b3gen_00107428(b3host::gp<void> a0) { _waitIpuIdle(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_00107428 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_waitIpuIdle(std::declval<UnkStruct_sceMpegData *>()))>(&_waitIpuIdle)), 0x00107428u);   // native2: callback address
+void b3direct_00107428(const void* a0_d) { b3host::hp a0{a0_d}; _waitIpuIdle(a0.cast<UnkStruct_sceMpegData>()); }
 b3host::ps2_ulong b3gen_00107590(b3host::gp<void> a0) { return static_cast<b3host::ps2_ulong>(_waitIpuIdle64(a0.cast<UnkStruct_sceMpegData>())); }
 static const bool b3reg_0_00107590 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_waitIpuIdle64(std::declval<UnkStruct_sceMpegData *>()))>(&_waitIpuIdle64)), 0x00107590u);   // native2: callback address
+std::uint64_t b3direct_00107590(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(_waitIpuIdle64(a0.cast<UnkStruct_sceMpegData>())))); }
 unsigned int b3gen_00107988(b3host::gp<void> a0, int a1) { return _peepBit(a0.cast<UnkStruct_sceMpegData>(), a1); }
 static const bool b3reg_0_00107988 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *, int) -> decltype(_peepBit(std::declval<UnkStruct_sceMpegData *>(), std::declval<int>()))>(&_peepBit)), 0x00107988u);   // native2: callback address
+std::uint64_t b3direct_00107988(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_peepBit(a0.cast<UnkStruct_sceMpegData>(), a1))); }
 void b3gen_00107AA8(b3host::gp<void> a0, int a1) { _flushBuf(a0.cast<UnkStruct_sceMpegData>(), a1); }
 static const bool b3reg_0_00107AA8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *, int) -> decltype(_flushBuf(std::declval<UnkStruct_sceMpegData *>(), std::declval<int>()))>(&_flushBuf)), 0x00107AA8u);   // native2: callback address
+void b3direct_00107AA8(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); _flushBuf(a0.cast<UnkStruct_sceMpegData>(), a1); }
 unsigned int b3gen_00107BB8(b3host::gp<void> a0, int a1) { return _nextBit(a0.cast<UnkStruct_sceMpegData>(), a1); }
 static const bool b3reg_0_00107BB8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *, int) -> decltype(_nextBit(std::declval<UnkStruct_sceMpegData *>(), std::declval<int>()))>(&_nextBit)), 0x00107BB8u);   // native2: callback address
+std::uint64_t b3direct_00107BB8(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_nextBit(a0.cast<UnkStruct_sceMpegData>(), a1))); }
 void b3gen_00107D28(b3host::gp<void> a0) { _nextStartCode(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_00107D28 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_nextStartCode(std::declval<UnkStruct_sceMpegData *>()))>(&_nextStartCode)), 0x00107D28u);   // native2: callback address
+void b3direct_00107D28(const void* a0_d) { b3host::hp a0{a0_d}; _nextStartCode(a0.cast<UnkStruct_sceMpegData>()); }
 int b3gen_0010A138(b3host::gp<void> a0, b3host::gp<void> a1) { return _dispatchMpegCallback(a0.cast<UnkStruct_sceMpeg>(), a1.cast<int>()); }
 static const bool b3reg_0_0010A138 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, int *) -> decltype(_dispatchMpegCallback(std::declval<UnkStruct_sceMpeg *>(), std::declval<int *>()))>(&_dispatchMpegCallback)), 0x0010A138u);   // native2: callback address
+std::uint64_t b3direct_0010A138(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(_dispatchMpegCallback(a0.cast<UnkStruct_sceMpeg>(), a1.cast<int>()))); }
 int b3gen_0010A1B0(b3host::gp<void> a0) { return _dispatchMpegCbNodata(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_0010A1B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(_dispatchMpegCbNodata(std::declval<UnkStruct_sceMpeg *>()))>(&_dispatchMpegCbNodata)), 0x0010A1B0u);   // native2: callback address
+std::uint64_t b3direct_0010A1B0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_dispatchMpegCbNodata(a0.cast<UnkStruct_sceMpeg>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libmpeg_bits[] = {
-    B3_NATIVE_ROW("_sendIpuCommand", 0x001073F8u, 44u, b3gen_001073F8, sce),
-    B3_NATIVE_ROW("_waitIpuIdle", 0x00107428u, 360u, b3gen_00107428, sce),
-    B3_NATIVE_ROW("_waitIpuIdle64", 0x00107590u, 388u, b3gen_00107590, sce),
-    B3_NATIVE_ROW("_peepBit", 0x00107988u, 284u, b3gen_00107988, sce),
-    B3_NATIVE_ROW("_flushBuf", 0x00107AA8u, 268u, b3gen_00107AA8, sce),
-    B3_NATIVE_ROW("_nextBit", 0x00107BB8u, 364u, b3gen_00107BB8, sce),
-    B3_NATIVE_ROW("_nextStartCode", 0x00107D28u, 128u, b3gen_00107D28, sce),
-    B3_NATIVE_ROW("_dispatchMpegCallback", 0x0010A138u, 116u, b3gen_0010A138, sce),
-    B3_NATIVE_ROW("_dispatchMpegCbNodata", 0x0010A1B0u, 40u, b3gen_0010A1B0, sce),
+    B3_NATIVE_ROW_D("_sendIpuCommand", 0x001073F8u, 44u, b3gen_001073F8, sce, b3direct_001073F8, "PI:V"),
+    B3_NATIVE_ROW_D("_waitIpuIdle", 0x00107428u, 360u, b3gen_00107428, sce, b3direct_00107428, "P:V"),
+    B3_NATIVE_ROW_D("_waitIpuIdle64", 0x00107590u, 388u, b3gen_00107590, sce, b3direct_00107590, "P:I"),
+    B3_NATIVE_ROW_D("_peepBit", 0x00107988u, 284u, b3gen_00107988, sce, b3direct_00107988, "GI:I"),
+    B3_NATIVE_ROW_D("_flushBuf", 0x00107AA8u, 268u, b3gen_00107AA8, sce, b3direct_00107AA8, "GI:V"),
+    B3_NATIVE_ROW_D("_nextBit", 0x00107BB8u, 364u, b3gen_00107BB8, sce, b3direct_00107BB8, "GI:I"),
+    B3_NATIVE_ROW_D("_nextStartCode", 0x00107D28u, 128u, b3gen_00107D28, sce, b3direct_00107D28, "G:V"),
+    B3_NATIVE_ROW_D("_dispatchMpegCallback", 0x0010A138u, 116u, b3gen_0010A138, sce, b3direct_0010A138, "GG:I"),
+    B3_NATIVE_ROW_D("_dispatchMpegCbNodata", 0x0010A1B0u, 40u, b3gen_0010A1B0, sce, b3direct_0010A1B0, "G:I"),
 };

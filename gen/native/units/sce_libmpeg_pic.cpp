@@ -1008,135 +1008,178 @@ using namespace b3gen_sce_libmpeg_pic;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00108120(b3host::gp<void> a0) { _pictureCodingExtension(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_00108120 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_pictureCodingExtension(std::declval<UnkStruct_sceMpegData *>()))>(&_pictureCodingExtension)), 0x00108120u);   // native2: callback address
+void b3direct_00108120(const void* a0_d) { b3host::hp a0{a0_d}; _pictureCodingExtension(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_00108310(b3host::gp<void> a0) { _extrainfo(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_00108310 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_extrainfo(std::declval<UnkStruct_sceMpegData *>()))>(&_extrainfo)), 0x00108310u);   // native2: callback address
+void b3direct_00108310(const void* a0_d) { b3host::hp a0{a0_d}; _extrainfo(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_00108358(b3host::gp<void> a0, int a1) { _updateTempTackData(a0.cast<UnkStruct_sceMpegData>(), a1); }
 static const bool b3reg_0_00108358 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *, int) -> decltype(_updateTempTackData(std::declval<UnkStruct_sceMpegData *>(), std::declval<int>()))>(&_updateTempTackData)), 0x00108358u);   // native2: callback address
+void b3direct_00108358(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); _updateTempTackData(a0.cast<UnkStruct_sceMpegData>(), a1); }
 void b3gen_001083D0(b3host::gp<void> a0) { _groupOfPicturesHeader(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_001083D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_groupOfPicturesHeader(std::declval<UnkStruct_sceMpegData *>()))>(&_groupOfPicturesHeader)), 0x001083D0u);   // native2: callback address
+void b3direct_001083D0(const void* a0_d) { b3host::hp a0{a0_d}; _groupOfPicturesHeader(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_00108470(b3host::gp<void> a0) { _quantMatrixExtension(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_00108470 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_quantMatrixExtension(std::declval<UnkStruct_sceMpegData *>()))>(&_quantMatrixExtension)), 0x00108470u);   // native2: callback address
+void b3direct_00108470(const void* a0_d) { b3host::hp a0{a0_d}; _quantMatrixExtension(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_00108538(b3host::gp<void> a0) { _pictureDisplayExtension(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_00108538 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_pictureDisplayExtension(std::declval<UnkStruct_sceMpegData *>()))>(&_pictureDisplayExtension)), 0x00108538u);   // native2: callback address
+void b3direct_00108538(const void* a0_d) { b3host::hp a0{a0_d}; _pictureDisplayExtension(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_00108630(b3host::gp<void> a0) { _copyrightExtension(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_00108630 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_copyrightExtension(std::declval<UnkStruct_sceMpegData *>()))>(&_copyrightExtension)), 0x00108630u);   // native2: callback address
+void b3direct_00108630(const void* a0_d) { b3host::hp a0{a0_d}; _copyrightExtension(a0.cast<UnkStruct_sceMpegData>()); }
 int b3gen_001086C0(b3host::gp<void> a0) { return _decPicture(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_001086C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_decPicture(std::declval<UnkStruct_sceMpegData *>()))>(&_decPicture)), 0x001086C0u);   // native2: callback address
+std::uint64_t b3direct_001086C0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_decPicture(a0.cast<UnkStruct_sceMpegData>()))); }
 int b3gen_00109EC0(b3host::gp<void> a0, unsigned int a1, int a2) { return func_00109EC0(a0.cast<UnkStruct_sceMpeg>(), a1, a2); }
 static const bool b3reg_0_00109EC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, unsigned int, int) -> decltype(func_00109EC0(std::declval<UnkStruct_sceMpeg *>(), std::declval<unsigned int>(), std::declval<int>()))>(&func_00109EC0)), 0x00109EC0u);   // native2: callback address
+std::uint64_t b3direct_00109EC0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_00109EC0(a0.cast<UnkStruct_sceMpeg>(), a1, a2))); }
 int b3gen_00109F00(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { return sceMpegGetPicture(a0.cast<UnkStruct_sceMpeg>(), a1.cast<void>(), a2); }
 static const bool b3reg_0_00109F00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, void *, int) -> decltype(sceMpegGetPicture(std::declval<UnkStruct_sceMpeg *>(), std::declval<void *>(), std::declval<int>()))>(&sceMpegGetPicture)), 0x00109F00u);   // native2: callback address
+std::uint64_t b3direct_00109F00(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(sceMpegGetPicture(a0.cast<UnkStruct_sceMpeg>(), a1.cast<void>(), a2))); }
 int b3gen_00109F48(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { return sceMpegGetPictureRAW8(a0.cast<UnkStruct_sceMpeg>(), a1.cast<void>(), a2); }
 static const bool b3reg_0_00109F48 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, void *, int) -> decltype(sceMpegGetPictureRAW8(std::declval<UnkStruct_sceMpeg *>(), std::declval<void *>(), std::declval<int>()))>(&sceMpegGetPictureRAW8)), 0x00109F48u);   // native2: callback address
+std::uint64_t b3direct_00109F48(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(sceMpegGetPictureRAW8(a0.cast<UnkStruct_sceMpeg>(), a1.cast<void>(), a2))); }
 int b3gen_00109F90(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3) { return sceMpegGetPictureRAW8xy(a0.cast<UnkStruct_sceMpeg>(), a1.cast<void>(), a2, a3); }
 static const bool b3reg_0_00109F90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, void *, int, int) -> decltype(sceMpegGetPictureRAW8xy(std::declval<UnkStruct_sceMpeg *>(), std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&sceMpegGetPictureRAW8xy)), 0x00109F90u);   // native2: callback address
+std::uint64_t b3direct_00109F90(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(sceMpegGetPictureRAW8xy(a0.cast<UnkStruct_sceMpeg>(), a1.cast<void>(), a2, a3))); }
 int b3gen_00109FE0(b3host::gp<void> a0) { return func_00109FE0(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_00109FE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(func_00109FE0(std::declval<UnkStruct_sceMpeg *>()))>(&func_00109FE0)), 0x00109FE0u);   // native2: callback address
+std::uint64_t b3direct_00109FE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00109FE0(a0.cast<UnkStruct_sceMpeg>()))); }
 void b3gen_00109FF0(b3host::gp<void> a0, int a1, int a2, int a3) { func_00109FF0(a0.cast<UnkStruct_sceMpeg>(), a1, a2, a3); }
 static const bool b3reg_0_00109FF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, int, int, int) -> decltype(func_00109FF0(std::declval<UnkStruct_sceMpeg *>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_00109FF0)), 0x00109FF0u);   // native2: callback address
+void b3direct_00109FF0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); func_00109FF0(a0.cast<UnkStruct_sceMpeg>(), a1, a2, a3); }
 void b3gen_0010A008(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { func_0010A008(a0.cast<UnkStruct_sceMpeg>(), a1.cast<int>(), a2.cast<int>(), a3.cast<int>()); }
 static const bool b3reg_0_0010A008 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, int *, int *, int *) -> decltype(func_0010A008(std::declval<UnkStruct_sceMpeg *>(), std::declval<int *>(), std::declval<int *>(), std::declval<int *>()))>(&func_0010A008)), 0x0010A008u);   // native2: callback address
+void b3direct_0010A008(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; func_0010A008(a0.cast<UnkStruct_sceMpeg>(), a1.cast<int>(), a2.cast<int>(), a3.cast<int>()); }
 int b3gen_0010A038(b3host::gp<void> a0) { return func_0010A038(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_0010A038 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(func_0010A038(std::declval<UnkStruct_sceMpeg *>()))>(&func_0010A038)), 0x0010A038u);   // native2: callback address
+std::uint64_t b3direct_0010A038(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0010A038(a0.cast<UnkStruct_sceMpeg>()))); }
 int b3gen_0010A1D8(b3host::gp<void> a0, std::uint64_t a1) { return func_0010A1D8(a0.cast<UnkStruct_sceMpeg>(), b3host::by_value<unsigned long long>(a1)); }
 static const bool b3reg_0_0010A1D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, unsigned long long) -> decltype(func_0010A1D8(std::declval<UnkStruct_sceMpeg *>(), std::declval<unsigned long long>()))>(&func_0010A1D8)), 0x0010A1D8u);   // native2: callback address
+std::uint64_t b3direct_0010A1D8(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_0010A1D8(a0.cast<UnkStruct_sceMpeg>(), b3host::by_value<unsigned long long>(a1)))); }
 int b3gen_0010A1F0(b3host::gp<void> a0) { return func_0010A1F0(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_0010A1F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(func_0010A1F0(std::declval<UnkStruct_sceMpeg *>()))>(&func_0010A1F0)), 0x0010A1F0u);   // native2: callback address
+std::uint64_t b3direct_0010A1F0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0010A1F0(a0.cast<UnkStruct_sceMpeg>()))); }
 int b3gen_0010A208(b3host::gp<void> a0, int a1) { return func_0010A208(a0.cast<UnkStruct_sceMpeg>(), a1); }
 static const bool b3reg_0_0010A208 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, int) -> decltype(func_0010A208(std::declval<UnkStruct_sceMpeg *>(), std::declval<int>()))>(&func_0010A208)), 0x0010A208u);   // native2: callback address
+std::uint64_t b3direct_0010A208(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_0010A208(a0.cast<UnkStruct_sceMpeg>(), a1))); }
 int b3gen_0010A218(b3host::gp<void> a0) { return func_0010A218(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_0010A218 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(func_0010A218(std::declval<UnkStruct_sceMpeg *>()))>(&func_0010A218)), 0x0010A218u);   // native2: callback address
+std::uint64_t b3direct_0010A218(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0010A218(a0.cast<UnkStruct_sceMpeg>()))); }
 int b3gen_0010A228(b3host::gp<void> a0) { return func_0010A228(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_0010A228 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(func_0010A228(std::declval<UnkStruct_sceMpeg *>()))>(&func_0010A228)), 0x0010A228u);   // native2: callback address
+std::uint64_t b3direct_0010A228(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0010A228(a0.cast<UnkStruct_sceMpeg>()))); }
 b3host::gp<void> b3gen_0010A238(b3host::gp<void> a0) { return b3host::gp<void>(func_0010A238(a0.cast<UnkStruct_sceMpeg>())); }
 static const bool b3reg_0_0010A238 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(func_0010A238(std::declval<UnkStruct_sceMpeg *>()))>(&func_0010A238)), 0x0010A238u);   // native2: callback address
+const void* b3direct_0010A238(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_0010A238(a0.cast<UnkStruct_sceMpeg>())); }
 b3host::gp<void> b3gen_0010A248(b3host::gp<void> a0) { return b3host::gp<void>(func_0010A248(a0.cast<UnkStruct_sceMpeg>())); }
 static const bool b3reg_0_0010A248 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(func_0010A248(std::declval<UnkStruct_sceMpeg *>()))>(&func_0010A248)), 0x0010A248u);   // native2: callback address
+const void* b3direct_0010A248(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_0010A248(a0.cast<UnkStruct_sceMpeg>())); }
 int b3gen_0010A258(b3host::gp<void> a0, int a1) { return func_0010A258(a0.cast<UnkStruct_sceMpeg>(), a1); }
 static const bool b3reg_0_0010A258 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, int) -> decltype(func_0010A258(std::declval<UnkStruct_sceMpeg *>(), std::declval<int>()))>(&func_0010A258)), 0x0010A258u);   // native2: callback address
+std::uint64_t b3direct_0010A258(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_0010A258(a0.cast<UnkStruct_sceMpeg>(), a1))); }
 int b3gen_0010A268(b3host::gp<void> a0, std::uint64_t a1) { return func_0010A268(a0.cast<UnkStruct_sceMpeg>(), b3host::by_value<long long>(a1)); }
 static const bool b3reg_0_0010A268 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, long long) -> decltype(func_0010A268(std::declval<UnkStruct_sceMpeg *>(), std::declval<long long>()))>(&func_0010A268)), 0x0010A268u);   // native2: callback address
+std::uint64_t b3direct_0010A268(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_0010A268(a0.cast<UnkStruct_sceMpeg>(), b3host::by_value<long long>(a1)))); }
 unsigned int b3gen_0010A328(b3host::gp<void> a0) { return func_0010A328(a0.cast<UnkStruct_sceMpegAlalc>()); }
 static const bool b3reg_0_0010A328 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegAlalc *) -> decltype(func_0010A328(std::declval<UnkStruct_sceMpegAlalc *>()))>(&func_0010A328)), 0x0010A328u);   // native2: callback address
+std::uint64_t b3direct_0010A328(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_0010A328(a0.cast<UnkStruct_sceMpegAlalc>()))); }
 int b3gen_0010A340(b3host::gp<void> a0) { return _getpic(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_0010A340 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(_getpic(std::declval<UnkStruct_sceMpeg *>()))>(&_getpic)), 0x0010A340u);   // native2: callback address
+std::uint64_t b3direct_0010A340(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_getpic(a0.cast<UnkStruct_sceMpeg>()))); }
 int b3gen_0010A4F8(b3host::gp<void> a0, int a1, int a2) { return _decodeOrSkipFrame(a0.cast<UnkStruct_sceMpeg>(), a1, a2); }
 static const bool b3reg_0_0010A4F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, int, int) -> decltype(_decodeOrSkipFrame(std::declval<UnkStruct_sceMpeg *>(), std::declval<int>(), std::declval<int>()))>(&_decodeOrSkipFrame)), 0x0010A4F8u);   // native2: callback address
+std::uint64_t b3direct_0010A4F8(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(_decodeOrSkipFrame(a0.cast<UnkStruct_sceMpeg>(), a1, a2))); }
 int b3gen_0010A618(b3host::gp<void> a0, int a1, int a2) { return _decodeOrSkip(a0.cast<UnkStruct_sceMpeg>(), a1, a2); }
 static const bool b3reg_0_0010A618 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, int, int) -> decltype(_decodeOrSkip(std::declval<UnkStruct_sceMpeg *>(), std::declval<int>(), std::declval<int>()))>(&_decodeOrSkip)), 0x0010A618u);   // native2: callback address
+std::uint64_t b3direct_0010A618(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(_decodeOrSkip(a0.cast<UnkStruct_sceMpeg>(), a1, a2))); }
 int b3gen_0010A660(b3host::gp<void> a0, int a1, int a2) { return _decodeOrSkipField(a0.cast<UnkStruct_sceMpeg>(), a1, a2); }
 static const bool b3reg_0_0010A660 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *, int, int) -> decltype(_decodeOrSkipField(std::declval<UnkStruct_sceMpeg *>(), std::declval<int>(), std::declval<int>()))>(&_decodeOrSkipField)), 0x0010A660u);   // native2: callback address
+std::uint64_t b3direct_0010A660(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(_decodeOrSkipField(a0.cast<UnkStruct_sceMpeg>(), a1, a2))); }
 int b3gen_0010A7D8(b3host::gp<void> a0) { return _sceMpegFlush(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_0010A7D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(_sceMpegFlush(std::declval<UnkStruct_sceMpeg *>()))>(&_sceMpegFlush)), 0x0010A7D8u);   // native2: callback address
+std::uint64_t b3direct_0010A7D8(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_sceMpegFlush(a0.cast<UnkStruct_sceMpeg>()))); }
 void b3gen_0010A850(b3host::gp<void> a0) { _lastFrame(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_0010A850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_lastFrame(std::declval<UnkStruct_sceMpegData *>()))>(&_lastFrame)), 0x0010A850u);   // native2: callback address
+void b3direct_0010A850(const void* a0_d) { b3host::hp a0{a0_d}; _lastFrame(a0.cast<UnkStruct_sceMpegData>()); }
 int b3gen_0010AB98(b3host::gp<void> a0, int a1, int a2) { return func_0010AB98(a0.cast<UnkStruct_sceMpegImage>(), a1, a2); }
 static const bool b3reg_0_0010AB98 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegImage *, int, int) -> decltype(func_0010AB98(std::declval<UnkStruct_sceMpegImage *>(), std::declval<int>(), std::declval<int>()))>(&func_0010AB98)), 0x0010AB98u);   // native2: callback address
+std::uint64_t b3direct_0010AB98(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_0010AB98(a0.cast<UnkStruct_sceMpegImage>(), a1, a2))); }
 void b3gen_0010ABB8(b3host::gp<void> a0) { func_0010ABB8(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_0010ABB8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(func_0010ABB8(std::declval<UnkStruct_sceMpegData *>()))>(&func_0010ABB8)), 0x0010ABB8u);   // native2: callback address
+void b3direct_0010ABB8(const void* a0_d) { b3host::hp a0{a0_d}; func_0010ABB8(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_0010ACE0(b3host::gp<void> a0) { func_0010ACE0(a0.cast<UnkStruct_sceMpeg>()); }
 static const bool b3reg_0_0010ACE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpeg *) -> decltype(func_0010ACE0(std::declval<UnkStruct_sceMpeg *>()))>(&func_0010ACE0)), 0x0010ACE0u);   // native2: callback address
+void b3direct_0010ACE0(const void* a0_d) { b3host::hp a0{a0_d}; func_0010ACE0(a0.cast<UnkStruct_sceMpeg>()); }
 void b3gen_0010AF88(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6, b3host::gp<void> a7, b3host::gp<void> a8, unsigned int a9, unsigned int a10, unsigned int a11, int a12, int a13) { func_0010AF88(a0.cast<UnkStruct_sceMpegImage>(), a1.cast<UnkStruct_sceMpegImage>(), a2.cast<UnkStruct_sceMpegImage>(), a3.cast<UnkStruct_sceMpegImage>(), a4.cast<UnkStruct_sceMpegImage>(), a5.cast<UnkStruct_sceMpegImage>(), a6.cast<UnkStruct_sceMpegImage>(), a7.cast<UnkStruct_sceMpegImage>(), a8.cast<UnkStruct_sceMpegImage>(), a9, a10, a11, a12, a13); }
 static const bool b3reg_0_0010AF88 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegImage *, UnkStruct_sceMpegImage *, UnkStruct_sceMpegImage *, UnkStruct_sceMpegImage *, UnkStruct_sceMpegImage *, UnkStruct_sceMpegImage *, UnkStruct_sceMpegImage *, UnkStruct_sceMpegImage *, UnkStruct_sceMpegImage *, unsigned int, unsigned int, unsigned int, int, int) -> decltype(func_0010AF88(std::declval<UnkStruct_sceMpegImage *>(), std::declval<UnkStruct_sceMpegImage *>(), std::declval<UnkStruct_sceMpegImage *>(), std::declval<UnkStruct_sceMpegImage *>(), std::declval<UnkStruct_sceMpegImage *>(), std::declval<UnkStruct_sceMpegImage *>(), std::declval<UnkStruct_sceMpegImage *>(), std::declval<UnkStruct_sceMpegImage *>(), std::declval<UnkStruct_sceMpegImage *>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<int>(), std::declval<int>()))>(&func_0010AF88)), 0x0010AF88u);   // native2: callback address
+void b3direct_0010AF88(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d, const void* a6_d, const void* a7_d, const void* a8_d, std::uint64_t a9_d, std::uint64_t a10_d, std::uint64_t a11_d, std::uint64_t a12_d, std::uint64_t a13_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; b3host::hp a7{a7_d}; b3host::hp a8{a8_d}; const unsigned int a9 = b3host::detail::from_image<unsigned int>(a9_d); const unsigned int a10 = b3host::detail::from_image<unsigned int>(a10_d); const unsigned int a11 = b3host::detail::from_image<unsigned int>(a11_d); const int a12 = b3host::detail::from_image<int>(a12_d); const int a13 = b3host::detail::from_image<int>(a13_d); func_0010AF88(a0.cast<UnkStruct_sceMpegImage>(), a1.cast<UnkStruct_sceMpegImage>(), a2.cast<UnkStruct_sceMpegImage>(), a3.cast<UnkStruct_sceMpegImage>(), a4.cast<UnkStruct_sceMpegImage>(), a5.cast<UnkStruct_sceMpegImage>(), a6.cast<UnkStruct_sceMpegImage>(), a7.cast<UnkStruct_sceMpegImage>(), a8.cast<UnkStruct_sceMpegImage>(), a9, a10, a11, a12, a13); }
 void b3gen_0010B068(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { func_0010B068(a0.cast<UnkStruct_sceMpegData>(), a1, a2.cast<unsigned int>()); }
 static const bool b3reg_0_0010B068 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *, unsigned int, unsigned int *) -> decltype(func_0010B068(std::declval<UnkStruct_sceMpegData *>(), std::declval<unsigned int>(), std::declval<unsigned int *>()))>(&func_0010B068)), 0x0010B068u);   // native2: callback address
+void b3direct_0010B068(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; func_0010B068(a0.cast<UnkStruct_sceMpegData>(), a1, a2.cast<unsigned int>()); }
 void b3gen_0010B148(b3host::gp<void> a0) { _sequenceExtension(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_0010B148 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_sequenceExtension(std::declval<UnkStruct_sceMpegData *>()))>(&_sequenceExtension)), 0x0010B148u);   // native2: callback address
+void b3direct_0010B148(const void* a0_d) { b3host::hp a0{a0_d}; _sequenceExtension(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_0010B278(b3host::gp<void> a0) { func_0010B278(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_0010B278 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(func_0010B278(std::declval<UnkStruct_sceMpegData *>()))>(&func_0010B278)), 0x0010B278u);   // native2: callback address
+void b3direct_0010B278(const void* a0_d) { b3host::hp a0{a0_d}; func_0010B278(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_0010B308(b3host::gp<void> a0) { _sequenceScalableExtension(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_0010B308 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(_sequenceScalableExtension(std::declval<UnkStruct_sceMpegData *>()))>(&_sequenceScalableExtension)), 0x0010B308u);   // native2: callback address
+void b3direct_0010B308(const void* a0_d) { b3host::hp a0{a0_d}; _sequenceScalableExtension(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_0010B318(b3host::gp<void> a0) { func_0010B318(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_0010B318 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(func_0010B318(std::declval<UnkStruct_sceMpegData *>()))>(&func_0010B318)), 0x0010B318u);   // native2: callback address
+void b3direct_0010B318(const void* a0_d) { b3host::hp a0{a0_d}; func_0010B318(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_0010B328(b3host::gp<void> a0) { func_0010B328(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_0010B328 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(func_0010B328(std::declval<UnkStruct_sceMpegData *>()))>(&func_0010B328)), 0x0010B328u);   // native2: callback address
+void b3direct_0010B328(const void* a0_d) { b3host::hp a0{a0_d}; func_0010B328(a0.cast<UnkStruct_sceMpegData>()); }
 void b3gen_0010B338(b3host::gp<void> a0) { func_0010B338(a0.cast<UnkStruct_sceMpegData>()); }
 static const bool b3reg_0_0010B338 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceMpegData *) -> decltype(func_0010B338(std::declval<UnkStruct_sceMpegData *>()))>(&func_0010B338)), 0x0010B338u);   // native2: callback address
+void b3direct_0010B338(const void* a0_d) { b3host::hp a0{a0_d}; func_0010B338(a0.cast<UnkStruct_sceMpegData>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libmpeg_pic[] = {
-    B3_NATIVE_ROW("_pictureCodingExtension", 0x00108120u, 496u, b3gen_00108120, sce),
-    B3_NATIVE_ROW("_extrainfo", 0x00108310u, 72u, b3gen_00108310, sce),
-    B3_NATIVE_ROW("_updateTempTackData", 0x00108358u, 116u, b3gen_00108358, sce),
-    B3_NATIVE_ROW("_groupOfPicturesHeader", 0x001083D0u, 160u, b3gen_001083D0, sce),
-    B3_NATIVE_ROW("_quantMatrixExtension", 0x00108470u, 196u, b3gen_00108470, sce),
-    B3_NATIVE_ROW("_pictureDisplayExtension", 0x00108538u, 244u, b3gen_00108538, sce),
-    B3_NATIVE_ROW("_copyrightExtension", 0x00108630u, 144u, b3gen_00108630, sce),
-    B3_NATIVE_ROW("_decPicture", 0x001086C0u, 204u, b3gen_001086C0, sce),
-    B3_NATIVE_ROW("func_00109EC0", 0x00109EC0u, 60u, b3gen_00109EC0, sce),
-    B3_NATIVE_ROW("sceMpegGetPicture", 0x00109F00u, 72u, b3gen_00109F00, sce),
-    B3_NATIVE_ROW("sceMpegGetPictureRAW8", 0x00109F48u, 68u, b3gen_00109F48, sce),
-    B3_NATIVE_ROW("sceMpegGetPictureRAW8xy", 0x00109F90u, 80u, b3gen_00109F90, sce),
-    B3_NATIVE_ROW("func_00109FE0", 0x00109FE0u, 16u, b3gen_00109FE0, sce),
-    B3_NATIVE_ROW("func_00109FF0", 0x00109FF0u, 20u, b3gen_00109FF0, sce),
-    B3_NATIVE_ROW("func_0010A008", 0x0010A008u, 32u, b3gen_0010A008, sce),
-    B3_NATIVE_ROW("func_0010A038", 0x0010A038u, 16u, b3gen_0010A038, sce),
-    B3_NATIVE_ROW("func_0010A1D8", 0x0010A1D8u, 24u, b3gen_0010A1D8, sce),
-    B3_NATIVE_ROW("func_0010A1F0", 0x0010A1F0u, 20u, b3gen_0010A1F0, sce),
-    B3_NATIVE_ROW("func_0010A208", 0x0010A208u, 16u, b3gen_0010A208, sce),
-    B3_NATIVE_ROW("func_0010A218", 0x0010A218u, 12u, b3gen_0010A218, sce),
-    B3_NATIVE_ROW("func_0010A228", 0x0010A228u, 12u, b3gen_0010A228, sce),
-    B3_NATIVE_ROW("func_0010A238", 0x0010A238u, 12u, b3gen_0010A238, sce),
-    B3_NATIVE_ROW("func_0010A248", 0x0010A248u, 12u, b3gen_0010A248, sce),
-    B3_NATIVE_ROW("func_0010A258", 0x0010A258u, 16u, b3gen_0010A258, sce),
-    B3_NATIVE_ROW("func_0010A268", 0x0010A268u, 24u, b3gen_0010A268, sce),
-    B3_NATIVE_ROW("func_0010A328", 0x0010A328u, 24u, b3gen_0010A328, sce),
-    B3_NATIVE_ROW("_getpic", 0x0010A340u, 436u, b3gen_0010A340, sce),
-    B3_NATIVE_ROW("_decodeOrSkipFrame", 0x0010A4F8u, 288u, b3gen_0010A4F8, sce),
-    B3_NATIVE_ROW("_decodeOrSkip", 0x0010A618u, 68u, b3gen_0010A618, sce),
-    B3_NATIVE_ROW("_decodeOrSkipField", 0x0010A660u, 372u, b3gen_0010A660, sce),
-    B3_NATIVE_ROW("_sceMpegFlush", 0x0010A7D8u, 104u, b3gen_0010A7D8, sce),
-    B3_NATIVE_ROW("_lastFrame", 0x0010A850u, 124u, b3gen_0010A850, sce),
-    B3_NATIVE_ROW("func_0010AB98", 0x0010AB98u, 32u, b3gen_0010AB98, sce),
-    B3_NATIVE_ROW("func_0010ABB8", 0x0010ABB8u, 292u, b3gen_0010ABB8, sce),
-    B3_NATIVE_ROW("func_0010ACE0", 0x0010ACE0u, 680u, b3gen_0010ACE0, sce),
-    B3_NATIVE_ROW("func_0010AF88", 0x0010AF88u, 224u, b3gen_0010AF88, sce),
-    B3_NATIVE_ROW("func_0010B068", 0x0010B068u, 224u, b3gen_0010B068, sce),
-    B3_NATIVE_ROW("_sequenceExtension", 0x0010B148u, 304u, b3gen_0010B148, sce),
-    B3_NATIVE_ROW("func_0010B278", 0x0010B278u, 140u, b3gen_0010B278, sce),
-    B3_NATIVE_ROW("_sequenceScalableExtension", 0x0010B308u, 12u, b3gen_0010B308, sce),
-    B3_NATIVE_ROW("func_0010B318", 0x0010B318u, 12u, b3gen_0010B318, sce),
-    B3_NATIVE_ROW("func_0010B328", 0x0010B328u, 12u, b3gen_0010B328, sce),
-    B3_NATIVE_ROW("func_0010B338", 0x0010B338u, 12u, b3gen_0010B338, sce),
+    B3_NATIVE_ROW_D("_pictureCodingExtension", 0x00108120u, 496u, b3gen_00108120, sce, b3direct_00108120, "P:V"),
+    B3_NATIVE_ROW_D("_extrainfo", 0x00108310u, 72u, b3gen_00108310, sce, b3direct_00108310, "P:V"),
+    B3_NATIVE_ROW_D("_updateTempTackData", 0x00108358u, 116u, b3gen_00108358, sce, b3direct_00108358, "PI:V"),
+    B3_NATIVE_ROW_D("_groupOfPicturesHeader", 0x001083D0u, 160u, b3gen_001083D0, sce, b3direct_001083D0, "P:V"),
+    B3_NATIVE_ROW_D("_quantMatrixExtension", 0x00108470u, 196u, b3gen_00108470, sce, b3direct_00108470, "P:V"),
+    B3_NATIVE_ROW_D("_pictureDisplayExtension", 0x00108538u, 244u, b3gen_00108538, sce, b3direct_00108538, "P:V"),
+    B3_NATIVE_ROW_D("_copyrightExtension", 0x00108630u, 144u, b3gen_00108630, sce, b3direct_00108630, "P:V"),
+    B3_NATIVE_ROW_D("_decPicture", 0x001086C0u, 204u, b3gen_001086C0, sce, b3direct_001086C0, "P:I"),
+    B3_NATIVE_ROW_D("func_00109EC0", 0x00109EC0u, 60u, b3gen_00109EC0, sce, b3direct_00109EC0, "PII:I"),
+    B3_NATIVE_ROW_D("sceMpegGetPicture", 0x00109F00u, 72u, b3gen_00109F00, sce, b3direct_00109F00, "GGI:I"),
+    B3_NATIVE_ROW_D("sceMpegGetPictureRAW8", 0x00109F48u, 68u, b3gen_00109F48, sce, b3direct_00109F48, "GGI:I"),
+    B3_NATIVE_ROW_D("sceMpegGetPictureRAW8xy", 0x00109F90u, 80u, b3gen_00109F90, sce, b3direct_00109F90, "GGII:I"),
+    B3_NATIVE_ROW_D("func_00109FE0", 0x00109FE0u, 16u, b3gen_00109FE0, sce, b3direct_00109FE0, "P:I"),
+    B3_NATIVE_ROW_D("func_00109FF0", 0x00109FF0u, 20u, b3gen_00109FF0, sce, b3direct_00109FF0, "PIII:V"),
+    B3_NATIVE_ROW_D("func_0010A008", 0x0010A008u, 32u, b3gen_0010A008, sce, b3direct_0010A008, "PPPP:V"),
+    B3_NATIVE_ROW_D("func_0010A038", 0x0010A038u, 16u, b3gen_0010A038, sce, b3direct_0010A038, "P:I"),
+    B3_NATIVE_ROW_D("func_0010A1D8", 0x0010A1D8u, 24u, b3gen_0010A1D8, sce, b3direct_0010A1D8, "PI:I"),
+    B3_NATIVE_ROW_D("func_0010A1F0", 0x0010A1F0u, 20u, b3gen_0010A1F0, sce, b3direct_0010A1F0, "P:I"),
+    B3_NATIVE_ROW_D("func_0010A208", 0x0010A208u, 16u, b3gen_0010A208, sce, b3direct_0010A208, "PI:I"),
+    B3_NATIVE_ROW_D("func_0010A218", 0x0010A218u, 12u, b3gen_0010A218, sce, b3direct_0010A218, "P:I"),
+    B3_NATIVE_ROW_D("func_0010A228", 0x0010A228u, 12u, b3gen_0010A228, sce, b3direct_0010A228, "P:I"),
+    B3_NATIVE_ROW_D("func_0010A238", 0x0010A238u, 12u, b3gen_0010A238, sce, b3direct_0010A238, "G:P"),
+    B3_NATIVE_ROW_D("func_0010A248", 0x0010A248u, 12u, b3gen_0010A248, sce, b3direct_0010A248, "G:P"),
+    B3_NATIVE_ROW_D("func_0010A258", 0x0010A258u, 16u, b3gen_0010A258, sce, b3direct_0010A258, "PI:I"),
+    B3_NATIVE_ROW_D("func_0010A268", 0x0010A268u, 24u, b3gen_0010A268, sce, b3direct_0010A268, "PI:I"),
+    B3_NATIVE_ROW_D("func_0010A328", 0x0010A328u, 24u, b3gen_0010A328, sce, b3direct_0010A328, "P:I"),
+    B3_NATIVE_ROW_D("_getpic", 0x0010A340u, 436u, b3gen_0010A340, sce, b3direct_0010A340, "G:I"),
+    B3_NATIVE_ROW_D("_decodeOrSkipFrame", 0x0010A4F8u, 288u, b3gen_0010A4F8, sce, b3direct_0010A4F8, "PII:I"),
+    B3_NATIVE_ROW_D("_decodeOrSkip", 0x0010A618u, 68u, b3gen_0010A618, sce, b3direct_0010A618, "GII:I"),
+    B3_NATIVE_ROW_D("_decodeOrSkipField", 0x0010A660u, 372u, b3gen_0010A660, sce, b3direct_0010A660, "GII:I"),
+    B3_NATIVE_ROW_D("_sceMpegFlush", 0x0010A7D8u, 104u, b3gen_0010A7D8, sce, b3direct_0010A7D8, "P:I"),
+    B3_NATIVE_ROW_D("_lastFrame", 0x0010A850u, 124u, b3gen_0010A850, sce, b3direct_0010A850, "P:V"),
+    B3_NATIVE_ROW_D("func_0010AB98", 0x0010AB98u, 32u, b3gen_0010AB98, sce, b3direct_0010AB98, "PII:I"),
+    B3_NATIVE_ROW_D("func_0010ABB8", 0x0010ABB8u, 292u, b3gen_0010ABB8, sce, b3direct_0010ABB8, "G:V"),
+    B3_NATIVE_ROW_D("func_0010ACE0", 0x0010ACE0u, 680u, b3gen_0010ACE0, sce, b3direct_0010ACE0, "P:V"),
+    B3_NATIVE_ROW_D("func_0010AF88", 0x0010AF88u, 224u, b3gen_0010AF88, sce, b3direct_0010AF88, "PPPPPPPPPIIIII:V"),
+    B3_NATIVE_ROW_D("func_0010B068", 0x0010B068u, 224u, b3gen_0010B068, sce, b3direct_0010B068, "PIG:V"),
+    B3_NATIVE_ROW_D("_sequenceExtension", 0x0010B148u, 304u, b3gen_0010B148, sce, b3direct_0010B148, "P:V"),
+    B3_NATIVE_ROW_D("func_0010B278", 0x0010B278u, 140u, b3gen_0010B278, sce, b3direct_0010B278, "P:V"),
+    B3_NATIVE_ROW_D("_sequenceScalableExtension", 0x0010B308u, 12u, b3gen_0010B308, sce, b3direct_0010B308, "P:V"),
+    B3_NATIVE_ROW_D("func_0010B318", 0x0010B318u, 12u, b3gen_0010B318, sce, b3direct_0010B318, "P:V"),
+    B3_NATIVE_ROW_D("func_0010B328", 0x0010B328u, 12u, b3gen_0010B328, sce, b3direct_0010B328, "P:V"),
+    B3_NATIVE_ROW_D("func_0010B338", 0x0010B338u, 12u, b3gen_0010B338, sce, b3direct_0010B338, "P:V"),
 };

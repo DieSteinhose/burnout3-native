@@ -119,22 +119,22 @@ void CB3HUDScore::UpdateScoreObject(ps2f p0)
     ps2f t = field_110;
     if (t < 0.0f) {
         if (field_20 != 0) {
-            DestructObject__10CGt2dSceneFiP11CGt2dObject(b3host::pcast_elem<char>(field_4, field_1C) + 0x14, field_10 + 1, field_20);
-            DestructObject__10CGt2dSceneFiP11CGt2dObject(b3host::pcast_elem<char>(field_4, field_1C) + 0x14, field_10 + 1, field_24);
+            b3host::Seq{field_20, field_10 + 1, b3host::pcast_elem<char>(field_4, field_1C) + 0x14}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return DestructObject__10CGt2dSceneFiP11CGt2dObject(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
+            b3host::Seq{field_24, field_10 + 1, b3host::pcast_elem<char>(field_4, field_1C) + 0x14}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return DestructObject__10CGt2dSceneFiP11CGt2dObject(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
             field_20 = 0;
             field_24 = 0;
-            DestructObject__10CGt2dSceneFiP11CGt2dObject(b3host::pcast_elem<char>(field_4, field_1C) + 0x14, field_10 + 1, field_28);
+            b3host::Seq{field_28, field_10 + 1, b3host::pcast_elem<char>(field_4, field_1C) + 0x14}([&](auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return DestructObject__10CGt2dSceneFiP11CGt2dObject(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2)); });
             field_28 = 0;
         }
         return;
     }
     ps2f a;
     if (t < D_004E0924) {
-        a = 1.0f - b3host::ee_div((D_004E0924 - t), D_004E0924);
+        a = 1.0f - b3host::Seq{D_004E0924, (D_004E0924 - t)}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return b3host::ee_div(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
     } else if (t < D_004E0940) {
         a = 1.0f;
     } else {
-        a = b3host::ee_div((D_004E0944 - t), D_004E0924);
+        a = b3host::Seq{D_004E0924, (D_004E0944 - t)}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return b3host::ee_div(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
     }
     UnkStruct_D_0066A4C0 * const mgr = &D_0066A4C0;
     if (field_20 == 0) {
@@ -142,7 +142,7 @@ void CB3HUDScore::UpdateScoreObject(ps2f p0)
         field_20 = b3host::pcast<UnkStruct_001A1CD0_o>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, field_10 + 1, b3host::pcast<void>(field_8)));
         field_24 = b3host::pcast<UnkStruct_001A1CD0_o>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, field_10 + 1, b3host::pcast<void>(field_8)));
         int text = func_00271A00(&D_0051BA44, 0x7F0);
-        func_003824D0(field_20, GtMathPs2::CGtV2d(7.0f, 14.0f), GtMathPs2::CGtV2d(1.0f, 0.5f), 27.0f, mgr->field_40, mgr->field_40, b3host::pcast<const unsigned short>(text), 9, 1.0f, D_004E08A8);
+        b3host::Seq{D_004E08A8, b3host::pcast<const unsigned short>(text), mgr->field_40, mgr->field_40, GtMathPs2::CGtV2d(1.0f, 0.5f), GtMathPs2::CGtV2d(7.0f, 14.0f), field_20}([&](auto&& b3o5_9, auto&& b3o5_6, auto&& b3o5_5, auto&& b3o5_4, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), 27.0f, static_cast<decltype(b3o5_4)&&>(b3o5_4), static_cast<decltype(b3o5_5)&&>(b3o5_5), static_cast<decltype(b3o5_6)&&>(b3o5_6), 9, 1.0f, static_cast<decltype(b3o5_9)&&>(b3o5_9)); });
         field_28 = b3host::pcast<void>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, field_10 + 1, b3host::pcast<void>(field_8)));
         Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(field_28, GtMathPs2::CGtV2d(0.0f, 14.0f), GtMathPs2::CGtV2d(0.5f, 0.5f), GtMathPs2::CGtV2d(190.0f, 27.0f), mgr->field_10, 3);
     }
@@ -152,7 +152,7 @@ void CB3HUDScore::UpdateScoreObject(ps2f p0)
     c.SetA(a);
     field_20->field_10 = c;
     PrintInt__10CGtUnicodeFPUsii(field_E8, field_108, 0, 0);
-    func_003824D0(field_24, GtMathPs2::CGtV2d(14.0f, 14.0f), GtMathPs2::CGtV2d(0.0f, 0.5f), 30.0f, mgr->field_10, mgr->field_60, field_E8, 0x41, 1.0f, D_004E08A8);
+    b3host::Seq{D_004E08A8, field_E8, mgr->field_60, mgr->field_10, GtMathPs2::CGtV2d(0.0f, 0.5f), GtMathPs2::CGtV2d(14.0f, 14.0f), field_24}([&](auto&& b3o6_9, auto&& b3o6_6, auto&& b3o6_5, auto&& b3o6_4, auto&& b3o6_2, auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1), static_cast<decltype(b3o6_2)&&>(b3o6_2), 30.0f, static_cast<decltype(b3o6_4)&&>(b3o6_4), static_cast<decltype(b3o6_5)&&>(b3o6_5), static_cast<decltype(b3o6_6)&&>(b3o6_6), 0x41, 1.0f, static_cast<decltype(b3o6_9)&&>(b3o6_9)); });
     field_24->field_10 = GtMathPs2::CGtV4d(1.0f, 1.0f, 1.0f, a);
 }
 
@@ -161,9 +161,10 @@ using namespace b3gen_B3HUDScore_001A1CD0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A1CD0(b3host::gp<void> self, float a0) { self.cast<b3gen_B3HUDScore_001A1CD0::CB3HUDScore>()->UpdateScoreObject(ps2f(a0)); }
+void b3direct_001A1CD0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3HUDScore_001A1CD0::CB3HUDScore>()->UpdateScoreObject(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDScore_001A1CD0[] = {
-    B3_NATIVE_ROW("UpdateScoreObject__11CB3HUDScoreFf", 0x001A1CD0u, 856u, b3gen_001A1CD0, matched),
+    B3_NATIVE_ROW_D("UpdateScoreObject__11CB3HUDScoreFf", 0x001A1CD0u, 856u, b3gen_001A1CD0, matched, b3direct_001A1CD0, "GF:V"),
 };

@@ -25,9 +25,10 @@ using namespace b3gen_B3ShadowRendererPS2_00303EC0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00303EC0(b3host::gp<void> a0) { BeginShadowRendering__17CB3ShadowRendererFv(a0.cast<void>()); }
 static const bool b3reg_0_00303EC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(BeginShadowRendering__17CB3ShadowRendererFv(std::declval<void *>()))>(&BeginShadowRendering__17CB3ShadowRendererFv)), 0x00303EC0u);   // native2: callback address
+void b3direct_00303EC0(const void* a0_d) { b3host::hp a0{a0_d}; BeginShadowRendering__17CB3ShadowRendererFv(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ShadowRendererPS2_00303EC0[] = {
-    B3_NATIVE_ROW("BeginShadowRendering__17CB3ShadowRendererFv", 0x00303EC0u, 80u, b3gen_00303EC0, matched),
+    B3_NATIVE_ROW_D("BeginShadowRendering__17CB3ShadowRendererFv", 0x00303EC0u, 80u, b3gen_00303EC0, matched, b3direct_00303EC0, "P:V"),
 };

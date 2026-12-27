@@ -90,15 +90,16 @@ using namespace b3gen_Gt2dRendererPS2_00217A20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217A20(b3host::gp<void> a0, b3host::gp<void> a1) { Gt2dRenderer::SetClipRegion(*a0.cast<const GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>()); }
 static const bool b3reg_0_00217A20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const GtMathPs2::CGtV2d &, const GtMathPs2::CGtV2d &) -> decltype(Gt2dRenderer::SetClipRegion(std::declval<const GtMathPs2::CGtV2d &>(), std::declval<const GtMathPs2::CGtV2d &>()))>(&Gt2dRenderer::SetClipRegion)), 0x00217A20u);   // native2: callback address
+void b3direct_00217A20(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; Gt2dRenderer::SetClipRegion(*a0.cast<const GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Gt2dRendererPS2_00217A20::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::call_guest<decltype(_Dispatch())>(0x0021A4F0u); }   // _Dispatch__12Gt2dRendererFv
+inline auto b3gen_Gt2dRendererPS2_00217A20::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::guest_fn<decltype(_Dispatch())(), 0x0021A4F0u>::call(); }   // _Dispatch__12Gt2dRendererFv
 static const bool b3reg_1_0021A4F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_Gt2dRendererPS2_00217A20::Gt2dRenderer::_Dispatch())>(&b3gen_Gt2dRendererPS2_00217A20::Gt2dRenderer::_Dispatch)), 0x0021A4F0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dRendererPS2_00217A20[] = {
-    B3_NATIVE_ROW("SetClipRegion__12Gt2dRendererFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d", 0x00217A20u, 536u, b3gen_00217A20, matched),
+    B3_NATIVE_ROW_D("SetClipRegion__12Gt2dRendererFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d", 0x00217A20u, 536u, b3gen_00217A20, matched, b3direct_00217A20, "PP:V"),
 };

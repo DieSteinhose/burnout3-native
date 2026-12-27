@@ -132,29 +132,36 @@ extern "C" int Prepare__15CGtSoundManagerFPvPvii(UnkStruct_00385090 * self, void
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00384FD0(b3host::gp<void> a0) { func_00384FD0(a0.cast<void>()); }
 static const bool b3reg_0_00384FD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00384FD0(std::declval<void *>()))>(&func_00384FD0)), 0x00384FD0u);   // native2: callback address
+void b3direct_00384FD0(const void* a0_d) { b3host::hp a0{a0_d}; func_00384FD0(a0.cast<void>()); }
 void b3gen_00384FF0(b3host::gp<void> a0) { func_00384FF0(a0.cast<void>()); }
 static const bool b3reg_0_00384FF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00384FF0(std::declval<void *>()))>(&func_00384FF0)), 0x00384FF0u);   // native2: callback address
+void b3direct_00384FF0(const void* a0_d) { b3host::hp a0{a0_d}; func_00384FF0(a0.cast<void>()); }
 int b3gen_00385090(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3, int a4) { return Prepare__15CGtSoundManagerFPvPvii(a0.cast<UnkStruct_00385090>(), a1.cast<void>(), a2.cast<void>(), a3, a4); }
 static const bool b3reg_0_00385090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00385090 *, void *, void *, int, int) -> decltype(Prepare__15CGtSoundManagerFPvPvii(std::declval<UnkStruct_00385090 *>(), std::declval<void *>(), std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&Prepare__15CGtSoundManagerFPvPvii)), 0x00385090u);   // native2: callback address
+std::uint64_t b3direct_00385090(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(Prepare__15CGtSoundManagerFPvPvii(a0.cast<UnkStruct_00385090>(), a1.cast<void>(), a2.cast<void>(), a3, a4))); }
 unsigned char b3gen_00384EB0(b3host::gp<void> a0) { return IsPaused__15CGtSoundManagerFv(a0.cast<UnkStruct_00384EB0>()); }
 static const bool b3reg_0_00384EB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00384EB0 *) -> decltype(IsPaused__15CGtSoundManagerFv(std::declval<UnkStruct_00384EB0 *>()))>(&IsPaused__15CGtSoundManagerFv)), 0x00384EB0u);   // native2: callback address
+std::uint64_t b3direct_00384EB0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(IsPaused__15CGtSoundManagerFv(a0.cast<UnkStruct_00384EB0>()))); }
 void b3gen_00384EC0(b3host::gp<void> self) { self.cast<CGtSoundManager>()->Unpause(); }
+void b3direct_00384EC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundManager>()->Unpause(); }
 void b3gen_00384F00(b3host::gp<void> self) { self.cast<CGtSoundManager>()->Pause(); }
+void b3direct_00384F00(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundManager>()->Pause(); }
 void b3gen_00384F40(b3host::gp<void> self) { self.cast<CGtSoundManager>()->Destruct(); }
+void b3direct_00384F40(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundManager>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtSoundListenerManager::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00384BF0u, b3host::ptr_arg(this)); }   // Destruct__23CGtSoundListenerManagerFv
+inline auto CGtSoundListenerManager::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00384BF0u>::call(this); }   // Destruct__23CGtSoundListenerManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundManager[] = {
-    B3_NATIVE_ROW("func_00384FD0", 0x00384FD0u, 28u, b3gen_00384FD0, matched),
-    B3_NATIVE_ROW("func_00384FF0", 0x00384FF0u, 28u, b3gen_00384FF0, matched),
-    B3_NATIVE_ROW("Prepare__15CGtSoundManagerFPvPvii", 0x00385090u, 204u, b3gen_00385090, matched),
-    B3_NATIVE_ROW("IsPaused__15CGtSoundManagerFv", 0x00384EB0u, 8u, b3gen_00384EB0, matched),
-    B3_NATIVE_ROW("Unpause__15CGtSoundManagerFv", 0x00384EC0u, 60u, b3gen_00384EC0, matched),
-    B3_NATIVE_ROW("Pause__15CGtSoundManagerFv", 0x00384F00u, 64u, b3gen_00384F00, matched),
-    B3_NATIVE_ROW("Destruct__15CGtSoundManagerFv", 0x00384F40u, 64u, b3gen_00384F40, matched),
+    B3_NATIVE_ROW_D("func_00384FD0", 0x00384FD0u, 28u, b3gen_00384FD0, matched, b3direct_00384FD0, "P:V"),
+    B3_NATIVE_ROW_D("func_00384FF0", 0x00384FF0u, 28u, b3gen_00384FF0, matched, b3direct_00384FF0, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__15CGtSoundManagerFPvPvii", 0x00385090u, 204u, b3gen_00385090, matched, b3direct_00385090, "GPPII:I"),
+    B3_NATIVE_ROW_D("IsPaused__15CGtSoundManagerFv", 0x00384EB0u, 8u, b3gen_00384EB0, matched, b3direct_00384EB0, "P:I"),
+    B3_NATIVE_ROW_D("Unpause__15CGtSoundManagerFv", 0x00384EC0u, 60u, b3gen_00384EC0, matched, b3direct_00384EC0, "G:V"),
+    B3_NATIVE_ROW_D("Pause__15CGtSoundManagerFv", 0x00384F00u, 64u, b3gen_00384F00, matched, b3direct_00384F00, "G:V"),
+    B3_NATIVE_ROW_D("Destruct__15CGtSoundManagerFv", 0x00384F40u, 64u, b3gen_00384F40, matched, b3direct_00384F40, "P:V"),
 };

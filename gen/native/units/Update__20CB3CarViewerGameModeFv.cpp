@@ -352,16 +352,17 @@ using namespace b3gen_Update__20CB3CarViewerGameModeFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024DAB0(b3host::gp<void> self) { self.cast<b3gen_Update__20CB3CarViewerGameModeFv::CB3CarViewerGameMode>()->Update(); }
+void b3direct_0024DAB0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__20CB3CarViewerGameModeFv::CB3CarViewerGameMode>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__20CB3CarViewerGameModeFv::CB3CarViewerGameMode::UpdateHinges(b3gen_Update__20CB3CarViewerGameModeFv::CB3VehicleEssentialParams* p0, b3gen_Update__20CB3CarViewerGameModeFv::CB3VehicleParams* p1) -> decltype(UpdateHinges(p0, p1)) { return b3host::call_guest<decltype(UpdateHinges(p0, p1))>(0x0024FA40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // UpdateHinges__20CB3CarViewerGameModeFP25CB3VehicleEssentialParamsP16CB3VehicleParams
-inline auto b3gen_Update__20CB3CarViewerGameModeFv::UnkStruct_0024DAB0_cam::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_this<decltype(vfunc_10())>(this, offsetof(b3gen_Update__20CB3CarViewerGameModeFv::UnkStruct_0024DAB0_cam, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
-inline auto b3gen_Update__20CB3CarViewerGameModeFv::UnkStruct_0024DAB0_cam::vfunc_18(b3host::ps2f p0) -> decltype(vfunc_18(p0)) { return b3host::vcall_this<decltype(vfunc_18(p0))>(this, offsetof(b3gen_Update__20CB3CarViewerGameModeFv::UnkStruct_0024DAB0_cam, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x18
+inline auto b3gen_Update__20CB3CarViewerGameModeFv::CB3CarViewerGameMode::UpdateHinges(b3gen_Update__20CB3CarViewerGameModeFv::CB3VehicleEssentialParams* p0, b3gen_Update__20CB3CarViewerGameModeFv::CB3VehicleParams* p1) -> decltype(UpdateHinges(p0, p1)) { return b3host::guest_fn<decltype(UpdateHinges(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0024FA40u>::call(this, p0, p1); }   // UpdateHinges__20CB3CarViewerGameModeFP25CB3VehicleEssentialParamsP16CB3VehicleParams
+inline auto b3gen_Update__20CB3CarViewerGameModeFv::UnkStruct_0024DAB0_cam::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_direct<decltype(vfunc_10()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Update__20CB3CarViewerGameModeFv::UnkStruct_0024DAB0_cam, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
+inline auto b3gen_Update__20CB3CarViewerGameModeFv::UnkStruct_0024DAB0_cam::vfunc_18(b3host::ps2f p0) -> decltype(vfunc_18(p0)) { return b3host::vcall_direct<decltype(vfunc_18(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_Update__20CB3CarViewerGameModeFv::UnkStruct_0024DAB0_cam, b3_vptr), 0x18u, p0); }   // T13 virtual, slot 0x18
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__20CB3CarViewerGameModeFv[] = {
-    B3_NATIVE_ROW("Update__20CB3CarViewerGameModeFv", 0x0024DAB0u, 8068u, b3gen_0024DAB0, nonmatching),
+    B3_NATIVE_ROW_D("Update__20CB3CarViewerGameModeFv", 0x0024DAB0u, 8068u, b3gen_0024DAB0, nonmatching, b3direct_0024DAB0, "G:V"),
 };

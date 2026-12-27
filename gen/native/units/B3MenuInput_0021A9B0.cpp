@@ -44,9 +44,10 @@ void CB3MenuInputButton::Update(ps2f p0, ps2f p1, int p2)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021A9B0(b3host::gp<void> self, float a0, float a1, int a2) { self.cast<CB3MenuInputButton>()->Update(ps2f(a0), ps2f(a1), a2); }
+void b3direct_0021A9B0(const void* self_d, float a0, float a1, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3MenuInputButton>()->Update(ps2f(a0), ps2f(a1), a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuInput_0021A9B0[] = {
-    B3_NATIVE_ROW("Update__18CB3MenuInputButtonFffi", 0x0021A9B0u, 316u, b3gen_0021A9B0, matched),
+    B3_NATIVE_ROW_D("Update__18CB3MenuInputButtonFffi", 0x0021A9B0u, 316u, b3gen_0021A9B0, matched, b3direct_0021A9B0, "PFFI:V"),
 };

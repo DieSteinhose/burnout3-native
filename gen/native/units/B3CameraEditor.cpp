@@ -101,29 +101,40 @@ bool CB3CameraKeyFrame::GetIsSetup()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00374530(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3CameraEditor>()->Construct(a0.cast<CB3PlayerCameraManager>()); }
+void b3direct_00374530(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3CameraEditor>()->Construct(a0.cast<CB3PlayerCameraManager>()); }
 void b3gen_003744F0(b3host::gp<void> self) { self.cast<CB3CameraEditor>()->Update(); }
+void b3direct_003744F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CameraEditor>()->Update(); }
 void b3gen_00374500(b3host::gp<void> self) { self.cast<CB3CameraEditor>()->Release(); }
+void b3direct_00374500(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CameraEditor>()->Release(); }
 int b3gen_00374510(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3CameraEditor>()->Prepare(a0.cast<CB3EditorParams>()); }
+std::uint64_t b3direct_00374510(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3CameraEditor>()->Prepare(a0.cast<CB3EditorParams>()))); }
 void b3gen_00374520(b3host::gp<void> self) { self.cast<CB3CameraEditor>()->Destruct(); }
+void b3direct_00374520(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CameraEditor>()->Destruct(); }
 int b3gen_00446F90(b3host::gp<void> self) { return self.cast<CB3CameraKeyFrame>()->GetEventRecord(); }
+std::uint64_t b3direct_00446F90(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3CameraKeyFrame>()->GetEventRecord())); }
 int b3gen_00446FA0(b3host::gp<void> self) { return self.cast<CB3CameraKeyFrame>()->GetEventPause(); }
+std::uint64_t b3direct_00446FA0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3CameraKeyFrame>()->GetEventPause())); }
 int b3gen_00446FB0(b3host::gp<void> self) { return self.cast<CB3CameraKeyFrame>()->GetTypeTransition(); }
+std::uint64_t b3direct_00446FB0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3CameraKeyFrame>()->GetTypeTransition())); }
 int b3gen_00446FC0(b3host::gp<void> self) { return self.cast<CB3CameraKeyFrame>()->GetTypeBehaviour(); }
+std::uint64_t b3direct_00446FC0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3CameraKeyFrame>()->GetTypeBehaviour())); }
 unsigned char b3gen_00446FD0(b3host::gp<void> self) { return self.cast<CB3CameraKeyFrame>()->GetRaceCarIndex(); }
+std::uint64_t b3direct_00446FD0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<CB3CameraKeyFrame>()->GetRaceCarIndex())); }
 bool b3gen_00446FE0(b3host::gp<void> self) { return self.cast<CB3CameraKeyFrame>()->GetIsSetup(); }
+std::uint64_t b3direct_00446FE0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3CameraKeyFrame>()->GetIsSetup())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CameraEditor[] = {
-    B3_NATIVE_ROW("Construct__15CB3CameraEditorFP22CB3PlayerCameraManager", 0x00374530u, 20u, b3gen_00374530, matched),
-    B3_NATIVE_ROW("Update__15CB3CameraEditorFv", 0x003744F0u, 8u, b3gen_003744F0, matched),
-    B3_NATIVE_ROW("Release__15CB3CameraEditorFv", 0x00374500u, 8u, b3gen_00374500, matched),
-    B3_NATIVE_ROW("Prepare__15CB3CameraEditorFP15CB3EditorParams", 0x00374510u, 8u, b3gen_00374510, matched),
-    B3_NATIVE_ROW("Destruct__15CB3CameraEditorFv", 0x00374520u, 8u, b3gen_00374520, matched),
-    B3_NATIVE_ROW("GetEventRecord__17CB3CameraKeyFrameFv", 0x00446F90u, 16u, b3gen_00446F90, matched),
-    B3_NATIVE_ROW("GetEventPause__17CB3CameraKeyFrameFv", 0x00446FA0u, 16u, b3gen_00446FA0, matched),
-    B3_NATIVE_ROW("GetTypeTransition__17CB3CameraKeyFrameFv", 0x00446FB0u, 16u, b3gen_00446FB0, matched),
-    B3_NATIVE_ROW("GetTypeBehaviour__17CB3CameraKeyFrameFv", 0x00446FC0u, 12u, b3gen_00446FC0, matched),
-    B3_NATIVE_ROW("GetRaceCarIndex__17CB3CameraKeyFrameFv", 0x00446FD0u, 8u, b3gen_00446FD0, matched),
-    B3_NATIVE_ROW("GetIsSetup__17CB3CameraKeyFrameFv", 0x00446FE0u, 28u, b3gen_00446FE0, matched),
+    B3_NATIVE_ROW_D("Construct__15CB3CameraEditorFP22CB3PlayerCameraManager", 0x00374530u, 20u, b3gen_00374530, matched, b3direct_00374530, "PP:V"),
+    B3_NATIVE_ROW_D("Update__15CB3CameraEditorFv", 0x003744F0u, 8u, b3gen_003744F0, matched, b3direct_003744F0, "P:V"),
+    B3_NATIVE_ROW_D("Release__15CB3CameraEditorFv", 0x00374500u, 8u, b3gen_00374500, matched, b3direct_00374500, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__15CB3CameraEditorFP15CB3EditorParams", 0x00374510u, 8u, b3gen_00374510, matched, b3direct_00374510, "PP:I"),
+    B3_NATIVE_ROW_D("Destruct__15CB3CameraEditorFv", 0x00374520u, 8u, b3gen_00374520, matched, b3direct_00374520, "P:V"),
+    B3_NATIVE_ROW_D("GetEventRecord__17CB3CameraKeyFrameFv", 0x00446F90u, 16u, b3gen_00446F90, matched, b3direct_00446F90, "P:I"),
+    B3_NATIVE_ROW_D("GetEventPause__17CB3CameraKeyFrameFv", 0x00446FA0u, 16u, b3gen_00446FA0, matched, b3direct_00446FA0, "P:I"),
+    B3_NATIVE_ROW_D("GetTypeTransition__17CB3CameraKeyFrameFv", 0x00446FB0u, 16u, b3gen_00446FB0, matched, b3direct_00446FB0, "P:I"),
+    B3_NATIVE_ROW_D("GetTypeBehaviour__17CB3CameraKeyFrameFv", 0x00446FC0u, 12u, b3gen_00446FC0, matched, b3direct_00446FC0, "P:I"),
+    B3_NATIVE_ROW_D("GetRaceCarIndex__17CB3CameraKeyFrameFv", 0x00446FD0u, 8u, b3gen_00446FD0, matched, b3direct_00446FD0, "P:I"),
+    B3_NATIVE_ROW_D("GetIsSetup__17CB3CameraKeyFrameFv", 0x00446FE0u, 28u, b3gen_00446FE0, matched, b3direct_00446FE0, "P:I"),
 };

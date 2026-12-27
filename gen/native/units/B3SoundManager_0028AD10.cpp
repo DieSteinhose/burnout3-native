@@ -64,9 +64,10 @@ using namespace b3gen_B3SoundManager_0028AD10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028AD10(b3host::gp<void> self, int a0) { self.cast<b3gen_B3SoundManager_0028AD10::CB3SoundManager>()->SetSpeakerConfig(static_cast<EB3SpeakerConfig>(a0)); }
+void b3direct_0028AD10(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3SoundManager_0028AD10::CB3SoundManager>()->SetSpeakerConfig(static_cast<EB3SpeakerConfig>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundManager_0028AD10[] = {
-    B3_NATIVE_ROW("SetSpeakerConfig__15CB3SoundManagerF16EB3SpeakerConfig", 0x0028AD10u, 172u, b3gen_0028AD10, matched),
+    B3_NATIVE_ROW_D("SetSpeakerConfig__15CB3SoundManagerF16EB3SpeakerConfig", 0x0028AD10u, 172u, b3gen_0028AD10, matched, b3direct_0028AD10, "PI:V"),
 };

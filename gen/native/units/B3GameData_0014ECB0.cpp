@@ -75,9 +75,10 @@ void CB3GameData::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014ECB0(b3host::gp<void> self) { self.cast<CB3GameData>()->Destruct(); }
+void b3direct_0014ECB0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3GameData>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GameData_0014ECB0[] = {
-    B3_NATIVE_ROW("Destruct__11CB3GameDataFv", 0x0014ECB0u, 288u, b3gen_0014ECB0, matched),
+    B3_NATIVE_ROW_D("Destruct__11CB3GameDataFv", 0x0014ECB0u, 288u, b3gen_0014ECB0, matched, b3direct_0014ECB0, "G:V"),
 };

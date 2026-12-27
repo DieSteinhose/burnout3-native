@@ -40,4 +40,6 @@ void CB3AIDebug::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00275EA0(b3host::gp<void> self) { self.cast<CB3AIDebug>()->RenderWorld(); }
+void b3direct_00275EA0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIDebug>()->RenderWorld(); }
 void b3gen_00275EE0(b3host::gp<void> self) { self.cast<CB3AIDebug>()->Construct(); }
+void b3direct_00275EE0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIDebug>()->Construct(); }

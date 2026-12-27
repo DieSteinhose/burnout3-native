@@ -69,7 +69,7 @@ void CB3VSelectComponent::Update(ps2f dt)
             ps2f step = b3host::ee_div(0.9f, (ps2f)n);
             for (int i = 0; i < field_C->field_2; i++) {
                 ps2f start = step * (ps2f)i;
-                ps2f f = GtMath::Min(GtMath::Max(t, start), 0.100000024f + start);
+                ps2f f = b3host::Seq{0.100000024f + start, b3host::Seq{start, t}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); })}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
                 CGt2dObject *o = field_14[i];
                 ps2f k = 0.0f + 1.0f - 9.999998f * (f - start);
                 CGtV2d p = o->Pos();
@@ -80,8 +80,7 @@ void CB3VSelectComponent::Update(ps2f dt)
                 o->mObjectSpace.mTopLeftPos = p;
                 CGt2dObject *l = field_38[i];
                 if (l) {
-                    CGtV2d q(0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0],
-                             l->Pos().marValues[1]);
+                    CGtV2d q = b3host::Seq{l->Pos().marValues[1], 0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0]}([&](auto&& b3o2_1, auto&& b3o2_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
                     l->mObjectSpace.mTopLeftPos = q;
                 }
             }
@@ -95,8 +94,8 @@ void CB3VSelectComponent::Update(ps2f dt)
             if (field_D4)
                 half = w / 2.0f;
             b3host::GuestLocal<CGtV2d> b3_esc_anchor(0.0f, 0.5f); CGtV2d &anchor = *b3_esc_anchor; /* decomp2host T31: escapes into guest memory */
-            b3host::GuestLocal<CGtV2d> b3_esc_pos(-0.5f * x - half, 0.0f + field_B8 + (ps2f)sel * (field_B0 + 2.0f)); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
-            func_00372400(field_5C, &pos, &anchor, 640.0f + x, field_BC, lp, &D_01E90240.field_110);
+            b3host::GuestLocal<CGtV2d> b3_esc_pos = b3host::Seq{0.0f + field_B8 + (ps2f)sel * (field_B0 + 2.0f), -0.5f * x - half}([&](auto&& b3o3_1, auto&& b3o3_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
+            b3host::Seq{&D_01E90240.field_110, lp, field_BC, 640.0f + x, &anchor, &pos, field_5C}([&](auto&& b3o4_6, auto&& b3o4_5, auto&& b3o4_4, auto&& b3o4_3, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_00372400(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), static_cast<decltype(b3o4_3)&&>(b3o4_3), static_cast<decltype(b3o4_4)&&>(b3o4_4), static_cast<decltype(b3o4_5)&&>(b3o4_5), static_cast<decltype(b3o4_6)&&>(b3o4_6)); });
         } else {
             // lead-out
             ps2f u = (0.4f - t) / 0.4f;
@@ -139,8 +138,7 @@ void CB3VSelectComponent::Update(ps2f dt)
                     o->mObjectSpace.mTopLeftPos = p;
                     CGt2dObject *l = field_38[i];
                     if (l) {
-                        CGtV2d q(0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0],
-                                 l->Pos().marValues[1]);
+                        CGtV2d q = b3host::Seq{l->Pos().marValues[1], 0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0]}([&](auto&& b3o5_1, auto&& b3o5_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
                         l->mObjectSpace.mTopLeftPos = q;
                     }
                 }
@@ -165,8 +163,8 @@ void CB3VSelectComponent::Update(ps2f dt)
             if (field_D4)
                 half = w / 2.0f;
             b3host::GuestLocal<CGtV2d> b3_esc_anchor(0.0f, 0.5f); CGtV2d &anchor = *b3_esc_anchor; /* decomp2host T31: escapes into guest memory */
-            b3host::GuestLocal<CGtV2d> b3_esc_pos(-0.5f * x2 - half, 0.0f + field_B8 + (ps2f)cur * (field_B0 + 2.0f)); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
-            func_00372400(field_5C, &pos, &anchor, 640.0f + x2, field_BC, lp, &D_01E90240.field_110);
+            b3host::GuestLocal<CGtV2d> b3_esc_pos = b3host::Seq{0.0f + field_B8 + (ps2f)cur * (field_B0 + 2.0f), -0.5f * x2 - half}([&](auto&& b3o6_1, auto&& b3o6_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); }); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
+            b3host::Seq{&D_01E90240.field_110, lp, field_BC, 640.0f + x2, &anchor, &pos, field_5C}([&](auto&& b3o7_6, auto&& b3o7_5, auto&& b3o7_4, auto&& b3o7_3, auto&& b3o7_2, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_00372400(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), static_cast<decltype(b3o7_2)&&>(b3o7_2), static_cast<decltype(b3o7_3)&&>(b3o7_3), static_cast<decltype(b3o7_4)&&>(b3o7_4), static_cast<decltype(b3o7_5)&&>(b3o7_5), static_cast<decltype(b3o7_6)&&>(b3o7_6)); });
         }
         return;
     }
@@ -179,7 +177,7 @@ void CB3VSelectComponent::Update(ps2f dt)
         ps2f half = 0.0f;
         for (int i = 0; i < field_C->field_2; i++) {
             ps2f start = step * (ps2f)i;
-            ps2f f = GtMath::Min(GtMath::Max(tt, start), 0.100000024f + start);
+            ps2f f = b3host::Seq{0.100000024f + start, b3host::Seq{start, tt}([&](auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1)); })}([&](auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); });
             CGt2dObject *o = field_14[i];
             ps2f k = 0.0f + 1.0f - 9.999998f * (f - start);
             if (field_D4)
@@ -193,8 +191,7 @@ void CB3VSelectComponent::Update(ps2f dt)
             o->mObjectSpace.mTopLeftPos = p;
             CGt2dObject *l = field_38[i];
             if (l) {
-                CGtV2d q(0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0],
-                         l->Pos().marValues[1]);
+                CGtV2d q = b3host::Seq{l->Pos().marValues[1], 0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0]}([&](auto&& b3o10_1, auto&& b3o10_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1)); });
                 l->mObjectSpace.mTopLeftPos = q;
             }
         }
@@ -208,8 +205,8 @@ void CB3VSelectComponent::Update(ps2f dt)
         if (field_D4)
             h2 = w / 2.0f;
         b3host::GuestLocal<CGtV2d> b3_esc_anchor(0.0f, 0.5f); CGtV2d &anchor = *b3_esc_anchor; /* decomp2host T31: escapes into guest memory */
-        b3host::GuestLocal<CGtV2d> b3_esc_pos(-0.5f * x - h2, 0.0f + field_B8 + (ps2f)sel * (field_B0 + 2.0f)); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
-        func_00372400(field_5C, &pos, &anchor, 640.0f + x, field_BC, lp, &D_01E90240.field_110);
+        b3host::GuestLocal<CGtV2d> b3_esc_pos = b3host::Seq{0.0f + field_B8 + (ps2f)sel * (field_B0 + 2.0f), -0.5f * x - h2}([&](auto&& b3o11_1, auto&& b3o11_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o11_0)&&>(b3o11_0), static_cast<decltype(b3o11_1)&&>(b3o11_1)); }); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
+        b3host::Seq{&D_01E90240.field_110, lp, field_BC, 640.0f + x, &anchor, &pos, field_5C}([&](auto&& b3o12_6, auto&& b3o12_5, auto&& b3o12_4, auto&& b3o12_3, auto&& b3o12_2, auto&& b3o12_1, auto&& b3o12_0) -> decltype(auto) { return func_00372400(static_cast<decltype(b3o12_0)&&>(b3o12_0), static_cast<decltype(b3o12_1)&&>(b3o12_1), static_cast<decltype(b3o12_2)&&>(b3o12_2), static_cast<decltype(b3o12_3)&&>(b3o12_3), static_cast<decltype(b3o12_4)&&>(b3o12_4), static_cast<decltype(b3o12_5)&&>(b3o12_5), static_cast<decltype(b3o12_6)&&>(b3o12_6)); });
     } break;
     case 5: {
         // idle: the frame fades in/out (field_D0), the bar follows the current item
@@ -246,8 +243,7 @@ void CB3VSelectComponent::Update(ps2f dt)
                     o->mObjectSpace.mTopLeftPos = p;
                     CGt2dObject *l = field_38[i];
                     if (l) {
-                        CGtV2d q(0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0],
-                                 l->Pos().marValues[1]);
+                        CGtV2d q = b3host::Seq{l->Pos().marValues[1], 0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0]}([&](auto&& b3o13_1, auto&& b3o13_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o13_0)&&>(b3o13_0), static_cast<decltype(b3o13_1)&&>(b3o13_1)); });
                         l->mObjectSpace.mTopLeftPos = q;
                     }
                 }
@@ -268,8 +264,8 @@ void CB3VSelectComponent::Update(ps2f dt)
             if (field_D4)
                 half = w / 2.0f;
             b3host::GuestLocal<CGtV2d> b3_esc_anchor(0.0f, 0.5f); CGtV2d &anchor = *b3_esc_anchor; /* decomp2host T31: escapes into guest memory */
-            b3host::GuestLocal<CGtV2d> b3_esc_pos(-0.5f * x2 - half, 0.0f + field_B8 + (ps2f)cur * (field_B0 + 2.0f)); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
-            func_00372400(field_5C, &pos, &anchor, 640.0f + x2, field_BC, lp, &D_01E90240.field_110);
+            b3host::GuestLocal<CGtV2d> b3_esc_pos = b3host::Seq{0.0f + field_B8 + (ps2f)cur * (field_B0 + 2.0f), -0.5f * x2 - half}([&](auto&& b3o14_1, auto&& b3o14_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o14_0)&&>(b3o14_0), static_cast<decltype(b3o14_1)&&>(b3o14_1)); }); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
+            b3host::Seq{&D_01E90240.field_110, lp, field_BC, 640.0f + x2, &anchor, &pos, field_5C}([&](auto&& b3o15_6, auto&& b3o15_5, auto&& b3o15_4, auto&& b3o15_3, auto&& b3o15_2, auto&& b3o15_1, auto&& b3o15_0) -> decltype(auto) { return func_00372400(static_cast<decltype(b3o15_0)&&>(b3o15_0), static_cast<decltype(b3o15_1)&&>(b3o15_1), static_cast<decltype(b3o15_2)&&>(b3o15_2), static_cast<decltype(b3o15_3)&&>(b3o15_3), static_cast<decltype(b3o15_4)&&>(b3o15_4), static_cast<decltype(b3o15_5)&&>(b3o15_5), static_cast<decltype(b3o15_6)&&>(b3o15_6)); });
         }
         if (F_C8 >= 0.0f) {
             F_C8 += dt;
@@ -325,8 +321,7 @@ void CB3VSelectComponent::Update(ps2f dt)
                 o->mObjectSpace.mTopLeftPos = p;
                 CGt2dObject *l = field_38[i];
                 if (l) {
-                    CGtV2d q(0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0],
-                             l->Pos().marValues[1]);
+                    CGtV2d q = b3host::Seq{l->Pos().marValues[1], 0.0f + field_14[i]->Pos().marValues[0] - 0.5f * l->Size().marValues[0]}([&](auto&& b3o16_1, auto&& b3o16_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o16_0)&&>(b3o16_0), static_cast<decltype(b3o16_1)&&>(b3o16_1)); });
                     l->mObjectSpace.mTopLeftPos = q;
                 }
             }
@@ -346,17 +341,18 @@ void CB3VSelectComponent::Update(ps2f dt)
         if (field_D4)
             half = w / 2.0f;
         b3host::GuestLocal<CGtV2d> b3_esc_anchor(0.0f, 0.5f); CGtV2d &anchor = *b3_esc_anchor; /* decomp2host T31: escapes into guest memory */
-        b3host::GuestLocal<CGtV2d> b3_esc_pos(-0.5f * x2 - half, 0.0f + field_B8 + (ps2f)cur * (field_B0 + 2.0f)); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
-        func_00372400(field_5C, &pos, &anchor, 640.0f + x2, field_BC, lp, &D_01E90240.field_110);
+        b3host::GuestLocal<CGtV2d> b3_esc_pos = b3host::Seq{0.0f + field_B8 + (ps2f)cur * (field_B0 + 2.0f), -0.5f * x2 - half}([&](auto&& b3o17_1, auto&& b3o17_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o17_0)&&>(b3o17_0), static_cast<decltype(b3o17_1)&&>(b3o17_1)); }); CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
+        b3host::Seq{&D_01E90240.field_110, lp, field_BC, 640.0f + x2, &anchor, &pos, field_5C}([&](auto&& b3o18_6, auto&& b3o18_5, auto&& b3o18_4, auto&& b3o18_3, auto&& b3o18_2, auto&& b3o18_1, auto&& b3o18_0) -> decltype(auto) { return func_00372400(static_cast<decltype(b3o18_0)&&>(b3o18_0), static_cast<decltype(b3o18_1)&&>(b3o18_1), static_cast<decltype(b3o18_2)&&>(b3o18_2), static_cast<decltype(b3o18_3)&&>(b3o18_3), static_cast<decltype(b3o18_4)&&>(b3o18_4), static_cast<decltype(b3o18_5)&&>(b3o18_5), static_cast<decltype(b3o18_6)&&>(b3o18_6)); });
     } break;
     }
 }
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031FF80(b3host::gp<void> self, float a0) { self.cast<CB3VSelectComponent>()->Update(ps2f(a0)); }
+void b3direct_0031FF80(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3VSelectComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__19CB3VSelectComponentFf[] = {
-    B3_NATIVE_ROW("Update__19CB3VSelectComponentFf", 0x0031FF80u, 3736u, b3gen_0031FF80, nonmatching),
+    B3_NATIVE_ROW_D("Update__19CB3VSelectComponentFf", 0x0031FF80u, 3736u, b3gen_0031FF80, nonmatching, b3direct_0031FF80, "GF:V"),
 };

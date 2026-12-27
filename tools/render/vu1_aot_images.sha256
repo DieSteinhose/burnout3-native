@@ -1,0 +1,5 @@
+# vu1_aot.py: SHA-256 of each VU1 image's program words (pairs 0..n-1, lower then upper word, little-endian), as
+# load_textbin decodes them from SLUS_210.50's DMA chain at <addr>. The generated C++ (gen/render/vu1_aot_gen.cpp,
+# committed) carries these hashes; ParticleVu runs it only on an image with the same hash.
+# image     pairs  sha256
+0046D750    811    0ae5b61c9f0908495aa7a7494fdc46016c7fe44d52b325ae1c8f924cb1af9a79

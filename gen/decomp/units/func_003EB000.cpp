@@ -21,3 +21,4 @@ using namespace b3gen_func_003EB000;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003EB000(int a0) { return GetRaceVehicleSeries__23CB3HardCodedVehicleListFi(a0); }
 static const bool b3reg_0_003EB000 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(GetRaceVehicleSeries__23CB3HardCodedVehicleListFi(std::declval<int>()))>(&GetRaceVehicleSeries__23CB3HardCodedVehicleListFi)), 0x003EB000u);   // native2: callback address
+std::uint64_t b3direct_003EB000(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(GetRaceVehicleSeries__23CB3HardCodedVehicleListFi(a0))); }

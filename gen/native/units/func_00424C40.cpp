@@ -221,15 +221,16 @@ using namespace b3gen_func_00424C40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00424C40(b3host::gp<void> a0) { func_00424C40(a0.cast<CB3MyBurnoutDevelopmentPage>()); }
 static const bool b3reg_0_00424C40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3MyBurnoutDevelopmentPage *) -> decltype(func_00424C40(std::declval<CB3MyBurnoutDevelopmentPage *>()))>(&func_00424C40)), 0x00424C40u);   // native2: callback address
+void b3direct_00424C40(const void* a0_d) { b3host::hp a0{a0_d}; func_00424C40(a0.cast<CB3MyBurnoutDevelopmentPage>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00424C40::CB3ProfileManager::LockAll() -> decltype(LockAll()) { return b3host::call_guest<decltype(LockAll())>(0x00136480u, b3host::ptr_arg(this)); }   // LockAll__17CB3ProfileManagerFv
-inline auto b3gen_func_00424C40::CB3ProfileManager::UnlockAll() -> decltype(UnlockAll()) { return b3host::call_guest<decltype(UnlockAll())>(0x00136490u, b3host::ptr_arg(this)); }   // UnlockAll__17CB3ProfileManagerFv
+inline auto b3gen_func_00424C40::CB3ProfileManager::LockAll() -> decltype(LockAll()) { return b3host::guest_fn<decltype(LockAll())(decltype(this)), 0x00136480u>::call(this); }   // LockAll__17CB3ProfileManagerFv
+inline auto b3gen_func_00424C40::CB3ProfileManager::UnlockAll() -> decltype(UnlockAll()) { return b3host::guest_fn<decltype(UnlockAll())(decltype(this)), 0x00136490u>::call(this); }   // UnlockAll__17CB3ProfileManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00424C40[] = {
-    B3_NATIVE_ROW("func_00424C40", 0x00424C40u, 1432u, b3gen_00424C40, matched),
+    B3_NATIVE_ROW_D("func_00424C40", 0x00424C40u, 1432u, b3gen_00424C40, matched, b3direct_00424C40, "G:V"),
 };

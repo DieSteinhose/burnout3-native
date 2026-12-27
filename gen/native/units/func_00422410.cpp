@@ -237,14 +237,15 @@ using namespace b3gen_func_00422410;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00422410(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4) { func_00422410(a0.cast<CB3MCSlaveSavingState>(), static_cast<EGtStateAction>(a1), a2.cast<void>(), a3.cast<void>(), a4); }
 static const bool b3reg_0_00422410 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3MCSlaveSavingState *, EGtStateAction, void *, void *, int) -> decltype(func_00422410(std::declval<CB3MCSlaveSavingState *>(), std::declval<EGtStateAction>(), std::declval<void *>(), std::declval<void *>(), std::declval<int>()))>(&func_00422410)), 0x00422410u);   // native2: callback address
+void b3direct_00422410(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const int a4 = b3host::detail::from_image<int>(a4_d); func_00422410(a0.cast<CB3MCSlaveSavingState>(), static_cast<EGtStateAction>(a1), a2.cast<void>(), a3.cast<void>(), a4); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00422410::UnkStruct_D_01EB5D00::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_func_00422410::UnkStruct_D_01EB5D00, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_func_00422410::UnkStruct_D_01EB5D00::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_00422410::UnkStruct_D_01EB5D00, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00422410[] = {
-    B3_NATIVE_ROW("func_00422410", 0x00422410u, 1356u, b3gen_00422410, matched),
+    B3_NATIVE_ROW_D("func_00422410", 0x00422410u, 1356u, b3gen_00422410, matched, b3direct_00422410, "PIPPI:V"),
 };

@@ -160,7 +160,7 @@ bool GtIntersection::IntersectLine(const CGtLine &lLine, const CGtPolygonSoup &l
             laVerts[0] = lpVertexArray[luPolygonAddress[2]].GetGtV3d();
             laVerts[1] = lpVertexArray[luPolygonAddress[1]].GetGtV3d();
             laVerts[2] = lpVertexArray[luPolygonAddress[0]].GetGtV3d();
-            CGtV3d n = CrossProduct(func_00275220_inl2(laVerts[1], laVerts[2]), func_00275220_inl2(laVerts[0], laVerts[2]));
+            CGtV3d n = b3host::Seq{func_00275220_inl2(laVerts[0], laVerts[2]), func_00275220_inl2(laVerts[1], laVerts[2])}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CrossProduct(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
             n.Normalise();
             lResult.mNormal = n;
             lResult.mrU = lData.marReal[1];
@@ -187,9 +187,10 @@ using namespace b3gen_IntersectLine__14GtIntersectionFRC7CGtLineRC14CGtPolygonSo
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00275220(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, b3host::gp<void> a3) { return GtIntersection::IntersectLine(*a0.cast<const CGtLine>(), *a1.cast<const CGtPolygonSoup>(), b3host::gfn<bool(const CGtPolygonIntersectionResult &, void *)>::from_raw(a2), a3.cast<void>()); }
 static const bool b3reg_0_00275220 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtLine &, const CGtPolygonSoup &, b3host::gfn<bool(const CGtPolygonIntersectionResult &, void *)>, void *) -> decltype(GtIntersection::IntersectLine(std::declval<const CGtLine &>(), std::declval<const CGtPolygonSoup &>(), std::declval<b3host::gfn<bool(const CGtPolygonIntersectionResult &, void *)>>(), std::declval<void *>()))>(&GtIntersection::IntersectLine)), 0x00275220u);   // native2: callback address
+std::uint64_t b3direct_00275220(const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::detail::image_of<bool>(static_cast<bool>(GtIntersection::IntersectLine(*a0.cast<const CGtLine>(), *a1.cast<const CGtPolygonSoup>(), b3host::gfn<bool(const CGtPolygonIntersectionResult &, void *)>::from_raw(a2), a3.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectLine__14GtIntersectionFRC7CGtLineRC14CGtPolygonSoupPFRC28CGtP_73ea9412[] = {
-    B3_NATIVE_ROW("IntersectLine__14GtIntersectionFRC7CGtLineRC14CGtPolygonSoupPFRC28CGtPolygonIntersectionResultPv_bPv", 0x00275220u, 956u, b3gen_00275220, nonmatching),
+    B3_NATIVE_ROW_D("IntersectLine__14GtIntersectionFRC7CGtLineRC14CGtPolygonSoupPFRC28CGtPolygonIntersectionResultPv_bPv", 0x00275220u, 956u, b3gen_00275220, nonmatching, b3direct_00275220, "GPIP:I"),
 };

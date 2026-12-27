@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -54,23 +55,68 @@ struct Config {
     // hdpackdl: the folder the HD Textures page's Download and install puts the pack in (its SLUS-21050 folder inside
     // it; UTF-8); empty: hdpack::default_install (<user data>/hd-pack). Written only when set.
     std::string hd_pack_install;
+    // online (the ONLINE page): the player's name, the last code or address typed to join, and whether a hosted game
+    // takes players on this computer's network (on) or this computer only (off). Written only when set.
+    std::string online_name, online_join;
+    bool online_lan = false;
+    std::string online_lobby;   // launcher.ini online_lobby: the public games list's address in place of the built-in one ("off": none); no UI
+    bool online_map = true;   // 2026-12-11: ask the router to open the host's ports while hosting (launcher.ini online_map = 0: off)
+    // online M8: the player's list of community lobby servers (b3lobby), each "<name>|<invite code or address>"; the
+    // launcher ships none (launcher.ini: one `online_server = ` line each, at most 16)
+    std::vector<std::string> online_servers;
+    // eusw (1.6.0): a European disc the player imported languages from (IMPORT LANGUAGES; UTF-8 path) -- now that it runs
+    // directly the launcher moves the game onto it once (decide_disc_switch). language_disc_switch: 0 nothing, 1 to do
+    // (recorded while the game disc was the US one), 2 settled (done, or a disc chosen by hand since). disc_note: the
+    // Play page's note -- 0 none, 1 "now playing from your European disc", 2 "you imported languages from a European
+    // disc" (an import from before 1.6, which recorded no disc), 3 dismissed. us_disc: the US disc's path before the
+    // move (its replays play from it). Written only when set.
+    std::string language_disc;
+    int language_disc_switch = 0;
+    int disc_note = 0;
+    std::string us_disc;
+    // R53: the graphics card and driver (the probe's description, its first 200 bytes) whose old-driver note the player
+    // hid with OK: not shown again until the driver changes (a card whose last driver is old, e.g. NVIDIA's 47x for Kepler)
+    std::string driver_note_hidden;
     bool operator==(const Config&) const = default;
 };
+
+// eusw: what the launcher does about a player's European disc (pure; tested). `game_release`: the release of the game
+// disc in use (b3asset::usprogram::release_of: "US", "EU", "KR", ""); `language_disc_ok`: the recorded European disc is
+// there and its program is one the port runs; `imported`: European languages are imported (languages/DATA).
+// `language_ok`: the player's LANGUAGE is one the recorded disc has, or one imported (an English player who imported
+// French from SLES-52585 is not moved: the note instead). kSwitch: move now; kNoteImported: the note that the European
+// disc can be chosen (an import from before 1.6, or a recorded one that cannot be moved to: then settled, never a move
+// later); kNone: nothing.
+enum class DiscSwitch { kNone, kSwitch, kNoteImported };
+DiscSwitch decide_disc_switch(const Config& c, const std::string& game_release, bool language_disc_ok, bool imported,
+                              bool language_ok = true);
 std::string config_to_ini(const Config& c);
 Config config_from_ini(std::string_view text);           // unknown keys ignored
+// saves160 (L6): the start of UTF-8 `s`, at most `max_bytes` bytes and `max_chars` characters, never cut inside a character
+// (a stray continuation byte at the start or a character cut short at the end of `s` is left out too)
+std::string utf8_head(std::string_view s, std::size_t max_bytes, std::size_t max_chars = SIZE_MAX);
 // portable mode (1.3.0): game_dir, saves_dir, the Steam pictures (and hdpackdl's hd_pack_install) that lie inside
 // `install` (the launcher's folder) are written as "<install>/..." and read back against it (b3port/user_dir.h):
 // load_config / save_config do it with the program's own folder, so a USB stick whose drive letter changes still finds
 // them
 void config_paths_to_install(Config& c, const fs::path& install);
 void config_paths_from_install(Config& c, const fs::path& install);
-bool load_config(const fs::path& path, Config& c);       // false: no file (c unchanged)
+// false: no file, or (*unread, saves160 P6) a file there that did not read -- then never write a Config over it (c unchanged)
+bool load_config(const fs::path& path, Config& c, bool* unread = nullptr);
 bool save_config(const fs::path& path, const Config& c, std::string* why = nullptr);
 
 // The files of the user's data folder (`pref`: b3io::user_dir(), as the game's window uses).
 fs::path settings_file(const fs::path& pref);    // pc_settings.ini
 fs::path run_state_file(const fs::path& pref);   // run_state.ini
 fs::path config_file(const fs::path& pref);      // launcher.ini
+// R22/R25: after a portable mode move of the data folder from `from` to `to`, every folder launcher.ini and pc_settings.ini
+// keep that lay inside `from` (the save folder, the HD pack and its install place, a music folder, the game data, the
+// Steam pictures, a European disc's path) names the same place inside `to`; any other as it is. Which file changed.
+struct DataPathsMoved { bool config = false, settings = false; };
+// The part of path `p` below folder `from` ("" for `from` itself; nullopt: not inside it). `fold`: compared as Windows
+// does -- letter case not minded, "/" and "\" alike (move_data_paths: on Windows; tests either way)
+std::optional<std::string> path_below(const std::string& p, const std::string& from, bool fold);
+DataPathsMoved move_data_paths(Config& c, b3settings::Settings& s, const fs::path& from, const fs::path& to);
 fs::path logs_folder(const fs::path& pref);      // logs: the game's run logs and pad recordings (b3report/run_logs.h)
 // Where a started game's own stdout / stderr go: the null device ("NUL" / "/dev/null"). The game writes its run log
 // itself (native_play --log <logs>/run-<date-time>.log, tools/native/run_log.h).
@@ -108,6 +154,11 @@ GameCheck check_game_folder(const fs::path& dir);
 // chd1: a CHD file the port cannot read (b3asset::disc::image_error: damaged, cut short, one that needs its parent):
 // "The CHD image cannot be read (...): <path>" (translated as one `{}` entry), else empty
 std::string chd_problem(const fs::path& path);
+// the streams the game opens first that a mod's file stands in for (`mod_file`: the mod's file for
+// a disc path, or empty) and that the game cannot use from it: {disc path, why (English, for the log)}. The disc's own
+// files are in GameCheck::warning.
+std::vector<std::pair<std::string, std::string>> stream_mod_problems(const fs::path& dir,
+                                                                       const std::function<fs::path(const std::string&)>& mod_file);
 // Where the launcher looks when none is remembered (or the remembered one is gone), in order: the remembered folder,
 // <launcher folder>/game, <launcher folder>/data/game, <launcher folder>/../data/game (build/ in the repo),
 // <cwd>/data/game.
@@ -174,10 +225,20 @@ struct SaveSlot {
     struct Unsaved {                     // saveflow: a save the game wrote beside it (save_store.h unsaved_saves)
         fs::path path;
         std::optional<std::int64_t> modified;
+        bool at_exit = false;            // langfix: a copy of a save the game could not write at its end (exit_copies)
+        bool unknown_origin = false;     // (review: such a copy that does not say which save folder it is from)
+        std::optional<std::int64_t> saved;   // the date its progress was saved, inside it (save_stats.h saved_at)
     };
     std::vector<Unsaved> unsaved;        // newest first
+    std::optional<std::int64_t> saved;   // the same for profile-N.sav (read only when there are unsaved saves)
+    // Whether `u` holds progress older than profile-N.sav's, by the dates inside both (not the files' times: a restored
+    // or imported save has the time it was copied); false when either has no date
+    bool older(const Unsaved& u) const { return u.saved && saved && *u.saved < *saved; }
 };
-std::vector<SaveSlot> list_save_slots(const fs::path& saves_root);
+// exit_copies: the folder of the saves the game could not write at its end (save_store.h exit_copies_dir; empty: none)
+// (only the copies of this save folder played from a disc of `release`, "": any; a copy of no known origin is listed
+// as such: SaveSlot::Unsaved::unknown_origin)
+std::vector<SaveSlot> list_save_slots(const fs::path& saves_root, const fs::path& exit_copies = {}, const std::string& release = {});
 // "61 KB", "1.2 MB"
 std::string format_bytes(std::uintmax_t bytes);
 // "2026-11-08 21:14" in local time
@@ -258,6 +319,24 @@ StripLayout strip_layout(const std::vector<float>& text_w, float w, std::size_t 
 std::pair<int, int> default_window_size(int usable_w, int usable_h);
 
 // xboximport: `xbox_imported`: an Import Xbox textures pack is in the user data folder (the XBOX TEXTURES row)
+// olddriver (b3report/gpu_driver.h): the year of an old NVIDIA driver found at start (empty: none), for ANTI-ALIASING's description
+// R53 (review): the old-driver note's key -- the GPU probe's description without line breaks, trimmed and cut at 200
+// bytes on a whole UTF-8 character, then trimmed again, as launcher.ini's reader trims a value (a space at the cut or the
+// start no longer made the key differ after a save and load, the note back at every start)
+std::string driver_note_key(const std::string& desc);
+void set_old_driver_year(const std::string& year, const std::string& site = "nvidia.com/drivers");   // olddriver2: its driver page
+// hdr (GitHub #44): whether the launcher window's display has HDR on (1), not (0), or not known (-1: no reason shown)
+void set_display_hdr(int on);
+// chooserivals: the game's car names for the RIVAL rows (set by the launcher's main from its game folder)
+void set_settings_car_names(std::vector<std::string> names);
+const std::vector<std::string>& settings_car_names();
+// langask: the European languages the port can show that are not among `imported` (code, name; b3asset/language.h
+// missing): LANGUAGE lists them too, and a pick of one asks for the import (b3settings::language_edit)
+std::vector<std::pair<std::string, std::string>> missing_languages(const std::vector<std::pair<std::string, std::string>>& imported);
+// eudisc: the chosen game folder's European default language (b3asset/language.h disc_default; empty: the US disc), as
+// the settings page's Env::disc_language; the launcher's main sets it with the languages
+void set_settings_disc_language(std::string code);
+const std::string& settings_disc_language();
 b3settings::Content settings_content(const b3settings::Settings& s, const std::string& hd_status, bool hd_has_images,
                                      const std::vector<std::pair<std::string, std::string>>& languages = {},
                                      const std::string& language_status = {}, bool xbox_imported = false,   // 1.0.1: the imported languages
@@ -270,6 +349,7 @@ b3settings::Content settings_content(const b3settings::Settings& s, const std::s
 struct TextEdit {
     std::string text;
     std::size_t cursor = 0;
+    std::size_t max_chars = 0;   // online M7: at most this many characters (0: no limit); what is typed past it is dropped
     TextEdit() = default;
     TextEdit(std::string s) : text(std::move(s)), cursor(text.size()) {}
     void set(std::string s) { text = std::move(s); cursor = text.size(); }
@@ -342,8 +422,13 @@ struct BrowseList {
 // The folder's subfolders and (with `exts`, lower case without the dot) its files with one of those extensions; names
 // starting with "." (hidden on Linux and macOS) are left out
 BrowseList list_folder(const fs::path& dir, const std::vector<std::string>& exts, std::size_t limit = 4000);
-// Whether `p` is a file with one of the extensions (lower case, no dot)
+// Whether `p` is a file with one of the extensions (lower case, no dot; R23: "" for a file with none)
 bool has_extension(const fs::path& p, const std::vector<std::string>& exts);
+// R23: the save files the launcher's Import into file N... takes, the system dialog's and its own list alike
+const std::vector<std::string>& save_import_exts();
+// N12: `s` as one word of a POSIX shell's command line, in single quotes (a ' inside as '\'') -- a command the player
+// copies into a terminal (the Flatpak line after Add to Steam), whatever spaces or quotes a folder's name has
+std::string shell_quote(const std::string& s);
 // The folder above (`p` itself at a drive's or the file system's root)
 fs::path parent_folder(const fs::path& p);
 bool is_root_folder(const fs::path& p);

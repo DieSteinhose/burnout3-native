@@ -1,0 +1,139 @@
+# glued_text_allow.txt -- langfix: texts joined with `+` that tools/native/glued_text_check.py lets through: none of
+# them is a sentence the player reads in a language. One "<file>|<literal>" a line (a line break in it as \n), grouped
+# by why. A text the player reads is written as one pattern instead (b3settings::fill, the launcher's say / ltrv).
+
+# file and folder names, file contents, paths and addresses the launcher makes
+core.cpp|.sav
+core.cpp|profile-
+getmods.cpp|.zip
+getmods.cpp|_sha256
+getmods.cpp|https://
+hdpack.cpp|.7z.part
+hdpack.cpp|.hd-pack-
+hdpack.cpp|.old
+hdpack.cpp|.partial
+installer.cpp|.tmp
+installer.cpp|/old-manifest
+installer.cpp|\ninstalled 
+installer.cpp|\nprevious 
+main.cpp|.json
+main.cpp|.log
+main.cpp|.sav
+main.cpp|.sig
+main.cpp|.txt
+main.cpp|Burnout3-file-
+main.cpp|notes-
+oneclick.cpp|.part
+portable.cpp|.partial
+portable.cpp|aside = 
+portable.cpp|old = 
+showroom.cpp|cars/
+steam.cpp|.b3backup
+steam.cpp|.b3tmp
+steam.cpp|_hero
+steam.cpp|_icon
+steam.cpp|_logo
+
+# the system fonts' files the launcher tries (Windows)
+font.cpp|\Fonts\
+font.cpp|\Fonts\segoeui.ttf
+font.cpp|\Fonts\segoeuib.ttf
+font.cpp|\Fonts\seguisb.ttf
+font.cpp|\Fonts\arial.ttf
+font.cpp|\Fonts\arialbd.ttf
+font.cpp|\Fonts\tahoma.ttf
+font.cpp|\Fonts\tahomabd.ttf
+
+# a cache key, a folder in a car's label
+main.cpp||no
+showroom.cpp|custom/
+
+# Steam's summary: whole sentences of the tables (and reasons made with fill), translated sentence by sentence where shown
+steam.cpp|Not added to Steam.
+steam.cpp| Start Steam to see it.
+
+# a command line the player copies as it is (Flatpak's override), the request's own header text
+main.cpp| --filesystem=~/.local/share/b3port com.valvesoftware.Steam
+main.cpp|flatpak override --user --filesystem=
+update.cpp|b3port-launcher/
+update_net.cpp|Range: bytes=
+
+# the key names of the folder list's legend and the mod card's codes (each label beside them is translated)
+main.cpp|   Backspace: 
+main.cpp|  |  api 
+main.cpp|Enter: 
+main.cpp|Space: 
+
+# the GET MODS list's own notes on its lines: written to the log for the list's maintainer, never shown
+getmods.cpp| (ignored)
+getmods.cpp| (line 
+getmods.cpp| download has no valid 
+getmods.cpp| download is not on GitHub over https: that system left out
+getmods.cpp| has no valid id: left out
+getmods.cpp|): listed twice: the first one kept
+getmods.cpp|: gameplay must be yes or no: left out
+getmods.cpp|: its 
+getmods.cpp|: its page is not an https address on github.com (left out)
+getmods.cpp|: kind must be data, lua or code: left out
+getmods.cpp|: no version, or one with characters other than letters, digits and . - _ +: left out
+getmods.cpp|: not a key = value line (ignored)
+getmods.cpp|: serial is not a number (read as 0)
+getmods.cpp|: unknown key 
+getmods.cpp|: unknown section [
+getmods.cpp|] (ignored)
+getmods.cpp|_sha256 without 
+getmods.cpp|_sha256: that system left out
+getmods.cpp|line 
+getmods.cpp|the entry at 
+
+# technical details inside a reason (a JSON or network library's error, the game art's diagnostic in the log)
+gameart.cpp|fonts: 
+gameart.cpp|no texture 
+update.cpp| at byte 
+update.cpp|not JSON (
+update.cpp|text after the value at byte 
+update_net.cpp|WinHTTP error 
+
+# a sentence completed from a replay file's reason: each is a table key ("This file is not a replay file.")
+main.cpp|This file 
+
+# the operating system's file dialog: its filter's label (the dialog itself is the system's, in its own language)
+main.cpp|Prototype car files (*.bgv, *.btv)
+# langfix (capitals): names and codes, not words: environment variables, file and chunk names, the disc's program names
+caps|core.cpp|SLUS / SLES / SLPM / SLKA
+caps|font.cpp|WINDIR
+caps|font.cpp|HOME
+caps|gameart.cpp|DATA/GLOBAL.TXD
+caps|gameart.cpp|DATA/FRONTEND.TXD
+caps|main.cpp|APPIMAGE
+caps|main.cpp|HTTP
+caps|main.cpp|VLIST.BIN
+caps|main.cpp|PVEH/VLIST.BIN
+caps|sign.cpp|SSHSIG
+caps|steam.cpp|USERPROFILE
+caps|steam_art.cpp|IHDR
+caps|steam_art.cpp|IDAT
+caps|steam_art.cpp|IEND
+caps|update.cpp|HTTP
+# a records file's stand-in driver name (the records page's demo card)
+caps|main.cpp|WALKER
+# the game's own series names: the disc's text (its strings); these only when the disc cannot be read, as the game words them
+caps|showroom.cpp|COMPACT SERIES
+caps|showroom.cpp|MUSCLE SERIES
+caps|showroom.cpp|COUPE SERIES
+caps|showroom.cpp|SPORTS SERIES
+caps|showroom.cpp|SUPER SERIES
+caps|showroom.cpp|SPECIAL SERIES
+caps|showroom.cpp|TRAFFIC SPECIAL
+caps|showroom.cpp|SERIES
+# BETA: the prototype cars' tag, a name in every language (the tables keep it in "BETA / PROTOTYPE")
+caps|showroom.cpp|BETA
+# the game's file names the gameplay reasons name
+caps|mods.cpp|STATIC.DAT
+caps|mods.cpp|STREAMED.DAT
+caps|mods.cpp|DATA/VDB.XML
+# the tuning overlay's notices: a tool for mod makers that only shows with developer mods on, kept in English
+notice|THE TUNING OVERLAY STARTS WITH THE GAME
+notice|START THE GAME AGAIN TO USE IT
+notice|THE TUNING OVERLAY NEEDS DEVELOPER MODS
+notice|SETTINGS / INTERFACE / DEVELOPER - THEN START AGAIN

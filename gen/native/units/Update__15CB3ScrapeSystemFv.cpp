@@ -103,9 +103,10 @@ using namespace b3gen_Update__15CB3ScrapeSystemFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00375BF0(b3host::gp<void> a0) { Update__15CB3ScrapeSystemFv(a0.cast<UnkStruct_00375BF0_s>()); }
 static const bool b3reg_0_00375BF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00375BF0_s *) -> decltype(Update__15CB3ScrapeSystemFv(std::declval<UnkStruct_00375BF0_s *>()))>(&Update__15CB3ScrapeSystemFv)), 0x00375BF0u);   // native2: callback address
+void b3direct_00375BF0(const void* a0_d) { b3host::hp a0{a0_d}; Update__15CB3ScrapeSystemFv(a0.cast<UnkStruct_00375BF0_s>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__15CB3ScrapeSystemFv[] = {
-    B3_NATIVE_ROW("Update__15CB3ScrapeSystemFv", 0x00375BF0u, 396u, b3gen_00375BF0, matched),
+    B3_NATIVE_ROW_D("Update__15CB3ScrapeSystemFv", 0x00375BF0u, 396u, b3gen_00375BF0, matched, b3direct_00375BF0, "G:V"),
 };

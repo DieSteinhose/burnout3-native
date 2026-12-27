@@ -37,7 +37,7 @@ void ctor_walk(const CallArgs& a, CallResult&) {   // as the platform tier's __i
 }
 void mmio_reader() { (void)load<std::uint32_t>(0x10003000u); }
 
-std::atomic<bool> g_on{true};
+b3host::RowFlag g_on{true};
 std::atomic<std::uint64_t> g_nested{0};
 const NativeOverride kTable[] = {
     {0x00100000u, &traced_entry<0x00100000u, &native_entry<&leaf_a>>, 4, &g_on, &g_nested},

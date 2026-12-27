@@ -25,3 +25,4 @@ using namespace b3gen_GtSoundWave_003894D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_003894D0(b3host::gp<void> a0) { return GetLength__12CGtSoundWaveCFv(a0.cast<const UnkStruct_003894D0>()); }
 static const bool b3reg_0_003894D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const UnkStruct_003894D0 *) -> decltype(GetLength__12CGtSoundWaveCFv(std::declval<const UnkStruct_003894D0 *>()))>(&GetLength__12CGtSoundWaveCFv)), 0x003894D0u);   // native2: callback address
+std::uint64_t b3direct_003894D0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(GetLength__12CGtSoundWaveCFv(a0.cast<const UnkStruct_003894D0>()))); }

@@ -49,3 +49,4 @@ using namespace b3gen_GtUnicode_00213A00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00213A00(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(Copy__10CGtUnicodeFPUsPCUs(a0.cast<UnkUChar>(), a1.cast<const UnkUChar>())); }
 static const bool b3reg_0_00213A00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkUChar *, const UnkUChar *) -> decltype(Copy__10CGtUnicodeFPUsPCUs(std::declval<UnkUChar *>(), std::declval<const UnkUChar *>()))>(&Copy__10CGtUnicodeFPUsPCUs)), 0x00213A00u);   // native2: callback address
+const void* b3direct_00213A00(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(Copy__10CGtUnicodeFPUsPCUs(a0.cast<UnkUChar>(), a1.cast<const UnkUChar>())); }

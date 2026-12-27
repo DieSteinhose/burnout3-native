@@ -24,6 +24,7 @@
 #include "b3host/call.h"
 #include "b3host/host.h"
 #include "hook_table.h"
+#include "traffic_explosion_rules.h"   // readfix (N8): wreck_list_pick
 
 #include <algorithm>
 #include <cmath>
@@ -74,13 +75,53 @@ constexpr std::uint32_t kList = 0xE6100u, kListCount = 0xE620Cu, kMaxBodies = (k
 constexpr std::uint32_t kPairs = 0xE6210u, kPairCount = 0xE9210u, kPairBytes = 0x30u, kMaxPairs = 256u;   // this frame's pairs
 constexpr std::uint32_t kSpeed = 0xBCu;   // the physics' speed (velocity +0xB0's w)
 constexpr float kAtRest = 1.0f;           // m/s
-constexpr std::uint32_t kInUse = 0x210u, kMatrix = 0x204u, kLinked = 0x2424u, kRelease = 0x14u;   // (vtable +0x14)
+constexpr std::uint32_t kInUse = 0x210u, kMatrix = 0x204u, kLinked = 0x2424u, kTowed = 0x2428u, kRelease = 0x14u;   // (vtable +0x14)
 constexpr std::uint32_t kCab = 0x10Cu, kTrailer = 0x110u;   // a traffic vehicle's linked vehicles [C CrashTrafficBody]
 inline b3host::gaddr ga(std::uint32_t v) { return v & 0x01FFFFFFu; }
 inline unsigned free_slots(b3host::gaddr mgr) {
     unsigned n = 0;
     for (unsigned i = 0; i < kSlotCount; ++i) n += b3host::load<std::uint8_t>(mgr + kSlots + i * kSlotBytes + kInUse) == 0;
     return n;
+}
+// readfix (R16, N8): the manager's list of wrecks (+0xE6100, 67 entries; its count +0xE620C is the word after them) for a
+// blast that puts crashing race cars in it (CRASHBREAKER IN EVERY MODE Full, BLAST CATCHES RIVALS: the game's own air
+// ram throws what the list holds). After the blast the list holds the wrecks listed now, the race cars put in and the
+// blast's new wrecks: the traffic it crashes (func_001B2BA0: every active traffic vehicle not crashed yet within its
+// radius, a linked cab / trailer with it), never more than the slots free (with none free the guard above releases a
+// wreck for each, out of the list). So the race cars put in: as many as keep that sum within the 67 -- all of them in an
+// ordinary blast -- the nearest first when they do not all fit, in their own order in the list.
+constexpr std::uint32_t kWreckList = 0xE6100u, kWreckListCount = 0xE620Cu;   // (kWreckListMax, wreck_list_pick: traffic_explosion_rules.h)
+// The traffic a blast at (x, y, z) of `radius` m can crash (wreck_list_pick's): the pool's active vehicles not crashed
+// (the world +0x175B0, 254 of 0x180 bytes: +0xA0 the position, +0x174 bit 0 active, bit 1 crashed) a little inside
+// it, each with its linked cab / trailer (+0x10C / +0x110) -- an upper bound
+inline unsigned traffic_in_reach(float x, float y, float z, float radius) {
+    constexpr b3host::gaddr kPool = 0x00522660u + 0x175B0u;
+    unsigned n = 0;
+    const float r = radius + 1.0f;
+    for (unsigned i = 0; i < 254u; ++i) {
+        const b3host::gaddr tv = kPool + i * 0x180u;
+        if ((b3host::load<std::uint8_t>(tv + 0x174u) & 3u) != 1u) continue;
+        const float dx = b3host::load<float>(tv + 0xA0u) - x, dy = b3host::load<float>(tv + 0xA4u) - y, dz = b3host::load<float>(tv + 0xA8u) - z;
+        if (!(dx * dx + dy * dy + dz * dz < r * r)) continue;
+        n += 1u + (b3host::load<std::uint32_t>(tv + kCab) != 0) + (b3host::load<std::uint32_t>(tv + kTrailer) != 0);
+    }
+    return n;
+}
+// After the blast: the race cars put in (`cars`, `added` of them) out of the list again wherever they are now (the blast's
+// crashes add wrecks after them; a wreck released meanwhile moves the last entry into its place), the rest kept in order,
+// and what was past the list before (`saved`) put back
+inline void wreck_list_take_out(b3host::gaddr mgr, const std::uint32_t* cars, const std::uint32_t* saved, std::int32_t added) {
+    if (added <= 0) return;
+    const std::int32_t total = b3host::load<std::int32_t>(mgr + kWreckListCount);
+    std::int32_t out = 0;
+    for (std::int32_t k = 0; k < total && k < std::int32_t(kWreckListMax); ++k) {
+        const std::uint32_t v = b3host::load<std::uint32_t>(mgr + kWreckList + 4u * std::uint32_t(k));
+        if (std::find(cars, cars + added, v) != cars + added) continue;
+        b3host::store<std::uint32_t>(mgr + kWreckList + 4u * std::uint32_t(out++), v);
+    }
+    b3host::store<std::int32_t>(mgr + kWreckListCount, out);
+    for (std::int32_t k = 0; k < added && out + k < std::int32_t(kWreckListMax); ++k)
+        b3host::store<std::uint32_t>(mgr + kWreckList + 4u * std::uint32_t(out + k), saved[k]);
 }
 }  // namespace wreck_slots_detail
 
@@ -150,6 +191,9 @@ inline bool WreckSlots::release_one(b3host::gaddr mgr) {
             break;
         }
     if (const b3host::gaddr partner = ga(b3host::load<std::uint32_t>(w + kLinked))) {
+        // unhitched as the game unhitches (func_00250160: `sb $zero, 0x2428` with the links): a trailer whose cab is
+        // released must not keep +0x2428 (towed) with no cab, or its next update reads the cab through a null pointer
+        b3host::store<std::uint8_t>(partner + kTowed, 0);
         b3host::store<std::uint32_t>(partner + kLinked, 0);
         b3host::store<std::uint32_t>(w + kLinked, 0);
     }

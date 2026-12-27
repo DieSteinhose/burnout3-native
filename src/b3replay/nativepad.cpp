@@ -1,5 +1,7 @@
 // The live window as the native game's pad (play1): src/b3replay/nativepad.h.
 #include "nativepad.h"
+
+#include "b3port/trigger_rumble.h"   // issue #16
 #include "photomode.h"
 #include "replaycams.h"   // replaycams: the replay viewer's actions
 
@@ -69,6 +71,20 @@ NativePad& NativePad::instance() {
     return p;
 }
 
+NativePad::~NativePad() {
+#ifdef _WIN32
+    if (pad_thread_.joinable()) {   // padstall: a run that ended without release_pads (its thread waits: it ends at once)
+        {
+            std::lock_guard<std::mutex> l(pt_mu_);
+            pt_quit_ = true;
+            pt_abandon_ = true;   // padinit: SDL may be gone by now: no SDL call on the way out
+        }
+        pt_cv_.notify_all();
+        pad_thread_.join();
+    }
+#endif
+}
+
 void NativePad::enable() {
     if (enabled_.exchange(true)) return;
     if (const char* e = std::getenv("B3NATIVE_TEST_PAD"); e && *e) {   // padlayout: a scripted pad (checks only)
@@ -80,16 +96,35 @@ void NativePad::enable() {
         if (t >= 0) pad_type_[0] = t;
         std::printf("[b3pad] test pad: %s (SDL gamepad type %d), player 1's%s\n", e, t, t < 0 ? ": unknown (xbox, ps, switch, generic): none" : "");
     }
-    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) std::fprintf(stderr, "[b3pad] no gamepads: %s\n", SDL_GetError());
+    // padinit (Windows, with the pad thread): SDL's gamepad subsystem starts on the pad thread (pad_thread_main), so the
+    // windows its drivers make belong to that thread, not the window's
+    if (!pad_thread_wanted() && !SDL_InitSubSystem(SDL_INIT_GAMEPAD)) std::fprintf(stderr, "[b3pad] no gamepads: %s\n", SDL_GetError());
     std::printf("[b3pad] the window is the game's pad: keys (docs/mac.md) and SDL gamepads\n");
     std::fflush(stdout);
 }
 
 bool NativePad::handle(const SDL_Event& e) {
     if (!enabled_) return false;
+#ifdef _WIN32
+    // padstall: a gamepad or joystick event goes to the pad thread (it opens, closes and reads the pads)
+    if (threaded_ && e.type >= SDL_EVENT_JOYSTICK_AXIS_MOTION && e.type < SDL_EVENT_FINGER_DOWN &&
+        std::this_thread::get_id() != pad_thread_.get_id()) {
+        std::lock_guard<std::mutex> l(pt_mu_);
+        if (pt_events_.size() < 4096) pt_events_.push_back(e);
+        return true;
+    }
+#endif
     switch (e.type) {
     case SDL_EVENT_GAMEPAD_ADDED: {
+        {   // issue #16: a pad reopen_pads already opened (SDL announces each pad of a subsystem start)
+            std::lock_guard<std::mutex> l(mu_);
+            for (SDL_Gamepad* g : open_)
+                if (SDL_GetGamepadID(g) == e.gdevice.which) return true;
+        }
+        const std::uint64_t open_t0 = SDL_GetTicksNS();
         if (SDL_Gamepad* g = SDL_OpenGamepad(e.gdevice.which)) {
+            if (const std::uint64_t d = SDL_GetTicksNS() - open_t0; d > 5000000ull)   // padstall: the race-start timings
+                std::printf("[b3pad] opening the controller took %.1f ms\n", double(d) / 1e6);
             std::lock_guard<std::mutex> l(mu_);
             open_.push_back(g);
             seats_.added(e.gdevice.which);   // pad2: player 1's, player 2's, or waiting (composed into player 1's)
@@ -177,6 +212,9 @@ bool NativePad::handle(const SDL_Event& e) {
         for (auto it = motion_.begin(); it != motion_.end(); ++it)   // pad1 (gone: nothing to put back)
             if (it->id == e.gdevice.which) { motion_.erase(it); break; }
         std::lock_guard<std::mutex> l(mu_);
+        if (seats_.role(e.gdevice.which) == b3native::input::PadSeats::Role::None &&
+            std::none_of(open_.begin(), open_.end(), [&](SDL_Gamepad* g) { return SDL_GetGamepadID(g) == e.gdevice.which; }))
+            return true;   // issue #16: an id reopen_pads already replaced (SDL's quit announces each pad gone)
         for (auto it = open_.begin(); it != open_.end(); ++it)
             if (SDL_GetGamepadID(*it) == e.gdevice.which) { SDL_CloseGamepad(*it); open_.erase(it); break; }
         const bool was_p2 = seats_.role(e.gdevice.which) == b3native::input::PadSeats::Role::Player2;
@@ -196,9 +234,25 @@ bool NativePad::handle(const SDL_Event& e) {
         if (e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP)
             page_key(std::uint16_t(e.key.scancode), e.type == SDL_EVENT_KEY_DOWN);   // devnav1 (and on to the key map)
         if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) page_keys_ = 0;
+        if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) {   // (readfix R49: no MOON JUMP key held past the focus)
+            std::lock_guard<std::mutex> g(party_moon_m_);
+            party_moon_held_.reset();
+            party_moon_keys_.store(0);
+        }
         if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) focused_ = false;
         if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) MenuMouse::instance().focus_lost();   // orbitcam1: no stuck right-button drag
         if (e.type == SDL_EVENT_WINDOW_FOCUS_GAINED) focused_ = true;
+        // online: paste into the game's keyboard while it is up (Ctrl+V, Cmd+V, Shift+Insert; the Deck's keyboard sends
+        // Ctrl+V): the clipboard's printable ASCII, typed as the window's text (an invite code copied from a chat)
+        if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && text_mode_ &&
+            ((e.key.scancode == SDL_SCANCODE_V && (e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)) && !(e.key.mod & SDL_KMOD_ALT)) ||
+             (e.key.scancode == SDL_SCANCODE_INSERT && (e.key.mod & SDL_KMOD_SHIFT)))) {
+            if (char* clip = SDL_GetClipboardText()) {
+                type(paste_text(clip).c_str());
+                SDL_free(clip);
+            }
+            return true;
+        }
         std::lock_guard<std::mutex> l(mu_);
         if (capture_ && e.type == SDL_EVENT_KEY_DOWN) {   // remap1: a rebind takes the key (ups still reach the pad)
             if (e.key.repeat) return true;
@@ -217,6 +271,16 @@ bool NativePad::handle(const SDL_Event& e) {
             }
             return true;
         }
+        // online keypad (live test 2026-12-13: no key closed it): Esc is its Back while the port's text entry is up
+        // (typed as 27; never the pad's Start there, which is the keypad's DONE on a gamepad)
+        if ((e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) && text_mode_.load() == 2 && e.key.scancode == SDL_SCANCODE_ESCAPE) {
+            if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
+                text_.push_back(27);
+                tracker_.press(PromptDevice::kKeyboard, now_s());
+                keyboard_used_ = true;
+            }
+            return true;
+        }
         if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && !shortcut_mods_locked(e.key.mod) &&
             !(text_mode_ && typing_key(e.key.scancode)) &&   // settingsui: not while a name is typed
             (b3native::input::port_actions_of_key(controls_.port, std::uint16_t(e.key.scancode)) >> int(b3native::input::PortAction::Restart) & 1))
@@ -227,10 +291,13 @@ bool NativePad::handle(const SDL_Event& e) {
             if (m >> int(b3native::input::PortAction::ShiftUp) & 1) shift_press(true, "key");
             if (m >> int(b3native::input::PortAction::ShiftDown) & 1) shift_press(false, "key");
             if (m >> int(b3native::input::PortAction::Replay) & 1) replay_presses_.fetch_add(1);   // replayview
+            if (m >> int(b3native::input::PortAction::RecordsBoard) & 1) records_presses_.fetch_add(1);   // records3
         }
-        if ((e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) && !e.key.repeat && !shortcut_mods_locked(e.key.mod) &&
-            !(text_mode_ && typing_key(e.key.scancode)))
-            party_key(std::uint16_t(e.key.scancode), e.type == SDL_EVENT_KEY_DOWN);   // party1 (the key goes on as before)
+        // party1 (the key goes on as before); readfix (R49): a key-up always (one released with Ctrl or Win held, or as the
+        // window lost the focus, no longer leaves MOON JUMP held)
+        if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && !shortcut_mods_locked(e.key.mod) && !(text_mode_ && typing_key(e.key.scancode)))
+            party_key(std::uint16_t(e.key.scancode), true);
+        if (e.type == SDL_EVENT_KEY_UP) party_key(std::uint16_t(e.key.scancode), false);
         // replaycams: the replay viewer's keys (while the game's replay plays; the game reads no input then)
         if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && !shortcut_mods_locked(e.key.mod) && !(text_mode_ && typing_key(e.key.scancode))) {
             const std::uint64_t m = b3native::input::port_actions_of_key(controls_.port, std::uint16_t(e.key.scancode));
@@ -277,9 +344,14 @@ bool NativePad::handle(const SDL_Event& e) {
             MenuMouse::instance().other_device(now_s());
             return true;
         }
+        // online waiting room (set_room_keys): Enter as the key bound to Start (the host), Esc as the one bound to Circle;
+        // a key translated as it went down comes up translated the same way (the room may be gone by then: no stuck Start)
+        SDL_Event ev = e;
+        if ((e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) && !e.key.repeat)
+            ev.key.scancode = SDL_Scancode(room_key(std::uint16_t(e.key.scancode), e.type == SDL_EVENT_KEY_DOWN, !shortcut_mods_locked(e.key.mod)));
         // robust2: each player's keys with the other's map: a Ctrl one of them plays with is no window shortcut for either
-        const bool used = b3native::input::handle_sdl_event(keys_, e, &keys2_);
-        b3native::input::handle_sdl_event(keys2_, e, &keys_);   // remap1: player 2's keys (none by default)
+        const bool used = b3native::input::handle_sdl_event(keys_, ev, &keys2_);
+        b3native::input::handle_sdl_event(keys2_, ev, &keys_);   // remap1: player 2's keys (none by default)
         // rebind2: a shortcut's key (screenshot, fullscreen, ...) that is no game key does not make the prompts the keyboard's
         const std::uint16_t sc = std::uint16_t(e.key.scancode);
         const auto game_key = [&]() {
@@ -300,7 +372,155 @@ bool NativePad::handle(const SDL_Event& e) {
 }
 
 void NativePad::poll_gamepads() {
+    {   // online: the clipboard's text the game asked for (the window's thread: SDL's clipboard is the video thread's)
+        std::string t;
+        bool pending = false;
+        {
+            std::lock_guard<std::mutex> l(mu_);
+            if (clip_pending_) { t.swap(clip_out_); clip_pending_ = false; pending = true; }
+        }
+        bool paste = false;
+        {
+            std::lock_guard<std::mutex> l(mu_);
+            paste = paste_pending_;
+            paste_pending_ = false;
+        }
+        if (paste) {   // (B3NATIVE_TEST_CLIPBOARD: the checks' clipboard, as a script's Ctrl+V)
+            if (const char* test = std::getenv("B3NATIVE_TEST_CLIPBOARD")) type(paste_text(test).c_str());
+            else if (char* clip = SDL_GetClipboardText()) {
+                type(paste_text(clip).c_str());
+                SDL_free(clip);
+            }
+        }
+        if (pending) {
+            const bool ok = SDL_SetClipboardText(t.c_str());
+            std::printf("[b3pad] the clipboard: %s\n", ok ? "set" : SDL_GetError());
+            std::fflush(stdout);
+        }
+    }
     if (!enabled_) return;
+#ifdef _WIN32
+    {   // padstall: the pad thread, started at the window's first frame (the offscreen path never polls: none there)
+        if (pad_thread_wanted() && !threaded_ && !pad_thread_.joinable()) {
+            SDL_SetHint(SDL_HINT_AUTO_UPDATE_JOYSTICKS, "0");   // (SDL_PumpEvents no longer runs SDL_UpdateJoysticks)
+            {   // (a thread stopped before -- release_pads, a TRIGGER RUMBLE reopen -- left its quit flag set: cleared, or the
+                // new thread would end at once and no pad would be read again)
+                std::lock_guard<std::mutex> l(pt_mu_);
+                pt_quit_ = false;
+                pt_park_ = false;
+                pt_parked_ = false;
+                pt_step_ = false;
+                pt_reopen_ = -1;
+                pt_abandon_ = false;
+            }
+            threaded_ = true;
+            pad_thread_ = std::thread([this] { pad_thread_main(); });
+            std::printf("[b3pad] the controllers on their own thread (a device change's enumeration off the window; B3_PAD_THREAD=0: off)\n");
+            std::fflush(stdout);
+        }
+        if (threaded_) {
+            {
+                std::lock_guard<std::mutex> l(pt_mu_);
+                pt_step_ = true;
+            }
+            pt_cv_.notify_all();
+            return;
+        }
+    }
+#endif
+    poll_now();
+}
+
+#ifdef _WIN32
+// padstall: one step per window frame (or the queued events), until stopped (padinit: the subsystem started first, quit last)
+void NativePad::pad_thread_main() {
+    bool inited = false;   // padinit: this thread started SDL's gamepad subsystem (and quits it at its end)
+    if (!SDL_WasInit(SDL_INIT_GAMEPAD)) {
+        const std::uint64_t t0 = SDL_GetTicksNS();
+        inited = SDL_InitSubSystem(SDL_INIT_GAMEPAD);
+        if (!inited) std::fprintf(stderr, "[b3pad] no gamepads: %s\n", SDL_GetError());
+        std::printf("[b3pad] the controllers' subsystem started on the pad thread (%.1f ms): their device windows off the window's thread\n",
+                    double(SDL_GetTicksNS() - t0) / 1e6);
+        std::fflush(stdout);
+    }
+    for (;;) {
+        std::vector<SDL_Event> ev;
+        int reopen = -1;
+        {
+            std::unique_lock<std::mutex> l(pt_mu_);
+            pt_cv_.wait(l, [&] { return pt_quit_ || pt_park_ || pt_step_ || pt_reopen_ >= 0; });
+            if (pt_quit_) break;
+            if (pt_park_) {
+                pt_parked_ = true;
+                pt_cv_.notify_all();
+                pt_cv_.wait(l, [&] { return pt_quit_ || !pt_park_; });
+                pt_parked_ = false;
+                if (pt_quit_) break;
+                continue;
+            }
+            pt_step_ = false;
+            ev.swap(pt_events_);
+            reopen = pt_reopen_;
+            pt_reopen_ = -1;
+        }
+        if (reopen >= 0) reopen_pads(reopen == 1);   // padinit: TRIGGER RUMBLE's restart, on the thread that owns the subsystem
+        const std::uint64_t t0 = SDL_GetTicksNS();
+        SDL_UpdateJoysticks();
+        if (const std::uint64_t d = SDL_GetTicksNS() - t0; d > 5000000ull) {
+            static int told = 0;
+            if (told++ < 50)
+                std::printf("[b3pad] SDL's controller update took %.1f ms (a device change: the enumeration), on the pad thread\n", double(d) / 1e6);
+        }
+        for (const SDL_Event& e : ev) handle(e);
+        poll_now();
+        std::fflush(stdout);
+    }
+    bool abandon = false;
+    {
+        std::lock_guard<std::mutex> l(pt_mu_);
+        abandon = pt_abandon_;
+    }
+    if (inited && !abandon) {   // padinit: the pads let go and the subsystem quit here, where its windows were made
+        free_pads();
+        {
+            std::lock_guard<std::mutex> l(mu_);
+            for (SDL_Gamepad* g : open_) {
+                SDL_RumbleGamepad(g, 0, 0, 0);
+                SDL_CloseGamepad(g);
+            }
+            open_.clear();
+            rumbling_.clear();
+        }
+        motion_.clear();
+        SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
+    }
+}
+void NativePad::park(bool on) {
+    if (!threaded_ || !pad_thread_.joinable()) return;
+    std::unique_lock<std::mutex> l(pt_mu_);
+    pt_park_ = on;
+    pt_cv_.notify_all();
+    if (on) pt_cv_.wait(l, [&] { return pt_parked_; });
+}
+#endif
+
+void NativePad::stop_pad_thread() {
+#ifdef _WIN32
+    if (!pad_thread_.joinable()) return;
+    {
+        std::lock_guard<std::mutex> l(pt_mu_);
+        pt_quit_ = true;
+    }
+    pt_cv_.notify_all();
+    pad_thread_.join();
+    threaded_ = false;
+    SDL_SetHint(SDL_HINT_AUTO_UPDATE_JOYSTICKS, "1");
+    std::printf("[b3pad] the controllers' thread stopped\n");
+    std::fflush(stdout);
+#endif
+}
+
+void NativePad::poll_now() {
     PhotoPad photo;   // photo mode (photomode.h): the sticks, triggers and buttons as they are, L3 / R3 too
     std::unique_lock<std::mutex> l(mu_);
     std::array<std::uint8_t, 32> all = b3native::input::neutral_sample();
@@ -504,6 +724,9 @@ void NativePad::poll_gamepads() {
         const bool rv = btn(PA::Replay);   // replayview: REPLAY on player 1's pads (edges)
         if (rv && !replay_prev_) replay_presses_.fetch_add(1);
         replay_prev_ = rv;
+        const bool rb = btn(PA::RecordsBoard);   // records3: RECORDS BOARD on player 1's pads (edges)
+        if (rb && !records_prev_) records_presses_.fetch_add(1);
+        records_prev_ = rb;
         std::uint64_t held = 0;
         for (PA a : {PA::Fullscreen, PA::Screenshot, PA::BugReport, PA::HdTextures})
             if (btn(a)) held |= std::uint64_t(1) << int(a);
@@ -589,6 +812,11 @@ void NativePad::give_triggers(const std::vector<std::pair<SDL_Gamepad*, int>>& p
 
 void NativePad::release_pads() {
     if (!enabled_) return;
+    stop_pad_thread();   // padstall (the pads' last calls on this thread, the pad thread gone; padinit: it let them go itself)
+    free_pads();
+}
+
+void NativePad::free_pads() {
     std::lock_guard<std::mutex> l(mu_);
     for (SDL_Gamepad* g : open_) {
         const SDL_JoystickID id = SDL_GetGamepadID(g);
@@ -606,6 +834,95 @@ void NativePad::release_pads() {
             }
         }
     }
+}
+
+void NativePad::set_trigger_path(bool rumble_triggers) {
+#ifdef _WIN32
+    constexpr bool windows = true;
+#else
+    static const bool windows = [] { const char* e = std::getenv("B3NATIVE_PAD_REOPEN_TEST"); return e && *e == '1'; }();
+#endif
+    const int want = b3port::trigger_rumble_rawinput(rumble_triggers, windows) ? 1 : 0;
+    if (trigger_path_ < 0) { trigger_path_ = want; return; }   // the start's (live.cpp set its hints before SDL_Init)
+    if (want == trigger_path_) return;
+    trigger_path_ = want;
+    if (enabled_) {
+#ifdef _WIN32
+        if (threaded_ && pad_thread_.joinable()) {   // padinit: the pad thread owns the subsystem: it restarts it
+            {
+                std::lock_guard<std::mutex> l(pt_mu_);
+                pt_reopen_ = want;
+            }
+            pt_cv_.notify_all();
+            return;
+        }
+#endif
+        reopen_pads(want == 1);
+    }
+    else b3port::set_trigger_rumble_hints(want == 1);   // (no pads open: the subsystem starts with them)
+}
+
+// issue #16: the pads closed (their effects put back first), the hints set, SDL's gamepad subsystem quit and started again
+// (SDL 3.4.2 reads SDL_HINT_JOYSTICK_RAWINPUT when its joystick drivers start), the pads SDL lists then opened, and each
+// given its old seat (match_pads). A pad SDL finds later comes as SDL_EVENT_GAMEPAD_ADDED (the lowest empty seat).
+void NativePad::reopen_pads(bool rawinput) {
+    namespace in = b3native::input;
+    free_pads();   // DualSense triggers free, sensors off (padinit: on the pad thread, which stays)
+    std::vector<in::PadIdentity> old;
+    {
+        std::lock_guard<std::mutex> l(mu_);
+        for (std::uint32_t id : seats_.order()) {
+            in::PadIdentity p;
+            p.id = id;
+            if (SDL_Gamepad* g = SDL_GetGamepadFromID(id)) {
+                p.vendor = SDL_GetGamepadVendor(g);
+                p.product = SDL_GetGamepadProduct(g);
+                if (const char* x = SDL_GetGamepadPath(g)) p.path = x;
+                if (const char* x = SDL_GetGamepadSerial(g)) p.serial = x;
+            }
+            old.push_back(p);
+        }
+        for (SDL_Gamepad* g : open_) {
+            SDL_RumbleGamepad(g, 0, 0, 0);
+            SDL_CloseGamepad(g);
+        }
+        open_.clear();
+        rumbling_.clear();
+    }
+    motion_.clear();
+    b3port::set_trigger_rumble_hints(rawinput);
+    SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
+    const bool restarted = !SDL_WasInit(SDL_INIT_JOYSTICK);   // (no other holder: the drivers did stop)
+    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) std::fprintf(stderr, "[b3pad] no gamepads: %s\n", SDL_GetError());
+    std::vector<in::PadIdentity> now;
+    int n = 0;
+    std::lock_guard<std::mutex> l(mu_);
+    if (SDL_JoystickID* ids = SDL_GetGamepads(&n)) {
+        for (int k = 0; k < n; ++k)
+            if (SDL_Gamepad* g = SDL_OpenGamepad(ids[k])) {
+                open_.push_back(g);
+                in::PadIdentity p;
+                p.id = ids[k];
+                p.vendor = SDL_GetGamepadVendor(g);
+                p.product = SDL_GetGamepadProduct(g);
+                if (const char* x = SDL_GetGamepadPath(g)) p.path = x;
+                if (const char* x = SDL_GetGamepadSerial(g)) p.serial = x;
+                now.push_back(p);
+            }
+        SDL_free(ids);
+    }
+    const auto pairs = in::match_pads(old, now);
+    seats_.rekey(pairs);
+    for (const in::PadIdentity& p : now) seats_.added(p.id);   // (a pad seated already: ignored) one not there before
+    for (SDL_JoystickID& a : active_pad_)
+        for (const auto& [o, nw] : pairs)
+            if (a == o) { a = nw; break; }
+    int kept = 0;
+    for (const auto& pr : pairs) kept += pr.second != 0;
+    std::printf("[b3pad] TRIGGER RUMBLE: %s; controllers opened again: %d (%d of %zu kept their player)%s\n",
+                rawinput ? "SDL's RawInput controller path (the trigger motors of Xbox pads)" : "SDL's default controller path",
+                int(now.size()), kept, old.size(), restarted ? "" : " (SDL's joystick drivers were still held: unchanged until the next start)");
+    std::fflush(stdout);
 }
 
 // rumble1: the game's motors (b3r_rumble, game thread). B3NATIVE_RUMBLE_LOG=1: each change, as a pad is given it.
@@ -658,8 +975,14 @@ void NativePad::give_rumble(const std::vector<std::pair<SDL_Gamepad*, int>>& pad
         if (o == r->out && (!o.any() || now - r->at < 500)) continue;
         const std::uint32_t ms = o.any() ? 1000 : 0;
         const bool given = SDL_RumbleGamepad(g, o.low, o.high, ms);
-        if (can_triggers && (o.left_trigger || o.right_trigger || r->out.left_trigger || r->out.right_trigger))
+        if (can_triggers && (o.left_trigger || o.right_trigger || r->out.left_trigger || r->out.right_trigger)) {
+            const std::uint64_t tt0 = SDL_GetTicksNS();
             SDL_RumbleGamepadTriggers(g, o.left_trigger, o.right_trigger, ms);
+            if (const std::uint64_t d = SDL_GetTicksNS() - tt0; d > 5000000ull && first_trigger_rumble_logged_ < 10) {   // padstall
+                ++first_trigger_rumble_logged_;
+                std::printf("[b3pad] TRIGGER RUMBLE: the triggers' call took %.1f ms\n", double(d) / 1e6);
+            }
+        }
         if (o.any() && !r->out.any() && r->at == 0) {   // the first time this pad rumbles
             std::printf("[b3pad] rumble: %s (player %d)%s\n", SDL_GetGamepadName(g) ? SDL_GetGamepadName(g) : "?", port + 1,
                         given ? (can_triggers && triggers ? ", triggers too" : "") : ": no rumble on this pad");
@@ -687,6 +1010,17 @@ std::array<std::uint8_t, 32> NativePad::sample(float dt) {
     } else {
         last_ = keys_.compose(have_pads_ ? pads_.data() : nullptr);
         paint_circle(0, last_, have_pads_ ? pads_.data() : nullptr);   // paintsel
+    }
+    if ((room_keys_.load() == 5 || room_keys_.load() == 6) && !text_mode_.load() && !panel_feed_.load()) {   // [menus hook] RESULTS (and 6, the band: Triangle alone): a pad's Triangle is Leave -- ours, never the hidden page's (review; a panel of ours up: its own)
+        const bool tri = (last_[1] & 0x10u) == 0;   // (button 12, Triangle: active low)
+        if (tri && !results_tri_) results_esc_.fetch_add(1);
+        results_tri_ = tri;
+        const bool r1 = room_keys_.load() == 5 && (last_[1] & 0x08u) == 0;    // (button 11, R1: the chat keyboard -- (d); RESULTS only)
+        if (r1 && !results_r1_) results_pad_chat_.fetch_add(1);
+        results_r1_ = r1;
+        last_[1] = static_cast<std::uint8_t>(last_[1] | (room_keys_.load() == 5 ? 0x18u : 0x10u));
+    } else {
+        results_tri_ = results_r1_ = false;
     }
     panel_queue();   // paintsel: the paint panel's input, on the VBlank grid
     if (restart_pending_) {   // speedrun1: INSTANT RESTART, at this VBlank (the pad's grid)
@@ -799,7 +1133,10 @@ PromptKeys NativePad::prompt_keys(PromptDevice d) const {
         const auto& b = b3native::input::pad_bindings(controls_.player[0], type < 0 ? look : b3native::input::pad_family(type));
         return prompt_pad_glyphs(b3native::input::pad_glyphs(b, keys_.driving() ? b3native::input::KeyCtx::Drive : b3native::input::KeyCtx::Menu));
     }
-    return b3replay::prompt_keys(keys_.map(), keys_.driving());
+    PromptKeys k = b3replay::prompt_keys(keys_.map(), keys_.driving());
+    // the prompts name the keys room_key takes on the page that is up (the same conditions)
+    if (!text_mode_.load() && !panel_feed_.load()) screen_prompt_keys(k, room_keys_.load());
+    return k;
 }
 
 void NativePad::set_controls(const b3native::input::Controls& c) {
@@ -881,7 +1218,7 @@ void NativePad::mouse(int kind, float x, float y, int n) {
 }
 
 void NativePad::sync_text_input(SDL_Window* w) {
-    const bool want = text_mode_.load();
+    const bool want = text_mode_.load() != 0;
     if (!w || want == text_started_) return;
     text_started_ = want;
     if (want) {
@@ -899,6 +1236,17 @@ void NativePad::sync_text_input(SDL_Window* w) {
     }
     std::printf("[b3pad] the game's keyboard is %s: the keys %s\n", want ? "up" : "down", want ? "type" : "are the pad again");
     std::fflush(stdout);
+}
+
+std::string NativePad::paste_text(const char* clip) {
+    std::string t;   // printable ASCII only, line breaks as spaces (no Enter: the keyboard's Done stays the player's)
+    for (const char* c = clip; c && *c && t.size() < 200; ++c) {
+        const unsigned char u = static_cast<unsigned char>(*c);
+        if (u >= 0x20 && u < 0x7F) t += *c;
+        else if (u == '\n' || u == '\r' || u == '\t') t += ' ';
+    }
+    const std::size_t a = t.find_first_not_of(' '), b = t.find_last_not_of(' ');
+    return a == std::string::npos ? std::string() : t.substr(a, b - a + 1);
 }
 
 void NativePad::type(const char* utf8) {
@@ -1015,6 +1363,67 @@ std::array<std::uint8_t, 32> NativePad::test_report(const b3native::input::Gamep
                                            b3native::input::pad_family(test_pad_type_));
 }
 
+// online waiting room (set_room_keys): Enter as the key bound to Start (the host), Esc as the one bound to Circle; a key
+// translated as it went down comes up translated the same way (the room may be gone by then: no stuck Start). The window's
+// keys and a script's alike.
+std::uint16_t NativePad::room_key(std::uint16_t sc, bool down, bool plain) {
+    if (!down) {
+        for (auto& [from, to] : room_swapped_)
+            if (from == sc) { from = 0; return to; }
+        return sc;
+    }
+    // (a port panel up over the room -- its Options, the Leave question: Enter is its Cross, Esc its Back)
+    if (room_keys_.load() == 0 || text_mode_.load() || !plain || panel_feed_.load()) return sc;   // (panel_feed_: a panel takes the pad)
+    if (room_keys_.load() == kTitleKeys) {   // the title screen: Enter and Space press its Start (Esc still does)
+        if (sc != SDL_SCANCODE_RETURN && sc != SDL_SCANCODE_KP_ENTER && sc != SDL_SCANCODE_SPACE) return sc;
+        const std::uint16_t start = b3replay::prompt_keys(keys_.map(), false).scancode[std::size_t(PadButton::kStart)];
+        if (!start) return sc;
+        for (auto& [from, to] : room_swapped_)
+            if (from == 0) { from = sc; to = start; return start; }
+        return sc;
+    }
+    // [menus hook] §8 stage 4, the ROOM's keys (the shared frame's: the same on every screen): Space = Start (the host's;
+    // a joiner's Space does nothing -- not Cross, the card), Enter stays Cross (the focused player's card), T = the chat
+    // (R1, as the pad's), Esc = Leave
+    const bool space = sc == SDL_SCANCODE_SPACE, tkey = sc == SDL_SCANCODE_T;
+    const bool esc = sc == SDL_SCANCODE_ESCAPE;
+    if (space && (room_keys_.load() == 1 || room_keys_.load() == 2)) {   // (Space is ours, never the hidden page's -- review: a joiner's dropped,
+        if (room_keys_.load() == 2) room_space_.fetch_add(1);                //  the host's our Start: the question, or the room's own START GAME)
+        for (auto& [from, to] : room_swapped_)
+            if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+        return SDL_SCANCODE_UNKNOWN;
+    }
+    if (tkey && (room_keys_.load() == 1 || room_keys_.load() == 2)) {   // [menus hook] (d) the keyboard's T: ours (the chat typed in place;
+        room_t_.fetch_add(1);                                             //  a pad's R1 still the room's: our chat keyboard)
+        for (auto& [from, to] : room_swapped_)
+            if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+        return SDL_SCANCODE_UNKNOWN;
+    }
+    if (!(space || tkey || esc)) return sc;
+    if (room_keys_.load() == 6) {   // [menus hook] (f) (mode 6, the pre-race band over the race's load: Esc -- Leave -- ours)
+        if (!esc) return sc;
+        results_esc_.fetch_add(1);
+        for (auto& [from, to] : room_swapped_)
+            if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+        return SDL_SCANCODE_UNKNOWN;
+    }
+    if (room_keys_.load() == 5) {   // [menus hook] (mode 5, our RESULTS over the race's results: Esc -- Leave -- and T -- the chat -- are ours, never the page's)
+        if (!esc && !tkey) return sc;
+        (esc ? results_esc_ : results_t_).fetch_add(1);
+        for (auto& [from, to] : room_swapped_)
+            if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+        return SDL_SCANCODE_UNKNOWN;
+    }
+    // (online redesign, the ROOM: Esc = Leave, as Esc is Back on the port's other screens; X stays Circle, the room's
+    // Options) -- roominput (phase B): counted as the ROOM's own Leave (native_play: online_ui room_pad), never the hidden
+    // page's Triangle
+    if (!esc) return sc;
+    room_esc_.fetch_add(1);
+    for (auto& [from, to] : room_swapped_)
+        if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+    return SDL_SCANCODE_UNKNOWN;
+}
+
 void NativePad::key(std::uint16_t scancode, bool down) {
     if (scancode >= kTestPadCode && scancode < kTestPadCode + 64) {   // padlayout: the scripted pad's input
         std::lock_guard<std::mutex> l(mu_);
@@ -1072,6 +1481,26 @@ void NativePad::key(std::uint16_t scancode, bool down) {
         std::fflush(stdout);
         return;
     }
+    // online: a script's Ctrl+V while the game's keyboard is up: the paste (B3NATIVE_TEST_CLIPBOARD, else the clipboard)
+    if (scancode == SDL_SCANCODE_LCTRL || scancode == SDL_SCANCODE_RCTRL) script_ctrl_ = down;
+    if (down && scancode == SDL_SCANCODE_V && script_ctrl_ && text_mode_) {
+        const char* test = std::getenv("B3NATIVE_TEST_CLIPBOARD");
+        char* clip = test ? nullptr : SDL_GetClipboardText();
+        type(paste_text(test ? test : clip ? clip : "").c_str());
+        if (clip) SDL_free(clip);
+        std::printf("[b3pad] pasted into the game's keyboard\n");
+        std::fflush(stdout);
+        return;
+    }
+    // online keypad: a script's Esc and Enter as the window's (its Back, its DONE)
+    if ((scancode == SDL_SCANCODE_ESCAPE || scancode == SDL_SCANCODE_RETURN) && text_mode_.load() == 2) {
+        if (down) {
+            std::lock_guard<std::mutex> l(mu_);
+            text_.push_back(scancode == SDL_SCANCODE_ESCAPE ? char(27) : char(10));
+        }
+        return;
+    }
+    scancode = room_key(scancode, down, !script_ctrl_);   // online waiting room: a script's Enter / Esc as the window's
     if (PhotoMode::instance().key(scancode, down)) return;   // photo mode's keys (a script's too); ups still come here
     page_key(scancode, down);   // devnav1
     const std::uint32_t hd_poll = PhotoMode::instance().game_poll() + 1;   // hdkey (read before mu_: no nested locks)
@@ -1088,6 +1517,7 @@ void NativePad::key(std::uint16_t scancode, bool down) {
         if (m >> int(b3native::input::PortAction::ShiftUp) & 1) shift_press(true, "key (script)");
         if (m >> int(b3native::input::PortAction::ShiftDown) & 1) shift_press(false, "key (script)");
         if (m >> int(b3native::input::PortAction::Replay) & 1) replay_presses_.fetch_add(1);   // replayview
+        if (m >> int(b3native::input::PortAction::RecordsBoard) & 1) records_presses_.fetch_add(1);   // records3
         const b3native::input::PortAction acts[5] = {b3native::input::PortAction::ReplayCameraPrev, b3native::input::PortAction::ReplayCameraNext,
                                                      b3native::input::PortAction::ReplayCarPrev, b3native::input::PortAction::ReplayCarNext,
                                                      b3native::input::PortAction::ReplayFreeCamera};
@@ -1125,9 +1555,12 @@ void NativePad::shift_press(bool up, const char* by) {   // gearbox
 void NativePad::party_key(std::uint16_t scancode, bool down) {
     using PA = b3native::input::PortAction;
     const std::uint64_t acts = b3native::input::port_actions_of_key(controls_.port, scancode);
-    if (acts >> int(PA::PartyMoonJump) & 1) {
-        if (down) party_moon_keys_.fetch_add(1);
-        else if (party_moon_keys_.load() > 0) party_moon_keys_.fetch_sub(1);
+    // (MOON JUMP: the keys held, each once -- a key-up lets go of its key whatever it is bound to now)
+    if (scancode < party_moon_held_.size()) {
+        std::lock_guard<std::mutex> g(party_moon_m_);   // (the event thread's keys and a script's)
+        if (!down) party_moon_held_.reset(scancode);
+        else if (acts >> int(PA::PartyMoonJump) & 1) party_moon_held_.set(scancode);
+        party_moon_keys_.store(int(party_moon_held_.count()));
     }
     if (down && (acts >> int(PA::PartyCrash) & 1)) party_crash_.fetch_add(1);
     if (down && (acts >> int(PA::PartyAiDriver) & 1)) party_ai_.fetch_add(1);

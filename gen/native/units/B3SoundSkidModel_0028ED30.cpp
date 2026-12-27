@@ -643,9 +643,10 @@ using namespace b3gen_B3SoundSkidModel_0028ED30;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028ED30(b3host::gp<void> self) { self.cast<b3gen_B3SoundSkidModel_0028ED30::CB3SoundSkidModel>()->Construct(); }
+void b3direct_0028ED30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundSkidModel_0028ED30::CB3SoundSkidModel>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundSkidModel_0028ED30[] = {
-    B3_NATIVE_ROW("Construct__17CB3SoundSkidModelFv", 0x0028ED30u, 3480u, b3gen_0028ED30, matched),
+    B3_NATIVE_ROW_D("Construct__17CB3SoundSkidModelFv", 0x0028ED30u, 3480u, b3gen_0028ED30, matched, b3direct_0028ED30, "G:V"),
 };

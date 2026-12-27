@@ -71,15 +71,16 @@ using namespace b3gen_Release__21CB3EnvironmentManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BC970(b3host::gp<void> self) { self.cast<b3gen_Release__21CB3EnvironmentManagerFv::CB3EnvironmentManager>()->Release(); }
+void b3direct_002BC970(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Release__21CB3EnvironmentManagerFv::CB3EnvironmentManager>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Release__21CB3EnvironmentManagerFv::CB3SkyDomeRenderer::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x0021E0F0u); }   // Release__18CB3SkyDomeRendererFv
+inline auto b3gen_Release__21CB3EnvironmentManagerFv::CB3SkyDomeRenderer::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(), 0x0021E0F0u>::call(); }   // Release__18CB3SkyDomeRendererFv
 static const bool b3reg_1_0021E0F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_Release__21CB3EnvironmentManagerFv::CB3SkyDomeRenderer::Release())>(&b3gen_Release__21CB3EnvironmentManagerFv::CB3SkyDomeRenderer::Release)), 0x0021E0F0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Release__21CB3EnvironmentManagerFv[] = {
-    B3_NATIVE_ROW("Release__21CB3EnvironmentManagerFv", 0x002BC970u, 172u, b3gen_002BC970, nonmatching),
+    B3_NATIVE_ROW_D("Release__21CB3EnvironmentManagerFv", 0x002BC970u, 172u, b3gen_002BC970, nonmatching, b3direct_002BC970, "P:V"),
 };

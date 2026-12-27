@@ -58,6 +58,7 @@ void crt0_init_cpp(const b3host::CallArgs& a, b3host::CallResult& r) {
 void flush_cache(const b3host::CallArgs& a, b3host::CallResult&) {
     const std::uint32_t mode = a.gpr[0].w[0];
     if (mode != 0 && mode != 2) stub_unexpected("FlushCache", "mode " + std::to_string(mode));
+    logical_poll_hint();   // logsched: RW Audio's `while (!reply) FlushCache(0);` is a wait in the logical schedule
 }
 
 // _InitSys [C decomp libkernl.s 0x115108]: libkernl's start-up from crt0: supplement_crt0, the system call table,

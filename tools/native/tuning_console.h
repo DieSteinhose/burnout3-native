@@ -77,6 +77,23 @@ public:
     // native_play: where an applied edit is recorded (the pad recording's line, the replay file's SETS entry). Not
     // called for edits that came from a recording.
     std::function<void(const b3tune::Event&, const std::string& comment)> on_event;
+    std::function<bool()> locked;   // true: the player's edits are dropped (an online game: every player's values are the same)
+    // gameplay mods (mods_apart.h): every edit applied, recorded or from a recording (mu_ held: it must not call back)
+    std::function<void()> on_applied;
+    // gameplay mods (game thread): the game is not as it was before the first edit -- a value differs from its default
+    // (read from the guest's own memory where it is registered, else the edit waiting for it: the same answer with the
+    // F9 console on or off, in a recording and its playback), or the car page's FREEZE DAMAGE, INFINITE BOOST or a boost
+    // use rate of its own is on (they carry over from race to race)
+    bool any_changed() const {
+        std::lock_guard<std::mutex> l(mu_);
+        if (car_state_.freeze || car_state_.infinite || car_state_.rate_set) return true;
+        for (const auto& [ke, word] : overrides_.all()) {
+            (void)word;
+            for (std::size_t i : reg_.with_key(ke.first))
+                if (changed(i, ke.second, true)) return true;
+        }
+        return false;
+    }
     // a recorded edit (a pad recording's "tune" line, a replay file's "tune" entry): applied on its VBlank
     void replayed(const b3tune::Event& ev) { std::lock_guard<std::mutex> l(mu_); replay_q_.add(ev); }
     // game thread, each VBlank: this VBlank's edits, then (console on) the values for the console
@@ -441,6 +458,7 @@ inline void TuningConsole::apply_event(const b3tune::Event& ev, bool record) {
     std::printf("native_play: VBlank %llu: tuning: %s (%s) on %zu variable%s%s\n", static_cast<unsigned long long>(ev.vblank), what.c_str(),
                 first ? first->file.c_str() : "not registered yet", n, n == 1 ? "" : "s", record ? "" : " (from the recording)");
     std::fflush(stdout);
+    if (on_applied) on_applied();
     if (record && on_event) on_event(ev, what);
 }
 
@@ -477,6 +495,11 @@ inline void TuningConsole::vblank(std::uint64_t v) {
         std::vector<b3tune::Event> evs;
         for (; script_i_ < script_.size() && script_[script_i_].vblank <= v; ++script_i_) resolve_script(script_[script_i_], v, evs);
         for (const b3tune::Event& ev : evs) apply_event(ev, true);
+        if ((!ui_q_.empty() || !car_q_.empty()) && locked && locked()) {
+            std::printf("native_play: VBlank %llu: tuning: online: %zu edits dropped\n", static_cast<unsigned long long>(v), ui_q_.size() + car_q_.size());
+            ui_q_.clear();
+            car_q_.clear();
+        }
         // the console's, in the order asked (tunenav2: a reset sees the edits before it)
         for (const UiEdit& u : ui_q_) {
             if (u.reset) { resolve_reset(u.index, u.element == kAllElements ? -1 : int(u.element), v); continue; }
@@ -526,6 +549,7 @@ inline void TuningConsole::apply_car(const b3tune::Event& ev, bool record) {
     std::printf("native_play: VBlank %llu: tuning: %s on the player's car%s%s\n", static_cast<unsigned long long>(ev.vblank), what.c_str(),
                 wrote ? "" : " (no race now: nothing written)", record ? "" : " (from the recording)");
     std::fflush(stdout);
+    if (on_applied) on_applied();
     if (record && on_event) on_event(ev, what);
 }
 inline void TuningConsole::hold_car() {

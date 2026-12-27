@@ -24,8 +24,9 @@ using namespace b3gen_func_0038A430;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0038A430(b3host::gp<void> a0) { func_0038A430(a0.cast<CB3OfflineStageLogic>()); }
 static const bool b3reg_0_0038A430 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3OfflineStageLogic *) -> decltype(func_0038A430(std::declval<CB3OfflineStageLogic *>()))>(&func_0038A430)), 0x0038A430u);   // native2: callback address
+void b3direct_0038A430(const void* a0_d) { b3host::hp a0{a0_d}; func_0038A430(a0.cast<CB3OfflineStageLogic>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3OfflineStageLogic::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x003957D0u, b3host::ptr_arg(this)); }   // Construct__20CB3OfflineStageLogicFv
+inline auto CB3OfflineStageLogic::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x003957D0u>::call(this); }   // Construct__20CB3OfflineStageLogicFv

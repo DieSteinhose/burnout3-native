@@ -47,9 +47,10 @@ using namespace b3gen_B3CrashAnalyser_003542B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_003542B0(b3host::gp<void> self, b3host::gp<void> a0) { return b3host::gp<void>(self.cast<b3gen_B3CrashAnalyser_003542B0::CB3CrashAnalyser>()->GetMostInterestingChild(a0.cast<CGtSphereTreeSphere>())); }
+const void* b3direct_003542B0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::hptr(self.cast<b3gen_B3CrashAnalyser_003542B0::CB3CrashAnalyser>()->GetMostInterestingChild(a0.cast<CGtSphereTreeSphere>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashAnalyser_003542B0[] = {
-    B3_NATIVE_ROW("GetMostInterestingChild__16CB3CrashAnalyserFP19CGtSphereTreeSphere", 0x003542B0u, 156u, b3gen_003542B0, matched),
+    B3_NATIVE_ROW_D("GetMostInterestingChild__16CB3CrashAnalyserFP19CGtSphereTreeSphere", 0x003542B0u, 156u, b3gen_003542B0, matched, b3direct_003542B0, "GG:P"),
 };

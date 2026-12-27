@@ -57,9 +57,10 @@ using namespace b3gen_GtByteStream_003742C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003742C0(b3host::gp<void> self, b3host::gp<void> a0, int a1) { return self.cast<b3gen_GtByteStream_003742C0::CGtByteStream>()->ReadMemory(a0.cast<void>(), a1); }
+std::uint64_t b3direct_003742C0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtByteStream_003742C0::CGtByteStream>()->ReadMemory(a0.cast<void>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtByteStream_003742C0[] = {
-    B3_NATIVE_ROW("ReadMemory__13CGtByteStreamFPvi", 0x003742C0u, 184u, b3gen_003742C0, matched),
+    B3_NATIVE_ROW_D("ReadMemory__13CGtByteStreamFPvi", 0x003742C0u, 184u, b3gen_003742C0, matched, b3direct_003742C0, "PPI:I"),
 };

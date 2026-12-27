@@ -22,9 +22,10 @@ using namespace b3gen_B3BehaviourFlyAround_002EC8D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002EC8D0(b3host::gp<void> a0, b3host::gp<void> a1, float a2) { __ml__Q29GtMathPs26CGtV4dCFf(a0.cast<CGtV4d>(), a1.cast<const CGtV4d>(), ps2f(a2)); }
 static const bool b3reg_0_002EC8D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV4d *, const CGtV4d *, ps2f) -> decltype(__ml__Q29GtMathPs26CGtV4dCFf(std::declval<CGtV4d *>(), std::declval<const CGtV4d *>(), std::declval<ps2f>()))>(&__ml__Q29GtMathPs26CGtV4dCFf)), 0x002EC8D0u);   // native2: callback address
+void b3direct_002EC8D0(const void* a0_d, const void* a1_d, float a2) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; __ml__Q29GtMathPs26CGtV4dCFf(a0.cast<CGtV4d>(), a1.cast<const CGtV4d>(), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourFlyAround_002EC8D0[] = {
-    B3_NATIVE_ROW("__ml__Q29GtMathPs26CGtV4dCFf", 0x002EC8D0u, 24u, b3gen_002EC8D0, matched),
+    B3_NATIVE_ROW_D("__ml__Q29GtMathPs26CGtV4dCFf", 0x002EC8D0u, 24u, b3gen_002EC8D0, matched, b3direct_002EC8D0, "PPF:V"),
 };

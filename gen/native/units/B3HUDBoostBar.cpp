@@ -44,11 +44,13 @@ void CB3HUDBoostBar::StaticConstruct()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A4150(b3host::gp<void> a0, float a1) { func_001A4150(a0.cast<UnkStruct_001A4150>(), ps2f(a1)); }
 static const bool b3reg_0_001A4150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A4150 *, ps2f) -> decltype(func_001A4150(std::declval<UnkStruct_001A4150 *>(), std::declval<ps2f>()))>(&func_001A4150)), 0x001A4150u);   // native2: callback address
+void b3direct_001A4150(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_001A4150(a0.cast<UnkStruct_001A4150>(), ps2f(a1)); }
 void b3gen_001A8490(b3host::gp<void> self) { self.cast<CB3HUDBoostBar>()->StaticConstruct(); }
+void b3direct_001A8490(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDBoostBar>()->StaticConstruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDBoostBar[] = {
-    B3_NATIVE_ROW("func_001A4150", 0x001A4150u, 84u, b3gen_001A4150, matched),
-    B3_NATIVE_ROW("StaticConstruct__14CB3HUDBoostBarFv", 0x001A8490u, 8u, b3gen_001A8490, matched),
+    B3_NATIVE_ROW_D("func_001A4150", 0x001A4150u, 84u, b3gen_001A4150, matched, b3direct_001A4150, "PF:V"),
+    B3_NATIVE_ROW_D("StaticConstruct__14CB3HUDBoostBarFv", 0x001A8490u, 8u, b3gen_001A8490, matched, b3direct_001A8490, "P:V"),
 };

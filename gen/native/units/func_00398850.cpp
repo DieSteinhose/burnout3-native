@@ -126,16 +126,17 @@ using namespace b3gen_func_00398850;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00398850(b3host::gp<void> a0) { func_00398850(a0.cast<UnkStruct_00398850>()); }
 static const bool b3reg_0_00398850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00398850 *) -> decltype(func_00398850(std::declval<UnkStruct_00398850 *>()))>(&func_00398850)), 0x00398850u);   // native2: callback address
+void b3direct_00398850(const void* a0_d) { b3host::hp a0{a0_d}; func_00398850(a0.cast<UnkStruct_00398850>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00398850::CB3InputManager::GetMenuLeft(signed char p0) -> decltype(GetMenuLeft(p0)) { return b3host::call_guest<decltype(GetMenuLeft(p0))>(0x0022CDE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuLeft__15CB3InputManagerFSc
-inline auto b3gen_func_00398850::CB3InputManager::GetMenuRight(signed char p0) -> decltype(GetMenuRight(p0)) { return b3host::call_guest<decltype(GetMenuRight(p0))>(0x0022CD60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuRight__15CB3InputManagerFSc
-inline auto b3gen_func_00398850::UnkStruct_D_01E8D4B0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00398850::UnkStruct_D_01E8D4B0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00398850::CB3InputManager::GetMenuLeft(signed char p0) -> decltype(GetMenuLeft(p0)) { return b3host::guest_fn<decltype(GetMenuLeft(p0))(decltype(this), decltype(p0)), 0x0022CDE0u>::call(this, p0); }   // GetMenuLeft__15CB3InputManagerFSc
+inline auto b3gen_func_00398850::CB3InputManager::GetMenuRight(signed char p0) -> decltype(GetMenuRight(p0)) { return b3host::guest_fn<decltype(GetMenuRight(p0))(decltype(this), decltype(p0)), 0x0022CD60u>::call(this, p0); }   // GetMenuRight__15CB3InputManagerFSc
+inline auto b3gen_func_00398850::UnkStruct_D_01E8D4B0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00398850::UnkStruct_D_01E8D4B0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00398850[] = {
-    B3_NATIVE_ROW("func_00398850", 0x00398850u, 808u, b3gen_00398850, matched),
+    B3_NATIVE_ROW_D("func_00398850", 0x00398850u, 808u, b3gen_00398850, matched, b3direct_00398850, "G:V"),
 };

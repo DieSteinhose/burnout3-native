@@ -91,14 +91,15 @@ using namespace b3gen_StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B2A40(b3host::gp<void> self, int a0) { self.cast<b3gen_StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi::CB3PhysicsManager>()->StopRaceCarBodyPartsCrashing(a0); }
+void b3direct_001B2A40(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi::CB3PhysicsManager>()->StopRaceCarBodyPartsCrashing(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi::UnkStruct_001B2A40_body::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi::UnkStruct_001B2A40_body, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi::UnkStruct_001B2A40_body::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi::UnkStruct_001B2A40_body, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi[] = {
-    B3_NATIVE_ROW("StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi", 0x001B2A40u, 352u, b3gen_001B2A40, nonmatching),
+    B3_NATIVE_ROW_D("StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi", 0x001B2A40u, 352u, b3gen_001B2A40, nonmatching, b3direct_001B2A40, "GI:V"),
 };

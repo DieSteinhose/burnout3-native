@@ -119,7 +119,7 @@ extern "C" void ActualPrepare__15CB3HUDScoreListFv(UnkStruct_003CB090 * self)
         if (D_00522660.field_12AD28[j]->field_1160 == 0) {
             slot = &self->field_64[k];
             *slot = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, self->field_270, b3host::pcast<CGt2dFrame>(self->field_8));
-            Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(b3host::pcast<void>(*slot), GtMathPs2::CGtV2d(-30.0f, 0.0f + 120.0f + 27.0f * (ps2f)k), GtMathPs2::CGtV2d(0.0f, 0.0f), GtMathPs2::CGtV2d(210.0f, 24.0f), mgr->field_10, 2);
+            b3host::Seq{mgr->field_10, GtMathPs2::CGtV2d(210.0f, 24.0f), GtMathPs2::CGtV2d(0.0f, 0.0f), GtMathPs2::CGtV2d(-30.0f, 0.0f + 120.0f + 27.0f * (ps2f)k), b3host::pcast<void>(*slot)}([&](auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), 2); });
             k++;
         }
     }
@@ -140,7 +140,7 @@ extern "C" void ActualPrepare__15CB3HUDScoreListFv(UnkStruct_003CB090 * self)
         msg = 0x8B0;
     }
     text = func_00271A00(&D_0051BA44, msg);
-    func_003824D0(b3host::pcast<void>((self->field_20[s3 - 1])), GtMathPs2::CGtV2d(0.0f, 0.0f), GtMathPs2::CGtV2d(0.0f, 0.0f), 40.0f, cb, ca, b3host::pcast<void>((text)), 0x21, 1.0f, 3.4028235e+38f);
+    b3host::Seq{b3host::pcast<void>((text)), ca, cb, GtMathPs2::CGtV2d(0.0f, 0.0f), GtMathPs2::CGtV2d(0.0f, 0.0f), b3host::pcast<void>((self->field_20[s3 - 1]))}([&](auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), 40.0f, static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6), 0x21, 1.0f, 3.4028235e+38f); });
     func_003CAAB0(self);
 }
 
@@ -155,9 +155,10 @@ using namespace b3gen_ActualPrepare__15CB3HUDScoreListFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003CB090(b3host::gp<void> a0) { ActualPrepare__15CB3HUDScoreListFv(a0.cast<UnkStruct_003CB090>()); }
 static const bool b3reg_0_003CB090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003CB090 *) -> decltype(ActualPrepare__15CB3HUDScoreListFv(std::declval<UnkStruct_003CB090 *>()))>(&ActualPrepare__15CB3HUDScoreListFv)), 0x003CB090u);   // native2: callback address
+void b3direct_003CB090(const void* a0_d) { b3host::hp a0{a0_d}; ActualPrepare__15CB3HUDScoreListFv(a0.cast<UnkStruct_003CB090>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ActualPrepare__15CB3HUDScoreListFv[] = {
-    B3_NATIVE_ROW("ActualPrepare__15CB3HUDScoreListFv", 0x003CB090u, 880u, b3gen_003CB090, nonmatching),
+    B3_NATIVE_ROW_D("ActualPrepare__15CB3HUDScoreListFv", 0x003CB090u, 880u, b3gen_003CB090, nonmatching, b3direct_003CB090, "G:V"),
 };

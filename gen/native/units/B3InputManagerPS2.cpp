@@ -161,23 +161,27 @@ void CB3InputManager::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002144B0(b3host::gp<void> self) { return self.cast<CB3InputManager>()->Prepare(); }
+std::uint64_t b3direct_002144B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->Prepare())); }
 void b3gen_00214560(b3host::gp<void> self) { self.cast<CB3InputManager>()->Construct(); }
+void b3direct_00214560(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3InputManager>()->Construct(); }
 void b3gen_00213EB0(b3host::gp<void> a0, int a1) { SetPause__15CB3InputManagerFb(a0.cast<UnkStruct_00213EB0>(), a1); }
 static const bool b3reg_0_00213EB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00213EB0 *, int) -> decltype(SetPause__15CB3InputManagerFb(std::declval<UnkStruct_00213EB0 *>(), std::declval<int>()))>(&SetPause__15CB3InputManagerFb)), 0x00213EB0u);   // native2: callback address
+void b3direct_00213EB0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); SetPause__15CB3InputManagerFb(a0.cast<UnkStruct_00213EB0>(), a1); }
 void b3gen_002142A0(b3host::gp<void> a0, int a1) { func_002142A0(a0.cast<UnkStruct_002142A0>(), a1); }
 static const bool b3reg_0_002142A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002142A0 *, int) -> decltype(func_002142A0(std::declval<UnkStruct_002142A0 *>(), std::declval<int>()))>(&func_002142A0)), 0x002142A0u);   // native2: callback address
+void b3direct_002142A0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_002142A0(a0.cast<UnkStruct_002142A0>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3InputManager::GenericPrepare() -> decltype(GenericPrepare()) { return b3host::call_guest<decltype(GenericPrepare())>(0x0022BBF0u, b3host::ptr_arg(this)); }   // GenericPrepare__15CB3InputManagerFv
-inline auto CB3InputManager::GenericConstruct() -> decltype(GenericConstruct()) { return b3host::call_guest<decltype(GenericConstruct())>(0x0022BC60u, b3host::ptr_arg(this)); }   // GenericConstruct__15CB3InputManagerFv
+inline auto CB3InputManager::GenericPrepare() -> decltype(GenericPrepare()) { return b3host::guest_fn<decltype(GenericPrepare())(decltype(this)), 0x0022BBF0u>::call(this); }   // GenericPrepare__15CB3InputManagerFv
+inline auto CB3InputManager::GenericConstruct() -> decltype(GenericConstruct()) { return b3host::guest_fn<decltype(GenericConstruct())(decltype(this)), 0x0022BC60u>::call(this); }   // GenericConstruct__15CB3InputManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3InputManagerPS2[] = {
-    B3_NATIVE_ROW("Prepare__15CB3InputManagerFv", 0x002144B0u, 164u, b3gen_002144B0, matched),
-    B3_NATIVE_ROW("Construct__15CB3InputManagerFv", 0x00214560u, 164u, b3gen_00214560, matched),
-    B3_NATIVE_ROW("SetPause__15CB3InputManagerFb", 0x00213EB0u, 68u, b3gen_00213EB0, matched),
-    B3_NATIVE_ROW("func_002142A0", 0x002142A0u, 220u, b3gen_002142A0, matched),
+    B3_NATIVE_ROW_D("Prepare__15CB3InputManagerFv", 0x002144B0u, 164u, b3gen_002144B0, matched, b3direct_002144B0, "G:I"),
+    B3_NATIVE_ROW_D("Construct__15CB3InputManagerFv", 0x00214560u, 164u, b3gen_00214560, matched, b3direct_00214560, "G:V"),
+    B3_NATIVE_ROW_D("SetPause__15CB3InputManagerFb", 0x00213EB0u, 68u, b3gen_00213EB0, matched, b3direct_00213EB0, "GI:V"),
+    B3_NATIVE_ROW_D("func_002142A0", 0x002142A0u, 220u, b3gen_002142A0, matched, b3direct_002142A0, "PI:V"),
 };

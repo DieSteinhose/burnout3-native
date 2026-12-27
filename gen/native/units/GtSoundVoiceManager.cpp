@@ -86,18 +86,23 @@ void CGtSoundVoiceManager::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00388EA0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtSoundVoiceManager>()->FreeVirtualVoice(a0.cast<CGtSoundVirtualVoice>()); }
+void b3direct_00388EA0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtSoundVoiceManager>()->FreeVirtualVoice(a0.cast<CGtSoundVirtualVoice>()); }
 void b3gen_00388EE0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtSoundVoiceManager>()->FreeRealVoice(a0.cast<CGtSoundRealVoice>()); }
+void b3direct_00388EE0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtSoundVoiceManager>()->FreeRealVoice(a0.cast<CGtSoundRealVoice>()); }
 void b3gen_00388B30(b3host::gp<void> a0, bool a1) { PauseAll__20CGtSoundVoiceManagerFv(a0.cast<CGtSoundVoiceManager>(), a1); }
 static const bool b3reg_0_00388B30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtSoundVoiceManager *, bool) -> decltype(PauseAll__20CGtSoundVoiceManagerFv(std::declval<CGtSoundVoiceManager *>(), std::declval<bool>()))>(&PauseAll__20CGtSoundVoiceManagerFv)), 0x00388B30u);   // native2: callback address
+void b3direct_00388B30(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); PauseAll__20CGtSoundVoiceManagerFv(a0.cast<CGtSoundVoiceManager>(), a1); }
 b3host::gp<void> b3gen_00388F20(b3host::gp<void> self) { return b3host::gp<void>(self.cast<CGtSoundVoiceManager>()->AllocVirtualVoice()); }
+const void* b3direct_00388F20(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<CGtSoundVoiceManager>()->AllocVirtualVoice()); }
 void b3gen_00389070(b3host::gp<void> self) { self.cast<CGtSoundVoiceManager>()->Destruct(); }
+void b3direct_00389070(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundVoiceManager>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundVoiceManager[] = {
-    B3_NATIVE_ROW("FreeVirtualVoice__20CGtSoundVoiceManagerFP20CGtSoundVirtualVoice", 0x00388EA0u, 52u, b3gen_00388EA0, matched),
-    B3_NATIVE_ROW("FreeRealVoice__20CGtSoundVoiceManagerFP17CGtSoundRealVoice", 0x00388EE0u, 52u, b3gen_00388EE0, matched),
-    B3_NATIVE_ROW("PauseAll__20CGtSoundVoiceManagerFv", 0x00388B30u, 148u, b3gen_00388B30, matched),
-    B3_NATIVE_ROW("AllocVirtualVoice__20CGtSoundVoiceManagerFv", 0x00388F20u, 124u, b3gen_00388F20, matched),
-    B3_NATIVE_ROW("Destruct__20CGtSoundVoiceManagerFv", 0x00389070u, 8u, b3gen_00389070, matched),
+    B3_NATIVE_ROW_D("FreeVirtualVoice__20CGtSoundVoiceManagerFP20CGtSoundVirtualVoice", 0x00388EA0u, 52u, b3gen_00388EA0, matched, b3direct_00388EA0, "PP:V"),
+    B3_NATIVE_ROW_D("FreeRealVoice__20CGtSoundVoiceManagerFP17CGtSoundRealVoice", 0x00388EE0u, 52u, b3gen_00388EE0, matched, b3direct_00388EE0, "PP:V"),
+    B3_NATIVE_ROW_D("PauseAll__20CGtSoundVoiceManagerFv", 0x00388B30u, 148u, b3gen_00388B30, matched, b3direct_00388B30, "GI:V"),
+    B3_NATIVE_ROW_D("AllocVirtualVoice__20CGtSoundVoiceManagerFv", 0x00388F20u, 124u, b3gen_00388F20, matched, b3direct_00388F20, "G:P"),
+    B3_NATIVE_ROW_D("Destruct__20CGtSoundVoiceManagerFv", 0x00389070u, 8u, b3gen_00389070, matched, b3direct_00389070, "P:V"),
 };

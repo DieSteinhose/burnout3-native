@@ -186,7 +186,7 @@ static inline bool func_00356700_inl6(UnkStruct_00356700 * self, UnkStruct_00356
         UnkStruct_00356700_pad pb2_0;
         CGtV3d p = GetPositionAtParam__14CB3CameraUtilsFP15CB3AILaneStructUsf18EAISegmentLinkType(ls, seg, 0.0f, 1);
         UnkStruct_00356700_pad pc2_0, pc2_1, pc2_2, pc2_3, pc2_4, pc2_5, pc2_6, pc2_7;
-        if (func_00356700_ysub(p.Y(), pos.Y()) < -3.0f)
+        if (b3host::Seq{pos.Y(), p.Y()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00356700_ysub(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) < -3.0f)
             ok = false;
     }
     return ok;
@@ -209,7 +209,7 @@ static inline bool func_00356700_inl7(UnkStruct_00356700 * self, UnkStruct_00356
         UnkStruct_00356700_pad pb3_0;
         CGtV3d p = GetPositionAtParam__14CB3CameraUtilsFP15CB3AILaneStructUsf18EAISegmentLinkType(ls, seg, 0.0f, 1);
         UnkStruct_00356700_pad pc3_0, pc3_1, pc3_2, pc3_3, pc3_4, pc3_5, pc3_6, pc3_7, pc3_8, pc3_9, pc3_10, pc3_11, pc3_12, pc3_13;
-        if (func_00356700_ysub3(p.Y(), pos.Y()) < -3.0f)
+        if (b3host::Seq{pos.Y(), p.Y()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00356700_ysub3(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }) < -3.0f)
             ok = false;
     }
     return ok;
@@ -362,14 +362,15 @@ using namespace b3gen_B3CrashCameraDirector_00356700;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00356700(b3host::gp<void> a0, float a1) { UpdateCrashMode__22CB3CrashCameraDirectorFf(a0.cast<UnkStruct_00356700>(), ps2f(a1)); }
 static const bool b3reg_0_00356700 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00356700 *, ps2f) -> decltype(UpdateCrashMode__22CB3CrashCameraDirectorFf(std::declval<UnkStruct_00356700 *>(), std::declval<ps2f>()))>(&UpdateCrashMode__22CB3CrashCameraDirectorFf)), 0x00356700u);   // native2: callback address
+void b3direct_00356700(const void* a0_d, float a1) { b3host::hp a0{a0_d}; UpdateCrashMode__22CB3CrashCameraDirectorFf(a0.cast<UnkStruct_00356700>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00154A30_5::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_this<decltype(vfunc_9C())>(this, offsetof(UnkStruct_00154A30_5, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
+inline auto UnkStruct_00154A30_5::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_direct<decltype(vfunc_9C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00154A30_5, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCameraDirector_00356700[] = {
-    B3_NATIVE_ROW("UpdateCrashMode__22CB3CrashCameraDirectorFf", 0x00356700u, 2212u, b3gen_00356700, matched),
+    B3_NATIVE_ROW_D("UpdateCrashMode__22CB3CrashCameraDirectorFf", 0x00356700u, 2212u, b3gen_00356700, matched, b3direct_00356700, "GF:V"),
 };

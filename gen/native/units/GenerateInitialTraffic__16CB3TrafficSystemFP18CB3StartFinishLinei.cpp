@@ -152,14 +152,15 @@ using namespace b3gen_GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFini
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00165A40(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei(a0.cast<UnkStruct_00165A40>(), a1.cast<void>(), a2); }
 static const bool b3reg_0_00165A40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00165A40 *, void *, int) -> decltype(GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei(std::declval<UnkStruct_00165A40 *>(), std::declval<void *>(), std::declval<int>()))>(&GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei)), 0x00165A40u);   // native2: callback address
+void b3direct_00165A40(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei(a0.cast<UnkStruct_00165A40>(), a1.cast<void>(), a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei::UnkStruct_00165A40_car::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(b3gen_GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei::UnkStruct_00165A40_car, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto b3gen_GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei::UnkStruct_00165A40_car::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei::UnkStruct_00165A40_car, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei[] = {
-    B3_NATIVE_ROW("GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei", 0x00165A40u, 940u, b3gen_00165A40, nonmatching),
+    B3_NATIVE_ROW_D("GenerateInitialTraffic__16CB3TrafficSystemFP18CB3StartFinishLinei", 0x00165A40u, 940u, b3gen_00165A40, nonmatching, b3direct_00165A40, "GPI:V"),
 };

@@ -54,9 +54,10 @@ using namespace b3gen_B3EffectsManager_002621A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002621A0(b3host::gp<void> a0, b3host::gp<void> a1) { RenderTrafficImmediateEffects__17CB3EffectsManagerFP17CB3TrafficVehicle(a0.cast<CB3EffectsManager>(), a1.cast<const CB3TrafficVehicle>()); }
 static const bool b3reg_0_002621A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3EffectsManager *, const CB3TrafficVehicle *) -> decltype(RenderTrafficImmediateEffects__17CB3EffectsManagerFP17CB3TrafficVehicle(std::declval<CB3EffectsManager *>(), std::declval<const CB3TrafficVehicle *>()))>(&RenderTrafficImmediateEffects__17CB3EffectsManagerFP17CB3TrafficVehicle)), 0x002621A0u);   // native2: callback address
+void b3direct_002621A0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; RenderTrafficImmediateEffects__17CB3EffectsManagerFP17CB3TrafficVehicle(a0.cast<CB3EffectsManager>(), a1.cast<const CB3TrafficVehicle>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EffectsManager_002621A0[] = {
-    B3_NATIVE_ROW("RenderTrafficImmediateEffects__17CB3EffectsManagerFP17CB3TrafficVehicle", 0x002621A0u, 48u, b3gen_002621A0, matched),
+    B3_NATIVE_ROW_D("RenderTrafficImmediateEffects__17CB3EffectsManagerFP17CB3TrafficVehicle", 0x002621A0u, 48u, b3gen_002621A0, matched, b3direct_002621A0, "PG:V"),
 };

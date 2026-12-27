@@ -45,3 +45,4 @@ using namespace b3gen_GtSoundListenerManager_00384B80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00384B80(b3host::gp<void> self, int a0, b3host::gp<void> a1) { self.cast<b3gen_GtSoundListenerManager_00384B80::CGtSoundListenerManager>()->SetListener(a0, a1.cast<CGtSoundListener>()); }
+void b3direct_00384B80(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<b3gen_GtSoundListenerManager_00384B80::CGtSoundListenerManager>()->SetListener(a0, a1.cast<CGtSoundListener>()); }

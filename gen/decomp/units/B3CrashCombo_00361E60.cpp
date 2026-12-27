@@ -98,3 +98,4 @@ using namespace b3gen_B3CrashCombo_00361E60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00361E60(b3host::gp<void> self) { self.cast<b3gen_B3CrashCombo_00361E60::CB3CrashCombo>()->DetectSkid(); }
+void b3direct_00361E60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CrashCombo_00361E60::CB3CrashCombo>()->DetectSkid(); }

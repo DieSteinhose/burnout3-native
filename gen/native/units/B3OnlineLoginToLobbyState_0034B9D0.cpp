@@ -207,18 +207,19 @@ using namespace b3gen_B3OnlineLoginToLobbyState_0034B9D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034B9D0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3OnlineLoginToLobbyState_0034B9D0::CB3OnlineLoginToLobbyState>()->HandleSelectLoginEvents(static_cast<EB3MenuFlowFSMEvents>(a0)); }
+void b3direct_0034B9D0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3OnlineLoginToLobbyState_0034B9D0::CB3OnlineLoginToLobbyState>()->HandleSelectLoginEvents(static_cast<EB3MenuFlowFSMEvents>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::UnkStruct_D_01EA2970::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_B3OnlineLoginToLobbyState_0034B9D0::UnkStruct_D_01EA2970, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_1C(p0, p1))>(this, offsetof(b3gen_B3OnlineLoginToLobbyState_0034B9D0::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x1C
-inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::CB3OnlineSelectLoginPage::OnKeyboardShow() -> decltype(OnKeyboardShow()) { return b3host::call_guest<decltype(OnKeyboardShow())>(0x00347890u, b3host::ptr_arg(this)); }   // OnKeyboardShow__24CB3OnlineSelectLoginPageFv
-inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::CB3OnlineSelectLoginPage::OnKeyboardCancel() -> decltype(OnKeyboardCancel()) { return b3host::call_guest<decltype(OnKeyboardCancel())>(0x003478A0u, b3host::ptr_arg(this)); }   // OnKeyboardCancel__24CB3OnlineSelectLoginPageFv
-inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::CB3OnlineLoginToLobbyPage::Prepare(char* p0, char* p1, bool p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2))>(0x0034CD50u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Prepare__25CB3OnlineLoginToLobbyPageFPcPcb
+inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::UnkStruct_D_01EA2970::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3OnlineLoginToLobbyState_0034B9D0::UnkStruct_D_01EA2970, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_1C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3OnlineLoginToLobbyState_0034B9D0::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, p0, p1); }   // T13 virtual, slot 0x1C
+inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::CB3OnlineSelectLoginPage::OnKeyboardShow() -> decltype(OnKeyboardShow()) { return b3host::guest_fn<decltype(OnKeyboardShow())(decltype(this)), 0x00347890u>::call(this); }   // OnKeyboardShow__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::CB3OnlineSelectLoginPage::OnKeyboardCancel() -> decltype(OnKeyboardCancel()) { return b3host::guest_fn<decltype(OnKeyboardCancel())(decltype(this)), 0x003478A0u>::call(this); }   // OnKeyboardCancel__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineLoginToLobbyState_0034B9D0::CB3OnlineLoginToLobbyPage::Prepare(char* p0, char* p1, bool p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x0034CD50u>::call(this, p0, p1, p2); }   // Prepare__25CB3OnlineLoginToLobbyPageFPcPcb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLoginToLobbyState_0034B9D0[] = {
-    B3_NATIVE_ROW("HandleSelectLoginEvents__26CB3OnlineLoginToLobbyStateF20EB3MenuFlowFSMEvents", 0x0034B9D0u, 604u, b3gen_0034B9D0, matched),
+    B3_NATIVE_ROW_D("HandleSelectLoginEvents__26CB3OnlineLoginToLobbyStateF20EB3MenuFlowFSMEvents", 0x0034B9D0u, 604u, b3gen_0034B9D0, matched, b3direct_0034B9D0, "GI:V"),
 };

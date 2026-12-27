@@ -217,3 +217,4 @@ using namespace b3gen_UpdateTraffic__22CB3CrashActionDirectorFP17CB3CADTrafficDa
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B1240(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, float a2) { self.cast<b3gen_UpdateTraffic__22CB3CrashActionDirectorFP17CB3CADTrafficDataP17CB3Traf_dcd2d404::CB3CrashActionDirector>()->UpdateTraffic(a0.cast<CB3CADTrafficData>(), a1.cast<CB3TrafficPhysics>(), ps2f(a2)); }
+void b3direct_001B1240(const void* self_d, const void* a0_d, const void* a1_d, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_UpdateTraffic__22CB3CrashActionDirectorFP17CB3CADTrafficDataP17CB3Traf_dcd2d404::CB3CrashActionDirector>()->UpdateTraffic(a0.cast<CB3CADTrafficData>(), a1.cast<CB3TrafficPhysics>(), ps2f(a2)); }

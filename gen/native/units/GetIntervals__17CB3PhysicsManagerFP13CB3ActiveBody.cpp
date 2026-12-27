@@ -115,9 +115,10 @@ using namespace b3gen_GetIntervals__17CB3PhysicsManagerFP13CB3ActiveBody;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B4AB0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_GetIntervals__17CB3PhysicsManagerFP13CB3ActiveBody::CB3PhysicsManager>()->GetIntervals(a0.cast<CB3ActiveBody>()); }
+void b3direct_001B4AB0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_GetIntervals__17CB3PhysicsManagerFP13CB3ActiveBody::CB3PhysicsManager>()->GetIntervals(a0.cast<CB3ActiveBody>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetIntervals__17CB3PhysicsManagerFP13CB3ActiveBody[] = {
-    B3_NATIVE_ROW("GetIntervals__17CB3PhysicsManagerFP13CB3ActiveBody", 0x001B4AB0u, 308u, b3gen_001B4AB0, nonmatching),
+    B3_NATIVE_ROW_D("GetIntervals__17CB3PhysicsManagerFP13CB3ActiveBody", 0x001B4AB0u, 308u, b3gen_001B4AB0, nonmatching, b3direct_001B4AB0, "PP:V"),
 };

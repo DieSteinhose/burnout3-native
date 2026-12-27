@@ -114,8 +114,9 @@ using namespace b3gen_B3PhysicsManager_001B89D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B89D0(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<b3gen_B3PhysicsManager_001B89D0::CB3PhysicsManager>()->AddRaceCar(a0.cast<CB3RaceCar>(), a1); }
+void b3direct_001B89D0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_B3PhysicsManager_001B89D0::CB3PhysicsManager>()->AddRaceCar(a0.cast<CB3RaceCar>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PhysicsManager_001B89D0::UnkStruct_001B89D0_ph::vfunc_20(void* p0) -> decltype(vfunc_20(p0)) { return b3host::vcall_this<decltype(vfunc_20(p0))>(this, offsetof(b3gen_B3PhysicsManager_001B89D0::UnkStruct_001B89D0_ph, b3_vptr), 0x20u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x20
+inline auto b3gen_B3PhysicsManager_001B89D0::UnkStruct_001B89D0_ph::vfunc_20(void* p0) -> decltype(vfunc_20(p0)) { return b3host::vcall_direct<decltype(vfunc_20(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3PhysicsManager_001B89D0::UnkStruct_001B89D0_ph, b3_vptr), 0x20u, p0); }   // T13 virtual, slot 0x20

@@ -65,9 +65,10 @@ using namespace b3gen_B3SoundCrashManager_002810E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002810E0(b3host::gp<void> self) { self.cast<b3gen_B3SoundCrashManager_002810E0::CB3SoundCrashManager>()->ReleaseStreams(); }
+void b3direct_002810E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundCrashManager_002810E0::CB3SoundCrashManager>()->ReleaseStreams(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashManager_002810E0[] = {
-    B3_NATIVE_ROW("ReleaseStreams__20CB3SoundCrashManagerFv", 0x002810E0u, 128u, b3gen_002810E0, matched),
+    B3_NATIVE_ROW_D("ReleaseStreams__20CB3SoundCrashManagerFv", 0x002810E0u, 128u, b3gen_002810E0, matched, b3direct_002810E0, "G:V"),
 };

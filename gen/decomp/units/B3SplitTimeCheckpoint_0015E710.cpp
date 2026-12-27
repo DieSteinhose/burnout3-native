@@ -32,3 +32,4 @@ using namespace b3gen_B3SplitTimeCheckpoint_0015E710;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015E710(b3host::gp<void> self) { self.cast<b3gen_B3SplitTimeCheckpoint_0015E710::CB3SplitTimeCheckpoint>()->Construct(); }
+void b3direct_0015E710(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SplitTimeCheckpoint_0015E710::CB3SplitTimeCheckpoint>()->Construct(); }

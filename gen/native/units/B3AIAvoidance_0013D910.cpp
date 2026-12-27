@@ -95,9 +95,10 @@ using namespace b3gen_B3AIAvoidance_0013D910;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013D910(b3host::gp<void> self) { self.cast<b3gen_B3AIAvoidance_0013D910::CB3AIAvoidanceMap>()->CalculateCarCoverage(); }
+void b3direct_0013D910(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AIAvoidance_0013D910::CB3AIAvoidanceMap>()->CalculateCarCoverage(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAvoidance_0013D910[] = {
-    B3_NATIVE_ROW("CalculateCarCoverage__17CB3AIAvoidanceMapFv", 0x0013D910u, 288u, b3gen_0013D910, matched),
+    B3_NATIVE_ROW_D("CalculateCarCoverage__17CB3AIAvoidanceMapFv", 0x0013D910u, 288u, b3gen_0013D910, matched, b3direct_0013D910, "P:V"),
 };

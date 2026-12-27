@@ -17,9 +17,10 @@ using namespace b3gen_ezNetCnf_release_lib_libezcnf_00345330;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00345330() { return ezNetCnfExit(); }
 static const bool b3reg_0_00345330 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(ezNetCnfExit())>(&ezNetCnfExit)), 0x00345330u);   // native2: callback address
+std::uint64_t b3direct_00345330() { return b3host::detail::image_of<int>(static_cast<int>(ezNetCnfExit())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ezNetCnf_release_lib_libezcnf_00345330[] = {
-    B3_NATIVE_ROW("ezNetCnfExit", 0x00345330u, 8u, b3gen_00345330, matched),
+    B3_NATIVE_ROW_D("ezNetCnfExit", 0x00345330u, 8u, b3gen_00345330, matched, b3direct_00345330, ":I"),
 };

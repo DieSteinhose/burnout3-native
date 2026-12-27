@@ -172,9 +172,10 @@ using namespace b3gen_UpdatePause__17CGtSoundRealVoiceFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00385260(b3host::gp<void> a0) { UpdatePause__17CGtSoundRealVoiceFv(a0.cast<UnkStruct_00385260>()); }
 static const bool b3reg_0_00385260 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00385260 *) -> decltype(UpdatePause__17CGtSoundRealVoiceFv(std::declval<UnkStruct_00385260 *>()))>(&UpdatePause__17CGtSoundRealVoiceFv)), 0x00385260u);   // native2: callback address
+void b3direct_00385260(const void* a0_d) { b3host::hp a0{a0_d}; UpdatePause__17CGtSoundRealVoiceFv(a0.cast<UnkStruct_00385260>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdatePause__17CGtSoundRealVoiceFv[] = {
-    B3_NATIVE_ROW("UpdatePause__17CGtSoundRealVoiceFv", 0x00385260u, 732u, b3gen_00385260, matched),
+    B3_NATIVE_ROW_D("UpdatePause__17CGtSoundRealVoiceFv", 0x00385260u, 732u, b3gen_00385260, matched, b3direct_00385260, "G:V"),
 };

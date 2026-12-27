@@ -30,9 +30,10 @@ void CB3Fog::CalculateClipPlanes(ps2f* p0, ps2f* p1, ps2f p2)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00240EF0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, float a2) { self.cast<CB3Fog>()->CalculateClipPlanes(a0.cast<ps2f>(), a1.cast<ps2f>(), ps2f(a2)); }
+void b3direct_00240EF0(const void* self_d, const void* a0_d, const void* a1_d, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<CB3Fog>()->CalculateClipPlanes(a0.cast<ps2f>(), a1.cast<ps2f>(), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3FogPS2[] = {
-    B3_NATIVE_ROW("CalculateClipPlanes__6CB3FogFPfPff", 0x00240EF0u, 52u, b3gen_00240EF0, matched),
+    B3_NATIVE_ROW_D("CalculateClipPlanes__6CB3FogFPfPff", 0x00240EF0u, 52u, b3gen_00240EF0, matched, b3direct_00240EF0, "PPPF:V"),
 };

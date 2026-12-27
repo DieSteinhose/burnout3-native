@@ -101,8 +101,9 @@ using namespace b3gen_B3PhysicsManager_001BA950;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001BA950(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<const b3gen_B3PhysicsManager_001BA950::CB3ActiveBody>()->GetInteractionTypeAgainst(a0.cast<CB3ActiveBody>()); }
+std::uint64_t b3direct_001BA950(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<const b3gen_B3PhysicsManager_001BA950::CB3ActiveBody>()->GetInteractionTypeAgainst(a0.cast<CB3ActiveBody>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PhysicsManager_001BA950::CB3ActiveBody::GetNetworkCollBodyType() const -> decltype(GetNetworkCollBodyType()) { return b3host::call_guest<decltype(GetNetworkCollBodyType())>(0x001BAA30u, b3host::ptr_arg(this)); }   // GetNetworkCollBodyType__13CB3ActiveBodyCFv
+inline auto b3gen_B3PhysicsManager_001BA950::CB3ActiveBody::GetNetworkCollBodyType() const -> decltype(GetNetworkCollBodyType()) { return b3host::guest_fn<decltype(GetNetworkCollBodyType())(decltype(this)), 0x001BAA30u>::call(this); }   // GetNetworkCollBodyType__13CB3ActiveBodyCFv

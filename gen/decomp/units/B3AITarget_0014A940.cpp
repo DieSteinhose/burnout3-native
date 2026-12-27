@@ -25,3 +25,4 @@ using namespace b3gen_B3AITarget_0014A940;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0014A940(b3host::gp<void> self) { return static_cast<float>(self.cast<const b3gen_B3AITarget_0014A940::CB3AITarget>()->GetCurrentFwdFrac()); }
+float b3direct_0014A940(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<const b3gen_B3AITarget_0014A940::CB3AITarget>()->GetCurrentFwdFrac()); }

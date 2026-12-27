@@ -227,17 +227,18 @@ using namespace b3gen_B3AIArbitrator_0019D6D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019D6D0(b3host::gp<void> self, bool a0) { self.cast<b3gen_B3AIArbitrator_0019D6D0::CB3AIArbitrator>()->Update(a0); }
+void b3direct_0019D6D0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_B3AIArbitrator_0019D6D0::CB3AIArbitrator>()->Update(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AIArbitrator_0019D6D0::CB3AIAvoidance::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00141890u, b3host::ptr_arg(this)); }   // Update__14CB3AIAvoidanceFv
-inline auto b3gen_B3AIArbitrator_0019D6D0::CB3AITargetSpline::IsSquareCorner() -> decltype(IsSquareCorner()) { return b3host::call_guest<decltype(IsSquareCorner())>(0x00149EB0u, b3host::ptr_arg(this)); }   // IsSquareCorner__17CB3AITargetSplineFv
-inline auto b3gen_B3AIArbitrator_0019D6D0::CB3AITargetSpline::GetTargetPosition() -> decltype(GetTargetPosition()) { return b3host::call_guest<decltype(GetTargetPosition())>(0x00149E80u, b3host::ptr_arg(this)); }   // GetTargetPosition__17CB3AITargetSplineFv
-inline auto b3gen_B3AIArbitrator_0019D6D0::CB3AIAvoidanceMap::GetChannelRisk(int p0, b3host::ps2f* p1, b3host::ps2f* p2, b3host::ps2f* p3) const -> decltype(GetChannelRisk(p0, p1, p2, p3)) { return b3host::call_guest<decltype(GetChannelRisk(p0, p1, p2, p3))>(0x0013DA30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // GetChannelRisk__17CB3AIAvoidanceMapCFiPfPfPf
+inline auto b3gen_B3AIArbitrator_0019D6D0::CB3AIAvoidance::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00141890u>::call(this); }   // Update__14CB3AIAvoidanceFv
+inline auto b3gen_B3AIArbitrator_0019D6D0::CB3AITargetSpline::IsSquareCorner() -> decltype(IsSquareCorner()) { return b3host::guest_fn<decltype(IsSquareCorner())(decltype(this)), 0x00149EB0u>::call(this); }   // IsSquareCorner__17CB3AITargetSplineFv
+inline auto b3gen_B3AIArbitrator_0019D6D0::CB3AITargetSpline::GetTargetPosition() -> decltype(GetTargetPosition()) { return b3host::guest_fn<decltype(GetTargetPosition())(decltype(this)), 0x00149E80u>::call(this); }   // GetTargetPosition__17CB3AITargetSplineFv
+inline auto b3gen_B3AIArbitrator_0019D6D0::CB3AIAvoidanceMap::GetChannelRisk(int p0, b3host::ps2f* p1, b3host::ps2f* p2, b3host::ps2f* p3) const -> decltype(GetChannelRisk(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(GetChannelRisk(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x0013DA30u>::call(this, p0, p1, p2, p3); }   // GetChannelRisk__17CB3AIAvoidanceMapCFiPfPfPf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIArbitrator_0019D6D0[] = {
-    B3_NATIVE_ROW("Update__15CB3AIArbitratorFb", 0x0019D6D0u, 1380u, b3gen_0019D6D0, matched),
+    B3_NATIVE_ROW_D("Update__15CB3AIArbitratorFb", 0x0019D6D0u, 1380u, b3gen_0019D6D0, matched, b3direct_0019D6D0, "GI:V"),
 };

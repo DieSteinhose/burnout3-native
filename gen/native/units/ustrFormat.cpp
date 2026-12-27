@@ -84,9 +84,10 @@ using namespace b3gen_ustrFormat;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00212E30(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5) { return b3host::gp<void>(_FormatString__10CGtUnicodeFPUsPCUsPCUsPCUsPCUsPCUs(a0.cast<UnkUChar>(), a1.cast<const UnkUChar>(), a2.cast<const UnkUChar>(), a3.cast<const UnkUChar>(), a4.cast<const UnkUChar>(), a5.cast<const UnkUChar>())); }
 static const bool b3reg_0_00212E30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkUChar *, const UnkUChar *, const UnkUChar *, const UnkUChar *, const UnkUChar *, const UnkUChar *) -> decltype(_FormatString__10CGtUnicodeFPUsPCUsPCUsPCUsPCUsPCUs(std::declval<UnkUChar *>(), std::declval<const UnkUChar *>(), std::declval<const UnkUChar *>(), std::declval<const UnkUChar *>(), std::declval<const UnkUChar *>(), std::declval<const UnkUChar *>()))>(&_FormatString__10CGtUnicodeFPUsPCUsPCUsPCUsPCUsPCUs)), 0x00212E30u);   // native2: callback address
+const void* b3direct_00212E30(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; return b3host::hptr(_FormatString__10CGtUnicodeFPUsPCUsPCUsPCUsPCUsPCUs(a0.cast<UnkUChar>(), a1.cast<const UnkUChar>(), a2.cast<const UnkUChar>(), a3.cast<const UnkUChar>(), a4.cast<const UnkUChar>(), a5.cast<const UnkUChar>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ustrFormat[] = {
-    B3_NATIVE_ROW("_FormatString__10CGtUnicodeFPUsPCUsPCUsPCUsPCUsPCUs", 0x00212E30u, 536u, b3gen_00212E30, nonmatching),
+    B3_NATIVE_ROW_D("_FormatString__10CGtUnicodeFPUsPCUsPCUsPCUsPCUsPCUs", 0x00212E30u, 536u, b3gen_00212E30, nonmatching, b3direct_00212E30, "GGGGGG:P"),
 };

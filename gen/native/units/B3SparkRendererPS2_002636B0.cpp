@@ -71,9 +71,10 @@ using namespace b3gen_B3SparkRendererPS2_002636B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002636B0() { EndRender__16CB3SparkRendererFv(); }
 static const bool b3reg_0_002636B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(EndRender__16CB3SparkRendererFv())>(&EndRender__16CB3SparkRendererFv)), 0x002636B0u);   // native2: callback address
+void b3direct_002636B0() { EndRender__16CB3SparkRendererFv(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SparkRendererPS2_002636B0[] = {
-    B3_NATIVE_ROW("EndRender__16CB3SparkRendererFv", 0x002636B0u, 312u, b3gen_002636B0, matched),
+    B3_NATIVE_ROW_D("EndRender__16CB3SparkRendererFv", 0x002636B0u, 312u, b3gen_002636B0, matched, b3direct_002636B0, ":V"),
 };

@@ -136,3 +136,4 @@ using namespace b3gen_RenderBackdropTexture__21CB3EnvironmentManagerFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BBB90(b3host::gp<void> a0) { RenderBackdropTexture__21CB3EnvironmentManagerFv(a0.cast<UnkStruct_Bd_env>()); }
 static const bool b3reg_0_002BBB90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Bd_env *) -> decltype(RenderBackdropTexture__21CB3EnvironmentManagerFv(std::declval<UnkStruct_Bd_env *>()))>(&RenderBackdropTexture__21CB3EnvironmentManagerFv)), 0x002BBB90u);   // native2: callback address
+void b3direct_002BBB90(const void* a0_d) { b3host::hp a0{a0_d}; RenderBackdropTexture__21CB3EnvironmentManagerFv(a0.cast<UnkStruct_Bd_env>()); }

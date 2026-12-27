@@ -35,11 +35,13 @@ void CGtSoundWave::Construct(RwaSPU2Wave* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003895D0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtSoundWave>()->Construct(a0.cast<RwaSPU2Wave>()); }
+void b3direct_003895D0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtSoundWave>()->Construct(a0.cast<RwaSPU2Wave>()); }
 void b3gen_003895C0(b3host::gp<void> self) { self.cast<CGtSoundWave>()->Destruct(); }
+void b3direct_003895C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundWave>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundWave[] = {
-    B3_NATIVE_ROW("Construct__12CGtSoundWaveFP11RwaSPU2Wave", 0x003895D0u, 48u, b3gen_003895D0, matched),
-    B3_NATIVE_ROW("Destruct__12CGtSoundWaveFv", 0x003895C0u, 12u, b3gen_003895C0, matched),
+    B3_NATIVE_ROW_D("Construct__12CGtSoundWaveFP11RwaSPU2Wave", 0x003895D0u, 48u, b3gen_003895D0, matched, b3direct_003895D0, "PG:V"),
+    B3_NATIVE_ROW_D("Destruct__12CGtSoundWaveFv", 0x003895C0u, 12u, b3gen_003895C0, matched, b3direct_003895C0, "P:V"),
 };

@@ -493,6 +493,52 @@ std::optional<CardSaveDirectory> read_psu(const Bytes& b, std::string* error) {
     return out;
 }
 
+std::optional<CardSaveDirectory> read_xps(const Bytes& b, std::string* error) {
+    const std::size_t n = b.size();
+    if (n < 21 || g32(b.data()) != 13 || std::memcmp(b.data() + 4, "SharkPortSave", 13) != 0)
+        return fail<CardSaveDirectory>(error, "not a SharkPort / X-Port save");
+    std::size_t o = 21;   // (after the magic a u32, 0 in every file seen)
+    for (int s = 0; s < 3; ++s) {   // title, date, comment
+        if (n - o < 4 || n - o - 4 < g32(b.data() + o)) return fail<CardSaveDirectory>(error, ".xps truncated (its header)");
+        o += 4 + g32(b.data() + o);
+    }
+    if (n - o < 4) return fail<CardSaveDirectory>(error, ".xps truncated");
+    o += 4;   // (the size of the rest)
+    auto entry = [&](std::size_t at, std::string& name, std::uint32_t& size, std::uint16_t& mode, CardTimestamp& c, CardTimestamp& m,
+                     std::size_t& hdr) {
+        if (n - at < 98) return false;
+        const std::uint8_t* e = b.data() + at;
+        hdr = g16(e);
+        if (hdr < 98 || n - at < hdr) return false;
+        name.assign(reinterpret_cast<const char*>(e + 2), strnlen(reinterpret_cast<const char*>(e + 2), 64));
+        size = g32(e + 66);
+        mode = static_cast<std::uint16_t>(e[78] << 8 | e[79]);   // (big endian)
+        c = get_time(e + 82);
+        m = get_time(e + 90);
+        return true;
+    };
+    CardSaveDirectory out;
+    std::uint32_t count = 0;
+    std::size_t hdr = 0;
+    if (!entry(o, out.name, count, out.mode, out.created, out.modified, hdr)) return fail<CardSaveDirectory>(error, ".xps: no folder entry");
+    if (!usable_name(out.name)) return fail<CardSaveDirectory>(error, ".xps: a bad folder name");
+    if (count < 2 || count > 4096) return fail<CardSaveDirectory>(error, ".xps: a folder of " + std::to_string(count) + " entries");
+    if (!(out.mode & kDir)) out.mode = kModeDirectory;
+    o += hdr;
+    for (std::uint32_t i = 2; i < count; ++i) {   // ("." and ".." have no entries of their own)
+        CardFile f;
+        std::uint32_t size = 0;
+        if (!entry(o, f.name, size, f.mode, f.created, f.modified, hdr)) return fail<CardSaveDirectory>(error, ".xps truncated (an entry)");
+        if (!usable_name(f.name)) return fail<CardSaveDirectory>(error, ".xps: a bad file name");
+        if (n - o - hdr < size) return fail<CardSaveDirectory>(error, ".xps truncated (" + f.name + ")");
+        if (!(f.mode & kFile)) f.mode = kModeFile;
+        f.content.assign(b.begin() + static_cast<std::ptrdiff_t>(o + hdr), b.begin() + static_cast<std::ptrdiff_t>(o + hdr + size));
+        o += hdr + size;
+        out.files.push_back(std::move(f));
+    }
+    return out;
+}
+
 Bytes write_psu(const CardSaveDirectory& dir) {
     auto entry = [](Bytes& b, std::uint16_t mode, std::uint32_t len, const CardTimestamp& c, const CardTimestamp& m,
                     const std::string& name) {
@@ -568,6 +614,282 @@ std::optional<CardSaveDirectory> read_max_files(const Bytes& unpacked, std::uint
     return out;
 }
 
+// ---- xboxsave: the Xbox game's profile files ----
+namespace {
+
+constexpr std::size_t kGameBytes = 61772, kGameChecksum = 0xF148;    // save_stats.h kGameSaveBytes, kChecksumOffset
+constexpr std::size_t kProfiles = 0xE374, kProfileSize = 0x49C;       // save_stats.h kProfilesOffset, kProfileBytes
+constexpr std::uint32_t kVersion = 0x10;
+ArchiveReader g_archive_reader = nullptr;
+
+std::uint32_t word_sum(const std::uint8_t* b, std::size_t n) {
+    std::uint32_t s = 0;
+    for (std::size_t o = 0; o + 4 <= n; o += 4) s += g32(b + o);
+    return s;
+}
+
+// The empty profile the game's profile reset writes [C func_0013C620]: everything 0 but the three names (the game's
+// text 0xDD, 0x1B9, 0x1BA: "BURNOUT", "G1", "G2" on the US disc, at +8, +0x1A, +0x2C, 9 UTF-16 each), -1 in +0x380 (u32),
+// the 73 race and 100 crash medals (+0x386) and +0x494..+0x499, 1 in +0x49A and +0x49B (the slot is empty).
+void put_empty_profile(std::uint8_t* p) {
+    std::memset(p, 0, kProfileSize);
+    auto name = [p](std::size_t at, const char* s) {
+        for (std::size_t i = 0; s[i] && i < 8; ++i) p[at + 2 * i] = static_cast<std::uint8_t>(s[i]);
+    };
+    name(0x8, "BURNOUT");
+    name(0x1A, "G1");
+    name(0x2C, "G2");
+    std::memset(p + 0x380, 0xFF, 4);
+    std::memset(p + 0x386, 0xFF, 73 + 100);
+    std::memset(p + 0x494, 0xFF, 6);
+    p[0x49A] = 1;
+    p[0x49B] = 1;
+}
+
+// SaveMeta.xbx's text: UTF-16 (a BOM first) or bytes, lines "Key=Value"
+std::string meta_text(const Bytes& meta) {
+    std::string s;
+    const bool wide = meta.size() >= 2 && meta[0] == 0xFF && meta[1] == 0xFE;
+    for (std::size_t i = wide ? 2 : 0; i < meta.size(); i += wide ? 2 : 1) {
+        const unsigned c = wide && i + 1 < meta.size() ? meta[i] | meta[i + 1] << 8 : meta[i];
+        if (c == 0) break;
+        s.push_back(c < 128 ? static_cast<char>(c) : '?');
+    }
+    return s;
+}
+
+// The number after "Profile" (then ' ' or '_') at the start of `s`; 0 when none
+int profile_number_in(const std::string& s) {
+    if (s.size() < 9 || s.compare(0, 7, "Profile") != 0 || (s[7] != ' ' && s[7] != '_')) return 0;
+    int n = 0;
+    for (std::size_t i = 8; i < s.size() && i < 11 && std::isdigit(static_cast<unsigned char>(s[i])); ++i) n = n * 10 + (s[i] - '0');
+    return n;
+}
+
+struct XboxFile {
+    int number = 0;     // xbox_profile_number
+    fs::path where;     // its path, for the order of files that say no number
+    Bytes bytes;
+    std::string save_name;   // SaveMeta.xbx's Name ("Profile 1"), when there is one
+};
+
+// SaveMeta.xbx's "Name=" value (empty when none)
+std::string meta_name(const Bytes& meta) {
+    const std::string text = meta_text(meta);
+    for (std::size_t at = 0; at < text.size();) {
+        std::size_t end = text.find_first_of("\r\n", at);
+        if (end == std::string::npos) end = text.size();
+        if (text.compare(at, 5, "Name=") == 0) return text.substr(at + 5, end - at - 5);
+        at = end + 1;
+    }
+    return {};
+}
+
+void sort_xbox(std::vector<XboxFile>& files) {
+    std::stable_sort(files.begin(), files.end(), [](const XboxFile& a, const XboxFile& b) {
+        const int na = a.number ? a.number : 1000, nb = b.number ? b.number : 1000;
+        return na != nb ? na < nb : a.where < b.where;
+    });
+}
+
+// The converted save as read_any's directories (the title id stands for the release: game_save renames it)
+Directories xbox_directories(std::vector<XboxFile> files) {
+    sort_xbox(files);
+    if (files.size() > std::size_t{kXboxMaxProfiles}) files.resize(kXboxMaxProfiles);
+    std::vector<Bytes> profiles;
+    for (XboxFile& f : files) profiles.push_back(std::move(f.bytes));
+    CardSaveDirectory d;
+    d.name = kXboxRelease;
+    d.mode = 0x8427;   // as read_xps / read_max give a directory
+    CardFile f;
+    f.name = kXboxRelease;
+    f.mode = 0x8417;
+    f.content = game_save_from_xbox(profiles);
+    d.files.push_back(std::move(f));
+    return Directories{std::move(d)};
+}
+
+// The Xbox profile files under a folder (an Xbox save folder, the title's folder, UDATA, or a folder of Profile_N
+// files), at most 4 levels down and 4096 entries looked at
+std::vector<XboxFile> xbox_files_in(const fs::path& root) {
+    std::vector<XboxFile> out;
+    std::size_t seen = 0;
+    std::error_code ec;
+    std::vector<std::pair<fs::path, int>> todo{{root, 0}};
+    while (!todo.empty() && seen < 4096) {
+        const auto [dir, depth] = todo.back();
+        todo.pop_back();
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end && seen < 4096; it.increment(ec)) {   // never throws
+            ++seen;
+            std::error_code e2;
+            const std::string n = it->path().filename().string();
+            if (n.empty() || n.front() == '.') continue;
+            if (it->is_directory(e2)) {
+                if (depth < 4) todo.push_back({it->path(), depth + 1});
+                continue;
+            }
+            const auto size = it->is_regular_file(e2) ? it->file_size(e2) : 0;
+            if (e2 || size < kXboxMinBytes || size > kXboxProfileBytes) continue;
+            auto b = read_file(it->path(), nullptr);
+            if (!b || !is_xbox_profile(b->data(), b->size())) continue;
+            auto meta = read_file(it->path().parent_path() / "SaveMeta.xbx", nullptr);
+            out.push_back({xbox_profile_number(n, meta ? *meta : Bytes{}), it->path(), std::move(*b), meta ? meta_name(*meta) : std::string()});
+        }
+    }
+    return out;
+}
+
+}  // namespace
+
+bool is_xbox_profile(const std::uint8_t* b, std::size_t n) {
+    return n >= kXboxMinBytes && n <= kXboxProfileBytes && g32(b) == kVersion &&
+           word_sum(b, kXboxChecksumOffset) == g32(b + kXboxChecksumOffset);
+}
+
+Bytes game_save_from_xbox(const std::vector<Bytes>& profiles) {
+    Bytes out(kGameBytes, 0);
+    const Bytes* newest = nullptr;
+    for (const Bytes& p : profiles)
+        if (!newest || g32(p.data() + kProfiles) > g32(newest->data() + kProfiles)) newest = &p;
+    if (newest) std::memcpy(out.data(), newest->data(), kProfiles);   // version, record tables, options
+    else out[0] = kVersion;
+    for (int i = 0; i < kXboxMaxProfiles; ++i) {
+        std::uint8_t* slot = out.data() + kProfiles + std::size_t(i) * kProfileSize;
+        if (std::size_t(i) < profiles.size()) std::memcpy(slot, profiles[i].data() + kProfiles, kProfileSize);
+        else put_empty_profile(slot);
+    }
+    const std::uint32_t sum = word_sum(out.data(), kGameChecksum);
+    for (int i = 0; i < 4; ++i) out[kGameChecksum + i] = static_cast<std::uint8_t>(sum >> (8 * i));
+    return out;
+}
+
+int xbox_profile_number(const std::string& file_name, const Bytes& meta) {
+    if (const int n = profile_number_in(meta_name(meta))) return n;
+    return profile_number_in(file_name);
+}
+
+void set_archive_reader(ArchiveReader reader) { g_archive_reader = reader; }
+
+std::string release_shown(const std::string& folder) {
+    const GameRelease* r = game_release(folder);
+    return r && r->shown ? std::string(r->shown) : folder;
+}
+
+std::vector<XboxProfileFound> xbox_profiles_in(const fs::path& folder) {
+    std::vector<XboxFile> files = xbox_files_in(folder);
+    sort_xbox(files);
+    std::vector<XboxProfileFound> out;
+    for (const XboxFile& f : files) {
+        XboxProfileFound p;
+        p.file = f.where;
+        p.save_name = f.save_name;
+        for (std::size_t i = 0; i < 9; ++i) {   // the player's name: UTF-16 at the profile's +8, 9 units (UTF-8 here)
+            const unsigned c = f.bytes[kProfiles + 8 + 2 * i] | f.bytes[kProfiles + 9 + 2 * i] << 8;
+            if (c == 0) break;
+            if (c < 0x80) p.player.push_back(static_cast<char>(c));
+            else if (c < 0x800) { p.player.push_back(static_cast<char>(0xC0 | c >> 6)); p.player.push_back(static_cast<char>(0x80 | (c & 0x3F))); }
+            else { p.player.push_back(static_cast<char>(0xE0 | c >> 12)); p.player.push_back(static_cast<char>(0x80 | ((c >> 6) & 0x3F))); p.player.push_back(static_cast<char>(0x80 | (c & 0x3F))); }
+        }
+        out.push_back(std::move(p));
+    }
+    return out;
+}
+
+std::vector<fs::path> takedawn_save_folders(const XboxSaveHomes& h, bool windows, bool existing) {
+    static const fs::path kTail = fs::path("Takedawn") / "UDATA" / "4541005b";
+    std::vector<fs::path> out, seen;   // seen: as resolved (~/.steam/steam is often a link to ~/.local/share/Steam)
+    auto add = [&](const fs::path& p) {
+        std::error_code ec;
+        if (p.empty()) return;
+        fs::path real = fs::weakly_canonical(p, ec);
+        if (ec) real = p.lexically_normal();
+        if (std::find(seen.begin(), seen.end(), real) != seen.end()) return;
+        if (existing && !fs::is_directory(p, ec)) return;
+        seen.push_back(real);
+        out.push_back(p);
+    };
+    if (windows) {
+        if (!h.appdata.empty()) add(h.appdata / kTail);
+        return out;
+    }
+    auto in_prefix = [&](const fs::path& prefix, const std::string& user) {   // a Wine prefix's roaming folders
+        if (prefix.empty() || user.empty()) return;
+        const fs::path u = prefix / "drive_c" / "users" / user;
+        add(u / "AppData" / "Roaming" / kTail);
+        add(u / "Application Data" / kTail);
+    };
+    in_prefix(h.wineprefix, h.user);
+    if (!h.home.empty()) {
+        in_prefix(h.home / ".wine", h.user);
+        for (const fs::path& steam : {h.home / ".steam" / "steam", h.home / ".local" / "share" / "Steam"}) {
+            std::error_code ec;
+            for (fs::directory_iterator it(steam / "steamapps" / "compatdata", ec), end; !ec && it != end; it.increment(ec))
+                in_prefix(it->path() / "pfx", "steamuser");
+        }
+    }
+    return out;
+}
+
+namespace {
+DiscReader g_disc_reader = nullptr;
+}
+
+Bytes game_icon_sys() {
+    Bytes b(964, 0);
+    std::memcpy(b.data(), "PS2D", 4);
+    b[6] = 18;   // the title's second line starts at byte 18 (none: the whole title is one line)
+    auto f32 = [&b](std::size_t at, float v) {
+        std::uint32_t u;
+        std::memcpy(&u, &v, 4);
+        for (int i = 0; i < 4; ++i) b[at + i] = static_cast<std::uint8_t>(u >> (8 * i));
+    };
+    for (int k = 0; k < 4; ++k) f32(0x70 + 4 * k, -1.0f);   // the third light's direction
+    for (std::size_t at = 0x80; at < 0xB0; at += 4) f32(at, 1.0f);   // the three lights' colours
+    for (int k = 0; k < 4; ++k) f32(0xB0 + 4 * k, 0.5f);    // ambient
+    static constexpr std::uint8_t kTitle[] = {0x82, 0x61, 0x82, 0x95, 0x82, 0x92, 0x82, 0x8E, 0x82,
+                                              0x8F, 0x82, 0x95, 0x82, 0x94, 0x81, 0x40, 0x82, 0x52};   // "Burnout 3", full width
+    std::memcpy(b.data() + 0xC0, kTitle, sizeof kTitle);
+    for (std::size_t at : {0x104, 0x144, 0x184}) std::memcpy(b.data() + at, "view.ico", 8);   // list, copy, delete icons
+    return b;
+}
+
+void set_disc_reader(DiscReader reader) { g_disc_reader = reader; }
+
+bool complete_game_save_icons(Directories& dirs, std::string* why) {
+    for (CardSaveDirectory& d : dirs) {
+        if (d.name != kGameSaveDirectory) continue;
+        const CardFile* save = nullptr;
+        bool icon = false, view = false;
+        for (const CardFile& f : d.files) {
+            if (f.name == kGameSaveDirectory) save = &f;
+            icon = icon || f.name == "icon.sys";
+            view = view || f.name == "view.ico";
+        }
+        if (!save || (icon && view)) return true;
+        CardFile like = *save;
+        like.content.clear();
+        std::vector<CardFile> add;
+        if (!view) {
+            CardFile v = like;
+            v.name = "view.ico";
+            if (!g_disc_reader || !g_disc_reader(kSaveIconOnDisc, v.content) || v.content.empty()) {
+                if (why) *why = std::string("the save's icon (view.ico) is missing and the disc's ") + kSaveIconOnDisc + " cannot be read";
+                return false;
+            }
+            add.push_back(std::move(v));
+        }
+        if (!icon) {
+            CardFile i = like;
+            i.name = "icon.sys";
+            i.content = game_icon_sys();
+            add.insert(add.begin(), std::move(i));
+        }
+        d.files.insert(d.files.begin(), add.begin(), add.end());
+        return true;
+    }
+    return true;
+}
+
 // ---- import ----
 std::optional<Directories> read_any(const fs::path& given, std::string* error) {
     std::error_code ec;
@@ -575,6 +897,8 @@ std::optional<Directories> read_any(const fs::path& given, std::string* error) {
     const std::string leaf = given.filename().string();
     const fs::path p = leaf == "_pcsx2_superblock" || leaf == "_pcsx2_index" ? given.parent_path() : given;
     if (fs::is_directory(p, ec)) {
+        // xboxsave: Xbox profile files in it (an Xbox save folder, its title's folder 4541005B, UDATA, or Profile_N files)
+        if (auto x = xbox_files_in(p); !x.empty()) return xbox_directories(std::move(x));
         // a PCSX2 folder memory card (save folders inside) or one save folder (files only)
         bool has_subdirs = false;
         for (fs::directory_iterator it(p, ec), end; !ec && it != end; it.increment(ec)) {   // fsrobust: never throws
@@ -620,15 +944,63 @@ std::optional<Directories> read_any(const fs::path& given, std::string* error) {
         if (!d) return fail<Directories>(error, p.string() + ": " + why);
         return d;
     }
+    if (b->size() >= 17 && std::memcmp(b->data() + 4, "SharkPortSave", 13) == 0) {   // saveconv: .sps / .xps
+        auto d = read_xps(*b, &why);
+        if (!d) return fail<Directories>(error, p.string() + ": " + why);
+        return Directories{std::move(*d)};
+    }
+    if (is_xbox_profile(b->data(), b->size())) {   // xboxsave: one Xbox profile file (Profile 1, Profile_1, any name)
+        const auto meta = read_file(p.parent_path() / "SaveMeta.xbx", nullptr);
+        return xbox_directories({XboxFile{xbox_profile_number(p.filename().string(), meta ? *meta : Bytes{}), p, std::move(*b), {}}});
+    }
+    if (b->size() >= 4 && std::memcmp(b->data(), "PK\x03\x04", 4) == 0) {   // xboxsave: a zip of an Xbox save folder
+        if (!g_archive_reader) return fail<Directories>(error, p.string() + ": a .zip: unzip it first, then import its folder");
+        std::vector<ArchiveFile> files;
+        if (!g_archive_reader(p, kXboxProfileBytes, files, &why)) return fail<Directories>(error, p.string() + ": " + why);
+        std::vector<XboxFile> x;
+        for (ArchiveFile& f : files) {
+            if (!is_xbox_profile(f.bytes.data(), f.bytes.size())) continue;
+            const std::size_t slash = f.name.find_last_of('/');
+            const std::string folder = slash == std::string::npos ? std::string() : f.name.substr(0, slash + 1);
+            const std::string base = slash == std::string::npos ? f.name : f.name.substr(slash + 1);
+            Bytes meta;
+            for (const ArchiveFile& m : files)
+                if (m.name == folder + "SaveMeta.xbx") meta = m.bytes;
+            x.push_back({xbox_profile_number(base, meta), fs::path(f.name), std::move(f.bytes), meta_name(meta)});
+        }
+        if (x.empty()) return fail<Directories>(error, p.string() + ": no Burnout 3 Xbox profile in the .zip");
+        return xbox_directories(std::move(x));
+    }
     if (auto d = read_psu(*b, &why)) return Directories{std::move(*d)};
     const std::string ext = lower_ext(p);
     return fail<Directories>(error, p.string() + ": not a save this build reads (" +
-                                        (ext == ".psu" ? why : std::string(".sav, .psu, .max, .ps2 or a folder card")) + ")");
+                                        (ext == ".psu" ? why
+                                                       : std::string(".sav, .psu, .max, .xps, .ps2, a folder card, or an Xbox "
+                                                                     "profile file, folder or .zip")) + ")");
 }
 
-std::optional<Directories> game_save(const Directories& dirs, std::string* error) {
+const GameRelease* game_release(const std::string& folder) {
+    for (const GameRelease& r : kGameReleases)
+        if (folder == r.folder) return &r;
+    return nullptr;
+}
+
+std::optional<Directories> game_save(const Directories& dirs, std::string* error, std::string* release) {
     for (const auto& d : dirs)
-        if (d.name == kGameSaveDirectory) return Directories{d};
+        if (d.name == kGameSaveDirectory) {
+            if (release) *release = d.name;
+            return Directories{d};
+        }
+    for (const GameRelease& r : kGameReleases)   // saveconv: another release's, under this game's name
+        for (const auto& d : dirs)
+            if (d.name == r.folder) {
+                CardSaveDirectory out = d;
+                out.name = kGameSaveDirectory;
+                for (CardFile& f : out.files)
+                    if (f.name == r.folder) f.name = kGameSaveDirectory;
+                if (release) *release = d.name;
+                return Directories{std::move(out)};
+            }
     std::string names;
     for (const auto& d : dirs) names += (names.empty() ? "" : ", ") + d.name;
     return fail<Directories>(error, std::string("no Burnout 3 save (") + kGameSaveDirectory + ") in it" +

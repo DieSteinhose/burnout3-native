@@ -120,19 +120,29 @@ int car_lod_block(const std::vector<std::uint8_t>& f, int lod) {
     return file_u32(f, 0x4C + 4 * std::size_t(l)) ? l : -1;
 }
 
-bool load_car_model(b3gfx::Device& dev, const std::vector<std::uint8_t>& f, int palette, int lod, CarModel& out,
-                    std::string* why) {
-    out = CarModel{};
-    out.lod = car_lod_block(f, lod);
-    if (out.lod < 0) { if (why) *why = "no LOD block"; return false; }
-    b3asset::Model m;
+DecodedCar decode_car_model(const std::vector<std::uint8_t>& f, int palette, int lod) {
+    DecodedCar d;
+    d.lod = car_lod_block(f, lod);
+    if (d.lod < 0) { d.why = "no LOD block"; return d; }
     b3asset::GsMemory gs;
     b3asset::CarOptions co;
-    co.lod = out.lod;
+    co.lod = d.lod;
     co.palette = palette;
     co.bake_frames = false;
-    if (!b3asset::read_car(b3asset::Bytes{f.data(), f.size()}, co, gs, m, why)) return false;
-    if (!build_scene(dev, std::move(m), false, out.scene, why)) return false;
+    d.ok = b3asset::read_car(b3asset::Bytes{f.data(), f.size()}, co, gs, d.model, &d.why);
+    return d;
+}
+
+bool load_car_model(b3gfx::Device& dev, const std::vector<std::uint8_t>& f, int palette, int lod, CarModel& out,
+                    std::string* why) {
+    return finish_car_model(dev, f, decode_car_model(f, palette, lod), out, why);
+}
+
+bool finish_car_model(b3gfx::Device& dev, const std::vector<std::uint8_t>& f, DecodedCar&& d, CarModel& out, std::string* why) {
+    out = CarModel{};
+    out.lod = d.lod;
+    if (!d.ok) { if (why) *why = d.why; return false; }
+    if (!build_scene(dev, std::move(d.model), false, out.scene, why)) return false;
     for (std::size_t i = 0; i < out.scene.model.draws.size(); ++i) {
         const auto& d = out.scene.model.draws[i];
         out.draws.push_back({list_index(d.part), d.entry, d.glass_entry, d.material, d.colour});
@@ -243,6 +253,9 @@ void add_car_draws(const CarModel& car, const CarGlobals& g, const CarPose& pose
                 c.full[k] = mc.full[k];
                 c.env_colour[k] = float(mc.env[k]);
             }
+            c.glass = (d.material & 0x300u) != 0;   // incar: the entry's glass bits (car.md: material 0x300)
+            c.part = d.list;
+            c.glass_state = pose.glass;
             c.alpha_as = ((mc.alpha1[0] >> 4) & 3) == 0;
             c.fix = float(mc.alpha1[1]);
             c.env_mode = mc.no_env ? 0 : mc.alpha2 == 0x54 ? 1 : mc.alpha2 == 0x58 ? 2 : 0;
@@ -254,9 +267,10 @@ void add_car_draws(const CarModel& car, const CarGlobals& g, const CarPose& pose
             c.zones = zone ? zones : 0;
             for (int z = 0; z < c.zones; ++z) to_colmajor(zone[z], c.zone[z]);
             to_colmajor(m, it.model);
-            out.push_back(it);
+            out.push_back(std::move(it));   // allocs (P3): moved, not copied
         }
     };
+    const std::size_t first_draw = out.size();
     const RowMat& body = pose.body;
     const int body_zones = pose.deformed ? 8 : 0;
     part(0, 0xFF, body, body, body_zones, pose.zone);
@@ -292,6 +306,11 @@ void add_car_draws(const CarModel& car, const CarGlobals& g, const CarPose& pose
         const std::size_t w0 = out.size();
         part(list, 0x3FF, m, m);
         for (std::size_t k = w0; k < out.size(); ++k) out[k].car_mut().wheel = true;   // paint2: the wheels' tint
+    }
+    {   // rainwet: the car's speed for the wet beads (its fastest wheel's: VehicleParams +0x4E8 is the speed over the radius)
+        float ws = 0.0f;
+        for (int w = 0; w < std::min(pose.nwheel, 6); ++w) ws = std::max(ws, std::fabs(pose.wheel_speed[w]) * 0.33f);
+        for (std::size_t k = first_draw; k < out.size(); ++k) out[k].car_mut().speed = ws;
     }
     // payloads1: the payload objects after the wheels, each at its own matrix, lit through it (func_0021FBB0 with mask 0x3FF,
     // as the wheels) [C draft 0x21E6F0]

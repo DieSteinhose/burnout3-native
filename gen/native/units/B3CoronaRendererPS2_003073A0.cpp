@@ -59,9 +59,10 @@ using namespace b3gen_B3CoronaRendererPS2_003073A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003073A0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3CoronaRendererPS2_003073A0::CB3CoronaRenderer>()->RenderDynamicArray(a0.cast<CB3CoronaDynamicArray>(), a1.cast<CGtTexture>()); }
+void b3direct_003073A0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3CoronaRendererPS2_003073A0::CB3CoronaRenderer>()->RenderDynamicArray(a0.cast<CB3CoronaDynamicArray>(), a1.cast<CGtTexture>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CoronaRendererPS2_003073A0[] = {
-    B3_NATIVE_ROW("RenderDynamicArray__17CB3CoronaRendererFP21CB3CoronaDynamicArrayP10CGtTexture", 0x003073A0u, 136u, b3gen_003073A0, matched),
+    B3_NATIVE_ROW_D("RenderDynamicArray__17CB3CoronaRendererFP21CB3CoronaDynamicArrayP10CGtTexture", 0x003073A0u, 136u, b3gen_003073A0, matched, b3direct_003073A0, "GGP:V"),
 };

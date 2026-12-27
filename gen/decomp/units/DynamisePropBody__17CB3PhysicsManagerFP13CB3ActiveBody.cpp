@@ -150,8 +150,9 @@ using namespace b3gen_DynamisePropBody__17CB3PhysicsManagerFP13CB3ActiveBody;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001B4530(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_DynamisePropBody__17CB3PhysicsManagerFP13CB3ActiveBody::CB3PhysicsManager>()->DynamisePropBody(a0.cast<CB3ActiveBody>()); }
+std::uint64_t b3direct_001B4530(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_DynamisePropBody__17CB3PhysicsManagerFP13CB3ActiveBody::CB3PhysicsManager>()->DynamisePropBody(a0.cast<CB3ActiveBody>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_DynamisePropBody__17CB3PhysicsManagerFP13CB3ActiveBody::UnkStruct_001B4530_slot::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_DynamisePropBody__17CB3PhysicsManagerFP13CB3ActiveBody::UnkStruct_001B4530_slot, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_DynamisePropBody__17CB3PhysicsManagerFP13CB3ActiveBody::UnkStruct_001B4530_slot::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_DynamisePropBody__17CB3PhysicsManagerFP13CB3ActiveBody::UnkStruct_001B4530_slot, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC

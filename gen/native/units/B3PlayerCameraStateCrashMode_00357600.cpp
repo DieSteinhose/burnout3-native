@@ -143,15 +143,16 @@ using namespace b3gen_B3PlayerCameraStateCrashMode_00357600;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00357600(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { Action__29CB3PlayerCameraStateCrashModeF14EGtStateActionPvPvPv(a0.cast<void>(), static_cast<EGtStateAction>(a1), a2.cast<void>(), a3.cast<void>(), a4.cast<void>()); }
 static const bool b3reg_0_00357600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, EGtStateAction, void *, void *, void *) -> decltype(Action__29CB3PlayerCameraStateCrashModeF14EGtStateActionPvPvPv(std::declval<void *>(), std::declval<EGtStateAction>(), std::declval<void *>(), std::declval<void *>(), std::declval<void *>()))>(&Action__29CB3PlayerCameraStateCrashModeF14EGtStateActionPvPvPv)), 0x00357600u);   // native2: callback address
+void b3direct_00357600(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; Action__29CB3PlayerCameraStateCrashModeF14EGtStateActionPvPvPv(a0.cast<void>(), static_cast<EGtStateAction>(a1), a2.cast<void>(), a3.cast<void>(), a4.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_F::vfunc_18(b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_2* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_F, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_F::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_1C(p0, p1))>(this, offsetof(b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_F, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x1C
+inline auto b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_F::vfunc_18(b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_2* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_F, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_F::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_1C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3PlayerCameraStateCrashMode_00357600::UnkStruct_00357600_F, b3_vptr), 0x1Cu, p0, p1); }   // T13 virtual, slot 0x1C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCameraStateCrashMode_00357600[] = {
-    B3_NATIVE_ROW("Action__29CB3PlayerCameraStateCrashModeF14EGtStateActionPvPvPv", 0x00357600u, 1392u, b3gen_00357600, matched),
+    B3_NATIVE_ROW_D("Action__29CB3PlayerCameraStateCrashModeF14EGtStateActionPvPvPv", 0x00357600u, 1392u, b3gen_00357600, matched, b3direct_00357600, "PIGGG:V"),
 };

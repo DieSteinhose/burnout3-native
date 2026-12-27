@@ -91,16 +91,16 @@ extern "C" int func_00335450(UnkStruct_00335450 *self, int p0, EHUDAlign p1, int
     self->field_4C = 0;
     self->field_50 = 0;
     int text = func_00271A00(&D_0051BA44, 0x7E8);
-    func_003824D0(b3host::pcast<void>((self->field_20[1])), CGtV2d(0.0f, 14.0f), CGtV2d(1.0f, 0.5f), 27.0f, mgr->field_40, mgr->field_40, b3host::pcast<void>((text)), 9, 1.0f, 3.402823466e+38f);
+    b3host::Seq{b3host::pcast<void>((text)), mgr->field_40, mgr->field_40, CGtV2d(1.0f, 0.5f), CGtV2d(0.0f, 14.0f), b3host::pcast<void>((self->field_20[1]))}([&](auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), 27.0f, static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), 9, 1.0f, 3.402823466e+38f); });
     func_003350F0(self);
     if (self->field_52 != 0)
-        SetPos__11CGt2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(b3host::pcast<void>(self->field_20[1]), CGtV2d((b3host::pcast<UnkStruct_00335450_pos>(self->field_20[3]))->field_0 - 2.0f, 14.0f), CGtV2d(1.0f, 0.5f));
+        b3host::Seq{CGtV2d(1.0f, 0.5f), CGtV2d((b3host::pcast<UnkStruct_00335450_pos>(self->field_20[3]))->field_0 - 2.0f, 14.0f), b3host::pcast<void>(self->field_20[1])}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return SetPos__11CGt2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
     ps2f w;
     if (self->field_52 != 0)
         w = 148.0f;
     else
         w = 125.0f;
-    Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(b3host::pcast<void>(self->field_20[0]), CGtV2d(30.0f, 14.0f), CGtV2d(1.0f, 0.5f), CGtV2d(w, 27.0f), mgr->field_10, 1);
+    b3host::Seq{mgr->field_10, CGtV2d(w, 27.0f), CGtV2d(1.0f, 0.5f), CGtV2d(30.0f, 14.0f), b3host::pcast<void>(self->field_20[0])}([&](auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), 1); });
     return 1;
 }
 
@@ -110,14 +110,15 @@ using namespace b3gen_func_00335450;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00335450(b3host::gp<void> a0, int a1, int a2, int a3, bool a4) { return func_00335450(a0.cast<UnkStruct_00335450>(), a1, static_cast<EHUDAlign>(a2), a3, a4); }
 static const bool b3reg_0_00335450 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00335450 *, int, EHUDAlign, int, bool) -> decltype(func_00335450(std::declval<UnkStruct_00335450 *>(), std::declval<int>(), std::declval<EHUDAlign>(), std::declval<int>(), std::declval<bool>()))>(&func_00335450)), 0x00335450u);   // native2: callback address
+std::uint64_t b3direct_00335450(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(func_00335450(a0.cast<UnkStruct_00335450>(), a1, static_cast<EHUDAlign>(a2), a3, a4))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00154A30_4::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(UnkStruct_00154A30_4, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto UnkStruct_00154A30_4::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00154A30_4, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00335450[] = {
-    B3_NATIVE_ROW("func_00335450", 0x00335450u, 580u, b3gen_00335450, matched),
+    B3_NATIVE_ROW_D("func_00335450", 0x00335450u, 580u, b3gen_00335450, matched, b3direct_00335450, "PIIII:I"),
 };

@@ -197,14 +197,15 @@ using namespace b3gen_Prepare__13CB3HUDManagerFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001A12B0(b3host::gp<void> a0) { return Prepare__13CB3HUDManagerFv(a0.cast<UnkStruct_HM_self>()); }
 static const bool b3reg_0_001A12B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_HM_self *) -> decltype(Prepare__13CB3HUDManagerFv(std::declval<UnkStruct_HM_self *>()))>(&Prepare__13CB3HUDManagerFv)), 0x001A12B0u);   // native2: callback address
+std::uint64_t b3direct_001A12B0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__13CB3HUDManagerFv(a0.cast<UnkStruct_HM_self>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__13CB3HUDManagerFv::UnkStruct_HM_m::vfunc_C(bool p0, int p1, int p2, b3host::ps2f p3) -> decltype(vfunc_C(p0, p1, p2, p3)) { return b3host::vcall_this<decltype(vfunc_C(p0, p1, p2, p3))>(this, offsetof(b3gen_Prepare__13CB3HUDManagerFv::UnkStruct_HM_m, b3_vptr), 0xCu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // T13 virtual, slot 0xC
+inline auto b3gen_Prepare__13CB3HUDManagerFv::UnkStruct_HM_m::vfunc_C(bool p0, int p1, int p2, b3host::ps2f p3) -> decltype(vfunc_C(p0, p1, p2, p3)) { return b3host::vcall_direct<decltype(vfunc_C(p0, p1, p2, p3)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3)>(this, offsetof(b3gen_Prepare__13CB3HUDManagerFv::UnkStruct_HM_m, b3_vptr), 0xCu, p0, p1, p2, p3); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__13CB3HUDManagerFv[] = {
-    B3_NATIVE_ROW("Prepare__13CB3HUDManagerFv", 0x001A12B0u, 1636u, b3gen_001A12B0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__13CB3HUDManagerFv", 0x001A12B0u, 1636u, b3gen_001A12B0, nonmatching, b3direct_001A12B0, "G:I"),
 };

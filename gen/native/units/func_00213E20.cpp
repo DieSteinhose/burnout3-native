@@ -43,14 +43,15 @@ using namespace b3gen_func_00213E20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00213E20(b3host::gp<void> a0, int a1, signed char a2) { return func_00213E20(a0.cast<CB3InputManager>(), a1, a2); }
 static const bool b3reg_0_00213E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3InputManager *, int, signed char) -> decltype(func_00213E20(std::declval<CB3InputManager *>(), std::declval<int>(), std::declval<signed char>()))>(&func_00213E20)), 0x00213E20u);   // native2: callback address
+std::uint64_t b3direct_00213E20(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const signed char a2 = b3host::detail::from_image<signed char>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(func_00213E20(a0.cast<CB3InputManager>(), a1, a2))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3InputManager::GetAvailableControllers(b3host::gp<CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::call_guest<decltype(GetAvailableControllers(p0, p1))>(0x0022C610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
+inline auto CB3InputManager::GetAvailableControllers(b3host::gp<CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::guest_fn<decltype(GetAvailableControllers(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0022C610u>::call(this, p0, p1); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00213E20[] = {
-    B3_NATIVE_ROW("func_00213E20", 0x00213E20u, 144u, b3gen_00213E20, matched),
+    B3_NATIVE_ROW_D("func_00213E20", 0x00213E20u, 144u, b3gen_00213E20, matched, b3direct_00213E20, "PII:I"),
 };

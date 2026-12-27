@@ -150,9 +150,7 @@ extern "C" void func_003560F0(UnkStruct_003560F0 * self, ps2f dt)
             k = 1.5f;
         }
         bool ok = func_003560F0_inl2(self, b3host::pcast<UnkStruct_003560F0_child>(rig.field_84));
-        PrepareRotate__13CB3ClusterRigF10EB3RigType12EB3FocusTypeP12CB3ChildBodyffQ29GtMathPs26CGtV3dfffRCQ29GtMathPs212CGtMatrix3x4RCQ29GtMathPs212CGtMatrix3x4fib(
-            &rig, 0, 3, rig.field_84, rig.field_B0, k, rig.field_90.Position(), (ps2f)rig.field_90.Radius(), rig.field_B8, rig.field_BC,
-            *b3host::pcast<CGtMatrix3x4>(rig.field_0), inv, self->field_14->field_30->field_74, self->field_28, ok, false);
+        b3host::Seq{ok, self->field_28, self->field_14->field_30->field_74, inv, *b3host::pcast<CGtMatrix3x4>(rig.field_0), rig.field_BC, rig.field_B8, (ps2f)rig.field_90.Radius(), rig.field_90.Position(), k, rig.field_B0, rig.field_84, &rig}([&](auto&& b3o0_14, auto&& b3o0_13, auto&& b3o0_12, auto&& b3o0_11, auto&& b3o0_10, auto&& b3o0_9, auto&& b3o0_8, auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_0) -> decltype(auto) { return PrepareRotate__13CB3ClusterRigF10EB3RigType12EB3FocusTypeP12CB3ChildBodyffQ29GtMathPs26CGtV3dfffRCQ29GtMathPs212CGtMatrix3x4RCQ29GtMathPs212CGtMatrix3x4fib(static_cast<decltype(b3o0_0)&&>(b3o0_0), 0, 3, static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), static_cast<decltype(b3o0_8)&&>(b3o0_8), static_cast<decltype(b3o0_9)&&>(b3o0_9), static_cast<decltype(b3o0_10)&&>(b3o0_10), static_cast<decltype(b3o0_11)&&>(b3o0_11), static_cast<decltype(b3o0_12)&&>(b3o0_12), static_cast<decltype(b3o0_13)&&>(b3o0_13), static_cast<decltype(b3o0_14)&&>(b3o0_14), false); });
         score = func_00354FD0(self, &rig, 1, 0);
         self->field_2C = 6;
         self->field_1C = 0.0f;
@@ -192,7 +190,7 @@ extern "C" void func_003560F0(UnkStruct_003560F0 * self, ps2f dt)
             CGtV3d cam(rig.field_40[3]);
             cam.SetY(cam.Y() + (5.0f - CGtV3d(self->field_10->field_10.field_A0).Y()));
             rig.field_40[3] = cam.mData;
-            SetRig__19CB3BehaviourClusterFP13CB3ClusterRig(self->field_C->field_6D0, &self->field_10->field_10);
+            b3host::Seq{&self->field_10->field_10, self->field_C->field_6D0}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return SetRig__19CB3BehaviourClusterFP13CB3ClusterRig(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
             SetRig__19CB3BehaviourClusterFP13CB3ClusterRig(self->field_10, &rig);
             self->field_C->field_B80 = 0x80;
             SetParameters__23CB3BehaviourInterpolateF24EB3PlayerCameraBehaviour24EB3PlayerCameraBehaviourf20EB3InterpolationType24EB3InterpolationTimeMode(
@@ -211,9 +209,10 @@ using namespace b3gen_func_003560F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003560F0(b3host::gp<void> a0, float a1) { func_003560F0(a0.cast<UnkStruct_003560F0>(), ps2f(a1)); }
 static const bool b3reg_0_003560F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003560F0 *, ps2f) -> decltype(func_003560F0(std::declval<UnkStruct_003560F0 *>(), std::declval<ps2f>()))>(&func_003560F0)), 0x003560F0u);   // native2: callback address
+void b3direct_003560F0(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_003560F0(a0.cast<UnkStruct_003560F0>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003560F0[] = {
-    B3_NATIVE_ROW("func_003560F0", 0x003560F0u, 1416u, b3gen_003560F0, nonmatching),
+    B3_NATIVE_ROW_D("func_003560F0", 0x003560F0u, 1416u, b3gen_003560F0, nonmatching, b3direct_003560F0, "GF:V"),
 };

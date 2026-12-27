@@ -82,13 +82,22 @@ TEST(record_round_trip) {
     s.addr = 0x1E89544; s.index = 2; s.count = 7; s.idle = true;
     for (unsigned i = 0; i < 7; ++i) s.rows[i] = 0x1F00000 + 0x100 * i;
     r.selects.push_back(s);
+    MenuSelect o;   // optmouse: an options page's rows, values, arrows, a disabled row
+    o.addr = 0x1E8A000; o.index = 1; o.count = 4; o.idle = true; o.options = true; o.disabled = 1u << 3;
+    for (unsigned i = 0; i < 4; ++i) { o.rows[i] = 0x1E81000 + 0x40 * i; o.values[i] = 0x1E82000 + 0x40 * i; }
+    o.arrows[0] = 0x1E83000; o.arrows[1] = 0x1E83040;
+    r.selects.push_back(o);
     const auto bytes = b3live::menu_record_bytes(r);
-    CHECK(bytes.size() == 16 + (4 + b3live::kMenuRows) * 4);
+    CHECK(bytes.size() == 16 + 2 * b3live::kMenuSelectWords * 4 && bytes.size() <= b3live::kHostMenuMax);
     MenuRecord q;
     CHECK(b3live::menu_record_parse(bytes.data(), bytes.size(), q));
-    CHECK(q.serial == 7 && q.text_entry && q.selects.size() == 1);
+    CHECK(q.serial == 7 && q.text_entry && q.selects.size() == 2);
     CHECK(q.same_content(r));
-    CHECK(q.selects[0].rows[6] == 0x1F00600 && q.selects[0].rows[7] == 0);
+    CHECK(q.selects[0].rows[6] == 0x1F00600 && q.selects[0].rows[7] == 0 && !q.selects[0].options);
+    CHECK(q.selects[1].options && q.selects[1].disabled == (1u << 3) && q.selects[1].values[2] == 0x1E82080 &&
+          q.selects[1].arrows[0] == 0x1E83000 && q.selects[1].arrows[1] == 0x1E83040);
+    r.selects[1].arrows[1] = 0;
+    CHECK(!q.same_content(r));
     CHECK(!b3live::menu_record_parse(bytes.data(), 15, q));
     auto bad = bytes;
     bad[12] = 9;   // more selects than kMenuSelects
@@ -308,6 +317,99 @@ TEST(prompts_and_rows_from_draws) {
     CHECK(b3replay::prompt_piece_button("Buttons", 128, 64, syms.tri, 0) == pad::kCross);
     CHECK(b3replay::prompt_piece_button("Buttons", 128, 64, syms.tri, 1) == pad::kTriangle);
     CHECK(b3replay::prompt_piece_button("Other", 128, 64, syms.tri, 0) == -1);
+}
+
+// optmouse: an options page (CB3VOptionsSelectComponent): its rows are their titles and values, the selected row's arrows
+// are targets of their own (a click presses Left / Right, no Cross), a greyed row is never aimed at
+TEST(options_page_rows_and_arrows) {
+    HudFrame f;
+    f.width = 640; f.height = 448;
+    HudDraw t0, t1, t2, v0, v1, v2, al, ar;
+    for (HudDraw* d : {&t0, &t1, &t2, &v0, &v1, &v2}) d->texture = 2;
+    al.texture = ar.texture = 3;
+    quad(t0, 60, 150, 160, 166, 0, 0, 8, 8, 256, 256);  quad(v0, 360, 150, 440, 166, 0, 0, 8, 8, 256, 256);
+    quad(t1, 60, 182, 140, 198, 0, 0, 8, 8, 256, 256);  quad(v1, 360, 182, 450, 198, 0, 0, 8, 8, 256, 256);
+    quad(t2, 60, 214, 150, 230, 0, 0, 8, 8, 256, 256);  quad(v2, 360, 214, 420, 230, 0, 0, 8, 8, 256, 256);
+    quad(al, 340, 184, 352, 196, 0, 0, 8, 8, 64, 64);   quad(ar, 460, 184, 472, 196, 0, 0, 8, 8, 64, 64);   // row 1 selected
+    const std::uint32_t objs[8] = {0x3000, 0x3100, 0x3200, 0x3400, 0x3500, 0x3600, 0x3800, 0x3900};
+    HudDraw* ds[8] = {&t0, &t1, &t2, &v0, &v1, &v2, &al, &ar};
+    for (int k = 0; k < 8; ++k) {
+        f.objects.push_back(HudObject{});
+        f.objects.back().addr = objs[k] - 8u;   // (the capture's address: 8 bytes before the component's pointer)
+        ds[k]->object = k;
+        f.draws.push_back(*ds[k]);
+    }
+    const auto pieces = pieces_of(f);
+    auto none = [](const HudDraw&, std::size_t) { return -1; };
+    auto is_text = [](const HudDraw& d) { return d.texture == 2; };
+    MenuRecord rec;
+    MenuSelect s;
+    s.addr = 0x1E8A000; s.index = 1; s.count = 3; s.options = true; s.disabled = 1u << 2;
+    for (int i = 0; i < 3; ++i) { s.rows[i] = objs[i]; s.values[i] = objs[3 + i]; }
+    s.arrows[0] = objs[6]; s.arrows[1] = objs[7];
+    rec.selects.push_back(s);
+    const MenuTargets t = b3replay::menu_targets(f, pieces, &rec, true, none, is_text);
+    CHECK(t.rows.size() == 2 && t.arrows.size() == 2);   // (row 2 greyed: no target)
+    const auto* on_value = t.row_at(400 / 640.0f, 158 / 448.0f);   // row 0's value: the row
+    CHECK(on_value && on_value->row == 0);
+    CHECK(t.row_at(100 / 640.0f, 222 / 448.0f) == nullptr || t.row_at(100 / 640.0f, 222 / 448.0f)->row != 2);
+    const auto* left = t.arrow_at(346 / 640.0f, 190 / 448.0f);
+    const auto* right = t.arrow_at(466 / 640.0f, 190 / 448.0f);
+    CHECK(left && left->button == pad::kLeft && right && right->button == pad::kRight);
+    // a click on the right arrow: Right only (no row target, no Cross); a click on a row: the row and Cross, as before
+    MenuMouse m;
+    m.move(466 / 640.0f, 190 / 448.0f, 0.0);
+    m.button(1, true, 0.01);
+    m.button(1, false, 0.02);
+    m.frame(t, false, 0.03);
+    std::uint32_t w[3 * 8];
+    int n = m.take(w, 8);
+    bool cross = false, right_pressed = false;
+    for (int i = 0; i < n; ++i) {
+        const auto a = b3live::menu_action_get(w + 3 * i);
+        if (a.kind == b3live::MenuAction::kPress && a.button == pad::kCross) cross = true;
+        if (a.kind == b3live::MenuAction::kPress && a.button == pad::kRight) right_pressed = true;
+    }
+    CHECK(right_pressed && !cross);
+    m.move(100 / 640.0f, 158 / 448.0f, 1.0);
+    m.button(1, true, 1.01);
+    m.frame(t, false, 1.02);
+    n = m.take(w, 8);
+    cross = false;
+    bool target0 = false;
+    for (int i = 0; i < n; ++i) {
+        const auto a = b3live::menu_action_get(w + 3 * i);
+        if (a.kind == b3live::MenuAction::kPress && a.button == pad::kCross) cross = true;
+        if (a.kind == b3live::MenuAction::kTarget && a.row == 0) target0 = true;
+    }
+    CHECK(cross && target0);
+}
+
+// the online ROOM's overlay (the game keeps the input): only its key strip takes the mouse -- a key's word presses its
+// button; a click elsewhere (over the game's hidden page) or the wheel presses nothing
+TEST(room_overlay_takes_its_key_strip_only) {
+    const MenuTargets t = b3replay::overlay_targets({{34, 110, 400, 436, "triangle"}, {520, 612, 400, 436, "cross"}, {200, 260, 400, 436, "nonesuch"}});
+    CHECK(t.overlay && t.menu && t.prompts.size() == 2);
+    const auto presses = [&](float x, float y, bool wheel) {
+        MenuMouse m;
+        m.move(x / 640.0f, y / 448.0f, 0.0);
+        if (wheel) m.wheel(-2, 0.01);
+        else { m.button(1, true, 0.01); m.button(1, false, 0.02); }
+        m.frame(t, false, 0.03);
+        std::uint32_t w[3 * 8];
+        const int n = m.take(w, 8);
+        std::vector<std::uint8_t> b;
+        for (int i = 0; i < n; ++i) {
+            const auto a = b3live::menu_action_get(w + 3 * i);
+            if (a.kind == b3live::MenuAction::kPress) b.push_back(a.button);
+        }
+        return b;
+    };
+    CHECK(presses(560, 418, false) == std::vector<std::uint8_t>{pad::kCross});      // (Start's word)
+    CHECK(presses(60, 418, false) == std::vector<std::uint8_t>{pad::kTriangle});    // (Leave's)
+    CHECK(presses(300, 200, false).empty());                                         // (over the players: nothing, no Cross)
+    CHECK(presses(230, 418, false).empty());                                         // (a key with no pad button)
+    CHECK(presses(300, 200, true).empty());                                          // (the wheel: nothing)
 }
 
 TEST(mouse_events_to_actions) {

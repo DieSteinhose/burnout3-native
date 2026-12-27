@@ -121,15 +121,15 @@ extern "C" void func_003D56D0(CB3HUDPrimaryMessageHandler * self, const CGtV2d &
     ps2f dx;
     ps2f width;
     if (self->field_C != 0) {
-        DestructObject__10CGt2dSceneFiP11CGt2dObject(self->field_0, self->field_4, self->field_C);
+        b3host::Seq{self->field_C, self->field_4, self->field_0}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return DestructObject__10CGt2dSceneFiP11CGt2dObject(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
         self->field_C = 0;
     }
     if (self->field_14 != 0) {
-        DestructObject__10CGt2dSceneFiP11CGt2dObject(self->field_0, self->field_4, self->field_14);
+        b3host::Seq{self->field_14, self->field_4, self->field_0}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return DestructObject__10CGt2dSceneFiP11CGt2dObject(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
         self->field_14 = 0;
     }
     if (self->field_10 != 0) {
-        DestructObject__10CGt2dSceneFiP11CGt2dObject(self->field_0, self->field_8, self->field_10);
+        b3host::Seq{self->field_10, self->field_8, self->field_0}([&](auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return DestructObject__10CGt2dSceneFiP11CGt2dObject(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2)); });
         self->field_10 = 0;
     }
     self->field_14C = 3;
@@ -173,7 +173,7 @@ extern "C" void func_003D56D0(CB3HUDPrimaryMessageHandler * self, const CGtV2d &
         break;
     }
     self->field_C = b3host::pcast<UnkStruct_Obj>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(self->field_0, self->field_4, frame));
-    func_003D0710(self->field_C, pos, anchor, colour, rec->field_0, 2, rec->field_4, D_00665ED0.pFont, 44.0f, width, &self->field_3C, 0);
+    b3host::Seq{&self->field_3C, width, D_00665ED0.pFont, rec->field_4, rec->field_0, colour, anchor, pos, self->field_C}([&](auto&& b3o3_10, auto&& b3o3_9, auto&& b3o3_7, auto&& b3o3_6, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), 2, static_cast<decltype(b3o3_6)&&>(b3o3_6), static_cast<decltype(b3o3_7)&&>(b3o3_7), 44.0f, static_cast<decltype(b3o3_9)&&>(b3o3_9), static_cast<decltype(b3o3_10)&&>(b3o3_10), 0); });
     self->field_20 = self->field_C->field_8;
     self->field_18 = self->field_C->field_0 + self->field_20 * 0.5f;
     if (tex != 0) {
@@ -193,7 +193,7 @@ extern "C" void func_003D56D0(CB3HUDPrimaryMessageHandler * self, const CGtV2d &
         } else {
             cb = b3host::pcast<void>(func_003D62A0);
         }
-        Prepare__11CGt2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_vUiUi(self->field_10, CGtV2d(px, tmp.Y()) - isize * 0.5f, isize, CGtV4d(1.0f, 1.0f, 1.0f, 1.0f), cb, 0x40, 0x10);
+        b3host::Seq{cb, CGtV4d(1.0f, 1.0f, 1.0f, 1.0f), isize, b3host::Seq{tmp.Y(), px}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); }) - isize * 0.5f, self->field_10}([&](auto&& b3o4_4, auto&& b3o4_3, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return Prepare__11CGt2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_vUiUi(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), static_cast<decltype(b3o4_3)&&>(b3o4_3), static_cast<decltype(b3o4_4)&&>(b3o4_4), 0x40, 0x10); });
         self->field_30 = self->field_10->field_8;
         self->field_28 = self->field_10->field_0 + self->field_30 * 0.5f;
     }
@@ -241,9 +241,10 @@ using namespace b3gen_func_003D56D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D56D0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4, int a5, int a6, int a7, bool a8, bool a9) { func_003D56D0(a0.cast<CB3HUDPrimaryMessageHandler>(), *a1.cast<const CGtV2d>(), a2.cast<void>(), a3.cast<const unsigned short>(), a4, a5, a6, a7, a8, a9); }
 static const bool b3reg_0_003D56D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3HUDPrimaryMessageHandler *, const CGtV2d &, void *, const unsigned short *, int, int, int, int, bool, bool) -> decltype(func_003D56D0(std::declval<CB3HUDPrimaryMessageHandler *>(), std::declval<const CGtV2d &>(), std::declval<void *>(), std::declval<const unsigned short *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<bool>(), std::declval<bool>()))>(&func_003D56D0)), 0x003D56D0u);   // native2: callback address
+void b3direct_003D56D0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d, std::uint64_t a8_d, std::uint64_t a9_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); const int a6 = b3host::detail::from_image<int>(a6_d); const int a7 = b3host::detail::from_image<int>(a7_d); const bool a8 = b3host::detail::from_image<bool>(a8_d); const bool a9 = b3host::detail::from_image<bool>(a9_d); func_003D56D0(a0.cast<CB3HUDPrimaryMessageHandler>(), *a1.cast<const CGtV2d>(), a2.cast<void>(), a3.cast<const unsigned short>(), a4, a5, a6, a7, a8, a9); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003D56D0[] = {
-    B3_NATIVE_ROW("func_003D56D0", 0x003D56D0u, 1532u, b3gen_003D56D0, nonmatching),
+    B3_NATIVE_ROW_D("func_003D56D0", 0x003D56D0u, 1532u, b3gen_003D56D0, nonmatching, b3direct_003D56D0, "GPPPIIIIII:V"),
 };

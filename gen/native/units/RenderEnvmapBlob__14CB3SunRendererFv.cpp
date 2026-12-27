@@ -128,9 +128,10 @@ using namespace b3gen_RenderEnvmapBlob__14CB3SunRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024B390() { CB3SunRenderer::RenderEnvmapBlob(); }
 static const bool b3reg_0_0024B390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3SunRenderer::RenderEnvmapBlob())>(&CB3SunRenderer::RenderEnvmapBlob)), 0x0024B390u);   // native2: callback address
+void b3direct_0024B390() { CB3SunRenderer::RenderEnvmapBlob(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderEnvmapBlob__14CB3SunRendererFv[] = {
-    B3_NATIVE_ROW("RenderEnvmapBlob__14CB3SunRendererFv", 0x0024B390u, 848u, b3gen_0024B390, nonmatching),
+    B3_NATIVE_ROW_D("RenderEnvmapBlob__14CB3SunRendererFv", 0x0024B390u, 848u, b3gen_0024B390, nonmatching, b3direct_0024B390, ":V"),
 };

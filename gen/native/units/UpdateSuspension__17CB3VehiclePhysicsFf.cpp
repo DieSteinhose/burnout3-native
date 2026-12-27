@@ -328,9 +328,10 @@ using namespace b3gen_UpdateSuspension__17CB3VehiclePhysicsFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CC900(b3host::gp<void> self, float a0) { self.cast<b3gen_UpdateSuspension__17CB3VehiclePhysicsFf::CB3VehiclePhysics>()->UpdateSuspension(ps2f(a0)); }
+void b3direct_001CC900(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_UpdateSuspension__17CB3VehiclePhysicsFf::CB3VehiclePhysics>()->UpdateSuspension(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateSuspension__17CB3VehiclePhysicsFf[] = {
-    B3_NATIVE_ROW("UpdateSuspension__17CB3VehiclePhysicsFf", 0x001CC900u, 4720u, b3gen_001CC900, nonmatching),
+    B3_NATIVE_ROW_D("UpdateSuspension__17CB3VehiclePhysicsFf", 0x001CC900u, 4720u, b3gen_001CC900, nonmatching, b3direct_001CC900, "GF:V"),
 };

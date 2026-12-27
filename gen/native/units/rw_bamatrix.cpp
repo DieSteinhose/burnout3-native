@@ -313,30 +313,37 @@ using namespace b3gen_rw_bamatrix;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001DAB10(std::uint64_t a0) { return _rwMatrixSetMultFn(b3host::by_value<UnkFn_001DAB10>(a0)); }
 static const bool b3reg_0_001DAB10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkFn_001DAB10) -> decltype(_rwMatrixSetMultFn(std::declval<UnkFn_001DAB10>()))>(&_rwMatrixSetMultFn)), 0x001DAB10u);   // native2: callback address
+std::uint64_t b3direct_001DAB10(std::uint64_t a0_d) { const std::uint64_t a0 = b3host::detail::from_image<std::uint64_t>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(_rwMatrixSetMultFn(b3host::by_value<UnkFn_001DAB10>(a0)))); }
 int b3gen_001DA3E0(b3host::gp<void> a0) { return RwEngineSetMatrixTolerances(a0.cast<const UnkStruct_matrixTolerances>()); }
 static const bool b3reg_0_001DA3E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const UnkStruct_matrixTolerances *) -> decltype(RwEngineSetMatrixTolerances(std::declval<const UnkStruct_matrixTolerances *>()))>(&RwEngineSetMatrixTolerances)), 0x001DA3E0u);   // native2: callback address
+std::uint64_t b3direct_001DA3E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwEngineSetMatrixTolerances(a0.cast<const UnkStruct_matrixTolerances>()))); }
 b3host::gp<void> b3gen_001DAB40(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwMatrixOpen(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001DAB40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwMatrixOpen(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwMatrixOpen)), 0x001DAB40u);   // native2: callback address
+const void* b3direct_001DAB40(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwMatrixOpen(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001DABF8(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwMatrixClose(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001DABF8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwMatrixClose(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwMatrixClose)), 0x001DABF8u);   // native2: callback address
+const void* b3direct_001DABF8(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwMatrixClose(a0.cast<void>(), a1, a2)); }
 void b3gen_001D8BF0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { func_001D8BF0(a0.cast<void>(), a1.cast<const void>(), a2.cast<const void>()); }
 static const bool b3reg_0_001D8BF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, const void *, const void *) -> decltype(func_001D8BF0(std::declval<void *>(), std::declval<const void *>(), std::declval<const void *>()))>(&func_001D8BF0)), 0x001D8BF0u);   // native2: callback address
+void b3direct_001D8BF0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; func_001D8BF0(a0.cast<void>(), a1.cast<const void>(), a2.cast<const void>()); }
 b3host::gp<void> b3gen_001DA4E8(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(RwMatrixMultiply(a0.cast<void>(), a1.cast<const void>(), a2.cast<const void>())); }
 static const bool b3reg_0_001DA4E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, const void *, const void *) -> decltype(RwMatrixMultiply(std::declval<void *>(), std::declval<const void *>(), std::declval<const void *>()))>(&RwMatrixMultiply)), 0x001DA4E8u);   // native2: callback address
 b3host::gp<void> b3gen_001D9990(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(RwMatrixOptimize(a0.cast<void>(), a1.cast<const void>())); }
 static const bool b3reg_0_001D9990 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, const void *) -> decltype(RwMatrixOptimize(std::declval<void *>(), std::declval<const void *>()))>(&RwMatrixOptimize)), 0x001D9990u);   // native2: callback address
+const void* b3direct_001D9990(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(RwMatrixOptimize(a0.cast<void>(), a1.cast<const void>())); }
 b3host::gp<void> b3gen_001DA860(b3host::gp<void> a0) { return b3host::gp<void>(RwMatrixUpdate(a0.cast<void>())); }
 static const bool b3reg_0_001DA860 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(RwMatrixUpdate(std::declval<void *>()))>(&RwMatrixUpdate)), 0x001DA860u);   // native2: callback address
+const void* b3direct_001DA860(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(RwMatrixUpdate(a0.cast<void>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_bamatrix[] = {
-    B3_NATIVE_ROW("_rwMatrixSetMultFn", 0x001DAB10u, 44u, b3gen_001DAB10, rw),
-    B3_NATIVE_ROW("RwEngineSetMatrixTolerances", 0x001DA3E0u, 48u, b3gen_001DA3E0, rw),
-    B3_NATIVE_ROW("_rwMatrixOpen", 0x001DAB40u, 180u, b3gen_001DAB40, rw),
-    B3_NATIVE_ROW("_rwMatrixClose", 0x001DABF8u, 104u, b3gen_001DABF8, rw),
-    B3_NATIVE_ROW("func_001D8BF0", 0x001D8BF0u, 604u, b3gen_001D8BF0, rw),
+    B3_NATIVE_ROW_D("_rwMatrixSetMultFn", 0x001DAB10u, 44u, b3gen_001DAB10, rw, b3direct_001DAB10, "I:I"),
+    B3_NATIVE_ROW_D("RwEngineSetMatrixTolerances", 0x001DA3E0u, 48u, b3gen_001DA3E0, rw, b3direct_001DA3E0, "P:I"),
+    B3_NATIVE_ROW_D("_rwMatrixOpen", 0x001DAB40u, 180u, b3gen_001DAB40, rw, b3direct_001DAB40, "GII:P"),
+    B3_NATIVE_ROW_D("_rwMatrixClose", 0x001DABF8u, 104u, b3gen_001DABF8, rw, b3direct_001DABF8, "GII:P"),
+    B3_NATIVE_ROW_D("func_001D8BF0", 0x001D8BF0u, 604u, b3gen_001D8BF0, rw, b3direct_001D8BF0, "GGG:V"),
     B3_NATIVE_ROW("RwMatrixMultiply", 0x001DA4E8u, 128u, b3gen_001DA4E8, rw),
-    B3_NATIVE_ROW("RwMatrixOptimize", 0x001D9990u, 544u, b3gen_001D9990, rw),
-    B3_NATIVE_ROW("RwMatrixUpdate", 0x001DA860u, 28u, b3gen_001DA860, rw),
+    B3_NATIVE_ROW_D("RwMatrixOptimize", 0x001D9990u, 544u, b3gen_001D9990, rw, b3direct_001D9990, "GG:P"),
+    B3_NATIVE_ROW_D("RwMatrixUpdate", 0x001DA860u, 28u, b3gen_001DA860, rw, b3direct_001DA860, "G:P"),
 };

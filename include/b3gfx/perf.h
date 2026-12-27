@@ -3,7 +3,12 @@
 //
 // Off (B3_PERF_LOG unset): every call is one load and a branch on a plain bool, no clock read, no memory traffic.
 // On: a scope costs two clock reads and an add; the samples sit in fixed ring buffers (no allocation per frame); the
-// file is written once a second by the render thread.
+// render thread formats a line once a second (and, with B3_PERF_FRAMES, one a frame) and hands it to a writer thread.
+// perflog (dev, 2026-12-19): the render thread never writes the files itself. In RTX window checks a Windows WriteFile
+// under the once-a-second fflush took 0.03-1 s now and then, and every such frame looked like a freeze of the game. The
+// hand-over is a lock-free byte ring per file (one producer, the render thread; one consumer, the writer): a line that
+// does not fit is dropped whole and counted, never waited for; finish() writes what is queued, flushes, closes the files
+// and reports the dropped lines.
 //
 // Two kinds of stage:
 //   frame stages (kFeedDrain ... kLimiter): summed per frame on the render thread (Scope / add), one sample per frame
@@ -14,9 +19,12 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -66,6 +74,37 @@ inline std::uint64_t now_ns() {
 
 constexpr int kRing = 4096;   // samples kept per stage (a second at up to 4000 frames; the game's at 60 Hz needs 60)
 
+// perflog: whole lines from one producer thread to one consumer thread; `put` never waits (a line that does not fit is
+// refused), `take` writes everything queued to a file. Capacity: a power of two.
+struct ByteRing {
+    std::vector<char> buf;
+    std::uint64_t mask = 0;
+    std::atomic<std::uint64_t> head{0};   // bytes ever put (the producer's)
+    std::atomic<std::uint64_t> tail{0};   // bytes ever taken (the consumer's)
+    void init(std::size_t cap) { buf.assign(cap, 0); mask = cap - 1; }
+    bool put(const char* p, std::size_t n) {
+        if (buf.empty() || n > buf.size()) return false;
+        const std::uint64_t h = head.load(std::memory_order_relaxed), t = tail.load(std::memory_order_acquire);
+        if (buf.size() - (h - t) < n) return false;
+        const std::size_t at = std::size_t(h & mask), first = std::min(n, buf.size() - at);
+        std::memcpy(&buf[at], p, first);
+        if (n > first) std::memcpy(&buf[0], p + first, n - first);
+        head.store(h + n, std::memory_order_release);
+        return true;
+    }
+    std::size_t take(std::FILE* f) {
+        const std::uint64_t t = tail.load(std::memory_order_relaxed), h = head.load(std::memory_order_acquire);
+        if (h == t) return 0;
+        const std::size_t n = std::size_t(h - t), at = std::size_t(t & mask), first = std::min(n, buf.size() - at);
+        if (f) {
+            std::fwrite(&buf[at], 1, first, f);
+            if (n > first) std::fwrite(&buf[0], 1, n - first, f);
+        }
+        tail.store(h, std::memory_order_release);
+        return n;
+    }
+};
+
 struct State {
     bool on = false;
     std::thread::id tid;   // the render thread (init_from_env's caller): frame stages and counters from others are ignored
@@ -86,10 +125,20 @@ struct State {
     std::uint64_t frames = 0;
     bool header_done = false;
     std::string info;   // the first line's device description
+    // perflog: the writer thread and its two queues (B3_PERF_LOG's lines, B3_PERF_FRAMES' lines)
+    ByteRing out, frames_out;
+    std::uint64_t dropped = 0, frames_dropped = 0;   // lines refused (a full queue), the render thread's counts
+    std::thread writer;
+    std::mutex writer_mu;
+    std::condition_variable writer_cv;
+    bool writer_stop = false;   // (under writer_mu)
     State() {
         for (auto& r : ring) for (auto& x : r) x.store(0, std::memory_order_relaxed);
         for (auto& h : head) h.store(0, std::memory_order_relaxed);
     }
+    // a process that ends without finish() (an error path): the thread is left to the exit, never joined here (a joinable
+    // std::thread would end the program; a join while a library is unloaded can wait on the loader)
+    ~State() { if (writer.joinable()) writer.detach(); }
 };
 
 inline State& st() {
@@ -98,6 +147,26 @@ inline State& st() {
 }
 inline std::atomic<bool> g_on_flag{false};   // mirrors st().on (one relaxed load on the hot path; the game thread reads it too)
 inline bool on() { return g_on_flag.load(std::memory_order_relaxed); }
+
+// perflog: the writer thread's loop: whatever is queued into its file, flushed, every 50 ms (or when told to stop)
+inline void writer_main() {
+    State& s = st();
+    for (;;) {
+        bool stop;
+        {
+            std::unique_lock<std::mutex> l(s.writer_mu);
+            s.writer_cv.wait_for(l, std::chrono::milliseconds(50), [&] { return s.writer_stop; });
+            stop = s.writer_stop;
+        }
+        if (s.out.take(s.file)) std::fflush(s.file);
+        if (s.frames_out.take(s.frames_file)) std::fflush(s.frames_file);
+        if (stop) return;
+    }
+}
+// a whole line into its queue: dropped (and counted) when the queue is full, never waited for
+inline void emit(ByteRing& r, std::uint64_t& dropped, const char* p, std::size_t n) {
+    if (!r.put(p, n)) ++dropped;
+}
 
 // B3_PERF_LOG=<file>: starts the capture. Idempotent. Returns whether it is on.
 inline bool init_from_env() {
@@ -112,17 +181,43 @@ inline bool init_from_env() {
     }
     s.on = true;
     s.tid = std::this_thread::get_id();
-    g_on_flag.store(true, std::memory_order_relaxed);
     std::fprintf(stderr, "[b3perf] frame timing into %s\n", path);
+    s.out.init(std::size_t(1) << 20);   // (a line a second: minutes of a stalled disk)
     if (const char* fp = std::getenv("B3_PERF_FRAMES"); fp && *fp) {   // startlag (dev): each frame's stage times
         s.frames_file = std::fopen(fp, "w");
         if (s.frames_file) {
-            std::fprintf(s.frames_file, "# t_ms");
-            for (int k = 0; k < kStageFrameCount; ++k) std::fprintf(s.frames_file, " %s", kStageName[k]);
-            std::fprintf(s.frames_file, " uploads upload_bytes\n");
+            s.frames_out.init(std::size_t(1) << 23);   // (8 MB: seconds of lines at thousands of frames a second)
+            std::string h = "# t_ms";
+            for (int k = 0; k < kStageFrameCount; ++k) h += std::string(" ") + kStageName[k];
+            h += " uploads upload_bytes\n";
+            emit(s.frames_out, s.frames_dropped, h.data(), h.size());
         }
     }
+    s.writer_stop = false;
+    s.writer = std::thread(writer_main);
+    g_on_flag.store(true, std::memory_order_relaxed);
     return true;
+}
+
+// perflog: the capture's end (the render loop's): the writer writes what is queued, flushes and stops; the files are
+// closed; lines refused on the way (a full queue) are reported. Idempotent; the capture is off after it.
+inline void finish() {
+    State& s = st();
+    if (!s.on) return;
+    g_on_flag.store(false, std::memory_order_relaxed);
+    s.on = false;
+    {
+        std::lock_guard<std::mutex> l(s.writer_mu);
+        s.writer_stop = true;
+    }
+    s.writer_cv.notify_one();
+    if (s.writer.joinable()) s.writer.join();
+    if (s.dropped || s.frames_dropped)
+        std::fprintf(stderr, "[b3perf] %llu of the timing file's lines and %llu of the frames file's not written (the writer's queue full)\n",
+                     static_cast<unsigned long long>(s.dropped), static_cast<unsigned long long>(s.frames_dropped));
+    if (s.file) std::fclose(s.file);
+    if (s.frames_file) std::fclose(s.frames_file);
+    s.file = s.frames_file = nullptr;
 }
 
 inline void push(int stage, std::uint64_t ns) {
@@ -197,24 +292,33 @@ inline void frame_end(int w, int h) {
         for (int k = 0; k < kStageFrameCount; ++k) push(k, s.acc[k]);
         ++s.frames;
         if (s.frames_file) {   // startlag (dev): the frame's stages (ms) and the uploads counted so far this second
-            std::fprintf(s.frames_file, "%.3f", double(t) * 1e-6);
-            for (int k = 0; k < kStageFrameCount; ++k) std::fprintf(s.frames_file, " %.3f", double(s.acc[k]) * 1e-6);
-            std::fprintf(s.frames_file, " %llu %llu\n", static_cast<unsigned long long>(s.counters[kUploads]), static_cast<unsigned long long>(s.counters[kUploadBytes]));
+            char line[640];
+            int n = std::snprintf(line, sizeof line, "%.3f", double(t) * 1e-6);
+            for (int k = 0; k < kStageFrameCount && n > 0 && n < int(sizeof line); ++k)
+                n += std::snprintf(line + n, sizeof line - std::size_t(n), " %.3f", double(s.acc[k]) * 1e-6);
+            if (n > 0 && n < int(sizeof line))
+                n += std::snprintf(line + n, sizeof line - std::size_t(n), " %llu %llu\n", static_cast<unsigned long long>(s.counters[kUploads]),
+                                   static_cast<unsigned long long>(s.counters[kUploadBytes]));
+            if (n > 0 && n < int(sizeof line)) emit(s.frames_out, s.frames_dropped, line, std::size_t(n));
+            else ++s.frames_dropped;
         }
     }
     for (int k = 0; k < kStageFrameCount; ++k) s.acc[k] = 0;
     if (t - s.sec_start_ns < 1000000000ull) return;
+    std::string line;   // (once a second)
+    char b[96];
     if (!s.header_done) {
-        std::fprintf(s.file, "# b3perf 1 %s\n# t_s frames fps size", s.info.c_str());
-        for (int k = 0; k < kStageCount; ++k) std::fprintf(s.file, " %s_avg %s_p95 %s_max", kStageName[k], kStageName[k], kStageName[k]);
-        for (int c = 0; c < kCounterCount; ++c) std::fprintf(s.file, " %s", kCounterName[c]);
-        std::fprintf(s.file, " frame_p99");   // ownertests: after the counters, so the columns before it keep their places
-        std::fprintf(s.file, "\n# times in ms; frame stages sum over the frame (exclusive: they add up to frame); game_* are per VBlank / poll;"
-                             " counters are the second's totals; frame_p99: the second's 99th percentile frame time (its 1 %% low)\n");
+        line = "# b3perf 1 " + s.info + "\n# t_s frames fps size";
+        for (int k = 0; k < kStageCount; ++k) line += std::string(" ") + kStageName[k] + "_avg " + kStageName[k] + "_p95 " + kStageName[k] + "_max";
+        for (int c = 0; c < kCounterCount; ++c) line += std::string(" ") + kCounterName[c];
+        line += " frame_p99";   // ownertests: after the counters, so the columns before it keep their places
+        line += "\n# times in ms; frame stages sum over the frame (exclusive: they add up to frame); game_* are per VBlank / poll;"
+                " counters are the second's totals; frame_p99: the second's 99th percentile frame time (its 1 % low)\n";
         s.header_done = true;
     }
     const double secs = double(t - s.sec_start_ns) * 1e-9;
-    std::fprintf(s.file, "%.1f %llu %.1f %dx%d", double(t) * 1e-9, static_cast<unsigned long long>(s.frames), double(s.frames) / secs, w, h);
+    std::snprintf(b, sizeof b, "%.1f %llu %.1f %dx%d", double(t) * 1e-9, static_cast<unsigned long long>(s.frames), double(s.frames) / secs, w, h);
+    line += b;
     std::vector<std::uint32_t> v;
     double frame_p99 = 0;
     for (int k = 0; k < kStageCount; ++k) {
@@ -230,15 +334,19 @@ inline void frame_end(int w, int h) {
         }
         s.read[k] = head;
         const double mx = v.empty() ? 0.0 : double(*std::max_element(v.begin(), v.end())) * 1e-6;
-        std::fprintf(s.file, " %.3f %.3f %.3f", v.empty() ? 0.0 : sum / double(v.size()) * 1e-6, pct_ms(v, 0.95), mx);
+        std::snprintf(b, sizeof b, " %.3f %.3f %.3f", v.empty() ? 0.0 : sum / double(v.size()) * 1e-6, pct_ms(v, 0.95), mx);
+        line += b;
         if (k == kFrame) frame_p99 = pct_ms(v, 0.99);
     }
     for (int c = 0; c < kCounterCount; ++c) {
-        std::fprintf(s.file, " %llu", static_cast<unsigned long long>(s.counters[c]));
+        std::snprintf(b, sizeof b, " %llu", static_cast<unsigned long long>(s.counters[c]));
+        line += b;
         s.counters[c] = 0;
     }
-    std::fprintf(s.file, " %.3f\n", frame_p99);
-    std::fflush(s.file);
+    std::snprintf(b, sizeof b, " %.3f\n", frame_p99);
+    line += b;
+    emit(s.out, s.dropped, line.data(), line.size());
+    s.writer_cv.notify_one();   // (the writer also looks every 50 ms)
     s.frames = 0;
     s.sec_start_ns = t;
 }

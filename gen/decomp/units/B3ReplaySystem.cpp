@@ -60,10 +60,12 @@ void CB3ReplaySystem::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001551B0(b3host::gp<void> self, bool a0) { return self.cast<CB3ReplaySystem>()->Prepare(a0); }
+std::uint64_t b3direct_001551B0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3ReplaySystem>()->Prepare(a0))); }
 void b3gen_00155210(b3host::gp<void> self) { self.cast<CB3ReplaySystem>()->Construct(); }
+void b3direct_00155210(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ReplaySystem>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtByteStream::SetPosition(int p0) -> decltype(SetPosition(p0)) { return b3host::call_guest<decltype(SetPosition(p0))>(0x00374470u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetPosition__13CGtByteStreamFi
-inline auto CGtByteStream::Create(void* p0, int p1, int p2) -> decltype(Create(p0, p1, p2)) { return b3host::call_guest<decltype(Create(p0, p1, p2))>(0x003744C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Create__13CGtByteStreamFPvii
+inline auto CGtByteStream::SetPosition(int p0) -> decltype(SetPosition(p0)) { return b3host::guest_fn<decltype(SetPosition(p0))(decltype(this), decltype(p0)), 0x00374470u>::call(this, p0); }   // SetPosition__13CGtByteStreamFi
+inline auto CGtByteStream::Create(void* p0, int p1, int p2) -> decltype(Create(p0, p1, p2)) { return b3host::guest_fn<decltype(Create(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x003744C0u>::call(this, p0, p1, p2); }   // Create__13CGtByteStreamFPvii

@@ -77,9 +77,10 @@ using namespace b3gen_B3ReplaySymbolComponent_003A6840;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A6840(b3host::gp<void> self) { self.cast<b3gen_B3ReplaySymbolComponent_003A6840::CB3ReplaySymbolComponent>()->Release(); }
+void b3direct_003A6840(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3ReplaySymbolComponent_003A6840::CB3ReplaySymbolComponent>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ReplaySymbolComponent_003A6840[] = {
-    B3_NATIVE_ROW("Release__24CB3ReplaySymbolComponentFv", 0x003A6840u, 184u, b3gen_003A6840, matched),
+    B3_NATIVE_ROW_D("Release__24CB3ReplaySymbolComponentFv", 0x003A6840u, 184u, b3gen_003A6840, matched, b3direct_003A6840, "G:V"),
 };

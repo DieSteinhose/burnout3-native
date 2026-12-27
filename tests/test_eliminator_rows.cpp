@@ -75,6 +75,28 @@ TEST(timed_elimination_every_interval) {
     CHECK(!t.started);
 }
 
+// readfix (R15): a second timed race -- a RETRY after two cars were out, or the next timed Eliminator from the menus --
+// starts the timer again: its countdown before the start shows nothing, the first car goes out at 24 s again
+TEST(timed_elimination_a_second_race_starts_again) {
+    b3native::TimedElimination t;
+    t.step(true, 0.0f, 6);
+    CHECK(t.step(true, 24.0f, 6).eliminate);
+    CHECK(t.step(true, 48.0f, 5).eliminate);   // two out: next_due 72
+    // the RETRY: the score's race state back before the start (racing false), the race time from 0 again
+    auto st = t.step(false, 0.0f, 6);
+    CHECK(!st.eliminate && st.seconds_left == -1);   // no countdown before the start signal
+    st = t.step(true, 0.0f, 6);
+    CHECK(!st.eliminate && st.seconds_left == 24);
+    CHECK(t.step(true, 24.0f, 6).eliminate);   // out at 24 s, not at the first race's 72
+    // the race time going back with no countdown seen (a reload between two updates): started again too
+    b3native::TimedElimination u;
+    u.step(true, 0.0f, 6);
+    CHECK(u.step(true, 24.0f, 6).eliminate && u.step(true, 48.0f, 5).eliminate);
+    st = u.step(true, 0.5f, 6);
+    CHECK(!st.eliminate && st.seconds_left == 24);
+    CHECK(u.step(true, 24.0f, 6).eliminate);
+}
+
 TEST(timed_elimination_takes_the_last_car_still_in) {
     const int pos[6] = {6, 4, 5, 3, 2, 1};
     bool in[6] = {true, true, true, true, true, true};

@@ -28,5 +28,6 @@ void vif0_upload(std::uint32_t chcr, std::uint32_t tadr, const std::function<std
 void vu0_report(std::FILE* out) { vu0().report(out); }
 void vu0_set_strict(bool on) { vu0().set_strict(on); }
 void vu0_summary(std::FILE* out, const char* prefix) { vu0().summary(out, prefix); }
+void vu0_time_report(std::FILE* out, const char* prefix) { vu0().time_report(out, prefix); }
 
 }  // namespace b3native::platform

@@ -90,8 +90,9 @@ using namespace b3gen_B3SparkRendererPS2_00263F80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00263F80(b3host::gp<void> self) { return self.cast<b3gen_B3SparkRendererPS2_00263F80::CB3SparkArray>()->Prepare(); }
+std::uint64_t b3direct_00263F80(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3SparkRendererPS2_00263F80::CB3SparkArray>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SparkRendererPS2_00263F80::CB3SparkArray::CSparkBank::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x002640E0u, b3host::ptr_arg(this)); }   // Prepare__Q213CB3SparkArray10CSparkBankFv
+inline auto b3gen_B3SparkRendererPS2_00263F80::CB3SparkArray::CSparkBank::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x002640E0u>::call(this); }   // Prepare__Q213CB3SparkArray10CSparkBankFv

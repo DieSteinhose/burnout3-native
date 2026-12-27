@@ -14,6 +14,8 @@ std::string os_description();    // "Windows 11 (10.0.22631)", "Ubuntu 24.04.1 L
 std::string cpu_description();   // "AMD Ryzen 7 5800X3D 8-Core Processor"
 // "NVIDIA GeForce RTX 3070 (vulkan; driver NVIDIA 566.36)" of a device; "" when SDL cannot say
 std::string gpu_description(SDL_GPUDevice* dev);
+// olddriver: a device made for a moment, in the game's driver order, and its gpu_description ("no GPU device: ..." if none)
+std::string probe_gpu_description();
 // The whole text, one "key: value" per line. `gpu`: the game's own device's description; empty: a device is
 // created for a moment to ask (the launcher), when `probe_gpu`.
 std::string system_info(const std::string& gpu, bool probe_gpu);

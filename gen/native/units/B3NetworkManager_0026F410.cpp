@@ -95,17 +95,18 @@ using namespace b3gen_B3NetworkManager_0026F410;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0026F410(b3host::gp<void> self) { return self.cast<b3gen_B3NetworkManager_0026F410::CB3NetworkManager>()->AmIHost(); }
+std::uint64_t b3direct_0026F410(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3NetworkManager_0026F410::CB3NetworkManager>()->AmIHost())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3NetworkManager_0026F410::UnkStruct_0026F410_1::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_this<decltype(vfunc_AC())>(this, offsetof(b3gen_B3NetworkManager_0026F410::UnkStruct_0026F410_1, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
-inline auto b3gen_B3NetworkManager_0026F410::UnkStruct_0026F410_1::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_this<decltype(vfunc_D8())>(this, offsetof(b3gen_B3NetworkManager_0026F410::UnkStruct_0026F410_1, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
-inline auto b3gen_B3NetworkManager_0026F410::CGtNetworkPlayerManager::GetHostPlayerID() -> decltype(GetHostPlayerID()) { return b3host::call_guest<decltype(GetHostPlayerID())>(0x002351D0u, b3host::ptr_arg(this)); }   // GetHostPlayerID__23CGtNetworkPlayerManagerFv
-inline auto b3gen_B3NetworkManager_0026F410::CGtNetworkPlayerManager::GetMyPlayerID() const -> decltype(GetMyPlayerID()) { return b3host::call_guest<decltype(GetMyPlayerID())>(0x00236790u, b3host::ptr_arg(this)); }   // GetMyPlayerID__23CGtNetworkPlayerManagerCFv
+inline auto b3gen_B3NetworkManager_0026F410::UnkStruct_0026F410_1::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_direct<decltype(vfunc_AC()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3NetworkManager_0026F410::UnkStruct_0026F410_1, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
+inline auto b3gen_B3NetworkManager_0026F410::UnkStruct_0026F410_1::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_direct<decltype(vfunc_D8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3NetworkManager_0026F410::UnkStruct_0026F410_1, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
+inline auto b3gen_B3NetworkManager_0026F410::CGtNetworkPlayerManager::GetHostPlayerID() -> decltype(GetHostPlayerID()) { return b3host::guest_fn<decltype(GetHostPlayerID())(decltype(this)), 0x002351D0u>::call(this); }   // GetHostPlayerID__23CGtNetworkPlayerManagerFv
+inline auto b3gen_B3NetworkManager_0026F410::CGtNetworkPlayerManager::GetMyPlayerID() const -> decltype(GetMyPlayerID()) { return b3host::guest_fn<decltype(GetMyPlayerID())(decltype(this)), 0x00236790u>::call(this); }   // GetMyPlayerID__23CGtNetworkPlayerManagerCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager_0026F410[] = {
-    B3_NATIVE_ROW("AmIHost__17CB3NetworkManagerFv", 0x0026F410u, 172u, b3gen_0026F410, matched),
+    B3_NATIVE_ROW_D("AmIHost__17CB3NetworkManagerFv", 0x0026F410u, 172u, b3gen_0026F410, matched, b3direct_0026F410, "P:I"),
 };

@@ -129,9 +129,10 @@ using namespace b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F4320(b3host::gp<void> a0, float a1) { CB3DebrisRenderer::RenderDebrisArray(a0.cast<CB3DebrisArray>(), ps2f(a1)); }
 static const bool b3reg_0_002F4320 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3DebrisArray *, ps2f) -> decltype(CB3DebrisRenderer::RenderDebrisArray(std::declval<CB3DebrisArray *>(), std::declval<ps2f>()))>(&CB3DebrisRenderer::RenderDebrisArray)), 0x002F4320u);   // native2: callback address
+void b3direct_002F4320(const void* a0_d, float a1) { b3host::hp a0{a0_d}; CB3DebrisRenderer::RenderDebrisArray(a0.cast<CB3DebrisArray>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf::CB3DebrisRenderer::DispatchBuffer() -> decltype(DispatchBuffer()) { return b3host::call_guest<decltype(DispatchBuffer())>(0x002F3C80u); }   // DispatchBuffer__17CB3DebrisRendererFv
+inline auto b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf::CB3DebrisRenderer::DispatchBuffer() -> decltype(DispatchBuffer()) { return b3host::guest_fn<decltype(DispatchBuffer())(), 0x002F3C80u>::call(); }   // DispatchBuffer__17CB3DebrisRendererFv
 static const bool b3reg_1_002F3C80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf::CB3DebrisRenderer::DispatchBuffer())>(&b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf::CB3DebrisRenderer::DispatchBuffer)), 0x002F3C80u);   // native2: callback address

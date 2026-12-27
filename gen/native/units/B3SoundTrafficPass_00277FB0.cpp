@@ -55,15 +55,16 @@ using namespace b3gen_B3SoundTrafficPass_00277FB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00277FB0(b3host::gp<void> self) { self.cast<b3gen_B3SoundTrafficPass_00277FB0::CB3SoundTrafficPass>()->Release(); }
+void b3direct_00277FB0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundTrafficPass_00277FB0::CB3SoundTrafficPass>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTrafficPass_00277FB0::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
-inline auto b3gen_B3SoundTrafficPass_00277FB0::CGtSoundVirtualVoice::IsPlaying() -> decltype(IsPlaying()) { return b3host::call_guest<decltype(IsPlaying())>(0x00387980u, b3host::ptr_arg(this)); }   // IsPlaying__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundTrafficPass_00277FB0::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundTrafficPass_00277FB0::CGtSoundVirtualVoice::IsPlaying() -> decltype(IsPlaying()) { return b3host::guest_fn<decltype(IsPlaying())(decltype(this)), 0x00387980u>::call(this); }   // IsPlaying__20CGtSoundVirtualVoiceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTrafficPass_00277FB0[] = {
-    B3_NATIVE_ROW("Release__19CB3SoundTrafficPassFv", 0x00277FB0u, 108u, b3gen_00277FB0, matched),
+    B3_NATIVE_ROW_D("Release__19CB3SoundTrafficPassFv", 0x00277FB0u, 108u, b3gen_00277FB0, matched, b3direct_00277FB0, "P:V"),
 };

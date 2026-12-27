@@ -123,9 +123,10 @@ using namespace b3gen_func_00227360;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00227360(b3host::gp<void> a0, int a1) { OpenViewport__18CB3GraphicsManagerF20EB3ViewportSelection(a0.cast<UnkStruct_00227360>(), a1); }
 static const bool b3reg_0_00227360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00227360 *, int) -> decltype(OpenViewport__18CB3GraphicsManagerF20EB3ViewportSelection(std::declval<UnkStruct_00227360 *>(), std::declval<int>()))>(&OpenViewport__18CB3GraphicsManagerF20EB3ViewportSelection)), 0x00227360u);   // native2: callback address
+void b3direct_00227360(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); OpenViewport__18CB3GraphicsManagerF20EB3ViewportSelection(a0.cast<UnkStruct_00227360>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00227360::CB3Fog::CalculateClipPlanes(b3host::ps2f* p0, b3host::ps2f* p1, b3host::ps2f p2) -> decltype(CalculateClipPlanes(p0, p1, p2)) { return b3host::call_guest<decltype(CalculateClipPlanes(p0, p1, p2))>(0x00240EF0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CalculateClipPlanes__6CB3FogFPfPff
+inline auto b3gen_func_00227360::CB3Fog::CalculateClipPlanes(b3host::ps2f* p0, b3host::ps2f* p1, b3host::ps2f p2) -> decltype(CalculateClipPlanes(p0, p1, p2)) { return b3host::guest_fn<decltype(CalculateClipPlanes(p0, p1, p2))(decltype(p0), decltype(p1), decltype(p2)), 0x00240EF0u>::call(p0, p1, p2); }   // CalculateClipPlanes__6CB3FogFPfPff
 static const bool b3reg_1_00240EF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2f*, b3host::ps2f*, b3host::ps2f) -> decltype(b3gen_func_00227360::CB3Fog::CalculateClipPlanes(std::declval<b3host::ps2f*>(), std::declval<b3host::ps2f*>(), std::declval<b3host::ps2f>()))>(&b3gen_func_00227360::CB3Fog::CalculateClipPlanes)), 0x00240EF0u);   // native2: callback address

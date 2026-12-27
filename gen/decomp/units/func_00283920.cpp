@@ -73,3 +73,4 @@ using namespace b3gen_func_00283920;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00283920(b3host::gp<void> a0, int a1) { Update__14CB3SoundScrapeFb(a0.cast<UnkStruct_00283920>(), a1); }
 static const bool b3reg_0_00283920 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00283920 *, int) -> decltype(Update__14CB3SoundScrapeFb(std::declval<UnkStruct_00283920 *>(), std::declval<int>()))>(&Update__14CB3SoundScrapeFb)), 0x00283920u);   // native2: callback address
+void b3direct_00283920(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); Update__14CB3SoundScrapeFb(a0.cast<UnkStruct_00283920>(), a1); }

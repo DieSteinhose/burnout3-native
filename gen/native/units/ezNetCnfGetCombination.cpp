@@ -43,9 +43,10 @@ using namespace b3gen_ezNetCnfGetCombination;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00345470(b3host::gp<void> a0, int a1) { return b3host::gp<void>(ezNetCnfGetCombination(a0.cast<UnkStruct_Cnf>(), a1)); }
 static const bool b3reg_0_00345470 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Cnf *, int) -> decltype(ezNetCnfGetCombination(std::declval<UnkStruct_Cnf *>(), std::declval<int>()))>(&ezNetCnfGetCombination)), 0x00345470u);   // native2: callback address
+const void* b3direct_00345470(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(ezNetCnfGetCombination(a0.cast<UnkStruct_Cnf>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ezNetCnfGetCombination[] = {
-    B3_NATIVE_ROW("ezNetCnfGetCombination", 0x00345470u, 176u, b3gen_00345470, nonmatching),
+    B3_NATIVE_ROW_D("ezNetCnfGetCombination", 0x00345470u, 176u, b3gen_00345470, nonmatching, b3direct_00345470, "GI:P"),
 };

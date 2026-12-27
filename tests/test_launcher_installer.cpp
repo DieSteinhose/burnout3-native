@@ -233,6 +233,31 @@ std::vector<Item> release(const std::string& v, bool with_extra = true) {
 
 }  // namespace
 
+// 1.6.0: the package's readme is README.txt; the test builds' README-TESTERS.txt at the install's top goes with the
+// update into previous-version/ (by its exact name, the top only: a mod's file of that name stays), and comes back with
+// a roll back
+TEST(update_retires_the_testers_readme) {
+    const fs::path root = old_install("t-readme");
+    write(root / "mods" / "my-mod" / "README-TESTERS.txt", "the mod's");
+    std::vector<Item> rel = {d(""), f("native_play", "play 1.6.0", 0755), f("b3launcher", "launcher 1.6.0", 0755),
+                             f("VERSION.txt", "Burnout 3 native port 1.6.0\n"), f("README.txt", "readme 1.6.0")};
+    const Result r = install(tgz("p-readme.tar.gz", rel), root);
+    CHECK(r.ok);
+    if (!r.ok) std::printf("    why: %s\n", r.why.c_str());
+    CHECK(!fs::exists(root / "README-TESTERS.txt"));
+    CHECK(read(root / "previous-version/README-TESTERS.txt") == "readme 1.1.0");
+    CHECK(read(root / "README.txt") == "readme 1.6.0");
+    CHECK(read(root / "mods/my-mod/README-TESTERS.txt") == "the mod's");
+    CHECK(read(root / "notes.txt") == "my notes");
+    CHECK(!leftovers(root));
+    const Result b = roll_back(root);
+    CHECK(b.ok);
+    CHECK(read(root / "README-TESTERS.txt") == "readme 1.1.0");
+    CHECK(!fs::exists(root / "README.txt"));
+    CHECK(read(root / "native_play") == "play 1.1.0");
+    CHECK(read(root / "mods/my-mod/README-TESTERS.txt") == "the mod's");
+}
+
 TEST(tgz_install_swaps_and_keeps_the_old_files) {
     const fs::path root = old_install("t1");
     const Result r = install(tgz("p1.tar.gz", release("1.2.0")), root);

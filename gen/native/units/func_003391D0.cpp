@@ -78,14 +78,15 @@ using namespace b3gen_func_003391D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003391D0(b3host::gp<void> a0, int a1, int a2, unsigned int a3, b3host::gp<void> a4) { ForAllPlayersInLobby__20CGtLobbyPS2DirtySockFiiPFPcibiiiPcbPv_bPv(a0.cast<UnkStruct_003391D0>(), a1, a2, b3host::gfn<int(char *, int, int, int, int, int, char *, int, void *)>::from_raw(a3), a4.cast<void>()); }
 static const bool b3reg_0_003391D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003391D0 *, int, int, b3host::gfn<int(char *, int, int, int, int, int, char *, int, void *)>, void *) -> decltype(ForAllPlayersInLobby__20CGtLobbyPS2DirtySockFiiPFPcibiiiPcbPv_bPv(std::declval<UnkStruct_003391D0 *>(), std::declval<int>(), std::declval<int>(), std::declval<b3host::gfn<int(char *, int, int, int, int, int, char *, int, void *)>>(), std::declval<void *>()))>(&ForAllPlayersInLobby__20CGtLobbyPS2DirtySockFiiPFPcibiiiPcbPv_bPv)), 0x003391D0u);   // native2: callback address
+void b3direct_003391D0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); b3host::hp a4{a4_d}; ForAllPlayersInLobby__20CGtLobbyPS2DirtySockFiiPFPcibiiiPcbPv_bPv(a0.cast<UnkStruct_003391D0>(), a1, a2, b3host::gfn<int(char *, int, int, int, int, int, char *, int, void *)>::from_raw(a3), a4.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003391D0::UnkStruct_003391D0::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_func_003391D0::UnkStruct_003391D0, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_func_003391D0::UnkStruct_003391D0::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003391D0::UnkStruct_003391D0, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003391D0[] = {
-    B3_NATIVE_ROW("ForAllPlayersInLobby__20CGtLobbyPS2DirtySockFiiPFPcibiiiPcbPv_bPv", 0x003391D0u, 240u, b3gen_003391D0, nonmatching),
+    B3_NATIVE_ROW_D("ForAllPlayersInLobby__20CGtLobbyPS2DirtySockFiiPFPcibiiiPcbPv_bPv", 0x003391D0u, 240u, b3gen_003391D0, nonmatching, b3direct_003391D0, "PIIIP:V"),
 };

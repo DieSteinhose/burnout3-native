@@ -10,12 +10,18 @@
 // The option is taken when such a race becomes the current mode and kept until it is no longer (a restart keeps it; a
 // change on the PC SETTINGS page applies from the next race). A race with it keeps its results apart from the records.
 //
-// Three values (TcMode): Off, Revenge and Extreme. REVENGE plays as Burnout Revenge does, with B3's equivalents:
-//   - a human player's car (body type 2, not crashing, not AI-driven) at 75 mph or more whose hit on a traffic vehicle
-//     the game itself makes a crash (VehicleTrafficResponse's fatal path: a slow bump stays the game's shunt);
-//   - the traffic goes the player's way: its heading within 70 degrees of the car's;
-//   - not a big rig, a bus or a trailer (categories 4 / 5 / 11) nor one of B3's special vehicles (6..10): cars, vans and
-//     lorries are checked.
+// Three values (TcMode): Off, Revenge and Extreme. REVENGE plays as Burnout Revenge does (tcfix, 1.6.0: its own rules,
+// burnout.fandom.com Traffic Check: smaller traffic going your way, or parked, is rammed aside at any speed; oncoming and
+// cross traffic, big rigs, buses, trams and the like crash you), with B3's equivalents:
+//   - a human player's car (body type 2, not crashing, not AI-driven) whose hit on a traffic vehicle the game itself makes
+//     a crash (VehicleTrafficResponse's fatal path), at any speed; a hit the game only shunts from kTcShuntRevenge (a
+//     walking-pace nudge stays the game's shunt) -- the launch's sideways part scaled down with the speed;
+//   - the traffic goes the player's way: its heading (+0x90: the vehicle's own facing, a unit vector even when it stands
+//     [measured: 473 hits, 43 of them stopped, +0x90 . the body's forward = 1.000]) within 70 degrees of the car's; or it
+//     stands (kTcStopped or slower: parked, queued), whatever its facing;
+//   - not a big rig, a bus or a trailer (categories 4 / 5 / 11) nor one of B3's special vehicles (6..10: the tram): cars,
+//     vans and lorries are checked. Those that are not blink their hazard lights while the option is on (drawn only:
+//     src/b3replay/coronas.cpp, traffic_hazard below).
 // EXTREME: any traffic the player's fatal hit is on is checked, at any speed: oncoming, crossing and heavy vehicles, a hit
 // the game makes fatal because the car touches a wall (VehicleTrafficResponse's pinned rule, at any closing speed), and a
 // wreck (crashed traffic: BodyBodyResponse's fatal touch) that is not another player's checked car now: the touch spared,
@@ -84,17 +90,40 @@ constexpr float kShotGrace = 2.5f;            // the same shot pops again only t
 // [C] ETrafficVehicleCategories (the Revenge prototype's stabs; B3's CB3TrafficVehicle +0x173, a wreck's +0x2420)
 inline bool traffic_heavy_category(int c) { return c == 4 || c == 5 || c == 11; }   // big rig, bus, trailer
 inline bool traffic_checkable_category(int c) { return c >= 1 && c <= 3; }          // car, van, lorry
-// Whether a fatal hit on traffic of `category` heading (tr_x, tr_z) by a car heading (car_x, car_z) is a check under `mode`
-inline bool traffic_checkable(unsigned mode, int category, float car_x, float car_z, float tr_x, float tr_z);
-// Whether a fatal hit at the car's `speed` (m/s, its +0xBC) may be a check under `mode`: Revenge from 75 mph, Extreme any
+constexpr float kTcStopped = 1.0f;         // m/s (the traffic's +0xC4): standing (parked, queued): Revenge checks it whatever its facing
+constexpr float kTcShuntRevenge = 4.4704f;  // m/s: 10 mph, Revenge's slowest shunt that is a check (below: the game's nudge)
+// Whether a fatal hit on traffic of `category` heading (tr_x, tr_z), moving at `tr_speed` (m/s), by a car heading
+// (car_x, car_z) is a check under `mode`
+inline bool traffic_checkable(unsigned mode, int category, float car_x, float car_z, float tr_x, float tr_z, float tr_speed = 1e9f);
+// Whether a fatal hit at the car's `speed` (m/s, its +0xBC) may be a check under `mode`: both modes at any speed (tcfix:
+// Revenge was from 75 mph; a slower fatal hit -- a boost lowers the game's threshold, a wall pins -- crashed you)
 inline bool traffic_check_speed_ok(unsigned mode, float speed) {
-    return mode == kTcExtreme || (mode == kTcRevenge && speed >= kTcMinSpeed);
+    (void)speed;
+    return mode == kTcExtreme || mode == kTcRevenge;
 }
 // Whether a hit the game only shunts (VehicleTrafficResponse's non-fatal response) on traffic the rules let be checked is a
-// check: from 75 mph in both modes (Revenge checks the traffic going its way from its mrCheckingTrafficMinSpeed whatever
-// the impact; B3 makes a hit fatal only above 75 mph of closing speed, so most hits on traffic going your way are shunts)
+// check: Revenge from kTcShuntRevenge (its checks at any speed; a nudge at walking pace stays the game's), Extreme from
+// 75 mph (B3 makes a hit fatal only above 75 mph of closing speed, so most hits on traffic going your way are shunts)
 inline bool traffic_check_shunt_ok(unsigned mode, float speed) {
-    return (mode == kTcRevenge || mode == kTcExtreme) && speed >= kTcMinSpeed;
+    return (mode == kTcRevenge && speed >= kTcShuntRevenge) || (mode == kTcExtreme && speed >= kTcMinSpeed);
+}
+// The launch's sideways part (kSide) for a check at the car's `speed`: Revenge's scaled with the speed up to 75 mph (a slow
+// check parts the cars gently); Extreme's whole
+inline float traffic_side_push(unsigned mode, float speed);
+// tcfix: traffic the rules never check under Revenge (big rigs, buses, trailers, the special vehicles: categories 4, 5,
+// 11 and 6..10, or the special flags +0x174 & 0xC) blink their hazard lights while TRAFFIC CHECK is Revenge -- so the
+// player sees which ones crash him (Revenge's blinking hazards); drawn only, as the game's own indicators blinking on
+// both sides at once
+inline bool traffic_hazard(unsigned mode, int category, unsigned flags) {
+    return mode == kTcRevenge && (!traffic_checkable_category(category) || (flags & 0x0Cu) != 0);
+}
+// s: the blink (half on). Retail never blinks an indicator (no code sets a car's +0x18EF; traffic's light bits are 0x0C
+// and the brake 0x10 alone: taillights.h), so there is no game timing to follow: the port's TURN SIGNALS rate
+// (stats_signals_logic.h turn_signals_detail::kPeriod, about 1.4 blinks a second), an ordinary indicator's
+constexpr float kHazardPeriod = 0.7f;
+inline bool traffic_hazard_on(float t, float phase) {
+    const float x = t / kHazardPeriod + phase;
+    return x - float(int(x)) < 0.5f;
 }
 // A fatal touch of a wreck (crashed traffic) by a human player's car able to check: the game's (its crash, or a checked
 // car of another player's taking it out), kOwn (its own checked car, of any age: spared, the checker's again, no points)
@@ -111,10 +140,10 @@ inline bool traffic_same_way(float car_x, float car_z, float tr_x, float tr_z) {
 // The wrecked traffic came the other way (its heading against the checker's forward)
 inline bool traffic_oncoming(float car_x, float car_z, float tr_x, float tr_z) { return car_x * tr_x + car_z * tr_z <= -kTcSameWay; }
 
-inline bool traffic_checkable(unsigned mode, int category, float car_x, float car_z, float tr_x, float tr_z) {
+inline bool traffic_checkable(unsigned mode, int category, float car_x, float car_z, float tr_x, float tr_z, float tr_speed) {
     if (mode == kTcExtreme) return true;
     if (mode != kTcRevenge) return false;
-    return traffic_checkable_category(category) && traffic_same_way(car_x, car_z, tr_x, tr_z);
+    return traffic_checkable_category(category) && (tr_speed <= kTcStopped || traffic_same_way(car_x, car_z, tr_x, tr_z));
 }
 
 // The launch of a checked car (ground plane): its velocity becomes kLaunch times the checker's plus kSide
@@ -122,6 +151,11 @@ inline bool traffic_checkable(unsigned mode, int category, float car_x, float ca
 constexpr float kLaunch = 1.5f, kSide = 5.0f;              // -, m/s
 constexpr float kRecoilGain = 0.1f, kRecoilMax = 3.0f;     // m/s
 constexpr float kSpinGain = 0.25f;                         // of the launch's moment about the checked car
+inline float traffic_side_push(unsigned mode, float speed) {
+    if (mode != kTcRevenge) return kSide;
+    const float f = speed > 0.0f ? speed / kTcMinSpeed : 0.0f;
+    return kSide * (f < 1.0f ? f : 1.0f);
+}
 inline float traffic_recoil_speed(float closing) {
     const float s = kRecoilGain * (closing > 0.0f ? closing : 0.0f);
     return s > kRecoilMax ? kRecoilMax : s;
@@ -284,6 +318,7 @@ inline const TcWords& traffic_check_words(const std::string& code) {
                                               "\xC2\xA1" "EMBISTE EXTREMO!", "\xC2\xA1TIRO CON TRUCO!", "\xC2\xA1TIRO MAESTRO!", "\xC2\xA1TIRO EXTREMO!"}},
         {"DU", "VERKEER GERAMD", {"VERKEER GERAMD!", "GOED GERAMD!", "GEWELDIG GERAMD!", "EXTREEM GERAMD!", "TRUCSCHOT!", "MEESTERSCHOT!", "EXTREEM SCHOT!"}},
         {"SW", "TRAFIK KNUFFAD", {"TRAFIK KNUFFAD!", "BRA KNUFF!", "GRYM KNUFF!", "EXTREM KNUFF!", "TRICKSKOTT!", "M\xC3\x84STARSKOTT!", "EXTREMSKOTT!"}},
+        {"JA", "TRAFFICチェック", {"TRAFFICチェック!", "グッド チェック!", "グレート チェック!", "エクストリーム チェック!", "トリック ショット!", "スキル ショット!", "エクストリーム ショット!"}},   // jpgame
     };
     for (const TcWords& w : kWords)
         if (code == w.code) return w;

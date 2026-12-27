@@ -88,14 +88,18 @@ public:
     }
     // Switches rows off for `owner` (native_override() then returns null for them: the fallback runs retail;
     // tools/native/explore_standins.h RetailFor), all or nothing like install.
-    bool switch_off(const std::string& owner, const std::vector<b3host::gaddr>& addresses, std::atomic<bool>* off,
+    bool switch_off(const std::string& owner, const std::vector<b3host::gaddr>& addresses, b3host::RowFlag* off,
                     std::string* error = nullptr);
     // No more installs (native_play: after the port's features and the mods are in).
     void seal() { sealed_ = true; }
     bool sealed() const { return sealed_; }
 
     // ---- inspection ----
-    bool has_row(b3host::gaddr a) const { return find(a) >= 0; }
+    // A feature asks before it installs; a row it needs that is not native leaves the feature out, so a no is said in the
+    // log ("hook_table: NOT INSTALLED", aicrash3: a check run fails on it, race_check STRICT=1, as on REFUSED).
+    // has_row_quiet: a probe that is no feature's need (the tests, an optional extra).
+    bool has_row(b3host::gaddr a) const;
+    bool has_row_quiet(b3host::gaddr a) const { return find(a) >= 0; }
     HookEntry generated(b3host::gaddr a) const;   // the row's own entry (layer 0), null: no row
     HookEntry top(b3host::gaddr a) const;         // what dispatch runs now, null: no row
     bool hooked(b3host::gaddr a) const;           // any layer above the row
@@ -136,8 +140,8 @@ HookTable& hook_table();
 // ---- the mod arena: free guest RAM below the ELF (DESIGN.md §2.2 memory) ----
 // One allocator for the guest RAM the native game never uses: 0xC0000 up to the ELF's first byte (0x100000, its
 // PT_LOAD). The first 32 KB are the port's own fixed regions (the addresses they always had; a new port region goes
-// in that block, never moving another), the rest is handed to mods in load order and call order, so an address is the
-// same in every run with the same set. The users check their region reads zero before the first write (the game
+// in that block, never moving another), the last 48 KB (songs2000, 1.6.0: from kModEnd) the port's large ones, and
+// the rest is handed to mods in load order and call order, so an address is the same in every run with the same set. The users check their region reads zero before the first write (the game
 // never writes there [C every race_check and golden run so far], but a region in use leaves the feature off).
 struct ArenaRegion {
     b3host::gaddr address;
@@ -147,18 +151,40 @@ struct ArenaRegion {
 class GuestArena {
 public:
     static constexpr b3host::gaddr kBase = 0x000C0000u, kPortEnd = 0x000C8000u, kEnd = 0x00100000u;
+    static constexpr b3host::gaddr kModEnd = 0x000F4000u;   // songs2000: the mods' allocations end here; the port's large regions above
     // the port's regions (constexpr: the features' addresses are compile-time constants)
     static constexpr ArenaRegion kPcMenu{0x000C0000u, 0x400u, "port:pc_menu (menu rows, help texts, labels)"};
     static constexpr ArenaRegion kDateFormat{0x000C0800u, 0x20u, "port:date_format (the day-first date string)"};
     static constexpr ArenaRegion kCustomSoundtrack{0x000C0C00u, 0x300u, "port:custom_soundtrack (now-playing texts)"};
     static constexpr ArenaRegion kNowPlaying{0x000C0F00u, 0x300u, "port:now_playing (another music app's popup texts)"};
     static constexpr ArenaRegion kOnlineMessage{0x000C1200u, 0x100u, "port:online_message (the ONLINE dialog's text)"};
-    static constexpr ArenaRegion kEaTraxSongs{0x000C1400u, 0x1800u, "port:eatrax_songs (the EA TRAX song table with the custom songs)"};
+    static constexpr ArenaRegion kOnlineUi{0x000C1300u, 0x1000u, "port:online_ui (the ONLINE pages' own texts)"};
+    static constexpr ArenaRegion kOnlineRoom{0x000C2300u, 0x400u, "port:online_room (the waiting room's ping texts; the ROOM screen's game settings)"};
+    // (after SELECT OPTIONS' rows, before the traffic check's: 0xC1300..0xC2700 is the online pages' -- online_ui, online_room)
+    static constexpr ArenaRegion kCardWords{0x000C5800u, 0x1600u, "port:card_words (the card messages in PC words)"};   // audit26
+    // perf (online replacement, 2026-12-16): CREATE GAME made without its pages -- the lobby calls' buffers (online_create.h)
+    static constexpr ArenaRegion kOnlineCreate{0x000C6E00u, 0x400u, "port:online_create (CREATE GAME's lobby calls: the join's and the session's parameters, the presence texts)"};
+    // songs2000 (1.6.0): the EA TRAX song table with the custom songs, (44 + 2000) x 0x18 bytes, in the arena's top block
+    static constexpr ArenaRegion kEaTraxSongs{0x000F4000u, 0xC000u, "port:eatrax_songs (the EA TRAX song table with the custom songs)"};
     static constexpr ArenaRegion kEaTraxText{0x000C2C00u, 0x800u, "port:eatrax_text (the custom songs' titles, artists, albums)"};
-    static constexpr ArenaRegion kRaceOptions{0x000C3400u, 0x2000u, "port:race_options (SELECT OPTIONS' rows, labels and values)"};
+    static constexpr ArenaRegion kRaceOptions{0x000C3400u, 0x2400u, "port:race_options (SELECT OPTIONS' rows, labels and values; chooserivals: 0x2400)"};
+    // batch B (B2): the controller messages in PC words (card_words.h: ids 1, 133, 2251), beside the card's
+    static constexpr ArenaRegion kPadWords{0x000C7200u, 0x800u, "port:card_words (the controller messages and 187 in PC words)"};
     static constexpr ArenaRegion kTrafficCheck{0x000C7E00u, 0x200u, "port:traffic_check (the chains' score categories, the caption and the sign)"};
-    static constexpr ArenaRegion kPort[] = {kPcMenu, kDateFormat, kCustomSoundtrack, kNowPlaying, kOnlineMessage, kEaTraxSongs, kEaTraxText,
-                                            kRaceOptions, kTrafficCheck};
+    static constexpr ArenaRegion kPort[] = {kPcMenu, kDateFormat, kCustomSoundtrack, kNowPlaying, kOnlineMessage, kOnlineUi, kOnlineRoom, kEaTraxText,
+                                            kRaceOptions, kCardWords, kOnlineCreate, kPadWords, kTrafficCheck};   // (in address order: arena_port_regions_ok)
+    static constexpr ArenaRegion kPortTop[] = {kEaTraxSongs};   // songs2000: from kModEnd to kEnd
+    // (online, 2026-12-12) the port's regions apart and inside the port's block: a region grown (kOnlineUi 0x800 ->
+    // 0x1000, into the old EA TRAX table's free place) cannot overlap the next one silently
+    static constexpr bool regions_apart() {
+        constexpr std::size_t n = sizeof(kPort) / sizeof(kPort[0]);
+        for (std::size_t i = 0; i < n; ++i) {
+            if (kPort[i].address < kBase || kPort[i].address + kPort[i].size > kPortEnd) return false;
+            for (std::size_t j = i + 1; j < n; ++j)
+                if (kPort[i].address < kPort[j].address + kPort[j].size && kPort[j].address < kPort[i].address + kPort[i].size) return false;
+        }
+        return true;
+    }
 
     // `bytes` for `owner` at a multiple of `align` (a power of two, 1..4096), zero-length refused; 0 when it does not
     // fit (error says why). Deterministic: the n-th call gets the same address in every run with the same calls.
@@ -183,6 +209,8 @@ private:
     std::vector<Alloc> allocs_;
     b3host::gaddr next_ = kPortEnd;
 };
+static_assert(GuestArena::regions_apart(), "the port's guest regions overlap or leave the port's block (hook_table.h kPort)");
+static_assert(GuestArena::kOnlineUi.address + GuestArena::kOnlineUi.size <= GuestArena::kEaTraxText.address, "kOnlineUi runs into kEaTraxText");
 GuestArena& guest_arena();
 
 // compile-time checks of the fixed regions: inside the port block, in order, no overlap
@@ -192,7 +220,12 @@ constexpr bool arena_port_regions_ok() {
         if (r.address < at || r.size == 0 || r.address + r.size > GuestArena::kPortEnd) return false;
         at = r.address + r.size;
     }
-    return true;
+    at = GuestArena::kModEnd;   // songs2000: the top block
+    for (const ArenaRegion& r : GuestArena::kPortTop) {
+        if (r.address < at || r.size == 0 || r.address + r.size > GuestArena::kEnd) return false;
+        at = r.address + r.size;
+    }
+    return GuestArena::kPortEnd < GuestArena::kModEnd && GuestArena::kModEnd < GuestArena::kEnd;
 }
 static_assert(arena_port_regions_ok(), "the port's arena regions overlap or leave the port block");
 

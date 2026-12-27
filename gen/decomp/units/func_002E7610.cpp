@@ -119,11 +119,12 @@ using namespace b3gen_func_002E7610;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E7610(b3host::gp<void> a0, float a1) { func_002E7610(a0.cast<UnkStruct_7610>(), ps2f(a1)); }
 static const bool b3reg_0_002E7610 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_7610 *, ps2f) -> decltype(func_002E7610(std::declval<UnkStruct_7610 *>(), std::declval<ps2f>()))>(&func_002E7610)), 0x002E7610u);   // native2: callback address
+void b3direct_002E7610(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_002E7610(a0.cast<UnkStruct_7610>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_002E7610::CB3CameraKeyFrame::GetIsSetup() -> decltype(GetIsSetup()) { return b3host::call_guest<decltype(GetIsSetup())>(0x00446FE0u, b3host::ptr_arg(this)); }   // GetIsSetup__17CB3CameraKeyFrameFv
-inline auto b3gen_func_002E7610::CB3CameraKeyFrame::GetEventRecord() -> decltype(GetEventRecord()) { return b3host::call_guest<decltype(GetEventRecord())>(0x00446F90u, b3host::ptr_arg(this)); }   // GetEventRecord__17CB3CameraKeyFrameFv
-inline auto b3gen_func_002E7610::UnkStruct_Self200::vfunc_18(b3host::ps2f p0) -> decltype(vfunc_18(p0)) { return b3host::vcall_this<decltype(vfunc_18(p0))>(this, offsetof(b3gen_func_002E7610::UnkStruct_Self200, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x18
-inline auto b3gen_func_002E7610::UnkStruct_Behaviour::vfunc_18(b3host::ps2f p0, void* p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_func_002E7610::UnkStruct_Behaviour, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
+inline auto b3gen_func_002E7610::CB3CameraKeyFrame::GetIsSetup() -> decltype(GetIsSetup()) { return b3host::guest_fn<decltype(GetIsSetup())(decltype(this)), 0x00446FE0u>::call(this); }   // GetIsSetup__17CB3CameraKeyFrameFv
+inline auto b3gen_func_002E7610::CB3CameraKeyFrame::GetEventRecord() -> decltype(GetEventRecord()) { return b3host::guest_fn<decltype(GetEventRecord())(decltype(this)), 0x00446F90u>::call(this); }   // GetEventRecord__17CB3CameraKeyFrameFv
+inline auto b3gen_func_002E7610::UnkStruct_Self200::vfunc_18(b3host::ps2f p0) -> decltype(vfunc_18(p0)) { return b3host::vcall_direct<decltype(vfunc_18(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_002E7610::UnkStruct_Self200, b3_vptr), 0x18u, p0); }   // T13 virtual, slot 0x18
+inline auto b3gen_func_002E7610::UnkStruct_Behaviour::vfunc_18(b3host::ps2f p0, void* p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_002E7610::UnkStruct_Behaviour, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18

@@ -75,9 +75,10 @@ using namespace b3gen_GtInputManagerPS2Pad2_00214B70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00214B70(b3host::gp<void> self, bool a0) { self.cast<b3gen_GtInputManagerPS2Pad2_00214B70::CGtInputManagerPS2Pad2>()->Construct(a0); }
+void b3direct_00214B70(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_GtInputManagerPS2Pad2_00214B70::CGtInputManagerPS2Pad2>()->Construct(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputManagerPS2Pad2_00214B70[] = {
-    B3_NATIVE_ROW("Construct__22CGtInputManagerPS2Pad2Fb", 0x00214B70u, 340u, b3gen_00214B70, matched),
+    B3_NATIVE_ROW_D("Construct__22CGtInputManagerPS2Pad2Fb", 0x00214B70u, 340u, b3gen_00214B70, matched, b3direct_00214B70, "GI:V"),
 };

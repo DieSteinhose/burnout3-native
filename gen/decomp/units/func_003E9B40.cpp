@@ -96,3 +96,4 @@ using namespace b3gen_func_003E9B40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_003E9B40(int a0) { return b3host::gp<void>(FindProgressionChallenge__25CB3HardCodedRaceStageListFi(a0)); }
 static const bool b3reg_0_003E9B40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(FindProgressionChallenge__25CB3HardCodedRaceStageListFi(std::declval<int>()))>(&FindProgressionChallenge__25CB3HardCodedRaceStageListFi)), 0x003E9B40u);   // native2: callback address
+const void* b3direct_003E9B40(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::hptr(FindProgressionChallenge__25CB3HardCodedRaceStageListFi(a0)); }

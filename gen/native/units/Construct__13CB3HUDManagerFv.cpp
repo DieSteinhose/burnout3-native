@@ -162,9 +162,10 @@ using namespace b3gen_Construct__13CB3HUDManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A1920(b3host::gp<void> self) { self.cast<b3gen_Construct__13CB3HUDManagerFv::CB3HUDManager>()->Construct(); }
+void b3direct_001A1920(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Construct__13CB3HUDManagerFv::CB3HUDManager>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Construct__13CB3HUDManagerFv[] = {
-    B3_NATIVE_ROW("Construct__13CB3HUDManagerFv", 0x001A1920u, 940u, b3gen_001A1920, nonmatching),
+    B3_NATIVE_ROW_D("Construct__13CB3HUDManagerFv", 0x001A1920u, 940u, b3gen_001A1920, nonmatching, b3direct_001A1920, "G:V"),
 };

@@ -31,9 +31,10 @@ using namespace b3gen_GtVideoDecoderPS2_00325B90;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00325B90(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return CGtVideoDecoder::RestartDMA(a0.cast<sceMpeg>(), a1.cast<sceMpegCbData>(), a2.cast<void>()); }
 static const bool b3reg_0_00325B90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(sceMpeg *, sceMpegCbData *, void *) -> decltype(CGtVideoDecoder::RestartDMA(std::declval<sceMpeg *>(), std::declval<sceMpegCbData *>(), std::declval<void *>()))>(&CGtVideoDecoder::RestartDMA)), 0x00325B90u);   // native2: callback address
+std::uint64_t b3direct_00325B90(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(CGtVideoDecoder::RestartDMA(a0.cast<sceMpeg>(), a1.cast<sceMpegCbData>(), a2.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtVideoDecoderPS2_00325B90[] = {
-    B3_NATIVE_ROW("RestartDMA__15CGtVideoDecoderFP7sceMpegP13sceMpegCbDataPv", 0x00325B90u, 32u, b3gen_00325B90, matched),
+    B3_NATIVE_ROW_D("RestartDMA__15CGtVideoDecoderFP7sceMpegP13sceMpegCbDataPv", 0x00325B90u, 32u, b3gen_00325B90, matched, b3direct_00325B90, "PPG:I"),
 };

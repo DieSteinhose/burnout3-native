@@ -88,3 +88,4 @@ using namespace b3gen_B3InputManager_0022BC60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0022BC60(b3host::gp<void> self) { return self.cast<b3gen_B3InputManager_0022BC60::CB3InputManager>()->GenericConstruct(); }
+std::uint64_t b3direct_0022BC60(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3InputManager_0022BC60::CB3InputManager>()->GenericConstruct())); }

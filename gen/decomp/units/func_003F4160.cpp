@@ -71,8 +71,9 @@ using namespace b3gen_func_003F4160;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003F4160(b3host::gp<void> a0) { func_003F4160(a0.cast<UnkStruct_003F4160>()); }
 static const bool b3reg_0_003F4160 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003F4160 *) -> decltype(func_003F4160(std::declval<UnkStruct_003F4160 *>()))>(&func_003F4160)), 0x003F4160u);   // native2: callback address
+void b3direct_003F4160(const void* a0_d) { b3host::hp a0{a0_d}; func_003F4160(a0.cast<UnkStruct_003F4160>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003F4160::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto b3gen_func_003F4160::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb

@@ -289,14 +289,15 @@ using namespace b3gen_func_00288C20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00288C20(b3host::gp<void> a0) { func_00288C20(a0.cast<UnkStruct_00288C20>()); }
 static const bool b3reg_0_00288C20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00288C20 *) -> decltype(func_00288C20(std::declval<UnkStruct_00288C20 *>()))>(&func_00288C20)), 0x00288C20u);   // native2: callback address
+void b3direct_00288C20(const void* a0_d) { b3host::hp a0{a0_d}; func_00288C20(a0.cast<UnkStruct_00288C20>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00288C20::CB3SoundESMGraphInputs::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x002FB220u, b3host::ptr_arg(this)); }   // Construct__22CB3SoundESMGraphInputsFv
+inline auto b3gen_func_00288C20::CB3SoundESMGraphInputs::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x002FB220u>::call(this); }   // Construct__22CB3SoundESMGraphInputsFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00288C20[] = {
-    B3_NATIVE_ROW("func_00288C20", 0x00288C20u, 808u, b3gen_00288C20, matched),
+    B3_NATIVE_ROW_D("func_00288C20", 0x00288C20u, 808u, b3gen_00288C20, matched, b3direct_00288C20, "P:V"),
 };

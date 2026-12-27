@@ -168,9 +168,10 @@ using namespace b3gen_B3CrashCombo_00361900;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00361900(b3host::gp<void> a0) { CalculateCrashDescription__13CB3CrashComboFv(a0.cast<UnkStruct_00361900>()); }
 static const bool b3reg_0_00361900 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00361900 *) -> decltype(CalculateCrashDescription__13CB3CrashComboFv(std::declval<UnkStruct_00361900 *>()))>(&CalculateCrashDescription__13CB3CrashComboFv)), 0x00361900u);   // native2: callback address
+void b3direct_00361900(const void* a0_d) { b3host::hp a0{a0_d}; CalculateCrashDescription__13CB3CrashComboFv(a0.cast<UnkStruct_00361900>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCombo_00361900[] = {
-    B3_NATIVE_ROW("CalculateCrashDescription__13CB3CrashComboFv", 0x00361900u, 1372u, b3gen_00361900, matched),
+    B3_NATIVE_ROW_D("CalculateCrashDescription__13CB3CrashComboFv", 0x00361900u, 1372u, b3gen_00361900, matched, b3direct_00361900, "P:V"),
 };

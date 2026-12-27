@@ -26,3 +26,4 @@ using namespace b3gen_GtScreenCentre_002213F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002213F0(b3host::gp<void> a0) { Construct__15CGtScreenCentreFv(a0.cast<UnkStruct_2213_a164>()); }
 static const bool b3reg_0_002213F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_2213_a164 *) -> decltype(Construct__15CGtScreenCentreFv(std::declval<UnkStruct_2213_a164 *>()))>(&Construct__15CGtScreenCentreFv)), 0x002213F0u);   // native2: callback address
+void b3direct_002213F0(const void* a0_d) { b3host::hp a0{a0_d}; Construct__15CGtScreenCentreFv(a0.cast<UnkStruct_2213_a164>()); }

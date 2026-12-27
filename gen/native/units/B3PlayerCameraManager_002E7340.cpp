@@ -69,14 +69,15 @@ using namespace b3gen_B3PlayerCameraManager_002E7340;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002E7340(b3host::gp<void> self) { return self.cast<b3gen_B3PlayerCameraManager_002E7340::CB3PlayerCameraManager>()->IsPlayerVisible(); }
+std::uint64_t b3direct_002E7340(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3PlayerCameraManager_002E7340::CB3PlayerCameraManager>()->IsPlayerVisible())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PlayerCameraManager_002E7340::CB3BehaviourInterpolate::GetTimeElapsed() -> decltype(GetTimeElapsed()) { return b3host::call_guest<decltype(GetTimeElapsed())>(0x00373940u, b3host::ptr_arg(this)); }   // GetTimeElapsed__23CB3BehaviourInterpolateFv
+inline auto b3gen_B3PlayerCameraManager_002E7340::CB3BehaviourInterpolate::GetTimeElapsed() -> decltype(GetTimeElapsed()) { return b3host::guest_fn<decltype(GetTimeElapsed())(decltype(this)), 0x00373940u>::call(this); }   // GetTimeElapsed__23CB3BehaviourInterpolateFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCameraManager_002E7340[] = {
-    B3_NATIVE_ROW("IsPlayerVisible__22CB3PlayerCameraManagerFv", 0x002E7340u, 232u, b3gen_002E7340, matched),
+    B3_NATIVE_ROW_D("IsPlayerVisible__22CB3PlayerCameraManagerFv", 0x002E7340u, 232u, b3gen_002E7340, matched, b3direct_002E7340, "P:I"),
 };

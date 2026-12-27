@@ -19,7 +19,7 @@
 // - So ELIMINATOR is the race mode (the RIVALS row as RACE's; 0 is raised to 1 on SELECT OPTIONS' Continue, before the
 //   game picks the rivals' cars for the count) with the logic swapped after the
 //   game built the record.
-// - Profile: func_00136F30 answers "does not count" for it (below), so its results add no Burnout points (World Tour's
+// - Profile (before records1; records_router.h: it counts now): func_00136F30 answered "does not count" for it, so its results added no Burnout points (World Tour's
 //   event unlock thresholds), totals or unlocks (a profile diff of a counted one: Burnout points +230, slams, race events,
 //   the car's events; no medal or unlock byte).
 // - Records: after the race func_0042F0F0 gives CB3Records::Update 0x3D1090 the results page's record kinds; the
@@ -55,7 +55,7 @@
 #include "eliminator_rows.h"
 #include <algorithm>
 #include "hook_table.h"
-#include "records_guard.h"   // the records call without kinds (shared with raceopts)
+#include "records_router.h"  // records1: the records update and the profile's count, one router for every feature
 
 #include <cstdint>
 #include <cstdio>
@@ -116,7 +116,6 @@ private:
     static void prepare(const b3host::CallArgs& a, b3host::CallResult& r);
     static void action(const b3host::CallArgs& a, b3host::CallResult& r);
     static void request(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void records(const b3host::CallArgs& a, b3host::CallResult& r);
     static void eliminate(const b3host::CallArgs& a, b3host::CallResult& r);
     static void heading(const b3host::CallArgs& a, b3host::CallResult& r);
     static void heading_text(const b3host::CallArgs& a, b3host::CallResult& r);
@@ -124,7 +123,6 @@ private:
                              b3host::CallResult& r);
     static void lookup(const b3host::CallArgs& a, b3host::CallResult& r);
     static void main_menu(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void profile_counts(const b3host::CallArgs& a, b3host::CallResult& r);
     static void logic_update(const b3host::CallArgs& a, b3host::CallResult& r);
     bool timed() const { return timed_query_ && timed_query_() && racing(); }
     void clear(const char* why);
@@ -132,13 +130,11 @@ private:
     void (*prepare_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*action_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*request_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
-    void (*records_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*eliminate_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*heading_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*heading_text_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*lookup_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*main_menu_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
-    void (*profile_counts_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*logic_update_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     std::function<bool()> row_query_;   // extras
     std::function<bool()> timed_query_;
@@ -189,7 +185,7 @@ inline u_long128 reg(std::uint32_t v) { u_long128 q{}; q.w[0] = v; return q; }
 
 inline bool SingleEliminator::install(HookTable& hooks) {
     using namespace single_eliminator_detail;
-    const b3host::gaddr need[] = {kPrepare, kAction, kRequest, kRecords, kEliminate, kHeadingPrepare, kHeadingTextPrepare, kLookup, kMainMenuPrepare, kProfileCounts, kLogicUpdate};
+    const b3host::gaddr need[] = {kPrepare, kAction, kRequest, kEliminate, kHeadingPrepare, kHeadingTextPrepare, kLookup, kMainMenuPrepare, kLogicUpdate};
     for (b3host::gaddr a : need)
         if (!hooks.has_row(a)) {
             std::fprintf(stderr, "single_eliminator: %08X is not native: SELECT MODE left as retail\n", a);
@@ -198,13 +194,11 @@ inline bool SingleEliminator::install(HookTable& hooks) {
     std::vector<Hook> set = {{kPrepare, HookLayer::kPort, &prepare, &prepare_},
                              {kAction, HookLayer::kPort, &action, &action_},
                              {kRequest, HookLayer::kPort, &request, &request_},
-                             {kRecords, HookLayer::kPort, &records, &records_},
                              {kEliminate, HookLayer::kPort, &eliminate, &eliminate_},
                              {kHeadingPrepare, HookLayer::kPort, &heading, &heading_},
                              {kHeadingTextPrepare, HookLayer::kPort, &heading_text, &heading_text_},
                              {kLookup, HookLayer::kPort, &lookup, &lookup_},
                              {kMainMenuPrepare, HookLayer::kPort, &main_menu, &main_menu_},
-                             {kProfileCounts, HookLayer::kPort, &profile_counts, &profile_counts_},
                              {kLogicUpdate, HookLayer::kPort, &logic_update, &logic_update_}};
     std::string error;
     if (!hooks.install("port:single_eliminator", set, &error)) {
@@ -212,6 +206,24 @@ inline bool SingleEliminator::install(HookTable& hooks) {
         return false;
     }
     instance() = this;
+    // records1 (records_router.h): a Single Event Eliminator keeps its records apart (no Eliminator table: the track's are
+    // RACE's; extrascount: counted)
+    RecordsRule rule;
+    rule.name = "single_eliminator";
+    rule.apart = [] { return racing() && !extras_count(); };
+    rule.kept = [](std::uint64_t kinds, const b3host::CallResult&) {
+        std::printf("single_eliminator: results: the record kinds %llu not written (no Eliminator table: the track's are "
+                    "RACE's)\n", static_cast<unsigned long long>(kinds));
+        std::fflush(stdout);
+    };
+    rule.held_old = rule.apart;
+    rule.held_log = [this] {
+        if (!profile_logged_) {
+            std::printf("single_eliminator: the Eliminator does not count for the profile (Burnout points, totals, unlocks left as they were)\n");
+            profile_logged_ = true;
+        }
+    };
+    RecordsRouter::get().add(std::move(rule));
     std::printf("single_eliminator: SINGLE EVENT > SELECT MODE row ELIMINATOR (B3NATIVE_ELIMINATOR=0: retail's four modes)\n");
     return true;
 }
@@ -322,19 +334,6 @@ inline void SingleEliminator::request(const b3host::CallArgs& a, b3host::CallRes
                 n == 1 ? "" : "s");
 }
 
-// CB3Records::Update(kinds, p1): a Single Event Eliminator asks for no kinds (the game's tables are RACE's)
-inline void SingleEliminator::records(const b3host::CallArgs& a, b3host::CallResult& r) {
-    SingleEliminator* p = instance();
-    if (!racing() || extras_count()) {   // (extrascount: counted)
-        p->records_(a, r);
-        return;
-    }
-    // no kinds, the records left as after a race with no new record (no RECORD tags): records_guard.h
-    const std::uint64_t kinds = records_without_kinds(p->records_, a, r);
-    if (kinds == 0) return;   // (another guard took them first: raceopts')
-    std::printf("single_eliminator: results: the record kinds %llu not written (no Eliminator table: the track's are "
-                "RACE's)\n", static_cast<unsigned long long>(kinds));
-}
 
 // the Eliminator logic's car-out call (a1 the car): logged for a Single Event Eliminator, then the game's
 inline void SingleEliminator::eliminate(const b3host::CallArgs& a, b3host::CallResult& r) {
@@ -393,6 +392,7 @@ inline void SingleEliminator::logic_update(const b3host::CallArgs& a, b3host::Ca
     const b3host::gaddr score = cars[player] + 0x10C0u;
     const bool started = b3host::load<std::int32_t>(score + 0x27Cu) >= 2;
     const float elapsed = b3host::load<float>(kGameTimer) - b3host::load<float>(score + 0x280u);
+    if (!started) p->lap_skip_logged_ = false;   // (readfix R15: a new race -- a RETRY's -- logs its first lap skip again)
     const TimedElimination::Step st = p->timer_.step(started, elapsed, left);
     if (st.eliminate) {
         const int last = TimedElimination::last_car(pos, in, count);
@@ -421,20 +421,6 @@ inline void SingleEliminator::logic_update(const b3host::CallArgs& a, b3host::Ca
 inline void SingleEliminator::main_menu(const b3host::CallArgs& a, b3host::CallResult& r) {
     instance()->clear("the main menu");
     instance()->main_menu_(a, r);
-}
-// func_00136F30 (does the race count for the profile; the game's own says no for the split screen and some modes): no
-// for a Single Event Eliminator. Counted, its results would add Burnout points (World Tour's event unlock thresholds,
-// func_00138530), the race / slam / car totals and the unlocks' evaluation (Evaluate__10CB3ProfileFv); the game also asks
-// it in CB3StageLogic::OnTakedown (signature takedowns). As raceopts does for its races.
-inline void SingleEliminator::profile_counts(const b3host::CallArgs& a, b3host::CallResult& r) {
-    SingleEliminator* p = instance();
-    p->profile_counts_(a, r);
-    if ((r.v0.w[0] & 0xFFu) == 0 || !racing() || extras_count()) return;   // (extrascount: counted)
-    if (!p->profile_logged_) {
-        std::printf("single_eliminator: the Eliminator does not count for the profile (Burnout points, totals, unlocks left as they were)\n");
-        p->profile_logged_ = true;
-    }
-    r.v0 = u_long128{};
 }
 
 inline void SingleEliminator::clear(const char* why) {

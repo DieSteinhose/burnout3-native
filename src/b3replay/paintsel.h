@@ -32,7 +32,9 @@ public:
     // Circle shows where the player's layout puts it); `key`: the CAR PAINT PANEL key (the keyboard's cap; 0: none).
     std::shared_ptr<const HostUi> ui(const std::shared_ptr<const HostFonts>& fonts,
                                      const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures, std::uint8_t opacity,
-                                     PromptDevice d, const PromptKeys& keys, std::uint16_t key, const std::string& language);
+                                     PromptDevice d, const PromptKeys& keys, std::uint16_t key, const std::string& language,
+                                     PadButton button = PadButton::kCircle, const std::string& text_en = "Paint");
+    // (records3: the RECORDS page's "Boards" prompt is this one with Square and its own word)
     // The text (tests): "Paint" in `language` (a disc code; else English)
     static std::string text(const std::string& language);
 
@@ -45,6 +47,8 @@ private:
         PromptKeys keys{};
         std::uint16_t key = 0;
         std::string language;
+        PadButton button = PadButton::kCircle;   // records3
+        std::string text;
         bool operator==(const Key&) const = default;
     } built_key_;
     std::shared_ptr<const HostUi> built_;

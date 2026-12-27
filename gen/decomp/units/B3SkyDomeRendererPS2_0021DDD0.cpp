@@ -84,3 +84,4 @@ using namespace b3gen_B3SkyDomeRendererPS2_0021DDD0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021DDD0(b3host::gp<void> self) { self.cast<b3gen_B3SkyDomeRendererPS2_0021DDD0::CB3SkyDomeRenderer>()->EndRender(); }
+void b3direct_0021DDD0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SkyDomeRendererPS2_0021DDD0::CB3SkyDomeRenderer>()->EndRender(); }

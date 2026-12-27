@@ -110,9 +110,10 @@ using namespace b3gen_B3SoundCrashManager_0027F5E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027F5E0(b3host::gp<void> self, bool a0, int a1, b3host::gp<void> a2, float a3) { self.cast<b3gen_B3SoundCrashManager_0027F5E0::CB3SoundCrashManager>()->PropImpact(a0, static_cast<EB3PropType>(a1), *a2.cast<::GtMathPs2::CGtV3d>(), ps2f(a3)); }
+void b3direct_0027F5E0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, float a3) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; self.cast<b3gen_B3SoundCrashManager_0027F5E0::CB3SoundCrashManager>()->PropImpact(a0, static_cast<EB3PropType>(a1), *a2.cast<::GtMathPs2::CGtV3d>(), ps2f(a3)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashManager_0027F5E0[] = {
-    B3_NATIVE_ROW("PropImpact__20CB3SoundCrashManagerFb11EB3PropTypeQ29GtMathPs26CGtV3df", 0x0027F5E0u, 752u, b3gen_0027F5E0, matched),
+    B3_NATIVE_ROW_D("PropImpact__20CB3SoundCrashManagerFb11EB3PropTypeQ29GtMathPs26CGtV3df", 0x0027F5E0u, 752u, b3gen_0027F5E0, matched, b3direct_0027F5E0, "GIIPF:V"),
 };

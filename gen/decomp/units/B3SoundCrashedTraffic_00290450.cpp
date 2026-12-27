@@ -89,9 +89,10 @@ using namespace b3gen_B3SoundCrashedTraffic_00290450;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00290450(b3host::gp<void> self) { self.cast<b3gen_B3SoundCrashedTraffic_00290450::CB3SoundCrashedTraffic>()->Release(); }
+void b3direct_00290450(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundCrashedTraffic_00290450::CB3SoundCrashedTraffic>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundCrashedTraffic_00290450::CGtSoundBankManager::UnloadBank(b3gen_B3SoundCrashedTraffic_00290450::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::call_guest<decltype(UnloadBank(p0))>(0x00383FF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
-inline auto b3gen_B3SoundCrashedTraffic_00290450::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundCrashedTraffic_00290450::CGtSoundBankManager::UnloadBank(b3gen_B3SoundCrashedTraffic_00290450::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::guest_fn<decltype(UnloadBank(p0))(decltype(this), decltype(p0)), 0x00383FF0u>::call(this, p0); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
+inline auto b3gen_B3SoundCrashedTraffic_00290450::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv

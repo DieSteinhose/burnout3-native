@@ -161,15 +161,16 @@ using namespace b3gen_DeformBonnet__16CB3VehicleDeformFffb;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E39B0(b3host::gp<void> self, float a0, float a1, bool a2) { self.cast<b3gen_DeformBonnet__16CB3VehicleDeformFffb::CB3VehicleDeform>()->DeformBonnet(ps2f(a0), ps2f(a1), a2); }
+void b3direct_003E39B0(const void* self_d, float a0, float a1, std::uint64_t a2_d) { b3host::hp self{self_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); self.cast<b3gen_DeformBonnet__16CB3VehicleDeformFffb::CB3VehicleDeform>()->DeformBonnet(ps2f(a0), ps2f(a1), a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_DeformBonnet__16CB3VehicleDeformFffb::CB3VehicleDeform::GetIKAngles(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2, b3host::ps2f* p3, b3host::ps2f* p4, b3host::ps2f* p5, b3host::ps2f* p6) -> decltype(GetIKAngles(p0, p1, p2, p3, p4, p5, p6)) { return b3host::call_guest<decltype(GetIKAngles(p0, p1, p2, p3, p4, p5, p6))>(0x003E4AA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5), b3host::stub_arg<decltype(p6)>(p6)); }   // GetIKAngles__16CB3VehicleDeformFfffPfPfPfPf
-inline auto b3gen_DeformBonnet__16CB3VehicleDeformFffb::CB3VehicleDeform::GetNewBonnetLengths(b3host::ps2f p0, bool p1, b3host::ps2f* p2, b3host::ps2f* p3) -> decltype(GetNewBonnetLengths(p0, p1, p2, p3)) { return b3host::call_guest<decltype(GetNewBonnetLengths(p0, p1, p2, p3))>(0x003E4BD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf
+inline auto b3gen_DeformBonnet__16CB3VehicleDeformFffb::CB3VehicleDeform::GetIKAngles(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2, b3host::ps2f* p3, b3host::ps2f* p4, b3host::ps2f* p5, b3host::ps2f* p6) -> decltype(GetIKAngles(p0, p1, p2, p3, p4, p5, p6)) { return b3host::guest_fn<decltype(GetIKAngles(p0, p1, p2, p3, p4, p5, p6))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5), decltype(p6)), 0x003E4AA0u>::call(this, p0, p1, p2, p3, p4, p5, p6); }   // GetIKAngles__16CB3VehicleDeformFfffPfPfPfPf
+inline auto b3gen_DeformBonnet__16CB3VehicleDeformFffb::CB3VehicleDeform::GetNewBonnetLengths(b3host::ps2f p0, bool p1, b3host::ps2f* p2, b3host::ps2f* p3) -> decltype(GetNewBonnetLengths(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(GetNewBonnetLengths(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003E4BD0u>::call(this, p0, p1, p2, p3); }   // GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DeformBonnet__16CB3VehicleDeformFffb[] = {
-    B3_NATIVE_ROW("DeformBonnet__16CB3VehicleDeformFffb", 0x003E39B0u, 4336u, b3gen_003E39B0, nonmatching),
+    B3_NATIVE_ROW_D("DeformBonnet__16CB3VehicleDeformFffb", 0x003E39B0u, 4336u, b3gen_003E39B0, nonmatching, b3direct_003E39B0, "GFFI:V"),
 };

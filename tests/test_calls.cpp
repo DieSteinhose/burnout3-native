@@ -28,6 +28,11 @@
 using namespace b3host;
 
 namespace {
+// perfcalls: these tests read NativeOverride::nested_calls, counted only when a reader asks (b3host::set_count_nested)
+[[maybe_unused]] const bool g_count_on = (b3host::set_count_nested(true), true);
+}  // namespace
+
+namespace {
 struct V { float x, y, z, w; };
 struct I2 { int a, b; };
 struct I3 { int a, b, c; };
@@ -304,7 +309,7 @@ TEST(vcall_through_mwcc_vtable) {   // vptr at +0xC (K's first virtual), slot 0 
 // ---- guest -> native, and the override table ----
 TEST(guest_calls_native_entries) {
     Rig r;
-    std::atomic<bool> on[4] = {true, true, true, true};
+    b3host::RowFlag on[4] = {true, true, true, true};
     std::atomic<std::uint64_t> nested[4] = {};
     const NativeOverride table[] = {
         {r["ext_mix__Fifififififififififif"], &native_entry<&host_mix>, 0, &on[0], &nested[0]},
@@ -328,7 +333,7 @@ TEST(guest_calls_native_entries) {
 }
 TEST(call_guest_prefers_enabled_native_override) {   // b3host::NativeOverride: the dispatch call_guest/gfn/vcall share
     Rig r;
-    std::atomic<bool> on{true};
+    b3host::RowFlag on{true};
     std::atomic<std::uint64_t> nested{0};
     const NativeOverride table[] = {{r["Get__1KFi"], &native_entry<&host_get>, 7, &on, &nested}};
     set_native_overrides(table, 1);
@@ -369,13 +374,69 @@ TEST(call_guest_passes_unset_argument_registers_through) {
     CHECK(static_cast<int>(res.v0.w[0]) == 105);
     CHECK(detail::t_incoming == nullptr);           // restored after the entry
     // a nested native override entered through dispatch sees its own entry registers, not the outer ones
-    std::atomic<bool> on{true};
+    b3host::RowFlag on{true};
     std::atomic<std::uint64_t> nested{0};
     const NativeOverride table[] = {{0x00123400u, &native_entry<&host_passthrough>, 1, &on, &nested}};
     set_native_overrides(table, 1);
     CHECK(call_guest<int>(0x00123400u, gp<void>::from_raw(obj), 7) == 107);   // dispatch -> native -> guest
     CHECK(nested.load() == 1);
     set_native_overrides(nullptr, 0);
+}
+
+// perf (row cache): a call site with a constant address (guest_fn) keeps its table row, looked up again when
+// set_native_overrides replaces the table; it answers as the run-time lookup does
+int host_plus1(int a) { return a + 1; }
+int host_plus2(int a) { return a + 2; }
+TEST(guest_fn_site_row_follows_the_table) {
+    Rig r;
+    b3host::RowFlag on{true};
+    std::atomic<std::uint64_t> nested{0};
+    const NativeOverride ta[] = {{0x00123400u, &native_entry<&host_plus1>, 1, &on, &nested}};
+    const NativeOverride tb[] = {{0x00123400u, &native_entry<&host_plus2>, 1, &on, &nested}};
+    using F = guest_fn<int(int), 0x00123400u>;
+    set_native_overrides(ta, 1);
+    CHECK(F::call(5) == 6);
+    CHECK(F::call(6) == 7);                         // the kept row
+    set_native_overrides(tb, 1);                    // a new table: the site's row looked up again
+    CHECK(F::call(5) == 7);
+    CHECK(call_guest<int>(0x00123400u, 5) == 7);   // the run-time lookup's answer
+    CHECK(nested.load() == 4);                      // each call ran a row (this file counts: set_count_nested)
+    set_native_overrides(nullptr, 0);
+}
+
+// vcallcache: native_override's run-time answer kept per address (host.h) is the lookup's at every moment -- a row
+// switched off and on, two addresses sharing a slot, a replaced (smaller) table, an address with no row
+TEST(run_time_override_cache_answers_as_the_lookup) {
+    Rig r;
+    const gaddr a = 0x00123400u;
+    gaddr b = a + 4;   // an address whose slot is a's
+    while (detail::override_cache_slot(b) != detail::override_cache_slot(a)) b += 4;
+    b3host::RowFlag on_a{true}, on_b{true};
+    std::atomic<std::uint64_t> nested{0};
+    const NativeOverride t2[] = {{a, &native_entry<&host_plus1>, 1, &on_a, &nested}, {b, &native_entry<&host_plus2>, 1, &on_b, &nested}};
+    set_native_overrides(t2, 2);
+    for (int k = 0; k < 3; ++k) {   // alternating: each evicts the other
+        CHECK(native_override(a) == &t2[0]);
+        CHECK(native_override(b) == &t2[1]);
+        CHECK(call_guest<int>(a, 5) == 6);
+        CHECK(call_guest<int>(b, 5) == 7);
+    }
+    CHECK(native_override(a) == &t2[0]);
+    CHECK(native_override(a) == &t2[0]);            // a hit
+    on_a = false;                                    // switched off: the kept answer is not used
+    CHECK(native_override(a) == nullptr);
+    CHECK(native_override(a) == nullptr);
+    on_a = true;
+    CHECK(native_override(a) == &t2[0]);
+    CHECK(native_override(0x00200000u) == nullptr);   // no row (not kept)
+    CHECK(native_override(0x00200000u) == nullptr);
+    const NativeOverride t1[] = {{b, &native_entry<&host_plus1>, 1, &on_b, &nested}};
+    set_native_overrides(t1, 1);                     // a smaller table: row 2 is gone, b is row 1
+    CHECK(native_override(a) == nullptr);
+    CHECK(native_override(b) == &t1[0]);
+    CHECK(call_guest<int>(b, 5) == 6);
+    set_native_overrides(nullptr, 0);
+    CHECK(native_override(b) == nullptr);
 }
 
 #ifdef HAVE_GEN_CALLS
@@ -394,7 +455,7 @@ TEST(generated_nonleaf_vs_retail) {
     std::mt19937 rng(7);
     auto both32 = [&](gaddr a, std::uint32_t v) { ref.poke32(a, v); ours.poke32(a, v); };
     auto bothf = [&](gaddr a, float f) { both32(a, std::bit_cast<std::uint32_t>(f)); };
-    std::atomic<bool> on{false};
+    b3host::RowFlag on{false};
     std::atomic<std::uint64_t> nested{0};
     const NativeOverride table[] = {{0x00147D00u, &native_entry<&b3gen_00147D00>, 98, &on, &nested}};
     set_native_overrides(table, 1);

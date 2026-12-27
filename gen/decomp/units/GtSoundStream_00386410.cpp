@@ -90,9 +90,10 @@ using namespace b3gen_GtSoundStream_00386410;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00386410(b3host::gp<void> self) { self.cast<b3gen_GtSoundStream_00386410::CGtSoundStream>()->Update(); }
+void b3direct_00386410(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtSoundStream_00386410::CGtSoundStream>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundStream_00386410::CGtSoundStream::ApplyVolumesAndPitch() -> decltype(ApplyVolumesAndPitch()) { return b3host::call_guest<decltype(ApplyVolumesAndPitch())>(0x00386130u, b3host::ptr_arg(this)); }   // ApplyVolumesAndPitch__14CGtSoundStreamFv
-inline auto b3gen_GtSoundStream_00386410::CGtVideoDecoder::SetExternalSync(b3host::ps2f p0) -> decltype(SetExternalSync(p0)) { return b3host::call_guest<decltype(SetExternalSync(p0))>(0x00324F30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetExternalSync__15CGtVideoDecoderFf
+inline auto b3gen_GtSoundStream_00386410::CGtSoundStream::ApplyVolumesAndPitch() -> decltype(ApplyVolumesAndPitch()) { return b3host::guest_fn<decltype(ApplyVolumesAndPitch())(decltype(this)), 0x00386130u>::call(this); }   // ApplyVolumesAndPitch__14CGtSoundStreamFv
+inline auto b3gen_GtSoundStream_00386410::CGtVideoDecoder::SetExternalSync(b3host::ps2f p0) -> decltype(SetExternalSync(p0)) { return b3host::guest_fn<decltype(SetExternalSync(p0))(decltype(this), decltype(p0)), 0x00324F30u>::call(this, p0); }   // SetExternalSync__15CGtVideoDecoderFf

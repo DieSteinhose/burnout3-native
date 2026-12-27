@@ -116,16 +116,17 @@ using namespace b3gen_B3StreamManager_003C3430;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003C3430(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<b3gen_B3StreamManager_003C3430::CB3StreamManager>()->Prepare(a0); }
+std::uint64_t b3direct_003C3430(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3StreamManager_003C3430::CB3StreamManager>()->Prepare(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3StreamManager_003C3430::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::call_guest<decltype(GetTrackIndexFromID(p0))>(0x002518E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetTrackIndexFromID__12CB3TrackListFUl
-inline auto b3gen_B3StreamManager_003C3430::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::call_guest<decltype(CreateTrackPathFromIndex(p0, p1, p2))>(0x00251A30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
-inline auto b3gen_B3StreamManager_003C3430::CGTFileSystem::Open(char const* p0, unsigned int p1) -> decltype(Open(p0, p1)) { return b3host::call_guest<decltype(Open(p0, p1))>(0x00212890u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Open__13CGTFileSystemFPCcUi
+inline auto b3gen_B3StreamManager_003C3430::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::guest_fn<decltype(GetTrackIndexFromID(p0))(decltype(this), decltype(p0)), 0x002518E0u>::call(this, p0); }   // GetTrackIndexFromID__12CB3TrackListFUl
+inline auto b3gen_B3StreamManager_003C3430::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::guest_fn<decltype(CreateTrackPathFromIndex(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00251A30u>::call(this, p0, p1, p2); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
+inline auto b3gen_B3StreamManager_003C3430::CGTFileSystem::Open(char const* p0, unsigned int p1) -> decltype(Open(p0, p1)) { return b3host::guest_fn<decltype(Open(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00212890u>::call(this, p0, p1); }   // Open__13CGTFileSystemFPCcUi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StreamManager_003C3430[] = {
-    B3_NATIVE_ROW("Prepare__16CB3StreamManagerFUl", 0x003C3430u, 296u, b3gen_003C3430, matched),
+    B3_NATIVE_ROW_D("Prepare__16CB3StreamManagerFUl", 0x003C3430u, 296u, b3gen_003C3430, matched, b3direct_003C3430, "GI:I"),
 };

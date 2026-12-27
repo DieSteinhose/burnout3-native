@@ -49,6 +49,9 @@ Version as_running(Version v);
 bool is_newer(std::string_view tag, std::string_view running);
 
 // ---- JSON (a small reader for the API's answer: UTF-8, objects, arrays, strings with escapes, numbers, literals) ----
+// An object's member is its own struct, not std::pair<std::string, Json>: a pair of the type being defined is refused
+// by clang with libstdc++ 15 (std::pair's traits want the type complete); a vector of a declared struct is allowed.
+struct JsonMember;
 struct Json {
     enum class Kind : std::uint8_t { kNull, kBool, kNumber, kString, kArray, kObject };
     Kind kind = Kind::kNull;
@@ -56,9 +59,15 @@ struct Json {
     double n = 0;
     std::string s;                                       // kString (UTF-8, escapes resolved)
     std::vector<Json> items;                             // kArray
-    std::vector<std::pair<std::string, Json>> members;   // kObject, in the text's order
+    std::vector<JsonMember> members;                     // kObject, in the text's order
     const Json* get(std::string_view key) const;         // an object's member (the first of that name); nullptr: none
     const std::string* str(std::string_view key) const;  // ... when it is a string
+};
+struct JsonMember {
+    std::string key;
+    Json value;
+    JsonMember() = default;
+    JsonMember(std::string k, Json v) : key(std::move(k)), value(std::move(v)) {}
 };
 // nullopt (why: where and what) on a syntax error, nesting deeper than 64 or trailing text
 std::optional<Json> parse_json(std::string_view text, std::string* why = nullptr);

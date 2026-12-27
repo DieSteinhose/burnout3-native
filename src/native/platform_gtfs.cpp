@@ -27,11 +27,18 @@
 #include "platform.h"
 #include "platform_charge.h"
 #include "platform_disc.h"
+#include "kept_files.h"
+#include "read_ahead.h"   // discahead
+#include "preload.h"      // audit34
 #include "platform_sif.h"
 
 #include "b3host/call.h"
 #include "b3host/native_backend.h"
 
+#include <cctype>
+#include <chrono>
+#include <memory>
+#include <map>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -94,11 +101,73 @@ constexpr std::uint32_t kFileStride = 0x38, kSector = 0x800u;
 
 // ======================================================================================================== the drive
 struct Slot {
-    disc::File file;
+    std::shared_ptr<const disc::File> file;   // perfhandles: shared with the kept files below (null: closed)
     std::uint32_t sector = 0;   // the next sector a read takes
+    disc::ReadAhead ahead;      // discahead: a file read in sequence (a movie, a stream) has its next block read ahead
+    std::shared_ptr<disc::Preloader::Entry> whole;   // audit34: the file read whole on a worker (null: read as before)
+    bool open() const { return file && file->is_open(); }
 };
+std::string name_of(const disc::File& f) {   // (the log: the file's name only)
+    const std::size_t k = f.host_path.find_last_of("/\\");
+    return k == std::string::npos ? f.host_path : f.host_path.substr(k + 1);
+}
 std::vector<Slot> g_slots;
-std::uint32_t sector_count(const Slot& s) { return static_cast<std::uint32_t>((s.file.size + kSector - 1) / kSector); }
+GtfsStats g_stats;   // audit34
+std::uint64_t now_ns() {
+    return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+}
+std::uint32_t sector_count(const Slot& s) { return static_cast<std::uint32_t>((s.file->size + kSector - 1) / kSector); }
+
+// perfhandles (2026-12-16) / streamslow: the files the game opened, kept open by their resolved host path, a host file
+// checked for a change at each open (src/native/kept_files.h: a file replaced while the game runs is opened again, as
+// before perfhandles). Reads are positional (pread / OVERLAPPED: a slot's read-ahead worker and another slot may read
+// one file), so slots may share one.
+KeptFiles<disc::File> g_kept([](const std::string& host) -> std::shared_ptr<disc::File> {
+    auto f = std::make_shared<disc::File>();
+    return f->open_host(host) ? f : nullptr;
+}, 128);
+std::shared_ptr<const disc::File> open_kept(const std::string& name) {
+    const std::string host = disc::resolve(name);
+    if (host.empty()) return nullptr;
+    // (a check: B3_KEPT_FILES=0 opens each file at each open, as before perfhandles)
+    static const bool keep = [] { const char* e = std::getenv("B3_KEPT_FILES"); return !(e && *e == '0'); }();
+    if (!keep) {
+        auto f = std::make_shared<disc::File>();
+        return f->open_host(host) ? f : nullptr;
+    }
+    return g_kept.open(host);
+}
+
+// audit34 (preload.h): the drive's files read whole on a worker -- every file but the streams (the movies and RW
+// Audio's banks: read in sequence, discahead's) -- and the rest of a load's set started with its first file. A track's
+// load opens its folder's Gamedata.bgd, enviro.dat, static.dat, streamed.dat in that order (the golden runs' SIF logs);
+// the front end's backdrop track only enviro.dat and static.dat: so Gamedata.bgd starts the other three, enviro.dat
+// static.dat. Each by the name the game would use, resolved as its open would be (overlay, alias).
+disc::Preloader g_pre;
+bool preloadable(const std::string& name) {
+    std::string ext = name.size() > 4 ? name.substr(name.size() - 4) : name;
+    for (char& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return ext != ".m2v" && ext != ".rws" && ext != ".pss";
+}
+std::shared_ptr<disc::Preloader::Entry> preload(const std::shared_ptr<const disc::File>& f) {
+    // (readfix2 [33]: tied to the file's size and last change -- a file replaced while the game runs read anew)
+    return g_pre.start(f->host_path, f->size, [f](std::uint64_t off, void* dst, std::size_t n) { return f->file.read_at(off, dst, n); },
+                       g_kept.change(f->host_path));
+}
+void preload_set(const std::string& name) {   // the rest of the load's set, from the file the game opened
+    const std::size_t k = name.find_last_of("\\/");
+    if (k == std::string::npos) return;
+    std::string base = name.substr(k + 1);
+    for (char& c : base) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    static const char* const kAfterGamedata[] = {"enviro.dat", "static.dat", "streamed.dat"};
+    static const char* const kAfterEnviro[] = {"static.dat"};
+    const char* const* next = nullptr;
+    std::size_t count = 0;
+    if (base == "gamedata.bgd") next = kAfterGamedata, count = 3;
+    else if (base == "enviro.dat") next = kAfterEnviro, count = 1;
+    for (std::size_t i = 0; i < count; ++i)
+        if (const auto f = open_kept(name.substr(0, k + 1) + next[i])) preload(f);
+}
 
 void log_request(std::uint32_t fno, std::uint32_t send_size, std::uint32_t recv_size) {
     if (std::FILE* f = sif_log())
@@ -112,7 +181,7 @@ void complete(std::uint32_t handle) {
     sif::queue_cmd_reply(4, packet, sizeof packet);
 }
 Slot& slot(std::uint32_t handle, const char* what) {
-    if (handle >= g_slots.size() || !g_slots[handle].file.is_open())
+    if (handle >= g_slots.size() || !g_slots[handle].open())
         stub_unexpected(what, "handle " + std::to_string(handle) + " is not an open file (the game would wait for ever)");
     return g_slots[handle];
 }
@@ -126,15 +195,23 @@ void drive_init(std::uint32_t files, gaddr path) {
 void drive_open(const std::string& name) {
     b3host::fill_guest(kResults, 0, 16);
     std::uint32_t h = 0;
-    while (h < g_slots.size() && g_slots[h].file.is_open()) ++h;
+    while (h < g_slots.size() && g_slots[h].open()) ++h;
     // mac5: B3NATIVE_GTFS_FAIL=<text>: an open of a name containing it fails as a missing file (diagnostics: the car
     // select's static when a car never loads)
     static const char* const fail = std::getenv("B3NATIVE_GTFS_FAIL");
     const bool failed = fail && *fail && name.find(fail) != std::string::npos;
-    if (h < g_slots.size() && !failed && g_slots[h].file.open(name)) {
+    const std::uint64_t t0 = now_ns();
+    const bool opened = h < g_slots.size() && !failed && (g_slots[h].file = open_kept(name)) != nullptr;
+    ++g_stats.opens;
+    g_stats.open_ns += now_ns() - t0;
+    if (opened) {
         g_slots[h].sector = 0;
+        if (preloadable(name)) {   // audit34: read whole on a worker, and the rest of the load's set started
+            g_slots[h].whole = preload(g_slots[h].file);
+            preload_set(name);
+        }
         st(kResults, h);
-        st(kResults + 4, static_cast<std::uint32_t>(g_slots[h].file.size));
+        st(kResults + 4, static_cast<std::uint32_t>(g_slots[h].file->size));
         st(kResults + 8, sector_count(g_slots[h]));
     } else {
         st(kResults, 0xFFFFFFFFu);
@@ -143,7 +220,7 @@ void drive_open(const std::string& name) {
     if (std::FILE* f = sif_log()) {   // the name, the answer and the game's call chain to the open
         const bool ok = static_cast<std::int32_t>(ld(kResults)) >= 0;
         std::fprintf(f, "O %s -> %s size %llu; chain", name.c_str(), ok ? "ok" : "-1",
-                     static_cast<unsigned long long>(ok ? g_slots[h].file.size : 0));
+                     static_cast<unsigned long long>(ok ? g_slots[h].file->size : 0));
         for (unsigned k = 0; k < b3host::native_chain::t_depth && k < b3host::native_chain::kMax; ++k)
             std::fprintf(f, " %08X", b3host::native_chain::t_chain[k]);
         std::fprintf(f, "\n");
@@ -155,9 +232,17 @@ void drive_read(std::uint32_t handle, std::uint32_t sectors, gaddr dst) {
     if (bytes > 0xFFFFFFFFull || !b3host::host_pointer(dst, static_cast<std::uint32_t>(bytes)))
         stub_unexpected("GTFS read", "a destination outside EE RAM (" + std::to_string(sectors) + " sectors)");
     const std::uint64_t at = static_cast<std::uint64_t>(s.sector) * kSector;
-    const std::uint64_t n = at < s.file.size ? std::min<std::uint64_t>(bytes, s.file.size - at) : 0;
+    const std::uint64_t n = at < s.file->size ? std::min<std::uint64_t>(bytes, s.file->size - at) : 0;
     auto* host = static_cast<std::uint8_t*>(b3host::host_pointer(dst, static_cast<std::uint32_t>(bytes)));
-    if (n) s.file.read(at, host, static_cast<std::size_t>(n));
+    // discahead (read_ahead.h): a read in sequence from the block a worker read ahead, the same bytes
+    const std::uint64_t t0 = now_ns();
+    if (n && s.whole && g_pre.copy(*s.whole, at, host, static_cast<std::size_t>(n))) {
+        // audit34: from the file read whole (the same bytes)
+    } else if (n) s.ahead.read(s.file->file, name_of(*s.file), s.file->size, at, host, static_cast<std::size_t>(n),
+                        [&s](std::uint64_t o, void* d, std::size_t k) { s.file->read(o, d, k); });
+    ++g_stats.reads;
+    g_stats.bytes += n;
+    g_stats.read_ns += now_ns() - t0;
     std::memset(host + n, 0, static_cast<std::size_t>(bytes - n));
     if (std::FILE* f = sif_log()) {   // mac5: the bytes read and their hash
         std::uint64_t h = 0xCBF29CE484222325ull;
@@ -175,7 +260,10 @@ void drive_seek(std::uint32_t handle, std::int32_t sector, std::uint32_t whence)
     complete(handle);
 }
 void drive_close(std::uint32_t handle) {
-    if (handle < g_slots.size()) g_slots[handle] = Slot{};
+    if (handle >= g_slots.size()) return;
+    if (g_slots[handle].file)
+        if (const std::string line = g_slots[handle].ahead.report(name_of(*g_slots[handle].file)); !line.empty()) std::printf("%s\n", line.c_str());
+    g_slots[handle] = Slot{};
 }
 
 // One request the retail code makes to the drive, in its place: the drive answers, and the RPC's virtual time is
@@ -420,6 +508,16 @@ void gtfs_abort(const CallArgs& a, CallResult& r) {
     charge(kSifSendCmd);
     st(kCmdHandle, static_cast<std::uint32_t>(id));
     ret32(r, 1);
+}
+
+GtfsStats gtfs_stats() {   // audit34
+    GtfsStats s = g_stats;
+    s.preloaded = g_pre.started();
+    s.preload_bytes = g_pre.bytes();
+    s.copies = g_pre.copies();
+    s.waits = g_pre.waits();
+    s.wait_ns = g_pre.waited_ns();
+    return s;
 }
 
 }  // namespace b3native::platform

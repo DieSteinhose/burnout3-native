@@ -617,45 +617,58 @@ using namespace b3gen_sce_libgraph;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00102380(short a0, short a1, short a2, short a3) { sceGsResetGraph(a0, a1, a2, a3); }
 static const bool b3reg_0_00102380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(short, short, short, short) -> decltype(sceGsResetGraph(std::declval<short>(), std::declval<short>(), std::declval<short>(), std::declval<short>()))>(&sceGsResetGraph)), 0x00102380u);   // native2: callback address
+void b3direct_00102380(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { const short a0 = b3host::detail::from_image<short>(a0_d); const short a1 = b3host::detail::from_image<short>(a1_d); const short a2 = b3host::detail::from_image<short>(a2_d); const short a3 = b3host::detail::from_image<short>(a3_d); sceGsResetGraph(a0, a1, a2, a3); }
 b3host::gp<void> b3gen_00102510() { return b3host::gp<void>(sceGsGetGParam()); }
 static const bool b3reg_0_00102510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceGsGetGParam())>(&sceGsGetGParam)), 0x00102510u);   // native2: callback address
+const void* b3direct_00102510() { return b3host::hptr(sceGsGetGParam()); }
 void b3gen_00102520() { sceGsResetPath(); }
 static const bool b3reg_0_00102520 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceGsResetPath())>(&sceGsResetPath)), 0x00102520u);   // native2: callback address
+void b3direct_00102520() { sceGsResetPath(); }
 int b3gen_00102588() { return checkModelVersion(); }
 static const bool b3reg_0_00102588 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(checkModelVersion())>(&checkModelVersion)), 0x00102588u);   // native2: callback address
+std::uint64_t b3direct_00102588() { return b3host::detail::image_of<int>(static_cast<int>(checkModelVersion())); }
 void b3gen_00102638(b3host::gp<void> a0, short a1, short a2, short a3, short a4, short a5) { sceGsDefDispEnv(a0.cast<UnkStruct_sceGsDispEnv>(), a1, a2, a3, a4, a5); }
 static const bool b3reg_0_00102638 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceGsDispEnv *, short, short, short, short, short) -> decltype(sceGsDefDispEnv(std::declval<UnkStruct_sceGsDispEnv *>(), std::declval<short>(), std::declval<short>(), std::declval<short>(), std::declval<short>(), std::declval<short>()))>(&sceGsDefDispEnv)), 0x00102638u);   // native2: callback address
+void b3direct_00102638(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; const short a1 = b3host::detail::from_image<short>(a1_d); const short a2 = b3host::detail::from_image<short>(a2_d); const short a3 = b3host::detail::from_image<short>(a3_d); const short a4 = b3host::detail::from_image<short>(a4_d); const short a5 = b3host::detail::from_image<short>(a5_d); sceGsDefDispEnv(a0.cast<UnkStruct_sceGsDispEnv>(), a1, a2, a3, a4, a5); }
 void b3gen_001029B0(b3host::gp<void> a0) { sceGsPutDispEnv(a0.cast<UnkStruct_sceGsDispEnv>()); }
 static const bool b3reg_0_001029B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceGsDispEnv *) -> decltype(sceGsPutDispEnv(std::declval<UnkStruct_sceGsDispEnv *>()))>(&sceGsPutDispEnv)), 0x001029B0u);   // native2: callback address
+void b3direct_001029B0(const void* a0_d) { b3host::hp a0{a0_d}; sceGsPutDispEnv(a0.cast<UnkStruct_sceGsDispEnv>()); }
 short b3gen_00102A70(short a0, short a1, short a2) { return sceGszbufaddr(a0, a1, a2); }
 static const bool b3reg_0_00102A70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(short, short, short) -> decltype(sceGszbufaddr(std::declval<short>(), std::declval<short>(), std::declval<short>()))>(&sceGszbufaddr)), 0x00102A70u);   // native2: callback address
+std::uint64_t b3direct_00102A70(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const short a0 = b3host::detail::from_image<short>(a0_d); const short a1 = b3host::detail::from_image<short>(a1_d); const short a2 = b3host::detail::from_image<short>(a2_d); return b3host::detail::image_of<short>(static_cast<short>(sceGszbufaddr(a0, a1, a2))); }
 int b3gen_00102B38(b3host::gp<void> a0, short a1, short a2, short a3, short a4, short a5) { return sceGsSetDefDrawEnv(a0.cast<UnkStruct_sceGsDrawEnv>(), a1, a2, a3, a4, a5); }
 static const bool b3reg_0_00102B38 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceGsDrawEnv *, short, short, short, short, short) -> decltype(sceGsSetDefDrawEnv(std::declval<UnkStruct_sceGsDrawEnv *>(), std::declval<short>(), std::declval<short>(), std::declval<short>(), std::declval<short>(), std::declval<short>()))>(&sceGsSetDefDrawEnv)), 0x00102B38u);   // native2: callback address
+std::uint64_t b3direct_00102B38(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; const short a1 = b3host::detail::from_image<short>(a1_d); const short a2 = b3host::detail::from_image<short>(a2_d); const short a3 = b3host::detail::from_image<short>(a3_d); const short a4 = b3host::detail::from_image<short>(a4_d); const short a5 = b3host::detail::from_image<short>(a5_d); return b3host::detail::image_of<int>(static_cast<int>(sceGsSetDefDrawEnv(a0.cast<UnkStruct_sceGsDrawEnv>(), a1, a2, a3, a4, a5))); }
 int b3gen_00102D20(b3host::gp<void> a0) { return sceGsPutDrawEnv(a0.cast<void>()); }
 static const bool b3reg_0_00102D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(sceGsPutDrawEnv(std::declval<void *>()))>(&sceGsPutDrawEnv)), 0x00102D20u);   // native2: callback address
+std::uint64_t b3direct_00102D20(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(sceGsPutDrawEnv(a0.cast<void>()))); }
 int b3gen_00102E08(int a0) { return sceGsSyncV(a0); }
 static const bool b3reg_0_00102E08 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceGsSyncV(std::declval<int>()))>(&sceGsSyncV)), 0x00102E08u);   // native2: callback address
+std::uint64_t b3direct_00102E08(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceGsSyncV(a0))); }
 int b3gen_00102EA0(int a0, unsigned short a1) { return sceGsSyncPath(a0, a1); }
 static const bool b3reg_0_00102EA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned short) -> decltype(sceGsSyncPath(std::declval<int>(), std::declval<unsigned short>()))>(&sceGsSyncPath)), 0x00102EA0u);   // native2: callback address
+std::uint64_t b3direct_00102EA0(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(sceGsSyncPath(a0, a1))); }
 int b3gen_00103988(b3host::gp<void> a0, short a1, short a2, short a3, short a4, short a5) { return sceGsSetDefDrawEnv2(a0.cast<UnkStruct_sceGsDrawEnv>(), a1, a2, a3, a4, a5); }
 static const bool b3reg_0_00103988 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceGsDrawEnv *, short, short, short, short, short) -> decltype(sceGsSetDefDrawEnv2(std::declval<UnkStruct_sceGsDrawEnv *>(), std::declval<short>(), std::declval<short>(), std::declval<short>(), std::declval<short>(), std::declval<short>()))>(&sceGsSetDefDrawEnv2)), 0x00103988u);   // native2: callback address
+std::uint64_t b3direct_00103988(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; const short a1 = b3host::detail::from_image<short>(a1_d); const short a2 = b3host::detail::from_image<short>(a2_d); const short a3 = b3host::detail::from_image<short>(a3_d); const short a4 = b3host::detail::from_image<short>(a4_d); const short a5 = b3host::detail::from_image<short>(a5_d); return b3host::detail::image_of<int>(static_cast<int>(sceGsSetDefDrawEnv2(a0.cast<UnkStruct_sceGsDrawEnv>(), a1, a2, a3, a4, a5))); }
 int b3gen_00103B68(b3host::gp<void> a0, int a1) { return sceGsSwapDBuffDc(a0.cast<void>(), a1); }
 static const bool b3reg_0_00103B68 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int) -> decltype(sceGsSwapDBuffDc(std::declval<void *>(), std::declval<int>()))>(&sceGsSwapDBuffDc)), 0x00103B68u);   // native2: callback address
+std::uint64_t b3direct_00103B68(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(sceGsSwapDBuffDc(a0.cast<void>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libgraph[] = {
-    B3_NATIVE_ROW("sceGsResetGraph", 0x00102380u, 400u, b3gen_00102380, sce),
-    B3_NATIVE_ROW("sceGsGetGParam", 0x00102510u, 12u, b3gen_00102510, sce),
-    B3_NATIVE_ROW("sceGsResetPath", 0x00102520u, 104u, b3gen_00102520, sce),
-    B3_NATIVE_ROW("checkModelVersion", 0x00102588u, 160u, b3gen_00102588, sce),
-    B3_NATIVE_ROW("sceGsDefDispEnv", 0x00102638u, 884u, b3gen_00102638, sce),
-    B3_NATIVE_ROW("sceGsPutDispEnv", 0x001029B0u, 188u, b3gen_001029B0, sce),
-    B3_NATIVE_ROW("sceGszbufaddr", 0x00102A70u, 200u, b3gen_00102A70, sce),
-    B3_NATIVE_ROW("sceGsSetDefDrawEnv", 0x00102B38u, 484u, b3gen_00102B38, sce),
-    B3_NATIVE_ROW("sceGsPutDrawEnv", 0x00102D20u, 232u, b3gen_00102D20, sce),
-    B3_NATIVE_ROW("sceGsSyncV", 0x00102E08u, 148u, b3gen_00102E08, sce),
-    B3_NATIVE_ROW("sceGsSyncPath", 0x00102EA0u, 788u, b3gen_00102EA0, sce),
-    B3_NATIVE_ROW("sceGsSetDefDrawEnv2", 0x00103988u, 480u, b3gen_00103988, sce),
-    B3_NATIVE_ROW("sceGsSwapDBuffDc", 0x00103B68u, 92u, b3gen_00103B68, sce),
+    B3_NATIVE_ROW_D("sceGsResetGraph", 0x00102380u, 400u, b3gen_00102380, sce, b3direct_00102380, "IIII:V"),
+    B3_NATIVE_ROW_D("sceGsGetGParam", 0x00102510u, 12u, b3gen_00102510, sce, b3direct_00102510, ":P"),
+    B3_NATIVE_ROW_D("sceGsResetPath", 0x00102520u, 104u, b3gen_00102520, sce, b3direct_00102520, ":V"),
+    B3_NATIVE_ROW_D("checkModelVersion", 0x00102588u, 160u, b3gen_00102588, sce, b3direct_00102588, ":I"),
+    B3_NATIVE_ROW_D("sceGsDefDispEnv", 0x00102638u, 884u, b3gen_00102638, sce, b3direct_00102638, "PIIIII:V"),
+    B3_NATIVE_ROW_D("sceGsPutDispEnv", 0x001029B0u, 188u, b3gen_001029B0, sce, b3direct_001029B0, "P:V"),
+    B3_NATIVE_ROW_D("sceGszbufaddr", 0x00102A70u, 200u, b3gen_00102A70, sce, b3direct_00102A70, "III:I"),
+    B3_NATIVE_ROW_D("sceGsSetDefDrawEnv", 0x00102B38u, 484u, b3gen_00102B38, sce, b3direct_00102B38, "PIIIII:I"),
+    B3_NATIVE_ROW_D("sceGsPutDrawEnv", 0x00102D20u, 232u, b3gen_00102D20, sce, b3direct_00102D20, "G:I"),
+    B3_NATIVE_ROW_D("sceGsSyncV", 0x00102E08u, 148u, b3gen_00102E08, sce, b3direct_00102E08, "I:I"),
+    B3_NATIVE_ROW_D("sceGsSyncPath", 0x00102EA0u, 788u, b3gen_00102EA0, sce, b3direct_00102EA0, "II:I"),
+    B3_NATIVE_ROW_D("sceGsSetDefDrawEnv2", 0x00103988u, 480u, b3gen_00103988, sce, b3direct_00103988, "PIIIII:I"),
+    B3_NATIVE_ROW_D("sceGsSwapDBuffDc", 0x00103B68u, 92u, b3gen_00103B68, sce, b3direct_00103B68, "GI:I"),
 };

@@ -51,15 +51,18 @@ using namespace b3gen_B3Strings;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00271A50(b3host::gp<void> a0) { func_00271A50(a0.cast<UnkStruct_00271A50>()); }
 static const bool b3reg_0_00271A50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00271A50 *) -> decltype(func_00271A50(std::declval<UnkStruct_00271A50 *>()))>(&func_00271A50)), 0x00271A50u);   // native2: callback address
+void b3direct_00271A50(const void* a0_d) { b3host::hp a0{a0_d}; func_00271A50(a0.cast<UnkStruct_00271A50>()); }
 void b3gen_00271A10(b3host::gp<void> a0) { func_00271A10(a0.cast<UnkStruct_00271A10>()); }
 static const bool b3reg_0_00271A10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00271A10 *) -> decltype(func_00271A10(std::declval<UnkStruct_00271A10 *>()))>(&func_00271A10)), 0x00271A10u);   // native2: callback address
+void b3direct_00271A10(const void* a0_d) { b3host::hp a0{a0_d}; func_00271A10(a0.cast<UnkStruct_00271A10>()); }
 int b3gen_00271A60(b3host::gp<void> a0, int a1) { return func_00271A60(a0.cast<UnkStruct_00271A60>(), a1); }
 static const bool b3reg_0_00271A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00271A60 *, int) -> decltype(func_00271A60(std::declval<UnkStruct_00271A60 *>(), std::declval<int>()))>(&func_00271A60)), 0x00271A60u);   // native2: callback address
+std::uint64_t b3direct_00271A60(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_00271A60(a0.cast<UnkStruct_00271A60>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Strings[] = {
-    B3_NATIVE_ROW("func_00271A50", 0x00271A50u, 8u, b3gen_00271A50, matched),
-    B3_NATIVE_ROW("func_00271A10", 0x00271A10u, 8u, b3gen_00271A10, matched),
-    B3_NATIVE_ROW("func_00271A60", 0x00271A60u, 20u, b3gen_00271A60, matched),
+    B3_NATIVE_ROW_D("func_00271A50", 0x00271A50u, 8u, b3gen_00271A50, matched, b3direct_00271A50, "P:V"),
+    B3_NATIVE_ROW_D("func_00271A10", 0x00271A10u, 8u, b3gen_00271A10, matched, b3direct_00271A10, "P:V"),
+    B3_NATIVE_ROW_D("func_00271A60", 0x00271A60u, 20u, b3gen_00271A60, matched, b3direct_00271A60, "PI:I"),
 };

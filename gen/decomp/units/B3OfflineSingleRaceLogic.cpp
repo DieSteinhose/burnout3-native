@@ -268,26 +268,37 @@ int CB3OfflineSingleRaceLogic::GetHUDType()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00389A50(b3host::gp<void> a0, b3host::gp<void> a1) { func_00389A50(a0.cast<CB3StageLogic>(), a1.cast<UnkStruct_00389A50_a1>()); }
 static const bool b3reg_0_00389A50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3StageLogic *, UnkStruct_00389A50_a1 *) -> decltype(func_00389A50(std::declval<CB3StageLogic *>(), std::declval<UnkStruct_00389A50_a1 *>()))>(&func_00389A50)), 0x00389A50u);   // native2: callback address
+void b3direct_00389A50(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_00389A50(a0.cast<CB3StageLogic>(), a1.cast<UnkStruct_00389A50_a1>()); }
 void b3gen_00389A80(b3host::gp<void> a0, b3host::gp<void> a1) { func_00389A80(a0.cast<void>(), a1.cast<UnkStruct_00389A80_a1>()); }
 static const bool b3reg_0_00389A80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_00389A80_a1 *) -> decltype(func_00389A80(std::declval<void *>(), std::declval<UnkStruct_00389A80_a1 *>()))>(&func_00389A80)), 0x00389A80u);   // native2: callback address
+void b3direct_00389A80(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_00389A80(a0.cast<void>(), a1.cast<UnkStruct_00389A80_a1>()); }
 int b3gen_003897B0(b3host::gp<void> self) { return self.cast<CB3OfflineSingleRaceLogic>()->GetScoreModeFlags(); }
+std::uint64_t b3direct_003897B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3OfflineSingleRaceLogic>()->GetScoreModeFlags())); }
 int b3gen_003897C0() { return func_003897C0(); }
 static const bool b3reg_0_003897C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003897C0())>(&func_003897C0)), 0x003897C0u);   // native2: callback address
+std::uint64_t b3direct_003897C0() { return b3host::detail::image_of<int>(static_cast<int>(func_003897C0())); }
 int b3gen_003897D0() { return func_003897D0(); }
 static const bool b3reg_0_003897D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003897D0())>(&func_003897D0)), 0x003897D0u);   // native2: callback address
+std::uint64_t b3direct_003897D0() { return b3host::detail::image_of<int>(static_cast<int>(func_003897D0())); }
 bool b3gen_003897E0(b3host::gp<void> a0) { return func_003897E0(a0.cast<UnkStruct_003897E0>()); }
 static const bool b3reg_0_003897E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003897E0 *) -> decltype(func_003897E0(std::declval<UnkStruct_003897E0 *>()))>(&func_003897E0)), 0x003897E0u);   // native2: callback address
+std::uint64_t b3direct_003897E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_003897E0(a0.cast<UnkStruct_003897E0>()))); }
 int b3gen_00389820() { return func_00389820(); }
 static const bool b3reg_0_00389820 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00389820())>(&func_00389820)), 0x00389820u);   // native2: callback address
+std::uint64_t b3direct_00389820() { return b3host::detail::image_of<int>(static_cast<int>(func_00389820())); }
 void b3gen_003899E0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<CB3OfflineSingleRaceLogic>()->OnTakedown(a0.cast<CB3RaceCar>(), a1.cast<CB3RaceCar>()); }
+void b3direct_003899E0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<CB3OfflineSingleRaceLogic>()->OnTakedown(a0.cast<CB3RaceCar>(), a1.cast<CB3RaceCar>()); }
 void b3gen_00389A40(int a0, b3host::gp<void> a1, int a2) { func_00389A40(a0, a1.cast<UnkStruct_00389A40_a1>(), a2); }
 static const bool b3reg_0_00389A40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, UnkStruct_00389A40_a1 *, int) -> decltype(func_00389A40(std::declval<int>(), std::declval<UnkStruct_00389A40_a1 *>(), std::declval<int>()))>(&func_00389A40)), 0x00389A40u);   // native2: callback address
+void b3direct_00389A40(std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); func_00389A40(a0, a1.cast<UnkStruct_00389A40_a1>(), a2); }
 int b3gen_00389C20() { return func_00389C20(); }
 static const bool b3reg_0_00389C20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00389C20())>(&func_00389C20)), 0x00389C20u);   // native2: callback address
+std::uint64_t b3direct_00389C20() { return b3host::detail::image_of<int>(static_cast<int>(func_00389C20())); }
 int b3gen_00389C30(b3host::gp<void> self) { return self.cast<CB3OfflineSingleRaceLogic>()->GetHUDType(); }
+std::uint64_t b3direct_00389C30(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3OfflineSingleRaceLogic>()->GetHUDType())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3CrashCombo::OnCrashFinishing() -> decltype(OnCrashFinishing()) { return b3host::call_guest<decltype(OnCrashFinishing())>(0x00363B10u, b3host::ptr_arg(this)); }   // OnCrashFinishing__13CB3CrashComboFv
-inline auto CB3StageLogic::OnPostCrashReset(CB3RaceCarPhysics* p0) -> decltype(OnPostCrashReset(p0)) { return b3host::call_guest<decltype(OnPostCrashReset(p0))>(0x00395930u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // OnPostCrashReset__13CB3StageLogicFP17CB3RaceCarPhysics
+inline auto CB3CrashCombo::OnCrashFinishing() -> decltype(OnCrashFinishing()) { return b3host::guest_fn<decltype(OnCrashFinishing())(decltype(this)), 0x00363B10u>::call(this); }   // OnCrashFinishing__13CB3CrashComboFv
+inline auto CB3StageLogic::OnPostCrashReset(CB3RaceCarPhysics* p0) -> decltype(OnPostCrashReset(p0)) { return b3host::guest_fn<decltype(OnPostCrashReset(p0))(decltype(this), decltype(p0)), 0x00395930u>::call(this, p0); }   // OnPostCrashReset__13CB3StageLogicFP17CB3RaceCarPhysics

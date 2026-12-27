@@ -125,20 +125,14 @@ void CB3CarViewerGameMode::Render()
         for (int i = 0; i < 8; i++) {
             CGtMatrix3x4 &m = vp->field_700[i];
             b3host::GuestLocal<CGtV3d> b3_esc_tip(b3host::copy_init, func_0024D520_add(m.mPos, func_0024D520_mul(m.mAt, ep->field_A70[i]))); CGtV3d &tip = *b3_esc_tip; /* decomp2host T31: escapes into guest memory */
-            SetArrowVertices(&verts[n], m.mPos, tip,
-                func_0024D520_add(tip, func_0024D520_mul(func_0024D520_mul(func_0024D520_sub(m.mRight, m.mAt), k1), k2)),
-                func_0024D520_add(tip, func_0024D520_mul(func_0024D520_mul(func_0024D520_sub(func_0024D520_neg(m.mRight), m.mAt), k1), k2)),
-                red);
+            b3host::Seq{red, func_0024D520_add(tip, func_0024D520_mul(func_0024D520_mul(func_0024D520_sub(func_0024D520_neg(m.mRight), m.mAt), k1), k2)), func_0024D520_add(tip, func_0024D520_mul(func_0024D520_mul(func_0024D520_sub(m.mRight, m.mAt), k1), k2)), tip, m.mPos, &verts[n]}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return SetArrowVertices(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5)); });
             n += 6;
         }
         for (int j = 0; j < 6; j++) {
             for (int k = 0; k < 2; k++) {
                 b3host::GuestLocal<CGtMatrix3x4> b3_esc_m(b3host::copy_init, ((vp->field_C00[j][k]) * (vp->field_180[j]))); CGtMatrix3x4 &m = *b3_esc_m; /* decomp2host T31: escapes into guest memory */
                 b3host::GuestLocal<CGtV3d> b3_esc_tip(b3host::copy_init, func_0024D520_add(m.mPos, func_0024D520_mul(m.mAt, ep->field_A90[j][k]))); CGtV3d &tip = *b3_esc_tip; /* decomp2host T31: escapes into guest memory */
-                SetArrowVertices(&verts[n], m.mPos, tip,
-                    func_0024D520_add(tip, func_0024D520_mul(func_0024D520_mul(func_0024D520_sub(m.mRight, m.mAt), k1), k2)),
-                    func_0024D520_add(tip, func_0024D520_mul(func_0024D520_mul(func_0024D520_sub(func_0024D520_neg(m.mRight), m.mAt), k1), k2)),
-                    yellow);
+                b3host::Seq{yellow, func_0024D520_add(tip, func_0024D520_mul(func_0024D520_mul(func_0024D520_sub(func_0024D520_neg(m.mRight), m.mAt), k1), k2)), func_0024D520_add(tip, func_0024D520_mul(func_0024D520_mul(func_0024D520_sub(m.mRight, m.mAt), k1), k2)), tip, m.mPos, &verts[n]}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return SetArrowVertices(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5)); });
                 n += 6;
             }
         }
@@ -155,14 +149,15 @@ using namespace b3gen_Render__20CB3CarViewerGameModeFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024D520(b3host::gp<void> self) { self.cast<b3gen_Render__20CB3CarViewerGameModeFv::CB3CarViewerGameMode>()->Render(); }
+void b3direct_0024D520(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Render__20CB3CarViewerGameModeFv::CB3CarViewerGameMode>()->Render(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Render__20CB3CarViewerGameModeFv::CB3CarViewerGameMode::SetArrowVertices(b3gen_Render__20CB3CarViewerGameModeFv::CB3Im3dVertex* p0, GtMathPs2::CGtV3d p1, GtMathPs2::CGtV3d p2, GtMathPs2::CGtV3d p3, GtMathPs2::CGtV3d p4, GtMathPs2::CGtV4d p5) -> decltype(SetArrowVertices(p0, p1, p2, p3, p4, p5)) { return b3host::call_guest<decltype(SetArrowVertices(p0, p1, p2, p3, p4, p5))>(0x0024D980u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5)); }   // SetArrowVertices__20CB3CarViewerGameModeFP13CB3Im3dVertexQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV4d
+inline auto b3gen_Render__20CB3CarViewerGameModeFv::CB3CarViewerGameMode::SetArrowVertices(b3gen_Render__20CB3CarViewerGameModeFv::CB3Im3dVertex* p0, GtMathPs2::CGtV3d p1, GtMathPs2::CGtV3d p2, GtMathPs2::CGtV3d p3, GtMathPs2::CGtV3d p4, GtMathPs2::CGtV4d p5) -> decltype(SetArrowVertices(p0, p1, p2, p3, p4, p5)) { return b3host::guest_fn<decltype(SetArrowVertices(p0, p1, p2, p3, p4, p5))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5)), 0x0024D980u>::call(this, p0, p1, p2, p3, p4, p5); }   // SetArrowVertices__20CB3CarViewerGameModeFP13CB3Im3dVertexQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV4d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Render__20CB3CarViewerGameModeFv[] = {
-    B3_NATIVE_ROW("Render__20CB3CarViewerGameModeFv", 0x0024D520u, 1116u, b3gen_0024D520, nonmatching),
+    B3_NATIVE_ROW_D("Render__20CB3CarViewerGameModeFv", 0x0024D520u, 1116u, b3gen_0024D520, nonmatching, b3direct_0024D520, "G:V"),
 };

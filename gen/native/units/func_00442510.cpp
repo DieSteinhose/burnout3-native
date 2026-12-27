@@ -47,14 +47,15 @@ using namespace b3gen_func_00442510;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00442510(b3host::gp<void> a0, unsigned char a1) { func_00442510(a0.cast<UnkStruct_00442510>(), a1); }
 static const bool b3reg_0_00442510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00442510 *, unsigned char) -> decltype(func_00442510(std::declval<UnkStruct_00442510 *>(), std::declval<unsigned char>()))>(&func_00442510)), 0x00442510u);   // native2: callback address
+void b3direct_00442510(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); func_00442510(a0.cast<UnkStruct_00442510>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00442510::UnkStruct_00442510_2::vfunc_C(unsigned char p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_this<decltype(vfunc_C(p0))>(this, offsetof(b3gen_func_00442510::UnkStruct_00442510_2, b3_vptr), 0xCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00442510::UnkStruct_00442510_2::vfunc_C(unsigned char p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_direct<decltype(vfunc_C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_00442510::UnkStruct_00442510_2, b3_vptr), 0xCu, p0); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00442510[] = {
-    B3_NATIVE_ROW("func_00442510", 0x00442510u, 112u, b3gen_00442510, matched),
+    B3_NATIVE_ROW_D("func_00442510", 0x00442510u, 112u, b3gen_00442510, matched, b3direct_00442510, "PI:V"),
 };

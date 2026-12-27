@@ -258,18 +258,19 @@ using namespace b3gen_Update__22CB3SoundCrashedTrafficFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00290510(b3host::gp<void> self) { self.cast<b3gen_Update__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic>()->Update(); }
+void b3direct_00290510(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
-inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CGtSoundVirtualVoice::Update(b3gen_Update__22CB3SoundCrashedTrafficFv::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x003884D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
-inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic::StartBassVoices() -> decltype(StartBassVoices()) { return b3host::call_guest<decltype(StartBassVoices())>(0x00290320u, b3host::ptr_arg(this)); }   // StartBassVoices__22CB3SoundCrashedTrafficFv
-inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic::StartSkidVoices() -> decltype(StartSkidVoices()) { return b3host::call_guest<decltype(StartSkidVoices())>(0x002901D0u, b3host::ptr_arg(this)); }   // StartSkidVoices__22CB3SoundCrashedTrafficFv
-inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic::UpdateSkidVoices() -> decltype(UpdateSkidVoices()) { return b3host::call_guest<decltype(UpdateSkidVoices())>(0x0028FF30u, b3host::ptr_arg(this)); }   // UpdateSkidVoices__22CB3SoundCrashedTrafficFv
+inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CGtSoundVirtualVoice::Update(b3gen_Update__22CB3SoundCrashedTrafficFv::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x003884D0u>::call(this, p0); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
+inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic::StartBassVoices() -> decltype(StartBassVoices()) { return b3host::guest_fn<decltype(StartBassVoices())(decltype(this)), 0x00290320u>::call(this); }   // StartBassVoices__22CB3SoundCrashedTrafficFv
+inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic::StartSkidVoices() -> decltype(StartSkidVoices()) { return b3host::guest_fn<decltype(StartSkidVoices())(decltype(this)), 0x002901D0u>::call(this); }   // StartSkidVoices__22CB3SoundCrashedTrafficFv
+inline auto b3gen_Update__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic::UpdateSkidVoices() -> decltype(UpdateSkidVoices()) { return b3host::guest_fn<decltype(UpdateSkidVoices())(decltype(this)), 0x0028FF30u>::call(this); }   // UpdateSkidVoices__22CB3SoundCrashedTrafficFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__22CB3SoundCrashedTrafficFv[] = {
-    B3_NATIVE_ROW("Update__22CB3SoundCrashedTrafficFv", 0x00290510u, 1004u, b3gen_00290510, nonmatching),
+    B3_NATIVE_ROW_D("Update__22CB3SoundCrashedTrafficFv", 0x00290510u, 1004u, b3gen_00290510, nonmatching, b3direct_00290510, "G:V"),
 };

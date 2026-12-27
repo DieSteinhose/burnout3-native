@@ -206,17 +206,18 @@ using namespace b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001C44E0(b3host::gp<void> self, float a0, int a1) { self.cast<b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics>()->LightweightUpdate(ps2f(a0), a1); }
+void b3direct_001C44E0(const void* self_d, float a0, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics>()->LightweightUpdate(ps2f(a0), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCar::UpdateAggressiveReaction() -> decltype(UpdateAggressiveReaction()) { return b3host::call_guest<decltype(UpdateAggressiveReaction())>(0x00151DC0u, b3host::ptr_arg(this)); }   // UpdateAggressiveReaction__10CB3RaceCarFv
-inline auto b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics::ApplyDrivingForces(b3host::ps2f p0) -> decltype(ApplyDrivingForces(p0)) { return b3host::call_guest<decltype(ApplyDrivingForces(p0))>(0x001C1B20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ApplyDrivingForces__17CB3RaceCarPhysicsFf
-inline auto b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics::CacheWorldTriangles(int p0) -> decltype(CacheWorldTriangles(p0)) { return b3host::call_guest<decltype(CacheWorldTriangles(p0))>(0x001C5080u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CacheWorldTriangles__17CB3RaceCarPhysicsFi
-inline auto b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_this<decltype(vfunc_2C())>(this, offsetof(b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
+inline auto b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCar::UpdateAggressiveReaction() -> decltype(UpdateAggressiveReaction()) { return b3host::guest_fn<decltype(UpdateAggressiveReaction())(decltype(this)), 0x00151DC0u>::call(this); }   // UpdateAggressiveReaction__10CB3RaceCarFv
+inline auto b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics::ApplyDrivingForces(b3host::ps2f p0) -> decltype(ApplyDrivingForces(p0)) { return b3host::guest_fn<decltype(ApplyDrivingForces(p0))(decltype(this), decltype(p0)), 0x001C1B20u>::call(this, p0); }   // ApplyDrivingForces__17CB3RaceCarPhysicsFf
+inline auto b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics::CacheWorldTriangles(int p0) -> decltype(CacheWorldTriangles(p0)) { return b3host::guest_fn<decltype(CacheWorldTriangles(p0))(decltype(this), decltype(p0)), 0x001C5080u>::call(this, p0); }   // CacheWorldTriangles__17CB3RaceCarPhysicsFi
+inline auto b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_direct<decltype(vfunc_2C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_LightweightUpdate__17CB3RaceCarPhysicsFfi::CB3RaceCarPhysics, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_LightweightUpdate__17CB3RaceCarPhysicsFfi[] = {
-    B3_NATIVE_ROW("LightweightUpdate__17CB3RaceCarPhysicsFfi", 0x001C44E0u, 936u, b3gen_001C44E0, nonmatching),
+    B3_NATIVE_ROW_D("LightweightUpdate__17CB3RaceCarPhysicsFfi", 0x001C44E0u, 936u, b3gen_001C44E0, nonmatching, b3direct_001C44E0, "GFI:V"),
 };

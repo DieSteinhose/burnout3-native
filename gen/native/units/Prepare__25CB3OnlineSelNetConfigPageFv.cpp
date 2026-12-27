@@ -207,9 +207,10 @@ using namespace b3gen_Prepare__25CB3OnlineSelNetConfigPageFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00346950(b3host::gp<void> self) { return self.cast<b3gen_Prepare__25CB3OnlineSelNetConfigPageFv::CB3OnlineSelNetConfigPage>()->Prepare(); }
+std::uint64_t b3direct_00346950(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Prepare__25CB3OnlineSelNetConfigPageFv::CB3OnlineSelNetConfigPage>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__25CB3OnlineSelNetConfigPageFv[] = {
-    B3_NATIVE_ROW("Prepare__25CB3OnlineSelNetConfigPageFv", 0x00346950u, 1168u, b3gen_00346950, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__25CB3OnlineSelNetConfigPageFv", 0x00346950u, 1168u, b3gen_00346950, nonmatching, b3direct_00346950, "G:I"),
 };

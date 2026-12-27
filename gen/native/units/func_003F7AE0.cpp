@@ -257,17 +257,18 @@ using namespace b3gen_func_003F7AE0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003F7AE0(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { func_003F7AE0(a0.cast<UnkStruct_3F7AE0_self>(), a1.cast<UnkStruct_3F7AE0_page>(), a2); }
 static const bool b3reg_0_003F7AE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_3F7AE0_self *, UnkStruct_3F7AE0_page *, int) -> decltype(func_003F7AE0(std::declval<UnkStruct_3F7AE0_self *>(), std::declval<UnkStruct_3F7AE0_page *>(), std::declval<int>()))>(&func_003F7AE0)), 0x003F7AE0u);   // native2: callback address
+void b3direct_003F7AE0(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); func_003F7AE0(a0.cast<UnkStruct_3F7AE0_self>(), a1.cast<UnkStruct_3F7AE0_page>(), a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3NetworkManager::GetPlayerRecordByID(int p0) -> decltype(GetPlayerRecordByID(p0)) { return b3host::call_guest<decltype(GetPlayerRecordByID(p0))>(0x0026DDC0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetPlayerRecordByID__17CB3NetworkManagerFi
-inline auto b3gen_func_003F7AE0::UnkStruct_3F7AE0_menu::vfunc_EC(int p0, b3gen_func_003F7AE0::UnkStruct_3F7AE0_s3* p1, int* p2) -> decltype(vfunc_EC(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_EC(p0, p1, p2))>(this, offsetof(b3gen_func_003F7AE0::UnkStruct_3F7AE0_menu, b3_vptr), 0xECu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0xEC
-inline auto b3gen_func_003F7AE0::UnkStruct_3F7AE0_menu::vfunc_F0() -> decltype(vfunc_F0()) { return b3host::vcall_this<decltype(vfunc_F0())>(this, offsetof(b3gen_func_003F7AE0::UnkStruct_3F7AE0_menu, b3_vptr), 0xF0u); }   // T13 virtual, slot 0xF0
-inline auto b3gen_func_003F7AE0::UnkStruct_3F7AE0_page::vfunc_10(b3gen_func_003F7AE0::UnkStruct_3F7AE0_e* p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_this<decltype(vfunc_10(p0))>(this, offsetof(b3gen_func_003F7AE0::UnkStruct_3F7AE0_page, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x10
+inline auto CB3NetworkManager::GetPlayerRecordByID(int p0) -> decltype(GetPlayerRecordByID(p0)) { return b3host::guest_fn<decltype(GetPlayerRecordByID(p0))(decltype(this), decltype(p0)), 0x0026DDC0u>::call(this, p0); }   // GetPlayerRecordByID__17CB3NetworkManagerFi
+inline auto b3gen_func_003F7AE0::UnkStruct_3F7AE0_menu::vfunc_EC(int p0, b3gen_func_003F7AE0::UnkStruct_3F7AE0_s3* p1, int* p2) -> decltype(vfunc_EC(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_EC(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(b3gen_func_003F7AE0::UnkStruct_3F7AE0_menu, b3_vptr), 0xECu, p0, p1, p2); }   // T13 virtual, slot 0xEC
+inline auto b3gen_func_003F7AE0::UnkStruct_3F7AE0_menu::vfunc_F0() -> decltype(vfunc_F0()) { return b3host::vcall_direct<decltype(vfunc_F0()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003F7AE0::UnkStruct_3F7AE0_menu, b3_vptr), 0xF0u); }   // T13 virtual, slot 0xF0
+inline auto b3gen_func_003F7AE0::UnkStruct_3F7AE0_page::vfunc_10(b3gen_func_003F7AE0::UnkStruct_3F7AE0_e* p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_direct<decltype(vfunc_10(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_003F7AE0::UnkStruct_3F7AE0_page, b3_vptr), 0x10u, p0); }   // T13 virtual, slot 0x10
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003F7AE0[] = {
-    B3_NATIVE_ROW("func_003F7AE0", 0x003F7AE0u, 1376u, b3gen_003F7AE0, nonmatching),
+    B3_NATIVE_ROW_D("func_003F7AE0", 0x003F7AE0u, 1376u, b3gen_003F7AE0, nonmatching, b3direct_003F7AE0, "GPI:V"),
 };

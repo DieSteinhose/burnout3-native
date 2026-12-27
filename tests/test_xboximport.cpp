@@ -641,6 +641,57 @@ TEST(import_into_a_non_ascii_user_folder_loads) {
     fs::remove_all(d);
 }
 
+// loadcache (review of f219892f): the HD prepare's scan looks a raster up with the pack's lock held and its generation
+// checked; the pack opened again during a scan (another pack chosen, the same object) keeps nothing of that scan and reads
+// no torn-down list, and the next prepare converts as usual
+TEST(prefetch_scan_survives_a_reopen) {
+    const fs::path d = temp("b3_test_xboximport_rescan");
+    const std::vector<std::uint8_t> ps2 = made_up_disc(d, "xbox.iso");
+    xi::Options o;
+    o.need_bytes = 0;
+    const fs::path out = d / "user" / xi::kFolderName;
+    const xi::Result r = xi::run(d / "xbox.iso", d / "game", out, {}, nullptr, o);
+    CHECK(r.ok && r.written == 1);
+    const std::vector<std::string> folders = hd_folders("", false, {}, b3io::u8string(out));
+    HdTextures hd;
+    CHECK(hd.open(folders) && hd.pack.files.size() == 1);
+    int reopened = 0;
+    HdTextures::test_scan_gap() = [&] { if (reopened++ == 0) hd.open(folders); };
+    bool stopped = false;
+    const std::size_t first = hd.prefetch_data({{"static", Bytes{ps2.data(), ps2.size()}}}, 4, {}, 0, &stopped);
+    HdTextures::test_scan_gap() = nullptr;
+    CHECK(reopened >= 1 && first == 0 && stopped);   // the scan dropped
+    CHECK(hd.prefetch_data({{"static", Bytes{ps2.data(), ps2.size()}}}, 4) == 1);   // the next one converts the Brick's file
+    GsMemory gs;
+    DecodedRaster again;
+    CHECK(decode_raster(Bytes{ps2.data(), ps2.size()}, 0, gs, again) && hd.apply(gs, again, 0) && again.hd && again.levels[0].w == 128);
+    fs::remove_all(d);
+}
+
+// R39: an HD prepare stopped after its scan (the scene wait or its 2 s budget ended before the workers took a file):
+// the files not taken are left to their first draw, which converts them -- they were kept as "could not be read", so
+// those cars drew the PS2 textures until the next route
+TEST(prefetch_stopped_after_its_scan_leaves_the_rest_to_the_first_draw) {
+    const fs::path d = temp("b3_test_xboximport_prepstop");
+    const std::vector<std::uint8_t> ps2 = made_up_disc(d, "xbox.iso");
+    xi::Options o;
+    o.need_bytes = 0;
+    const fs::path out = d / "user" / xi::kFolderName;
+    CHECK(xi::run(d / "xbox.iso", d / "game", out, {}, nullptr, o).ok);
+    HdTextures hd;
+    CHECK(hd.open(hd_folders("", false, {}, b3io::u8string(out))));
+    int scanned = 0;
+    HdTextures::test_scan_gap() = [&] { ++scanned; };
+    bool stopped = false;
+    const std::size_t loaded = hd.prefetch_data({{"static", Bytes{ps2.data(), ps2.size()}}}, 4, [&] { return scanned < 3; }, 0, &stopped);
+    HdTextures::test_scan_gap() = nullptr;
+    CHECK(scanned == 3 && stopped && loaded == 0);   // the scan done, no file taken
+    GsMemory gs;
+    DecodedRaster again;
+    CHECK(decode_raster(Bytes{ps2.data(), ps2.size()}, 0, gs, again) && hd.apply(gs, again, 0) && again.hd && again.levels[0].w == 128);
+    fs::remove_all(d);
+}
+
 TEST(cut_outs_keep_their_colour_and_alpha_rules) {
     // review: (a) a PS2 texture that is opaque throughout stays opaque (BC1) whatever the Xbox alpha; (b) an Xbox alpha
     // that means something else is not used (the PS2 alpha alone); (c) no dark fringe beside holes whose colour is black

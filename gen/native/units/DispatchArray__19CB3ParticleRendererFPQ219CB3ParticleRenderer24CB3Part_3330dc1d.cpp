@@ -119,9 +119,10 @@ using namespace b3gen_DispatchArray__19CB3ParticleRendererFPQ219CB3ParticleRende
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00254340(b3host::gp<void> a0) { DispatchArray__19CB3ParticleRendererFPQ219CB3ParticleRenderer24CB3ParticleRendererEntry(a0.cast<UnkStruct_00254340_e>()); }
 static const bool b3reg_0_00254340 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00254340_e *) -> decltype(DispatchArray__19CB3ParticleRendererFPQ219CB3ParticleRenderer24CB3ParticleRendererEntry(std::declval<UnkStruct_00254340_e *>()))>(&DispatchArray__19CB3ParticleRendererFPQ219CB3ParticleRenderer24CB3ParticleRendererEntry)), 0x00254340u);   // native2: callback address
+void b3direct_00254340(const void* a0_d) { b3host::hp a0{a0_d}; DispatchArray__19CB3ParticleRendererFPQ219CB3ParticleRenderer24CB3ParticleRendererEntry(a0.cast<UnkStruct_00254340_e>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DispatchArray__19CB3ParticleRendererFPQ219CB3ParticleRenderer24CB3Part_3330dc1d[] = {
-    B3_NATIVE_ROW("DispatchArray__19CB3ParticleRendererFPQ219CB3ParticleRenderer24CB3ParticleRendererEntry", 0x00254340u, 568u, b3gen_00254340, nonmatching),
+    B3_NATIVE_ROW_D("DispatchArray__19CB3ParticleRendererFPQ219CB3ParticleRenderer24CB3ParticleRendererEntry", 0x00254340u, 568u, b3gen_00254340, nonmatching, b3direct_00254340, "P:V"),
 };

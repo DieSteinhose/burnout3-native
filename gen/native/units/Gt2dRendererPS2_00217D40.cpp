@@ -63,15 +63,16 @@ using namespace b3gen_Gt2dRendererPS2_00217D40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217D40(int a0) { Gt2dRenderer::SetTextureFilterMode(static_cast<Gt2dRenderer::EGt2dRendererFilter>(a0)); }
 static const bool b3reg_0_00217D40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(Gt2dRenderer::EGt2dRendererFilter) -> decltype(Gt2dRenderer::SetTextureFilterMode(std::declval<Gt2dRenderer::EGt2dRendererFilter>()))>(&Gt2dRenderer::SetTextureFilterMode)), 0x00217D40u);   // native2: callback address
+void b3direct_00217D40(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); Gt2dRenderer::SetTextureFilterMode(static_cast<Gt2dRenderer::EGt2dRendererFilter>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Gt2dRendererPS2_00217D40::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::call_guest<decltype(_Dispatch())>(0x0021A4F0u); }   // _Dispatch__12Gt2dRendererFv
+inline auto b3gen_Gt2dRendererPS2_00217D40::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::guest_fn<decltype(_Dispatch())(), 0x0021A4F0u>::call(); }   // _Dispatch__12Gt2dRendererFv
 static const bool b3reg_1_0021A4F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_Gt2dRendererPS2_00217D40::Gt2dRenderer::_Dispatch())>(&b3gen_Gt2dRendererPS2_00217D40::Gt2dRenderer::_Dispatch)), 0x0021A4F0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dRendererPS2_00217D40[] = {
-    B3_NATIVE_ROW("SetTextureFilterMode__12Gt2dRendererFQ212Gt2dRenderer19EGt2dRendererFilter", 0x00217D40u, 300u, b3gen_00217D40, matched),
+    B3_NATIVE_ROW_D("SetTextureFilterMode__12Gt2dRendererFQ212Gt2dRenderer19EGt2dRendererFilter", 0x00217D40u, 300u, b3gen_00217D40, matched, b3direct_00217D40, "I:V"),
 };

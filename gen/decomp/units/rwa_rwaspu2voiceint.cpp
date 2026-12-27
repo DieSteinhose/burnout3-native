@@ -89,9 +89,13 @@ using namespace b3gen_rwa_rwaspu2voiceint;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002B2240() { return b3host::gp<void>(RwaSPU2VoiceInterfaceUnregister()); }
 static const bool b3reg_0_002B2240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSPU2VoiceInterfaceUnregister())>(&RwaSPU2VoiceInterfaceUnregister)), 0x002B2240u);   // native2: callback address
+const void* b3direct_002B2240() { return b3host::hptr(RwaSPU2VoiceInterfaceUnregister()); }
 b3host::gp<void> b3gen_002B2250() { return b3host::gp<void>(RwaSPU2VoiceInterfaceRegister()); }
 static const bool b3reg_0_002B2250 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSPU2VoiceInterfaceRegister())>(&RwaSPU2VoiceInterfaceRegister)), 0x002B2250u);   // native2: callback address
+const void* b3direct_002B2250() { return b3host::hptr(RwaSPU2VoiceInterfaceRegister()); }
 b3host::gp<void> b3gen_002B22C0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002B22C0(a0.cast<RwaObj>(), a1, a2.cast<b3host::gp<RwaObjHandle>>())); }
 static const bool b3reg_0_002B22C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, b3host::gp<RwaObjHandle> *) -> decltype(func_002B22C0(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<b3host::gp<RwaObjHandle> *>()))>(&func_002B22C0)), 0x002B22C0u);   // native2: callback address
+const void* b3direct_002B22C0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(func_002B22C0(a0.cast<RwaObj>(), a1, a2.cast<b3host::gp<RwaObjHandle>>())); }
 b3host::gp<void> b3gen_002B2370(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002B2370(a0.cast<RwaObj>(), a1, a2.cast<RwaVoicePool>())); }
 static const bool b3reg_0_002B2370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwaVoicePool *) -> decltype(func_002B2370(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwaVoicePool *>()))>(&func_002B2370)), 0x002B2370u);   // native2: callback address
+const void* b3direct_002B2370(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(func_002B2370(a0.cast<RwaObj>(), a1, a2.cast<RwaVoicePool>())); }

@@ -5,7 +5,10 @@
 
 #include "b3settings/settings_path.h"
 #include "b3settings/i18n.h"
+#include "b3settings/line_break.h"
+#include "b3settings/title_lines.h"
 #include "b3settings/page.h"
+#include "b3settings/fill.h"
 #include "b3settings/safemode.h"
 #include "b3settings/settings.h"
 #include "input_bindings.h"   // 1.2.1: the CONTROLS page's shortcut rows (kPort)
@@ -42,6 +45,13 @@ const Tab* holding(const Content& c, const std::string& label) {
     return nullptr;
 }
 
+// renderwarn: an Env with an HD pack given (Env{true} set its first member alone: -Wmissing-field-initializers)
+static Env env_hd(bool hd_pack) {
+    Env e;
+    e.hd_pack = hd_pack;
+    return e;
+}
+
 TEST(defaults_are_main_and_the_high_preset) {
     const Settings d{};
     // main before settings1: MSAA 4, anisotropy 16, interpolation, wide HUD, every effect, radial 0.5, PC post, game LODs
@@ -55,6 +65,18 @@ TEST(defaults_are_main_and_the_high_preset) {
     CHECK(matching_preset(d) == Preset::kHigh);
     CHECK(with_preset(d, Preset::kHigh) == d);
     CHECK(!with_preset(d, Preset::kPs2).whole_track && with_preset(d, Preset::kLow).whole_track);   // PS2 streaming: PS2 only
+}
+
+TEST(extra_particles_off_by_default_and_in_the_light_presets) {
+    using namespace b3settings;
+    const Settings d{};
+    CHECK(!d.extra_particles);
+    Settings on = d;
+    on.extra_particles = true;
+    CHECK(!with_preset(on, Preset::kPs2).extra_particles && !with_preset(on, Preset::kLow).extra_particles);
+    CHECK(with_preset(on, Preset::kHigh).extra_particles && with_preset(on, Preset::kUltra).extra_particles);   // left as set
+    on.battery_saver = true;
+    CHECK(!on_battery(on).extra_particles);
 }
 
 TEST(trafficfar_car_detail_and_traffic_distance) {
@@ -74,7 +96,7 @@ TEST(trafficfar_car_detail_and_traffic_distance) {
     CHECK(from_ini(to_ini(g)).traffic_distance == 0 && from_ini("traffic_distance = 7\n").traffic_distance == 1);
     CHECK(matching_preset(g) == Preset::kCustom);
     int seen = 0;
-    for (const Tab& t : build_content(d, Env{true}).tabs)
+    for (const Tab& t : build_content(d, env_hd(true)).tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
             if (t.rows[k].id == 743) {
                 ++seen;
@@ -157,7 +179,7 @@ TEST(fov_scale) {
 }
 
 TEST(every_row_applies) {
-    const Content c = build_content(Settings{}, Env{true});
+    const Content c = build_content(Settings{}, env_hd(true));
     CHECK(c.tabs.size() == 9);   // settingsui: DISPLAY GRAPHICS EFFECTS CAR CONTROLS AUDIO GAME EXTRAS MODS (SAVES with a card)
     int rows = 0;
     for (const Tab& t : c.tabs)
@@ -175,7 +197,7 @@ TEST(every_row_applies) {
         }
     CHECK(rows >= 25);
     // no HD row without a pack
-    const Content n = build_content(Settings{}, Env{false});
+    const Content n = build_content(Settings{}, Env{});
     int hd = 0;
     for (const Tab& t : n.tabs) for (const Row& r : t.rows) hd += r.label == "HD TEXTURES";
     CHECK(hd == 0);
@@ -183,8 +205,8 @@ TEST(every_row_applies) {
 
 TEST(controls_section) {
     // remap1: the CONTROLS section (INTERFACE, last) only for a host that remaps; its rows are the host's
-    const Content plain = build_content(Settings{}, Env{true});
-    Env e{true};
+    const Content plain = build_content(Settings{}, env_hd(true));
+    Env e = env_hd(true);
     e.controls.on = true;
     e.controls.actions = {{"CROSS", "ENTER, Z", "Driving: accelerate."}, {"CIRCLE", "X, H", ""}};
     const Content c = build_content(Settings{}, e);
@@ -222,7 +244,7 @@ TEST(controls_shortcuts_and_reset) {
     // rebind2: PLAYER's third value is the shortcuts (no KEYS FOR row, no gyro rows even with a controller), RESET ALL
     // CONTROLS follows RESET; SQUARE (Input::reset) on a control row asks the host for that one back (direction 2),
     // and only there
-    Env e{true};
+    Env e = env_hd(true);
     e.controls.on = true;
     e.controls.player = 2;
     e.controls.actions = {{"INSTANT RESTART", "F5", ""}, {"FULLSCREEN", "F11", ""}};
@@ -265,7 +287,7 @@ TEST(controls_shortcuts_and_reset) {
 
 TEST(saves_tab) {
     // save1 (remaster-features §8): the SAVES tab only with a card; its rows are the host's (apply_edit leaves them)
-    for (const auto& t : build_content(Settings{}, Env{true}).tabs) CHECK(t.label != "SAVES");
+    for (const auto& t : build_content(Settings{}, env_hd(true)).tabs) CHECK(t.label != "SAVES");
     Env e;
     e.profile = 2;
     e.next_profile = 3;
@@ -335,7 +357,7 @@ TEST(gameplay_rows) {
         CHECK(!with_preset(Settings{}, p).mirror_mode && !with_preset(Settings{}, p).crashbreaker_all);
     }
     int found = 0;
-    for (const auto& t : build_content(Settings{}, Env{true}).tabs) {
+    for (const auto& t : build_content(Settings{}, env_hd(true)).tabs) {
         bool in_section = false;
         for (const auto& r : t.rows) {
             if (r.kind == RowKind::kSection) in_section = r.label == "GAMEPLAY" && r.id == 0xFFFF0000u + 41;
@@ -361,7 +383,7 @@ TEST(gameplay_rows) {
     CHECK(from_ini("crashbreaker_cars = 9\n").crashbreaker_cars == 1);   // (out of range: the default)
     int cars_rows = 0;
     for (const Settings& x : {Settings{}, on})
-        for (const auto& t : build_content(x, Env{true}).tabs)
+        for (const auto& t : build_content(x, env_hd(true)).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k) {
                 const Row& r = t.rows[k];
                 if (r.id != 432) continue;
@@ -373,9 +395,98 @@ TEST(gameplay_rows) {
             }
     CHECK(cars_rows == 1);
     for (const char* code : {"FR", "GE", "IT", "SP", "DU", "SW"})
-        for (const std::string& m : untranslated(build_content(on, Env{true}), code))
+        for (const std::string& m : untranslated(build_content(on, env_hd(true)), code))
             if (m.find("CRASHBREAKER AFTER") != std::string::npos || m.find("vehicles your crash") != std::string::npos ||
                 m.find("ready as soon") != std::string::npos) {
+                std::printf("  %s lacks: %s\n", code, m.c_str());
+                CHECK(false);
+            }
+}
+
+TEST(ai_option_rows) {
+    // aiopts (GitHub #26; tools/native/ai_options.h): EXTRAS > GAMEPLAY rows 680-683 after NEMESIS AGGRESSION, the game's by
+    // default, in the file; their page order (Off first) mapped to the stored values (0 the game's); every word in every
+    // language
+    const Settings d;
+    CHECK(d.ai_catchup == 0 && d.rival_aggression == 0 && d.rival_fights == 0 && d.traffic_manners == 0);
+    Settings on;
+    on.ai_catchup = 1;
+    on.rival_aggression = 3;
+    on.rival_fights = 2;
+    on.traffic_manners = 3;
+    CHECK(from_ini(to_ini(on)) == on && to_ini(on).find("rival_aggression = 3") != std::string::npos);
+    CHECK(from_ini("rival_fights = 3\n").rival_fights == 0 && from_ini("traffic_manners = 9\n").traffic_manners == 0);
+    for (const Settings& x : {d, on}) {
+        std::vector<int> ids;
+        for (const auto& t : build_content(x, env_hd(true)).tabs)
+            for (std::size_t k = 0; k < t.rows.size(); ++k) {
+                const Row& r = t.rows[k];
+                if (r.id < 680 || r.id > 683) continue;
+                ids.push_back(r.id);
+                CHECK(t.label == "EXTRAS" && r.description.find("keep their results apart") != std::string::npos);
+                if (r.id == 680) CHECK(t.rows[k - 1].id == 435 && r.values.size() == 2 && r.value == std::size_t(x.ai_catchup));
+                if (r.id == 681) CHECK(r.values.size() == 4 && r.values[2] == "Game's" && r.value == (x.rival_aggression == 3 ? 3u : 2u));
+                if (r.id == 682) CHECK(r.values.size() == 3 && r.values[1] == "Game's" && r.value == (x.rival_fights == 2 ? 2u : 1u));
+                if (r.id == 683) CHECK(r.values.size() == 4 && r.values[1] == "Game's" && r.value == (x.traffic_manners == 3 ? 3u : 1u));
+            }
+        CHECK((ids == std::vector<int>{680, 681, 682, 683}));
+    }
+    Settings y;
+    CHECK(apply_edit(y, Edit{680, 1, 0, false}) && y.ai_catchup == 1 && apply_edit(y, Edit{680, 0, 0, false}) && y.ai_catchup == 0);
+    CHECK(apply_edit(y, Edit{681, 0, 0, false}) && y.rival_aggression == 1 && apply_edit(y, Edit{681, 1, 0, false}) && y.rival_aggression == 2);
+    CHECK(apply_edit(y, Edit{681, 2, 0, false}) && y.rival_aggression == 0 && apply_edit(y, Edit{681, 3, 0, false}) && y.rival_aggression == 3);
+    CHECK(apply_edit(y, Edit{682, 0, 0, false}) && y.rival_fights == 1 && apply_edit(y, Edit{682, 1, 0, false}) && y.rival_fights == 0);
+    CHECK(apply_edit(y, Edit{682, 2, 0, false}) && y.rival_fights == 2);
+    CHECK(apply_edit(y, Edit{683, 0, 0, false}) && y.traffic_manners == 1 && apply_edit(y, Edit{683, 1, 0, false}) && y.traffic_manners == 0);
+    CHECK(apply_edit(y, Edit{683, 2, 0, false}) && y.traffic_manners == 2 && apply_edit(y, Edit{683, 3, 0, false}) && y.traffic_manners == 3);
+    for (const char* code : {"FR", "GE", "IT", "SP", "DU", "SW", "JA"})   // (kJA: the Japanese menu font's characters only)
+        for (const std::string& m : untranslated(build_content(on, env_hd(true)), code))
+            if (m.find("CATCH") != std::string::npos || m.find("AGGRESSION") != std::string::npos || m.find("FIGHTS") != std::string::npos ||
+                m.find("MANNERS") != std::string::npos || m.find("rival") != std::string::npos || m.find("traffic") != std::string::npos ||
+                m.find("Game's") != std::string::npos || m.find("Polite") != std::string::npos || m.find("lane") != std::string::npos) {
+                std::printf("  %s lacks: %s\n", code, m.c_str());
+                CHECK(false);
+            }
+}
+
+TEST(traffic_boom_rows) {
+    // trafficboom (tools/native/traffic_explosions.h): EXTRAS > GAMEPLAY rows 436-439, off by default, in the file; BLAST
+    // CATCHES RIVALS (438) only with TRAFFIC EXPLOSIONS on, under it; every word in every language
+    const Settings d;
+    CHECK(d.crash_mass == 0 && d.traffic_explosions == 0 && d.explosion_rivals == 0 && !d.crashbreaker_tiers);
+    Settings on;
+    on.crash_mass = 1;
+    on.traffic_explosions = 3;
+    on.explosion_rivals = 2;
+    on.crashbreaker_tiers = true;
+    CHECK(from_ini(to_ini(on)) == on && to_ini(on).find("traffic_explosions = 3") != std::string::npos);
+    CHECK(from_ini("traffic_explosions = 9\n").traffic_explosions == 0 && from_ini("explosion_rivals = 5\n").explosion_rivals == 0);
+    for (const Settings& x : {d, on}) {
+        int seen = 0, rivals = 0;
+        for (const auto& t : build_content(x, env_hd(true)).tabs)
+            for (std::size_t k = 0; k < t.rows.size(); ++k) {
+                const Row& r = t.rows[k];
+                if (r.id < 436 || r.id > 439) continue;
+                ++seen;
+                if (r.id == 438) {
+                    ++rivals;
+                    CHECK(k > 0 && t.rows[k - 1].id == 437 && r.values.size() == 3 && r.value == 2);
+                }
+                if (r.id == 437) CHECK(r.values.size() == 4 && r.value == std::size_t(x.traffic_explosions));
+                Settings y = x;
+                CHECK(apply_edit(y, Edit{r.id, 0, 0, false}));
+            }
+        CHECK(rivals == (x.traffic_explosions > 0 ? 1 : 0) && seen == 3 + rivals);
+    }
+    Settings y;
+    CHECK(apply_edit(y, Edit{437, 2, 0, false}) && y.traffic_explosions == 2 && apply_edit(y, Edit{438, 1, 0, false}) && y.explosion_rivals == 1);
+    CHECK(apply_edit(y, Edit{436, 1, 0, false}) && y.crash_mass == 1 && apply_edit(y, Edit{439, 1, 0, false}) && y.crashbreaker_tiers);
+    for (const char* code : {"FR", "GE", "IT", "SP", "DU", "SW"})
+        for (const std::string& m : untranslated(build_content(on, env_hd(true)), code))
+            if (m.find("CRASHING") != std::string::npos || m.find("EXPLOSION") != std::string::npos || m.find("TIERS") != std::string::npos ||
+                m.find("RIVALS") != std::string::npos || m.find("blast") != std::string::npos || m.find("wreck") != std::string::npos ||
+                m == "Checked cars" || m == "Hard hits" || m == "Both" || m == "As Crashbreaker" || m == "Never" || m.find("heavy") != std::string::npos ||
+                m.find("caught") != std::string::npos || m.find("Crash mode") != std::string::npos) {
                 std::printf("  %s lacks: %s\n", code, m.c_str());
                 CHECK(false);
             }
@@ -395,7 +506,7 @@ TEST(party_mode_rows) {
     CHECK(from_ini("") == Settings{});
     const std::uint32_t ids[] = {530, 531, 532, 533, 534, 535};
     int found = 0;
-    for (const auto& t : build_content(Settings{}, Env{true}).tabs) {
+    for (const auto& t : build_content(Settings{}, env_hd(true)).tabs) {
         bool in_section = false;
         for (const auto& r : t.rows) {
             if (r.kind == RowKind::kSection) in_section = r.label == "PARTY MODES" && r.id == 0xFFFF0000u + 42;
@@ -421,7 +532,7 @@ TEST(dither_row) {
     CHECK(with_preset(s, Preset::kPs2).dither && with_preset(s, Preset::kUltra).dither);
     CHECK(matching_preset(s) == Preset::kHigh);
     bool found = false;
-    for (const auto& t : build_content(Settings{}, Env{true}).tabs)
+    for (const auto& t : build_content(Settings{}, env_hd(true)).tabs)
         for (const auto& r : t.rows)
             if (r.label == "DITHER") {
                 found = t.label == "GRAPHICS";
@@ -450,7 +561,7 @@ TEST(ps2_fidelity_rows) {
         {"REFLECTION MAP", 742, "CAR", "REFLECTION RESOLUTION"}};
     for (const auto& want : rows) {
         int seen = 0;
-        for (const Tab& t : build_content(Settings{}, Env{true}).tabs)
+        for (const Tab& t : build_content(Settings{}, env_hd(true)).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k) {
                 const Row& r = t.rows[k];
                 if (r.id != want.id) continue;
@@ -478,7 +589,7 @@ TEST(bloom_level_row) {
     s.bloom_level = 2;
     CHECK(from_ini(to_ini(s)) == s);
     bool found = false;
-    for (const auto& t : build_content(d, Env{true}).tabs)
+    for (const auto& t : build_content(d, env_hd(true)).tabs)
         for (const auto& r : t.rows)
             if (r.label == "BLOOM") {
                 found = t.label == "EFFECTS" && r.id == 260 && r.value == 1 && r.values.size() == 3;
@@ -488,7 +599,7 @@ TEST(bloom_level_row) {
                 CHECK(apply_edit(x, Edit{r.id, 1, 0, false}) && x.bloom && x.bloom_level == 1);
                 Settings off = d;
                 off.bloom = false;
-                for (const auto& t2 : build_content(off, Env{true}).tabs)
+                for (const auto& t2 : build_content(off, env_hd(true)).tabs)
                     for (const auto& r2 : t2.rows)
                         if (r2.id == 260) CHECK(r2.value == 0);
             }
@@ -506,7 +617,7 @@ TEST(skip_hint_row) {
     CHECK(!from_ini("skip_hint = off\n").skip_hint && from_ini("").skip_hint);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(!with_preset(s, p).skip_hint);
     bool found = false;
-    for (const auto& t : build_content(Settings{}, Env{true}).tabs)
+    for (const auto& t : build_content(Settings{}, env_hd(true)).tabs)
         for (const auto& r : t.rows)
             if (r.label == "VIDEO SKIP HINT") {
                 found = t.label == "GAME" && r.kind == RowKind::kToggle && !r.disabled && r.value == 1;
@@ -529,7 +640,7 @@ TEST(fast_loading_row) {
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(!with_preset(s, p).fast_loading);
     CHECK(!safe_settings(s).fast_loading && safe_settings(Settings{}).fast_loading);
     bool found = false;
-    for (const auto& t : build_content(Settings{}, Env{true}).tabs)
+    for (const auto& t : build_content(Settings{}, env_hd(true)).tabs)
         for (const auto& r : t.rows)
             if (r.label == "FAST LOADING") {
                 found = t.label == "GAME" && r.kind == RowKind::kToggle && !r.disabled && r.value == 1;
@@ -551,7 +662,7 @@ TEST(button_prompts_row) {
     CHECK(from_ini("button_prompts = 9\n").button_prompts == 0 && from_ini("button_prompts = 5\n").button_prompts == 5);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(s, p).button_prompts == 2);
     bool found = false;
-    for (const auto& t : build_content(Settings{}, Env{true}).tabs)
+    for (const auto& t : build_content(Settings{}, env_hd(true)).tabs)
         for (const auto& r : t.rows)
             if (r.label == "BUTTON PROMPTS") {
                 found = t.label == "GAME" && r.kind == RowKind::kChoice && !r.disabled && r.value == 0 && r.values.size() == 7 &&
@@ -565,7 +676,7 @@ TEST(button_prompts_row) {
     Settings m;
     m.button_prompts = 6;
     CHECK(from_ini(to_ini(m)).button_prompts == 6);
-    for (const auto& t : build_content(m, Env{true}).tabs)
+    for (const auto& t : build_content(m, env_hd(true)).tabs)
         for (const auto& r : t.rows)
             if (r.label == "BUTTON PROMPTS") CHECK(r.value == 2);
 }
@@ -638,7 +749,7 @@ TEST(menu_items_inside_the_picture) {
     m.open(2);
     Input in;
     in.seconds = 1.0f;
-    m.update(build_content(Settings{}, Env{true}), in);
+    m.update(build_content(Settings{}, env_hd(true)), in);
     const auto items = m.items("fonts", "art", nullptr);
     CHECK(items.size() > 50);
     CHECK(items.front().kind == ItemKind::kFontDirectory);
@@ -1137,7 +1248,7 @@ TEST(menu_slider_drag) {
 
 TEST(menu_animation_is_a_function_of_the_polls) {
     // the same polls give the same items, and once settled every item stays in the picture
-    const Content c = build_content(Settings{}, Env{true});
+    const Content c = build_content(Settings{}, env_hd(true));
     Menu a, b;
     a.open(1);
     b.open(1);
@@ -1291,7 +1402,8 @@ TEST(music_folder_and_playlist) {
         }
     }
     CHECK(pick && clear && mode);
-    for (const Row& r : tab(build_content(Settings{}, e))->rows) CHECK(r.id != kActionClearMusic);
+    const Content plain = build_content(Settings{}, e);   // (tsan1: named -- a temporary's rows through a pointer died before the loop)
+    for (const Row& r : tab(plain)->rows) CHECK(r.id != kActionClearMusic);
     // musicvol1: CUSTOM MUSIC VOLUME, 0..200 % in steps of 10 (default 100), right after PLAYLIST, in the ini
     CHECK(Settings{}.custom_music_volume == 100);
     Settings v{};
@@ -1335,7 +1447,7 @@ TEST(accessibility_rows) {
         CHECK(q.screen_flashes == 1 && q.hud_colour_filter == 3 && q.boost_mode == 1 && q.hud_size == 2);
     }
     CHECK(matching_preset(s) == Preset::kHigh);
-    for (const Env& env : {Env{true}, Env{false}}) {   // (the launcher's Env too: no music, no card)
+    for (const Env& env : {env_hd(true), Env{}}) {   // (the launcher's Env too: no music, no card)
         const Content c = build_content(Settings{}, env);
         CHECK(c.tabs.size() == 9);
         const Tab* in = nullptr;
@@ -1404,7 +1516,7 @@ TEST(ghost_row) {
     CHECK(from_ini("ghost = 2\n", &w).ghost == 0 && w.size() == 1);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(s, p).ghost == 1);
     CHECK(matching_preset(s) == Preset::kHigh);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         const Tab* in = nullptr;
         for (const Tab& t : c.tabs) if (t.label == "GAME") in = &t;
@@ -1449,7 +1561,7 @@ TEST(speedrun_rows) {
         CHECK(with_preset(s, p).instant_restart == 1);
     }
     CHECK(matching_preset(s) == Preset::kHigh);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         const Tab all = all_rows(c);
         const Tab* in = &all;
@@ -1492,7 +1604,7 @@ TEST(stick_dead_zone_row) {
     CHECK(from_ini("stick_dead_zone = -1\n").stick_dead_zone == 24 && from_ini("stick_dead_zone = 0\n").stick_dead_zone == 0);
     CHECK(from_ini("stick_dead_zone = 25\n").stick_dead_zone == 24 && from_ini("stick_dead_zone = 49\n").stick_dead_zone == 48);   // (even)
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(s, p).stick_dead_zone == 10);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Tab* in = nullptr;
         const Content c = build_content(Settings{}, env);
         for (const Tab& t : c.tabs) if (t.label == "CONTROLS") in = &t;
@@ -1543,7 +1655,7 @@ TEST(rumble_rows) {
     }
     CHECK(matching_preset(s) == Preset::kHigh);
     CHECK(hset_encode(s, 1).size() > 0);   // still fits the HSET record
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         const Tab* in = nullptr;
         for (const Tab& t : c.tabs) if (t.label == "CONTROLS") in = &t;   // settingsui: CONTROLS > FEEDBACK
@@ -1615,6 +1727,7 @@ TEST(other_music_apps_row) {
     CHECK(r->disabled && r->description.find("macOS") != std::string::npos);
 #else
     CHECK(!r->disabled && r->description.find("EA TRAX popup") != std::string::npos);
+    CHECK(r->description.find("music skip button skips that app's song") != std::string::npos);   // musicskip
     CHECK(r->description.find("Now:") == std::string::npos);   // off: nothing detected is shown
     env.now_playing = "Spotify: Band - Song, playing";
     const Content c2 = build_content(s, env);
@@ -1676,7 +1789,7 @@ TEST(adaptive_trigger_rows) {
     }
     CHECK(matching_preset(s) == Preset::kHigh);
     CHECK(hset_encode(s, 1).size() > 0);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Tab* in = nullptr;
         const Content c = build_content(Settings{}, env);
         for (const Tab& t : c.tabs) if (t.label == "CONTROLS") in = &t;   // settingsui: CONTROLS > FEEDBACK
@@ -1721,7 +1834,7 @@ TEST(extras_world_tour_cars_row) {
         s.extra_custom_cars = k & 1;
         s.extra_beta_cars = (k & 2) ? 1 : 0;
         const Row* row = nullptr;
-        const Content c = build_content(s, Env{true});
+        const Content c = build_content(s, env_hd(true));
         for (const Tab& t : c.tabs)
             for (const Row& r : t.rows)
                 if (r.label == "EXTRA CARS IN WORLD TOUR") row = &r;
@@ -1740,6 +1853,235 @@ TEST(extras_world_tour_cars_row) {
     CHECK(from_ini("version = 4\nextra_world_tour_cars = true\n").extra_world_tour_cars);
 }
 
+// rivalpaints: RIVAL EXTRA PAINTS (CAR > RIVALS, row 748): All cars (0) by default, Modded cars (1), Off (2); the ini's
+// rival_extra_paints; drawn only (not in the EXTRAS word); every language
+TEST(rival_extra_paints_row) {
+    Settings s;
+    CHECK(s.rival_extra_paints == 0);
+    const Row* row = nullptr;
+    const Content c = build_content(s, env_hd(true));
+    for (const Tab& t : c.tabs)
+        for (const Row& r : t.rows) if (r.id == 748) row = &r;
+    CHECK(row && row->label == "RIVAL EXTRA PAINTS" && row->value == 0 && row->values.size() == 3);
+    for (int v = 0; v < 3; ++v) {
+        Settings e = s;
+        CHECK(apply_edit(e, Edit{748, std::size_t(v), 0, false}) && e.rival_extra_paints == v && extras_bits(e) == extras_bits(s));
+        CHECK(from_ini(to_ini(e)).rival_extra_paints == v);
+    }
+    CHECK(from_ini("").rival_extra_paints == 0);
+    const int big = from_ini("rival_extra_paints = 9\n").rival_extra_paints;
+    CHECK(big >= 0 && big <= 2);
+    for (const char* en : {"RIVAL EXTRA PAINTS", "All cars", "Modded cars", "Off"})
+        for (const i18n::Table& t : i18n::kTables) {
+            bool found = false;
+            for (std::size_t k = 0; k < t.count && !found; ++k) found = std::string(en) == t.entries[k].en;
+            CHECK(found);
+        }
+}
+
+// eightcol (review): eight_paints -- a player's car's shown paint kept per (player, car), set and read
+// back, replaced, removed when it equals the game's, the ini round trip
+TEST(eight_paints_entries) {
+    std::string l = eight_paint_set("", 0, "COUP/CAR3", 1, 7);
+    CHECK(l == "0:COUP/CAR3=1:7" && eight_paint_get(l, 0, "COUP/CAR3") == 7);
+    CHECK(eight_paint_get(l, 1, "COUP/CAR3") == -1 && eight_paint_get(l, 0, "COMP/CAR1") == -1);
+    l = eight_paint_set(l, 1, "COMP/CAR1", 0, 6);
+    l = eight_paint_set(l, 0, "COUP/CAR3", 2, 6);   // (replaced)
+    CHECK(eight_paint_get(l, 0, "COUP/CAR3") == 6 && eight_paint_get(l, 1, "COMP/CAR1") == 6);
+    l = eight_paint_set(l, 1, "COMP/CAR1", 3, 3);   // (the game's own: removed)
+    CHECK(eight_paint_get(l, 1, "COMP/CAR1") == -1 && l == "0:COUP/CAR3=2:6");
+    Settings s;
+    s.eight_paints = l;
+    CHECK(from_ini(to_ini(s)).eight_paints == l);
+}
+
+// mixedtraffic: TRAFFIC IN MIXED (EXTRAS > SELECT OPTIONS, row 752, after RIVALS' CARS, shown with it on): off by default,
+// its own EXTRAS bit (15) only with RIVALS' CARS on, not in "all"; its label and description in every language
+TEST(mixed_traffic_row) {
+    Settings s;
+    CHECK(!s.extra_mixed_traffic && (extras_bits(s) & kExtraMixedTraffic) == 0);
+    CHECK((kExtrasAll & kExtraMixedTraffic) == 0 && (kExtrasMask & kExtraMixedTraffic) != 0 && (kExtraRaceRows & kExtraMixedTraffic) == 0);
+    auto find = [](const Settings& x) -> const Row* {
+        static Content c;
+        c = build_content(x, env_hd(true));
+        for (const Tab& t : c.tabs)
+            for (const Row& r : t.rows) if (r.id == 752) return &r;
+        return nullptr;
+    };
+    s.extra_rivals_cars = false;
+    CHECK(!find(s));
+    s.extra_rivals_cars = true;
+    const Row* row = find(s);
+    CHECK(row && row->label == "TRAFFIC IN MIXED" && row->value == 0);
+    Settings e = s;
+    CHECK(apply_edit(e, Edit{752, 1, 0, false}) && e.extra_mixed_traffic && (extras_bits(e) & kExtraMixedTraffic) != 0);
+    CHECK(from_ini(to_ini(e)).extra_mixed_traffic);
+    e.extra_rivals_cars = false;
+    CHECK((extras_bits(e) & kExtraMixedTraffic) == 0);   // (only with RIVALS' CARS on)
+    for (const char* en : {"TRAFFIC IN MIXED",
+                           "On: RIVALS' CARS Mixed also draws from the TRAFFIC and TRAFFIC SPECIAL series, so a rival can race in a car, van, bus or big rig from the traffic."})
+        for (const i18n::Table& t : i18n::kTables) {
+            bool found = false;
+            for (std::size_t k = 0; k < t.count && !found; ++k) found = std::string(en) == t.entries[k].en;
+            CHECK(found);
+        }
+}
+
+// eightcol: EIGHT COLOURS (CAR > RIVALS, row 749, after RIVAL EXTRA PAINTS): Off by default; the ini's eight_colours;
+// drawn only (not in the EXTRAS word); its label and description in every language
+TEST(eight_colours_row) {
+    Settings s;
+    CHECK(s.eight_colours == 0);
+    const Content c = build_content(s, env_hd(true));
+    const Row* row = nullptr;
+    int at = -1, extra_at = -1, i = 0;
+    for (const Tab& t : c.tabs)
+        for (const Row& r : t.rows) {
+            if (r.id == 749) { row = &r; at = i; }
+            if (r.id == 748) extra_at = i;
+            ++i;
+        }
+    CHECK(row && row->label == "EIGHT COLOURS" && row->value == 0 && at == extra_at + 1);
+    Settings e = s;
+    CHECK(apply_edit(e, Edit{749, 1, 0, false}) && e.eight_colours == 1 && extras_bits(e) == extras_bits(s));
+    CHECK(from_ini(to_ini(e)).eight_colours == 1 && from_ini("").eight_colours == 0);
+    CHECK(apply_edit(e, Edit{749, 0, 0, false}) && e.eight_colours == 0);
+    for (const char* en : {"EIGHT COLOURS",
+                           "On: each car's paints 7 and 8, the team liveries the game keeps for online team races, join the choice.",
+                           "With RIVAL EXTRA PAINTS, the other racers are drawn in any of their car's eight paints, a new pick every race."})
+        for (const i18n::Table& t : i18n::kTables) {
+            bool found = false;
+            for (std::size_t k = 0; k < t.count && !found; ++k) found = std::string(en) == t.entries[k].en;
+            CHECK(found);
+        }
+}
+
+// wtcolours: RIVAL COLOURS IN WORLD TOUR (EXTRAS > WORLD TOUR, row 750): Game / Chosen / Rainbow, Game by default, not in
+// the EXTRAS word; Chosen shows the RIVAL n PAINT rows without RIVALS' CARS; eightcol: those rows 1-8 with EIGHT COLOURS
+TEST(world_tour_rival_colours_row) {
+    Settings s;
+    CHECK(s.world_tour_rival_colours == 0);
+    auto find = [](const Settings& x, std::uint32_t id) -> std::optional<Row> {
+        for (const Tab& t : build_content(x, env_hd(true)).tabs)
+            for (const Row& r : t.rows) if (r.id == id) return r;
+        return std::nullopt;
+    };
+    const auto row = find(s, 750);
+    CHECK(row && row->label == "RIVAL COLOURS IN WORLD TOUR" && row->values.size() == 3 && row->value == 0);
+    CHECK(!find(s, 770));   // (no paint rows: RIVALS' CARS off, Game)
+    for (int v = 0; v < 3; ++v) {
+        Settings e = s;
+        CHECK(apply_edit(e, Edit{750, std::size_t(v), 0, false}) && e.world_tour_rival_colours == v && extras_bits(e) == extras_bits(s));
+        CHECK(from_ini(to_ini(e)).world_tour_rival_colours == v);
+    }
+    Settings c = s;
+    c.world_tour_rival_colours = 1;
+    const auto p1 = find(c, 770);
+    CHECK(p1 && p1->values.size() == 7 && !find(c, 760));   // Game, 1-6; no car rows
+    CHECK(!apply_edit(c, Edit{770, 8, 0, false}) || c.rival1_paint == 5);   // (clamped to 6 without EIGHT COLOURS)
+    c.eight_colours = 1;
+    const auto p8 = find(c, 770);
+    CHECK(p8 && p8->values.size() == 9);
+    CHECK(apply_edit(c, Edit{770, 8, 0, false}) && c.rival1_paint == 7 && from_ini(to_ini(c)).rival1_paint == 7);
+    c.eight_colours = 0;
+    CHECK(find(c, 770)->value == 0);   // a paint 8 kept while EIGHT COLOURS is off shows as Game
+}
+
+// chooserivals: PC SETTINGS > CAR's RIVAL 1..5 rows (with RIVALS' CARS on and the car names known): Random and the unlocked
+// cars (in game), or every car (the launcher: no unlocks known); an edit names the car's index in the game's list; the paint
+// rows; the ini; every language
+TEST(chosen_rival_rows) {
+    Settings s;
+    s.extra_rivals_cars = true;
+    Env env = env_hd(true);
+    env.car_names = {"Car A", "Car B", "Car C", "Car D"};
+    env.car_unlocked = {1, 0, 1, 1};   // (B locked)
+    auto find = [&](const Content& c, std::uint32_t id) -> const Row* {
+        for (const Tab& t : c.tabs) for (const Row& r : t.rows) if (r.id == id) return &r;
+        return nullptr;
+    };
+    const Content c1 = build_content(s, env);
+    const Row* r1 = find(c1, 760);
+    CHECK(r1 && r1->label == "RIVAL 1" && r1->values.size() == 4 && r1->values[0] == "Random" && r1->values[2] == "Car C" && r1->value == 0);
+    CHECK(rival_edit(s, env, Edit{760, 2, 0, false}) && s.rival1_car == 2);   // (the second listed: C, the game's index 2)
+    const Content c2 = build_content(s, env);
+    CHECK(find(c2, 760)->value == 2);
+    CHECK(rival_edit(s, env, Edit{764, 3, 0, false}) && s.rival5_car == 3 && rival_edit(s, env, Edit{760, 0, 0, false}) && s.rival1_car == -1);
+    CHECK(!rival_edit(s, env, Edit{765, 1, 0, false}));
+    CHECK(apply_edit(s, Edit{770, 5, 0, false}) && s.rival1_paint == 4 && apply_edit(s, Edit{774, 0, 0, false}) && s.rival5_paint == -1);
+    CHECK(from_ini(to_ini(s)).rival5_car == 3 && from_ini(to_ini(s)).rival1_paint == 4 && from_ini("").rival1_car == -1);
+    Env launcher = env_hd(true);
+    launcher.car_names = env.car_names;   // (no unlocks known: every car)
+    const Content c3 = build_content(s, launcher);
+    CHECK(find(c3, 760)->values.size() == 5);
+    Settings off;   // RIVALS' CARS off, or no names: no rows
+    const Content c4 = build_content(off, env), c5 = build_content(s, env_hd(true));
+    CHECK(!find(c4, 760) && !find(c5, 760));
+    for (const char* en : {"RIVAL {}", "RIVAL {} PAINT", "Random: the game's pick."})
+        for (const i18n::Table& t : i18n::kTables) {
+            bool found = false;
+            for (std::size_t k = 0; k < t.count && !found; ++k) found = std::string(en) == t.entries[k].en;
+            CHECK(found);
+        }
+}
+
+// customrivals: RIVALS USE CUSTOM CARS, shown under SELECT CAR with CUSTOM CARS or BETA CARS on, off by default; its bit
+// (13) in the word only with one of them on, not in "all" (older recordings); through the file and the page and back
+TEST(extras_custom_rivals_row) {
+    for (int k = 0; k < 4; ++k) {
+        Settings s;
+        s.extra_custom_cars = k & 1;
+        s.extra_beta_cars = (k & 2) ? 1 : 0;
+        const Row* row = nullptr;
+        const Content c = build_content(s, env_hd(true));
+        for (const Tab& t : c.tabs)
+            for (const Row& r : t.rows)
+                if (r.label == "RIVALS USE CUSTOM CARS") row = &r;
+        CHECK((row != nullptr) == (k != 0));
+        CHECK((extras_bits(s) & kExtraCustomRivals) == 0);   // (off by default)
+        s.extra_custom_rivals = true;
+        CHECK(((extras_bits(s) & kExtraCustomRivals) != 0) == (k != 0));
+        CHECK(from_ini(to_ini(s)) == s);
+        if (!row) continue;
+        Settings e;
+        e.extra_custom_cars = s.extra_custom_cars;
+        e.extra_beta_cars = s.extra_beta_cars;
+        CHECK(row->value == 0 && apply_edit(e, Edit{row->id, 1, 0, false}) && e.extra_custom_rivals);
+        CHECK(apply_edit(e, Edit{row->id, 0, 0, false}) && !e.extra_custom_rivals);
+    }
+    CHECK(from_ini("version = 5\nextra_custom_rivals = true\n").extra_custom_rivals);
+    CHECK((kExtrasAll & kExtraCustomRivals) == 0 && (kExtrasMask & kExtraCustomRivals) != 0 && (kExtraRaceRows & kExtraCustomRivals) == 0);
+}
+
+// custcars: CUSTOM CARS IN THEIR SERIES, shown under SELECT CAR with CUSTOM CARS on (not for BETA alone), off by default;
+// its bit (14) in the word only with CUSTOM on, not in "all" (older recordings); through the file and the page and back
+TEST(extras_custom_in_series_row) {
+    for (int k = 0; k < 4; ++k) {
+        Settings s;
+        s.extra_custom_cars = k & 1;
+        s.extra_beta_cars = (k & 2) ? 1 : 0;
+        const Row* row = nullptr;
+        const Content c = build_content(s, env_hd(true));
+        for (const Tab& t : c.tabs)
+            for (const Row& r : t.rows)
+                if (r.label == "CUSTOM CARS IN THEIR SERIES") row = &r;
+        CHECK((row != nullptr) == ((k & 1) != 0));
+        CHECK((extras_bits(s) & kExtraCustomInSeries) == 0);   // (off by default)
+        s.extra_custom_in_series = true;
+        CHECK(((extras_bits(s) & kExtraCustomInSeries) != 0) == ((k & 1) != 0));
+        CHECK(from_ini(to_ini(s)) == s);
+        if (!row) continue;
+        Settings e;
+        e.extra_custom_cars = s.extra_custom_cars;
+        e.extra_beta_cars = s.extra_beta_cars;
+        CHECK(row->value == 0 && apply_edit(e, Edit{row->id, 1, 0, false}) && e.extra_custom_in_series);
+        CHECK(apply_edit(e, Edit{row->id, 0, 0, false}) && !e.extra_custom_in_series);
+    }
+    CHECK(from_ini("version = 5\nextra_custom_in_series = true\n").extra_custom_in_series);
+    CHECK((kExtrasAll & kExtraCustomInSeries) == 0 && (kExtrasMask & kExtraCustomInSeries) != 0 && (kExtraRaceRows & kExtraCustomInSeries) == 0);
+    CHECK((kExtraCustomInSeries & kExtraCustomRivals) == 0 && (kExtraCustomInSeries & kExtraEliminator) == 0);
+}
+
 // wttraffic: EXTRAS > WORLD TOUR: TRAFFIC IN WORLD TOUR (the page's order, Normal the game's) and its TRAFFIC CHECK, always
 // shown, kept out of the EXTRAS word (World Tour's records count), clamped, in the ini
 TEST(world_tour_traffic_rows) {
@@ -1747,7 +2089,7 @@ TEST(world_tour_traffic_rows) {
     CHECK(d.world_tour_traffic == 2 && d.world_tour_traffic_check == 0);
     const Row* t = nullptr;
     const Row* k = nullptr;
-    const Content c = build_content(d, Env{true});
+    const Content c = build_content(d, env_hd(true));
     for (const Tab& tab : c.tabs)
         for (const Row& r : tab.rows) {
             if (r.label == "TRAFFIC IN WORLD TOUR") t = &r;
@@ -1755,16 +2097,16 @@ TEST(world_tour_traffic_rows) {
         }
     CHECK(t && k);
     if (!t || !k) return;
-    CHECK(t->value == 2 && t->values.size() == 6 && t->values[5] == "Extreme");
+    CHECK(t->value == 2 && t->values.size() == 7 && t->values[5] == "Extreme" && t->values[6] == "Bumper to bumper");   // (bumper)
     CHECK(k->value == 0 && k->values.size() == 3 && k->values[1] == "Revenge");
     Settings s;
     CHECK(apply_edit(s, Edit{t->id, 5, 0, false}) && s.world_tour_traffic == 5);
     CHECK(apply_edit(s, Edit{k->id, 2, 0, false}) && s.world_tour_traffic_check == 2);
     CHECK(extras_bits(s) == extras_bits(d));   // (not a records-apart option)
     CHECK(from_ini(to_ini(s)) == s);
-    CHECK(apply_edit(s, Edit{t->id, 9, 0, false}) && s.world_tour_traffic == 5);   // (clamped)
+    CHECK(apply_edit(s, Edit{t->id, 9, 0, false}) && s.world_tour_traffic == 6);   // (clamped)
     const Settings b = from_ini("version = 4\nworld_tour_traffic = 9\nworld_tour_traffic_check = -1\n");
-    CHECK(b.world_tour_traffic >= 0 && b.world_tour_traffic <= 5 && b.world_tour_traffic_check >= 0 && b.world_tour_traffic_check <= 2);
+    CHECK(b.world_tour_traffic >= 0 && b.world_tour_traffic <= 6 && b.world_tour_traffic_check >= 0 && b.world_tour_traffic_check <= 2);
 }
 
 // extrascount: EXTRAS COUNT FOR PROGRESS, the EXTRAS tab's first row (PROGRESS), off by default: the word's bit 30, not in
@@ -1773,14 +2115,14 @@ TEST(extras_count_row) {
     const Settings d{};
     CHECK(!d.extras_count && (extras_bits(d) & kExtraCount) == 0);
     CHECK((kExtrasAll & kExtraCount) == 0 && (kExtrasMask & kExtraCount) != 0);
-    const Content c = build_content(d, Env{true});
+    const Content c = build_content(d, env_hd(true));
     const Tab* x = nullptr;
     for (const Tab& t : c.tabs) if (t.label == "EXTRAS") x = &t;
     CHECK(x && x->rows.size() > 2);
     if (!x || x->rows.size() < 2) return;
     CHECK(x->rows[0].kind == RowKind::kSection && x->rows[0].label == "PROGRESS");
     const Row& row = x->rows[1];
-    CHECK(row.label == "EXTRAS COUNT FOR PROGRESS" && row.value == 0);
+    CHECK(row.label == "RECORDS WITH EXTRAS" && row.value == 0 && row.values.size() == 2);   // records3: Own boards / Your records
     Settings s;
     CHECK(apply_edit(s, Edit{row.id, 1, 0, false}) && s.extras_count && (extras_bits(s) & kExtraCount) != 0);
     CHECK((extras_bits(s) ^ extras_bits(d)) == kExtraCount);
@@ -1791,9 +2133,9 @@ TEST(extras_count_row) {
 
 TEST(extras_tab_rows_and_bits) {
     const Settings d{};
-    // (ELIMINATOR on by default: the owner's, 2026-11-23; the rest off)
+    // (ELIMINATOR on by default: 2026-11-23; the rest off)
     CHECK(extras_bits(d) == kExtraEliminator && d.idle_pause && d.long_event_end && d.extra_custom_cars == 0 && d.extra_beta_cars == 0);
-    const Content c = build_content(d, Env{true});
+    const Content c = build_content(d, env_hd(true));
     const Tab* x = nullptr;
     for (const Tab& t : c.tabs) if (t.label == "EXTRAS") x = &t;
     CHECK(x != nullptr);
@@ -1804,7 +2146,9 @@ TEST(extras_tab_rows_and_bits) {
         if (r.kind == RowKind::kSection) continue;
         ++rows;
         // all off by default (NO IDLE PAUSE / NO EVENT TIME LIMIT: Off = the game's; DEFORMATION: the game's 100%)
-        CHECK(r.value == (r.label == "DEFORMATION" || r.label == "TRAFFIC IN WORLD TOUR" ? 2u : r.label == "ELIMINATOR" ? 1u : 0u));
+        // (aiopts: Game's in the middle of RIVAL AGGRESSION's Off / Low / Game's / High, second in RIVAL FIGHTS' and TRAFFIC MANNERS')
+        CHECK(r.value == (r.label == "DEFORMATION" || r.label == "TRAFFIC IN WORLD TOUR" || r.label == "RIVAL AGGRESSION" ? 2u
+                          : r.label == "ELIMINATOR" || r.label == "ACHIEVEMENT POPUPS" || r.label == "RIVAL FIGHTS" || r.label == "TRAFFIC MANNERS" ? 1u : 0u));   // (records5: popups on)
         Settings s;
         CHECK(apply_edit(s, Edit{r.id, r.value == 1 ? 0u : 1u, 0, false}));
         CHECK(!(s == d));
@@ -1818,10 +2162,24 @@ TEST(extras_tab_rows_and_bits) {
         CHECK(apply_edit(back, Edit{r.id, r.value, 0, false}) && back == d);
     }
     // (the World Tour rows: shown with NIGHT / RAIN; EXTRA CARS IN WORLD TOUR with CUSTOM or BETA: below)
-    CHECK(all == (kExtrasMask & ~(kExtraNightWorldTour | kExtraRainWorldTour | kExtraWorldTourCars | kExtraCount)));   // (extrascount: below)
+    CHECK(all == (kExtrasMask & ~(kExtraNightWorldTour | kExtraRainWorldTour | kExtraWorldTourCars | kExtraCount | kExtraPartyCount | kExtraCustomRivals |
+                                 kExtraCustomInSeries | kExtraMixedTraffic)));   // (extrascount, achl10n: below; customrivals, custcars, mixedtraffic: above)
+    {   // achl10n: PARTY MODES PROGRESS (row 728, ini party_modes_count): its own bit, off by default, not in "all"
+        Settings s;
+        CHECK(!s.party_modes_count && (extras_bits(s) & kExtraPartyCount) == 0);
+        CHECK(apply_edit(s, Edit{728, 1, 0, false}) && s.party_modes_count && extras_bits(s) == (extras_bits(Settings{}) | kExtraPartyCount));
+        CHECK(from_ini(to_ini(s)).party_modes_count && from_ini("party_modes_count = 1\n").party_modes_count);
+        CHECK((kExtrasAll & kExtraPartyCount) == 0 && (kExtrasMask & kExtraPartyCount) != 0);
+    }
+    {   // unlockall: UNLOCK EVERYTHING (row 780, ini unlock_everything): off by default, not in the EXTRAS word (b3r_unlock_everything)
+        Settings s;
+        CHECK(!s.unlock_everything);
+        CHECK(apply_edit(s, Edit{780, 1, 0, false}) && s.unlock_everything && extras_bits(s) == extras_bits(Settings{}));
+        CHECK(from_ini(to_ini(s)).unlock_everything && from_ini("unlock_everything = 1\n").unlock_everything);
+    }
     CHECK((kExtrasAll & (kExtraNight | kExtraRain | kExtraNightWorldTour | kExtraRainWorldTour)) == 0);   // "all": not the experimental ones
     CHECK((kExtrasAll & kExtraWorldTourCars) == 0 && (kExtrasMask & kExtraWorldTourCars) != 0);   // (nor wtextra's: older recordings)
-    CHECK(rows == 21 + 2 + 5 + 6 + 1 + 2 + 1);   // (+1: extrascount's PROGRESS row)   // (+2: wttraffic's WORLD TOUR rows)
+    CHECK(rows == 21 + 2 + 5 + 6 + 1 + 2 + 1 + 1 + 1 + 1 + 1 + 3 + 1 + 1 + 1 + 4);   // (+4: aiopts' CATCH-UP, RIVAL AGGRESSION, RIVAL FIGHTS, TRAFFIC MANNERS)   // (+1: wtcolours' RIVAL COLOURS IN WORLD TOUR)   // (+1: unlockall's UNLOCK EVERYTHING)   // (+1: trackroom's TRACK SHOWROOM)   // (+3: trafficboom's CRASHING MASS, TRAFFIC EXPLOSIONS, CRASHBREAKER TIERS)   // (+1: achl10n's PARTY MODES PROGRESS)   // (+1: records5's ACHIEVEMENT POPUPS)   // (+1: extrascount's PROGRESS row)   // (+2: wttraffic's WORLD TOUR rows)   // (+1: wreckcontact's WRECK CONTACT)   // (+1: nemesisagg's NEMESIS AGGRESSION)
     // EXPERIMENTAL NIGHT / RAIN, each combination: MOON (GRAPHICS > LIGHTING) and NIGHT IN WORLD TOUR with NIGHT, RAIN
     // VOLUME (AUDIO) and RAIN IN WORLD TOUR with RAIN; the World Tour values in the word only with their row
     for (int k = 0; k < 4; ++k) {
@@ -1831,7 +2189,7 @@ TEST(extras_tab_rows_and_bits) {
         s.night_world_tour = 2;
         s.rain_world_tour = 1;
         int moon = 0, rainv = 0, nwt = 0, rwt = 0;
-        for (const Tab& tb : build_content(s, Env{true}).tabs)
+        for (const Tab& tb : build_content(s, env_hd(true)).tabs)
             for (const Row& r : tb.rows) {
                 moon += r.label == "MOON"; rainv += r.label == "RAIN VOLUME";
                 nwt += r.label == "NIGHT IN WORLD TOUR"; rwt += r.label == "RAIN IN WORLD TOUR";
@@ -1851,7 +2209,7 @@ TEST(extras_tab_rows_and_bits) {
         CHECK(to_ini(s).find(idle ? "idle_pause = false" : "long_event_end = false") != std::string::npos);
         const Settings back = from_ini(to_ini(s));
         CHECK(back == s);
-        for (const Tab& t : build_content(back, Env{true}).tabs)
+        for (const Tab& t : build_content(back, env_hd(true)).tabs)
             for (const Row& q : t.rows) if (q.id == r.id) CHECK(q.value == 1);   // shown On
         CHECK(apply_edit(s, Edit{r.id, 0, 0, false}) && s.idle_pause && s.long_event_end);   // Off: the game's again
         CHECK(from_ini(idle ? "idle_pause = false\n" : "long_event_end = false\n") == back);   // an older file's Off: On here
@@ -1888,7 +2246,7 @@ TEST(settings_path_rule) {
     using b3settings::settings_path_for;
     CHECK(settings_path_for("given.ini", true, false, false, "/u/") == "given.ini");
     CHECK(settings_path_for("given.ini", false, true, true, "") == "given.ini");
-    CHECK(settings_path_for("", true, false, false, "/u/") == "/u/pc_settings.ini");   // the window run (the owner's)
+    CHECK(settings_path_for("", true, false, false, "/u/") == "/u/pc_settings.ini");   // the window run
     CHECK(settings_path_for("", true, true, false, "/u/").empty());    // offscreen (tests): never the user's
     CHECK(settings_path_for("", false, false, false, "/u/").empty());  // not the native game's window
     CHECK(settings_path_for("", true, false, true, "/u/").empty());    // $B3_NO_USER_SETTINGS
@@ -1972,7 +2330,7 @@ TEST(series_shoulders_row) {
     }
     std::vector<std::string> w;
     CHECK(from_ini("series_shoulders = 2\n", &w).series_shoulders == 1 && w.size() == 1);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Tab* in = nullptr;
         const Content c = build_content(Settings{}, env);
         for (const Tab& t : c.tabs) if (t.label == "CAR") in = &t;   // settingsui: CAR > GARAGE
@@ -2013,7 +2371,7 @@ TEST(garage_camera_row) {
     Settings off;
     off.garage_camera = false;
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(!with_preset(off, p).garage_camera);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int seen = 0;
         for (const Tab& t : build_content(Settings{}, env).tabs)
             for (const Row& r : t.rows)
@@ -2038,7 +2396,7 @@ TEST(orbit_camera_row) {
     CHECK(d.orbit_camera && to_ini(d).find("orbit_camera") != std::string::npos && !from_ini(to_ini(o)).orbit_camera);
     CHECK(!from_ini("orbit_camera = 0\n").orbit_camera && from_ini("").orbit_camera);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(!with_preset(o, p).orbit_camera);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int seen = 0;
         for (const Tab& t : build_content(Settings{}, env).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k) {
@@ -2074,7 +2432,7 @@ TEST(stats_signals_parts_rows) {
     const struct { const char* label; std::uint32_t id; int def; const char* before; } rows[] = {
         {"CAR STATS", 490, 1, "CAR SERIES ON L1 / R1"}, {"TURN SIGNALS", 491, 0, "REFLECTION MAP"}, {"ROAD RAGE PARTS", 492, 0, "DEFORMATION"}};
     for (const auto& want : rows)
-        for (const Env& env : {Env{true}, Env{false}}) {
+        for (const Env& env : {env_hd(true), Env{}}) {
             int seen = 0;
             for (const Tab& t : build_content(Settings{}, env).tabs)
                 for (std::size_t k = 0; k < t.rows.size(); ++k) {
@@ -2114,7 +2472,7 @@ TEST(reflect2_rows) {
         {"REFLECTION DISTANCE", 610, 3, "CAR REFLECTIONS"}, {"REFLECTION DETAIL", 611, 3, "REFLECTION DISTANCE"},
         {"REFLECTION UPDATE", 612, 2, "REFLECTION DETAIL"}, {"REFLECTION RESOLUTION", 614, 2, "REFLECTION UPDATE"}};
     for (const auto& want : rows)
-        for (const Env& env : {Env{true}, Env{false}}) {
+        for (const Env& env : {env_hd(true), Env{}}) {
             int seen = 0;
             for (const Tab& t : build_content(Settings{}, env).tabs)
                 for (std::size_t k = 0; k < t.rows.size(); ++k) {
@@ -2143,7 +2501,7 @@ TEST(prop_shadows_row) {
     o.prop_shadows = true;
     CHECK(from_ini(to_ini(o)).prop_shadows);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(o, p).prop_shadows);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int seen = 0;
         for (const Tab& t : build_content(Settings{}, env).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -2168,11 +2526,74 @@ TEST(hudmods_rows) {
     CHECK(back.rpm_meter && back.boost_shake && back.takedown_pitch);
     CHECK(to_ini(d).find("rpm_meter = 0") != std::string::npos || to_ini(d).find("rpm_meter = false") != std::string::npos);
     CHECK(from_ini("takedown_pitch = 1\n").takedown_pitch && !from_ini("").takedown_pitch);
+    // issue #43: BOOST MESSAGES (DISPLAY > RACE HUD, 454): Shown by default, 0 / 1 saved, not touched by the presets
+    CHECK(d.boost_messages == 0 && from_ini("boost_messages = 1\n").boost_messages == 1 && from_ini("boost_messages = 7\n").boost_messages <= 1);
+    {
+        Settings h;
+        h.boost_messages = 1;
+        CHECK(from_ini(to_ini(h)).boost_messages == 1);
+        for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kUltra}) CHECK(with_preset(h, p).boost_messages == 1);
+        Settings x;
+        CHECK(apply_edit(x, Edit{454, 1, 0, false}) && x.boost_messages == 1 && apply_edit(x, Edit{454, 0, 0, false}) && x.boost_messages == 0);
+        int found = 0;
+        for (const Tab& t : build_content(Settings{}, Env{}).tabs)
+            for (std::size_t k = 0; k < t.rows.size(); ++k)
+                if (t.rows[k].id == 454) {
+                    ++found;
+                    CHECK(t.label == "DISPLAY" && t.rows[k].label == "BOOST MESSAGES" && t.rows[k - 1].label == "BOOST BAR SHAKE" && t.rows[k].value == 0 &&
+                          t.rows[k].description.find("Drawn only.") != std::string::npos);
+                }
+        CHECK(found == 1);
+    }
+    {   // POP-UPS (DISPLAY > RACE HUD, 457, after BOOST MESSAGES): Shown by default, 0 / 1 saved, not touched by the presets
+        CHECK(d.popups == 0 && from_ini("popups = 1\n").popups == 1 && from_ini("popups = 7\n").popups <= 1);
+        Settings h;
+        h.popups = 1;
+        CHECK(from_ini(to_ini(h)).popups == 1);
+        for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kUltra}) CHECK(with_preset(h, p).popups == 1);
+        Settings x;
+        CHECK(apply_edit(x, Edit{457, 1, 0, false}) && x.popups == 1 && apply_edit(x, Edit{457, 0, 0, false}) && x.popups == 0);
+        int found = 0;
+        for (const Tab& t : build_content(Settings{}, Env{}).tabs)
+            for (std::size_t k = 0; k < t.rows.size(); ++k)
+                if (t.rows[k].id == 457) {
+                    ++found;
+                    CHECK(t.label == "DISPLAY" && t.rows[k].label == "POP-UPS" && t.rows[k - 1].label == "BOOST MESSAGES" && t.rows[k].value == 0 &&
+                          t.rows[k].description.find("Drawn only.") != std::string::npos);
+                }
+        CHECK(found == 1);
+    }
+    {   // issues #42 / #20: DJ IN SINGLE EVENT (455) and DJ TALKS (456, page.h kRowDjTiming) in AUDIO > DJ
+        Settings x;
+        CHECK(!x.dj_single_event && x.dj_timing == 0);
+        CHECK(apply_edit(x, Edit{455, 1, 0, false}) && x.dj_single_event);
+        CHECK(apply_edit(x, Edit{kRowDjTiming, 1, 0, false}) && x.dj_timing == 1);
+        CHECK(apply_edit(x, Edit{kRowDjTiming, 2, 0, false}) && x.dj_timing == 1);   // Never: the host's (the game's option)
+        const Settings back = from_ini(to_ini(x));
+        CHECK(back.dj_single_event && back.dj_timing == 1 && from_ini("dj_timing = 2\n").dj_timing <= 1);
+        auto row = [](const Settings& st, const Env& e, std::size_t& n, std::size_t& value, std::string& desc) {
+            n = 0;
+            for (const Tab& t : build_content(st, e).tabs)
+                for (const Row& r : t.rows)
+                    if (r.id == kRowDjTiming) { n = r.values.size(); value = r.value; desc = r.description; return true; }
+            return false;
+        };
+        std::size_t n = 0, value = 0;
+        std::string desc;
+        Env launcher;   // no game: Any time / Between songs only
+        CHECK(row(x, launcher, n, value, desc) && n == 2 && value == 1 && desc.find("Sound only.") != std::string::npos);
+        Env on;
+        on.game_dj = 1;
+        CHECK(row(x, on, n, value, desc) && n == 3 && value == 1);
+        Env off;
+        off.game_dj = 0;
+        CHECK(row(x, off, n, value, desc) && n == 3 && value == 2);   // the game's DJ off: Never
+    }
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) {
         const Settings w = with_preset(o, p);
         CHECK(w.rpm_meter && w.boost_shake && w.takedown_pitch);
     }
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int seen = 0;
         for (const Tab& t : build_content(Settings{}, env).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k) {
@@ -2203,7 +2624,7 @@ TEST(orbit_style_row) {
         Settings s;
         s.orbit_camera = on;
         int seen = 0;
-        for (const Tab& t : build_content(s, Env{true}).tabs)
+        for (const Tab& t : build_content(s, env_hd(true)).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k) {
                 const Row& r = t.rows[k];
                 if (r.label != "ORBIT STYLE") continue;
@@ -2230,7 +2651,7 @@ TEST(orbit_return_row) {
         Settings s;
         s.orbit_camera = on;
         int seen = 0;
-        for (const Tab& t : build_content(s, Env{true}).tabs)
+        for (const Tab& t : build_content(s, env_hd(true)).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k) {
                 const Row& r = t.rows[k];
                 if (r.label != "ORBIT RETURN") continue;
@@ -2254,9 +2675,10 @@ TEST(rival_paint_row) {
     Settings o;
     o.rival_paint = 1;
     CHECK(from_ini(to_ini(o)).rival_paint == 1 && from_ini("rival_paint = 3\n").rival_paint == 0);
+    CHECK(from_ini("rival_paint = 2\n").rival_paint == 2);   // rivalpercar: Per car
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(o, p).rival_paint == 1);
     int seen = 0;
-    for (const Tab& t : build_content(Settings{}, Env{true}).tabs)
+    for (const Tab& t : build_content(Settings{}, env_hd(true)).tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k) {
             const Row& r = t.rows[k];
             if (r.label != "RIVAL PAINT") continue;
@@ -2280,7 +2702,7 @@ TEST(headlight_damage_row) {
     CHECK(from_ini(to_ini(o)).headlight_damage == 1 && from_ini("headlight_damage = 4\n").headlight_damage == 0);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(o, p).headlight_damage == 1);
     int seen = 0;
-    for (const Tab& t : build_content(Settings{}, Env{true}).tabs)
+    for (const Tab& t : build_content(Settings{}, env_hd(true)).tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k) {
             const Row& r = t.rows[k];
             if (r.label != "HEADLIGHT DAMAGE") continue;
@@ -2303,7 +2725,7 @@ TEST(camera_roll_row) {
     CHECK(d.camera_roll == 0 && to_ini(d).find("camera_roll") != std::string::npos && from_ini(to_ini(o)).camera_roll == 2);
     CHECK(from_ini("camera_roll = 1\n").camera_roll == 1 && from_ini("").camera_roll == 0);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(o, p).camera_roll == 2);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int seen = 0;
         for (const Tab& t : build_content(Settings{}, env).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k) {
@@ -2329,7 +2751,7 @@ TEST(finish_camera_row) {
     CHECK(d.finish_camera == 0 && to_ini(d).find("finish_camera") != std::string::npos && from_ini(to_ini(o)).finish_camera == 1);
     CHECK(from_ini("").finish_camera == 0);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(o, p).finish_camera == 1);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int seen = 0;
         for (const Tab& t : build_content(Settings{}, env).tabs)
             for (std::size_t k = 0; k < t.rows.size(); ++k) {
@@ -2354,8 +2776,9 @@ TEST(sound_output_row) {
     Settings o;
     o.sound_output = 1;
     CHECK(from_ini(to_ini(o)).sound_output == 1 && from_ini("sound_output = 7\n").sound_output == 0);
+    CHECK(from_ini("sound_output = 2\n").sound_output == 2);   // soundc C6a: Enhanced
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(o, p).sound_output == 1);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int seen = 0;
         for (const Tab& t : build_content(Settings{}, env).tabs)
             for (const Row& r : t.rows) {
@@ -2365,6 +2788,7 @@ TEST(sound_output_row) {
                 CHECK(r.description.find("The game is unchanged.") != std::string::npos);
                 Settings x;
                 CHECK(apply_edit(x, Edit{r.id, 1, 0, false}) && x.sound_output == 1);
+                CHECK(apply_edit(x, Edit{r.id, 2, 0, false}) && x.sound_output == 2);   // soundc C6a: Enhanced
                 CHECK(apply_edit(x, Edit{r.id, 0, 0, false}) && x.sound_output == 0);
             }
         CHECK(seen == 1);
@@ -2374,7 +2798,7 @@ TEST(sound_output_row) {
 TEST(gyro_controls_rows) {
     // pad1: the CONTROLS section's gyro rows (ids 305-309) with the controller device only, after the action rows and
     // before RESET; the host applies them (apply_edit leaves them)
-    Env env{true};
+    Env env = env_hd(true);
     env.controls.on = true;
     env.controls.device = 0;
     env.controls.actions.push_back({"CROSS", "Z", ""});
@@ -2419,7 +2843,7 @@ TEST(gyro_controls_rows) {
 TEST(next_start_rows_and_their_question) {
     // nextstart: the rows read only at the game's start are exactly those whose help says so (bar the launcher's own
     // rows, which a restart of the game does not apply, and two actions); VSYNC is live now
-    Env env{false};
+    Env env{};
     env.graphics_api = true;
     env.hd_pack = true;
     env.languages = {{"FR", "Français"}};
@@ -2441,6 +2865,7 @@ TEST(next_start_rows_and_their_question) {
                 std::printf("  %s: its help says the next start, but it is not a next_start_row\n", r.label.c_str());
             }
             if (r.label == "VSYNC") CHECK(!next_start_row(r.id) && !says);
+            if (r.label == "TRIGGER RUMBLE") CHECK(!next_start_row(r.id) && !says);   // issue #16: at once (1.6.0), Windows too
         }
     CHECK(marked >= 15);
     // a change seen, in the page's order; nothing when nothing changed
@@ -2466,6 +2891,37 @@ TEST(next_start_rows_and_their_question) {
     // REVERT: the next-start rows back, the live ones as they are
     revert_next_start(t, s);
     CHECK(t.msaa == s.msaa && t.boot_to == s.boot_to && t.fov == s.fov + 5);
+    {   // readfix (N14): HD TEXTURES Off with a folder chosen and no pack loaded: the row is there to turn it on again
+        Settings h = s;
+        h.hd_textures = false;
+        h.hd_pack_dir = "C:/packs/SLUS-21050";
+        Env none = env;
+        none.hd_pack = false;
+        none.xbox_textures = false;
+        bool row = false;
+        for (const Tab& tb : build_content(h, none).tabs) for (const Row& r : tb.rows) row = row || r.id == kRowIdHdTextures;
+        CHECK(row);
+        h.hd_pack_dir.clear();
+        row = false;
+        for (const Tab& tb : build_content(h, none).tabs) for (const Row& r : tb.rows) row = row || r.id == kRowIdHdTextures;
+        CHECK(!row);   // (no pack, no folder: no row, as before)
+    }
+    {   // readfix (R28, N13): every next-start setting back after REVERT (nothing left in the box), a live one as set
+        Settings u = s;
+        u.latency = s.latency + 1; u.lead = s.lead + 1; u.frames_in_flight = s.frames_in_flight == 2 ? 3 : 2;
+        u.msaa = s.msaa == 4 ? 2 : 4; u.filter = s.filter == Filter::kBilinear ? Filter::kAniso16 : Filter::kBilinear;
+        u.graphics_api = s.graphics_api + 1; u.hd_textures = !s.hd_textures; u.xbox_textures = !s.xbox_textures;
+        u.language = s.language.empty() ? "FR" : ""; u.voices = s.voices ? 0 : 1; u.record_replays = s.record_replays ? 0 : 1;
+        u.replays = s.replays ? 0 : 1; u.boot_to = s.boot_to == 2 ? 1 : 2; u.developer_mods = s.developer_mods ? 0 : 1;
+        u.extra_custom_cars = s.extra_custom_cars == 1 ? 0 : 1; u.extra_beta_cars = s.extra_beta_cars == 1 ? 0 : 1;
+        u.rumble_triggers = !s.rumble_triggers;
+        CHECK(!next_start_changes(s, env, u, env).empty());
+        revert_next_start(u, s);
+        const std::vector<PendingChange> left = next_start_changes(s, env, u, env);
+        CHECK(left.empty());
+        for (const PendingChange& c : left) std::printf("  REVERT left %s: %s > %s\n", c.label.c_str(), c.before.c_str(), c.after.c_str());
+        CHECK(u.rumble_triggers == !s.rumble_triggers);   // (not asked about: kept)
+    }
     // the question: KEEP first (the default: a stray confirm never restarts), the race's line, no restart in a replay
     const Content q = restart_ask_content(ch, true, true);
     CHECK(q.tabs.size() == 1);
@@ -2482,7 +2938,8 @@ TEST(next_start_rows_and_their_question) {
         }
         CHECK(restart && race && lines == ch.size());
     }
-    for (const Row& r : restart_ask_content(ch, false, false).tabs[0].rows) CHECK(r.id != kActionAskRestart);
+    const Content ask = restart_ask_content(ch, false, false);   // (tsan1: named -- .tabs[0] of a temporary dies before the loop)
+    for (const Row& r : ask.tabs[0].rows) CHECK(r.id != kActionAskRestart);
     for (const char* code : {"FR", "GE", "IT", "SP", "DU", "SW"}) {   // every word of the box translated
         // (the change lines are the caller's: PcPage builds them from the rows' own translated label and values)
         for (const std::string& m : untranslated(restart_ask_content(ch, true, true), code)) {
@@ -2522,7 +2979,7 @@ TEST(record_replays_row) {
     CHECK(from_ini("record_replays = 2\n", &w).record_replays == 0 && w.size() == 1);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(s, p).record_replays == 1);
     CHECK(matching_preset(s) == Preset::kHigh);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         const Tab* in = nullptr;
         for (const Tab& t : c.tabs) if (t.label == "GAME") in = &t;   // settingsui: GAME > MODES
@@ -2560,7 +3017,7 @@ TEST(traffic_check_row) {
     std::vector<std::string> w;
     CHECK(from_ini("traffic_check = 3\n", &w).traffic_check == 0 && w.size() == 1);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(s, p).traffic_check == 2);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         const Tab* in = nullptr;
         for (const Tab& t : c.tabs) if (t.label == "EXTRAS") in = &t;   // extras: GAMEPLAY and REPLAYS moved there
@@ -2604,7 +3061,7 @@ TEST(launcher_at_start_setting) {
     CHECK(from_ini("launcher_at_start = maybe\n", &w).launcher_at_start == true && w.size() == 1);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(!with_preset(s, p).launcher_at_start);
     CHECK(matching_preset(s) == Preset::kHigh);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         int found = 0;
         for (const Tab& t : c.tabs)
@@ -2645,7 +3102,7 @@ TEST(speed_units_row) {
     CHECK(from_ini("speed_units = 7\n", &w).speed_units == 0 && w.size() == 1);
     for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kMedium, Preset::kHigh, Preset::kUltra}) CHECK(with_preset(s, p).speed_units == 1);
     CHECK(safe_settings(s).speed_units == 1);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         int found = 0;
         for (const Tab& t : c.tabs)
@@ -2691,7 +3148,7 @@ TEST(photo_row_setting) {
         CHECK(with_preset(Settings{}, p).photo_row);           // on stays on
     }
     CHECK(safe_settings(s).photo_row == s.photo_row);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         int found = 0;
         for (const Tab& t : c.tabs)
@@ -2730,7 +3187,7 @@ TEST(settings_back_row) {
         CHECK(with_preset(Settings{}, p).settings_back_keeps);
     }
     CHECK(safe_settings(s).settings_back_keeps == s.settings_back_keeps);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int found = 0;
         for (const Tab& t : build_content(Settings{}, env).tabs)
             for (std::size_t i = 0; i < t.rows.size(); ++i) {
@@ -2768,7 +3225,7 @@ TEST(fps_counter_rows_and_old_ini) {
     s.fps_corner = 1;
     CHECK(from_ini(to_ini(s)) == s);
     CHECK(to_ini(s).find("fps_counter") == std::string::npos && to_ini(s).find("fps_view = 3") != std::string::npos);
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         int found = 0;
         for (const Tab& t : build_content(s, env).tabs)
             for (std::size_t i = 0; i < t.rows.size(); ++i) {
@@ -2819,7 +3276,7 @@ TEST(effect_levels_effects2) {
           std::string(level_name(3)) == "High");
     CHECK(level_percent(0) == 0 && level_percent(1) == 25 && level_percent(2) == 50 && level_percent(3) == 100);
     // the rows: EFFECTS tab, Off / Low / Medium / High, ids as before, the edit takes the index
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         int found = 0;
         for (const Tab& t : c.tabs)
@@ -2859,7 +3316,7 @@ TEST(battery_saver_effects2) {
     CHECK(on_battery(s).frame_cap == 60);
     CHECK(with_preset(s, Preset::kUltra).battery_saver);   // the presets leave it
     int found = 0;
-    for (const Tab& t : build_content(Settings{}, Env{true}).tabs)
+    for (const Tab& t : build_content(Settings{}, env_hd(true)).tabs)
         for (const Row& r : t.rows)
             if (r.label == "BATTERY SAVER") {
                 ++found;
@@ -2892,7 +3349,7 @@ TEST(render_scale_effects2) {
           render_scale_index(90) == 4 && render_scale_index(200) == 0 && render_scale_index(150) == 1 && render_scale_index(125) == 2 &&
           render_scale_index(110) == 3);
     int found = 0;
-    for (const Env& env : {Env{true}, Env{false}}) {
+    for (const Env& env : {env_hd(true), Env{}}) {
         const Content c = build_content(Settings{}, env);
         for (const Tab& t : c.tabs)
             for (const Row& r : t.rows)
@@ -2915,10 +3372,10 @@ TEST(render_scale_effects2) {
 
 TEST(mods_tab_only_with_code_mod_rows) {   // sdk2b: PC SETTINGS > MODS (the code mods' rows; settingsui: then DEVELOPER MODS)
     {
-        const Content plain = build_content(Settings{}, Env{true});
+        const Content plain = build_content(Settings{}, env_hd(true));
         CHECK(plain.tabs.back().label == "MODS" && plain.tabs.back().rows.size() == 2 && plain.tabs.back().rows[1].label == "DEVELOPER MODS");
     }
-    Env e{true};
+    Env e = env_hd(true);
     Row sec;
     sec.id = kSectionModBase;
     sec.kind = RowKind::kSection;
@@ -2938,7 +3395,7 @@ TEST(mods_tab_only_with_code_mod_rows) {   // sdk2b: PC SETTINGS > MODS (the cod
 
 TEST(language_row_and_edit) {
     // 1.0.1 LANGUAGE (INTERFACE): English and the imported languages; language_edit maps the value to a code
-    Env env{true};
+    Env env = env_hd(true);
     env.languages = {{"FR", "Fran\xC3\xA7" "ais (French)"}, {"IT", "Italiano (Italian)"}};
     Settings s;
     s.language = "IT";
@@ -2965,9 +3422,99 @@ TEST(language_row_and_edit) {
     CHECK(from_ini("language = Italian\n").language.empty());
 }
 
+TEST(language_not_imported_asks) {
+    // langask (2026-12-20): LANGUAGE also lists the European languages that are not imported; picking one
+    // changes nothing and gives the host the code to ask about (IMPORT LANGUAGES / CANCEL), never a silent fallback
+    Env env = env_hd(true);
+    env.languages = {{"IT", "Italiano (Italian)"}};
+    env.languages_missing = {{"FR", "Fran\xC3\xA7" "ais (French)"}, {"GE", "Deutsch (German)"}};
+    Settings s;
+    s.language = "IT";
+    const Content content = build_content(s, env);
+    const Row* row = nullptr;
+    for (const Tab& t : content.tabs)
+        for (const Row& r : t.rows)
+            if (r.id == kRowLanguage) row = &r;
+    CHECK(row && row->values.size() == 4 && row->values[1] == "Italiano (Italian)" && row->values[3] == "Deutsch (German)" && row->value == 1);
+    std::string ask;
+    CHECK(language_edit(s, env, Edit{kRowLanguage, 2, 0, false}, &ask) && ask == "FR" && s.language == "IT");   // asked: kept
+    ask.clear();
+    CHECK(language_edit(s, env, Edit{kRowLanguage, 3, 0, false}, &ask) && ask == "GE" && s.language == "IT");
+    ask.clear();
+    CHECK(language_edit(s, env, Edit{kRowLanguage, 0, 0, false}, &ask) && ask.empty() && s.language.empty());   // English: no question
+    CHECK(language_edit(s, env, Edit{kRowLanguage, 1, 0, false}, &ask) && ask.empty() && s.language == "IT");
+    CHECK(language_edit(s, env, Edit{kRowLanguage, 3, 0, false}) && s.language == "IT");   // (no `ask`: nothing changes)
+    // the words: English, and every language's (the name in that language, no English sentence left)
+    // eudisc: the disc that has the language named (FR GE IT: SLES-52585; SP DU SW: SLES-52584; UK English: either the US
+    // disc or SLES-52584)
+    CHECK(language_ask_text("FR", "") ==
+          "French needs the European Burnout 3 disc with French, German and Italian (SLES-52585). Import it to play in French.");
+    CHECK(language_ask_text("SP", "").find("(SLES-52584)") != std::string::npos);
+    CHECK(language_ask_text("EN", "").find("UK English needs the US Burnout 3 disc, or the European one") == 0);
+    for (const char* ui : {"FR", "GE", "IT", "SP", "DU", "SW"})
+        for (const std::string code : {"EN", "FR", "GE", "IT", "SP", "DU", "SW"}) {
+            const std::string t = language_ask_text(code, ui);
+            CHECK(t.find("needs the European") == std::string::npos && t.find("Import it") == std::string::npos && t.find("Burnout 3") != std::string::npos);
+            const std::vector<std::string> missing = untranslated(language_ask_content(code, ""), ui);
+            for (const std::string& m : missing)
+                if (m.find("Burnout 3 disc") == std::string::npos) { std::printf("  %s lacks: %s\n", ui, m.c_str()); CHECK(false); }   // (the text: already the UI's)
+        }
+}
+
+// eudisc: on a European disc LANGUAGE has no "English" first (there is no US text): the disc's languages, the disc's
+// default shown for the empty setting; a pick of one sets it; UK English, not on the Fr/De/It disc, is asked about
+TEST(language_on_a_european_disc) {
+    Env env = env_hd(true);
+    env.disc_language = "FR";
+    env.languages = {{"FR", "Fran\xC3\xA7" "ais (French)"}, {"GE", "Deutsch (German)"}, {"IT", "Italiano (Italian)"}};
+    env.languages_missing = {{"EN", "English (UK)"}, {"SP", "Espa\xC3\xB1" "ol (Spanish)"}};
+    Settings s;   // (empty: the disc's default)
+    auto row_of = [&]() -> Row {
+        const Content content = build_content(s, env);
+        for (const Tab& t : content.tabs)
+            for (const Row& r : t.rows)
+                if (r.id == kRowLanguage) return r;
+        return Row{};
+    };
+    Row row = row_of();
+    CHECK(row.values.size() == 5 && row.values[0] == "Fran\xC3\xA7" "ais (French)" && row.value == 0);
+    CHECK(std::none_of(row.values.begin(), row.values.end(), [](const std::string& v) { return v == "English"; }));
+    std::string ask;
+    CHECK(language_edit(s, env, Edit{kRowLanguage, 1, 0, false}, &ask) && ask.empty() && s.language == "GE");
+    CHECK(row_of().value == 1);
+    CHECK(language_edit(s, env, Edit{kRowLanguage, 3, 0, false}, &ask) && ask == "EN" && s.language == "GE");   // asked: kept
+    // the US disc as before: English first
+    env.disc_language.clear();
+    s.language.clear();
+    row = row_of();
+    CHECK(row.values.size() == 6 && row.values[0] == "English" && row.value == 0);
+}
+
+TEST(hd_folder_set_but_off_is_said) {
+    // hdoff (2026-12-20): a pack folder chosen with HD TEXTURES Off did nothing, silently: both rows say so (and only then)
+    Env env = env_hd(true);
+    Settings s;
+    s.hd_pack_dir = "/packs/SLUS-21050";
+    s.hd_textures = false;
+    const std::string note = "A pack folder is set but HD TEXTURES is Off: turn it on to use the pack.";
+    int said = 0;
+    for (const Tab& t : build_content(s, env).tabs)
+        for (const Row& r : t.rows)
+            if ((r.id == kRowIdHdTextures || r.id == kActionChooseHdPack) && r.description.find(note) != std::string::npos) ++said;
+    CHECK(said == 2);
+    s.hd_textures = true;
+    for (const Tab& t : build_content(s, env).tabs)
+        for (const Row& r : t.rows) CHECK(r.description.find(note) == std::string::npos);
+    Settings none;   // no folder: nothing to say
+    none.hd_textures = false;
+    for (const Tab& t : build_content(none, env).tabs)
+        for (const Row& r : t.rows) CHECK(r.description.find(note) == std::string::npos);
+    for (const char* code : {"FR", "GE", "IT", "SP", "DU", "SW"}) CHECK(translate_text(note, code) != note);
+}
+
 TEST(translations_cover_the_page) {
     // 1.1 (i18n.h): every label, value and description sentence of a full page has its translation in each language
-    Env env{true};
+    Env env = env_hd(true);
     env.music = true;
     env.language_import = true;
     env.languages = {{"FR", "Fran\xC3\xA7" "ais (French)"}};
@@ -3009,7 +3556,7 @@ TEST(translations_cover_every_row_state) {
     // i18ncheck (2026-11-22): each row at each of its values (a slider at both ends), the page rebuilt: descriptions and
     // values that change with a row's state (disabled reasons, per-value sentences) are translated too, in the game's
     // page and the launcher's
-    Env env{true};
+    Env env = env_hd(true);
     env.music = true;
     env.language_import = true;
     env.xbox_textures = true;
@@ -3042,13 +3589,35 @@ TEST(translations_cover_every_row_state) {
     CHECK(states > 400);   // (every row's values on both pages: about 900)
 }
 
+TEST(every_shortcut_row_can_be_rebound) {
+    // replaybind: every port action's CONTROLS row (the ids the host gives, src/b3replay/pcpage.cpp port_row_id; the rest
+    // positional, from kActionCtlFirst) is one the page lets CONFIRM rebind (is_ctl_action): REPLAY's 622 was not
+    namespace in = b3native::input;
+    std::uint32_t next = kActionCtlFirst;
+    for (int a = 0; a < in::kPortActions; ++a) {
+        const in::PortAction pa = in::PortAction(a);
+        const std::uint32_t id = pa == in::PortAction::PhotoMotion ? kActionCtlPhotoFirst : pa == in::PortAction::PhotoShutterFaster ? kActionCtlPhotoFirst + 1
+                               : pa == in::PortAction::PhotoShutterSlower ? kActionCtlPhotoFirst + 2 : pa == in::PortAction::RaceTime ? kActionCtlRaceTime
+                               : pa == in::PortAction::PaintPanel ? kActionCtlPaint
+                               : pa == in::PortAction::ShiftUp ? kActionCtlShiftUp : pa == in::PortAction::ShiftDown ? kActionCtlShiftDown
+                               : pa == in::PortAction::PartyMoonJump ? kActionCtlPartyFirst : pa == in::PortAction::PartyCrash ? kActionCtlPartyFirst + 1
+                               : pa == in::PortAction::PartyAiDriver ? kActionCtlPartyFirst + 2
+                               : pa == in::PortAction::Replay ? kActionCtlReplay
+                               : in::port_replay(pa) ? kActionCtlReplayFirst + std::uint32_t(int(pa) - int(in::PortAction::ReplayCameraPrev))
+                               : pa == in::PortAction::RecordsBoard ? kActionCtlRecordsBoard : next++;   // records3
+        if (!is_ctl_action(id)) std::printf("    %s (row %u) cannot be rebound\n", in::port_label(pa), id);
+        CHECK(is_ctl_action(id));
+    }
+    CHECK(is_ctl_action(kActionCtlReplay));
+}
+
 TEST(translations_cover_the_shortcuts) {
     // 1.2.1: CONTROLS > Shortcuts (player 2 on the page): every port action's label and use sentence, and the Bound /
     // CONFIRM sentences, in each language. The rows as PcPage::controls_env builds them (src/b3replay/pcpage.cpp); the
     // bound inputs are key and button names and stay as they are.
     namespace in = b3native::input;
     const in::Controls defaults = in::default_controls();
-    Env env{true};
+    Env env = env_hd(true);
     env.languages = {{"FR", "Fran\xC3\xA7" "ais (French)"}};
     env.controls.on = true;
     env.controls.player = 2;
@@ -3067,7 +3636,8 @@ TEST(translations_cover_the_shortcuts) {
                    : pa == in::PortAction::PaintPanel ? kActionCtlPaint   // paintsel: 414
                    : pa == in::PortAction::ShiftUp ? kActionCtlShiftUp : pa == in::PortAction::ShiftDown ? kActionCtlShiftDown   // gearbox
                    : pa == in::PortAction::Replay ? kActionCtlReplay   // replayview: 622
-                   : in::port_replay(pa) ? kActionCtlReplayFirst + std::uint32_t(int(pa) - int(in::PortAction::ReplayCameraPrev)) : 0;   // replaycams
+                   : in::port_replay(pa) ? kActionCtlReplayFirst + std::uint32_t(int(pa) - int(in::PortAction::ReplayCameraPrev))   // replaycams
+                   : pa == in::PortAction::RecordsBoard ? std::uint32_t(kActionCtlRecordsBoard) : 0u;   // records3
             row.label = in::port_label(pa);
             row.value = in::bound_port_text(defaults, pa, dev, in::PadStyle::PlayStation);
             row.description = std::string(in::port_use(pa)) + " Bound: " + row.value + ". CONFIRM: press a new " +
@@ -3174,7 +3744,7 @@ TEST(translations_cover_the_player_rows) {
     // main.cpp) builds the same descriptions. The bound inputs are key and button names and stay as they are.
     namespace in = b3native::input;
     const in::Controls defaults = in::default_controls();
-    Env env{true};
+    Env env = env_hd(true);
     env.languages = {{"FR", "Fran\xC3\xA7" "ais (French)"}};
     env.controls.on = true;
     for (std::size_t player = 0; player < 2; ++player)
@@ -3234,7 +3804,7 @@ TEST(translations_cover_the_controller_layout) {
     // each language, as PcPage::controls_env builds them; the launcher's Controls page uses the same words ("Layout",
     // "Buttons for")
     namespace in = b3native::input;
-    Env env{true};
+    Env env = env_hd(true);
     env.languages = {{"FR", "Fran\xC3\xA7" "ais (French)"}};
     env.controls.on = true;
     env.controls.device = 1;
@@ -3297,7 +3867,7 @@ TEST(translations_cover_the_controller_layout) {
 }
 
 TEST(translate_page) {
-    Env env{true};
+    Env env = env_hd(true);
     env.languages = {{"FR", "Fran\xC3\xA7" "ais (French)"}, {"IT", "Italiano (Italian)"}};
     Settings s;
     const Content english = build_content(s, env);
@@ -3332,13 +3902,22 @@ TEST(translate_page) {
     CHECK(ui_language(s, env).empty());
     s.language.clear();
     CHECK(ui_language(s, env).empty());
+    // jpui: on a disc with a language of its own, that one when none chosen (or the chosen one is not there)
+    Env disc = env;
+    disc.languages.push_back({"JA", "日本語 (Japanese)"});
+    disc.disc_language = "JA";
+    CHECK(ui_language(s, disc) == "JA");
+    s.language = "GE";
+    CHECK(ui_language(s, disc) == "JA");
+    s.language = "IT";
+    CHECK(ui_language(s, disc) == "IT");
 }
 
 TEST(chase_camera_and_upscaling_rows) {
     // 1.1: CAMERA DISTANCE / HEIGHT (CAMERA tab, after FOV CORRECTION) and UPSCALING (GRAPHICS, after RENDER SCALE)
     Settings s;
     CHECK(s.camera_distance == 100 && s.camera_height == 0 && s.upscaling == 1);
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Row* dist = nullptr;
     const Row* height = nullptr;
     const Row* up = nullptr;
@@ -3374,7 +3953,7 @@ TEST(car_paint_rows) {
     // until Custom, the sliders in steps of 15, kept in the ini
     Settings s;
     CHECK(s.car_paint == 0 && s.car_decals && s.paint_red == 195 && s.paint_green == 30 && s.paint_blue == 30);   // padpaint: on the steps
-    Content c = build_content(s, Env{true});
+    Content c = build_content(s, env_hd(true));
     const Row *paint = nullptr, *red = nullptr, *blue = nullptr, *decals = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k) {
@@ -3394,7 +3973,7 @@ TEST(car_paint_rows) {
     CHECK(apply_edit(e, Edit{blue->id, 17, 0, false}) && e.paint_blue == 255);
     CHECK(apply_edit(e, Edit{red->id, 0, 0, false}) && e.paint_red == 0);
     CHECK(apply_edit(e, Edit{decals->id, 0, 0, false}) && !e.car_decals);
-    c = build_content(e, Env{true});
+    c = build_content(e, env_hd(true));
     for (const Tab& t : c.tabs) for (const Row& r : t.rows) if (r.label == "PAINT BLUE") CHECK(!r.disabled && r.level_text == "255");
     const Settings back = from_ini(to_ini(e));
     CHECK(back.car_paint == 1 && back.paint_red == 0 && back.paint_blue == 255 && !back.car_decals);
@@ -3409,7 +3988,7 @@ TEST(car_paint_finish_and_player2_rows) {
     Settings s;
     for (int v : {s.paint_red, s.paint_green, s.paint_blue, s.p2_paint_red, s.p2_paint_green, s.p2_paint_blue}) CHECK(v % 15 == 0);
     CHECK(s.paint_finish == 0 && s.p2_car_paint == 0 && s.p2_car_decals);
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Tab* g = nullptr;
     for (const Tab& t : c.tabs) if (t.label == "CAR") g = &t;   // settingsui: CAR > CAR PAINT, then PLAYER 2 CAR PAINT
     CHECK(g != nullptr);
@@ -3456,7 +4035,7 @@ TEST(night_rows) {
     // ini keys stay, so the rows come back unchanged
     Settings s;
     CHECK(s.time_of_day == 0 && s.moon && !s.surface_detail && !s.ambient_occlusion);
-    Content c = build_content(s, Env{true});
+    Content c = build_content(s, env_hd(true));
     const Row* surf = nullptr;
     bool held = false;
     for (const Tab& t : c.tabs)
@@ -3485,7 +4064,7 @@ TEST(tunnel_lights_row) {
     // `tunnel_lights`), Glow by default; PS2 ORIGINAL sets Game, the other presets leave it; translated in every language
     Settings s;
     CHECK(s.tunnel_lights == 1);
-    Content c = build_content(s, Env{true});
+    Content c = build_content(s, env_hd(true));
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -3511,11 +4090,11 @@ TEST(tunnel_lights_row) {
 
 TEST(road_reflections_row) {
     // roadrefl (remaster-features §50): GRAPHICS > WORLD's ROAD REFLECTIONS Off / Low / High (id 377, ini `road_reflections`
-    // 0-2), High by default (the owner's, 2026-12-10), after ROAD SHINE; PS2 ORIGINAL and LOW set Off, the other presets
+    // 0-2), High by default (2026-12-10), after ROAD SHINE; PS2 ORIGINAL and LOW set Off, the other presets
     // leave it; translated in every language
     Settings s;
     CHECK(s.road_reflections == 2);
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -3552,10 +4131,10 @@ TEST(lamp_shadows_row) {
     // leave it; translated in every language
     Settings s;
     CHECK(s.lamp_shadows == 0);
-    for (const Tab& t : build_content(s, Env{true}).tabs)
+    for (const Tab& t : build_content(s, env_hd(true)).tabs)
         for (const Row& r : t.rows) CHECK(r.label != "LAMP SHADOWS");
     s.extra_night = true;
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -3591,10 +4170,10 @@ TEST(headlight_beams_row) {
     // other presets leave it; translated in every language
     Settings s;
     CHECK(s.headlight_beams == 0);
-    for (const Tab& t : build_content(s, Env{true}).tabs)
+    for (const Tab& t : build_content(s, env_hd(true)).tabs)
         for (const Row& r : t.rows) CHECK(r.label != "HEADLIGHT BEAMS");
     s.extra_night = true;
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -3630,10 +4209,10 @@ TEST(lamp_haze_row) {
     // it; translated in every language
     Settings s;
     CHECK(s.lamp_haze == 0);
-    for (const Tab& t : build_content(s, Env{true}).tabs)
+    for (const Tab& t : build_content(s, env_hd(true)).tabs)
         for (const Row& r : t.rows) CHECK(r.label != "LAMP HAZE");
     s.extra_night = true;
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -3669,10 +4248,10 @@ TEST(road_arrows_row) {
     // translated in every language
     Settings s;
     CHECK(s.road_arrows == 1);
-    for (const Tab& t : build_content(s, Env{true}).tabs)
+    for (const Tab& t : build_content(s, env_hd(true)).tabs)
         for (const Row& r : t.rows) CHECK(r.label != "ROAD ARROWS AT NIGHT");   // (night off: no row)
     s.extra_night = true;
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -3707,10 +4286,10 @@ TEST(window_light_row) {
     // the presets leave it; translated in every language
     Settings s;
     CHECK(s.window_light == 0);
-    for (const Tab& t : build_content(s, Env{true}).tabs)
+    for (const Tab& t : build_content(s, env_hd(true)).tabs)
         for (const Row& r : t.rows) CHECK(r.label != "WINDOW LIGHT COLOUR");
     s.extra_night = true;
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -3744,7 +4323,7 @@ TEST(weather_setting_held_back) {
     // mode: no row on the page yet, the edit and the ini work; its words are translated in every language
     Settings s;
     CHECK(s.weather == 0);
-    Content c = build_content(s, Env{true});
+    Content c = build_content(s, env_hd(true));
     for (const Tab& t : c.tabs)
         for (const Row& r : t.rows) CHECK(r.id != 650 && r.label != "WEATHER");
     Settings e;
@@ -3765,12 +4344,69 @@ TEST(weather_setting_held_back) {
         }
 }
 
+TEST(bonnet_camera_rows) {
+    // incar (private branch): DISPLAY > CAMERA's BONNET CAMERA (745) and REAR-VIEW MIRROR (746, greyed without it), off by
+    // default, ini bonnet_camera / rear_mirror, drawn only (not in the EXTRAS word), translated in every language
+    Settings s;
+    CHECK(!s.bonnet_camera && s.rear_mirror == 0);
+    auto row = [](const Settings& v, std::uint32_t id) -> const Row* {
+        static Content c;
+        c = build_content(v, Env{true});
+        for (const Tab& t : c.tabs)
+            for (const Row& r : t.rows) if (r.id == id) return &r;
+        return nullptr;
+    };
+    // (2026-12-14: REAR-VIEW MIRROR Off / Bonnet camera / All views, never greyed)
+    CHECK(row(s, 745) && row(s, 746) && !row(s, 746)->disabled);
+    Settings e = s;
+    CHECK(apply_edit(e, Edit{745, 1, 0, false}) && e.bonnet_camera && apply_edit(e, Edit{746, 2, 0, false}) && e.rear_mirror == 2);
+    CHECK(row(e, 746)->value == 2 && extras_bits(e) == extras_bits(s));
+    const Settings back = from_ini(to_ini(e));
+    CHECK(back.bonnet_camera && back.rear_mirror == 2);
+    CHECK(from_ini("rear_mirror = 1\n").rear_mirror == 1 && from_ini("rear_mirror = 7\n").rear_mirror == 0);   // (out of range: refused)
+    for (const char* w : {"BONNET CAMERA", "REAR-VIEW MIRROR", "Bonnet camera", "All views"})
+        for (const i18n::Table& t : i18n::kTables) {
+            bool found = false;
+            for (std::size_t k = 0; k < t.count && !found; ++k) found = std::string(w) == t.entries[k].en;
+            CHECK(found);
+        }
+}
+
+TEST(rain_strength_row) {
+    // rainwet (1.6.0): EXTRAS > NIGHT AND RAIN's RAIN STRENGTH (729: Light / Normal / Heavy, ini rain_strength, Normal by
+    // default), shown with RAIN on only; drawn only (not in the EXTRAS word); translated in every language. WIPERS (730,
+    // ini rain_wipers) taken out: no row, an older file's key read and ignored
+    Settings s;
+    CHECK(s.rain_strength == 1);
+    auto has = [](const Settings& v, std::uint32_t id) {
+        for (const Tab& t : build_content(v, env_hd(true)).tabs)
+            for (const Row& r : t.rows) if (r.id == id) return true;
+        return false;
+    };
+    CHECK(!has(s, 729) && !has(s, 730));
+    s.extra_rain = true;
+    CHECK(has(s, 729) && !has(s, 730));
+    Settings e = s;
+    CHECK(apply_edit(e, Edit{729, 2, 0, false}) && e.rain_strength == 2 && !apply_edit(e, Edit{730, 0, 0, false}));
+    CHECK(extras_bits(e) == extras_bits(s));
+    const Settings back = from_ini(to_ini(e));
+    CHECK(back.rain_strength == 2 && to_ini(e).find("rain_wipers") == std::string::npos);
+    CHECK(from_ini("rain_strength = 7\n").rain_strength == 1 && from_ini("rain_wipers = 2\nrain_strength = 2\n").rain_strength == 2);
+    for (const char* w : {"RAIN STRENGTH", "Light", "Normal", "Heavy"})
+        for (const i18n::Table& t : i18n::kTables) {
+            bool found = false;
+            for (std::size_t k = 0; k < t.count && !found; ++k) found = std::string(w) == t.entries[k].en;
+            if (!found) std::printf("  %s lacks: %s\n", t.code, w);
+            CHECK(found);
+        }
+}
+
 TEST(sun_shadow_row) {
     // sunshadow (remaster-features §19): GRAPHICS > LIGHTING's last row but PROP SHADOWS, SUN SHADOWS Off / On (id 390, ini `sun_shadows`), off by
     // default; the PS2 and Low presets turn it off, the others leave it; translated in every language
     Settings s;
     CHECK(!s.sun_shadows);
-    Content c = build_content(s, Env{true});
+    Content c = build_content(s, env_hd(true));
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (std::size_t k = 0; k < t.rows.size(); ++k)
@@ -3791,7 +4427,7 @@ TEST(sun_shadow_row) {
     CHECK(matching_preset(Settings{}) == Preset::kHigh);   // the defaults are still the High preset
     CHECK(matching_preset(e) == Preset::kHigh);            // (High leaves the row)
     for (const char* code : {"FR", "GE", "IT", "SP", "DU", "SW"}) {
-        Content t = build_content(e, Env{true});
+        Content t = build_content(e, env_hd(true));
         translate(t, code);
         for (const Tab& tab : t.tabs)
             for (const Row& r : tab.rows)
@@ -3806,7 +4442,7 @@ TEST(row_ids_unique) {
     // Within one page no id may appear twice; and no row of the page's own (built without the host sections) may sit on
     // an id page.h reserves for the host's rows and actions.
     std::vector<Content> pages;
-    Env base{true};
+    Env base = env_hd(true);
     base.music = true;
     base.portable.shown = true;   // portable mode (1.3.0): PORTABLE MODE (405)
     base.language_import = true;
@@ -3871,10 +4507,10 @@ TEST(dj_voice_rows) {
     Settings s;
     CHECK(s.voices == 0);
     {
-        const Content none = build_content(s, Env{true});   // nothing imported, no language chosen: no row
+        const Content none = build_content(s, env_hd(true));   // nothing imported, no language chosen: no row
         CHECK(!find(none, kRowDjVoice));
     }
-    Env env{true};
+    Env env = env_hd(true);
     env.languages = {{"GE", "Deutsch (German)"}};
     const Content c = build_content(s, env);
     const Row* r = find(c, kRowDjVoice);
@@ -3915,7 +4551,7 @@ TEST(analog_triggers_row) {
     // 1.0.1 ANALOG TRIGGERS (INTERFACE, after CAR SERIES): on by default, a live toggle, kept in the ini
     Settings s;
     CHECK(s.analog_pedals);
-    const Content c = build_content(s, Env{true});   // kept: `row` points into it
+    const Content c = build_content(s, env_hd(true));   // kept: `row` points into it
     const Row* row = nullptr;
     for (const Tab& t : c.tabs)
         for (const Row& r : t.rows)
@@ -3977,6 +4613,65 @@ TEST(translate_format_pattern_then_argument) {
     CHECK(translate_format("{} DEG", "5", "XX") == "5 DEG");   // no table: English
 }
 
+// langfix: a phrase is translated whole or left as it is. A `{}` the key joins to a word with a bare space ("{} cars")
+// takes a value, never the sentence's own English words ("the cars" gave "the Autos"); one after ": " takes any text.
+TEST(translations_whole_or_left) {
+    using b3settings::translate_text;
+    using b3settings::translate_format;
+    CHECK(translate_text("12 cars", "GE") == "12 Autos");
+    CHECK(translate_text("the cars", "GE").find("the Autos") == std::string::npos);   // (its own entry, or English whole)
+    CHECK(translate_text("(NOT SAVED: disk full)", "FR") == "(NON ENREGISTR\xC3\x89 : disk full)");   // (a reason: a value)
+    // several values, in order; a key the table has as sentences: each sentence with its own values
+    CHECK(translate_format("{}: {} also drives {}.", std::vector<std::string>{"Player 1", "F5", "photo"}, "GE") == "Player 1: F5 steuert auch photo.");
+    CHECK(translate_format("{}: {} also drives {}.", std::vector<std::string>{"A", "B", "C"}, "") == "A: B also drives C.");
+    const std::string two = translate_format("Their files are deleted from this PC ({} MB). You can import them again from the disc.",
+                                             std::vector<std::string>{"12"}, "GE");
+    CHECK(two.find("12 MB") != std::string::npos && two.find("Their files") == std::string::npos);
+    // the language check's "translated already": a translation, a part of one, not an English text
+    CHECK(b3settings::is_translation("12 Autos", "GE") && b3settings::is_translation("Spieldaten", "GE"));
+    CHECK(!b3settings::is_translation("the game program", "GE"));
+    // a reason around another reason: both translated
+    const std::string why = b3settings::translate_reason("could not download it (too many redirects)", "GE");
+    CHECK(why.find("redirects") == std::string::npos && why.find("could not") == std::string::npos);
+    CHECK(b3settings::translate_reason("could not download it (disk full)", "GE").find("(disk full)") != std::string::npos);
+}
+
+// langfix (review): a text made from a known pattern and values (b3settings::fill) is translated by its pattern, the
+// values put in as they are: never read as words, never looked up (only a value fill() made itself, a reason)
+TEST(translations_values_as_they_are) {
+    using b3settings::fill;
+    using b3settings::translate_text;
+    using b3settings::translate_reason;
+    for (const char* lang : {"GE", "JA"}) {
+        const std::string king = translate_text(fill("Moved {} up.", {"Return of the King"}), lang);
+        CHECK(king.find("Return of the King") != std::string::npos && king.find("Moved") == std::string::npos);
+        const std::string settings = translate_text(fill("Moved {} up.", {"Settings"}), lang);   // (a name the tables have)
+        CHECK(settings.find("Settings") != std::string::npos && settings.find("Moved") == std::string::npos);
+        const std::string braces = translate_text(fill("Moved {} up.", {"{}"}), lang);
+        CHECK(braces.find("{}") != std::string::npos && braces.find("Moved") == std::string::npos);
+        const std::string alex = translate_text(fill("Uninstall {}?", {"alex"}), lang);
+        CHECK(alex.find("alex") != std::string::npos && alex.find("Uninstall") == std::string::npos);
+        const std::string music = translate_text(fill("Found and remembered: {}", {"music"}), lang);
+        CHECK(music.find("music") != std::string::npos && music.find("Found") == std::string::npos);
+        const std::string x86 = translate_text(fill("cannot write {} (is the disk full?)", {"C:\\Program Files (x86)\\Burnout 3\\x.dat"}), lang);
+        CHECK(x86.find("C:\\Program Files (x86)\\Burnout 3\\x.dat") != std::string::npos && x86.find("cannot write") == std::string::npos);
+        const std::string jp = translate_text(fill("The folder is not there: {}", {"C:\\\xE3\x82\xB2\xE3\x83\xBC\xE3\x83\xA0\\Burnout 3"}), lang);
+        CHECK(jp.find("\xE3\x82\xB2\xE3\x83\xBC\xE3\x83\xA0") != std::string::npos && jp.find("is not there") == std::string::npos);
+        // a reason inside a reason: both translated, the address as it is
+        const std::string nested = translate_reason(fill("could not download it ({})", {fill("the address leads to {}, which is not GitHub", {"settings.example"})}), lang);
+        CHECK(nested.find("settings.example") != std::string::npos && nested.find("could not") == std::string::npos && nested.find("which is not") == std::string::npos);
+    }
+    CHECK(translate_text(fill("Moved {} up.", {"Return of the King"}), "") == "Moved Return of the King up.");   // English: as made
+    // (review) a text "{}" makes is its value again: no endless lookup; and the memory keeps the newest, the oldest go
+    const std::string self = fill("{}", {"Moved {} up."});
+    CHECK(translate_text(fill("{}", {self}), "GE") == self);
+    const std::string first = fill("Moved {} up.", {"memory 0"});
+    for (int k = 1; k <= 5000; ++k) fill("Moved {} up.", {"memory " + std::to_string(k)});
+    CHECK(!b3settings::filled(first, nullptr) && b3settings::filled(fill("Moved {} up.", {"memory 5000"}), nullptr));
+    b3settings::Filled got;
+    CHECK(b3settings::filled(fill("Moved {} up.", {"memory 4999"}), &got) && got.values.size() == 1 && got.values[0] == "memory 4999");
+}
+
 // ---- settingsui (2026-11-20): the page tidied up ----
 
 // Every row, action and section id on a page is used once (the 280 / 290 / 350 collisions: an edit sent to the wrong
@@ -3993,7 +4688,7 @@ TEST(portable_mode_row) {
         return nullptr;
     };
     Settings s;
-    Env e{true};
+    Env e = env_hd(true);
     CHECK(find(build_content(s, e)) == nullptr);   // not shown: no row
     e.portable.shown = true;
     const Content c = build_content(s, e);
@@ -4005,11 +4700,13 @@ TEST(portable_mode_row) {
             for (const Row& row : t.rows) on_game_tab = on_game_tab || row.id == kRowPortable;
     CHECK(on_game_tab);
     e.portable.request = 1;   // asked of the launcher: shown on
-    r = find(build_content(s, e));
+    const Content asked = build_content(s, e);   // (tsan1: the row read through a pointer: its content kept alive)
+    r = find(asked);
     CHECK(r && r->value == 1 && r->description.find("at its next start") != std::string::npos);
     e.portable.on = true;
     e.portable.request = 0;
-    r = find(build_content(s, e));
+    const Content on = build_content(s, e);
+    r = find(on);
     CHECK(r && r->value == 0);
     e.launcher = true;   // the launcher's settings: its LAUNCHER tab has the row instead
     CHECK(find(build_content(s, e)) == nullptr);
@@ -4074,7 +4771,7 @@ TEST(folders_inside_the_install_kept_relative) {
 }
 
 TEST(row_ids_unique_full_pages) {
-    Env e{true};
+    Env e = env_hd(true);
     e.hd_pack_loaded = true;
     e.music = true;
     e.language_import = true;
@@ -4134,7 +4831,7 @@ TEST(row_ids_unique_full_pages) {
 // The tabs and their sections, in order (the game's page with a card; the launcher's: link rows in place of the
 // controls, the music folder and the HD pack)
 TEST(settingsui_tabs_and_sections) {
-    Env e{true};
+    Env e = env_hd(true);
     e.music = true;
     e.profile = 1;
     e.profile_used = {true, false, false, false, false};
@@ -4152,16 +4849,16 @@ TEST(settingsui_tabs_and_sections) {
             if (r.kind == RowKind::kSection) o.push_back(r.label);
         return o;
     };
-    CHECK((sections(c.tabs[0]) == std::vector<std::string>{"WINDOW", "LAYOUT", "RACE HUD", "CAMERA", "SMOOTHNESS"}));   // hudmods: RACE HUD
+    CHECK((sections(c.tabs[0]) == std::vector<std::string>{"WINDOW", "HDR", "LAYOUT", "RACE HUD", "CAMERA", "SMOOTHNESS"}));   // hudmods: RACE HUD; hdr
     CHECK((sections(c.tabs[1]) == std::vector<std::string>{"IMAGE", "TEXTURES", "WORLD", "LIGHTING"}));
     CHECK(c.tabs[1].rows[0].label == "QUALITY PRESET");   // the first row of the tab it changes
     CHECK((sections(c.tabs[2]) == std::vector<std::string>{"POST", "CRASHES"}));
     CHECK((sections(c.tabs[3]) == std::vector<std::string>{"CAR PAINT", "PLAYER 2 CAR PAINT", "RIVALS", "CAR LOOK", "GARAGE"}));
     CHECK((sections(c.tabs[4]) == std::vector<std::string>{"FEEDBACK", "DRIVING", "BINDINGS", "GYRO"}));
-    CHECK((sections(c.tabs[5]) == std::vector<std::string>{"OUTPUT", "RACE SOUNDS", "MUSIC"}));   // audioq: OUTPUT; hudmods: RACE SOUNDS
+    CHECK((sections(c.tabs[5]) == std::vector<std::string>{"OUTPUT", "RACE SOUNDS", "DJ", "MUSIC"}));   // audioq: OUTPUT; hudmods: RACE SOUNDS; issues #42 / #20: DJ
     CHECK(c.tabs[5].rows[0].label == "VOLUMES AND DJ" && c.tabs[5].rows[0].disabled);
     CHECK((sections(c.tabs[6]) == std::vector<std::string>{"INTERFACE", "LANGUAGE AND UNITS", "MODES", "ACCESSIBILITY", "STARTING AND LOADING"}));
-    CHECK((sections(c.tabs[7]) == std::vector<std::string>{"PROGRESS", "SINGLE EVENT", "SELECT OPTIONS", "SELECT CAR", "WORLD TOUR", "GAMEPLAY", "PARTY MODES", "EXPERIMENTAL", "REPLAYS"}));   // extras
+    CHECK((sections(c.tabs[7]) == std::vector<std::string>{"PROGRESS", "SINGLE EVENT", "SELECT OPTIONS", "SELECT CAR", "WORLD TOUR", "GAMEPLAY", "PARTY MODES", "NIGHT AND RAIN", "REPLAYS"}));   // extras
     CHECK((sections(c.tabs[9]) == std::vector<std::string>{"DEVELOPER"}));
     // each tab's first row is selectable, or a section heading followed by one
     for (const Tab& t : c.tabs) CHECK(!t.rows.empty() && (t.rows[0].kind != RowKind::kSection || t.rows.size() > 1));
@@ -4201,7 +4898,7 @@ TEST(settingsui_tabs_and_sections) {
 // them; a choice sets the three values and turns the custom paint on
 TEST(paint_preset_rows) {
     Settings s;   // the default paint (195, 30, 30) is no preset
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Tab* car = holding(c, "COLOUR");
     CHECK(car && car->label == "CAR");
     if (!car) return;
@@ -4211,7 +4908,7 @@ TEST(paint_preset_rows) {
     CHECK(p.values.size() == 11 && p.values.back() == "Custom" && p.value == 10 && !p.disabled && p.swatch == 0xC31E1E);
     Settings x = s;
     CHECK(apply_edit(x, Edit{292, 4, 0, false}) && x.car_paint == 1 && x.paint_red == 30 && x.paint_green == 90 && x.paint_blue == 225);
-    const Content c2 = build_content(x, Env{true});
+    const Content c2 = build_content(x, env_hd(true));
     const Tab* car2 = holding(c2, "COLOUR");
     const Row& p2 = car2->rows[row_at(*car2, "COLOUR")];
     CHECK(p2.values.size() == 10 && p2.value == 4 && p2.values[4] == "Blue");   // a preset: no Custom value
@@ -4228,7 +4925,7 @@ TEST(paint_preset_rows) {
 TEST(frame_cap_value_of_its_own) {
     Settings s;
     s.frame_cap = 90;
-    const Content c = build_content(s, Env{true});
+    const Content c = build_content(s, env_hd(true));
     const Tab* d = holding(c, "FRAME RATE LIMIT");
     CHECK(d && d->label == "DISPLAY");
     if (!d) return;
@@ -4239,7 +4936,7 @@ TEST(frame_cap_value_of_its_own) {
     CHECK(apply_edit(x, Edit{r.id, r.value, 0, false}) && x.frame_cap == 90);   // the same value: unchanged
     CHECK(apply_edit(x, Edit{r.id, r.value + 1, 0, false}) && x.frame_cap == 120);
     Settings y;   // the page's own values: as before
-    const Content cy = build_content(y, Env{true});
+    const Content cy = build_content(y, env_hd(true));
     const Tab* dy = holding(cy, "FRAME RATE LIMIT");
     CHECK(dy->rows[row_at(*dy, "FRAME RATE LIMIT")].values.size() == 8);
 }
@@ -4290,7 +4987,7 @@ TEST(menu_action_rows_take_one_press_each) {
 
 // After a rebind took an input, that input (still held) does not act on the page until it is let go
 TEST(menu_hold_until_released) {
-    const Content c = build_content(Settings{}, Env{true});
+    const Content c = build_content(Settings{}, env_hd(true));
     Menu m;
     m.open(1);
     m.update(c, Input{});
@@ -4310,7 +5007,7 @@ TEST(menu_hold_until_released) {
 
 // A tab coming or going (SAVES, DEVELOPER) starts the per-tab memory again and keeps the page on the tab it showed
 TEST(menu_tab_memory_follows_the_tab_list) {
-    Env e{true};
+    Env e = env_hd(true);
     Content a = build_content(Settings{}, e);
     Menu m;
     m.open(6);   // GAME
@@ -4338,7 +5035,7 @@ TEST(menu_tab_memory_follows_the_tab_list) {
 
 // The prompt bar: glyphs for the controller or keyboard (the binding rows' own words), words for the mouse
 TEST(menu_prompt_bar) {
-    Env e{true};
+    Env e = env_hd(true);
     e.controls.on = true;
     e.controls.actions = {{"CROSS", "A", ""}};
     Content c = build_content(Settings{}, e);
@@ -4355,7 +5052,8 @@ TEST(menu_prompt_bar) {
     std::vector<std::string> g = images(items);
     // RUMBLE (a choice) focused: move, change, the sections (four on this tab), close
     CHECK((g == std::vector<std::string>{"dpad-ud", "dpad-lr", "section-up", "section-down", "triangle"}));
-    CHECK(text_item(items, "CHANGE") && text_item(items, "SECTION") && text_item(items, "CLOSE AND SAVE"));
+    // promptstyle (2026-12-16): the words as the game's prompt bar writes them (sentence case)
+    CHECK(text_item(items, "Change") && text_item(items, "Section") && text_item(items, "Close and save"));
     // a binding row: rebind, add, remove, default
     Input down;
     down.down = true;
@@ -4366,17 +5064,26 @@ TEST(menu_prompt_bar) {
     CHECK(c.tabs[4].rows[m.focus()].id == kActionCtlFirst);
     g = images(m.items("", "", nullptr));
     CHECK((g == std::vector<std::string>{"dpad-ud", "cross", "dpad-r", "dpad-l", "square", "triangle"}));
-    // the mouse: words only
+    // the mouse: the mouse drawn, the button that acts lit (promptstyle: no CLICK / RIGHT CLICK words)
     c.prompt_device = Content::PromptDevice::kMouse;
     m.update(c, Input{});
     items = m.items("", "", nullptr);
-    CHECK(images(items).empty() && text_item(items, "CLICK") && text_item(items, "RIGHT CLICK"));
+    CHECK((images(items) == std::vector<std::string>{"mouse-l", "mouse-wheel", "mouse-r"}));
+    CHECK(text_item(items, "Choose") && text_item(items, "Scroll") && text_item(items, "Close") && !text_item(items, "CLICK"));
     // German: the words translated, still inside the bar (75 % at the least, or a prompt left out)
     Content de = build_content(Settings{}, e);
     translate(de, "GE");
     m.update(de, Input{});
     items = m.items("", "", nullptr);
-    CHECK(text_item(items, "SCHLIESSEN UND SPEICHERN") != nullptr);
+    CHECK(text_item(items, "Schliessen und speichern") != nullptr);
+    {   // (sentence case keeps an accented capital's letter: French MOVE "DÉPLACER")
+        Content fr = build_content(Settings{}, e);
+        translate(fr, "FR");
+        Menu fm;
+        fm.open(4);
+        fm.update(fr, Input{});
+        CHECK(text_item(fm.items("", "", nullptr), "D\xC3\xA9placer") != nullptr);
+    }
     for (const Item& i : items)
         if (i.y >= 400 && i.y < 430 && (i.kind == ItemKind::kText || i.kind == ItemKind::kImage)) CHECK(i.x >= 32 && i.x + i.w <= 608.5f);
     // every language: when the bar is too narrow the least needed prompts go first (the section jump before CHANGE); a
@@ -4405,7 +5112,7 @@ TEST(menu_prompt_bar) {
 // settingsui: each tab as wide as its label (the measure's) needs: wider labels get wider tabs, the bar is filled, the
 // pointer hits the tab drawn there, and the labels keep their full size while they fit
 TEST(menu_tabs_sized_to_their_labels) {
-    Env e{true};
+    Env e = env_hd(true);
     e.music = true;
     e.profile = 1;
     Content c = build_content(Settings{}, e);
@@ -4448,7 +5155,7 @@ TEST(menu_tabs_sized_to_their_labels) {
 
 // settingsui: the player's own names are not translated: the HD pack's and the music folder's names on the page
 TEST(folder_names_not_translated) {
-    Env e{true};
+    Env e = env_hd(true);
     e.music = true;
     Settings s;
     s.hd_pack_dir = "/packs/Paint Pack";   // "Paint {}" is a table pattern
@@ -4724,7 +5431,7 @@ TEST(frame_rate_limit_auto) {
     CHECK(effective_frame_cap(-1, 4) == 60 && effective_frame_cap(-1, 2) == 60 && effective_frame_cap(-1, 8) == 0 && effective_frame_cap(-1, 0) == 0);
     CHECK(effective_frame_cap(0, 4) == 0 && effective_frame_cap(144, 4) == 144 && effective_frame_cap(30, 32) == 30);
     CHECK(from_ini("frame_cap = -1\n").frame_cap == -1 && from_ini("frame_cap = 0\n").frame_cap == 0);
-    // the version step (Fable): an older file's 0 (written because Unlimited was the default) reads as Auto; an explicit
+    // the version step (review): an older file's 0 (written because Unlimited was the default) reads as Auto; an explicit
     // limit is kept; a version-3 file's 0 is the player's Unlimited
     CHECK(from_ini("version = 1\nframe_cap = 0\n").frame_cap == -1 && from_ini("version = 2\nframe_cap = 0\n").frame_cap == -1);
     CHECK(from_ini("version = 2\nframe_cap = 144\n").frame_cap == 144 && from_ini("version = 1\nframe_cap = 60\n").frame_cap == 60);
@@ -4736,7 +5443,7 @@ TEST(frame_rate_limit_auto) {
     Settings b;
     b.battery_saver = true;
     CHECK(on_battery(b).frame_cap == 60);
-    const Content c = build_content(Settings{}, Env{true});
+    const Content c = build_content(Settings{}, env_hd(true));
     const Row* r = nullptr;
     for (const Tab& t : c.tabs)
         for (const Row& x : t.rows)
@@ -4768,9 +5475,9 @@ TEST(graphics_api_row_and_key) {
     };
     Settings s;
     CHECK(s.graphics_api == 0);
-    Env off{true};
+    Env off = env_hd(true);
     CHECK(!find(build_content(s, off), kRowGraphicsApi));   // not on Linux / macOS
-    Env on{true};
+    Env on = env_hd(true);
     on.graphics_api = true;
     const Content c = build_content(s, on);
     const Row* r = find(c, kRowGraphicsApi);
@@ -4794,12 +5501,108 @@ TEST(scene_depth_ini_key) {
     CHECK(from_ini(to_ini(s)).scene_depth == 1);
 }
 
-TEST_MAIN("b3settings (settings1)")
+// online keypad (2026-12-13): a grid of keys (8 a row, the last row's 3 wider): Right / Down move over the keys, Square
+// and Start send kGridDelete / kGridDone, the mouse focuses and types the key under it; a panel's choice row takes a
+// click on its arrows
+TEST(keypad_grid_keys_and_the_mouse) {
+    Content c;
+    c.grid_cols = 8;
+    Tab t{"T", {}};
+    for (int i = 0; i < 35; ++i) {
+        Row r;
+        r.id = std::uint32_t(100 + i);
+        r.kind = RowKind::kAction;
+        r.label = std::to_string(i);
+        t.rows.push_back(r);
+    }
+    c.tabs.push_back(t);
+    Menu m;
+    m.open();
+    m.set_panel_pointer(true);
+    m.update(c, Input{});
+    auto press = [&](auto set) {
+        Input in;
+        set(in);
+        in.seconds = 0.05f;
+        Frame f = m.update(c, in);
+        m.update(c, Input{});
+        return f;
+    };
+    press([](Input& in) { in.right = true; });
+    CHECK(m.focus() == 1);
+    press([](Input& in) { in.down = true; });
+    CHECK(m.focus() == 9);
+    for (int k = 0; k < 3; ++k) press([](Input& in) { in.down = true; });
+    CHECK(m.focus() == 32);   // (the last row: 3 keys across the width; key 1 of 8 -> its first)
+    Frame f = press([](Input& in) { in.confirm = true; });
+    CHECK(f.edits.size() == 1 && f.edits[0].id == 132 && f.edits[0].action);
+    f = press([](Input& in) { in.reset = true; });
+    CHECK(f.edits.size() == 1 && f.edits[0].id == kGridDelete);
+    f = press([](Input& in) { in.start = true; });
+    CHECK(f.edits.size() == 1 && f.edits[0].id == kGridDone);
+    // the mouse: key 10 (row 1, column 2) clicked: focused and typed
+    const float kw = (490.0f - 150.0f - 20.0f - 3.0f * 7.0f) / 8.0f;
+    Input mi;
+    mi.pointer = std::array<float, 2>{150.0f + 10.0f + 2.0f * (kw + 3.0f) + 4.0f, 84.0f + 66.0f + 25.0f + 5.0f};
+    mi.pointer_moved = true;
+    mi.click = true;
+    f = m.update(c, mi);
+    CHECK(m.focus() == 10 && f.edits.size() == 1 && f.edits[0].id == 110);
+    // a panel's choice row: a click on its right arrow, the next value
+    Content p;
+    Tab pt{"T", {}};
+    Row ch;
+    ch.id = 7;
+    ch.kind = RowKind::kChoice;
+    ch.label = "MODE";
+    ch.values = {"A", "B", "C"};
+    pt.rows.push_back(ch);
+    p.tabs.push_back(pt);
+    Menu pm;
+    pm.open();
+    pm.set_panel_pointer(true);
+    pm.update(p, Input{});
+    Input ci;
+    ci.pointer = std::array<float, 2>{Menu::kPanelX1 - 12.0f, Menu::kPanelY0 + 32.0f + 5.0f};
+    ci.pointer_moved = true;
+    ci.click = true;
+    f = pm.update(p, ci);
+    CHECK(f.edits.size() == 1 && f.edits[0].id == 7 && f.edits[0].value == 1);
+}
+
+// sharptext (ui_units.h): the units of an output, and a screen's texts marked sharp only when its Content says so
+TEST(ui_units_and_sharp_text) {
+    const UiUnits u = ui_units(16.0f / 9.0f, 2560, 1440);   // (wider than 4:3: the box is the height)
+    CHECK(std::fabs(u.px_per_unit - 1440.0f / 448.0f) < 1e-4f && u.content_scale == 1.0f);
+    CHECK(std::fabs(u.px(448.0f) - 1440.0f) < 1e-2f);
+    CHECK(std::fabs(u.snap(10.1f) * u.px_per_unit - std::round(10.1f * u.px_per_unit)) < 1e-3f);
+    const UiUnits n = ui_units(1.0f, 1000, 1000);   // (narrower than 4:3: the box is the width, 1000 x 750)
+    CHECK(std::fabs(n.px_per_unit - 750.0f / 448.0f) < 1e-3f);
+    Settings s;
+    for (const UiText mode : {UiText::kGame, UiText::kSharp}) {
+        Content c = build_content(s, Env{});
+        c.text = mode;
+        Menu m;
+        m.open(0);
+        Input idle;
+        idle.seconds = 1.0f;
+        m.update(c, idle);
+        std::size_t texts = 0, sharp = 0;
+        for (const Item& i : m.items("", "", nullptr))
+            if (i.kind == ItemKind::kText) {
+                ++texts;
+                sharp += i.sharp ? 1 : 0;
+            }
+        CHECK(texts > 10);
+        CHECK(sharp == (mode == UiText::kSharp ? texts : 0));
+    }
+}
+
 
 // photoblur: a CONTROLS action row with an id of its own (the photo shortcuts' block 410-419) keeps it; the rows without
 // one stay positional from kActionCtlFirst, the explicit rows not counted
 TEST(controls_action_rows_with_their_own_ids) {
-    Env env{true};
+    Env env = env_hd(true);
     env.controls.on = true;
     env.controls.player = 2;
     env.controls.actions = {{"A", "1", "", 0}, {"PHOTO: MOTION BLUR", "J", "", kActionCtlPhotoFirst}, {"B", "2", "", 0},
@@ -4812,3 +5615,141 @@ TEST(controls_action_rows_with_their_own_ids) {
     CHECK(id["PHOTO: MOTION BLUR"] == kActionCtlPhotoFirst && id["PHOTO: SLOWER SHUTTER"] == kActionCtlPhotoFirst + 2);
     CHECK(is_ctl_action(kActionCtlPhotoFirst + 9) && !is_ctl_action(kActionCtlPhotoLast + 1) && !is_ctl_action(kActionCtlResetAll));
 }
+
+// jpui: Japanese breaks between its characters (not before 。、ー or a small kana, not after 「); spaces as before
+// onlscreens: a card's title in two lines -- broken only between the list's names or around the words beside the list,
+// "+N" for the names two lines can't hold, the words before and after the list (\x01 ... \x02) always kept
+TEST(card_title_in_two_lines) {
+    const auto w = [](const std::string& x) { return float(x.size()); };   // (one unit a byte)
+    using b3settings::title_lines;
+    CHECK(title_lines("WAITING FOR \x01" "ANN\x02", 20, w) == std::vector<std::string>{"WAITING FOR ANN"});
+    CHECK(b3settings::title_plain("WAITING FOR \x01" "ANN\x02") == "WAITING FOR ANN");
+    // two lines, a name never split
+    const auto two = title_lines("WAITING FOR \x01" "ANN\x03" "MAXIMILIAN\x03" "JO\x02", 22, w);
+    CHECK(two.size() == 2 && two[0] == "WAITING FOR ANN" && two[1] == "MAXIMILIAN, JO");
+    // too many: the list ends after a whole name, +N the rest
+    const auto more = title_lines("WAITING FOR \x01" "ANN\x03" "MAXIMILIAN\x03" "JO\x03" "ALEXANDRINA\x03" "KAI\x03" "SAM\x02", 22, w);
+    CHECK(more.size() == 2 && more[0] == "WAITING FOR ANN" && more[1] == "MAXIMILIAN, JO +3");
+    for (const auto& l : more) CHECK(w(l) <= 22);
+    // the words before on their own line when the first name with them is too wide
+    const auto lead = title_lines("WAITING FOR \x01" "MAXIMILIAN123\x03" "ALEXANDRINA456\x03" "JO\x02", 18, w);
+    CHECK(lead.size() == 2 && lead[0] == "WAITING FOR" && lead[1] == "MAXIMILIAN123 +2");
+    // the words AFTER the list (Japanese: {}を待っています) never dropped
+    const auto ja = title_lines("\x01" "WWWWW\x03" "MMMMM\x03" "KKKKK\x03" "JJJJJ\x02 WAITS", 14, w);
+    CHECK(ja.size() == 2 && ja.back().find("WAITS") != std::string::npos);
+    for (const auto& l : ja) CHECK(w(l) <= 14);
+    // names separated by their own mark (\x03, shown ", "): a name holding a comma stays one name
+    CHECK(b3settings::title_plain("WAITING FOR \x01" "JO, JR\x03" "ANN\x02") == "WAITING FOR JO, JR, ANN");
+    const auto comma = title_lines("WAITING FOR \x01" "JO, JR\x03" "ANN\x03" "KAI\x02", 15, w);
+    CHECK(comma.size() == 2 && comma[0] == "WAITING FOR" && comma[1] == "JO, JR, ANN +1");
+    // one name with a comma in a marked list: one name, never split at its ", "
+    const auto one = title_lines("WAITING FOR \x01" "MAXIMILIAN, JR\x02", 15, w);
+    CHECK(one.size() == 2 && one[0] == "WAITING FOR" && one[1] == "MAXIMILIAN, JR");
+    // a name alone wider than a line: the plain title as it is (the box cuts it)
+    CHECK(title_lines("WAITING FOR \x01" "MAXIMILIANMAXIMILIAN\x02", 10, w).size() == 1);
+}
+
+TEST(line_break_japanese) {
+    namespace lb = b3settings::line_break;
+    CHECK(!lb::has_cjk("ÉCRAN déjà vu") && lb::has_cjk("A ゲーム"));
+    std::vector<std::string> p;
+    for (const lb::Piece& x : lb::pieces("車を「選択」。ON OFF")) p.push_back(std::string(x.text) + (x.space ? "+" : ""));
+    CHECK((p == std::vector<std::string>{"車", "を", "「選", "択」。", "ON", "OFF+"}));
+    p.clear();
+    for (const lb::Piece& x : lb::pieces("ゲームッ")) p.push_back(std::string(x.text));
+    CHECK((p == std::vector<std::string>{"ゲー", "ムッ"}));
+    // by count of code points: at most `n` per line
+    const auto fits = [](std::size_t n) {
+        return [n](const std::string& t) {
+            std::size_t k = 0;
+            for (const char c : t) k += (static_cast<unsigned char>(c) & 0xC0) != 0x80;
+            return k <= n;
+        };
+    };
+    CHECK((lb::wrap("ゲームを選ぶ", fits(2)) == std::vector<std::string>{"ゲー", "ムを", "選ぶ"}));
+    CHECK((lb::wrap("ゲームを選ぶ", fits(2), 2) == std::vector<std::string>{"ゲー", "ムを選ぶ"}));
+    CHECK((lb::wrap("a b c d", fits(3)) == std::vector<std::string>{"a b", "c d"}));
+}
+
+// hdr (GitHub #44): DISPLAY > HDR -- Off by default; in the file; the switch always there (disabled with its reason while
+// the display has no HDR and it is Off), its three rows only while it is On; PAPER WHITE / PEAK BRIGHTNESS / HIGHLIGHTS'
+// edits; the Auto values in the rows; safe mode turns it off; the presets leave it; translated
+TEST(hdr_rows) {
+    const Settings d{};
+    CHECK(!d.hdr && d.hdr_paper_white == 0 && d.hdr_peak == 0 && d.hdr_highlights == 1);
+    auto row = [](const Content& c, std::uint32_t id) -> const Row* {
+        for (const Tab& t : c.tabs) for (const Row& r : t.rows) if (r.id == id && r.kind != RowKind::kSection) return &r;
+        return nullptr;
+    };
+    {
+        const Content c = build_content(d, Env{});
+        const Row* h = row(c, 790);
+        CHECK(h && h->label == "HDR" && !h->disabled && !row(c, 791) && !row(c, 792) && !row(c, 793));
+        CHECK(c.tabs[0].label == "DISPLAY");
+        bool in_display = false;
+        for (const Row& r : c.tabs[0].rows) in_display = in_display || r.id == 790;
+        CHECK(in_display);
+    }
+    Env none{};
+    none.hdr = 0;
+    {
+        const Row* h = row(build_content(d, none), 790);
+        CHECK(h && h->disabled && h->description.find("Needs an HDR display") != std::string::npos);
+    }
+    Settings on = d;
+    on.hdr = true;
+    {
+        const Row* h = row(build_content(on, none), 790);
+        CHECK(h && !h->disabled);   // On: can still be turned Off
+    }
+    Env env{};
+    env.hdr = 1;
+    env.hdr_output = 1;
+    env.hdr_auto_paper = 240;
+    env.hdr_auto_peak = 1200;
+    const Content c = build_content(on, env);
+    const Row* h = row(c, 790);
+    const Row *pw = row(c, 791), *pk = row(c, 792), *hl = row(c, 793);
+    CHECK(h && !h->disabled && h->description.find("In use: HDR (scRGB).") != std::string::npos);
+    CHECK(pw && pw->level_text == "Auto (240 nits)" && pk && pk->values[pk->value] == "Auto (1200 nits)" && hl && hl->value == 1);
+    Settings x = on;
+    CHECK(apply_edit(x, Edit{791, 1, 0, false}) && x.hdr_paper_white == 80);
+    CHECK(apply_edit(x, Edit{791, 7, 0, false}) && x.hdr_paper_white == 200);
+    CHECK(apply_edit(x, Edit{791, 99, 0, false}) && x.hdr_paper_white == 500);
+    CHECK(apply_edit(x, Edit{791, 0, 0, false}) && x.hdr_paper_white == 0);
+    CHECK(apply_edit(x, Edit{792, 4, 0, false}) && x.hdr_peak == 1000);
+    CHECK(apply_edit(x, Edit{793, 0, 0, false}) && x.hdr_highlights == 0);
+    CHECK(apply_edit(x, Edit{790, 0, 0, false}) && !x.hdr);
+    x.hdr = true;
+    x.hdr_paper_white = 200;
+    {
+        const Row* p = row(build_content(x, env), 791);
+        CHECK(p && p->value == 7 && p->level_text == "200 nits");
+        const Row* k = row(build_content(x, env), 792);
+        CHECK(k && k->values[k->value] == "1000 nits");
+    }
+    x.hdr_peak = 1700;   // written by hand: listed as itself
+    {
+        const Row* k = row(build_content(x, env), 792);
+        CHECK(k && k->values[k->value] == "1700 nits");
+    }
+    const Settings b = from_ini(to_ini(x));
+    CHECK(b == x && b.hdr && b.hdr_paper_white == 200 && b.hdr_peak == 1700 && b.hdr_highlights == 0);
+    CHECK(from_ini("hdr_paper_white = 900\nhdr_highlights = 5\n").hdr_paper_white <= 500 && from_ini("hdr_highlights = 5\n").hdr_highlights <= 1);
+    CHECK(!safe_settings(x).hdr);
+    for (Preset p : {Preset::kPs2, Preset::kLow, Preset::kUltra}) CHECK(with_preset(x, p).hdr && with_preset(x, p).hdr_peak == 1700);
+    for (const char* code : {"FR", "GE", "IT", "SP", "DU", "SW", "JA"}) {
+        for (const Env& e : {env, none}) {
+            Settings y = on;
+            if (&e == &none) y.hdr = false;
+            for (const std::string& m : untranslated(build_content(y, e), code))
+                if (m.find("HDR") != std::string::npos || m.find("nits") != std::string::npos || m.find("PAPER") != std::string::npos ||
+                    m.find("PEAK") != std::string::npos || m.find("HIGHLIGHTS") != std::string::npos) {
+                    std::printf("  %s lacks: %s\n", code, m.c_str());
+                    CHECK(false);
+                }
+        }
+    }
+}
+
+TEST_MAIN("b3settings (settings1)")

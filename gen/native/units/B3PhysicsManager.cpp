@@ -165,21 +165,25 @@ extern "C" int func_001B9820(UnkStruct_001B9820 * self, UnkStruct_001B9820_a1 * 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001B9820(b3host::gp<void> a0, b3host::gp<void> a1) { return func_001B9820(a0.cast<UnkStruct_001B9820>(), a1.cast<UnkStruct_001B9820_a1>()); }
 static const bool b3reg_0_001B9820 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001B9820 *, UnkStruct_001B9820_a1 *) -> decltype(func_001B9820(std::declval<UnkStruct_001B9820 *>(), std::declval<UnkStruct_001B9820_a1 *>()))>(&func_001B9820)), 0x001B9820u);   // native2: callback address
+std::uint64_t b3direct_001B9820(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_001B9820(a0.cast<UnkStruct_001B9820>(), a1.cast<UnkStruct_001B9820_a1>()))); }
 void b3gen_001B85F0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3PhysicsManager>()->AddTrafficVehicle(a0.cast<CB3TrafficVehicle>()); }
+void b3direct_001B85F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3PhysicsManager>()->AddTrafficVehicle(a0.cast<CB3TrafficVehicle>()); }
 void b3gen_001B8EF0(b3host::gp<void> self) { self.cast<CB3PhysicsManager>()->PostEffectsUpdate(); }
+void b3direct_001B8EF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PhysicsManager>()->PostEffectsUpdate(); }
 void b3gen_001B8B70(b3host::gp<void> a0) { func_001B8B70(a0.cast<UnkStruct_001B8B70>()); }
 static const bool b3reg_0_001B8B70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001B8B70 *) -> decltype(func_001B8B70(std::declval<UnkStruct_001B8B70 *>()))>(&func_001B8B70)), 0x001B8B70u);   // native2: callback address
+void b3direct_001B8B70(const void* a0_d) { b3host::hp a0{a0_d}; func_001B8B70(a0.cast<UnkStruct_001B8B70>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PhysicsManager::UpdateActiveBodyList() -> decltype(UpdateActiveBodyList()) { return b3host::call_guest<decltype(UpdateActiveBodyList())>(0x001B7F30u, b3host::ptr_arg(this)); }   // UpdateActiveBodyList__17CB3PhysicsManagerFv
+inline auto CB3PhysicsManager::UpdateActiveBodyList() -> decltype(UpdateActiveBodyList()) { return b3host::guest_fn<decltype(UpdateActiveBodyList())(decltype(this)), 0x001B7F30u>::call(this); }   // UpdateActiveBodyList__17CB3PhysicsManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManager[] = {
-    B3_NATIVE_ROW("func_001B9820", 0x001B9820u, 40u, b3gen_001B9820, matched),
-    B3_NATIVE_ROW("AddTrafficVehicle__17CB3PhysicsManagerFP17CB3TrafficVehicle", 0x001B85F0u, 164u, b3gen_001B85F0, matched),
-    B3_NATIVE_ROW("PostEffectsUpdate__17CB3PhysicsManagerFv", 0x001B8EF0u, 8u, b3gen_001B8EF0, matched),
-    B3_NATIVE_ROW("func_001B8B70", 0x001B8B70u, 420u, b3gen_001B8B70, matched),
+    B3_NATIVE_ROW_D("func_001B9820", 0x001B9820u, 40u, b3gen_001B9820, matched, b3direct_001B9820, "PP:I"),
+    B3_NATIVE_ROW_D("AddTrafficVehicle__17CB3PhysicsManagerFP17CB3TrafficVehicle", 0x001B85F0u, 164u, b3gen_001B85F0, matched, b3direct_001B85F0, "GG:V"),
+    B3_NATIVE_ROW_D("PostEffectsUpdate__17CB3PhysicsManagerFv", 0x001B8EF0u, 8u, b3gen_001B8EF0, matched, b3direct_001B8EF0, "P:V"),
+    B3_NATIVE_ROW_D("func_001B8B70", 0x001B8B70u, 420u, b3gen_001B8B70, matched, b3direct_001B8B70, "G:V"),
 };

@@ -198,3 +198,4 @@ using namespace b3gen_B3StaticTrackPS2_0021D550;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021D550(b3host::gp<void> self, float a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<b3gen_B3StaticTrackPS2_0021D550::CB3StaticTrack>()->RenderWater(ps2f(a0), *a1.cast<const CB3BackdropObject>(), a2.cast<const CB3BackdropObject>()); }
+void b3direct_0021D550(const void* self_d, float a0, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_B3StaticTrackPS2_0021D550::CB3StaticTrack>()->RenderWater(ps2f(a0), *a1.cast<const CB3BackdropObject>(), a2.cast<const CB3BackdropObject>()); }

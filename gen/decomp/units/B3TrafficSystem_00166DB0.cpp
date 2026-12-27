@@ -115,3 +115,4 @@ using namespace b3gen_B3TrafficSystem_00166DB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00166DB0(b3host::gp<void> self) { self.cast<b3gen_B3TrafficSystem_00166DB0::CB3TrafficSystem>()->Release(); }
+void b3direct_00166DB0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TrafficSystem_00166DB0::CB3TrafficSystem>()->Release(); }

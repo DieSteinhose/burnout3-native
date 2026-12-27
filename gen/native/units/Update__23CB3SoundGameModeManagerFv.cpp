@@ -157,24 +157,25 @@ using namespace b3gen_Update__23CB3SoundGameModeManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00289BF0(b3host::gp<void> self) { self.cast<b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager>()->Update(); }
+void b3direct_00289BF0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundManager::SetMasterVolumeScalar(b3host::ps2f p0) -> decltype(SetMasterVolumeScalar(p0)) { return b3host::call_guest<decltype(SetMasterVolumeScalar(p0))>(0x0028ADD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetMasterVolumeScalar__15CB3SoundManagerFf
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3HUDSoundManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00286C60u, b3host::ptr_arg(this)); }   // Update__18CB3HUDSoundManagerFv
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundDistortion::StopDistortion() -> decltype(StopDistortion()) { return b3host::call_guest<decltype(StopDistortion())>(0x002FCF00u, b3host::ptr_arg(this)); }   // StopDistortion__18CB3SoundDistortionFv
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundDistortion::StartDistortion() -> decltype(StartDistortion()) { return b3host::call_guest<decltype(StartDistortion())>(0x002FCFC0u, b3host::ptr_arg(this)); }   // StartDistortion__18CB3SoundDistortionFv
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundDistortion::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x002FCA60u, b3host::ptr_arg(this)); }   // Update__18CB3SoundDistortionFv
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundCrashManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00281160u, b3host::ptr_arg(this)); }   // Update__20CB3SoundCrashManagerFv
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundRaceCarManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x002ED3E0u, b3host::ptr_arg(this)); }   // Update__22CB3SoundRaceCarManagerFv
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundTrafficManager::Update(bool p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x00276D80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__22CB3SoundTrafficManagerFb
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager::UpdateGameStates() -> decltype(UpdateGameStates()) { return b3host::call_guest<decltype(UpdateGameStates())>(0x00289340u, b3host::ptr_arg(this)); }   // UpdateGameStates__23CB3SoundGameModeManagerFv
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager::UpdateTakedownPitcher() -> decltype(UpdateTakedownPitcher()) { return b3host::call_guest<decltype(UpdateTakedownPitcher())>(0x00289770u, b3host::ptr_arg(this)); }   // UpdateTakedownPitcher__23CB3SoundGameModeManagerFv
-inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundStaticPassManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x0041D3E0u, b3host::ptr_arg(this)); }   // Update__25CB3SoundStaticPassManagerFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundManager::SetMasterVolumeScalar(b3host::ps2f p0) -> decltype(SetMasterVolumeScalar(p0)) { return b3host::guest_fn<decltype(SetMasterVolumeScalar(p0))(decltype(this), decltype(p0)), 0x0028ADD0u>::call(this, p0); }   // SetMasterVolumeScalar__15CB3SoundManagerFf
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3HUDSoundManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00286C60u>::call(this); }   // Update__18CB3HUDSoundManagerFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundDistortion::StopDistortion() -> decltype(StopDistortion()) { return b3host::guest_fn<decltype(StopDistortion())(decltype(this)), 0x002FCF00u>::call(this); }   // StopDistortion__18CB3SoundDistortionFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundDistortion::StartDistortion() -> decltype(StartDistortion()) { return b3host::guest_fn<decltype(StartDistortion())(decltype(this)), 0x002FCFC0u>::call(this); }   // StartDistortion__18CB3SoundDistortionFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundDistortion::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x002FCA60u>::call(this); }   // Update__18CB3SoundDistortionFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundCrashManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00281160u>::call(this); }   // Update__20CB3SoundCrashManagerFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundRaceCarManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x002ED3E0u>::call(this); }   // Update__22CB3SoundRaceCarManagerFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundTrafficManager::Update(bool p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x00276D80u>::call(this, p0); }   // Update__22CB3SoundTrafficManagerFb
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager::UpdateGameStates() -> decltype(UpdateGameStates()) { return b3host::guest_fn<decltype(UpdateGameStates())(decltype(this)), 0x00289340u>::call(this); }   // UpdateGameStates__23CB3SoundGameModeManagerFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager::UpdateTakedownPitcher() -> decltype(UpdateTakedownPitcher()) { return b3host::guest_fn<decltype(UpdateTakedownPitcher())(decltype(this)), 0x00289770u>::call(this); }   // UpdateTakedownPitcher__23CB3SoundGameModeManagerFv
+inline auto b3gen_Update__23CB3SoundGameModeManagerFv::CB3SoundStaticPassManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x0041D3E0u>::call(this); }   // Update__25CB3SoundStaticPassManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__23CB3SoundGameModeManagerFv[] = {
-    B3_NATIVE_ROW("Update__23CB3SoundGameModeManagerFv", 0x00289BF0u, 748u, b3gen_00289BF0, nonmatching),
+    B3_NATIVE_ROW_D("Update__23CB3SoundGameModeManagerFv", 0x00289BF0u, 748u, b3gen_00289BF0, nonmatching, b3direct_00289BF0, "G:V"),
 };

@@ -146,9 +146,10 @@ using namespace b3gen_OcclusionTest__14CB3SunRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024C7E0() { CB3SunRenderer::OcclusionTest(); }
 static const bool b3reg_0_0024C7E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3SunRenderer::OcclusionTest())>(&CB3SunRenderer::OcclusionTest)), 0x0024C7E0u);   // native2: callback address
+void b3direct_0024C7E0() { CB3SunRenderer::OcclusionTest(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_OcclusionTest__14CB3SunRendererFv[] = {
-    B3_NATIVE_ROW("OcclusionTest__14CB3SunRendererFv", 0x0024C7E0u, 1540u, b3gen_0024C7E0, nonmatching),
+    B3_NATIVE_ROW_D("OcclusionTest__14CB3SunRendererFv", 0x0024C7E0u, 1540u, b3gen_0024C7E0, nonmatching, b3direct_0024C7E0, ":V"),
 };

@@ -100,9 +100,10 @@ using namespace b3gen_B3PromptBarComponent_0038AD80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0038AD80(b3host::gp<void> self) { return self.cast<b3gen_B3PromptBarComponent_0038AD80::CB3PromptBarComponent>()->Prepare(); }
+std::uint64_t b3direct_0038AD80(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3PromptBarComponent_0038AD80::CB3PromptBarComponent>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PromptBarComponent_0038AD80[] = {
-    B3_NATIVE_ROW("Prepare__21CB3PromptBarComponentFv", 0x0038AD80u, 440u, b3gen_0038AD80, matched),
+    B3_NATIVE_ROW_D("Prepare__21CB3PromptBarComponentFv", 0x0038AD80u, 440u, b3gen_0038AD80, matched, b3direct_0038AD80, "G:I"),
 };

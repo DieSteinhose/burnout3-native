@@ -222,13 +222,19 @@ using namespace b3gen_rwa_rwafreelist;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00298DA0(b3host::gp<void> a0, b3host::gp<void> a1) { RwaFreeListFree(a0.cast<RwaFreeList>(), a1.cast<void>()); }
 static const bool b3reg_0_00298DA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaFreeList *, void *) -> decltype(RwaFreeListFree(std::declval<RwaFreeList *>(), std::declval<void *>()))>(&RwaFreeListFree)), 0x00298DA0u);   // native2: callback address
+void b3direct_00298DA0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; RwaFreeListFree(a0.cast<RwaFreeList>(), a1.cast<void>()); }
 b3host::gp<void> b3gen_00298F00(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(RwaFreeListAlloc(a0.cast<RwaFreeList>(), a1)); }
 static const bool b3reg_0_00298F00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaFreeList *, RwUInt32) -> decltype(RwaFreeListAlloc(std::declval<RwaFreeList *>(), std::declval<RwUInt32>()))>(&RwaFreeListAlloc)), 0x00298F00u);   // native2: callback address
+const void* b3direct_00298F00(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(RwaFreeListAlloc(a0.cast<RwaFreeList>(), a1)); }
 void b3gen_002990B0(b3host::gp<void> a0) { RwaFreeListDestroy(a0.cast<RwaFreeList>()); }
 static const bool b3reg_0_002990B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaFreeList *) -> decltype(RwaFreeListDestroy(std::declval<RwaFreeList *>()))>(&RwaFreeListDestroy)), 0x002990B0u);   // native2: callback address
+void b3direct_002990B0(const void* a0_d) { b3host::hp a0{a0_d}; RwaFreeListDestroy(a0.cast<RwaFreeList>()); }
 b3host::gp<void> b3gen_00299160(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, b3host::gp<void> a4, unsigned int a5) { return b3host::gp<void>(RwaFreeListCreate(a0, a1, a2, a3, a4.cast<RwaFreeList>(), a5)); }
 static const bool b3reg_0_00299160 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwaFreeList *, RwUInt32) -> decltype(RwaFreeListCreate(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwaFreeList *>(), std::declval<RwUInt32>()))>(&RwaFreeListCreate)), 0x00299160u);   // native2: callback address
+const void* b3direct_00299160(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d, std::uint64_t a5_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); b3host::hp a4{a4_d}; const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); return b3host::hptr(RwaFreeListCreate(a0, a1, a2, a3, a4.cast<RwaFreeList>(), a5)); }
 void b3gen_00299360() { _rwaFreeListModuleClose(); }
 static const bool b3reg_0_00299360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaFreeListModuleClose())>(&_rwaFreeListModuleClose)), 0x00299360u);   // native2: callback address
+void b3direct_00299360() { _rwaFreeListModuleClose(); }
 int b3gen_002994D0() { return _rwaFreeListModuleOpen(); }
 static const bool b3reg_0_002994D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaFreeListModuleOpen())>(&_rwaFreeListModuleOpen)), 0x002994D0u);   // native2: callback address
+std::uint64_t b3direct_002994D0() { return b3host::detail::image_of<int>(static_cast<int>(_rwaFreeListModuleOpen())); }

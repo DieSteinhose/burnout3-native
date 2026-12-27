@@ -138,9 +138,11 @@ void CB3CrashActionDirector::StopRaceCarCrashing(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AE660(b3host::gp<void> self, int a0) { self.cast<CB3CrashActionDirector>()->StopRaceCarCrashing(a0); }
+void b3direct_001AE660(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3CrashActionDirector>()->StopRaceCarCrashing(a0); }
 void b3gen_001AE4A0(b3host::gp<void> self, int a0, b3host::gp<void> a1) { self.cast<CB3CrashActionDirector>()->SetSympatheticTraffic(a0, a1.cast<CB3VehiclePhysics>()); }
+void b3direct_001AE4A0(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<CB3CrashActionDirector>()->SetSympatheticTraffic(a0, a1.cast<CB3VehiclePhysics>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PhysicsManager::ClearCrashingBodies(int p0) -> decltype(ClearCrashingBodies(p0)) { return b3host::call_guest<decltype(ClearCrashingBodies(p0))>(0x001B3F90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ClearCrashingBodies__17CB3PhysicsManagerFi
+inline auto CB3PhysicsManager::ClearCrashingBodies(int p0) -> decltype(ClearCrashingBodies(p0)) { return b3host::guest_fn<decltype(ClearCrashingBodies(p0))(decltype(this), decltype(p0)), 0x001B3F90u>::call(this, p0); }   // ClearCrashingBodies__17CB3PhysicsManagerFi

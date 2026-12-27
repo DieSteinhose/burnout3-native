@@ -36,9 +36,10 @@ using namespace b3gen_func_00150240;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00150240(b3host::gp<void> a0, int a1) { Construct__13CB3NetworkCarFi(a0.cast<UnkStruct_00150240>(), a1); }
 static const bool b3reg_0_00150240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00150240 *, int) -> decltype(Construct__13CB3NetworkCarFi(std::declval<UnkStruct_00150240 *>(), std::declval<int>()))>(&Construct__13CB3NetworkCarFi)), 0x00150240u);   // native2: callback address
+void b3direct_00150240(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); Construct__13CB3NetworkCarFi(a0.cast<UnkStruct_00150240>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00150240[] = {
-    B3_NATIVE_ROW("Construct__13CB3NetworkCarFi", 0x00150240u, 64u, b3gen_00150240, matched),
+    B3_NATIVE_ROW_D("Construct__13CB3NetworkCarFi", 0x00150240u, 64u, b3gen_00150240, matched, b3direct_00150240, "PI:V"),
 };

@@ -268,39 +268,50 @@ using namespace b3gen_rwa_rwawavedictcomm;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002ADDD0(b3host::gp<void> a0) { _rwaWaveDictRemoveAllWave(a0.cast<RwaWave>()); }
 static const bool b3reg_0_002ADDD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *) -> decltype(_rwaWaveDictRemoveAllWave(std::declval<RwaWave *>()))>(&_rwaWaveDictRemoveAllWave)), 0x002ADDD0u);   // native2: callback address
+void b3direct_002ADDD0(const void* a0_d) { b3host::hp a0{a0_d}; _rwaWaveDictRemoveAllWave(a0.cast<RwaWave>()); }
 b3host::gp<void> b3gen_002ADE30() { return b3host::gp<void>(RwaWaveDictGetCurrent()); }
 static const bool b3reg_0_002ADE30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaWaveDictGetCurrent())>(&RwaWaveDictGetCurrent)), 0x002ADE30u);   // native2: callback address
+const void* b3direct_002ADE30() { return b3host::hptr(RwaWaveDictGetCurrent()); }
 b3host::gp<void> b3gen_002ADE40(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(RwaWaveDictAddWave(a0.cast<RwaWaveDict>(), a1.cast<RwaWave>())); }
 static const bool b3reg_0_002ADE40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWaveDict *, RwaWave *) -> decltype(RwaWaveDictAddWave(std::declval<RwaWaveDict *>(), std::declval<RwaWave *>()))>(&RwaWaveDictAddWave)), 0x002ADE40u);   // native2: callback address
+const void* b3direct_002ADE40(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(RwaWaveDictAddWave(a0.cast<RwaWaveDict>(), a1.cast<RwaWave>())); }
 int b3gen_002ADEC0(b3host::gp<void> a0) { return RwaWaveDictGetWaveCount(a0.cast<RwaWaveDict>()); }
 static const bool b3reg_0_002ADEC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWaveDict *) -> decltype(RwaWaveDictGetWaveCount(std::declval<RwaWaveDict *>()))>(&RwaWaveDictGetWaveCount)), 0x002ADEC0u);   // native2: callback address
+std::uint64_t b3direct_002ADEC0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwaWaveDictGetWaveCount(a0.cast<RwaWaveDict>()))); }
 b3host::gp<void> b3gen_002ADED0(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(RwaWaveDictFindWaveByIndex(a0.cast<RwaWaveDict>(), a1)); }
 static const bool b3reg_0_002ADED0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWaveDict *, RwUInt32) -> decltype(RwaWaveDictFindWaveByIndex(std::declval<RwaWaveDict *>(), std::declval<RwUInt32>()))>(&RwaWaveDictFindWaveByIndex)), 0x002ADED0u);   // native2: callback address
+const void* b3direct_002ADED0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(RwaWaveDictFindWaveByIndex(a0.cast<RwaWaveDict>(), a1)); }
 b3host::gp<void> b3gen_002ADEE0(b3host::gp<void> a0) { return b3host::gp<void>(RwaWaveDictUsingAllWaveDef(a0.cast<void>())); }
 static const bool b3reg_0_002ADEE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(RwaWaveDictUsingAllWaveDef(std::declval<void *>()))>(&RwaWaveDictUsingAllWaveDef)), 0x002ADEE0u);   // native2: callback address
+const void* b3direct_002ADEE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(RwaWaveDictUsingAllWaveDef(a0.cast<void>())); }
 void b3gen_002ADF30(b3host::gp<void> a0, std::uint64_t a1, unsigned int a2) { RwaWaveDictForAllWaves(a0.cast<RwaWaveDict>(), b3host::by_value<UnkFn_002ADF30>(a1), a2); }
 static const bool b3reg_0_002ADF30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWaveDict *, UnkFn_002ADF30, RwUInt32) -> decltype(RwaWaveDictForAllWaves(std::declval<RwaWaveDict *>(), std::declval<UnkFn_002ADF30>(), std::declval<RwUInt32>()))>(&RwaWaveDictForAllWaves)), 0x002ADF30u);   // native2: callback address
+void b3direct_002ADF30(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); RwaWaveDictForAllWaves(a0.cast<RwaWaveDict>(), b3host::by_value<UnkFn_002ADF30>(a1), a2); }
 void b3gen_002ADFA0(b3host::gp<void> a0) { RwaWaveDictDestroy(a0.cast<RwaWaveDict>()); }
 static const bool b3reg_0_002ADFA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWaveDict *) -> decltype(RwaWaveDictDestroy(std::declval<RwaWaveDict *>()))>(&RwaWaveDictDestroy)), 0x002ADFA0u);   // native2: callback address
+void b3direct_002ADFA0(const void* a0_d) { b3host::hp a0{a0_d}; RwaWaveDictDestroy(a0.cast<RwaWaveDict>()); }
 b3host::gp<void> b3gen_002AE190(b3host::gp<void> a0) { return b3host::gp<void>(_rwaWaveDictCreate(a0.cast<RwaWaveDict>())); }
 static const bool b3reg_0_002AE190 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWaveDict *) -> decltype(_rwaWaveDictCreate(std::declval<RwaWaveDict *>()))>(&_rwaWaveDictCreate)), 0x002AE190u);   // native2: callback address
+const void* b3direct_002AE190(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_rwaWaveDictCreate(a0.cast<RwaWaveDict>())); }
 void b3gen_002AE250() { _rwaWaveDictCloseModule(); }
 static const bool b3reg_0_002AE250 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaWaveDictCloseModule())>(&_rwaWaveDictCloseModule)), 0x002AE250u);   // native2: callback address
+void b3direct_002AE250() { _rwaWaveDictCloseModule(); }
 int b3gen_002AE2F0() { return _rwaWaveDictOpenModule(); }
 static const bool b3reg_0_002AE2F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaWaveDictOpenModule())>(&_rwaWaveDictOpenModule)), 0x002AE2F0u);   // native2: callback address
+std::uint64_t b3direct_002AE2F0() { return b3host::detail::image_of<int>(static_cast<int>(_rwaWaveDictOpenModule())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwawavedictcomm[] = {
-    B3_NATIVE_ROW("_rwaWaveDictRemoveAllWave", 0x002ADDD0u, 88u, b3gen_002ADDD0, rwa),
-    B3_NATIVE_ROW("RwaWaveDictGetCurrent", 0x002ADE30u, 8u, b3gen_002ADE30, rwa),
-    B3_NATIVE_ROW("RwaWaveDictAddWave", 0x002ADE40u, 116u, b3gen_002ADE40, rwa),
-    B3_NATIVE_ROW("RwaWaveDictGetWaveCount", 0x002ADEC0u, 8u, b3gen_002ADEC0, rwa),
-    B3_NATIVE_ROW("RwaWaveDictFindWaveByIndex", 0x002ADED0u, 8u, b3gen_002ADED0, rwa),
-    B3_NATIVE_ROW("RwaWaveDictUsingAllWaveDef", 0x002ADEE0u, 80u, b3gen_002ADEE0, rwa),
-    B3_NATIVE_ROW("RwaWaveDictForAllWaves", 0x002ADF30u, 104u, b3gen_002ADF30, rwa),
-    B3_NATIVE_ROW("RwaWaveDictDestroy", 0x002ADFA0u, 488u, b3gen_002ADFA0, rwa),
-    B3_NATIVE_ROW("_rwaWaveDictCreate", 0x002AE190u, 180u, b3gen_002AE190, rwa),
-    B3_NATIVE_ROW("_rwaWaveDictCloseModule", 0x002AE250u, 152u, b3gen_002AE250, rwa),
-    B3_NATIVE_ROW("_rwaWaveDictOpenModule", 0x002AE2F0u, 200u, b3gen_002AE2F0, rwa),
+    B3_NATIVE_ROW_D("_rwaWaveDictRemoveAllWave", 0x002ADDD0u, 88u, b3gen_002ADDD0, rwa, b3direct_002ADDD0, "P:V"),
+    B3_NATIVE_ROW_D("RwaWaveDictGetCurrent", 0x002ADE30u, 8u, b3gen_002ADE30, rwa, b3direct_002ADE30, ":P"),
+    B3_NATIVE_ROW_D("RwaWaveDictAddWave", 0x002ADE40u, 116u, b3gen_002ADE40, rwa, b3direct_002ADE40, "GP:P"),
+    B3_NATIVE_ROW_D("RwaWaveDictGetWaveCount", 0x002ADEC0u, 8u, b3gen_002ADEC0, rwa, b3direct_002ADEC0, "G:I"),
+    B3_NATIVE_ROW_D("RwaWaveDictFindWaveByIndex", 0x002ADED0u, 8u, b3gen_002ADED0, rwa, b3direct_002ADED0, "GI:P"),
+    B3_NATIVE_ROW_D("RwaWaveDictUsingAllWaveDef", 0x002ADEE0u, 80u, b3gen_002ADEE0, rwa, b3direct_002ADEE0, "G:P"),
+    B3_NATIVE_ROW_D("RwaWaveDictForAllWaves", 0x002ADF30u, 104u, b3gen_002ADF30, rwa, b3direct_002ADF30, "GII:V"),
+    B3_NATIVE_ROW_D("RwaWaveDictDestroy", 0x002ADFA0u, 488u, b3gen_002ADFA0, rwa, b3direct_002ADFA0, "G:V"),
+    B3_NATIVE_ROW_D("_rwaWaveDictCreate", 0x002AE190u, 180u, b3gen_002AE190, rwa, b3direct_002AE190, "G:P"),
+    B3_NATIVE_ROW_D("_rwaWaveDictCloseModule", 0x002AE250u, 152u, b3gen_002AE250, rwa, b3direct_002AE250, ":V"),
+    B3_NATIVE_ROW_D("_rwaWaveDictOpenModule", 0x002AE2F0u, 200u, b3gen_002AE2F0, rwa, b3direct_002AE2F0, ":I"),
 };

@@ -60,10 +60,10 @@ void CB3OnlineLobbyPage::_RenderImage(const CGtV2d & pos, const CGtV2d & size, u
         b3host::GuestLocal<CGtV2d> b3_esc_lAnchor(0.0f, 0.5f); CGtV2d &lAnchor = *b3_esc_lAnchor; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV2d> b3_esc_lSize(9.0f, 11.0f); CGtV2d &lSize = *b3_esc_lSize; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV4d> b3_esc_lColour(D_01E90240[0].mData); CGtV4d &lColour = *b3_esc_lColour; /* decomp2host T31: escapes into guest memory */
-        b3host::GuestLocal<CGtV2d> b3_esc_lUV0(D_01EA47B0, D_01EA47B4); CGtV2d &lUV0 = *b3_esc_lUV0; /* decomp2host T31: escapes into guest memory */
-        b3host::GuestLocal<CGtV2d> b3_esc_lUV1(D_01EA47B8, D_01EA47BC); CGtV2d &lUV1 = *b3_esc_lUV1; /* decomp2host T31: escapes into guest memory */
+        b3host::GuestLocal<CGtV2d> b3_esc_lUV0 = b3host::Seq{D_01EA47B4, D_01EA47B0}([&](auto&& b3o0_1, auto&& b3o0_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }); CGtV2d &lUV0 = *b3_esc_lUV0; /* decomp2host T31: escapes into guest memory */
+        b3host::GuestLocal<CGtV2d> b3_esc_lUV1 = b3host::Seq{D_01EA47BC, D_01EA47B8}([&](auto&& b3o1_1, auto&& b3o1_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }); CGtV2d &lUV1 = *b3_esc_lUV1; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV2d> b3_esc_lPos(b3host::copy_init, pos + size * 0.5f); CGtV2d &lPos = *b3_esc_lPos; /* decomp2host T31: escapes into guest memory */
-        lPos.Set(lPos.X() - lSize.X() - 1.0f, lPos.Y());
+        b3host::Seq{lPos, lPos.Y(), lPos.X() - lSize.X() - 1.0f}([&](auto&& b3o2_o, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return b3o2_o.Set(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
         Prepare__16CGt2dObjectImageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dP10CGtTextureRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(
             &img, lPos, lAnchor, lSize, lColour, D_01EA46F8, lUV0, lUV1, 0);
         sp = img.ObjectSpace();
@@ -78,10 +78,10 @@ void CB3OnlineLobbyPage::_RenderImage(const CGtV2d & pos, const CGtV2d & size, u
         b3host::GuestLocal<CGtV2d> b3_esc_lAnchor(1.0f, 0.5f); CGtV2d &lAnchor = *b3_esc_lAnchor; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV2d> b3_esc_lSize(9.0f, 11.0f); CGtV2d &lSize = *b3_esc_lSize; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV4d> b3_esc_lColour(D_01E90240[0].mData); CGtV4d &lColour = *b3_esc_lColour; /* decomp2host T31: escapes into guest memory */
-        b3host::GuestLocal<CGtV2d> b3_esc_lUV0(D_01EA47C0, D_01EA47C4); CGtV2d &lUV0 = *b3_esc_lUV0; /* decomp2host T31: escapes into guest memory */
-        b3host::GuestLocal<CGtV2d> b3_esc_lUV1(D_01EA47C8, D_01EA47CC); CGtV2d &lUV1 = *b3_esc_lUV1; /* decomp2host T31: escapes into guest memory */
+        b3host::GuestLocal<CGtV2d> b3_esc_lUV0 = b3host::Seq{D_01EA47C4, D_01EA47C0}([&](auto&& b3o3_1, auto&& b3o3_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }); CGtV2d &lUV0 = *b3_esc_lUV0; /* decomp2host T31: escapes into guest memory */
+        b3host::GuestLocal<CGtV2d> b3_esc_lUV1 = b3host::Seq{D_01EA47CC, D_01EA47C8}([&](auto&& b3o4_1, auto&& b3o4_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); }); CGtV2d &lUV1 = *b3_esc_lUV1; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV2d> b3_esc_lPos(b3host::copy_init, pos + size * 0.5f); CGtV2d &lPos = *b3_esc_lPos; /* decomp2host T31: escapes into guest memory */
-        lPos.Set(lPos.X() + lSize.X() + 1.0f, lPos.Y());
+        b3host::Seq{lPos, lPos.Y(), lPos.X() + lSize.X() + 1.0f}([&](auto&& b3o5_o, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return b3o5_o.Set(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
         Prepare__16CGt2dObjectImageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dP10CGtTextureRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(
             &img, lPos, lAnchor, lSize, lColour, D_01EA46F8, lUV0, lUV1, 0);
         sp = img.ObjectSpace();
@@ -98,9 +98,10 @@ using namespace b3gen__RenderImage__18CB3OnlineLobbyPageFRCQ29GtMathPs26CGtV2dRC
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00311440(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { CB3OnlineLobbyPage::_RenderImage(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<unsigned short>(), *a3.cast<const CGt2dFrame>(), a4.cast<const void>()); }
 static const bool b3reg_0_00311440 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtV2d &, const CGtV2d &, unsigned short *, const CGt2dFrame &, const void *) -> decltype(CB3OnlineLobbyPage::_RenderImage(std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<unsigned short *>(), std::declval<const CGt2dFrame &>(), std::declval<const void *>()))>(&CB3OnlineLobbyPage::_RenderImage)), 0x00311440u);   // native2: callback address
+void b3direct_00311440(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; CB3OnlineLobbyPage::_RenderImage(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<unsigned short>(), *a3.cast<const CGt2dFrame>(), a4.cast<const void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__RenderImage__18CB3OnlineLobbyPageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs2_3700b935[] = {
-    B3_NATIVE_ROW("_RenderImage__18CB3OnlineLobbyPageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPUsRC10CGt2dFramePCv", 0x00311440u, 1100u, b3gen_00311440, nonmatching),
+    B3_NATIVE_ROW_D("_RenderImage__18CB3OnlineLobbyPageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPUsRC10CGt2dFramePCv", 0x00311440u, 1100u, b3gen_00311440, nonmatching, b3direct_00311440, "GGPPP:V"),
 };

@@ -86,15 +86,16 @@ using namespace b3gen_B3PlayerCarPhysics_001BDE50;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001BDE50(b3host::gp<void> self, b3host::gp<void> b3_arg_a0) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ return self.cast<b3gen_B3PlayerCarPhysics_001BDE50::CB3PlayerCarPhysics>()->Prepare(a0.cast<CB3RaceCar>()); }
+std::uint64_t b3direct_001BDE50(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3PlayerCarPhysics_001BDE50::CB3PlayerCarPhysics>()->Prepare(a0.cast<CB3RaceCar>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PlayerCarPhysics_001BDE50::CB3AICarPhysics::Prepare(b3gen_B3PlayerCarPhysics_001BDE50::CB3RaceCar* p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x001D2C10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__15CB3AICarPhysicsFP10CB3RaceCar
-inline auto b3gen_B3PlayerCarPhysics_001BDE50::CB3WrongWayWall::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0019D440u, b3host::ptr_arg(this)); }   // Prepare__15CB3WrongWayWallFv
+inline auto b3gen_B3PlayerCarPhysics_001BDE50::CB3AICarPhysics::Prepare(b3gen_B3PlayerCarPhysics_001BDE50::CB3RaceCar* p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x001D2C10u>::call(this, p0); }   // Prepare__15CB3AICarPhysicsFP10CB3RaceCar
+inline auto b3gen_B3PlayerCarPhysics_001BDE50::CB3WrongWayWall::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0019D440u>::call(this); }   // Prepare__15CB3WrongWayWallFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCarPhysics_001BDE50[] = {
-    B3_NATIVE_ROW("Prepare__19CB3PlayerCarPhysicsFP10CB3RaceCar", 0x001BDE50u, 180u, b3gen_001BDE50, matched),
+    B3_NATIVE_ROW_D("Prepare__19CB3PlayerCarPhysicsFP10CB3RaceCar", 0x001BDE50u, 180u, b3gen_001BDE50, matched, b3direct_001BDE50, "GG:I"),
 };

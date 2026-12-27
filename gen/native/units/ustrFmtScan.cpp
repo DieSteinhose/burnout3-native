@@ -68,9 +68,10 @@ using namespace b3gen_ustrFmtScan;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00213050(b3host::gp<void> a0, b3host::gp<void> a1) { return _CopyUntilNextParameter__FPPUsPPCUs(a0.cast<b3host::gp<UnkUChar>>(), a1.cast<b3host::gp<const UnkUChar>>()); }
 static const bool b3reg_0_00213050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::gp<UnkUChar> *, b3host::gp<const UnkUChar> *) -> decltype(_CopyUntilNextParameter__FPPUsPPCUs(std::declval<b3host::gp<UnkUChar> *>(), std::declval<b3host::gp<const UnkUChar> *>()))>(&_CopyUntilNextParameter__FPPUsPPCUs)), 0x00213050u);   // native2: callback address
+std::uint64_t b3direct_00213050(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(_CopyUntilNextParameter__FPPUsPPCUs(a0.cast<b3host::gp<UnkUChar>>(), a1.cast<b3host::gp<const UnkUChar>>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ustrFmtScan[] = {
-    B3_NATIVE_ROW("_CopyUntilNextParameter__FPPUsPPCUs", 0x00213050u, 156u, b3gen_00213050, nonmatching),
+    B3_NATIVE_ROW_D("_CopyUntilNextParameter__FPPUsPPCUs", 0x00213050u, 156u, b3gen_00213050, nonmatching, b3direct_00213050, "PP:I"),
 };

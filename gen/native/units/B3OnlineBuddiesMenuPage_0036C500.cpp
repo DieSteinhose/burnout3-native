@@ -30,14 +30,15 @@ using namespace b3gen_B3OnlineBuddiesMenuPage_0036C500;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0036C500(bool a0, b3host::gp<void> a1) { _BuddyAcceptCallback__24CB3OnlineBuddiesMenuPageFbPv(a0, a1.cast<void>()); }
 static const bool b3reg_0_0036C500 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool, void *) -> decltype(_BuddyAcceptCallback__24CB3OnlineBuddiesMenuPageFbPv(std::declval<bool>(), std::declval<void *>()))>(&_BuddyAcceptCallback__24CB3OnlineBuddiesMenuPageFbPv)), 0x0036C500u);   // native2: callback address
+void b3direct_0036C500(std::uint64_t a0_d, const void* a1_d) { const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; _BuddyAcceptCallback__24CB3OnlineBuddiesMenuPageFbPv(a0, a1.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineBuddiesMenuPage_0036C500[] = {
-    B3_NATIVE_ROW("_BuddyAcceptCallback__24CB3OnlineBuddiesMenuPageFbPv", 0x0036C500u, 136u, b3gen_0036C500, matched),
+    B3_NATIVE_ROW_D("_BuddyAcceptCallback__24CB3OnlineBuddiesMenuPageFbPv", 0x0036C500u, 136u, b3gen_0036C500, matched, b3direct_0036C500, "IP:V"),
 };

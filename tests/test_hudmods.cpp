@@ -131,4 +131,99 @@ TEST(apply_keeps_the_frame_when_off) {
 
 }  // namespace
 
-TEST_MAIN("the race HUD's RPM meter and boost bar shake (hudmods)")
+TEST(boost_messages_hidden) {
+    // issue #43: BOOST MESSAGES Hidden empties the C2dObjectBoostBarMessage draws (callback 0x1A5740), nothing else; the
+    // draws stay (indices kept); without a message, or with the row Shown, the frame is the game's
+    HudFrame f = frame(450, false);
+    HudObject m;
+    m.pc = kHudBoostMessageRender;
+    m.component = 1;
+    f.objects.push_back(m);   // object 3: a boost message over the bar
+    f.draws.push_back(quad(3, 120, 380, 260, 400));
+    f.draws.push_back(quad(3, 130, 385, 250, 395));
+    f.draws.push_back(quad(1, 100, 430, 300, 440));   // more of the bar after it
+    auto in = std::make_shared<const HudFrame>(f);
+    HudMods mods;
+    HudModOptions off;
+    CHECK(mods.apply(in, off) == in);                 // Shown: the game's frame
+    HudModOptions o;
+    o.hide_boost_messages = true;
+    const auto out = mods.apply(in, o);
+    CHECK(out != in && out->draws.size() == f.draws.size());
+    CHECK(out->draws[3].tri.empty() && out->draws[4].tri.empty());
+    for (int k : {0, 1, 2, 5})   // every other draw as it was
+        CHECK(out->draws[k].tri.size() == 6 && out->draws[k].tri[2].x == f.draws[k].tri[2].x && out->draws[k].tri[2].y == f.draws[k].tri[2].y);
+    CHECK(mods.apply(in, o) == out);                  // kept for the same frame
+    CHECK(HudMods::has_boost_messages(f) && !HudMods::has_boost_messages(*out));
+    // no message in the frame: the frame itself (nothing copied); a frame without gauges is still handled
+    const auto plain = std::make_shared<const HudFrame>(frame(450, false));
+    CHECK(mods.apply(plain, o) == plain);
+    HudFrame nog = f;
+    nog.gauges.clear();
+    const auto in2 = std::make_shared<const HudFrame>(nog);
+    const auto out2 = mods.apply(in2, o);
+    CHECK(out2 != in2 && out2->draws[3].tri.empty() && !out2->draws[0].tri.empty());
+    // with the meter on too: both
+    HudModOptions both = o;
+    both.rpm_meter = true;
+    HudMods m2;
+    const auto out3 = m2.apply(in, both);
+    CHECK(out3->draws[3].tri.empty() && out3->draws.size() > f.draws.size());
+}
+
+TEST(popups_hidden) {
+    // POP-UPS Hidden empties the primary message components' draws (players 1 and 2: by CB3HUDPrimaryMessage's vtable, or
+    // the components' addresses), whatever object draws them; the boost messages and every other draw stay
+    HudFrame f = frame(450, false);
+    HudComponent p1; p1.addr = kHudPrimaryMessageP1; p1.vtable = kHudPrimaryMessageVtable;
+    HudComponent p2; p2.addr = 0x0066C100U;   // player 2's, matched by its address
+    HudComponent p3; p3.addr = 0x00123450U; p3.vtable = kHudPrimaryMessageVtable;   // any other copy, by its vtable
+    f.components.push_back(p1);   // 3
+    f.components.push_back(p2);   // 4
+    f.components.push_back(p3);   // 5
+    HudObject text; text.pc = 0x003CFE40U; text.component = 3;
+    HudObject score; score.pc = 0x003D5D00U; score.component = 4;
+    HudObject icon; icon.pc = 0x003D62A0U; icon.component = 5;
+    HudObject boost; boost.pc = kHudBoostMessageRender; boost.component = 1;
+    f.objects.push_back(text);    // 3
+    f.objects.push_back(score);   // 4
+    f.objects.push_back(icon);    // 5
+    f.objects.push_back(boost);   // 6
+    f.draws.push_back(quad(3, 200, 150, 440, 200));
+    f.draws.push_back(quad(4, 280, 205, 360, 225));
+    f.draws.push_back(quad(5, 300, 100, 340, 140));
+    f.draws.push_back(quad(6, 120, 380, 260, 400));
+    auto in = std::make_shared<const HudFrame>(f);
+    HudMods mods;
+    CHECK(mods.apply(in, HudModOptions{}) == in);   // Shown: the game's frame
+    HudModOptions o;
+    o.hide_popups = true;
+    const auto out = mods.apply(in, o);
+    CHECK(out != in && out->draws.size() == f.draws.size());
+    CHECK(out->draws[3].tri.empty() && out->draws[4].tri.empty() && out->draws[5].tri.empty());
+    for (int k : {0, 1, 2, 6})   // the gauges, the other component, the boost message: as they were
+        CHECK(out->draws[k].tri.size() == 6 && out->draws[k].tri[2].x == f.draws[k].tri[2].x);
+    CHECK(HudMods::has_popups(f) && !HudMods::has_popups(*out));
+    // both options: both kinds gone
+    o.hide_boost_messages = true;
+    HudMods m2;
+    const auto out2 = m2.apply(in, o);
+    CHECK(out2->draws[3].tri.empty() && out2->draws[6].tri.empty() && !out2->draws[0].tri.empty());
+    // popupelim: the Eliminator's caption (its objects in the frame's keep list, popup_keep.h) stays drawn
+    HudFrame kf = f;
+    kf.objects[3].addr = 0x00700000U;   // the caption's text
+    kf.objects[5].addr = 0x00700100U;   // its icon
+    kf.popup_keep = {0x00700000U, 0x00700100U, 0, 0, 0, 0};
+    HudModOptions ko;
+    ko.hide_popups = true;
+    HudMods m3;
+    const auto kout = m3.apply(std::make_shared<const HudFrame>(kf), ko);
+    CHECK(kout->draws[3].tri.size() == 6 && kout->draws[5].tri.size() == 6 && kout->draws[4].tri.empty());   // (the score: not kept)
+    // no pop-up in the frame: the frame itself
+    HudModOptions only;
+    only.hide_popups = true;
+    const auto plain = std::make_shared<const HudFrame>(frame(450, false));
+    CHECK(mods.apply(plain, only) == plain);
+}
+
+TEST_MAIN("the race HUD's RPM meter, boost bar shake, boost messages and pop-ups (hudmods)")

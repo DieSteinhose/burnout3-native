@@ -8,6 +8,9 @@
 
 #include "a11y.h"
 #include "glyphdraw.h"
+#include "glyphset.h"   // photosticks: the stick-to-move icons
+#include "photo_words.h"   // photolang
+#include "gameface.h"      // photolang: Japanese in the game's font
 
 namespace b3replay {
 
@@ -46,6 +49,9 @@ constexpr float kCapFill[4] = {0.13f, 0.14f, 0.17f, 0.97f}, kCapEdge[4] = {0.84f
 // The size unit and the layout's measures, all in pixels
 struct M {
     float s;
+    PromptDevice dev = PromptDevice::kXbox;   // photosticks: whose icons (their widths)
+    std::string lang;                         // photolang: the words' language (photo_words.h), as drawn
+    const GameFace* face = nullptr;           // photolang: the game's font for them (Japanese), else the stroke font
     float pad() const { return 12 * s; }
     float tok() const { return 25 * s; }          // a control's height
     float gap() const { return 3 * s; }           // between controls of a group
@@ -66,64 +72,113 @@ float put(Canvas& c, std::string_view t, float x, float top, float cap, float st
     return w;
 }
 
+// photolang: the words' language as drawn, and their font: Japanese in the game's font when it is captured and has every
+// letter of the words, else English (never an empty box); the others in the stroke font
+M m_of(float s, PromptDevice dev, const PhotoKeys& k, const GameFace* face) {
+    M m{s, dev, k.language, nullptr};
+    if (m.lang == "JA") {
+        bool all = face != nullptr;
+        // (each word as it is drawn: a `{}` filled in -- the digits a blur level can show -- never the braces)
+        for (int w = 0; all && w < int(PhotoWord::kCount); ++w) all = face_draws(face, photo_word_f(PhotoWord(w), "JA", "0123456789"));
+        if (all) m.face = face;
+        else m.lang.clear();
+    }
+    return m;
+}
+// A word of ours: in the game's font when the language takes it (and it has the letters), else the stroke font
+float word_w(const M& m, std::string_view t, float cap, float st) {
+    return m.face && face_draws(m.face, t) ? face_width(*m.face, t, cap) : glyph::text_width(t, cap, st);
+}
+float word_put(Canvas& c, const M& m, std::string_view t, float x, float top, float cap, float st, const float (&col)[4]) {
+    if (m.face && face_draws(m.face, t)) return face_text(c, *m.face, t, x, top, cap, col);
+    return put(c, t, x, top, cap, st, col);
+}
+
 // ---- the controls: groups of key caps / button glyphs ----
 struct Tok {
-    enum Kind { kKey, kPad, kChip, kDpad } kind = kKey;
+    enum Kind { kKey, kPad, kChip, kDpad, kStick } kind = kKey;
     std::uint16_t sc = 0;
     PadButton b = PadButton::kCross;
-    std::string text;
-    int arms = 0;   // kDpad: the arms that act (1 up, 2 down, 4 left, 8 right)
+    std::string text;   // kChip: its text; kStick: the set's icon ("": none for the pad, drawn)
+    int arms = 0;   // kDpad: the arms that act (1 up, 2 down, 4 left, 8 right); kStick: 0 left, 1 right
 };
 struct Group {
-    const char* label;
+    std::string label;   // (photolang: in the strip's language)
     int section;    // 0 camera, 1 lens, 2 session (a thin divider between sections on a row)
     int prio;       // the lower, the longer it stays when the strip must be shortened
     std::vector<Tok> toks;
 };
 
 Tok key(std::uint16_t sc) { return sc ? Tok{Tok::kKey, sc, PadButton::kCross, {}, 0} : Tok{Tok::kChip, 0, PadButton::kCross, "-", 0}; }   // (rebind2: unbound: a dash)
-Tok pad(PadButton b) { return Tok{Tok::kPad, 0, b, {}, 0}; }
-Tok chip(const char* t) { return Tok{Tok::kChip, 0, PadButton::kCross, t, 0}; }
+[[maybe_unused]] Tok pad(PadButton b) { return Tok{Tok::kPad, 0, b, {}, 0}; }
+Tok chip(const std::string& t) { return Tok{Tok::kChip, 0, PadButton::kCross, t, 0}; }
 Tok pk(const PhotoPadKey& k) { return k.text.empty() ? Tok{Tok::kPad, 0, k.b, {}, 0} : Tok{Tok::kChip, 0, PadButton::kCross, k.text, 0}; }
 Tok dpad(int arms) { return Tok{Tok::kDpad, 0, PadButton::kCross, {}, arms}; }
 
-std::vector<Group> make_groups(bool keyboard, const PhotoKeys& K) {
-    if (keyboard)
+// photosticks: a stick to move (MOVE, LOOK) -- the set's stick inside four arrows, told apart from the stick's click
+// (L3 / LS: FOCUS ON, MOTION): Xbox LS / RS, PlayStation and Switch the stick L / R; the generic pad (no set): drawn
+std::string stick_move_icon(PromptDevice d, int stick) {
+    const bool r = stick == 1;
+    switch (d) {
+    case PromptDevice::kXbox: return r ? "xb_rs_move" : "xb_ls_move";
+    case PromptDevice::kPlayStation:
+    case PromptDevice::kPlayStationModern: return r ? "ps_r_move" : "ps_l_move";
+    case PromptDevice::kNintendo: return r ? "sw_stick_r_move" : "sw_stick_l_move";
+    default: return "";
+    }
+}
+// The stick-to-move icon's height over the row's: the plain stick icon (as high as the row) with the arrow heads outside
+// it (tools/glyphs/gen_glyphs.py move_h: 22 / 29 / 38 / 46 / 64 at the designs 16 / 21 / 28 / 34 / 46), centred on the
+// row, the arrows in the gap between rows
+constexpr float kStickMoveScale = 1.36f;
+int stick_move_h(float h) { return std::max(1, int(std::lround(h * kStickMoveScale))); }
+
+Tok stick(PromptDevice d, int which, const std::string& text) {
+    if (which < 0) return chip(text);
+    std::string n = stick_move_icon(d, which);
+    if (!n.empty() && !glyphset::has(n)) n.clear();
+    return Tok{Tok::kStick, 0, which == 1 ? PadButton::kR3 : PadButton::kL3, n, which};
+}
+
+std::vector<Group> make_groups(PromptDevice device, const PhotoKeys& K, std::string_view lang) {
+    using W = PhotoWord;
+    auto w = [lang](W x) { return std::string(photo_word(x, lang)); };   // photolang
+    if (device == PromptDevice::kKeyboard)
         return {
-            {"MOVE", 0, 1, {key(K.fwd), key(K.left), key(K.back), key(K.right)}},
-            {"UP/DOWN", 0, 4, {key(K.up), key(K.down)}},
-            {"LOOK", 0, 2, {chip("MOUSE"), chip("ARROWS")}},
-            {"FAST/SLOW", 0, 7, {key(K.fast), key(K.slow)}},
-            {"ZOOM", 1, 3, {chip("WHEEL"), key(K.zoom_out), key(K.zoom_in)}},
-            {"ROLL", 1, 3, {key(K.roll_ccw), key(K.roll_cw)}},
-            {"DOF", 1, 8, {key(K.dof)}},
-            {"BLUR", 1, 9, {key(K.blur_less), key(K.blur_more)}},
-            {"FOCUS", 1, 10, {key(K.focus_near), key(K.focus_far)}},
-            {"FOCUS ON", 1, 11, {key(K.target)}},
-            {"MOTION", 1, 12, {key(K.motion)}},
-            {"SHUTTER", 1, 13, {key(K.shutter_faster), key(K.shutter_slower)}},
-            {"RESET", 2, 6, {key(K.reset)}},
-            {"HIDE UI", 2, 5, {key(K.hide_ui)}},
-            {"PHOTO", 2, 5, {key(K.shot)}},
-            {"EXIT", 2, 1, {key(K.exit_key), key(K.exit_alt)}},
+            {w(W::kMove), 0, 1, {key(K.fwd), key(K.left), key(K.back), key(K.right)}},
+            {w(W::kUpDown), 0, 4, {key(K.up), key(K.down)}},
+            {w(W::kLook), 0, 2, {chip(w(W::kMouse)), chip(w(W::kArrows))}},
+            {w(W::kFastSlow), 0, 7, {key(K.fast), key(K.slow)}},
+            {w(W::kZoom), 1, 3, {chip(w(W::kWheel)), key(K.zoom_out), key(K.zoom_in)}},
+            {w(W::kRoll), 1, 3, {key(K.roll_ccw), key(K.roll_cw)}},
+            {w(W::kDof), 1, 8, {key(K.dof)}},
+            {w(W::kBlur), 1, 9, {key(K.blur_less), key(K.blur_more)}},
+            {w(W::kFocus), 1, 10, {key(K.focus_near), key(K.focus_far)}},
+            {w(W::kFocusOn), 1, 11, {key(K.target)}},
+            {w(W::kMotion), 1, 12, {key(K.motion)}},
+            {w(W::kShutter), 1, 13, {key(K.shutter_faster), key(K.shutter_slower)}},
+            {w(W::kReset), 2, 6, {key(K.reset)}},
+            {w(W::kHideUi), 2, 5, {key(K.hide_ui)}},
+            {w(W::kPhoto), 2, 5, {key(K.shot)}},
+            {w(W::kExit), 2, 1, {key(K.exit_key), key(K.exit_alt)}},
         };
     return {
-        {"MOVE", 0, 1, {chip("L STICK")}},
-        {"UP/DOWN", 0, 4, {pk(K.pad_up), pk(K.pad_down)}},
-        {"LOOK", 0, 2, {chip("R STICK")}},
-        {"FAST", 0, 7, {pk(K.pad_fast)}},
-        {"ZOOM", 1, 3, {dpad(1 | 2)}},
-        {"ROLL", 1, 3, {pk(K.pad_roll_ccw), pk(K.pad_roll_cw)}},
-        {"DOF", 1, 8, {pk(K.pad_dof)}},
-        {"BLUR", 1, 9, {pk(K.pad_blur)}},
-        {"FOCUS", 1, 10, {dpad(4 | 8)}},
-        {"FOCUS ON", 1, 11, {pk(K.pad_target)}},
-        {"MOTION", 1, 12, {pk(K.pad_motion)}},
-        K.pad_shutter_dpad ? Group{"SHUTTER", 1, 13, {pk(K.pad_motion), dpad(4 | 8)}}
-                           : Group{"SHUTTER", 1, 13, {pk(K.pad_shutter_faster), pk(K.pad_shutter_slower)}},
-        {"RESET", 2, 6, {pk(K.pad_reset)}},
-        {"HIDE UI", 2, 5, {pk(K.pad_hide)}},
-        {"EXIT", 2, 1, {pk(K.pad_exit)}},
+        {w(W::kMove), 0, 1, {stick(device, K.pad_move_stick, K.pad_move_text)}},
+        {w(W::kUpDown), 0, 4, {pk(K.pad_up), pk(K.pad_down)}},
+        {w(W::kLook), 0, 2, {stick(device, K.pad_look_stick, K.pad_look_text)}},
+        {w(W::kFast), 0, 7, {pk(K.pad_fast)}},
+        {w(W::kZoom), 1, 3, {dpad(1 | 2)}},
+        {w(W::kRoll), 1, 3, {pk(K.pad_roll_ccw), pk(K.pad_roll_cw)}},
+        {w(W::kDof), 1, 8, {pk(K.pad_dof)}},
+        {w(W::kBlur), 1, 9, {pk(K.pad_blur)}},
+        {w(W::kFocus), 1, 10, {dpad(4 | 8)}},
+        {w(W::kFocusOn), 1, 11, {pk(K.pad_target)}},
+        {w(W::kMotion), 1, 12, {pk(K.pad_motion)}},
+        K.pad_shutter_dpad ? Group{w(W::kShutter), 1, 13, {pk(K.pad_motion), dpad(4 | 8)}}
+                           : Group{w(W::kShutter), 1, 13, {pk(K.pad_shutter_faster), pk(K.pad_shutter_slower)}},
+        {w(W::kReset), 2, 6, {pk(K.pad_reset)}},
+        {w(W::kHideUi), 2, 5, {pk(K.pad_hide)}},
+        {w(W::kExit), 2, 1, {pk(K.pad_exit)}},
     };
 }
 
@@ -135,9 +190,14 @@ float pad_glyph_w(PadButton b, float h) {   // prompts.cpp cell_units: shoulders
 
 float tok_w(const Tok& t, const M& m) {
     switch (t.kind) {
-    case Tok::kPad: return pad_glyph_w(t.b, m.tok());
+    case Tok::kPad: {   // photosticks: the set's icon as wide as it is (PlayStation's SELECT / START pills are wider than the cell)
+        const std::string n = prompt_icon_name(m.dev, t.b, {});
+        if (!n.empty() && glyphset::has(n)) return float(glyphset::width(n, std::max(1, int(std::lround(m.tok())))));
+        return pad_glyph_w(t.b, m.tok());
+    }
     case Tok::kDpad: return m.tok();
-    case Tok::kChip: return glyph::text_width(t.text, m.cap_cap(), m.cap_stroke()) + 2 * 8 * m.s;
+    case Tok::kStick: return t.text.empty() ? std::round(1.35f * m.tok()) : float(glyphset::width(t.text, stick_move_h(m.tok())));
+    case Tok::kChip: return word_w(m, t.text, m.cap_cap(), m.cap_stroke()) + 2 * 8 * m.s;
     case Tok::kKey: {
         const std::string n = key_cap_name(t.sc);
         const float cap = n.size() == 1 ? 1.15f * m.cap_cap() : m.cap_cap();
@@ -148,7 +208,7 @@ float tok_w(const Tok& t, const M& m) {
 }
 
 float group_w(const Group& g, const M& m) {
-    float w = glyph::text_width(g.label, m.label_cap(), m.label_stroke()) + 6 * m.s;
+    float w = word_w(m, g.label, m.label_cap(), m.label_stroke()) + 6 * m.s;
     for (std::size_t i = 0; i < g.toks.size(); ++i) w += tok_w(g.toks[i], m) + (i ? m.gap() : 0.0f);
     return w;
 }
@@ -211,17 +271,49 @@ struct Ro {
     float pad, head_h, row_h, row_gap, label_w, gauge_w, val_w, gap, w, h;
 };
 constexpr int kRoRows = 6;   // FOV, ROLL, DOF, FOCUS, MOTION, SHUTTER (photoblur)
-Ro ro_of(const M& m) {
+// the readouts' texts: the labels, the values, the header (photolang: in the strip's language, photo_words.h)
+float ro_label_cap(const M& m) { return 9.2f * m.s; }
+float ro_label_stroke(const M& m) { return std::max(1.2f, 1.5f * m.s); }
+float ro_value_cap(const M& m) { return 11.0f * m.s; }
+float ro_value_stroke(const M& m) { return std::max(1.3f, 1.8f * m.s); }
+float ro_title_cap(const M& m) { return 15 * m.s; }
+float ro_title_stroke(const M& m) { return std::max(1.7f, 2.3f * m.s); }
+// (`m` with no face and English: the columns' English measure)
+float widest_label(const M& m) {
+    float w = 0;
+    for (PhotoWord k : {PhotoWord::kFov, PhotoWord::kRoll, PhotoWord::kDof, PhotoWord::kFocus, PhotoWord::kMotion, PhotoWord::kShutter})
+        w = std::max(w, word_w(m, photo_word(k, m.lang), ro_label_cap(m), ro_label_stroke(m)));
+    return w;
+}
+float widest_value(const M& m) {
+    float w = word_w(m, photo_word_f(PhotoWord::kBlurLevel, m.lang, "6"), ro_value_cap(m), ro_value_stroke(m));
+    for (PhotoWord k : {PhotoWord::kOff, PhotoWord::kCar, PhotoWord::kCentre, PhotoWord::kTrack, PhotoWord::kPan, PhotoWord::kStatic})
+        w = std::max(w, word_w(m, photo_word(k, m.lang), ro_value_cap(m), ro_value_stroke(m)));
+    return w;
+}
+Tok hide_tok(PromptDevice device, const PhotoKeys& keys) { return device == PromptDevice::kKeyboard ? key(keys.hide_ui) : pk(keys.pad_hide); }
+Ro ro_of(const M& m, const PhotoKeys& keys) {
+    const M en{m.s, m.dev, {}, nullptr};
     Ro r{};
     r.pad = m.pad();
     r.head_h = 29 * m.s;
     r.row_h = 23 * m.s;
     r.row_gap = 5 * m.s;
-    r.label_w = 54 * m.s;
+    // photolang: the label and value columns as wide as the language's words need (English: as they were, pixel for
+    // pixel; the panel grows to the left)
+    // (English's SHUTTER sits close to its gauge, kept so; another language's widest label 6 units clear of it)
+    r.label_w = m.lang.empty() ? 54 * m.s : std::max(54 * m.s, widest_label(m) + 6 * m.s);
     r.gauge_w = 124 * m.s;
-    r.val_w = 70 * m.s;
+    r.val_w = 70 * m.s + std::max(0.0f, widest_value(m) - widest_value(en));
     r.gap = 8 * m.s;
     r.w = std::ceil(2 * r.pad + r.label_w + r.gap + r.gauge_w + r.gap + r.val_w);
+    {   // the header: PHOTO MODE and, apart from it, HIDE <key> at the right
+        const M mm{m.s * 0.8f, m.dev, m.lang, m.face};
+        const float need = r.pad + 30 * m.s + word_w(m, photo_word(PhotoWord::kPhotoMode, m.lang), ro_title_cap(m), ro_title_stroke(m)) +
+                           12 * m.s + word_w(m, photo_word(PhotoWord::kHide, m.lang), m.label_cap(), m.label_stroke()) + 5 * m.s +
+                           tok_w(hide_tok(m.dev, keys), mm) + r.pad;
+        r.w = std::max(r.w, std::ceil(need));
+    }
     r.h = std::ceil(r.pad + r.head_h + 8 * m.s + kRoRows * r.row_h + (kRoRows - 1) * r.row_gap + r.pad);
     return r;
 }
@@ -279,7 +371,7 @@ void paint_tok(Canvas& c, const M& m, const Tok& t, float x, float y, PromptDevi
     case Tok::kChip: {
         c.box(x + w * 0.5f, y + h * 0.5f, w * 0.5f, h * 0.5f, h * 0.5f, kCapFill);
         c.box_outline(x + w * 0.5f, y + h * 0.5f, w * 0.5f - 0.5f * st, h * 0.5f - 0.5f * st, h * 0.5f - 0.5f * st, std::max(1.0f, 1.3f * m.s), kCapEdge);
-        put(c, t.text, x + 8 * m.s, y + 0.5f * (h - m.cap_cap()), m.cap_cap(), st, kWhite);
+        word_put(c, m, t.text, x + 8 * m.s, y + 0.5f * (h - m.cap_cap()), m.cap_cap(), st, kWhite);
         break;
     }
     case Tok::kPad: {
@@ -288,6 +380,26 @@ void paint_tok(Canvas& c, const M& m, const Tok& t, float x, float y, PromptDevi
             t.b == PadButton::kL3 || t.b == PadButton::kR3)
             c.disc(x + w * 0.5f, y + h * 0.5f, h * 0.5f, back);
         paint_prompt_glyph(c, x, y, h, dev, t.b);   // the physical button's position: photo mode reads the pad, not its bindings
+        break;
+    }
+    case Tok::kStick: {
+        if (!t.text.empty()) {
+            const int hs = stick_move_h(h);   // (taller than the row: centred on it)
+            const glyphset::Image& im = glyphset::get(t.text, hs);
+            glyphset::blit(im, c.px, c.w, c.h, int(std::lround(x)), int(std::lround(y - 0.5f * float(hs - int(std::lround(h))))));
+            break;
+        }
+        // (the generic pad: its stick glyph a size smaller, the four arrows round it)
+        const float in = std::round(0.68f * h), cx = x + 0.5f * w, cy = y + 0.5f * h;
+        const float back[4] = {0.0f, 0.0f, 0.0f, 0.35f};
+        c.disc(cx, cy, 0.5f * in, back);
+        paint_prompt_glyph(c, std::round(cx - 0.5f * in), std::round(cy - 0.5f * in), in, dev, t.b);
+        const float g = 0.5f * (h - in), a = 0.8f * g, hb = 0.9f * a;
+        c.polygon({{cx, y + 0.1f * g}, {cx - hb, y + 0.1f * g + a}, {cx + hb, y + 0.1f * g + a}}, kWhite);
+        c.polygon({{cx, y + h - 0.1f * g}, {cx - hb, y + h - 0.1f * g - a}, {cx + hb, y + h - 0.1f * g - a}}, kWhite);
+        const float sx = 0.5f * (w - in);
+        c.polygon({{x + 0.1f * sx, cy}, {x + 0.1f * sx + a, cy - hb}, {x + 0.1f * sx + a, cy + hb}}, kWhite);
+        c.polygon({{x + w - 0.1f * sx, cy}, {x + w - 0.1f * sx - a, cy - hb}, {x + w - 0.1f * sx - a, cy + hb}}, kWhite);
         break;
     }
     case Tok::kDpad: {
@@ -311,17 +423,17 @@ void paint_tok(Canvas& c, const M& m, const Tok& t, float x, float y, PromptDevi
 
 // ---- layout ----
 
-PhotoHud::Layout PhotoHud::layout(int w, int h, int hud_size, PromptDevice device, const PhotoKeys& keys, PhotoUi ui) {
+PhotoHud::Layout PhotoHud::layout(int w, int h, int hud_size, PromptDevice device, const PhotoKeys& keys, PhotoUi ui, const GameFace* face) {
     Layout L;
     if (w <= 0 || h <= 0 || ui == PhotoUi::kHidden) return L;
     const float base = std::max(0.75f, float(h) / 720.0f) * a11y::hud_size_scale(hud_size);
-    const std::vector<Group> all = make_groups(device == PromptDevice::kKeyboard, keys);
+    const std::vector<Group> all = make_groups(device, keys, m_of(base, device, keys, face).lang);
     const float margin = std::round(0.045f * float(h));
     L.margin = margin;
     const float avail_w = float(w) - 2 * margin, avail_h = float(h) - 2 * margin;
     for (float s = base; s >= 0.3f; s *= 0.92f) {
-        const M m{s};
-        const Ro ro = ro_of(m);
+        const M m = m_of(s, device, keys, face);
+        const Ro ro = ro_of(m, keys);
         if (ro.w > avail_w || ro.h > avail_h) continue;
         L.scale = s;
         L.readouts = {float(w) - margin - ro.w, margin, ro.w, ro.h};
@@ -347,11 +459,12 @@ PhotoHud::Layout PhotoHud::layout(int w, int h, int hud_size, PromptDevice devic
 
 std::vector<std::string> PhotoHud::strip_labels(PromptDevice device, const PhotoKeys& keys) {
     std::vector<std::string> out;
-    for (const Group& g : make_groups(device == PromptDevice::kKeyboard, keys))
+    for (const Group& g : make_groups(device, keys, keys.language))
         for (const Tok& t : g.toks) {
             if (t.kind == Tok::kKey) out.push_back(key_cap_name(t.sc));
             else if (t.kind == Tok::kChip) out.push_back(t.text);
             else if (t.kind == Tok::kPad) out.push_back(prompt_label(device, t.b));
+            else if (t.kind == Tok::kStick) out.push_back(t.arms == 1 ? "R STICK" : "L STICK");   // photosticks
             else out.push_back("DPAD");
         }
     return out;
@@ -359,13 +472,14 @@ std::vector<std::string> PhotoHud::strip_labels(PromptDevice device, const Photo
 
 // ---- pictures ----
 
-void PhotoHud::picture_strip(const Layout& l, PromptDevice device, const PhotoKeys& keys, int& w, int& h, std::vector<std::uint8_t>& rgba) {
+void PhotoHud::picture_strip(const Layout& l, PromptDevice device, const PhotoKeys& keys, int& w, int& h, std::vector<std::uint8_t>& rgba,
+                             const GameFace* face) {
     w = int(l.strip.w);
     h = int(l.strip.h);
     rgba.clear();
     if (w <= 0 || h <= 0) return;
-    const M m{l.scale};
-    const std::vector<Group> all = make_groups(device == PromptDevice::kKeyboard, keys);
+    const M m = m_of(l.scale, device, keys, face);
+    const std::vector<Group> all = make_groups(device, keys, m.lang);
     // the groups the layout kept (the lowest priorities, `l.groups` of them)
     std::vector<const Group*> use;
     for (int keep = 1; keep <= int(all.size()); ++keep) {
@@ -384,7 +498,7 @@ void PhotoHud::picture_strip(const Layout& l, PromptDevice device, const PhotoKe
             const float dx = x - 0.5f * m.sep();
             c.strokes({{{dx, y + 3 * m.s}, {dx - 3 * m.s, y + m.tok() - 3 * m.s}}}, std::max(1.0f, 1.3f * m.s), sep_col);
         }
-        x += put(c, gr.label, x, mid - 0.5f * m.label_cap(), m.label_cap(), m.label_stroke(), kAmber) + 6 * m.s;
+        x += word_put(c, m, gr.label, x, mid - 0.5f * m.label_cap(), m.label_cap(), m.label_stroke(), kAmber) + 6 * m.s;
         for (const Tok& t : gr.toks) {
             paint_tok(c, m, t, x, y, device);
             x += tok_w(t, m) + m.gap();
@@ -402,34 +516,36 @@ void degree_sign(Canvas& c, const M& m, float x, float top, const float (&col)[4
 
 // a value at the row's right: text, left aligned at `x`
 float value_text(Canvas& c, const M& m, std::string_view t, float x, float row_mid, const float (&col)[4]) {
-    const float cap = 11.0f * m.s, st = std::max(1.3f, 1.8f * m.s);
-    return put(c, t, x, row_mid - 0.5f * cap, cap, st, col);
+    const float cap = ro_value_cap(m), st = ro_value_stroke(m);
+    return word_put(c, m, t, x, row_mid - 0.5f * cap, cap, st, col);
 }
 
 }  // namespace
 
 void PhotoHud::picture_readouts(const Layout& l, const PhotoHudData& d, PromptDevice device, const PhotoKeys& keys, int& w, int& h,
-                                std::vector<std::uint8_t>& rgba) {
+                                std::vector<std::uint8_t>& rgba, const GameFace* face) {
     w = int(l.readouts.w);
     h = int(l.readouts.h);
     rgba.clear();
     if (w <= 0 || h <= 0) return;
-    const M m{l.scale};
-    const Ro r = ro_of(m);
+    const M m = m_of(l.scale, device, keys, face);
+    const Ro r = ro_of(m, keys);
     Canvas c(w, h);
     plate(c, m);
     // the header: the mode (a shutter icon, PHOTO MODE) and the key that hides the UI
     const float hy = r.pad + 3 * m.s + 0.5f * r.head_h;
     camera_icon(c, m, r.pad, hy);
-    put(c, "PHOTO MODE", r.pad + 30 * m.s, hy - 7.5f * m.s, 15 * m.s, std::max(1.7f, 2.3f * m.s), kAmber);
-    {   // HIDE <key>, at the right
-        const Tok t = device == PromptDevice::kKeyboard ? key(keys.hide_ui) : pk(keys.pad_hide);
+    const std::string_view lang = m.lang;   // photolang (photo_words.h; as drawn: m_of)
+    word_put(c, m, photo_word(PhotoWord::kPhotoMode, lang), r.pad + 30 * m.s, hy - 7.5f * m.s, ro_title_cap(m), ro_title_stroke(m), kAmber);
+    {   // HIDE <key>, at the right (ro_of: the plate wide enough that it stays apart from PHOTO MODE)
+        const Tok t = hide_tok(device, keys);
         const float th = 0.8f * m.tok();
-        const M mm{m.s * 0.8f};
-        const float tw = tok_w(t, mm), lw = glyph::text_width("HIDE", m.label_cap(), m.label_stroke());
+        const M mm{m.s * 0.8f, device, m.lang, m.face};
+        const char* hide = photo_word(PhotoWord::kHide, lang);
+        const float tw = tok_w(t, mm), lw = word_w(m, hide, m.label_cap(), m.label_stroke());
         const float x0 = float(w) - r.pad - tw;
         paint_tok(c, mm, t, x0, hy - 0.5f * th, device);
-        put(c, "HIDE", x0 - 5 * m.s - lw, hy - 0.5f * m.label_cap(), m.label_cap(), m.label_stroke(), kSoft);
+        word_put(c, m, hide, x0 - 5 * m.s - lw, hy - 0.5f * m.label_cap(), m.label_cap(), m.label_stroke(), kSoft);
     }
     // a thin rule under the header
     const float rule[4] = {0.95f, 0.72f, 0.20f, 0.28f};
@@ -438,13 +554,13 @@ void PhotoHud::picture_readouts(const Layout& l, const PhotoHudData& d, PromptDe
     // the gauges
     const float gx = r.pad + r.label_w + r.gap, vx = gx + r.gauge_w + r.gap, gh = 9.5f * m.s;
     float y = r.pad + r.head_h + 8 * m.s;
-    auto label = [&](const char* t, float row_mid, const float (&col)[4]) {
-        put(c, t, r.pad, row_mid - 0.5f * 9.2f * m.s, 9.2f * m.s, std::max(1.2f, 1.5f * m.s), col);
+    auto label = [&](PhotoWord k, float row_mid, const float (&col)[4]) {
+        word_put(c, m, photo_word(k, lang), r.pad, row_mid - 0.5f * ro_label_cap(m), ro_label_cap(m), ro_label_stroke(m), col);
     };
     char buf[32];
     {   // FOV: the cells lit up to the field of view on a log scale (5 .. 120 degrees)
         const float mid = y + 0.5f * r.row_h;
-        label("FOV", mid, kSoft);
+        label(PhotoWord::kFov, mid, kSoft);
         const float f = std::clamp(std::log(std::max(d.fov_deg, 5.0f) / 5.0f) / std::log(120.0f / 5.0f), 0.0f, 1.0f);
         constexpr int kCells = 22;
         gauge(c, m, gx, mid - 0.5f * gh, r.gauge_w, gh, kCells, 0, int(std::lround(f * float(kCells))), -1, kAmber);
@@ -455,7 +571,7 @@ void PhotoHud::picture_readouts(const Layout& l, const PhotoHudData& d, PromptDe
     }
     {   // ROLL: from the middle cell, to the side it leans
         const float mid = y + 0.5f * r.row_h;
-        label("ROLL", mid, kSoft);
+        label(PhotoWord::kRoll, mid, kSoft);
         constexpr int kCells = 23;   // odd: a middle cell
         const float f = std::clamp(d.roll_deg / 180.0f, -1.0f, 1.0f);
         const int n = int(std::lround(std::fabs(f) * float(kCells / 2)));
@@ -469,7 +585,7 @@ void PhotoHud::picture_readouts(const Layout& l, const PhotoHudData& d, PromptDe
     }
     {   // DOF: one cell per blur level
         const float mid = y + 0.5f * r.row_h;
-        label("DOF", mid, d.dof_on ? kAmber : kSoft);
+        label(PhotoWord::kDof, mid, d.dof_on ? kAmber : kSoft);
         const int levels = std::max(1, d.dof_levels);
         const float cell_w = r.gauge_w / float(levels);
         for (int i = 0; i < levels; ++i) {
@@ -479,17 +595,16 @@ void PhotoHud::picture_readouts(const Layout& l, const PhotoHudData& d, PromptDe
             c.polygon(p, d.dof_on && i < d.dof_level ? kAmber : kCell);
         }
         if (d.dof_on) {
-            std::snprintf(buf, sizeof buf, "BLUR %d", d.dof_level);
-            value_text(c, m, buf, vx, mid, kWhite);
+            value_text(c, m, photo_word_f(PhotoWord::kBlurLevel, lang, std::to_string(d.dof_level)), vx, mid, kWhite);
         } else {
-            value_text(c, m, "OFF", vx, mid, kFaint);
+            value_text(c, m, photo_word(PhotoWord::kOff, lang), vx, mid, kFaint);
         }
         y += r.row_h + r.row_gap;
     }
     {   // FOCUS: where, and the offset in stops (from the middle cell); dim while the depth of field is off
         const float mid = y + 0.5f * r.row_h;
         const float (&col)[4] = d.dof_on ? kWhite : kFaint;
-        label("FOCUS", mid, d.dof_on ? kSoft : kFaint);
+        label(PhotoWord::kFocus, mid, d.dof_on ? kSoft : kFaint);
         constexpr int kCells = 23;
         const float f = std::clamp(d.focus_stops / 4.0f, -1.0f, 1.0f);
         const int n = int(std::lround(std::fabs(f) * float(kCells / 2)));
@@ -497,13 +612,13 @@ void PhotoHud::picture_readouts(const Layout& l, const PhotoHudData& d, PromptDe
         gauge(c, m, gx, mid - 0.5f * gh, r.gauge_w, gh, kCells, d.dof_on ? (f >= 0 ? centre + 1 : centre - n) : 0,
               d.dof_on ? (f >= 0 ? centre + 1 + n : centre) : 0, centre, kOrange);
         if (!d.dof_on) value_text(c, m, "--", vx, mid, kFaint);
-        else value_text(c, m, d.focus_car ? "CAR" : "CENTRE", vx, mid, col);
+        else value_text(c, m, photo_word(d.focus_car ? PhotoWord::kCar : PhotoWord::kCentre, lang), vx, mid, col);
         y += r.row_h + r.row_gap;
     }
     const bool motion_on = d.motion_mode > 0;
     {   // photoblur: MOTION, one cell per mode (tracking, panning, static), the chosen one lit
         const float mid = y + 0.5f * r.row_h;
-        label("MOTION", mid, motion_on ? kAmber : kSoft);
+        label(PhotoWord::kMotion, mid, motion_on ? kAmber : kSoft);
         constexpr int kModes = 3;
         const float cell_w = r.gauge_w / float(kModes);
         for (int i = 0; i < kModes; ++i) {
@@ -512,13 +627,13 @@ void PhotoHud::picture_readouts(const Layout& l, const PhotoHudData& d, PromptDe
             const std::vector<Pt> p{{x0 + skew, top}, {x0 + skew + cw, top}, {x0 + cw, bot}, {x0, bot}};
             c.polygon(p, motion_on && i == d.motion_mode - 1 ? kAmber : kCell);
         }
-        static const char* const kShort[] = {"OFF", "TRACK", "PAN", "STATIC"};
-        value_text(c, m, kShort[std::clamp(d.motion_mode, 0, 3)], vx, mid, motion_on ? kWhite : kFaint);
+        static constexpr PhotoWord kShort[] = {PhotoWord::kOff, PhotoWord::kTrack, PhotoWord::kPan, PhotoWord::kStatic};
+        value_text(c, m, photo_word(kShort[std::clamp(d.motion_mode, 0, 3)], lang), vx, mid, motion_on ? kWhite : kFaint);
         y += r.row_h + r.row_gap;
     }
     {   // SHUTTER: the steps from the fastest, lit up to the one in use; dim while the motion blur is off
         const float mid = y + 0.5f * r.row_h;
-        label("SHUTTER", mid, motion_on ? kSoft : kFaint);
+        label(PhotoWord::kShutter, mid, motion_on ? kSoft : kFaint);
         const int steps = std::max(1, d.shutters);
         const float cell_w = r.gauge_w / float(steps);
         for (int i = 0; i < steps; ++i) {
@@ -574,7 +689,8 @@ void PhotoHud::quad(b3gfx::Device& dev, Plate& p, int w, int h, float x0, float 
 }
 
 void PhotoHud::draw_list(b3gfx::Device& dev, int w, int h, float dt, PhotoUi ui, const PhotoHudData& data, PromptDevice device,
-                         const PhotoKeys& keys, int hud_size, std::vector<b3gfx::DrawItem>& out) {
+                         const PhotoKeys& keys, int hud_size, std::vector<b3gfx::DrawItem>& out, const GameFace* face) {
+    const std::uint32_t face_serial = face && face->ok() ? face->serial : 0;   // photolang
     if (epoch_.changed(dev)) {   // a track load released every id (the game's own took them): make the pictures again
         readouts_.tex = strip_.tex = b3gfx::kNone;
         readouts_.vb = readouts_.ib = strip_.vb = strip_.ib = b3gfx::kNone;
@@ -589,8 +705,10 @@ void PhotoHud::draw_list(b3gfx::Device& dev, int w, int h, float dt, PhotoUi ui,
     ease(readouts_.shown, ui != PhotoUi::kHidden ? 1.0f : 0.0f);
     ease(strip_.shown, ui == PhotoUi::kFull ? 1.0f : 0.0f);
     // the layout of the whole UI (the readouts' size does not change as the strip fades in and out)
-    if (layout_w_ != w || layout_h_ != h || layout_size_ != hud_size || layout_device_ != device || !(layout_keys_ == keys)) {
-        layout_ = layout(w, h, hud_size, device, keys, PhotoUi::kFull);
+    if (layout_w_ != w || layout_h_ != h || layout_size_ != hud_size || layout_device_ != device || !(layout_keys_ == keys) ||
+        layout_face_ != face_serial) {
+        layout_ = layout(w, h, hud_size, device, keys, PhotoUi::kFull, face);
+        layout_face_ = face_serial;
         layout_w_ = w;
         layout_h_ = h;
         layout_size_ = hud_size;
@@ -599,9 +717,11 @@ void PhotoHud::draw_list(b3gfx::Device& dev, int w, int h, float dt, PhotoUi ui,
     }
     auto ease_out = [](float t) { return t * t * (3.0f - 2.0f * t); };
     if (!layout_.readouts.empty() && readouts_.shown > 0) {
-        if (!built_readouts_ || !built_data_.same_picture(data) || !(built_layout_ == layout_) || built_device_ != device || !(built_keys_ == keys)) {
+        if (!built_readouts_ || !built_data_.same_picture(data) || !(built_layout_ == layout_) || built_device_ != device || !(built_keys_ == keys) ||
+            built_face_ != face_serial) {
             std::vector<std::uint8_t> px;
-            picture_readouts(layout_, data, device, keys, readouts_.w, readouts_.h, px);
+            picture_readouts(layout_, data, device, keys, readouts_.w, readouts_.h, px, face);
+            built_face_ = face_serial;
             dev.update_texture(readouts_.tex, readouts_.w, readouts_.h, px.data());
             built_data_ = data;
             built_layout_ = layout_;
@@ -613,9 +733,11 @@ void PhotoHud::draw_list(b3gfx::Device& dev, int w, int h, float dt, PhotoUi ui,
         quad(dev, readouts_, w, h, layout_.readouts.x + (1 - e) * 18 * s, layout_.readouts.y, e, out);
     }
     if (!layout_.strip.empty() && strip_.shown > 0) {
-        if (!built_strip_ || !(built_strip_layout_ == layout_) || built_strip_device_ != device || !(built_strip_keys_ == keys)) {
+        if (!built_strip_ || !(built_strip_layout_ == layout_) || built_strip_device_ != device || !(built_strip_keys_ == keys) ||
+            built_strip_face_ != face_serial) {
             std::vector<std::uint8_t> px;
-            picture_strip(layout_, device, keys, strip_.w, strip_.h, px);
+            picture_strip(layout_, device, keys, strip_.w, strip_.h, px, face);
+            built_strip_face_ = face_serial;
             dev.update_texture(strip_.tex, strip_.w, strip_.h, px.data());
             built_strip_layout_ = layout_;
             built_strip_device_ = device;

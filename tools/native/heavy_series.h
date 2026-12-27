@@ -21,7 +21,7 @@
 //   heavyweights among them), unlocked ones first, each at most 3 times -- so heavyweights race heavyweights.
 // - Records: CB3Records::Update 0x3D1090 (from the post-race setup 0x42F0F0) writes the track's tables, and 0x136F30
 //   says whether the race counts for the profile (totals, unlocks, signature takedowns). A heavyweight race gets no
-//   record kinds and does not count (heavy_race.h), like a race with SELECT OPTIONS' rows changed; the renderer's ghosts
+//   record kinds (heavy_race.h; before records1 it did not count either), like a race with SELECT OPTIONS' rows changed; the renderer's ghosts
 //   and best times go to an "options-heavyweights" folder (src/b3replay/records.h; heavy_record_word below).
 // Only while the series is on (B3NATIVE_HEAVY_SERIES=0: retail's list; a replay: its recording's entry) and at least
 // one heavyweight is unlocked in the profile. World Tour, CRASH (already the game's), MULTIPLAYER and online: the game's.

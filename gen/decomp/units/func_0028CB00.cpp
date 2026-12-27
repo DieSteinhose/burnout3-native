@@ -63,8 +63,9 @@ using namespace b3gen_func_0028CB00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028CB00(b3host::gp<void> a0, int a1) { Update__17CB3SoundPlayerCarFPC10CB3RaceCar(a0.cast<UnkStruct_0028CB00>(), a1); }
 static const bool b3reg_0_0028CB00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0028CB00 *, int) -> decltype(Update__17CB3SoundPlayerCarFPC10CB3RaceCar(std::declval<UnkStruct_0028CB00 *>(), std::declval<int>()))>(&Update__17CB3SoundPlayerCarFPC10CB3RaceCar)), 0x0028CB00u);   // native2: callback address
+void b3direct_0028CB00(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); Update__17CB3SoundPlayerCarFPC10CB3RaceCar(a0.cast<UnkStruct_0028CB00>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0028CB00::CB3SoundTurboModel::Update(b3gen_func_0028CB00::CB3RaceCar const* p0, b3gen_func_0028CB00::CB3SoundRaceCarAttribs const* p1) -> decltype(Update(p0, p1)) { return b3host::call_guest<decltype(Update(p0, p1))>(0x0028FB20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Update__18CB3SoundTurboModelFPC10CB3RaceCarPC22CB3SoundRaceCarAttribs
+inline auto b3gen_func_0028CB00::CB3SoundTurboModel::Update(b3gen_func_0028CB00::CB3RaceCar const* p0, b3gen_func_0028CB00::CB3SoundRaceCarAttribs const* p1) -> decltype(Update(p0, p1)) { return b3host::guest_fn<decltype(Update(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0028FB20u>::call(this, p0, p1); }   // Update__18CB3SoundTurboModelFPC10CB3RaceCarPC22CB3SoundRaceCarAttribs

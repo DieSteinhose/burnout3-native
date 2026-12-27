@@ -59,9 +59,10 @@ using namespace b3gen_B3DirectionalBlurPS2_00426080;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00426080(b3host::gp<void> a0) { CB3DirectionalBlur::RestoreRenderstates(a0.cast<const CB3CameraData>()); }
 static const bool b3reg_0_00426080 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CB3CameraData*) -> decltype(CB3DirectionalBlur::RestoreRenderstates(std::declval<const CB3CameraData*>()))>(&CB3DirectionalBlur::RestoreRenderstates)), 0x00426080u);   // native2: callback address
+void b3direct_00426080(const void* a0_d) { b3host::hp a0{a0_d}; CB3DirectionalBlur::RestoreRenderstates(a0.cast<const CB3CameraData>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DirectionalBlurPS2_00426080[] = {
-    B3_NATIVE_ROW("RestoreRenderstates__18CB3DirectionalBlurFPC13CB3CameraData", 0x00426080u, 136u, b3gen_00426080, matched),
+    B3_NATIVE_ROW_D("RestoreRenderstates__18CB3DirectionalBlurFPC13CB3CameraData", 0x00426080u, 136u, b3gen_00426080, matched, b3direct_00426080, "P:V"),
 };

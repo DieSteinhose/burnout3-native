@@ -60,9 +60,10 @@ using namespace b3gen_B3OnScreenKeyboardComponent_0034D040;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034D040(b3host::gp<void> self) { self.cast<b3gen_B3OnScreenKeyboardComponent_0034D040::CB3OnScreenKeyboardComponent>()->MoveCursorRight(); }
+void b3direct_0034D040(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnScreenKeyboardComponent_0034D040::CB3OnScreenKeyboardComponent>()->MoveCursorRight(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_0034D040[] = {
-    B3_NATIVE_ROW("MoveCursorRight__28CB3OnScreenKeyboardComponentFv", 0x0034D040u, 424u, b3gen_0034D040, matched),
+    B3_NATIVE_ROW_D("MoveCursorRight__28CB3OnScreenKeyboardComponentFv", 0x0034D040u, 424u, b3gen_0034D040, matched, b3direct_0034D040, "G:V"),
 };

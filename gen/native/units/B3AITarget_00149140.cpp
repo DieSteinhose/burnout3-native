@@ -23,9 +23,10 @@ using namespace b3gen_B3AITarget_00149140;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00149140(b3host::gp<void> self) { self.cast<b3gen_B3AITarget_00149140::CB3AITarget>()->ResetTarget(); }
+void b3direct_00149140(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AITarget_00149140::CB3AITarget>()->ResetTarget(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AITarget_00149140[] = {
-    B3_NATIVE_ROW("ResetTarget__11CB3AITargetFv", 0x00149140u, 60u, b3gen_00149140, matched),
+    B3_NATIVE_ROW_D("ResetTarget__11CB3AITargetFv", 0x00149140u, 60u, b3gen_00149140, matched, b3direct_00149140, "G:V"),
 };

@@ -75,11 +75,27 @@ public:
     // set, lets the caller drop individual particles: it is called as keep(array, bank, slot) for every record with a
     // spawn time; false kills that record in the copy the program reads (effect levels). Appends to `out`.
     using KeepFn = bool (*)(void* user, int array, int bank, int slot);
+    // extraparticles: `clones` > 0 sends every dispatched bank 1 + clones times (each pass the bank's rows and chunks again, as
+    // a second dispatch of it); on pass c >= 1 `clone` edits each live record's first quadword (position x y z, spawn time w)
+    // in the copy the program reads, so the pass draws a moved copy of the bank's particles. 0: the game's one dispatch.
+    using CloneFn = void (*)(void* user, int array, int bank, int slot, int clone, float rec[4]);
     bool run(const std::uint8_t cam[kParticleCamBytes], const ParticleArrayIn arrays[kParticleArrays], std::vector<ParticlePacket>& out,
              ParticleStats* stats = nullptr, std::string* why = nullptr, KeepFn keep = nullptr, void* user = nullptr,
-             float time_override = -1e30f);
+             float time_override = -1e30f, int clones = 0, CloneFn clone = nullptr);
+
+    // perfparticles: the program in its native form (default) or in the b3asset VU1 interpreter (the reference:
+    // b3vucheck_particles compares the two; B3_PARTICLES_VU=interp picks it at load)
+    void set_native(bool on) { native_ = on; }
+    // perfparticles2 (audit §2.4): the inputs written into VU memory directly (the default) or through a VIF stream and
+    // the VIF model (the reference: B3_PARTICLES_VIF=1, and the checker's ref side)
+    void set_vif_stream(bool on) { vif_stream_ = on; }
+    bool native() const;   // the generated program runs (set, and one matched the image)
 
 private:
+    bool native_ = true;
+    bool vif_stream_ = false;
+    static void capture_inputs(const std::vector<std::uint8_t>& image, const std::uint8_t cam[kParticleCamBytes],
+                               const ParticleArrayIn arrays[kParticleArrays], KeepFn keep, void* user, float time_override);
     bool loaded_ = false;
     struct Prog;
     std::shared_ptr<Prog> prog_;

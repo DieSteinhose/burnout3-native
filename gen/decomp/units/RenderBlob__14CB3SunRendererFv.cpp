@@ -84,3 +84,4 @@ using namespace b3gen_RenderBlob__14CB3SunRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024CDF0() { CB3SunRenderer::RenderBlob(); }
 static const bool b3reg_0_0024CDF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3SunRenderer::RenderBlob())>(&CB3SunRenderer::RenderBlob)), 0x0024CDF0u);   // native2: callback address
+void b3direct_0024CDF0() { CB3SunRenderer::RenderBlob(); }

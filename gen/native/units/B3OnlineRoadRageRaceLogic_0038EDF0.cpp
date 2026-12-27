@@ -146,15 +146,16 @@ using namespace b3gen_B3OnlineRoadRageRaceLogic_0038EDF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0038EDF0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic>()->OnTakedown(a0.cast<CB3RaceCar>(), a1.cast<CB3RaceCar>()); }
+void b3direct_0038EDF0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic>()->OnTakedown(a0.cast<CB3RaceCar>(), a1.cast<CB3RaceCar>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic::vfunc_7C(void* p0) -> decltype(vfunc_7C(p0)) { return b3host::vcall_this<decltype(vfunc_7C(p0))>(this, offsetof(b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic, b3_vptr), 0x7Cu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x7C
-inline auto b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic::vfunc_108(b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3RaceCar* p0, b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3RaceCar* p1, int p2) -> decltype(vfunc_108(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_108(p0, p1, p2))>(this, offsetof(b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic, b3_vptr), 0x108u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0x108
+inline auto b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic::vfunc_7C(void* p0) -> decltype(vfunc_7C(p0)) { return b3host::vcall_direct<decltype(vfunc_7C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic, b3_vptr), 0x7Cu, p0); }   // T13 virtual, slot 0x7C
+inline auto b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic::vfunc_108(b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3RaceCar* p0, b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3RaceCar* p1, int p2) -> decltype(vfunc_108(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_108(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(b3gen_B3OnlineRoadRageRaceLogic_0038EDF0::CB3OnlineRoadRageRaceLogic, b3_vptr), 0x108u, p0, p1, p2); }   // T13 virtual, slot 0x108
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineRoadRageRaceLogic_0038EDF0[] = {
-    B3_NATIVE_ROW("OnTakedown__26CB3OnlineRoadRageRaceLogicFP10CB3RaceCarP10CB3RaceCar", 0x0038EDF0u, 236u, b3gen_0038EDF0, matched),
+    B3_NATIVE_ROW_D("OnTakedown__26CB3OnlineRoadRageRaceLogicFP10CB3RaceCarP10CB3RaceCar", 0x0038EDF0u, 236u, b3gen_0038EDF0, matched, b3direct_0038EDF0, "GGG:V"),
 };

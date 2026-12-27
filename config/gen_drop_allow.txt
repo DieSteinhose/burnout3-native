@@ -1,0 +1,3 @@
+# Units the native generation may drop (decomp2host --keep-going): one source file a line (its basename), with why.
+# Any other dropped unit stops the generation right after the call-stubs phase (perfA, 2026-12-17). Empty: none --
+# gen/native/failed.tsv is empty, every selected unit generates.

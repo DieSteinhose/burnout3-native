@@ -138,8 +138,12 @@ bool CarLookPanel::handle(const SDL_Event& e) {
         return true;
     }
     if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-        if (!open_ || !geo_.valid || e.button.x < geo_.x || e.button.x > geo_.x + geo_.w || e.button.y < geo_.y || e.button.y > geo_.y + geo_.h) return false;
-        const int row = int(std::floor((e.button.y - geo_.list_y) / geo_.pitch));
+        // (readfix R50: the event in window points, the box in pixels: a Retina or scaled display has 2 or more to a point)
+        SDL_Window* w = SDL_GetWindowFromID(e.button.windowID);
+        const float density = w && SDL_GetWindowPixelDensity(w) > 0.0f ? SDL_GetWindowPixelDensity(w) : 1.0f;
+        const float bx = e.button.x * density, by = e.button.y * density;
+        if (!open_ || !geo_.valid || bx < geo_.x || bx > geo_.x + geo_.w || by < geo_.y || by > geo_.y + geo_.h) return false;
+        const int row = int(std::floor((by - geo_.list_y) / geo_.pitch));
         if (row >= 0 && row < int(carlook::params().size())) cursor_ = row;
         return true;
     }

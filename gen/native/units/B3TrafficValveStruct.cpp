@@ -31,11 +31,13 @@ void CB3TrafficValvePositionStruct::Fixup(unsigned int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00269EC0(b3host::gp<void> self, unsigned int a0) { self.cast<CB3FormationBehaviourStruct>()->Fixup(a0); }
+void b3direct_00269EC0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<CB3FormationBehaviourStruct>()->Fixup(a0); }
 void b3gen_00269EF0(b3host::gp<void> self, unsigned int a0) { self.cast<CB3TrafficValvePositionStruct>()->Fixup(a0); }
+void b3direct_00269EF0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<CB3TrafficValvePositionStruct>()->Fixup(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficValveStruct[] = {
-    B3_NATIVE_ROW("Fixup__27CB3FormationBehaviourStructFUi", 0x00269EC0u, 40u, b3gen_00269EC0, matched),
-    B3_NATIVE_ROW("Fixup__29CB3TrafficValvePositionStructFUi", 0x00269EF0u, 28u, b3gen_00269EF0, matched),
+    B3_NATIVE_ROW_D("Fixup__27CB3FormationBehaviourStructFUi", 0x00269EC0u, 40u, b3gen_00269EC0, matched, b3direct_00269EC0, "PI:V"),
+    B3_NATIVE_ROW_D("Fixup__29CB3TrafficValvePositionStructFUi", 0x00269EF0u, 28u, b3gen_00269EF0, matched, b3direct_00269EF0, "PI:V"),
 };

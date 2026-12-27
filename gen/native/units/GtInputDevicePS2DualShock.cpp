@@ -123,23 +123,30 @@ unsigned char CGtInputDevicePS2DualShock::IsConnected()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002171D0(b3host::gp<void> a0, int a1) { func_002171D0(a0.cast<UnkStruct_002171D0>(), a1); }
 static const bool b3reg_0_002171D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002171D0 *, int) -> decltype(func_002171D0(std::declval<UnkStruct_002171D0 *>(), std::declval<int>()))>(&func_002171D0)), 0x002171D0u);   // native2: callback address
+void b3direct_002171D0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_002171D0(a0.cast<UnkStruct_002171D0>(), a1); }
 void b3gen_00217200(b3host::gp<void> a0, float a1) { func_00217200(a0.cast<UnkStruct_00217200>(), ps2f(a1)); }
 static const bool b3reg_0_00217200 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00217200 *, ps2f) -> decltype(func_00217200(std::declval<UnkStruct_00217200 *>(), std::declval<ps2f>()))>(&func_00217200)), 0x00217200u);   // native2: callback address
+void b3direct_00217200(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_00217200(a0.cast<UnkStruct_00217200>(), ps2f(a1)); }
 int b3gen_002172B0(b3host::gp<void> self) { return self.cast<CGtInputDevicePS2DualShock>()->GetPort(); }
+std::uint64_t b3direct_002172B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtInputDevicePS2DualShock>()->GetPort())); }
 int b3gen_00217350(b3host::gp<void> self) { return self.cast<CGtInputDevicePS2DualShock>()->Prepare(); }
+std::uint64_t b3direct_00217350(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtInputDevicePS2DualShock>()->Prepare())); }
 void b3gen_00216FF0(b3host::gp<void> self) { self.cast<CGtInputDevicePS2DualShock>()->UnbindFromPort(); }
+void b3direct_00216FF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtInputDevicePS2DualShock>()->UnbindFromPort(); }
 void b3gen_00217060(b3host::gp<void> a0, int a1) { SetPause__26CGtInputDevicePS2DualShockFb(a0.cast<UnkStruct_00217060>(), a1); }
 static const bool b3reg_0_00217060 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00217060 *, int) -> decltype(SetPause__26CGtInputDevicePS2DualShockFb(std::declval<UnkStruct_00217060 *>(), std::declval<int>()))>(&SetPause__26CGtInputDevicePS2DualShockFb)), 0x00217060u);   // native2: callback address
+void b3direct_00217060(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); SetPause__26CGtInputDevicePS2DualShockFb(a0.cast<UnkStruct_00217060>(), a1); }
 unsigned char b3gen_002173E0(b3host::gp<void> self) { return self.cast<CGtInputDevicePS2DualShock>()->IsConnected(); }
+std::uint64_t b3direct_002173E0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<CGtInputDevicePS2DualShock>()->IsConnected())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputDevicePS2DualShock[] = {
-    B3_NATIVE_ROW("func_002171D0", 0x002171D0u, 44u, b3gen_002171D0, matched),
-    B3_NATIVE_ROW("func_00217200", 0x00217200u, 164u, b3gen_00217200, matched),
-    B3_NATIVE_ROW("GetPort__26CGtInputDevicePS2DualShockFv", 0x002172B0u, 8u, b3gen_002172B0, matched),
-    B3_NATIVE_ROW("Prepare__26CGtInputDevicePS2DualShockFv", 0x00217350u, 144u, b3gen_00217350, matched),
-    B3_NATIVE_ROW("UnbindFromPort__26CGtInputDevicePS2DualShockFv", 0x00216FF0u, 32u, b3gen_00216FF0, matched),
-    B3_NATIVE_ROW("SetPause__26CGtInputDevicePS2DualShockFb", 0x00217060u, 16u, b3gen_00217060, matched),
-    B3_NATIVE_ROW("IsConnected__26CGtInputDevicePS2DualShockFv", 0x002173E0u, 8u, b3gen_002173E0, matched),
+    B3_NATIVE_ROW_D("func_002171D0", 0x002171D0u, 44u, b3gen_002171D0, matched, b3direct_002171D0, "PI:V"),
+    B3_NATIVE_ROW_D("func_00217200", 0x00217200u, 164u, b3gen_00217200, matched, b3direct_00217200, "PF:V"),
+    B3_NATIVE_ROW_D("GetPort__26CGtInputDevicePS2DualShockFv", 0x002172B0u, 8u, b3gen_002172B0, matched, b3direct_002172B0, "P:I"),
+    B3_NATIVE_ROW_D("Prepare__26CGtInputDevicePS2DualShockFv", 0x00217350u, 144u, b3gen_00217350, matched, b3direct_00217350, "P:I"),
+    B3_NATIVE_ROW_D("UnbindFromPort__26CGtInputDevicePS2DualShockFv", 0x00216FF0u, 32u, b3gen_00216FF0, matched, b3direct_00216FF0, "P:V"),
+    B3_NATIVE_ROW_D("SetPause__26CGtInputDevicePS2DualShockFb", 0x00217060u, 16u, b3gen_00217060, matched, b3direct_00217060, "PI:V"),
+    B3_NATIVE_ROW_D("IsConnected__26CGtInputDevicePS2DualShockFv", 0x002173E0u, 8u, b3gen_002173E0, matched, b3direct_002173E0, "P:I"),
 };

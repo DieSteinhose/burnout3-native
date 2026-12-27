@@ -157,9 +157,10 @@ using namespace b3gen_RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217FC0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3) { Gt2dRenderer::RenderTriStripGouraudUntex(*a0.cast<const CGtV2d>(), a1, a2.cast<const CGtV2d>(), a3.cast<const CGtV4d>()); }
 static const bool b3reg_0_00217FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtV2d &, int, const CGtV2d *, const CGtV4d *) -> decltype(Gt2dRenderer::RenderTriStripGouraudUntex(std::declval<const CGtV2d &>(), std::declval<int>(), std::declval<const CGtV2d *>(), std::declval<const CGtV4d *>()))>(&Gt2dRenderer::RenderTriStripGouraudUntex)), 0x00217FC0u);   // native2: callback address
+void b3direct_00217FC0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; Gt2dRenderer::RenderTriStripGouraudUntex(*a0.cast<const CGtV2d>(), a1, a2.cast<const CGtV2d>(), a3.cast<const CGtV4d>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29_73fc3987::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::call_guest<decltype(_Dispatch())>(0x0021A4F0u); }   // _Dispatch__12Gt2dRendererFv
+inline auto b3gen_RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29_73fc3987::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::guest_fn<decltype(_Dispatch())(), 0x0021A4F0u>::call(); }   // _Dispatch__12Gt2dRendererFv
 static const bool b3reg_1_0021A4F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29_73fc3987::Gt2dRenderer::_Dispatch())>(&b3gen_RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29_73fc3987::Gt2dRenderer::_Dispatch)), 0x0021A4F0u);   // native2: callback address

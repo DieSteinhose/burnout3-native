@@ -254,16 +254,17 @@ using namespace b3gen_DetectAndScoreTailgating__8CB3ScoreFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00158EB0(b3host::gp<void> self) { self.cast<b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3Score>()->DetectAndScoreTailgating(); }
+void b3direct_00158EB0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3Score>()->DetectAndScoreTailgating(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3ScoreBonus::OnTailgate(b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3RaceCar* p0, b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3ScoreCategory* p1) -> decltype(OnTailgate(p0, p1)) { return b3host::call_guest<decltype(OnTailgate(p0, p1))>(0x00368D60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // OnTailgate__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory
-inline auto b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3AIAggressionBehaviour::DoAggressiveHornBlast(b3gen_DetectAndScoreTailgating__8CB3ScoreFv::EAggressiveHornBlashReason p0) -> decltype(DoAggressiveHornBlast(p0)) { return b3host::call_guest<decltype(DoAggressiveHornBlast(p0))>(0x0032EEE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // DoAggressiveHornBlast__24CB3AIAggressionBehaviourF26EAggressiveHornBlashReason
-inline auto b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3Burn::AddBurn(b3host::ps2f p0) -> decltype(AddBurn(p0)) { return b3host::call_guest<decltype(AddBurn(p0))>(0x0014E2D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddBurn__7CB3BurnFf
+inline auto b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3ScoreBonus::OnTailgate(b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3RaceCar* p0, b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3ScoreCategory* p1) -> decltype(OnTailgate(p0, p1)) { return b3host::guest_fn<decltype(OnTailgate(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00368D60u>::call(this, p0, p1); }   // OnTailgate__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory
+inline auto b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3AIAggressionBehaviour::DoAggressiveHornBlast(b3gen_DetectAndScoreTailgating__8CB3ScoreFv::EAggressiveHornBlashReason p0) -> decltype(DoAggressiveHornBlast(p0)) { return b3host::guest_fn<decltype(DoAggressiveHornBlast(p0))(decltype(this), decltype(p0)), 0x0032EEE0u>::call(this, p0); }   // DoAggressiveHornBlast__24CB3AIAggressionBehaviourF26EAggressiveHornBlashReason
+inline auto b3gen_DetectAndScoreTailgating__8CB3ScoreFv::CB3Burn::AddBurn(b3host::ps2f p0) -> decltype(AddBurn(p0)) { return b3host::guest_fn<decltype(AddBurn(p0))(decltype(this), decltype(p0)), 0x0014E2D0u>::call(this, p0); }   // AddBurn__7CB3BurnFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DetectAndScoreTailgating__8CB3ScoreFv[] = {
-    B3_NATIVE_ROW("DetectAndScoreTailgating__8CB3ScoreFv", 0x00158EB0u, 1248u, b3gen_00158EB0, nonmatching),
+    B3_NATIVE_ROW_D("DetectAndScoreTailgating__8CB3ScoreFv", 0x00158EB0u, 1248u, b3gen_00158EB0, nonmatching, b3direct_00158EB0, "G:V"),
 };

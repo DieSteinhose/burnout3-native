@@ -72,12 +72,14 @@ using namespace b3gen_rw_baobject;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001EB1E8(b3host::gp<void> a0, b3host::gp<void> a1) { _rwObjectHasFrameSetFrame(a0.cast<UnkStruct_RwObjectHasFrame>(), a1.cast<UnkStruct_objFrame>()); }
 static const bool b3reg_0_001EB1E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwObjectHasFrame *, UnkStruct_objFrame *) -> decltype(_rwObjectHasFrameSetFrame(std::declval<UnkStruct_RwObjectHasFrame *>(), std::declval<UnkStruct_objFrame *>()))>(&_rwObjectHasFrameSetFrame)), 0x001EB1E8u);   // native2: callback address
+void b3direct_001EB1E8(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; _rwObjectHasFrameSetFrame(a0.cast<UnkStruct_RwObjectHasFrame>(), a1.cast<UnkStruct_objFrame>()); }
 void b3gen_001EB258(b3host::gp<void> a0) { _rwObjectHasFrameReleaseFrame(a0.cast<UnkStruct_RwObjectHasFrame>()); }
 static const bool b3reg_0_001EB258 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwObjectHasFrame *) -> decltype(_rwObjectHasFrameReleaseFrame(std::declval<UnkStruct_RwObjectHasFrame *>()))>(&_rwObjectHasFrameReleaseFrame)), 0x001EB258u);   // native2: callback address
+void b3direct_001EB258(const void* a0_d) { b3host::hp a0{a0_d}; _rwObjectHasFrameReleaseFrame(a0.cast<UnkStruct_RwObjectHasFrame>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_baobject[] = {
-    B3_NATIVE_ROW("_rwObjectHasFrameSetFrame", 0x001EB1E8u, 108u, b3gen_001EB1E8, rw),
-    B3_NATIVE_ROW("_rwObjectHasFrameReleaseFrame", 0x001EB258u, 48u, b3gen_001EB258, rw),
+    B3_NATIVE_ROW_D("_rwObjectHasFrameSetFrame", 0x001EB1E8u, 108u, b3gen_001EB1E8, rw, b3direct_001EB1E8, "GG:V"),
+    B3_NATIVE_ROW_D("_rwObjectHasFrameReleaseFrame", 0x001EB258u, 48u, b3gen_001EB258, rw, b3direct_001EB258, "P:V"),
 };

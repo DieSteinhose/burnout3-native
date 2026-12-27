@@ -44,9 +44,10 @@ using namespace b3gen_B3TableSelectComponent_00352430;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00352430(b3host::gp<void> self, int a0, b3host::gp<void> a1, b3host::gp<void> a2) { return self.cast<b3gen_B3TableSelectComponent_00352430::CB3TableSelectComponent>()->Prepare(a0, a1.cast<CGt2dObjectTable>(), a2.cast<const CB3MenuComponentSelectionData>()); }
+std::uint64_t b3direct_00352430(const void* self_d, std::uint64_t a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3TableSelectComponent_00352430::CB3TableSelectComponent>()->Prepare(a0, a1.cast<CGt2dObjectTable>(), a2.cast<const CB3MenuComponentSelectionData>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TableSelectComponent_00352430[] = {
-    B3_NATIVE_ROW("Prepare__23CB3TableSelectComponentFiP16CGt2dObjectTablePC29CB3MenuComponentSelectionData", 0x00352430u, 96u, b3gen_00352430, matched),
+    B3_NATIVE_ROW_D("Prepare__23CB3TableSelectComponentFiP16CGt2dObjectTablePC29CB3MenuComponentSelectionData", 0x00352430u, 96u, b3gen_00352430, matched, b3direct_00352430, "PIGG:I"),
 };

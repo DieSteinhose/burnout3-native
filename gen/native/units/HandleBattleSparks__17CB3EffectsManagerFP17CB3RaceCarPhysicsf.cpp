@@ -96,7 +96,7 @@ void CB3EffectsManager::HandleBattleSparks(CB3RaceCarPhysics * lpRaceCarPhysics,
     lSpawnPos += lSide * 0.099999994f; // [C] w = lSpawnPos.w: 0x261410 lqc2 vf3, 0x390(sp); 0x261428 vadd.xyz vf3, vf3, vf1; 0x261430 sqc2 vf3 (`a + b` took b's w)
     CGtV3d lSpan = lSide * 0.8f;
     lSpawnPos.SetY(lSpawnPos.Y() - 0.5f * lpRaceCarPhysics->field_CC0->field_40->field_18);
-    ps2f lrHeightAboveGround = (ps2f)(func_002612A0_inl1(lpRaceCarPhysics->field_CC4->field_490.W(), lCarMatrix.mPos.Y()) - lSpawnPos.Y());
+    ps2f lrHeightAboveGround = (ps2f)(b3host::Seq{lCarMatrix.mPos.Y(), lpRaceCarPhysics->field_CC4->field_490.W()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002612A0_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) - lSpawnPos.Y());
     CGtV4d lCarVelocity(lpRaceCarPhysics->field_B0.mData);
     if (lnNumSparks <= 0)
         return;
@@ -124,9 +124,10 @@ using namespace b3gen_HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysi
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002612A0(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysicsf::CB3EffectsManager>()->HandleBattleSparks(a0.cast<CB3RaceCarPhysics>(), ps2f(a1)); }
+void b3direct_002612A0(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysicsf::CB3EffectsManager>()->HandleBattleSparks(a0.cast<CB3RaceCarPhysics>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysicsf[] = {
-    B3_NATIVE_ROW("HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysicsf", 0x002612A0u, 1484u, b3gen_002612A0, nonmatching),
+    B3_NATIVE_ROW_D("HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysicsf", 0x002612A0u, 1484u, b3gen_002612A0, nonmatching, b3direct_002612A0, "GPF:V"),
 };

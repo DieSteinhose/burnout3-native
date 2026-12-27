@@ -149,14 +149,15 @@ using namespace b3gen_B3TrafficAxle_0015F650;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0015F650(b3host::gp<void> self, b3host::gp<void> a0, int a1) { return self.cast<b3gen_B3TrafficAxle_0015F650::CB3TrafficAxle>()->AdjustAxleHeight(a0.cast<CB3TrafficLane>(), a1); }
+std::uint64_t b3direct_0015F650(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3TrafficAxle_0015F650::CB3TrafficAxle>()->AdjustAxleHeight(a0.cast<CB3TrafficLane>(), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TrafficAxle_0015F650::CB3TrafficAxle::IntersectLineSegment() -> decltype(IntersectLineSegment()) { return b3host::call_guest<decltype(IntersectLineSegment())>(0x0015F410u, b3host::ptr_arg(this)); }   // IntersectLineSegment__14CB3TrafficAxleFv
+inline auto b3gen_B3TrafficAxle_0015F650::CB3TrafficAxle::IntersectLineSegment() -> decltype(IntersectLineSegment()) { return b3host::guest_fn<decltype(IntersectLineSegment())(decltype(this)), 0x0015F410u>::call(this); }   // IntersectLineSegment__14CB3TrafficAxleFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficAxle_0015F650[] = {
-    B3_NATIVE_ROW("AdjustAxleHeight__14CB3TrafficAxleFP14CB3TrafficLanei", 0x0015F650u, 752u, b3gen_0015F650, matched),
+    B3_NATIVE_ROW_D("AdjustAxleHeight__14CB3TrafficAxleFP14CB3TrafficLanei", 0x0015F650u, 752u, b3gen_0015F650, matched, b3direct_0015F650, "PPI:I"),
 };

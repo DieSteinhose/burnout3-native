@@ -38,8 +38,9 @@ using namespace b3gen_GtFSM_002176D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002176D0(b3host::gp<void> self, unsigned int a0, b3host::gp<void> a1) { self.cast<b3gen_GtFSM_002176D0::CGtFSM>()->ApplyEvent(a0, a1.cast<void>()); }
+void b3direct_002176D0(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; self.cast<b3gen_GtFSM_002176D0::CGtFSM>()->ApplyEvent(a0, a1.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtFSM_002176D0::UnkStruct_002176D0_1::vfunc_8(int p0, int p1, unsigned int p2, void* p3) -> decltype(vfunc_8(p0, p1, p2, p3)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2, p3))>(this, offsetof(b3gen_GtFSM_002176D0::UnkStruct_002176D0_1, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // T13 virtual, slot 0x8
+inline auto b3gen_GtFSM_002176D0::UnkStruct_002176D0_1::vfunc_8(int p0, int p1, unsigned int p2, void* p3) -> decltype(vfunc_8(p0, p1, p2, p3)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2, p3)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3)>(this, offsetof(b3gen_GtFSM_002176D0::UnkStruct_002176D0_1, b3_vptr), 0x8u, p0, p1, p2, p3); }   // T13 virtual, slot 0x8

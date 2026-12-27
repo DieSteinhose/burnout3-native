@@ -1,5 +1,6 @@
 // spawn.cpp -- see spawn.h
 #include "spawn.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include "core.h"
 
@@ -51,7 +52,7 @@ std::optional<Child> spawn(const std::filesystem::path& program, const std::vect
         out = CreateFileW(log.wstring().c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &sa,
                           nul ? OPEN_EXISTING : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (out == INVALID_HANDLE_VALUE) {
-            if (error) *error = "cannot write the log " + utf8_of(log) + " (error " + std::to_string(GetLastError()) + ")";
+            if (error) *error = b3settings::fill("cannot write the log {} (error {})", {utf8_of(log), std::to_string(GetLastError())});
             return std::nullopt;
         }
     }
@@ -72,7 +73,7 @@ std::optional<Child> spawn(const std::filesystem::path& program, const std::vect
     const DWORD err = GetLastError();
     if (out != INVALID_HANDLE_VALUE) CloseHandle(out);
     if (!ok) {
-        if (error) *error = "cannot start " + utf8_of(program) + " (error " + std::to_string(err) + ")";
+        if (error) *error = b3settings::fill("cannot start {} (error {})", {utf8_of(program), std::to_string(err)});
         return std::nullopt;
     }
     CloseHandle(pi.hThread);
@@ -135,7 +136,7 @@ std::optional<Child> spawn(const std::filesystem::path& program, const std::vect
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&at);
     if (rc != 0) {
-        if (error) *error = "cannot start " + program.string() + ": " + std::strerror(rc);
+        if (error) *error = b3settings::fill("cannot start {}: {}", {program.string(), std::strerror(rc)});
         return std::nullopt;
     }
     Child c;

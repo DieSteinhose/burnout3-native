@@ -24,7 +24,12 @@ bool read_game_data(Bytes f, std::vector<GameStage>& out, std::string* why) {
         if (!f.has(t, size) || size < 0x400) return fail("GAMEDATA.BGD: stage " + std::to_string(i) + " track data outside the file");
         for (std::size_t k = 0; k < 6; ++k) {
             std::array<float, 3> p{f.f32(t + 0x50 * k + 0x30), f.f32(t + 0x50 * k + 0x34), f.f32(t + 0x50 * k + 0x38)};
-            if (p[0] != 0 || p[1] != 0 || p[2] != 0) s.starts.push_back(p);
+            if (p[0] == 0 && p[1] == 0 && p[2] == 0) continue;
+            s.starts.push_back(p);
+            std::array<float, 9> ax{};
+            for (std::size_t r = 0; r < 3; ++r)
+                for (std::size_t c = 0; c < 3; ++c) ax[3 * r + c] = f.f32(t + 0x50 * k + 0x10 * r + 4 * c);
+            s.start_axes.push_back(ax);
         }
         const std::int32_t npick = std::int32_t(f.u32(t + 0x3F8)), nramp = std::int32_t(f.u32(t + 0x3FC));
         const std::size_t pick = t + f.u32(t + 0x3E0), ramp = t + f.u32(t + 0x3E4);

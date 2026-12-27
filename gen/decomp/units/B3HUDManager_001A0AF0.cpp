@@ -159,3 +159,4 @@ using namespace b3gen_B3HUDManager_001A0AF0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A0AF0(b3host::gp<void> a0) { PrepareNormalComponents__13CB3HUDManagerFv(a0.cast<UnkStruct_PNC_self>()); }
 static const bool b3reg_0_001A0AF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_PNC_self *) -> decltype(PrepareNormalComponents__13CB3HUDManagerFv(std::declval<UnkStruct_PNC_self *>()))>(&PrepareNormalComponents__13CB3HUDManagerFv)), 0x001A0AF0u);   // native2: callback address
+void b3direct_001A0AF0(const void* a0_d) { b3host::hp a0{a0_d}; PrepareNormalComponents__13CB3HUDManagerFv(a0.cast<UnkStruct_PNC_self>()); }

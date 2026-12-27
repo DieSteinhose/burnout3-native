@@ -25,9 +25,10 @@ using namespace b3gen_B3AITarget_0014A940;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0014A940(b3host::gp<void> self) { return static_cast<float>(self.cast<const b3gen_B3AITarget_0014A940::CB3AITarget>()->GetCurrentFwdFrac()); }
+float b3direct_0014A940(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<const b3gen_B3AITarget_0014A940::CB3AITarget>()->GetCurrentFwdFrac()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AITarget_0014A940[] = {
-    B3_NATIVE_ROW("GetCurrentFwdFrac__11CB3AITargetCFv", 0x0014A940u, 60u, b3gen_0014A940, matched),
+    B3_NATIVE_ROW_D("GetCurrentFwdFrac__11CB3AITargetCFv", 0x0014A940u, 60u, b3gen_0014A940, matched, b3direct_0014A940, "P:F"),
 };

@@ -41,9 +41,10 @@ using namespace b3gen_B3InputManager_0022BBF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0022BBF0(b3host::gp<void> self) { return self.cast<b3gen_B3InputManager_0022BBF0::CB3InputManager>()->GenericPrepare(); }
+std::uint64_t b3direct_0022BBF0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3InputManager_0022BBF0::CB3InputManager>()->GenericPrepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3InputManager_0022BBF0[] = {
-    B3_NATIVE_ROW("GenericPrepare__15CB3InputManagerFv", 0x0022BBF0u, 112u, b3gen_0022BBF0, matched),
+    B3_NATIVE_ROW_D("GenericPrepare__15CB3InputManagerFv", 0x0022BBF0u, 112u, b3gen_0022BBF0, matched, b3direct_0022BBF0, "P:I"),
 };

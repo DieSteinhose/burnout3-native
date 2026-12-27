@@ -152,9 +152,10 @@ using namespace b3gen_func_003FDF90;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003FDF90(b3host::gp<void> a0) { Construct__20CB3MemCardControllerFv(a0.cast<UnkStruct_003FDF90>()); }
 static const bool b3reg_0_003FDF90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003FDF90 *) -> decltype(Construct__20CB3MemCardControllerFv(std::declval<UnkStruct_003FDF90 *>()))>(&Construct__20CB3MemCardControllerFv)), 0x003FDF90u);   // native2: callback address
+void b3direct_003FDF90(const void* a0_d) { b3host::hp a0{a0_d}; Construct__20CB3MemCardControllerFv(a0.cast<UnkStruct_003FDF90>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003FDF90[] = {
-    B3_NATIVE_ROW("Construct__20CB3MemCardControllerFv", 0x003FDF90u, 404u, b3gen_003FDF90, matched),
+    B3_NATIVE_ROW_D("Construct__20CB3MemCardControllerFv", 0x003FDF90u, 404u, b3gen_003FDF90, matched, b3direct_003FDF90, "G:V"),
 };

@@ -106,15 +106,18 @@ using namespace b3gen_B3DebugManager;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00130970() { func_00130970(); }
 static const bool b3reg_0_00130970 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00130970())>(&func_00130970)), 0x00130970u);   // native2: callback address
+void b3direct_00130970() { func_00130970(); }
 void b3gen_00130980(b3host::gp<void> a0) { Destruct__15CB3DebugManagerFv(a0.cast<UnkStruct_00130980>()); }
 static const bool b3reg_0_00130980 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00130980 *) -> decltype(Destruct__15CB3DebugManagerFv(std::declval<UnkStruct_00130980 *>()))>(&Destruct__15CB3DebugManagerFv)), 0x00130980u);   // native2: callback address
+void b3direct_00130980(const void* a0_d) { b3host::hp a0{a0_d}; Destruct__15CB3DebugManagerFv(a0.cast<UnkStruct_00130980>()); }
 void b3gen_00130A00(b3host::gp<void> a0) { UpdateStartOfFrame__15CB3DebugManagerFv(a0.cast<UnkStruct_00130A00>()); }
 static const bool b3reg_0_00130A00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00130A00 *) -> decltype(UpdateStartOfFrame__15CB3DebugManagerFv(std::declval<UnkStruct_00130A00 *>()))>(&UpdateStartOfFrame__15CB3DebugManagerFv)), 0x00130A00u);   // native2: callback address
+void b3direct_00130A00(const void* a0_d) { b3host::hp a0{a0_d}; UpdateStartOfFrame__15CB3DebugManagerFv(a0.cast<UnkStruct_00130A00>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DebugManager[] = {
-    B3_NATIVE_ROW("func_00130970", 0x00130970u, 8u, b3gen_00130970, matched),
-    B3_NATIVE_ROW("Destruct__15CB3DebugManagerFv", 0x00130980u, 64u, b3gen_00130980, matched),
-    B3_NATIVE_ROW("UpdateStartOfFrame__15CB3DebugManagerFv", 0x00130A00u, 252u, b3gen_00130A00, matched),
+    B3_NATIVE_ROW_D("func_00130970", 0x00130970u, 8u, b3gen_00130970, matched, b3direct_00130970, ":V"),
+    B3_NATIVE_ROW_D("Destruct__15CB3DebugManagerFv", 0x00130980u, 64u, b3gen_00130980, matched, b3direct_00130980, "P:V"),
+    B3_NATIVE_ROW_D("UpdateStartOfFrame__15CB3DebugManagerFv", 0x00130A00u, 252u, b3gen_00130A00, matched, b3direct_00130A00, "P:V"),
 };

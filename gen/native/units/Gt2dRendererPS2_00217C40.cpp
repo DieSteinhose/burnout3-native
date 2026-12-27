@@ -55,15 +55,16 @@ using namespace b3gen_Gt2dRendererPS2_00217C40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217C40(int a0) { Gt2dRenderer::SetTextureAddressMode(static_cast<Gt2dRenderer::EGt2dRendererTexAddress>(a0)); }
 static const bool b3reg_0_00217C40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(Gt2dRenderer::EGt2dRendererTexAddress) -> decltype(Gt2dRenderer::SetTextureAddressMode(std::declval<Gt2dRenderer::EGt2dRendererTexAddress>()))>(&Gt2dRenderer::SetTextureAddressMode)), 0x00217C40u);   // native2: callback address
+void b3direct_00217C40(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); Gt2dRenderer::SetTextureAddressMode(static_cast<Gt2dRenderer::EGt2dRendererTexAddress>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Gt2dRendererPS2_00217C40::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::call_guest<decltype(_Dispatch())>(0x0021A4F0u); }   // _Dispatch__12Gt2dRendererFv
+inline auto b3gen_Gt2dRendererPS2_00217C40::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::guest_fn<decltype(_Dispatch())(), 0x0021A4F0u>::call(); }   // _Dispatch__12Gt2dRendererFv
 static const bool b3reg_1_0021A4F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_Gt2dRendererPS2_00217C40::Gt2dRenderer::_Dispatch())>(&b3gen_Gt2dRendererPS2_00217C40::Gt2dRenderer::_Dispatch)), 0x0021A4F0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dRendererPS2_00217C40[] = {
-    B3_NATIVE_ROW("SetTextureAddressMode__12Gt2dRendererFQ212Gt2dRenderer23EGt2dRendererTexAddress", 0x00217C40u, 252u, b3gen_00217C40, matched),
+    B3_NATIVE_ROW_D("SetTextureAddressMode__12Gt2dRendererFQ212Gt2dRenderer23EGt2dRendererTexAddress", 0x00217C40u, 252u, b3gen_00217C40, matched, b3direct_00217C40, "I:V"),
 };

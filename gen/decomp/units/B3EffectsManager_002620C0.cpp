@@ -96,11 +96,12 @@ using namespace b3gen_B3EffectsManager_002620C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002620C0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3EffectsManager_002620C0::CB3EffectsManager>()->RenderPreFogEffects(a0); }
+void b3direct_002620C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3EffectsManager_002620C0::CB3EffectsManager>()->RenderPreFogEffects(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3EffectsManager_002620C0::CB3DebrisRenderer::RenderDebrisArray(b3gen_B3EffectsManager_002620C0::CB3DebrisArray* p0, b3host::ps2f p1) -> decltype(RenderDebrisArray(p0, p1)) { return b3host::call_guest<decltype(RenderDebrisArray(p0, p1))>(0x002F4320u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf
+inline auto b3gen_B3EffectsManager_002620C0::CB3DebrisRenderer::RenderDebrisArray(b3gen_B3EffectsManager_002620C0::CB3DebrisArray* p0, b3host::ps2f p1) -> decltype(RenderDebrisArray(p0, p1)) { return b3host::guest_fn<decltype(RenderDebrisArray(p0, p1))(decltype(p0), decltype(p1)), 0x002F4320u>::call(p0, p1); }   // RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf
 static const bool b3reg_1_002F4320 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_B3EffectsManager_002620C0::CB3DebrisArray*, b3host::ps2f) -> decltype(b3gen_B3EffectsManager_002620C0::CB3DebrisRenderer::RenderDebrisArray(std::declval<b3gen_B3EffectsManager_002620C0::CB3DebrisArray*>(), std::declval<b3host::ps2f>()))>(&b3gen_B3EffectsManager_002620C0::CB3DebrisRenderer::RenderDebrisArray)), 0x002F4320u);   // native2: callback address
-inline auto b3gen_B3EffectsManager_002620C0::CB3DebrisRenderer::EndRender() -> decltype(EndRender()) { return b3host::call_guest<decltype(EndRender())>(0x002F42C0u); }   // EndRender__17CB3DebrisRendererFv
+inline auto b3gen_B3EffectsManager_002620C0::CB3DebrisRenderer::EndRender() -> decltype(EndRender()) { return b3host::guest_fn<decltype(EndRender())(), 0x002F42C0u>::call(); }   // EndRender__17CB3DebrisRendererFv
 static const bool b3reg_3_002F42C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_B3EffectsManager_002620C0::CB3DebrisRenderer::EndRender())>(&b3gen_B3EffectsManager_002620C0::CB3DebrisRenderer::EndRender)), 0x002F42C0u);   // native2: callback address

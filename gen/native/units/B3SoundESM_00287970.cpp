@@ -90,9 +90,10 @@ using namespace b3gen_B3SoundESM_00287970;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00287970(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<b3gen_B3SoundESM_00287970::CB3SoundESMHigh>()->CalculateDoppler(a0.cast<const CB3RaceCar>(), a1.cast<ps2f>(), a2.cast<ps2f>()); }
+void b3direct_00287970(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_B3SoundESM_00287970::CB3SoundESMHigh>()->CalculateDoppler(a0.cast<const CB3RaceCar>(), a1.cast<ps2f>(), a2.cast<ps2f>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESM_00287970[] = {
-    B3_NATIVE_ROW("CalculateDoppler__15CB3SoundESMHighFPC10CB3RaceCarPfPf", 0x00287970u, 516u, b3gen_00287970, matched),
+    B3_NATIVE_ROW_D("CalculateDoppler__15CB3SoundESMHighFPC10CB3RaceCarPfPf", 0x00287970u, 516u, b3gen_00287970, matched, b3direct_00287970, "GPPP:V"),
 };

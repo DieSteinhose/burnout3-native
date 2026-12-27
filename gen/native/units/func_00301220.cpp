@@ -25,7 +25,7 @@ extern "C" void ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrack
         s += self->field_C;
     }
     for (i = s; i < s + 9; i++) {
-        p0(self->field_17C[b3host::ee_mod(i, self->field_C)], b3host::ee_mod(i, self->field_C), p1);
+        b3host::Seq{p1, b3host::ee_mod(i, self->field_C), self->field_17C[b3host::ee_mod(i, self->field_C)]}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return p0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
     }
 }
 
@@ -35,9 +35,10 @@ using namespace b3gen_func_00301220;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00301220(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2) { ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrackLODAndCollisionDataiPv_vPv(a0.cast<UnkStruct_00301220>(), b3host::by_value<UnkFn_00301220>(a1), a2.cast<void>()); }
 static const bool b3reg_0_00301220 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00301220 *, UnkFn_00301220, void *) -> decltype(ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrackLODAndCollisionDataiPv_vPv(std::declval<UnkStruct_00301220 *>(), std::declval<UnkFn_00301220>(), std::declval<void *>()))>(&ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrackLODAndCollisionDataiPv_vPv)), 0x00301220u);   // native2: callback address
+void b3direct_00301220(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); b3host::hp a2{a2_d}; ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrackLODAndCollisionDataiPv_vPv(a0.cast<UnkStruct_00301220>(), b3host::by_value<UnkFn_00301220>(a1), a2.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00301220[] = {
-    B3_NATIVE_ROW("ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrackLODAndCollisionDataiPv_vPv", 0x00301220u, 176u, b3gen_00301220, matched),
+    B3_NATIVE_ROW_D("ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrackLODAndCollisionDataiPv_vPv", 0x00301220u, 176u, b3gen_00301220, matched, b3direct_00301220, "PIP:V"),
 };

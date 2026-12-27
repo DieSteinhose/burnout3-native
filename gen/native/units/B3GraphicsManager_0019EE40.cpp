@@ -256,9 +256,10 @@ using namespace b3gen_B3GraphicsManager_0019EE40;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019EE40(b3host::gp<void> self) { self.cast<b3gen_B3GraphicsManager_0019EE40::CB3GraphicsManagerBase>()->Construct(); }
+void b3direct_0019EE40(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3GraphicsManager_0019EE40::CB3GraphicsManagerBase>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GraphicsManager_0019EE40[] = {
-    B3_NATIVE_ROW("Construct__22CB3GraphicsManagerBaseFv", 0x0019EE40u, 952u, b3gen_0019EE40, matched),
+    B3_NATIVE_ROW_D("Construct__22CB3GraphicsManagerBaseFv", 0x0019EE40u, 952u, b3gen_0019EE40, matched, b3direct_0019EE40, "G:V"),
 };

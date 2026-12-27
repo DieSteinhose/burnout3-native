@@ -138,9 +138,10 @@ using namespace b3gen_FillInNoGoData__17CB3AIAvoidanceMapFPC9CB3AILaneUs16EAIAvo
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013E530(b3host::gp<void> self, b3host::gp<void> a0, unsigned short a1, int a2, float a3, float a4) { self.cast<b3gen_FillInNoGoData__17CB3AIAvoidanceMapFPC9CB3AILaneUs16EAIAvoidanceRiskff::CB3AIAvoidanceMap>()->FillInNoGoData(a0.cast<const CB3AILane>(), a1, static_cast<EAIAvoidanceRisk>(a2), ps2f(a3), ps2f(a4)); }
+void b3direct_0013E530(const void* self_d, const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, float a3, float a4) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<b3gen_FillInNoGoData__17CB3AIAvoidanceMapFPC9CB3AILaneUs16EAIAvoidanceRiskff::CB3AIAvoidanceMap>()->FillInNoGoData(a0.cast<const CB3AILane>(), a1, static_cast<EAIAvoidanceRisk>(a2), ps2f(a3), ps2f(a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_FillInNoGoData__17CB3AIAvoidanceMapFPC9CB3AILaneUs16EAIAvoidanceRiskff[] = {
-    B3_NATIVE_ROW("FillInNoGoData__17CB3AIAvoidanceMapFPC9CB3AILaneUs16EAIAvoidanceRiskff", 0x0013E530u, 608u, b3gen_0013E530, nonmatching),
+    B3_NATIVE_ROW_D("FillInNoGoData__17CB3AIAvoidanceMapFPC9CB3AILaneUs16EAIAvoidanceRiskff", 0x0013E530u, 608u, b3gen_0013E530, nonmatching, b3direct_0013E530, "GGIIFF:V"),
 };

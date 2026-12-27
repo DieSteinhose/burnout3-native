@@ -159,9 +159,10 @@ using namespace b3gen_B3StreamedTrackPS2_0021C590;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021C590(b3host::gp<void> self) { self.cast<b3gen_B3StreamedTrackPS2_0021C590::CB3StreamedTrack>()->RenderAfterVehicles(); }
+void b3direct_0021C590(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3StreamedTrackPS2_0021C590::CB3StreamedTrack>()->RenderAfterVehicles(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StreamedTrackPS2_0021C590[] = {
-    B3_NATIVE_ROW("RenderAfterVehicles__16CB3StreamedTrackFv", 0x0021C590u, 484u, b3gen_0021C590, matched),
+    B3_NATIVE_ROW_D("RenderAfterVehicles__16CB3StreamedTrackFv", 0x0021C590u, 484u, b3gen_0021C590, matched, b3direct_0021C590, "G:V"),
 };

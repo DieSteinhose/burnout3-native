@@ -152,15 +152,16 @@ using namespace b3gen_UpdateNATData__18CB3OnlineLobbyPageFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00315940(b3host::gp<void> self) { self.cast<b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::CB3OnlineLobbyPage>()->UpdateNATData(); }
+void b3direct_00315940(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::CB3OnlineLobbyPage>()->UpdateNATData(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::UnkStruct_player::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_this<decltype(vfunc_10())>(this, offsetof(b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::UnkStruct_player, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
-inline auto b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::UnkStruct_D_01E3CD44::vfunc_D0(int p0, int p1) -> decltype(vfunc_D0(p0, p1)) { return b3host::vcall_this<decltype(vfunc_D0(p0, p1))>(this, offsetof(b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::UnkStruct_D_01E3CD44, b3_vptr), 0xD0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0xD0
+inline auto b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::UnkStruct_player::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_direct<decltype(vfunc_10()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::UnkStruct_player, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
+inline auto b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::UnkStruct_D_01E3CD44::vfunc_D0(int p0, int p1) -> decltype(vfunc_D0(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_D0(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_UpdateNATData__18CB3OnlineLobbyPageFv::UnkStruct_D_01E3CD44, b3_vptr), 0xD0u, p0, p1); }   // T13 virtual, slot 0xD0
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateNATData__18CB3OnlineLobbyPageFv[] = {
-    B3_NATIVE_ROW("UpdateNATData__18CB3OnlineLobbyPageFv", 0x00315940u, 928u, b3gen_00315940, nonmatching),
+    B3_NATIVE_ROW_D("UpdateNATData__18CB3OnlineLobbyPageFv", 0x00315940u, 928u, b3gen_00315940, nonmatching, b3direct_00315940, "G:V"),
 };

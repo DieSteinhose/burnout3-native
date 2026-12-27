@@ -72,7 +72,11 @@ extern "C" void func_002BAEE0(UnkStruct_002BAEE0 *self)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B9640(b3host::gp<void> self) { self.cast<CB3ConvexHullBodyPart>()->Initialise(); }
+void b3direct_002B9640(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ConvexHullBodyPart>()->Initialise(); }
 void b3gen_002B9670(b3host::gp<void> self) { self.cast<CB3ConvexHullProp>()->Initialise(); }
+void b3direct_002B9670(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ConvexHullProp>()->Initialise(); }
 void b3gen_002B96A0(b3host::gp<void> self) { self.cast<CB3ConvexHullVehicle>()->Initialise(); }
+void b3direct_002B96A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ConvexHullVehicle>()->Initialise(); }
 void b3gen_002BAEE0(b3host::gp<void> a0) { func_002BAEE0(a0.cast<UnkStruct_002BAEE0>()); }
 static const bool b3reg_0_002BAEE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002BAEE0 *) -> decltype(func_002BAEE0(std::declval<UnkStruct_002BAEE0 *>()))>(&func_002BAEE0)), 0x002BAEE0u);   // native2: callback address
+void b3direct_002BAEE0(const void* a0_d) { b3host::hp a0{a0_d}; func_002BAEE0(a0.cast<UnkStruct_002BAEE0>()); }

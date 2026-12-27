@@ -12,9 +12,10 @@ using namespace b3gen_Destruct__17CB3SpatialTriggerFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00272B80(b3host::gp<void> a0) { Destruct__17CB3SpatialTriggerFv(a0.cast<void>()); }
 static const bool b3reg_0_00272B80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(Destruct__17CB3SpatialTriggerFv(std::declval<void *>()))>(&Destruct__17CB3SpatialTriggerFv)), 0x00272B80u);   // native2: callback address
+void b3direct_00272B80(const void* a0_d) { b3host::hp a0{a0_d}; Destruct__17CB3SpatialTriggerFv(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Destruct__17CB3SpatialTriggerFv[] = {
-    B3_NATIVE_ROW("Destruct__17CB3SpatialTriggerFv", 0x00272B80u, 8u, b3gen_00272B80, matched),
+    B3_NATIVE_ROW_D("Destruct__17CB3SpatialTriggerFv", 0x00272B80u, 8u, b3gen_00272B80, matched, b3direct_00272B80, "P:V"),
 };

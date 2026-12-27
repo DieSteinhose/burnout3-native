@@ -288,21 +288,26 @@ using namespace b3gen_rwa_rwaparam;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00291EA0(b3host::gp<void> a0) { return b3host::gp<void>(_rwaParamTypeHandleRefreshType(a0.cast<RwaParamTypeHandle>())); }
 static const bool b3reg_0_00291EA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaParamTypeHandle *) -> decltype(_rwaParamTypeHandleRefreshType(std::declval<RwaParamTypeHandle *>()))>(&_rwaParamTypeHandleRefreshType)), 0x00291EA0u);   // native2: callback address
+const void* b3direct_00291EA0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_rwaParamTypeHandleRefreshType(a0.cast<RwaParamTypeHandle>())); }
 b3host::gp<void> b3gen_00292230(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { return b3host::gp<void>(RwaParamTypeCreateAlias(a0.cast<void>(), a1.cast<void>(), a2.cast<RwaParamType>(), a3.cast<RwaParamType>(), a4.cast<char>())); }
 static const bool b3reg_0_00292230 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *, RwaParamType *, RwaParamType *, char *) -> decltype(RwaParamTypeCreateAlias(std::declval<void *>(), std::declval<void *>(), std::declval<RwaParamType *>(), std::declval<RwaParamType *>(), std::declval<char *>()))>(&RwaParamTypeCreateAlias)), 0x00292230u);   // native2: callback address
+const void* b3direct_00292230(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::hptr(RwaParamTypeCreateAlias(a0.cast<void>(), a1.cast<void>(), a2.cast<RwaParamType>(), a3.cast<RwaParamType>(), a4.cast<char>())); }
 b3host::gp<void> b3gen_002922D0(int a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { return b3host::gp<void>(RwaParamTypeCreateAtomic(a0, a1.cast<void>(), a2.cast<void>(), a3.cast<RwaParamType>(), a4.cast<char>())); }
 static const bool b3reg_0_002922D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwInt32, void *, void *, RwaParamType *, char *) -> decltype(RwaParamTypeCreateAtomic(std::declval<RwInt32>(), std::declval<void *>(), std::declval<void *>(), std::declval<RwaParamType *>(), std::declval<char *>()))>(&RwaParamTypeCreateAtomic)), 0x002922D0u);   // native2: callback address
+const void* b3direct_002922D0(std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::hptr(RwaParamTypeCreateAtomic(a0, a1.cast<void>(), a2.cast<void>(), a3.cast<RwaParamType>(), a4.cast<char>())); }
 b3host::gp<void> b3gen_00291C40(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(_rwaParamTypeCreateByTypeDefs(a0.cast<UnkStruct_0049D260>(), a1)); }
 static const bool b3reg_0_00291C40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0049D260 *, RwUInt32) -> decltype(_rwaParamTypeCreateByTypeDefs(std::declval<UnkStruct_0049D260 *>(), std::declval<RwUInt32>()))>(&_rwaParamTypeCreateByTypeDefs)), 0x00291C40u);   // native2: callback address
+const void* b3direct_00291C40(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(_rwaParamTypeCreateByTypeDefs(a0.cast<UnkStruct_0049D260>(), a1)); }
 int b3gen_00291F90() { return _rwaParamTypeOpenModule(); }
 static const bool b3reg_0_00291F90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaParamTypeOpenModule())>(&_rwaParamTypeOpenModule)), 0x00291F90u);   // native2: callback address
+std::uint64_t b3direct_00291F90() { return b3host::detail::image_of<int>(static_cast<int>(_rwaParamTypeOpenModule())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaparam[] = {
-    B3_NATIVE_ROW("_rwaParamTypeHandleRefreshType", 0x00291EA0u, 92u, b3gen_00291EA0, rwa),
-    B3_NATIVE_ROW("RwaParamTypeCreateAlias", 0x00292230u, 152u, b3gen_00292230, rwa),
-    B3_NATIVE_ROW("RwaParamTypeCreateAtomic", 0x002922D0u, 956u, b3gen_002922D0, rwa),
-    B3_NATIVE_ROW("_rwaParamTypeCreateByTypeDefs", 0x00291C40u, 596u, b3gen_00291C40, rwa),
-    B3_NATIVE_ROW("_rwaParamTypeOpenModule", 0x00291F90u, 312u, b3gen_00291F90, rwa),
+    B3_NATIVE_ROW_D("_rwaParamTypeHandleRefreshType", 0x00291EA0u, 92u, b3gen_00291EA0, rwa, b3direct_00291EA0, "G:P"),
+    B3_NATIVE_ROW_D("RwaParamTypeCreateAlias", 0x00292230u, 152u, b3gen_00292230, rwa, b3direct_00292230, "GGGGG:P"),
+    B3_NATIVE_ROW_D("RwaParamTypeCreateAtomic", 0x002922D0u, 956u, b3gen_002922D0, rwa, b3direct_002922D0, "IPPGG:P"),
+    B3_NATIVE_ROW_D("_rwaParamTypeCreateByTypeDefs", 0x00291C40u, 596u, b3gen_00291C40, rwa, b3direct_00291C40, "GI:P"),
+    B3_NATIVE_ROW_D("_rwaParamTypeOpenModule", 0x00291F90u, 312u, b3gen_00291F90, rwa, b3direct_00291F90, ":I"),
 };

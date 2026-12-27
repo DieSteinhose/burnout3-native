@@ -105,14 +105,11 @@ void CB3PromptsComponent::Update(ps2f dt)
     }
     if (flag == 1) {
         if (field_9C != 0) {
-            SetTexture__16CGt2dObjectImageFP10CGtTexture(field_9C, D_01EA4470[icon], 0);
+            b3host::Seq{D_01EA4470[icon], field_9C}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return SetTexture__16CGt2dObjectImageFP10CGtTexture(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), 0); });
         } else {
             field_9C = scene->ConstructObject(field_8, root);
             ps2f x = field_48[4]->mObjectSpace.mTopLeftPos.marValues[0];
-            Prepare__16CGt2dObjectImageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dP10CGtTextureRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(
-                field_9C, CGtV2d(x - 24.0f - 3.0f, D_004E0A04),
-                CGtV2d(0.0f, 0.5f), CGtV2d(24.0f, 24.0f), CGtV4d(1.0f, 1.0f, 1.0f, 1.0f), D_01EA4470[icon],
-                *b3host::pcast<const CGtV2d>(&D_01EA4790), *b3host::pcast<const CGtV2d>(&D_01EA4798), 0);
+            b3host::Seq{*b3host::pcast<const CGtV2d>(&D_01EA4798), *b3host::pcast<const CGtV2d>(&D_01EA4790), D_01EA4470[icon], CGtV4d(1.0f, 1.0f, 1.0f, 1.0f), CGtV2d(24.0f, 24.0f), CGtV2d(0.0f, 0.5f), b3host::Seq{D_004E0A04, x - 24.0f - 3.0f}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }), field_9C}([&](auto&& b3o1_7, auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return Prepare__16CGt2dObjectImageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dP10CGtTextureRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6), static_cast<decltype(b3o1_7)&&>(b3o1_7), 0); });
             func_0031E800(this);
         }
     }
@@ -178,9 +175,10 @@ using namespace b3gen_Update__19CB3PromptsComponentFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031E300(b3host::gp<void> self, float a0) { self.cast<b3gen_Update__19CB3PromptsComponentFf::CB3PromptsComponent>()->Update(ps2f(a0)); }
+void b3direct_0031E300(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_Update__19CB3PromptsComponentFf::CB3PromptsComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__19CB3PromptsComponentFf[] = {
-    B3_NATIVE_ROW("Update__19CB3PromptsComponentFf", 0x0031E300u, 1280u, b3gen_0031E300, matched),
+    B3_NATIVE_ROW_D("Update__19CB3PromptsComponentFf", 0x0031E300u, 1280u, b3gen_0031E300, matched, b3direct_0031E300, "GF:V"),
 };

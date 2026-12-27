@@ -89,15 +89,16 @@ using namespace b3gen_GtTextureCachePS2_00221650;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00221650(b3host::gp<void> self, b3host::gp<void> a0, int a1) { return self.cast<b3gen_GtTextureCachePS2_00221650::CGtTextureCache>()->AddRasterToCache(a0.cast<RwRaster>(), a1); }
+std::uint64_t b3direct_00221650(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtTextureCachePS2_00221650::CGtTextureCache>()->AddRasterToCache(a0.cast<RwRaster>(), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtTextureCachePS2_00221650::CGtTextureCache::RemoveRasterFromCache(b3gen_GtTextureCachePS2_00221650::RwRaster* p0) -> decltype(RemoveRasterFromCache(p0)) { return b3host::call_guest<decltype(RemoveRasterFromCache(p0))>(0x00222030u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RemoveRasterFromCache__15CGtTextureCacheFP8RwRaster
-inline auto b3gen_GtTextureCachePS2_00221650::CGtTextureCache::AddRasterToCurrentDoubleBuffer(b3gen_GtTextureCachePS2_00221650::RwRaster* p0) -> decltype(AddRasterToCurrentDoubleBuffer(p0)) { return b3host::call_guest<decltype(AddRasterToCurrentDoubleBuffer(p0))>(0x00221850u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddRasterToCurrentDoubleBuffer__15CGtTextureCacheFP8RwRaster
+inline auto b3gen_GtTextureCachePS2_00221650::CGtTextureCache::RemoveRasterFromCache(b3gen_GtTextureCachePS2_00221650::RwRaster* p0) -> decltype(RemoveRasterFromCache(p0)) { return b3host::guest_fn<decltype(RemoveRasterFromCache(p0))(decltype(this), decltype(p0)), 0x00222030u>::call(this, p0); }   // RemoveRasterFromCache__15CGtTextureCacheFP8RwRaster
+inline auto b3gen_GtTextureCachePS2_00221650::CGtTextureCache::AddRasterToCurrentDoubleBuffer(b3gen_GtTextureCachePS2_00221650::RwRaster* p0) -> decltype(AddRasterToCurrentDoubleBuffer(p0)) { return b3host::guest_fn<decltype(AddRasterToCurrentDoubleBuffer(p0))(decltype(this), decltype(p0)), 0x00221850u>::call(this, p0); }   // AddRasterToCurrentDoubleBuffer__15CGtTextureCacheFP8RwRaster
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtTextureCachePS2_00221650[] = {
-    B3_NATIVE_ROW("AddRasterToCache__15CGtTextureCacheFP8RwRasteri", 0x00221650u, 504u, b3gen_00221650, matched),
+    B3_NATIVE_ROW_D("AddRasterToCache__15CGtTextureCacheFP8RwRasteri", 0x00221650u, 504u, b3gen_00221650, matched, b3direct_00221650, "PGI:I"),
 };

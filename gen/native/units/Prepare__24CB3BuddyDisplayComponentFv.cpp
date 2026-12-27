@@ -164,9 +164,9 @@ extern "C" bool Prepare__24CB3BuddyDisplayComponentFv(UnkStruct_003677B0 * self,
     SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv(self->field_E74);
     *self->field_E74 = kB3BuddyDisplayPos.field_0;
     self->field_E70 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, self->field_8, self->field_E74);
-    Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(self->field_E70, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), krB3BuddyBackgroundSize.field_0, 0x1F, 0);
+    b3host::Seq{krB3BuddyBackgroundSize.field_0, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), self->field_E70}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), 0x1F, 0); });
     self->field_E6C = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, self->field_8 + 2, self->field_E74);
-    Prepare__16CGt2dObjectTableFPC20CGt2dObjectTableDataRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(self->field_E6C, &self->field_18, CGtV2d(0.0f, 1.0f), CGtV2d(0.0f, 0.0f), krB3BuddyTableSize.field_0, &mgr->field_100);
+    b3host::Seq{&mgr->field_100, krB3BuddyTableSize.field_0, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 1.0f), &self->field_18, self->field_E6C}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return Prepare__16CGt2dObjectTableFPC20CGt2dObjectTableDataRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5)); });
     self->field_20 = 10;
     self->field_24 = 4;
     self->field_28 = self->field_38;
@@ -281,9 +281,10 @@ using namespace b3gen_Prepare__24CB3BuddyDisplayComponentFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003677B0(b3host::gp<void> a0, b3host::gp<void> a1) { return Prepare__24CB3BuddyDisplayComponentFv(a0.cast<UnkStruct_003677B0>(), a1.cast<char>()); }
 static const bool b3reg_0_003677B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003677B0 *, char *) -> decltype(Prepare__24CB3BuddyDisplayComponentFv(std::declval<UnkStruct_003677B0 *>(), std::declval<char *>()))>(&Prepare__24CB3BuddyDisplayComponentFv)), 0x003677B0u);   // native2: callback address
+std::uint64_t b3direct_003677B0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__24CB3BuddyDisplayComponentFv(a0.cast<UnkStruct_003677B0>(), a1.cast<char>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__24CB3BuddyDisplayComponentFv[] = {
-    B3_NATIVE_ROW("Prepare__24CB3BuddyDisplayComponentFv", 0x003677B0u, 1676u, b3gen_003677B0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__24CB3BuddyDisplayComponentFv", 0x003677B0u, 1676u, b3gen_003677B0, nonmatching, b3direct_003677B0, "GG:I"),
 };

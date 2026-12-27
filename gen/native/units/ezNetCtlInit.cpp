@@ -61,9 +61,10 @@ using namespace b3gen_ezNetCtlInit;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00345660() { return ezNetCtlInit(); }
 static const bool b3reg_0_00345660 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(ezNetCtlInit())>(&ezNetCtlInit)), 0x00345660u);   // native2: callback address
+std::uint64_t b3direct_00345660() { return b3host::detail::image_of<int>(static_cast<int>(ezNetCtlInit())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ezNetCtlInit[] = {
-    B3_NATIVE_ROW("ezNetCtlInit", 0x00345660u, 224u, b3gen_00345660, nonmatching),
+    B3_NATIVE_ROW_D("ezNetCtlInit", 0x00345660u, 224u, b3gen_00345660, nonmatching, b3direct_00345660, ":I"),
 };

@@ -65,3 +65,4 @@ using namespace b3gen_B3CrashAnalyser_00353990;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00353990(b3host::gp<void> self) { self.cast<b3gen_B3CrashAnalyser_00353990::CB3CrashAnalyser>()->Release(); }
+void b3direct_00353990(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CrashAnalyser_00353990::CB3CrashAnalyser>()->Release(); }

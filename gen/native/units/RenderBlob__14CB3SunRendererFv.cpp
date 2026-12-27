@@ -84,9 +84,10 @@ using namespace b3gen_RenderBlob__14CB3SunRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024CDF0() { CB3SunRenderer::RenderBlob(); }
 static const bool b3reg_0_0024CDF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3SunRenderer::RenderBlob())>(&CB3SunRenderer::RenderBlob)), 0x0024CDF0u);   // native2: callback address
+void b3direct_0024CDF0() { CB3SunRenderer::RenderBlob(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderBlob__14CB3SunRendererFv[] = {
-    B3_NATIVE_ROW("RenderBlob__14CB3SunRendererFv", 0x0024CDF0u, 796u, b3gen_0024CDF0, nonmatching),
+    B3_NATIVE_ROW_D("RenderBlob__14CB3SunRendererFv", 0x0024CDF0u, 796u, b3gen_0024CDF0, nonmatching, b3direct_0024CDF0, ":V"),
 };

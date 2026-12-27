@@ -37,6 +37,8 @@
 #else
 #include <fcntl.h>
 #include <sys/ioctl.h>
+#include <poll.h>
+#include <cerrno>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -170,21 +172,29 @@ inline void pass_lines(Stream& s, bool all) {   // as Windows' (whole lines; the
     write_all(state().log, s.part.data(), ssize_t(n));
     s.part.erase(0, n);
 }
+// flakefix (2026-12-16): the reader waits for bytes with poll() and reads them (the pipe's read end non-blocking) and
+// passes them on under State::lines_m, one step: a crash's drain() that holds the lock finds every byte either passed on
+// or still in the pipe, where it reads them itself. (The reader read first and marked itself busy after: a drain()
+// between the two saw an empty pipe and an idle reader and returned, and the _exit after it lost what the reader held
+// -- the crash report itself, under load: test_report run_log_keeps_a_crash_report.)
 inline void reader(int i) {
     State& st = state();
     Stream& s = st.s[i];
     char buf[4096];
-    for (;;) {
-        const ssize_t n = ::read(s.read, buf, sizeof buf);
-        if (n <= 0) break;
-        s.busy = true;
-        {
-            std::lock_guard<std::mutex> l(st.lines_m);
-            s.part.append(buf, std::size_t(n));
-            pass_lines(s, false);
+    bool end = false;
+    while (!end) {
+        pollfd pf{s.read, POLLIN, 0};
+        if (::poll(&pf, 1, -1) < 0) {
+            if (errno == EINTR) continue;
+            break;
         }
+        std::lock_guard<std::mutex> l(st.lines_m);
+        const ssize_t n = ::read(s.read, buf, sizeof buf);
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) continue;   // (a drain() took them)
+        if (n <= 0) { end = true; continue; }   // the write ends closed (or an error): the end
+        s.part.append(buf, std::size_t(n));
+        pass_lines(s, false);
         s.copied += static_cast<unsigned long long>(n);
-        s.busy = false;
     }
     {
         std::lock_guard<std::mutex> l(st.lines_m);
@@ -192,11 +202,18 @@ inline void reader(int i) {
     }
     s.done = true;
 }
-inline bool pending(int i) {
+// With State::lines_m held: what is still in stream `i`'s pipe, read and passed on here (the pipe's read end is
+// non-blocking: never waits)
+inline void take_rest(int i) {
     Stream& s = state().s[i];
-    int avail = 0;
-    if (ioctl(s.read, FIONREAD, &avail) != 0) return s.busy;
-    return avail > 0 || s.busy;
+    char buf[4096];
+    for (;;) {
+        const ssize_t n = ::read(s.read, buf, sizeof buf);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) break;
+        s.part.append(buf, std::size_t(n));
+        s.copied += static_cast<unsigned long long>(n);
+    }
 }
 inline void sleep_ms(int ms) {
     timespec t{0, long(ms) * 1000000L};
@@ -234,20 +251,25 @@ inline void drain(int ms) {
         quiet = !busy && now == last ? quiet + 5 : 0;
         last = now;
     }
-#else
-    for (int waited = 0; waited < ms; waited += 5) {
-        bool any = false;
-        for (int i = 0; i < 2; ++i)
-            if (st.s[i].tee && !st.s[i].done && pending(i)) any = true;
-        if (!any) break;
+#endif
+    // POSIX (flakefix): the lock (a reader holds it only while it passes on what it read: at most `ms`; never got: a
+    // crash on a reader), then what is still in the pipes read here; and a line still without its end (a crash in the
+    // middle of it) passed on as it is
+    std::unique_lock<std::mutex> l(st.lines_m, std::try_to_lock);
+#ifndef _WIN32
+    for (int waited = 0; !l.owns_lock() && waited < ms; waited += 5) {
         sleep_ms(5);
+        (void)l.try_lock();   // (owns_lock() says whether it was taken)
     }
 #endif
-    // a line still without its end (a crash in the middle of it): passed on as it is (try_lock: a crash on a reader)
-    std::unique_lock<std::mutex> l(st.lines_m, std::try_to_lock);
     if (l.owns_lock())
-        for (int i = 0; i < 2; ++i)
-            if (st.s[i].tee) pass_lines(st.s[i], true);
+        for (int i = 0; i < 2; ++i) {
+            if (!st.s[i].tee) continue;
+#ifndef _WIN32
+            if (!st.s[i].done) take_rest(i);
+#endif
+            pass_lines(st.s[i], true);
+        }
 }
 inline void crash_flush() { drain(1000); }
 
@@ -326,6 +348,7 @@ inline bool start_impl(const std::filesystem::path* path, std::string* error) {
         int p[2] = {-1, -1};
         if (useful(fd) && (s.orig = fcntl(fd, F_DUPFD_CLOEXEC, 3)) >= 0 && pipe(p) == 0) {
             fcntl(p[0], F_SETFD, FD_CLOEXEC);
+            fcntl(p[0], F_SETFL, fcntl(p[0], F_GETFL) | O_NONBLOCK);   // flakefix: the reader polls, drain() reads the rest
             s.read = p[0];
             s.tee = true;
             dup2(p[1], fd);

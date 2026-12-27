@@ -124,19 +124,24 @@ bool CGtNetworkHeadset::IsTalking()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002C0370(b3host::gp<void> self) { return self.cast<CGtNetworkHeadset>()->IsRequestingTalk(); }
+std::uint64_t b3direct_002C0370(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CGtNetworkHeadset>()->IsRequestingTalk())); }
 bool b3gen_002C0380(b3host::gp<void> self) { return self.cast<CGtNetworkHeadset>()->IsTalking(); }
+std::uint64_t b3direct_002C0380(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CGtNetworkHeadset>()->IsTalking())); }
 void b3gen_002BFB00(b3host::gp<void> a0) { func_002BFB00(a0.cast<UnkStruct_002BFB00>()); }
 static const bool b3reg_0_002BFB00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002BFB00 *) -> decltype(func_002BFB00(std::declval<UnkStruct_002BFB00 *>()))>(&func_002BFB00)), 0x002BFB00u);   // native2: callback address
+void b3direct_002BFB00(const void* a0_d) { b3host::hp a0{a0_d}; func_002BFB00(a0.cast<UnkStruct_002BFB00>()); }
 float b3gen_002C02D0(b3host::gp<void> a0) { return static_cast<float>(func_002C02D0(a0.cast<UnkStruct_002C02D0>())); }
 static const bool b3reg_0_002C02D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002C02D0 *) -> decltype(func_002C02D0(std::declval<UnkStruct_002C02D0 *>()))>(&func_002C02D0)), 0x002C02D0u);   // native2: callback address
+float b3direct_002C02D0(const void* a0_d) { b3host::hp a0{a0_d}; return static_cast<float>(func_002C02D0(a0.cast<UnkStruct_002C02D0>())); }
 float b3gen_002C02E0(b3host::gp<void> self) { return static_cast<float>(self.cast<CGtNetworkHeadset>()->GetMaximumTalkTime()); }
+float b3direct_002C02E0(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<CGtNetworkHeadset>()->GetMaximumTalkTime()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtNetworkHeadset[] = {
-    B3_NATIVE_ROW("IsRequestingTalk__17CGtNetworkHeadsetFv", 0x002C0370u, 16u, b3gen_002C0370, matched),
-    B3_NATIVE_ROW("IsTalking__17CGtNetworkHeadsetFv", 0x002C0380u, 16u, b3gen_002C0380, matched),
-    B3_NATIVE_ROW("func_002BFB00", 0x002BFB00u, 444u, b3gen_002BFB00, matched),
-    B3_NATIVE_ROW("func_002C02D0", 0x002C02D0u, 16u, b3gen_002C02D0, matched),
-    B3_NATIVE_ROW("GetMaximumTalkTime__17CGtNetworkHeadsetFv", 0x002C02E0u, 16u, b3gen_002C02E0, matched),
+    B3_NATIVE_ROW_D("IsRequestingTalk__17CGtNetworkHeadsetFv", 0x002C0370u, 16u, b3gen_002C0370, matched, b3direct_002C0370, "P:I"),
+    B3_NATIVE_ROW_D("IsTalking__17CGtNetworkHeadsetFv", 0x002C0380u, 16u, b3gen_002C0380, matched, b3direct_002C0380, "P:I"),
+    B3_NATIVE_ROW_D("func_002BFB00", 0x002BFB00u, 444u, b3gen_002BFB00, matched, b3direct_002BFB00, "P:V"),
+    B3_NATIVE_ROW_D("func_002C02D0", 0x002C02D0u, 16u, b3gen_002C02D0, matched, b3direct_002C02D0, "P:F"),
+    B3_NATIVE_ROW_D("GetMaximumTalkTime__17CGtNetworkHeadsetFv", 0x002C02E0u, 16u, b3gen_002C02E0, matched, b3direct_002C02E0, "P:F"),
 };

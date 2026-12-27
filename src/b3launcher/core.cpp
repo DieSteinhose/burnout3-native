@@ -1,13 +1,18 @@
 // core.cpp -- see core.h
 #include "core.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 #include "b3port/game_program.h"   // ghvariant: the programs accepted
+#include "b3asset/usprogram.h"     // eudisc: a European disc's program
 #include "b3port/fileio.h"   // fsrobust
 #include "b3port/user_dir.h"   // portable mode: folders inside the install kept relative to it
 
 #include "../native/custom_music.h"
 #include "../native/save_card.h"
 #include "../native/save_store.h"   // saveflow: profile_problem
+#include "../native/save_stats.h"   // the dates inside the saves (saved_at)
 #include "b3asset/discfs.h"
+#include "b3asset/rwsheader.h"   // R52: the streams the game opens first
+#include "b3asset/language.h"   // langask: the languages' names
 
 #include <algorithm>
 #include <cctype>
@@ -54,11 +59,9 @@ std::int64_t unix_time(const fs::file_time_type& t) {
 
 }  // namespace
 
-fs::path path_from_utf8(const std::string& s) { return fs::path(std::u8string(s.begin(), s.end())); }
-std::string utf8_of(const fs::path& p) {
-    const std::u8string u = p.u8string();
-    return std::string(u.begin(), u.end());
-}
+// robust: never throw (b3io): text that is not UTF-8 (a mod.ini's) or a name with an unpaired surrogate (Windows)
+fs::path path_from_utf8(const std::string& s) { return b3io::u8path(s); }
+std::string utf8_of(const fs::path& p) { return b3io::u8string(p); }
 
 // ---- launcher.ini ----
 
@@ -76,7 +79,46 @@ std::string config_to_ini(const Config& c) {
     if (!c.mod_catalogue) o << "mod_catalogue = 0\n";   // getmods
     if (!c.seen_version.empty()) o << "seen_version = " << c.seen_version << "\n";   // whatsnew
     if (!c.hd_pack_install.empty()) o << "hd_pack_install = " << c.hd_pack_install << "\n";   // hdpackdl
+    if (!c.online_name.empty()) o << "online_name = " << c.online_name << "\n";   // online
+    if (!c.online_join.empty()) o << "online_join = " << c.online_join << "\n";
+    if (c.online_lan) o << "online_lan = 1\n";
+    if (!c.online_map) o << "online_map = 0\n";
+    if (!c.online_lobby.empty()) o << "online_lobby = " << c.online_lobby << "\n";
+    for (const std::string& s : c.online_servers) o << "online_server = " << s << "\n";   // online M8
+    if (!c.language_disc.empty()) o << "language_disc = " << c.language_disc << "\n";   // eusw
+    if (c.language_disc_switch) o << "language_disc_switch = " << c.language_disc_switch << "\n";
+    if (c.disc_note) o << "disc_note = " << c.disc_note << "\n";
+    if (!c.us_disc.empty()) o << "us_disc = " << c.us_disc << "\n";
+    if (!c.driver_note_hidden.empty()) o << "driver_note_hidden = " << c.driver_note_hidden << "\n";   // R53
     return o.str();
+}
+
+DiscSwitch decide_disc_switch(const Config& c, const std::string& game_release, bool language_disc_ok, bool imported, bool language_ok) {
+    if (c.language_disc_switch == 1 && game_release == "US" && !c.language_disc.empty())
+        // (2026-12-20: the first check decides -- a disc not there now, or one without the player's language,
+        //  gets the note and is never moved to later)
+        return language_disc_ok && language_ok ? DiscSwitch::kSwitch : c.disc_note == 0 ? DiscSwitch::kNoteImported : DiscSwitch::kNone;
+    if (c.language_disc.empty() && c.disc_note == 0 && imported && game_release == "US") return DiscSwitch::kNoteImported;
+    return DiscSwitch::kNone;
+}
+
+std::string utf8_head(std::string_view s, std::size_t max_bytes, std::size_t max_chars) {
+    std::string out;
+    std::size_t chars = 0;
+    for (std::size_t i = 0; i < s.size() && chars < max_chars;) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        const std::size_t n = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 0;
+        if (n == 0) { ++i; continue; }   // (a continuation byte where a character starts, or not UTF-8: left out)
+        if (i + n > s.size()) break;     // (cut short in `s` itself)
+        bool whole = true;
+        for (std::size_t k = 1; k < n; ++k) whole = whole && (static_cast<unsigned char>(s[i + k]) & 0xC0) == 0x80;
+        if (!whole) { ++i; continue; }
+        if (out.size() + n > max_bytes) break;
+        out.append(s.substr(i, n));
+        ++chars;
+        i += n;
+    }
+    return out;
 }
 
 Config config_from_ini(std::string_view text) {
@@ -100,27 +142,38 @@ Config config_from_ini(std::string_view text) {
         else if (key == "mod_catalogue") c.mod_catalogue = val != "0";   // getmods
         else if (key == "seen_version") c.seen_version = std::string(val.substr(0, 40));   // whatsnew
         else if (key == "hd_pack_install") c.hd_pack_install = std::string(val);   // hdpackdl
+        else if (key == "online_name") c.online_name = utf8_head(val, 32);   // online (saves160 L6: whole characters)
+        else if (key == "online_join") c.online_join = std::string(val.substr(0, 64));
+        else if (key == "online_lan") c.online_lan = val == "1";
+        else if (key == "online_map") c.online_map = val != "0";
+        else if (key == "online_lobby") c.online_lobby = val;
+        else if (key == "online_server" && c.online_servers.size() < 16 && !val.empty()) c.online_servers.emplace_back(val.substr(0, 96));   // online M8
+        else if (key == "language_disc") c.language_disc = std::string(val);   // eusw
+        else if (key == "language_disc_switch") c.language_disc_switch = std::clamp(std::atoi(std::string(val).c_str()), 0, 2);
+        else if (key == "disc_note") c.disc_note = std::clamp(std::atoi(std::string(val).c_str()), 0, 3);
+        else if (key == "us_disc") c.us_disc = std::string(val);
+        else if (key == "driver_note_hidden") c.driver_note_hidden = driver_note_key(std::string(val));   // R53
         else update::read_ini_key(c.update, key, val);   // update1
     }
     return c;
 }
 
-bool load_config(const fs::path& path, Config& c) {
-    std::ifstream f(path, std::ios::binary);
-    if (!f) return false;
-    std::ostringstream ss;
-    ss << f.rdbuf();
-    c = config_from_ini(ss.str());
+bool load_config(const fs::path& path, Config& c, bool* unread) {
+    std::string text;   // saves160 (P6, review): a file there that did not read is not "no file"
+    const b3io::ReadText got = b3io::read_text(path, text);
+    if (unread) *unread = got == b3io::ReadText::kFailed;
+    if (got != b3io::ReadText::kRead) return false;
+    c = config_from_ini(text);
     config_paths_from_install(c, b3io::exe_dir());
     return true;
 }
 
 // portable mode (1.3.0): the folders inside the install kept relative to it (b3port/user_dir.h install_relative)
 void config_paths_to_install(Config& c, const fs::path& install) {
-    for (std::string* p : {&c.game_dir, &c.saves_dir, &c.steam_cover, &c.steam_hero, &c.steam_logo, &c.hd_pack_install}) *p = b3io::install_relative(*p, install);
+    for (std::string* p : {&c.game_dir, &c.saves_dir, &c.steam_cover, &c.steam_hero, &c.steam_logo, &c.hd_pack_install, &c.language_disc, &c.us_disc}) *p = b3io::install_relative(*p, install);
 }
 void config_paths_from_install(Config& c, const fs::path& install) {
-    for (std::string* p : {&c.game_dir, &c.saves_dir, &c.steam_cover, &c.steam_hero, &c.steam_logo, &c.hd_pack_install}) *p = b3io::install_resolved(*p, install);
+    for (std::string* p : {&c.game_dir, &c.saves_dir, &c.steam_cover, &c.steam_hero, &c.steam_logo, &c.hd_pack_install, &c.language_disc, &c.us_disc}) *p = b3io::install_resolved(*p, install);
 }
 
 bool save_config(const fs::path& path, const Config& c, std::string* why) {
@@ -135,6 +188,65 @@ bool save_config(const fs::path& path, const Config& c, std::string* why) {
 fs::path settings_file(const fs::path& pref) { return pref / "pc_settings.ini"; }
 fs::path run_state_file(const fs::path& pref) { return pref / "run_state.ini"; }
 fs::path config_file(const fs::path& pref) { return pref / "launcher.ini"; }
+
+std::optional<std::string> path_below(const std::string& p, const std::string& from, bool fold) {
+    const auto tidy = [fold](std::string v) {   // (one "/" between parts, none at the end; "." parts out)
+        if (fold)
+            for (char& c : v) c = c == '\\' ? '/' : c;
+        std::string o;
+        for (std::size_t i = 0; i < v.size();) {
+            const std::size_t j = std::min(v.find('/', i), v.size());
+            const std::string part = v.substr(i, j - i);
+            if (part == "." || (part.empty() && !o.empty())) { i = j + 1; continue; }
+            o += (o.empty() && i == 0 ? "" : "/") + part;
+            i = j + 1;
+        }
+        while (o.size() > 1 && o.back() == '/') o.pop_back();
+        return o;
+    };
+    const auto low = [](std::string v) {
+        for (char& c : v) c = char(std::tolower(static_cast<unsigned char>(c)));
+        return v;
+    };
+    const std::string tp = tidy(p), tf = tidy(from);
+    const auto up_a_level = [](const std::string& v) {   // (a part that IS "..": "Best of.. 2004" is a name)
+        for (std::size_t i = 0; i <= v.size();) {
+            const std::size_t j = std::min(v.find('/', i), v.size());
+            if (v.compare(i, j - i, "..") == 0 && j - i == 2) return true;
+            i = j + 1;
+        }
+        return false;
+    };
+    if (tf.empty() || up_a_level(tp) || up_a_level(tf)) return std::nullopt;
+    const std::string cp = fold ? low(tp) : tp, cf = fold ? low(tf) : tf;
+    if (cp == cf) return std::string();
+    if (cp.size() > cf.size() && cp.compare(0, cf.size(), cf) == 0 && (cf.back() == '/' || cp[cf.size()] == '/'))
+        return tp.substr(cf.size() + (cf.back() == '/' ? 0 : 1));
+    return std::nullopt;
+}
+
+DataPathsMoved move_data_paths(Config& c, b3settings::Settings& s, const fs::path& from, const fs::path& to) {
+#ifdef _WIN32
+    constexpr bool fold = true;   // (review: Windows' paths: any case, either slash)
+#else
+    constexpr bool fold = false;
+#endif
+    const auto move = [&](std::string& p) {   // (a path inside `from`: the same place inside `to`)
+        if (p.empty() || from.empty()) return false;
+        const std::optional<std::string> rel = path_below(p, utf8_of(from), fold);
+        if (!rel) return false;
+        const std::string now = utf8_of(rel->empty() ? to : to / path_from_utf8(*rel));
+        if (now == p) return false;
+        p = now;
+        return true;
+    };
+    DataPathsMoved m;
+    for (std::string* p : {&c.saves_dir, &c.hd_pack_install, &c.game_dir, &c.steam_cover, &c.steam_hero, &c.steam_logo,
+                           &c.language_disc, &c.us_disc})
+        m.config = move(*p) || m.config;
+    for (std::string* p : {&s.hd_pack_dir, &s.music_folder}) m.settings = move(*p) || m.settings;
+    return m;
+}
 fs::path logs_folder(const fs::path& pref) { return pref / "logs"; }
 fs::path null_device() {
 #ifdef _WIN32
@@ -152,7 +264,7 @@ namespace {
 
 std::vector<GameItem> game_items() {
     return {
-        {"SLUS_210.50", "the game program", false, true, false},
+        {"SLUS_210.50", "the game program", false, true, false},   // (named for every disc when none is there: check_items)
         {"SYSTEM.CNF", "the disc's start file", false, true, false},
         {"DATA", "the game's data", true, true, false},
         {"TRACKS", "the tracks", true, true, false},
@@ -166,20 +278,33 @@ std::vector<GameItem> game_items() {
 // iso1: `dir` may be a disc image (.iso / .bin / chd1: .chd): its root is checked the same way (b3asset/discfs.h)
 bool check_items(const fs::path& dir, std::vector<GameItem>& items, std::vector<fs::path>* children = nullptr) {
     std::vector<std::pair<std::string, bool>> names;   // lower case name, is a folder
+    // discfix: the program's row when no disc's program is there (or no folder at all): named for every disc
+    const auto any_program = [&] {
+        for (GameItem& i : items)
+            if (!i.found && lower(i.name) == "slus_210.50") i.name = "SLUS / SLES / SLPM / SLKA";
+        return false;
+    };
     try {   // fsrobust: one odd file (an image whose names or contents throw) is "not the game", never the launcher's end
-        if (dir.empty() || !b3asset::disc::is_dir(dir)) return false;
+        if (dir.empty() || !b3asset::disc::is_dir(dir)) return any_program();
         for (const b3asset::disc::Entry& e : b3asset::disc::list_dir(dir)) {
             names.emplace_back(lower(e.name), e.dir);
             if (e.dir && children) children->push_back(e.path);
         }
     } catch (const std::exception& e) {
         std::fprintf(stderr, "launcher: cannot read %s: %s\n", b3io::u8string(dir).c_str(), e.what());
-        return false;
+        return any_program();
     }
     for (GameItem& i : items) {
         const std::string want = lower(i.name);
         i.found = std::any_of(names.begin(), names.end(), [&](const auto& n) { return n.first == want && n.second == i.folder; });
+        if (!i.found && want == "slus_210.50")   // eudisc: a European disc's program (b3asset/usprogram.h); krdisc: the Korean;
+            for (const char* eu : {"SLES_525.84", "SLES_525.85", "SLKA_252.06", "SLPM_657.19"})   // jpdisc: the Japanese
+                if (!i.found && std::any_of(names.begin(), names.end(), [&](const auto& n) { return n.first == lower(eu) && !n.second; })) {
+                    i.found = true;
+                    i.name = eu;
+                }
     }
+    any_program();
     return true;
 }
 
@@ -191,22 +316,6 @@ std::uint64_t fnv1a64(const std::vector<std::uint8_t>& d) {
     std::uint64_t h = 0xcbf29ce484222325ull;
     for (std::uint8_t b : d) { h ^= b; h *= 0x100000001b3ull; }
     return h;
-}
-
-// A file in the image whose last byte cannot be read (the image ends before it): the first one found, else empty.
-std::string truncated_file(const fs::path& dir, int depth = 0) {
-    if (depth > 16) return {};
-    for (const b3asset::disc::Entry& e : b3asset::disc::list_dir(dir)) {
-        if (e.dir) {
-            if (std::string t = truncated_file(e.path, depth + 1); !t.empty()) return t;
-            continue;
-        }
-        if (e.size == 0) continue;
-        b3asset::disc::File f;
-        std::uint8_t last = 0;
-        if (!f.open(e.path) || f.read_at(e.size - 1, &last, 1) != 1) return e.path.lexically_relative(dir).generic_string();
-    }
-    return {};
 }
 
 // A disc image file whose primary volume descriptor says the volume is longer than the file (a cut-short copy or
@@ -234,31 +343,93 @@ std::string image_short_by(const fs::path& image) {
 }
 
 std::string incomplete_image(const std::string& what) {
-    return "The disc image is incomplete (" + what + "): an interrupted copy or dump. Make the image again.";
+    return b3settings::fill("The disc image is incomplete ({}): an interrupted copy or dump. Make the image again.", {what});
+}
+
+std::string program_warning(const fs::path& dir, bool image);
+
+// the streams the game opens first (b3asset/rwsheader.h): one missing or damaged in the player's
+// copy freezes the game at boot or ends it when played; named before the start (what the game plays on with: the log). The disc's own files (a mod's are named
+// on its card: stream_mod_problems).
+std::string stream_warning(const fs::path& dir) {
+    std::string missing, damaged;
+    for (const b3asset::rws::Problem& p : b3asset::rws::check_streams(dir)) {
+        std::fprintf(stderr, "launcher: %s: %s: %s\n", b3io::u8string(dir).c_str(), p.file.c_str(), p.why.c_str());
+        if (!b3asset::rws::stops_the_game(p)) continue;   // (the game plays on: the log only; a warning here keeps the start back)
+        std::string& to = p.missing ? missing : damaged;
+        to += (to.empty() ? "" : ", ") + p.file;
+    }
+    if (!damaged.empty()) return b3settings::fill("{} is damaged in your copy of the game. Make the disc image or copy again from your disc.", {damaged});
+    if (!missing.empty()) return b3settings::fill("{} is missing from your copy of the game. Make the disc image or copy again from your disc.", {missing});
+    return {};
 }
 
 std::string game_data_warning(const fs::path& dir, bool image) {
+    std::string w = program_warning(dir, image);
+    return w.empty() ? stream_warning(dir) : w;
+}
+
+std::string program_warning(const fs::path& dir, bool image) {
     if (image) {
         if (const std::string s = image_short_by(dir); !s.empty()) return incomplete_image(s);
-        const std::string t = truncated_file(dir);
-        if (!t.empty()) return incomplete_image("it ends inside " + t);
+        // discfix (D4): the image's tree against its size, and the last file's last byte read (b3asset/discfs.h)
+        const std::string t = b3asset::disc::image_ends_inside(dir);
+        if (!t.empty()) return incomplete_image(b3settings::fill("it ends inside {}", {t}));
     }
-    const fs::path prog = b3asset::disc::resolve_ci(dir, "SLUS_210.50");
+    fs::path prog;
+    const std::string name = b3asset::usprogram::program_on(dir, &prog);
+    // discfix: a European or Japanese disc has no US text: without one language pair of its own the game has none
+    const auto no_text = [&] {
+        const auto langs = b3asset::language::on_disc(dir);
+        return std::none_of(langs.begin(), langs.end(), [](const b3asset::language::Language& l) { return l.supported; });
+    };
+    const std::string kNoText = "The disc has none of its language files (DATA/GLOBAL??.BIN with HEAD??.BIN): the image or copy is "
+                                "incomplete. Make it again from your disc.";
+    if (name.rfind("SLES", 0) == 0) {   // eudisc: a European disc: the US program's image made from its program
+        b3asset::usprogram::Program p;
+        if (!b3asset::usprogram::load_file(prog, p))
+            return "The European disc's program is not one the port knows (SLES-52584, SLES-52585), or the copy is damaged.";
+        return no_text() ? kNoText : std::string();
+    }
+    if (b3asset::usprogram::release_of(name) == "KR") {   // krdisc: the Korean disc, the same way
+        b3asset::usprogram::Program p;
+        if (!b3asset::usprogram::load_file(prog, p)) return "The Korean disc's program is not the one the port knows (SLKA-25206), or the copy is damaged.";
+        return {};
+    }
+    if (b3asset::usprogram::release_of(name) == "JP") {   // jpdisc: the Japanese disc, the same way (and its fonts)
+        b3asset::usprogram::Program p;
+        if (!b3asset::usprogram::load_file(prog, p))
+            return "The Japanese disc's program is not the one the port knows (SLPM-65719), or the copy is damaged.";
+        return no_text() ? kNoText : std::string();
+    }
     const std::int64_t size = prog.empty() ? -1 : b3asset::disc::file_size(prog);
     std::vector<std::uint8_t> d;
     // ghvariant: the retail program or a known variant of it (b3port/game_program.h)
     if (size != std::int64_t(kProgramSize) || !b3asset::disc::read_file(prog, d) || d.size() != kProgramSize ||
         !b3port::known_program(d.size(), fnv1a64(d)))
-        return "SLUS_210.50 is not the US Burnout 3: Takedown program (another version or region, or a damaged copy): the "
-               "port runs only the NTSC-U disc (SLUS-21050).";
+        return "SLUS_210.50 is not the US Burnout 3: Takedown program (another version, or a damaged copy): the port runs "
+               "the US, European, Japanese or Korean disc.";
     return {};
 }
 
 }  // namespace
 
+std::vector<std::pair<std::string, std::string>> stream_mod_problems(const fs::path& dir,
+                                                                       const std::function<fs::path(const std::string&)>& mod_file) {
+    std::vector<std::pair<std::string, std::string>> out;
+    if (!mod_file) return out;
+    for (const b3asset::rws::Problem& p : b3asset::rws::check_streams(dir, mod_file))
+        if (!p.from_mod.empty()) {
+            std::fprintf(stderr, "launcher: %s (%s): %s\n", p.file.c_str(), b3io::u8string(p.from_mod).c_str(), p.why.c_str());
+            if (b3asset::rws::stops_the_game(p)) out.emplace_back(p.file, p.why);
+        }
+    return out;
+}
+
+
 std::string chd_problem(const fs::path& path) {
     if (b3asset::disc::image_error(path).empty()) return {};
-    return "The CHD image cannot be read (damaged, cut short, or a CHD that needs its parent): " + path.string();
+    return b3settings::fill("The CHD image cannot be read (damaged, cut short, or a CHD that needs its parent): {}", {path.string()});
 }
 
 GameCheck check_game_folder(const fs::path& dir) {
@@ -273,8 +444,8 @@ GameCheck check_game_folder(const fs::path& dir) {
         g.summary = dir.empty()        ? "No game data folder chosen."
                     : !short_by.empty() ? incomplete_image(short_by)
                     : !chd.empty()      ? chd
-                    : file              ? "Not a disc image (ISO 9660) or a folder: " + dir.string()
-                                        : "The folder is not there: " + dir.string();
+                    : file              ? b3settings::fill("Not a disc image (ISO 9660) or a folder: {}", {dir.string()})
+                                        : b3settings::fill("The folder is not there: {}", {dir.string()});
         return g;
     }
     g.exists = true;
@@ -284,7 +455,7 @@ GameCheck check_game_folder(const fs::path& dir) {
         try {
             g.warning = game_data_warning(dir, file);
         } catch (const std::exception& e) {   // fsrobust
-            g.warning = std::string("The game data could not be checked: ") + e.what();
+            g.warning = b3settings::fill("The game data could not be checked: {}", {e.what()});
         }
         return g;
     }
@@ -315,7 +486,7 @@ GameCheck check_game_folder(const fs::path& dir) {
     for (const GameItem& i : g.items)
         if (i.required && !i.found) list += (list.empty() ? "" : ", ") + i.name;
     g.summary = (file ? "Not the game's disc image: no " : "Not the game's folder: no ") + list + ".";
-    if (!g.suggestion.empty()) g.summary += " The game is in " + g.suggestion.lexically_relative(dir).generic_string() + " inside it.";
+    if (!g.suggestion.empty()) g.summary += " " + b3settings::fill("The game is in {} inside it.", {g.suggestion.lexically_relative(dir).generic_string()});
     return g;
 }
 
@@ -487,7 +658,7 @@ std::string now_playing_status(bool on, bool available, bool reading, bool ok, c
         s = "Looking for a music app...";
     } else if (!ok) {
         l = 2;
-        s = "Cannot read the system's media controls: " + why + ".";
+        s = b3settings::fill("Cannot read the system's media controls: {}.", {why});
     } else {
         l = 1;
         s = what == "nothing playing" ? std::string("No music app is playing (start a song in Spotify, a browser or any player).")
@@ -499,7 +670,7 @@ std::string now_playing_status(bool on, bool available, bool reading, bool ok, c
 
 // ---- the save files ----
 
-std::vector<SaveSlot> list_save_slots(const fs::path& root) {
+std::vector<SaveSlot> list_save_slots(const fs::path& root, const fs::path& exit_copies, const std::string& release) {
     std::vector<SaveSlot> out;
     const int active = b3native::save::read_active_slot(root);
     for (int n = 1; n <= kSaveSlots; ++n) {
@@ -522,10 +693,25 @@ std::vector<SaveSlot> list_save_slots(const fs::path& root) {
         }
         if (s.sav || s.legacy) s.problem = b3native::save::profile_problem(root, n);   // saveflow
         for (const fs::path& u : b3native::save::unsaved_saves(root, n)) {          // saveflow
-            SaveSlot::Unsaved x{u, std::nullopt};
+            SaveSlot::Unsaved x{u, std::nullopt, false, false, std::nullopt};
             const auto t = fs::last_write_time(u, ec);
             if (!ec) x.modified = unix_time(t);
             s.unsaved.push_back(x);
+        }
+        for (const fs::path& u : b3native::save::exit_copies(exit_copies, n)) {   // langfix: not written at the game's end
+            const b3native::save::CopyPlace place = b3native::save::exit_copy_place(b3native::save::exit_copy_origin(u), root, release);
+            if (place == b3native::save::CopyPlace::kElsewhere) continue;   // (another folder's or disc's)
+            SaveSlot::Unsaved x{u, std::nullopt, true, place == b3native::save::CopyPlace::kUnknown, std::nullopt};
+            const auto t = fs::last_write_time(u, ec);
+            if (!ec) x.modified = unix_time(t);
+            s.unsaved.push_back(x);
+        }
+        std::stable_sort(s.unsaved.begin(), s.unsaved.end(), [](const SaveSlot::Unsaved& a, const SaveSlot::Unsaved& b) {
+            return a.modified.value_or(0) > b.modified.value_or(0);   // (newest first, both kinds)
+        });
+        if (!s.unsaved.empty()) {   // the dates inside the saves (the Saves page: a copy older than the file's save)
+            if (s.sav) s.saved = b3native::save::saved_at(sav);
+            for (SaveSlot::Unsaved& u : s.unsaved) u.saved = b3native::save::saved_at(u.path);
         }
         out.push_back(s);
     }
@@ -570,7 +756,7 @@ RunSummary summarize_run(const b3settings::RunState& r, bool have_file) {
     const b3settings::StartDecision d = b3settings::start_run(r, false);
     if (d.safe) {
         s.kind = LastRun::kSafeNext;
-        s.text = "The last " + std::to_string(d.now.unclean) + " runs did not end cleanly: the next start uses safe mode.";
+        s.text = b3settings::fill("The last {} runs did not end cleanly: the next start uses safe mode.", {std::to_string(d.now.unclean)});
     } else {
         s.kind = LastRun::kUnclean;
         s.text = "The last run did not end cleanly (or the game is still running).";
@@ -747,11 +933,53 @@ std::pair<int, int> default_window_size(int usable_w, int usable_h) {
     return {w, h};
 }
 
+namespace { std::string g_old_driver_year, g_old_driver_site; }   // olddriver (olddriver2: the vendor's driver page)
+namespace { int g_display_hdr = -1; }   // hdr (GitHub #44)
+void set_display_hdr(int on) { g_display_hdr = on; }
+std::string driver_note_key(const std::string& desc) {
+    std::string k;
+    for (const char c : desc) if (c != '\n' && c != '\r') k += c;
+    auto strip = [](std::string& t) {
+        const std::size_t a = t.find_first_not_of(" \t");
+        if (a == std::string::npos) { t.clear(); return; }
+        t = t.substr(a, t.find_last_not_of(" \t") - a + 1);
+    };
+    strip(k);
+    if (k.size() > 200) {
+        std::size_t n = 200;
+        while (n > 0 && (static_cast<unsigned char>(k[n]) & 0xC0) == 0x80) --n;   // (k[n]: the cut's first byte -- not inside a character)
+        k.resize(n);
+        strip(k);
+    }
+    return k;
+}
+
+void set_old_driver_year(const std::string& year, const std::string& site) {
+    g_old_driver_year = year;
+    g_old_driver_site = site;
+}
+// chooserivals: the game's car names for PC SETTINGS > CAR's RIVAL rows (the launcher's main sets them: its game folder);
+// the launcher does not know the profile's unlocks: every car listed, "unlocked cars only, checked at the race"
+namespace { std::vector<std::string> g_car_names; }
+void set_settings_car_names(std::vector<std::string> names) { g_car_names = std::move(names); }
+const std::vector<std::string>& settings_car_names() { return g_car_names; }
+
+namespace { std::string g_disc_language; }   // eudisc
+void set_settings_disc_language(std::string code) { g_disc_language = std::move(code); }
+const std::string& settings_disc_language() { return g_disc_language; }
+
+std::vector<std::pair<std::string, std::string>> missing_languages(const std::vector<std::pair<std::string, std::string>>& imported) {
+    // (the one availability call's complement: language.h; jpdisc: none on the Japanese disc, whose default is JA)
+    return b3asset::language::missing(imported, !g_disc_language.empty(), g_disc_language == "JA");
+}
+
 b3settings::Content settings_content(const b3settings::Settings& s, const std::string& hd_status, bool hd_has_images,
                                      const std::vector<std::pair<std::string, std::string>>& languages, const std::string& language_status,
                                      bool xbox_imported, const std::vector<b3settings::Env::DjVoice>& dj, const std::string& dj_status) {
     b3settings::Env env;
     env.languages = languages;                 // 1.0.1: LANGUAGE and IMPORT LANGUAGES
+    env.languages_missing = missing_languages(languages);   // langask
+    env.disc_language = g_disc_language;                    // eudisc
     env.language_import = true;
     env.language_status = language_status;
     env.dj_voices = dj;                        // 1.3.0
@@ -762,6 +990,10 @@ b3settings::Content settings_content(const b3settings::Settings& s, const std::s
     env.xbox_textures = xbox_imported;         // xboximport: XBOX TEXTURES
     env.profile = 0;                           // no SAVES tab: the launcher's SAVES page
     env.launcher = true;                       // settingsui: rows that open its Controllers, Music and HD Textures pages
+    env.old_driver_year = g_old_driver_year;   // olddriver: ANTI-ALIASING's description (b3report/gpu_driver.h)
+    env.old_driver_site = g_old_driver_site;
+    env.car_names = g_car_names;               // chooserivals
+    env.hdr = g_display_hdr;                   // hdr (GitHub #44): DISPLAY > HDR's reason when the display has none
 #if defined(_WIN32)
     env.graphics_api = true;                   // d3d12: the GRAPHICS API row
 #endif
@@ -789,6 +1021,13 @@ std::size_t utf8_next(std::string_view s, std::size_t at) {
 
 void TextEdit::insert(std::string_view s) {
     cursor = std::min(cursor, text.size());
+    if (max_chars) {   // whole characters only, up to the limit
+        auto count = [](std::string_view t) { std::size_t n = 0; for (std::size_t i = 0; i < t.size(); i = utf8_next(t, i)) ++n; return n; };
+        const std::size_t have = count(text);
+        std::size_t keep = 0, n = 0;
+        while (keep < s.size() && have + n < max_chars) { keep = utf8_next(s, keep); ++n; }
+        s = s.substr(0, keep);
+    }
     text.insert(cursor, s);
     cursor += s.size();
 }
@@ -1013,9 +1252,22 @@ fs::path tidy(const fs::path& p) {
 
 bool has_extension(const fs::path& p, const std::vector<std::string>& exts) {
     std::string e = lower(utf8_of(p.extension()));
-    if (e.size() < 2) return false;
+    if (e.empty()) return std::find(exts.begin(), exts.end(), std::string()) != exts.end();   // (R23: "" takes a file with none)
+    if (e.size() < 2) return false;   // ("y.": a dot and nothing after it)
     e.erase(0, 1);
     return std::find(exts.begin(), exts.end(), e) != exts.end();
+}
+
+std::string shell_quote(const std::string& s) {
+    std::string o = "'";
+    for (const char c : s) o += c == '\'' ? std::string("'\\''") : std::string(1, c);
+    return o + "'";
+}
+
+const std::vector<std::string>& save_import_exts() {
+    // (an Xbox save: .xps, .sps or a .zip of one; an Xbox profile file has no extension -- "": a file with none)
+    static const std::vector<std::string> k = {"sav", "psu", "max", "xps", "sps", "ps2", "mcd", "mc2", "vmc", "bin", "zip", ""};
+    return k;
 }
 
 BrowseList list_folder(const fs::path& dir, const std::vector<std::string>& exts, std::size_t limit) {

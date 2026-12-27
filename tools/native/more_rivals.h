@@ -24,13 +24,18 @@
 //     ask for (RequestRaceCar 0x2EEFE0, from CB3AICar::PrepareSound); when they are taken, cars 7.. get one of 2 more
 //     in the region (the pool's first as the race starts, its bank / voices cleared, then Construct__13CB3SoundAICarFv
 //     0x28BF40, +0xB8 its index); each loads its bank and takes its voices as the game's own;
-//   - records and the profile: a race with the cars writes no records and does not count (raceopts' rule: the
-//     records call 0x3D1090 with no kinds, 0x136F30 answers no);
+//   - records and the profile: a race with the cars writes no records (raceopts' rule: the records call 0x3D1090 with
+//     no kinds; records_router.h) and, before records1, did not count (0x136F30 answered no);
 //   - TEST (B3NATIVE_MORE_RIVALS_TEST_FINISH=<n>): the player's lap completed every n racing score updates, so a
 //     scripted run reaches the results (raceopts' test hook); _TEST_FINISH_AI=<n> the same for every AI car (the AI
 //     finish first: the player's last place);
 //   - the functions with a per-car array on the guest stack, replaced while the race has the cars (the same steps
-//     with the array in the region): CB3AIDriver::CalcDifficultyIndex 0x144D00.
+//     with the array in the region): CB3AIDriver::CalcDifficultyIndex 0x144D00;
+//   - the AI profile: CB3AIDriver::GenerateProfile 0x144970 takes the stage's profile at the car's slot (car +0x19AC)
+//     while it is below the stage's count (6: the player's and the game's 5 rivals'), else the AI's default (aggression
+//     0, the player-relative speed cap from the first frame, the car's own speeds: rivals 6 / 7 drove so before). For
+//     an extra rival the slot reads as its twin's (the rival whose car it drives: more_rivals_grid.h
+//     extra_profile_slot) for that call, put back after it, so it drives like its twin.
 // Off (the default) nothing is installed, guest RAM is 32 MB and the split arrays are flat memory: retail.
 #ifndef B3NATIVE_MORE_RIVALS_H
 #define B3NATIVE_MORE_RIVALS_H
@@ -41,7 +46,7 @@
 #include "b3gameview/gameview.h"
 #include "hook_table.h"
 #include "more_rivals_grid.h"
-#include "records_guard.h"
+#include "records_router.h"   // records1
 
 #include <algorithm>
 #include <cmath>
@@ -69,6 +74,7 @@ constexpr std::uint32_t kAICarBytes = 0x2460u, kNetCarBytes = 0x1AA0u, kAIBodyBy
 constexpr b3host::gaddr kStartSlots = kWorld + 0x125B40u + 0x370u;   // CB3GameData +0x370: CB3StartPoint[6]
 constexpr b3host::gaddr kMenuChoices = 0x01E900B0u;
 constexpr b3host::gaddr kDifficulty = 0x00144D00u;     // CB3AIDriver::CalcDifficultyIndex (a 6-car stack array)
+constexpr b3host::gaddr kGenerateProfile = 0x00144970u;   // CB3AIDriver::GenerateProfile (the stage's profile by slot)
 constexpr b3host::gaddr kQsort = 0x00125338u, kDifficultyCmp = 0x00144E20u;
 // CB3CrashActionDirector::Prepare (this): clears its per-car crash table (+0x110, 6 x 0x3C; split, cad.car) for 6 cars
 // CB3HUDScoreList::ActualPrepare (this): 2 objects per listed car into +0x20 [12] (HUD mode 9 only)
@@ -102,6 +108,9 @@ inline b3host::gaddr a(const b3host::CallArgs& c, int i) { return c.gpr[i].w[0];
 
 class MoreRivals {
 public:
+    // checks only: the test hooks that change the race's random state are honoured only in a check run (native_play
+    // --offscreen: a player's game always has a window)
+    static inline bool check_run = false;
     // On unless B3NATIVE_MORE_RIVALS=0 (then guest RAM is the console's 32 MB too: split_array.h ram_bytes)
     static bool requested() { return b3host::split::requested(); }
     // TEST: B3NATIVE_MORE_RIVALS=6 / 7 gives a RACE with the game's 5 rivals chosen that many (scripted checks that go
@@ -129,9 +138,8 @@ private:
     static void release(const b3host::CallArgs& c, b3host::CallResult& r);
     static void start_point(const b3host::CallArgs& c, b3host::CallResult& r);
     static void difficulty(const b3host::CallArgs& c, b3host::CallResult& r);
+    static void generate_profile(const b3host::CallArgs& c, b3host::CallResult& r);
     static void debug_segment(const b3host::CallArgs& c, b3host::CallResult& r);
-    static void records(const b3host::CallArgs& c, b3host::CallResult& r);
-    static void profile_counts(const b3host::CallArgs& c, b3host::CallResult& r);
     static void crash_prepare(const b3host::CallArgs& c, b3host::CallResult& r);
     static void score_list(const b3host::CallArgs& c, b3host::CallResult& r);
     static void score_update(const b3host::CallArgs& c, b3host::CallResult& r);
@@ -152,11 +160,14 @@ private:
     std::function<bool()> on_query_;   // extras
     bool overwritten_ = false; // the network pools hold AI cars
     HookEntry stage_next_ = nullptr, acquire_next_ = nullptr, release_next_ = nullptr, start_next_ = nullptr,
-              difficulty_next_ = nullptr, debug_next_ = nullptr, records_next_ = nullptr, profile_next_ = nullptr,
+              difficulty_next_ = nullptr, profile_next_ = nullptr, debug_next_ = nullptr,
               score_next_ = nullptr, crash_prepare_next_ = nullptr, score_list_next_ = nullptr;
     int test_finish_ = 0, test_ticks_ = 0, test_finish_ai_ = 0;
     std::map<b3host::gaddr, int> ai_ticks_;
     int test_track_ = -1;      // TEST: the track list's index (-2: list them)
+    std::vector<int> test_tracks_;   // TEST: "a,b,...": the k-th RACE request takes the k-th (the last repeats; scencheck)
+    std::size_t test_track_k_ = 0;
+    int test_crash_stage_ = -1;   // TEST (checks only): CRASH's stage, the hard-coded list's index (-2: list them)
     bool test_grid_ = false, grid_checked_ = false, test_init_ = false;
     std::set<b3host::gaddr> init_logged_;
     std::map<b3host::gaddr, unsigned> td_seen_;
@@ -172,8 +183,8 @@ private:
 inline bool MoreRivals::install(HookTable& hooks) {
     using namespace more_rivals_detail;
     forced_ = forced();
-    for (b3host::gaddr at : {kStageSetup, kAcquire, kRelease, kStartPoint, kAICar, kNetCar, kAIPhys, kNetPhys, kDifficulty,
-                             kRecords, kProfileCounts, kScoreUpdate, kRequestSoundCar, kSoundAICarConstruct, kRequestEsm, kEsmLowConstruct, kCrashPrepare, kScoreListPrepare})
+    for (b3host::gaddr at : {kStageSetup, kAcquire, kRelease, kStartPoint, kAICar, kNetCar, kAIPhys, kNetPhys, kDifficulty, kGenerateProfile,
+                             kScoreUpdate, kRequestSoundCar, kSoundAICarConstruct, kRequestEsm, kEsmLowConstruct, kCrashPrepare, kScoreListPrepare})
         if (!hooks.has_row(at)) {
             std::fprintf(stderr, "more_rivals: %08X is not native: off\n", at);
             return false;
@@ -183,16 +194,25 @@ inline bool MoreRivals::install(HookTable& hooks) {
                                {kAcquire, HookLayer::kPort, &acquire, &acquire_next_},
                                {kRelease, HookLayer::kPort, &release, &release_next_},
                                {kStartPoint, HookLayer::kPort, &start_point, &start_next_},
-                               {kDifficulty, HookLayer::kPort, &difficulty, &difficulty_next_}};
-    specs.push_back({kRecords, HookLayer::kPort, &records, &records_next_});
+                               {kDifficulty, HookLayer::kPort, &difficulty, &difficulty_next_},
+                               {kGenerateProfile, HookLayer::kPort, &generate_profile, &profile_next_}};
     specs.push_back({kRequestSoundCar, HookLayer::kPort, &request_sound, &sound_next_});
     specs.push_back({kRequestEsm, HookLayer::kPort, &request_esm, &esm_next_});
-    specs.push_back({kProfileCounts, HookLayer::kPort, &profile_counts, &profile_next_});
     specs.push_back({kCrashPrepare, HookLayer::kPort, &crash_prepare, &crash_prepare_next_});
     specs.push_back({kScoreListPrepare, HookLayer::kPort, &score_list, &score_list_next_});
     if (const char* e = std::getenv("B3NATIVE_MORE_RIVALS_TEST_FINISH")) test_finish_ = std::atoi(e);
-    if (const char* e = std::getenv("B3NATIVE_MORE_RIVALS_TEST_TRACK"); e && *e) test_track_ = std::strcmp(e, "list") == 0 ? -2 : std::atoi(e);
-    if (test_track_ != -1) specs.push_back({kRequest, HookLayer::kPort, &request, &request_next_});
+    if (const char* e = std::getenv("B3NATIVE_MORE_RIVALS_TEST_TRACK"); e && *e) {
+        test_track_ = std::strcmp(e, "list") == 0 ? -2 : std::atoi(e);
+        for (const char* q = e; test_track_ >= 0 && *q;) {   // ("3,2": US/C2_V2, then US/C2_V1 -- racetime's two races)
+            char* end = nullptr;
+            const long v = std::strtol(q, &end, 10);
+            if (end == q) break;
+            test_tracks_.push_back(int(v));
+            q = *end == ',' ? end + 1 : end;
+        }
+    }
+    if (const char* e = std::getenv("B3NATIVE_CRASH_TEST_STAGE"); e && *e) test_crash_stage_ = std::strcmp(e, "list") == 0 ? -2 : std::atoi(e);
+    if (test_track_ != -1 || test_crash_stage_ != -1) specs.push_back({kRequest, HookLayer::kPort, &request, &request_next_});
     if (const char* e = std::getenv("B3NATIVE_MORE_RIVALS_TEST_GRID"); e && *e == '1') test_grid_ = true;
     if (const char* e = std::getenv("B3NATIVE_MORE_RIVALS_TEST_FINISH_AI"); e && *e) test_finish_ai_ = std::atoi(e);
     if (const char* e = std::getenv("B3NATIVE_MORE_RIVALS_TEST_INIT"); e && *e == '1') test_init_ = true;
@@ -205,6 +225,17 @@ inline bool MoreRivals::install(HookTable& hooks) {
         return false;
     }
     instance() = this;
+    // records1 (records_router.h): a race with more rivals keeps its records apart (extrascount: counted)
+    RecordsRule rule;
+    rule.name = "more_rivals";
+    rule.apart = [this] { return active_ && !extras_count(); };
+    rule.kept = [this](std::uint64_t kinds, const b3host::CallResult&) {
+        std::printf("more_rivals: the race had %d cars: the record kinds %llu not written\n", more_rivals_detail::kGameCars + extra_,
+                    static_cast<unsigned long long>(kinds));
+        std::fflush(stdout);
+    };
+    rule.held_old = rule.apart;
+    RecordsRouter::get().add(std::move(rule));
     b3host::split::traffic_infos = kRegion + 2u * kModelBlock + 0x400u;   // 8 x 0x70 (the traffic system's race car infos)
     if (forced_) std::printf("more_rivals: TEST: a Single Event RACE with the game's 5 rivals has %d (B3NATIVE_MORE_RIVALS)\n", forced_);
     std::printf("more_rivals: RACE with up to %d rivals (SELECT OPTIONS' RIVALS); guest RAM grows by 33 MB (the split arrays' "
@@ -445,6 +476,22 @@ inline void MoreRivals::request_esm(const b3host::CallArgs& c, b3host::CallResul
 
 // CB3AIDriver::CalcDifficultyIndex (0x144D00): the cars sorted by their stage slot's difficulty (+0x97) into a
 // 12-byte-per-car array (the retail frame's local holds 6), the driver's car's place in that order returned
+inline void MoreRivals::generate_profile(const b3host::CallArgs& c, b3host::CallResult& r) {
+    using namespace more_rivals_detail;
+    MoreRivals& m = *instance();
+    if (!m.active_) { m.profile_next_(c, r); return; }
+    const b3host::gaddr car = b3host::load<std::uint32_t>(a(c, 0) + 0x7A0u);
+    const int slot = car ? b3host::load<std::int8_t>(car + 0x19ACu) : 0;
+    const int src = car ? extra_profile_slot(slot, b3host::load<std::int32_t>(kSlotCount)) : -1;
+    if (src < 0) { m.profile_next_(c, r); return; }
+    b3host::store<std::int8_t>(car + 0x19ACu, static_cast<std::int8_t>(src));
+    m.profile_next_(c, r);
+    b3host::store<std::int8_t>(car + 0x19ACu, static_cast<std::int8_t>(slot));
+    std::printf("more_rivals: AI car in slot %d: the profile of slot %d (its twin's car): aggression %.2f\n", slot, src,
+                static_cast<double>(b3host::load<float>(car + 0x23D0u)));
+    std::fflush(stdout);
+}
+
 inline void MoreRivals::difficulty(const b3host::CallArgs& c, b3host::CallResult& r) {
     using namespace more_rivals_detail;
     MoreRivals& m = *instance();
@@ -468,23 +515,7 @@ inline void MoreRivals::difficulty(const b3host::CallArgs& c, b3host::CallResult
     r.v0.w[0] = std::uint32_t(out);
 }
 
-// CB3Records::Update 0x3D1090 (records, kinds, flag): no kinds while the race has the cars, then the last update as a
-// race that set no record leaves it (race_options.h)
-inline void MoreRivals::records(const b3host::CallArgs& c, b3host::CallResult& r) {
-    MoreRivals& m = *instance();
-    if (!m.active_ || extras_count()) { m.records_next_(c, r); return; }   // (extrascount: counted)
-    const std::uint64_t kinds = records_without_kinds(m.records_next_, c, r);   // records_guard.h
-    std::printf("more_rivals: the race had %d cars: the record kinds %llu not written\n", more_rivals_detail::kGameCars + m.extra_,
-                static_cast<unsigned long long>(kinds));
-    std::fflush(stdout);
-}
 
-// 0x136F30 (whether the race counts for the profile): not with the extra cars
-inline void MoreRivals::profile_counts(const b3host::CallArgs& c, b3host::CallResult& r) {
-    MoreRivals& m = *instance();
-    m.profile_next_(c, r);
-    if (m.active_ && !extras_count()) r.v0 = u_long128{};   // (extrascount: counted)
-}
 
 // TEST (B3NATIVE_MORE_RIVALS_TEST_SHADOW=n): at the player's n-th score update after each prepare, the shadow's non-zero
 // bytes as runs (gaps under 16 bytes joined) by the guest address they stand for (world +offset where in CB3World), with
@@ -685,7 +716,8 @@ inline void MoreRivals::synthesise_grid() {
     std::fflush(stdout);
 }
 
-// TEST (B3NATIVE_MORE_RIVALS_TEST_TRACK=<n> | list): CB3MenuChoices::RequestOnePlayerGameMode 0x30C2C0, RACE: the track
+// TEST (B3NATIVE_MORE_RIVALS_TEST_TRACK=<n>[,<n>...] | list; a list: the k-th RACE / ROAD RAGE request the k-th, the last repeating):
+// CB3MenuChoices::RequestOnePlayerGameMode 0x30C2C0, RACE: the track
 // (+0xE8) the track list's n-th (CB3TrackList 0x005196A0: +4 the count, +0x408 the ids; CreateTrackPathFromIndex 0x251A30
 // its path); "list" prints them
 inline void MoreRivals::request(const b3host::CallArgs& c, b3host::CallResult& r) {
@@ -693,7 +725,10 @@ inline void MoreRivals::request(const b3host::CallArgs& c, b3host::CallResult& r
     MoreRivals& m = *instance();
     const b3host::gaddr mc = a(c, 0);
     const int n = b3host::load<std::int32_t>(kTrackList + 4u);
-    if (m.test_track_ == -2 || (m.test_track_ >= 0 && b3host::load<std::int32_t>(mc + 8u) == 0)) {
+    // (the menu choices' mode, +8: 0 RACE -- an Eliminator too --, 1 TIME ATTACK, 2 ROAD RAGE, 3 CRASH; the request copies
+    //  its track from +0xE8. ROAD RAGE too, so a check's Road Rage races its named track: it had always raced the menus')
+    const std::int32_t mode = b3host::load<std::int32_t>(mc + 8u);
+    if (m.test_track_ == -2 || (m.test_track_ >= 0 && (mode == 0 || mode == 2))) {
         if (m.test_track_ == -2) {
             b3host::GuestLocalArray<char, 256> buf;
             for (int i = 0; i < n; ++i) {
@@ -703,9 +738,63 @@ inline void MoreRivals::request(const b3host::CallArgs& c, b3host::CallResult& r
                             static_cast<unsigned long long>(b3host::load<std::uint64_t>(kTrackList + 0x408u + 8u * std::uint32_t(i))),
                             static_cast<const char*>(b3host::host_pointer(buf.addr(), 256)));
             }
-        } else if (m.test_track_ < n) {
-            b3host::store<std::uint64_t>(mc + 0xE8u, b3host::load<std::uint64_t>(kTrackList + 0x408u + 8u * std::uint32_t(m.test_track_)));
+        } else {
+            const int t = m.test_tracks_.empty() ? m.test_track_ : m.test_tracks_[std::min(m.test_track_k_, m.test_tracks_.size() - 1)];
+            ++m.test_track_k_;
+            if (t >= 0 && t < n) b3host::store<std::uint64_t>(mc + 0xE8u, b3host::load<std::uint64_t>(kTrackList + 0x408u + 8u * std::uint32_t(t)));
         }
+        std::fflush(stdout);
+    }
+    // TEST (crashjn, checks only: offscreen runs; B3NATIVE_CRASH_TEST_STAGE=<n> | list): CRASH's junction -- the request
+    // (mode 3) takes the route from +0xE8 and the stage (a route's junction) from +0x140, an id of the hard-coded crash
+    // stage list (kaB3HardCodedCrashStageList 0x004CAF50, 100 ids; GetCrashStageTrackID 0x3E8FC0 its route); <n> sets
+    // both from the list's n-th (the SELECT TRACK highlight follows the frame count, so a scenario pins its junction so)
+    if (m.test_crash_stage_ != -1 && check_run && b3host::load<std::int32_t>(mc + 8u) == 3) {
+        constexpr b3host::gaddr kCrashStages = 0x004CAF50u, kStageTrackId = 0x003E8FC0u;
+        auto route_of = [&](std::uint64_t id) { return b3host::call_guest<std::uint64_t>(kStageTrackId, id); };
+        auto path_of = [&](std::uint64_t route) {
+            static char out[256];
+            out[0] = 0;
+            for (int i = 0; i < n; ++i)
+                if (b3host::load<std::uint64_t>(kTrackList + 0x408u + 8u * std::uint32_t(i)) == route) {
+                    b3host::GuestLocalArray<char, 256> buf;
+                    b3host::store<std::uint8_t>(buf.addr(), 0);
+                    b3host::call_guest<void>(kCreateTrackPath, kTrackList, i, buf.addr(), 256);
+                    std::snprintf(out, sizeof out, "%s", static_cast<const char*>(b3host::host_pointer(buf.addr(), 256)));
+                }
+            return static_cast<const char*>(out);
+        };
+        if (m.test_crash_stage_ == -2) {
+            for (int i = 0; i < 100; ++i) {
+                const std::uint64_t id = b3host::load<std::uint64_t>(kCrashStages + 8u * std::uint32_t(i));
+                if (id == 0) continue;
+                const std::uint64_t route = route_of(id);
+                std::printf("more_rivals: TEST: crash stage %d %016llx route %016llx %s\n", i, static_cast<unsigned long long>(id),
+                            static_cast<unsigned long long>(route), path_of(route));
+            }
+            std::printf("more_rivals: TEST: this request's crash stage %016llx route %016llx\n",
+                        static_cast<unsigned long long>(b3host::load<std::uint64_t>(mc + 0x140u)),
+                        static_cast<unsigned long long>(b3host::load<std::uint64_t>(mc + 0xE8u)));
+        } else if (m.test_crash_stage_ < 100) {
+            const std::uint64_t id = b3host::load<std::uint64_t>(kCrashStages + 8u * std::uint32_t(m.test_crash_stage_));
+            const std::uint64_t route = route_of(id);
+            b3host::store<std::uint64_t>(mc + 0x140u, id);
+            b3host::store<std::uint64_t>(mc + 0xE8u, route);
+            std::printf("more_rivals: TEST: crash stage %d set (%016llx, route %016llx %s)\n", m.test_crash_stage_,
+                        static_cast<unsigned long long>(id), static_cast<unsigned long long>(route), path_of(route));
+        }
+        std::fflush(stdout);
+    }
+    // TEST (logsched, B3NATIVE_TEST_RANDOM_AT_REQUEST=<high hex>:<low hex>): the game's random numbers (CGtRandom
+    // {mnHigh, mnLow} 0x518680) set as the race is requested, so two runs whose menus took different numbers of ticks set
+    // the race up from the same random state (the logical schedule's in-race comparison)
+    if (const char* e = std::getenv("B3NATIVE_TEST_RANDOM_AT_REQUEST"); e && *e && check_run) {   // (checks only: offscreen runs)
+        char* end = nullptr;
+        const unsigned long hi = std::strtoul(e, &end, 16);
+        const unsigned long lo = end && *end == ':' ? std::strtoul(end + 1, nullptr, 16) : 0ul;
+        b3host::store<std::uint32_t>(0x00518680u, std::uint32_t(hi));
+        b3host::store<std::uint32_t>(0x00518684u, std::uint32_t(lo));
+        std::printf("more_rivals: TEST: the random state set to %08lx:%08lx as the race is requested\n", hi, lo);
         std::fflush(stdout);
     }
     m.request_next_(c, r);

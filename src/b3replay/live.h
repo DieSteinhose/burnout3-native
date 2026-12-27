@@ -12,6 +12,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -52,12 +53,31 @@ std::atomic<bool>& feed_hold_full();
 // trafmem: the hold's poll (UINT32_MAX: none) and the kept ticks' mean bytes, published at each trim, so b3r_feed_full can
 // also count the ticks the game has pushed that the renderer has not decoded yet (they join the hold as it decodes them)
 std::atomic<std::uint32_t>& feed_hold_poll();
+// shothold: shots asked while the game runs (b3r_shot_at, b3r_shot_on_moment) hold the feed from the moment they are
+// asked -- before the shot runner's loop takes them into its list (it may be busy with an earlier shot meanwhile): the
+// trim keeps every tick, front-end ones too, from pending_shot_hold() on (within the hold's byte bounds; the game waits
+// as for the shot runner's own hold). Released once the shot is drawn.
+void pending_shot_add(std::uint32_t poll);
+void pending_shot_done(std::uint32_t poll);
+std::uint32_t pending_shot_hold();   // the earliest pending shot's poll less kPendingBack; UINT32_MAX: none
+inline constexpr std::uint32_t kPendingBack = 256;   // (a race shot's bloom warm-up, 24 by default, and the hold's 64)
+void add_moment_shot(std::uint32_t poll);   // [menus hook] (checks) a shot of this poll, asked on a named moment (b3r_shot_on_moment)
 std::atomic<std::size_t>& feed_tick_bytes();
+
+// feedthread (Q2, the render-thread profile: a race record's decode was ~0.7 ms on the render thread once a game tick): what
+// the render side reads of the feed's capture state -- the model headers (Vehicle::model indexes them) and the HUD's
+// textures. The decode keeps its own (Capture, on the feed thread when it has one); this copy follows it as ticks are taken.
+struct FeedModels {
+    std::vector<ModelHead> heads;
+    struct Hud {
+        std::map<std::uint64_t, std::shared_ptr<const HudTexture>> textures;
+    } hud;
+};
 
 class LiveFeed : public Timeline {
 public:
-    explicit LiveFeed(std::string name) : name_(std::move(name)) {}
-    ~LiveFeed() { if (inproc) inproc->release(pending_); }
+    explicit LiveFeed(std::string name);   // (feedthread: out of line, as the destructor: FeedWorker is livefeed.cpp's)
+    ~LiveFeed();
     LiveFeed(const LiveFeed&) = delete;
     LiveFeed& operator=(const LiveFeed&) = delete;
 
@@ -67,6 +87,29 @@ public:
 
     // Opens the ring if needed and decodes every published record (at most `max_records`). Returns the records taken.
     int drain(int max_records = 1 << 30);
+    // feedbudget (2026-12-18, an RTX window check: RESULTS into the race-end load, FAST LOADING ran the game unpaced -- 166
+    // records in 0.37 s -- and the window decoded all of them in one frame: 164 / 130 ms frames, 37-45 ms ones catching
+    // up after any stall). The window's drain stops once the frame's decode time is spent: after at least `min_records`
+    // records, at `until_ns` (b3live::now_ns), unless the record just decoded is older than `max_age_ns` (the window far
+    // behind: it decodes on). Records carry incremental state (deltas over the image; a keyframe resets it), so none is
+    // skipped: the rest wait for the next frame, in order. The offscreen path (the shot runner, the golden) drains all.
+    struct Budget {
+        std::uint64_t until_ns = 0;      // 0: no budget (the whole queue)
+        int min_records = 2;             // (2 a frame keeps up with the game's 60 a second from 30 frames a second)
+        std::uint64_t max_age_ns = 1000000000ull;
+    };
+    int drain(const Budget& b);
+    // feedbudget: true when a record decoded at `last_ns` (now `now`, `n` taken this frame) ends the frame's drain
+    static bool budget_spent(const Budget& b, int n, std::uint64_t now, std::uint64_t last_ns) {
+        return b.until_ns != 0 && n >= b.min_records && now >= b.until_ns && (now < last_ns || now - last_ns < b.max_age_ns);
+    }
+    // feedbudget: drains the budget ended with records left (for the run's summary); the most left after one (records)
+    std::uint64_t budget_stops = 0;
+    std::uint64_t budget_left_max = 0;
+    // inproc: the records taken from the producer but not decoded yet (0 for the ring)
+    // loadcache: every record handed over by the game is decoded and in the ticks (livefeed.cpp)
+    bool caught_up() const;
+    std::size_t pending_records() const { std::size_t k = 0; for (const b3live::InprocRecord* r = pending_; r; r = r->next) ++k; return k; }
     // speedrun1: called with each tick as it is kept (in order, every tick, before older ones are let go), so a reader
     // that must see every tick does even when a drain takes more than the ticks kept. Unset: nothing is called.
     std::function<void(const Tick&)> on_push;
@@ -102,7 +145,8 @@ public:
     static constexpr std::size_t kPastSegments = 8;
     std::optional<Seg> segment_at(std::size_t idx) const;
 
-    const Capture& models() const { return cap_; }
+    // feedthread: the render side's copy of the decode's model headers and HUD textures (as of the ticks taken)
+    const FeedModels& models() const { return models_; }
     std::uint64_t records = 0, keyframes = 0, resyncs = 0, ticks_total = 0;
     // perf (2026-11-12): host time per decoded record (ms; the first 4M), the decode's cost on the reader's thread;
     // negative for race ticks (capture.h race_tick)
@@ -111,11 +155,24 @@ public:
     const Capture* verify = nullptr;
     std::map<std::uint32_t, std::size_t> verify_index;   // poll -> index into verify->ticks
     std::uint64_t verified = 0, verify_differ = 0, verify_missing = 0;
+    std::uint64_t feed_checked = 0, feed_check_bad = 0;   // feedthread: B3_FEED_CHECK=1 (dev)
 
 private:
     void push(Tick&& t, std::uint64_t ns, std::uint64_t sched);
-    int drain_inproc(int max_records);
+    int drain_inproc(int max_records, const Budget& b);
+    int drain_ring(int max_records, const Budget& b);
     bool decode(std::uint32_t kind, const std::uint8_t* body, std::size_t n, std::uint64_t ns, std::uint64_t sched = 0);
+    // feedthread (Q2): the in-process feed decoded on a thread of its own (livefeed.cpp: FeedWorker), the ticks taken here in
+    // order; B3_FEED_THREAD=0 (or a verify run): decoded here as before
+    struct FeedWorker;
+    std::unique_ptr<FeedWorker> worker_;
+    bool worker_tried_ = false;
+    int drain_worker();
+    void start_worker();
+    FeedModels models_;
+    std::size_t models_heads_ = 0;
+    std::uint64_t models_tex_ = ~std::uint64_t(0);
+    void sync_models(const Capture& c);
 
     std::string name_;
     State state_ = State::kNoWriter;
@@ -214,6 +271,8 @@ struct LiveOptions {
     bool clock_old = false;              // --clock-db55faa: the display clock before live2 (comparisons; §20)
     double max_fps = 0;                  // window: frame cap (0 = uncapped; a cap leaves GPU time to the game's own renderer)
     std::vector<std::pair<std::uint32_t, float>> shots;   // offscreen: (poll, alpha) frames to write as PNG
+    bool shots_later = false;            // offscreen (moments, --shots-later): the shots come at run time (b3r_shot_at), so the
+                                         // runner keeps the ticks and draws as with a shot list from the start
     int bench_w = 0, bench_h = 0;        // offscreen: also render continuously at this size and report frame times
     double wait_writer_s = 0;            // offscreen: give up if no writer after this long (0 = wait forever)
     std::string verify;                  // offscreen: the same session's capture file, to compare every tick with
@@ -224,6 +283,7 @@ struct LiveOptions {
     bool native_audio = false;           // --native-audio (play1): the native game's sound (nativeaudio.h; window only)
     bool fps_counter = false;            // --fps-counter (gsoff1): the frame-rate panel always (else as the FPS COUNTER setting says)
     bool route_header = true;            // --no-route-header (gsoff1): the route only from 30 race ticks of samples (before §28.6)
+    std::optional<b3settings::Settings> settings_file;   // safe mode: the file's values (the page shows and saves these)
     std::optional<b3settings::Settings> settings;   // --settings (settings1): our PC settings at start; HSET records follow
     std::string settings_path;   // mac5: --settings' file, where the PC SETTINGS page saves (native: a default in the user's prefs)
     std::string controls_path;   // remap1: --controls' file (controls.ini; native window: in the user's prefs; empty: defaults)

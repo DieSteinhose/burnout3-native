@@ -30,14 +30,21 @@ namespace b3live {
 // ---- the game's menus on screen (game -> renderer) ----
 
 constexpr std::uint32_t kHostMenuBase = 0x41113000U, kHostMenuMax = 0x400U;   // after the skip hint's record (hud.h)
-constexpr std::uint32_t kMenuMagic = 0x314E4D48U;                             // 'HMN1'
+// optmouse (2026-12-14): 'HMN2' -- each select also its kind (a list or an options page's CB3VOptionsSelectComponent), the
+// options rows' value objects, the selected row's two arrows and the disabled rows (the renderer and native_play are built
+// together; the record never leaves the run)
+constexpr std::uint32_t kMenuMagic = 0x324E4D48U;                             // 'HMN2'
 constexpr unsigned kMenuRows = 9, kMenuSelects = 4;                           // CB3VSelectComponent +0x14: 9 row objects
 
 struct MenuSelect {
-    std::uint32_t addr = 0;              // the CB3VSelectComponent
+    std::uint32_t addr = 0;              // the CB3VSelectComponent (or CB3VOptionsSelectComponent: options)
     std::uint32_t index = 0, count = 0;  // its selection data (+0xC): the current row, the rows
     bool idle = false;                   // the menu idle (no lead-in / lead-out): presses act now
+    bool options = false;                // optmouse: an options page's rows (a value each, changed with Left / Right)
+    std::uint32_t disabled = 0;          // optmouse: the rows the page has greyed (bit per row; never targeted)
     std::uint32_t rows[kMenuRows] = {};  // the rows' text objects (+0x14), as HudObject::addr
+    std::uint32_t values[kMenuRows] = {};   // optmouse: an options row's value object (+0x5C; 0: none)
+    std::uint32_t arrows[2] = {};        // optmouse: the selected row's left / right arrow objects (+0xA4 / +0xA8)
 };
 struct MenuRecord {
     std::uint32_t serial = 0;
@@ -47,22 +54,27 @@ struct MenuRecord {
         if (text_entry != o.text_entry || selects.size() != o.selects.size()) return false;
         for (std::size_t i = 0; i < selects.size(); ++i) {
             const MenuSelect &a = selects[i], &b = o.selects[i];
-            if (a.addr != b.addr || a.index != b.index || a.count != b.count || a.idle != b.idle ||
-                std::memcmp(a.rows, b.rows, sizeof a.rows) != 0)
+            if (a.addr != b.addr || a.index != b.index || a.count != b.count || a.idle != b.idle || a.options != b.options ||
+                a.disabled != b.disabled || std::memcmp(a.rows, b.rows, sizeof a.rows) != 0 ||
+                std::memcmp(a.values, b.values, sizeof a.values) != 0 || std::memcmp(a.arrows, b.arrows, sizeof a.arrows) != 0)
                 return false;
         }
         return true;
     }
 };
 
-// {u32 magic, u32 serial, u32 flags (bit 0 text entry), u32 n} then per select {addr, index, count, idle, rows[9]}
+// {u32 magic, u32 serial, u32 flags (bit 0 text entry), u32 n} then per select {addr, index, count, flags (bit 0 idle, bit 1
+// options, bits 8..16 the disabled rows), rows[9], values[9], arrows[2]}
+constexpr unsigned kMenuSelectWords = 4 + 2 * kMenuRows + 2;
 inline std::vector<std::uint8_t> menu_record_bytes(const MenuRecord& r) {
     std::vector<std::uint32_t> w = {kMenuMagic, r.serial, r.text_entry ? 1u : 0u, 0u};
     std::uint32_t n = 0;
     for (const MenuSelect& s : r.selects) {
         if (n == kMenuSelects) break;
-        w.insert(w.end(), {s.addr, s.index, s.count, s.idle ? 1u : 0u});
+        w.insert(w.end(), {s.addr, s.index, s.count, (s.idle ? 1u : 0u) | (s.options ? 2u : 0u) | (s.disabled & 0x1FFu) << 8});
         w.insert(w.end(), s.rows, s.rows + kMenuRows);
+        w.insert(w.end(), s.values, s.values + kMenuRows);
+        w.insert(w.end(), s.arrows, s.arrows + 2);
         ++n;
     }
     w[3] = n;
@@ -77,16 +89,23 @@ inline bool menu_record_parse(const std::uint8_t* p, std::size_t n, MenuRecord& 
     };
     if (n < 16 || rd(0) != kMenuMagic) return false;
     const std::uint32_t count = rd(3);
-    if (count > kMenuSelects || n < 16 + std::size_t(count) * (4 + kMenuRows) * 4) return false;
+    if (count > kMenuSelects || n < 16 + std::size_t(count) * kMenuSelectWords * 4) return false;
     r = MenuRecord{};
     r.serial = rd(1);
     r.text_entry = (rd(2) & 1u) != 0;
     std::size_t at = 4;
     for (std::uint32_t k = 0; k < count; ++k) {
         MenuSelect s;
-        s.addr = rd(at); s.index = rd(at + 1); s.count = rd(at + 2); s.idle = rd(at + 3) != 0;
+        s.addr = rd(at); s.index = rd(at + 1); s.count = rd(at + 2);
+        const std::uint32_t fl = rd(at + 3);
+        s.idle = (fl & 1u) != 0;
+        s.options = (fl & 2u) != 0;
+        s.disabled = fl >> 8 & 0x1FFu;
         for (unsigned i = 0; i < kMenuRows; ++i) s.rows[i] = rd(at + 4 + i);
-        at += 4 + kMenuRows;
+        for (unsigned i = 0; i < kMenuRows; ++i) s.values[i] = rd(at + 4 + kMenuRows + i);
+        s.arrows[0] = rd(at + 4 + 2 * kMenuRows);
+        s.arrows[1] = rd(at + 5 + 2 * kMenuRows);
+        at += kMenuSelectWords;
         r.selects.push_back(s);
     }
     return true;

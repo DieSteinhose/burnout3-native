@@ -6,8 +6,11 @@
 #include "hud.h"
 
 #include <cmath>
+#include <atomic>
+#include <map>
 #include <cstring>
 #include <algorithm>
+#include <chrono>
 #include <array>
 #include <cctype>
 #include <cstdlib>
@@ -143,6 +146,20 @@ void hud_anchor_markers(HudFrame& hf, const std::vector<HudAnchorRef>& refs) {
     }
 }
 
+std::size_t HudDecoder::track_loaded() {
+    std::size_t n = 0;
+    ++stretch_;
+    for (auto it = textures.begin(); it != textures.end();) {
+        const auto u = used_.find(it->first);
+        if (u != used_.end() && u->second + 2 >= stretch_) { ++it; continue; }
+        if (u != used_.end()) used_.erase(u);
+        it = textures.erase(it);
+        ++n;
+    }
+    if (n) ++textures_version;   // feedthread: the render side's copy follows
+    return n;
+}
+
 std::shared_ptr<const HudFrame> HudDecoder::decode(const Image& im, std::shared_ptr<const HudFrame> prev,
                                                    const std::vector<HudAnchorRef>* refs) {
     std::uint8_t head[16];
@@ -155,17 +172,28 @@ std::shared_ptr<const HudFrame> HudDecoder::decode(const Image& im, std::shared_
     HudFrame& hf = *out;
     hf.serial = serial;
     hf.missed = rd32(head + 12);
+    {   // popupelim: the objects POP-UPS Hidden keeps ('HPK1')
+        std::uint8_t k[32];
+        if (im.read(kHostPopupKeepBase, k, 32) && rd32(k) == 0x314B5048U)
+            for (int i = 0; i < 6; ++i) hf.popup_keep[std::size_t(i)] = rd32(k + 8 + 4 * i);
+    }
 
     Gs gs;
     float offx = 0, offy = 0;   // _gGsOffsetXYXY (pixels)
     int pass_ox = 0, pass_oy = 0;   // gsoff1: the current pass's origin (Begin's scissor)
-    std::deque<std::pair<std::uint32_t, int>> pending;   // SetTexture calls whose TEX0 writes are still ahead
+    std::deque<std::pair<std::uint32_t, int>> pending;   // SetTexture calls whose TEX0 writes are still ahead (16-byte events:
+                                                         // paired by order)
+    // perfhud (audit §2.3): 24-byte events say where their TEX0 lands (this frame's batch, the quadword of its A+D):
+    // paired by that position; B3_HUD_TEX0_CHECK=1 (dev) pairs by order too and counts where the two disagree
+    std::map<std::uint64_t, std::pair<std::uint32_t, int>> tex_at;
+    bool positional = false;
+    std::uint32_t batch_no = 0, cur_q = 0;
+    static const bool tex0_check = [] { const char* e = std::getenv("B3_HUD_TEX0_CHECK"); return e && *e == '1'; }();
     std::pair<std::uint32_t, int> ident{0, -1};          // the raster the current TEX0 belongs to
     std::pair<std::uint32_t, int> deferred{0, -2};       // a cache texture taking effect after the next batch (-2: none)
     bool tex0_unannounced = false;                       // font1: the current TEX0 came with no SetTexture event
-    // perf (2026-11-12): the GS memory (4 MB, zeroed) only when a new texture is decoded (it used to be built for every
-    // decoded frame: a 4 MB allocation and fill per tick on the live renderer's frame loop); one per call, as before
-    std::unique_ptr<b3asset::GsMemory> gsmem;
+    // perf (2026-11-12): the GS memory (4 MB) only when a new texture is decoded; gsdecode: made once and kept (gsmem_)
+    std::unique_ptr<b3asset::GsMemory>& gsmem = gsmem_;
     // hud2: the object whose callback wrote the bytes being interpreted; object events since the last batch switch it
     // at their byte offset in the next batch (the callback's first write goes there)
     int cur_object = -1;
@@ -180,6 +208,7 @@ std::shared_ptr<const HudFrame> HudDecoder::decode(const Image& im, std::shared_
     std::vector<std::pair<std::uint32_t, int>> marker_switches;
     std::size_t next_marker = 0;
     auto at_byte = [&](std::uint32_t b) {
+        cur_q = b >> 4;   // (perfhud: the quadword being interpreted)
         while (next_switch < switches.size() && switches[next_switch].first <= b) cur_object = switches[next_switch++].second;
         while (next_marker < marker_switches.size() && marker_switches[next_marker].first <= b) cur_marker = marker_switches[next_marker++].second;
     };
@@ -194,6 +223,7 @@ std::shared_ptr<const HudFrame> HudDecoder::decode(const Image& im, std::shared_
         key = fnv(h + 0xA8, 0x20, key);
         key = fnv(reinterpret_cast<const std::uint8_t*>(&r), 4, key);
         key = fnv(reinterpret_cast<const std::uint8_t*>(&pal), 4, key) | 1ULL;
+        used_[key] = stretch_;   // (readfix N16: kept while used in one of the last two stretches)
         if (textures.count(key)) return key;
         auto t = std::make_shared<HudTexture>();
         t->raster = r;
@@ -221,6 +251,20 @@ std::shared_ptr<const HudFrame> HudDecoder::decode(const Image& im, std::shared_
             }
         }
         textures[key] = t;
+        ++textures_version;   // feedthread
+        {   // (diagnostics, readfix N16: $B3_HUD_TEX_LOG=1 -- the decoded 2D textures kept, their count and bytes, a line a minute
+            // as the map grows, and at each 50th; nothing is ever let go of them)
+            static const int log = [] { const char* e = std::getenv("B3_HUD_TEX_LOG"); return e && (*e == '1' || *e == '2') ? *e - '0' : 0; }();
+            static auto last = std::chrono::steady_clock::now() - std::chrono::minutes(2);
+            if (log == 2 || (log && (std::chrono::steady_clock::now() - last >= std::chrono::minutes(1) || textures.size() % 50 == 0))) {   // (2: each one)
+                last = std::chrono::steady_clock::now();
+                std::size_t bytes = 0, raw = 0;
+                for (const auto& [k, v] : textures) if (v) bytes += v->rgba.size() + v->original.size();
+                for (const auto& [k, v] : picture_raw_) raw += v.size();
+                std::fprintf(stderr, "[hud] textures kept: %zu, %.1f MB; pictures %zu (%.1f MB raw)\n", textures.size(), double(bytes) / 1048576.0,
+                             picture_raw_.size(), double(raw) / 1048576.0);
+            }
+        }
         return key;
     };
     auto set_texture_state = [&]() {
@@ -364,9 +408,30 @@ std::shared_ptr<const HudFrame> HudDecoder::decode(const Image& im, std::shared_
         case 0x04: case 0x05: case 0x0C: case 0x0D: kick(v); break;   // XYZF2 / XYZ2 (and the no-kick forms, treated alike)
         case 0x06: {
             gs.tex0 = v;
-            const bool announced = !pending.empty();
-            if (announced) { ident = pending.front(); pending.pop_front(); }
-            else ident = {0, -1};   // End / Suspend restoring RenderWare's texture: no draws follow
+            std::pair<std::uint32_t, int> by_order{0, -1};
+            const bool queued = !pending.empty();
+            if (queued) { by_order = pending.front(); pending.pop_front(); }
+            bool announced = queued;
+            if (positional) {   // perfhud: the SetTexture whose TEX0 is this one, by position
+                const auto it = tex_at.find(std::uint64_t(batch_no) << 32 | cur_q);
+                announced = it != tex_at.end();
+                ident = announced ? it->second : std::pair<std::uint32_t, int>{0, -1};
+                if (announced) tex_at.erase(it);
+                if (tex0_check) {   // (the check's tally, said once at exit)
+                    static std::atomic<unsigned long long> paired{0}, unpaired{0};
+                    static const bool told = [] { std::atexit([] { std::fprintf(stderr, "[hud] TEX0 pairing check: %llu TEX0 writes paired by position, %llu with none (RenderWare's own)\n", paired.load(), unpaired.load()); }); return true; }();
+                    (void)told;
+                    ++(announced ? paired : unpaired);
+                }
+                if (tex0_check && (queued != announced || (announced && by_order != ident))) {
+                    static unsigned long long diffs = 0;
+                    if (++diffs <= 20)
+                        std::fprintf(stderr, "[hud] TEX0 pairing: batch %u qw %u: by position %08X/%d, by order %08X/%d%s\n", batch_no, cur_q,
+                                     ident.first, ident.second, by_order.first, by_order.second, queued ? "" : " (none queued)");
+                }
+            } else {
+                ident = queued ? by_order : std::pair<std::uint32_t, int>{0, -1};   // End / Suspend restoring RenderWare's texture: no draws follow
+            }
             set_texture_state();
             tex0_unannounced = !announced;
             break;
@@ -465,6 +530,10 @@ std::shared_ptr<const HudFrame> HudDecoder::decode(const Image& im, std::shared_
             // whether SetTexture flushes first; 8-byte events (early hud1 captures) only queue
             std::uint32_t c8c = 1, flush = 0;
             if (n >= 16) { c8c = rd32(p + 8); flush = rd32(p + 12); }
+            if (n >= 24) {   // perfhud: where its TEX0 lands (none: 0xFFFFFFFF, the cache case below)
+                positional = true;
+                if (rd32(p + 20) != 0xFFFFFFFFU) tex_at[std::uint64_t(rd32(p + 16)) << 32 | rd32(p + 20)] = {rd32(p), int(rd32(p + 4))};
+            }
             if (c8c == 0 && int(rd32(p + 4)) <= 0) {
                 // a texture-cache raster without a palette: RenderWare sets TEX0 outside the Gt2d buffer, right after
                 // SetTexture's flush of what is pending (the next batch when a flush follows) [C asm 0x219B30..0x219B74]
@@ -491,6 +560,7 @@ std::shared_ptr<const HudFrame> HudDecoder::decode(const Image& im, std::shared_
             } else if (kind == kEvBatch && n >= 4) {
                 run_batch(p + 4, std::min<std::uint32_t>(rd32(p), (n - 4) / 16));
             }
+            ++batch_no;   // (perfhud: this frame's next batch)
             at_byte(~0U);   // object events past the batch's end (nothing written yet): current from here
             switches.clear();
             next_switch = 0;
@@ -768,7 +838,7 @@ std::vector<bool> hud_mosaic_tiles(const HudFrame& f) {
         }
         if (b.x1 - b.x0 > 0.5f && b.y1 - b.y0 > 0.5f) boxes.push_back(b);
     }
-    // Fable's review: a bar of pieces (the loading screen's loading_bars 30..140 + 140..640 in rows) meets side to side
+    // review: a bar of pieces (the loading screen's loading_bars 30..140 + 140..640 in rows) meets side to side
     // too; a picture's tiles are different textures (its numbered parts) and also meet a tile above or below.
     std::vector<bool> side(n, false), stacked(n, false);
     for (std::size_t i = 0; i < boxes.size(); ++i)
@@ -1154,6 +1224,42 @@ bool hud_thumbnail_name(const std::string& n) {   // paint2 (paint3: one or two 
            std::all_of(n.begin(), n.begin() + 4, [](char c) { return c >= 'A' && c <= 'Z'; });
 }
 
+HostRecordsBoard host_records_board_decode(const Image& im) {   // records3
+    std::uint8_t b[64];
+    HostRecordsBoard r;
+    if (!im.read(kHostRecordsBoardBase, b, 64) || rd32(b) != 0x31425248U) return r;   // 'HRB1'
+    r.opacity = std::uint8_t(std::min<std::uint32_t>(rd32(b + 8), 255U));
+    r.boards = rd32(b + 12);
+    std::size_t n = 0;
+    while (n < 47 && b[16 + n]) ++n;
+    r.title.assign(reinterpret_cast<const char*>(b + 16), n);
+    return r;
+}
+HostTrackShowroom host_track_showroom_decode(const Image& im) {   // trackroom
+    std::uint8_t b[64];
+    HostTrackShowroom r;
+    if (!im.read(kHostTrackShowroomBase, b, 64) || rd32(b) != 0x31535448U) return r;   // 'HTS1'
+    std::size_t n = 0;
+    while (n < 44 && b[16 + n]) ++n;
+    r.route.assign(reinterpret_cast<const char*>(b + 16), n);
+    r.stage = std::uint64_t(rd32(b + 8)) | std::uint64_t(rd32(b + 12)) << 32;
+    r.loading = (rd32(b + 60) & 1U) != 0;   // seamless
+    r.prefetch_only = (rd32(b + 60) & 2U) != 0;   // perfprefetch
+    return r;
+}
+HostAchievement host_achievement_decode(const Image& im) {   // records5
+    std::uint8_t b[128];
+    HostAchievement r;
+    if (!im.read(kHostAchievementBase, b, 128) || rd32(b) != 0x31434148U) return r;   // 'HAC1'
+    r.opacity = std::uint8_t(std::min<std::uint32_t>(rd32(b + 8), 255U));
+    std::size_t n = 0;
+    while (n < 111 && b[16 + n]) ++n;
+    const std::string t(reinterpret_cast<const char*>(b + 16), n);
+    const std::size_t bar = t.find('|');
+    r.header = bar == std::string::npos ? std::string() : t.substr(0, bar);
+    r.title = bar == std::string::npos ? t : t.substr(bar + 1);
+    return r;
+}
 HostRaceTime host_race_time_decode(const Image& im) {   // todrace
     std::uint8_t head[16];
     HostRaceTime r;
@@ -1161,9 +1267,16 @@ HostRaceTime host_race_time_decode(const Image& im) {   // todrace
     r.race = std::uint8_t(std::min<std::uint32_t>(rd32(head + 8) & 0xFFU, 4U));   // (weather: 3 rain, 4 night rain)
     r.game_options = std::uint8_t(rd32(head + 8) >> 9 & 3U);    // gameopts: the race's GAMEPLAY options
     r.label_choice = std::uint8_t(std::min<std::uint32_t>(rd32(head + 12) & 0xFFU, 2U));
+    r.choice = std::uint8_t(std::min<std::uint32_t>(rd32(head + 12) & 0xFFU, 4U));
     r.label_opacity = std::uint8_t(rd32(head + 12) >> 8 & 0xFFU);
     r.options = (rd32(head + 12) >> 16) | (rd32(head + 8) >> 16) << 16;   // raceopts (options3: bits 16..31 in the race word)
     if (std::uint8_t hi[4]; im.read(kHostRaceTimeBase + 16, hi, 4)) r.options |= std::uint64_t(rd32(hi)) << 32;   // options3: 32..63
+    if (std::uint8_t w5[4]; im.read(kHostRaceTimeBase + 20, w5, 4)) {
+        r.traffic_check = std::uint8_t(rd32(w5) & 3U);   // tcfix
+        r.nemesis_slot = std::int8_t(int(rd32(w5) >> 2 & 0xFU) - 1);   // nemesis (nemesis_rules.h nemesis_word): -1 none
+        r.chosen_paints = std::uint16_t(rd32(w5) >> 8 & 0xFFFFU);   // wtcolours
+        r.nemesis_banner = (rd32(w5) & 0x40U) != 0;
+    }
     return r;
 }
 
@@ -1177,6 +1290,26 @@ HostGear host_gear_decode(const Image& im) {   // gearbox
     return r;
 }
 
+std::string host_wait_decode(const Image& im) {   // online waits
+    std::uint8_t b[80];
+    if (!im.read(kHostWaitBase, b, 80) || rd32(b) != 0x31545748U || rd32(b + 8) == 0) return std::string();   // 'HWT1'
+    std::size_t n = 0;
+    while (n < 64 && b[16 + n]) ++n;
+    return std::string(reinterpret_cast<const char*>(b + 16), n);
+}
+
+HostFriendDots host_friend_dots_decode(const Image& im) {   // online3
+    std::uint8_t b[32];
+    HostFriendDots r;
+    if (!im.read(kHostFriendDotsBase, b, 32) || rd32(b) != 0x31444648U) return r;   // 'HFD1'
+    r.rows = std::uint8_t(std::min<std::uint32_t>(rd32(b + 8), 8U));
+    r.start = (rd32(b + 12) & 1U) != 0;
+    r.online = (rd32(b + 12) & 2U) != 0;
+    r.shared = (rd32(b + 12) & 4U) != 0;
+    for (int i = 0; i < r.rows; ++i) r.colour[i] = std::uint8_t(std::min<std::uint8_t>(b[16 + i], 3));
+    return r;
+}
+
 HostHealth host_health_decode(const Image& im) {   // gh37
     std::uint8_t head[16];
     HostHealth r;
@@ -1185,6 +1318,30 @@ HostHealth host_health_decode(const Image& im) {   // gh37
         float h = 1.0f;
         std::memcpy(&h, head + 8 + 4 * p, 4);
         r.health[p] = std::isfinite(h) ? std::clamp(h, 0.0f, 1.0f) : 1.0f;
+    }
+    r.valid = true;
+    return r;
+}
+
+HostTakedown host_takedown_decode(const Image& im) {   // takedowncam
+    std::uint8_t b[80];
+    HostTakedown r;
+    if (!im.read(kHostTakedownBase, b, 80) || rd32(b) != 0x314B5448U) return r;   // 'HTK1'
+    r.crashing = b[8];
+    for (int p = 0; p < 2; ++p) {
+        const std::uint8_t* q = b + 16 + 32 * p;
+        HostTakedown::Player& o = r.p[p];
+        float t = -1.0f;
+        std::memcpy(&t, q + 4, 4);
+        o.active = q[0] == 1 && std::isfinite(t) && t >= 0.0f && rd32(q + 8) != 0 && rd32(q + 12) != 0;
+        if (rd32(q + 8) == 0 || rd32(q + 12) == 0) continue;   // (none; active 0 with the cars: the lingering cars after the end)
+        o.kind = std::uint8_t(std::min<std::uint8_t>(q[1], 2));
+        o.timer = o.active ? t : -1.0f;
+        o.victim = rd32(q + 8);
+        o.attacker = rd32(q + 12);
+        std::uint16_t l[4];
+        std::memcpy(l, q + 16, 8);
+        o.victim_lane = l[0], o.victim_seg = l[1], o.attacker_lane = l[2], o.attacker_seg = l[3];
     }
     r.valid = true;
     return r;
@@ -1249,7 +1406,7 @@ std::shared_ptr<const b3live::MenuRecord> host_menu_decode(const Image& im, std:
     if (!im.read(b3live::kHostMenuBase, head, 16) || rd32(head) != b3live::kMenuMagic) return prev;
     if (prev && prev->serial == rd32(head + 4)) return prev;
     const std::uint32_t n = std::min<std::uint32_t>(rd32(head + 12), b3live::kMenuSelects);
-    std::vector<std::uint8_t> b(16 + std::size_t(n) * (4 + b3live::kMenuRows) * 4);
+    std::vector<std::uint8_t> b(16 + std::size_t(n) * b3live::kMenuSelectWords * 4);
     if (!im.read(b3live::kHostMenuBase, b.data(), b.size())) return prev;
     auto r = std::make_shared<b3live::MenuRecord>();
     if (!b3live::menu_record_parse(b.data(), b.size(), *r)) return prev;

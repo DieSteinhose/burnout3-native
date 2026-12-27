@@ -255,6 +255,24 @@ inline bool is_foreign(const void* p) { return (reinterpret_cast<std::uintptr_t>
 // window otherwise, which nothing reads)
 inline bool g_note_bounce = false;
 void note_bounce_open(std::uint32_t bytes, const void* site);
+void note_bounce_kind(const void* site, const char* type, std::uint32_t need, bool on_stack, bool is_char);   // perfA (experiment)
+// perfA (audit §3.1, dev): B3_BOUNCE_GUARD=after|before -- a ptr_arg window keeps today's bytes, but is placed so the
+// object's end (after) or start (before) is a page boundary and the page past it is protected: a callee's access
+// outside the object faults, is logged (site, pointee, size, offset, read / write) and the page opened. Linux only.
+struct GuardWin {
+    gaddr sp_saved = 0, frame = 0, win = 0;   // the guest sp before, the frame's low end, the window's start
+    std::uint32_t n = 0;                      // the window's bytes
+    const std::uint8_t* host = nullptr;       // the host bytes the window copies (n from here)
+    std::uint8_t* before = nullptr;           // the window as it opened (n)
+    std::uint8_t* under = nullptr;            // the guest bytes the frame covered (sp_saved - frame)
+    int slot = -1;
+};
+int bounce_guard();   // 0 off, 1 after, 2 before
+void watch_vblank(std::uint64_t vblank);   // dev: B3_WATCH_AT=<VBlank> arms B3_WATCH_WRITE when that VBlank starts
+gaddr guard_open(GuardWin& w, const std::uint8_t* h, std::uint32_t need, std::uint32_t lead, std::uint32_t n,
+                 const char* type, const void* site, std::uint32_t align);
+void guard_share(gaddr g, std::uint32_t need);   // a pointer sharing an open window: its bytes are not "outside"
+void guard_close(GuardWin& w, bool write_back);
 struct BounceSite { const void* site; std::uint64_t opens; std::uint32_t max_bytes; };
 std::vector<BounceSite> bounce_sites();   // most opens first
 }  // namespace detail
@@ -336,15 +354,89 @@ inline void add_cost(std::uint32_t instructions) { backend().add_cost(instructio
 // `nested_calls` counts calls that arrived this way (they never pass a dispatcher). docs/decomp-on-host.md, "Calls".
 struct CallArgs;
 struct CallResult;
+// perf (fast path, 2026-12-19): the dispatch generation -- changed by everything a call's route depends on: the table
+// (set_native_overrides), a row's switch (RowFlag), a hook's relink (hook_table), the watch / oracle hooks and the
+// call counting (call.h RouteState). A call site with a constant address keeps its decision while it stands.
+inline std::atomic<std::uint32_t> g_native_override_gen{1};
+inline std::uint32_t native_override_gen() { return g_native_override_gen.load(std::memory_order_acquire); }
+inline void dispatch_changed() { g_native_override_gen.fetch_add(1, std::memory_order_acq_rel); }
+// A global a call's route depends on (the watch / oracle hooks and targets, the call counting): read as a T; every
+// assignment changes the dispatch generation (the only way to write it)
+template <class T>
+class RouteState {
+public:
+    constexpr RouteState(T v = T{}) noexcept : v_(v) {}
+    RouteState(const RouteState&) = delete;
+    RouteState& operator=(const RouteState&) = delete;
+    operator T() const noexcept { return v_; }
+    T get() const noexcept { return v_; }
+    RouteState& operator=(T v) noexcept { v_ = v; dispatch_changed(); return *this; }
+private:
+    T v_;
+};
+// A row's on / off switch. Every write goes through here and changes the dispatch generation, so a call site's kept
+// decision can never outlive a switch (there is no other way to write it).
+class RowFlag {
+public:
+    constexpr RowFlag(bool on = true) noexcept : on_(on) {}
+    RowFlag(const RowFlag&) = delete;
+    RowFlag& operator=(const RowFlag&) = delete;
+    bool load(std::memory_order o = std::memory_order_seq_cst) const noexcept { return on_.load(o); }
+    operator bool() const noexcept { return load(); }
+    void store(bool on, std::memory_order o = std::memory_order_seq_cst) noexcept { on_.store(on, o); dispatch_changed(); }
+    RowFlag& operator=(bool on) noexcept { store(on); return *this; }
+private:
+    std::atomic<bool> on_;
+};
 struct NativeOverride {
     gaddr address;
     void (*entry)(const CallArgs&, CallResult&);
     std::uint32_t cost;                          // guest instructions reported per call (static, as the thunk's)
-    std::atomic<bool>* enabled;
+    RowFlag* enabled;                            // (perf fast path: written only through RowFlag)
     std::atomic<std::uint64_t>* nested_calls;
+    // perfA (audit §3.1, batch A): the generated function's direct entry (call.h "direct calls"): its canonical
+    // signature's exact code (0: none), which pointer slots must be guest addresses, and the row's own entry -- a hook
+    // above the row replaces `entry`, never `generated`, so entry != generated is "a hook sits on this address"
+    const void* direct = nullptr;
+    std::uint64_t plan = 0;
+    std::uint32_t gmask = 0;
+    void (*generated)(const CallArgs&, CallResult&) = nullptr;
 };
 void set_native_overrides(const NativeOverride* table, std::size_t count);
-const NativeOverride* native_override(gaddr function);   // null: none, or switched off
+// vcallcache (2026-12-19): native_override's answer kept per address in a small direct-mapped cache, for the calls whose
+// address is known only at run time (vcalls, function pointers: ~1.3% of gameplay was the lookup -- the call into
+// host.cpp, the index, the row, its flag). A slot is one word, so it never tears between host threads: the dispatch
+// generation it was found at (32 bits), the row's index + 1 (31 bits; 0: nothing kept) and whether the row was switched
+// on. A hit is a slot of the current generation whose row is at the address asked; the answer is native_override's at
+// that generation, `enabled` included (a row's switch is a RowFlag: every write changes the generation, as does
+// set_native_overrides). An address with no row is not kept (its call takes the ABI path anyway).
+namespace detail {
+inline std::atomic<const NativeOverride*> g_override_rows{nullptr};   // set_native_overrides' table
+inline constexpr unsigned kOverrideCacheBits = 10;
+inline std::atomic<std::uint64_t> g_override_cache[1u << kOverrideCacheBits] = {};
+inline unsigned override_cache_slot(gaddr a) { return ((a >> 2) * 0x9E3779B1u) >> (32 - kOverrideCacheBits); }
+const NativeOverride* native_override_fill(gaddr function, std::uint32_t gen);
+}  // namespace detail
+inline const NativeOverride* native_override(gaddr function) {   // null: none, or switched off
+    const std::uint32_t g = native_override_gen();
+    const std::uint64_t w = detail::g_override_cache[detail::override_cache_slot(function)].load(std::memory_order_relaxed);
+    const std::uint32_t i = static_cast<std::uint32_t>(w) >> 1;
+    if (static_cast<std::uint32_t>(w >> 32) == g && i != 0) [[likely]] {
+        const NativeOverride* n = detail::g_override_rows.load(std::memory_order_relaxed) + (i - 1);
+        if (n->address == function) [[likely]] return (w & 1u) != 0 ? n : nullptr;
+    }
+    return detail::native_override_fill(function, g);
+}
+// perf (row cache, after perfcalls 2026-12-16): the table's row at `function` whether switched on or not (null: none).
+// A call site with a constant address (guest_fn: call.h SiteRow) keeps it and checks `enabled` itself at each call, so
+// the lookup (the 4 MB index, the row, its flag: three dependent loads) runs once per site and table, not once per
+// call; native_override_gen() changes whenever set_native_overrides replaces the table (a kept row is looked up again).
+const NativeOverride* native_override_row(gaddr function);
+// perfcalls (2026-12-16): NativeOverride::nested_calls counted only when a tool reads them (native_boot's table of entered
+// functions, test_calls); off, a dispatched call is not counted (an atomic add on its own cache line at each of ~12,000
+// calls a VBlank)
+inline RouteState<bool> g_count_nested{false};   // (perf fast path: a direct call is refused while counting)
+inline void set_count_nested(bool on) { g_count_nested = on; }
 
 // FNV-1a 64 of `len` bytes: the key a replacement is registered under (Override::code_fnv1a64, over the
 // original function's code bytes, b3host/call.h). Computed from orig/SLUS_210.50 at build time or from guest RAM at

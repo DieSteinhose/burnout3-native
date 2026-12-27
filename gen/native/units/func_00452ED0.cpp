@@ -230,14 +230,15 @@ using namespace b3gen_func_00452ED0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00452ED0(b3host::gp<void> a0, unsigned int a1, int a2, b3host::gp<void> a3) { return b3host::gp<void>(func_00452ED0(a0.cast<void>(), a1, a2, a3.cast<signed char>())); }
 static const bool b3reg_0_00452ED0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int, int, signed char *) -> decltype(func_00452ED0(std::declval<void *>(), std::declval<unsigned int>(), std::declval<int>(), std::declval<signed char *>()))>(&func_00452ED0)), 0x00452ED0u);   // native2: callback address
+const void* b3direct_00452ED0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; return b3host::hptr(func_00452ED0(a0.cast<void>(), a1, a2, a3.cast<signed char>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00154A30_5::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_this<decltype(vfunc_9C())>(this, offsetof(UnkStruct_00154A30_5, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
+inline auto UnkStruct_00154A30_5::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_direct<decltype(vfunc_9C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00154A30_5, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00452ED0[] = {
-    B3_NATIVE_ROW("func_00452ED0", 0x00452ED0u, 1200u, b3gen_00452ED0, matched),
+    B3_NATIVE_ROW_D("func_00452ED0", 0x00452ED0u, 1200u, b3gen_00452ED0, matched, b3direct_00452ED0, "PIIP:P"),
 };

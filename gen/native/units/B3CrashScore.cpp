@@ -107,24 +107,30 @@ extern "C" void Update__13CB3CrashScoreFv()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003CCE90(b3host::gp<void> self, int a0, int a1) { self.cast<CB3CrashScore>()->AddCrashScore(static_cast<ECrashModePickupType>(a0), a1); }
+void b3direct_003CCE90(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<CB3CrashScore>()->AddCrashScore(static_cast<ECrashModePickupType>(a0), a1); }
 int b3gen_003CCFB0(b3host::gp<void> a0, unsigned char a1, unsigned char a2) { return func_003CCFB0(a0.cast<UnkStruct_003CCFB0>(), a1, a2); }
 static const bool b3reg_0_003CCFB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003CCFB0 *, unsigned char, unsigned char) -> decltype(func_003CCFB0(std::declval<UnkStruct_003CCFB0 *>(), std::declval<unsigned char>(), std::declval<unsigned char>()))>(&func_003CCFB0)), 0x003CCFB0u);   // native2: callback address
+std::uint64_t b3direct_003CCFB0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); const unsigned char a2 = b3host::detail::from_image<unsigned char>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_003CCFB0(a0.cast<UnkStruct_003CCFB0>(), a1, a2))); }
 int b3gen_003CD080(b3host::gp<void> a0, int a1) { return GetTotalPickupScore__13CB3CrashScoreFi(a0.cast<UnkStruct_003CD080>(), a1); }
 static const bool b3reg_0_003CD080 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003CD080 *, int) -> decltype(GetTotalPickupScore__13CB3CrashScoreFi(std::declval<UnkStruct_003CD080 *>(), std::declval<int>()))>(&GetTotalPickupScore__13CB3CrashScoreFi)), 0x003CD080u);   // native2: callback address
+std::uint64_t b3direct_003CD080(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(GetTotalPickupScore__13CB3CrashScoreFi(a0.cast<UnkStruct_003CD080>(), a1))); }
 void b3gen_003CD5E0() { Destruct__13CB3CrashScoreFv(); }
 static const bool b3reg_0_003CD5E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Destruct__13CB3CrashScoreFv())>(&Destruct__13CB3CrashScoreFv)), 0x003CD5E0u);   // native2: callback address
+void b3direct_003CD5E0() { Destruct__13CB3CrashScoreFv(); }
 void b3gen_003CD5F0() { Release__13CB3CrashScoreFv(); }
 static const bool b3reg_0_003CD5F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Release__13CB3CrashScoreFv())>(&Release__13CB3CrashScoreFv)), 0x003CD5F0u);   // native2: callback address
+void b3direct_003CD5F0() { Release__13CB3CrashScoreFv(); }
 void b3gen_003CD600() { Update__13CB3CrashScoreFv(); }
 static const bool b3reg_0_003CD600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Update__13CB3CrashScoreFv())>(&Update__13CB3CrashScoreFv)), 0x003CD600u);   // native2: callback address
+void b3direct_003CD600() { Update__13CB3CrashScoreFv(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashScore[] = {
-    B3_NATIVE_ROW("AddCrashScore__13CB3CrashScoreF20ECrashModePickupTypei", 0x003CCE90u, 72u, b3gen_003CCE90, matched),
-    B3_NATIVE_ROW("func_003CCFB0", 0x003CCFB0u, 208u, b3gen_003CCFB0, matched),
-    B3_NATIVE_ROW("GetTotalPickupScore__13CB3CrashScoreFi", 0x003CD080u, 180u, b3gen_003CD080, matched),
-    B3_NATIVE_ROW("Destruct__13CB3CrashScoreFv", 0x003CD5E0u, 8u, b3gen_003CD5E0, matched),
-    B3_NATIVE_ROW("Release__13CB3CrashScoreFv", 0x003CD5F0u, 8u, b3gen_003CD5F0, matched),
-    B3_NATIVE_ROW("Update__13CB3CrashScoreFv", 0x003CD600u, 8u, b3gen_003CD600, matched),
+    B3_NATIVE_ROW_D("AddCrashScore__13CB3CrashScoreF20ECrashModePickupTypei", 0x003CCE90u, 72u, b3gen_003CCE90, matched, b3direct_003CCE90, "PII:V"),
+    B3_NATIVE_ROW_D("func_003CCFB0", 0x003CCFB0u, 208u, b3gen_003CCFB0, matched, b3direct_003CCFB0, "PII:I"),
+    B3_NATIVE_ROW_D("GetTotalPickupScore__13CB3CrashScoreFi", 0x003CD080u, 180u, b3gen_003CD080, matched, b3direct_003CD080, "PI:I"),
+    B3_NATIVE_ROW_D("Destruct__13CB3CrashScoreFv", 0x003CD5E0u, 8u, b3gen_003CD5E0, matched, b3direct_003CD5E0, ":V"),
+    B3_NATIVE_ROW_D("Release__13CB3CrashScoreFv", 0x003CD5F0u, 8u, b3gen_003CD5F0, matched, b3direct_003CD5F0, ":V"),
+    B3_NATIVE_ROW_D("Update__13CB3CrashScoreFv", 0x003CD600u, 8u, b3gen_003CD600, matched, b3direct_003CD600, ":V"),
 };

@@ -90,9 +90,10 @@ using namespace b3gen_CacheGameParams__26CB3OnlineOptimatchMenuPageFi;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0037B5C0(b3host::gp<void> a0, int a1) { return CacheGameParams__26CB3OnlineOptimatchMenuPageFi(a0.cast<UnkStruct_0037B5C0>(), a1); }
 static const bool b3reg_0_0037B5C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0037B5C0 *, int) -> decltype(CacheGameParams__26CB3OnlineOptimatchMenuPageFi(std::declval<UnkStruct_0037B5C0 *>(), std::declval<int>()))>(&CacheGameParams__26CB3OnlineOptimatchMenuPageFi)), 0x0037B5C0u);   // native2: callback address
+std::uint64_t b3direct_0037B5C0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(CacheGameParams__26CB3OnlineOptimatchMenuPageFi(a0.cast<UnkStruct_0037B5C0>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CacheGameParams__26CB3OnlineOptimatchMenuPageFi[] = {
-    B3_NATIVE_ROW("CacheGameParams__26CB3OnlineOptimatchMenuPageFi", 0x0037B5C0u, 252u, b3gen_0037B5C0, matched),
+    B3_NATIVE_ROW_D("CacheGameParams__26CB3OnlineOptimatchMenuPageFi", 0x0037B5C0u, 252u, b3gen_0037B5C0, matched, b3direct_0037B5C0, "GI:I"),
 };

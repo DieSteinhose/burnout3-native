@@ -51,9 +51,10 @@ using namespace b3gen_ezNetCnf_release_lib_libezctl_00345C20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00345C20(unsigned int a0, unsigned int a1, unsigned int a2, int a3) { return dmaIOP(a0, a1, a2, a3); }
 static const bool b3reg_0_00345C20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, unsigned int, int) -> decltype(dmaIOP(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<int>()))>(&dmaIOP)), 0x00345C20u);   // native2: callback address
+std::uint64_t b3direct_00345C20(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(dmaIOP(a0, a1, a2, a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ezNetCnf_release_lib_libezctl_00345C20[] = {
-    B3_NATIVE_ROW("dmaIOP", 0x00345C20u, 212u, b3gen_00345C20, matched),
+    B3_NATIVE_ROW_D("dmaIOP", 0x00345C20u, 212u, b3gen_00345C20, matched, b3direct_00345C20, "IIII:I"),
 };

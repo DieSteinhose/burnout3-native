@@ -60,6 +60,10 @@ struct CardSaveDirectory {
 // header). Empty (and *error set) when a name cannot be stored or the directories do not fit.
 std::vector<std::uint8_t> build_card_image(const std::vector<CardSaveDirectory>& directories,
                                            std::string* error = nullptr);
+// batch B (B1): the free space libmc2's card information reports for an image of this format, in KB (clusters):
+// the FAT's free allocatable clusters less the format's reserve (an empty card: 8000; libmc2's own count on today's
+// card -- the 100% profile 7919)
+std::uint32_t card_free_kb(const std::vector<std::uint8_t>& image);
 
 // A profile folder "<saves_root>/profile-<slot>" (slot 1..5): every
 // sub-folder not starting with '.', in name order, each read as load_save_folder. An absent folder is an empty card.
@@ -140,6 +144,15 @@ public:
         std::uint64_t probes = 0, page_reads = 0, page_writes = 0, block_erases = 0;
     };
     const Statistics& statistics() const { return stats_; }
+
+    // batch B (B1, card_service.h): the host save service writes whole files -- the card's new contents as an image
+    // (build_card_image of the changed directories), counted as one write, so ProfileCard sees the change as it sees the
+    // game's page writes
+    void replace_image(std::vector<std::uint8_t> image) {
+        image_ = std::move(image);
+        dirty_ = true;
+        ++stats_.page_writes;
+    }
 
 private:
     void detach_quietly();

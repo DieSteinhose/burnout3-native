@@ -82,14 +82,17 @@ extern "C" int func_0030CEC0(void *a0 /* passed by every caller, not read here *
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0030CE80(b3host::gp<void> a0) { return func_0030CE80(a0.cast<void>()); }
 static const bool b3reg_0_0030CE80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_0030CE80(std::declval<void *>()))>(&func_0030CE80)), 0x0030CE80u);   // native2: callback address
+std::uint64_t b3direct_0030CE80(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0030CE80(a0.cast<void>()))); }
 int b3gen_0030CEC0(b3host::gp<void> a0) { return func_0030CEC0(a0.cast<void>()); }
 static const bool b3reg_0_0030CEC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_0030CEC0(std::declval<void *>()))>(&func_0030CEC0)), 0x0030CEC0u);   // native2: callback address
+std::uint64_t b3direct_0030CEC0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0030CEC0(a0.cast<void>()))); }
 b3host::gp<void> b3gen_0030CE20(b3host::gp<void> self, b3host::gp<void> a0) { return b3host::gp<void>(self.cast<CB3MenuChoices>()->GetGameStageData(a0.cast<CB3StageDataStruct>())); }
+const void* b3direct_0030CE20(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::hptr(self.cast<CB3MenuChoices>()->GetGameStageData(a0.cast<CB3StageDataStruct>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuChoices[] = {
-    B3_NATIVE_ROW("func_0030CE80", 0x0030CE80u, 60u, b3gen_0030CE80, matched),
-    B3_NATIVE_ROW("func_0030CEC0", 0x0030CEC0u, 204u, b3gen_0030CEC0, matched),
-    B3_NATIVE_ROW("GetGameStageData__14CB3MenuChoicesFP18CB3StageDataStruct", 0x0030CE20u, 96u, b3gen_0030CE20, matched),
+    B3_NATIVE_ROW_D("func_0030CE80", 0x0030CE80u, 60u, b3gen_0030CE80, matched, b3direct_0030CE80, "P:I"),
+    B3_NATIVE_ROW_D("func_0030CEC0", 0x0030CEC0u, 204u, b3gen_0030CEC0, matched, b3direct_0030CEC0, "P:I"),
+    B3_NATIVE_ROW_D("GetGameStageData__14CB3MenuChoicesFP18CB3StageDataStruct", 0x0030CE20u, 96u, b3gen_0030CE20, matched, b3direct_0030CE20, "PP:P"),
 };

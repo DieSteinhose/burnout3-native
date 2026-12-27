@@ -244,27 +244,40 @@ using namespace b3gen_rwa_rwavirtualvoice;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00294DA0() { return b3host::gp<void>(RwaVirtualVoiceInterfaceUnregister()); }
 static const bool b3reg_0_00294DA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaVirtualVoiceInterfaceUnregister())>(&RwaVirtualVoiceInterfaceUnregister)), 0x00294DA0u);   // native2: callback address
+const void* b3direct_00294DA0() { return b3host::hptr(RwaVirtualVoiceInterfaceUnregister()); }
 b3host::gp<void> b3gen_00294DB0() { return b3host::gp<void>(RwaVirtualVoiceInterfaceRegister()); }
 static const bool b3reg_0_00294DB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaVirtualVoiceInterfaceRegister())>(&RwaVirtualVoiceInterfaceRegister)), 0x00294DB0u);   // native2: callback address
+const void* b3direct_00294DB0() { return b3host::hptr(RwaVirtualVoiceInterfaceRegister()); }
 void b3gen_00297930(b3host::gp<void> a0, b3host::gp<void> a1) { _rwaVirtualVoiceSetWave(a0.cast<RwaVirtualVoice>(), a1.cast<RwaWave>()); }
 static const bool b3reg_0_00297930 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoice *, RwaWave *) -> decltype(_rwaVirtualVoiceSetWave(std::declval<RwaVirtualVoice *>(), std::declval<RwaWave *>()))>(&_rwaVirtualVoiceSetWave)), 0x00297930u);   // native2: callback address
+void b3direct_00297930(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; _rwaVirtualVoiceSetWave(a0.cast<RwaVirtualVoice>(), a1.cast<RwaWave>()); }
 void b3gen_002979E0(b3host::gp<void> a0, int a1) { _rwaVirtualVoiceSetTrigger(a0.cast<RwaVirtualVoice>(), a1); }
 static const bool b3reg_0_002979E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoice *, RwBool) -> decltype(_rwaVirtualVoiceSetTrigger(std::declval<RwaVirtualVoice *>(), std::declval<RwBool>()))>(&_rwaVirtualVoiceSetTrigger)), 0x002979E0u);   // native2: callback address
+void b3direct_002979E0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); _rwaVirtualVoiceSetTrigger(a0.cast<RwaVirtualVoice>(), a1); }
 b3host::gp<void> b3gen_00297A30(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(func_00297A30(a0.cast<RwaObj>(), a1.cast<RwUInt32>())); }
 static const bool b3reg_0_00297A30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32 *) -> decltype(func_00297A30(std::declval<RwaObj *>(), std::declval<RwUInt32 *>()))>(&func_00297A30)), 0x00297A30u);   // native2: callback address
+const void* b3direct_00297A30(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(func_00297A30(a0.cast<RwaObj>(), a1.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_00297A40(b3host::gp<void> a0) { return b3host::gp<void>(_RwaVirtualVoiceStartExecute(a0.cast<RwaVirtualVoice>())); }
 static const bool b3reg_0_00297A40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoice *) -> decltype(_RwaVirtualVoiceStartExecute(std::declval<RwaVirtualVoice *>()))>(&_RwaVirtualVoiceStartExecute)), 0x00297A40u);   // native2: callback address
+const void* b3direct_00297A40(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_RwaVirtualVoiceStartExecute(a0.cast<RwaVirtualVoice>())); }
 void b3gen_00297AD0(b3host::gp<void> a0) { _RwaVirtualVoiceDestroy(a0.cast<RwaVirtualVoice>()); }
 static const bool b3reg_0_00297AD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoice *) -> decltype(_RwaVirtualVoiceDestroy(std::declval<RwaVirtualVoice *>()))>(&_RwaVirtualVoiceDestroy)), 0x00297AD0u);   // native2: callback address
+void b3direct_00297AD0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaVirtualVoiceDestroy(a0.cast<RwaVirtualVoice>()); }
 b3host::gp<void> b3gen_00297B20(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaVirtualVoiceCreate(a0.cast<RwaVirtualVoice>(), a1.cast<RwaObj>(), a2.cast<RwUInt32>())); }
 static const bool b3reg_0_00297B20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoice *, RwaObj *, RwUInt32 *) -> decltype(_RwaVirtualVoiceCreate(std::declval<RwaVirtualVoice *>(), std::declval<RwaObj *>(), std::declval<RwUInt32 *>()))>(&_RwaVirtualVoiceCreate)), 0x00297B20u);   // native2: callback address
+const void* b3direct_00297B20(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::hptr(_RwaVirtualVoiceCreate(a0.cast<RwaVirtualVoice>(), a1.cast<RwaObj>(), a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_00297BE0() { return b3host::gp<void>(RwaVirtualVoiceUnregister()); }
 static const bool b3reg_0_00297BE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaVirtualVoiceUnregister())>(&RwaVirtualVoiceUnregister)), 0x00297BE0u);   // native2: callback address
+const void* b3direct_00297BE0() { return b3host::hptr(RwaVirtualVoiceUnregister()); }
 void b3gen_00297C30(b3host::gp<void> a0) { _RwaVirtualVoiceRegisterCommon(a0.cast<RwaObjDef>()); }
 static const bool b3reg_0_00297C30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjDef *) -> decltype(_RwaVirtualVoiceRegisterCommon(std::declval<RwaObjDef *>()))>(&_RwaVirtualVoiceRegisterCommon)), 0x00297C30u);   // native2: callback address
+void b3direct_00297C30(const void* a0_d) { b3host::hp a0{a0_d}; _RwaVirtualVoiceRegisterCommon(a0.cast<RwaObjDef>()); }
 b3host::gp<void> b3gen_00297F00() { return b3host::gp<void>(RwaVirtualVoiceRegisterUsingInterface()); }
 static const bool b3reg_0_00297F00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaVirtualVoiceRegisterUsingInterface())>(&RwaVirtualVoiceRegisterUsingInterface)), 0x00297F00u);   // native2: callback address
+const void* b3direct_00297F00() { return b3host::hptr(RwaVirtualVoiceRegisterUsingInterface()); }
 b3host::gp<void> b3gen_00297FD0(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4) { return b3host::gp<void>(RwaVirtualVoiceCreate(a0, a1, a2, a3, a4)); }
 static const bool b3reg_0_00297FD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwUInt32) -> decltype(RwaVirtualVoiceCreate(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaVirtualVoiceCreate)), 0x00297FD0u);   // native2: callback address
+const void* b3direct_00297FD0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); return b3host::hptr(RwaVirtualVoiceCreate(a0, a1, a2, a3, a4)); }
 b3host::gp<void> b3gen_00298000() { return b3host::gp<void>(func_00298000()); }
 static const bool b3reg_0_00298000 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00298000())>(&func_00298000)), 0x00298000u);   // native2: callback address
+const void* b3direct_00298000() { return b3host::hptr(func_00298000()); }

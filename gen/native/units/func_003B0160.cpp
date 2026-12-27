@@ -64,10 +64,10 @@ static inline void func_003B0160_inl1(const CGt2dObject::CGt2dObjectSpace &space
     CGtV2d e = half * (s * d->field_C);
     b3host::GuestLocal<CGtV4d> b3_esc_colour(b3host::copy_init, space.mColour); CGtV4d &colour = *b3_esc_colour; /* decomp2host T31: escapes into guest memory */
     colour.SetW(colour.W() * (1.0f - d->field_8));
-    pos[0].Set(-e.X(), -e.Y());
-    pos[1].Set(e.X(), -e.Y());
-    pos[2].Set(-e.X(), e.Y());
-    pos[3].Set(e.X(), e.Y());
+    b3host::Seq{pos[0], -e.Y(), -e.X()}([&](auto&& b3o0_o, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    b3host::Seq{pos[1], -e.Y(), e.X()}([&](auto&& b3o1_o, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return b3o1_o.Set(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+    b3host::Seq{pos[2], e.Y(), -e.X()}([&](auto&& b3o2_o, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return b3o2_o.Set(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
+    b3host::Seq{pos[3], e.Y(), e.X()}([&](auto&& b3o3_o, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return b3o3_o.Set(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
     uv[0].Set(0.0f, 0.0f);                  // [C] retail 0x3B01C8..0x3B0200: batch +0x20..+0x3C = (0,0) (1,0) (0,1) (1,1)
     uv[1].Set(1.0f, 0.0f);
     uv[2].Set(0.0f, 1.0f);
@@ -124,17 +124,18 @@ using namespace b3gen_func_003B0160;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003B0160(b3host::gp<void> a0, b3host::gp<void> a1) { func_003B0160(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const UnkStruct_003B0160_data>()); }
 static const bool b3reg_0_003B0160 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGt2dObject::CGt2dObjectSpace &, const UnkStruct_003B0160_data *) -> decltype(func_003B0160(std::declval<const CGt2dObject::CGt2dObjectSpace &>(), std::declval<const UnkStruct_003B0160_data *>()))>(&func_003B0160)), 0x003B0160u);   // native2: callback address
+void b3direct_003B0160(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_003B0160(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const UnkStruct_003B0160_data>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00219C90u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__12Gt2dRendererFP10CGtTexture
+inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(p0)), 0x00219C90u>::call(p0); }   // SetTexture__12Gt2dRendererFP10CGtTexture
 static const bool b3reg_1_00219C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtTexture*) -> decltype(Gt2dRenderer::SetTexture(std::declval<CGtTexture*>()))>(&Gt2dRenderer::SetTexture)), 0x00219C90u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4))>(0x00218D00u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderTriStripFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderTriStripFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00218D00u>::call(p0, p1, p2, p3, p4); }   // RenderTriStripFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
 static const bool b3reg_3_00218D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderTriStripFlatTex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderTriStripFlatTex)), 0x00218D00u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003B0160[] = {
-    B3_NATIVE_ROW("func_003B0160", 0x003B0160u, 1800u, b3gen_003B0160, nonmatching),
+    B3_NATIVE_ROW_D("func_003B0160", 0x003B0160u, 1800u, b3gen_003B0160, nonmatching, b3direct_003B0160, "GG:V"),
 };

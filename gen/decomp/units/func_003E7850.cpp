@@ -139,3 +139,4 @@ using namespace b3gen_func_003E7850;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003E7850(b3host::gp<void> a0, int a1) { return GetBlockSize__16CB3MemoryManagerCF14EB3MemoryBlock(a0.cast<const UnkStruct_003E7850>(), a1); }
 static const bool b3reg_0_003E7850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const UnkStruct_003E7850 *, int) -> decltype(GetBlockSize__16CB3MemoryManagerCF14EB3MemoryBlock(std::declval<const UnkStruct_003E7850 *>(), std::declval<int>()))>(&GetBlockSize__16CB3MemoryManagerCF14EB3MemoryBlock)), 0x003E7850u);   // native2: callback address
+std::uint64_t b3direct_003E7850(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(GetBlockSize__16CB3MemoryManagerCF14EB3MemoryBlock(a0.cast<const UnkStruct_003E7850>(), a1))); }

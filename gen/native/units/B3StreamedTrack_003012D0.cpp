@@ -47,9 +47,10 @@ using namespace b3gen_B3StreamedTrack_003012D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003012D0(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_B3StreamedTrack_003012D0::CB3StreamedTrack>()->ComputeVehicleRenderData(a0.cast<CB3VehicleEssentialParams>(), ps2f(a1)); }
+void b3direct_003012D0(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3StreamedTrack_003012D0::CB3StreamedTrack>()->ComputeVehicleRenderData(a0.cast<CB3VehicleEssentialParams>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StreamedTrack_003012D0[] = {
-    B3_NATIVE_ROW("ComputeVehicleRenderData__16CB3StreamedTrackFP25CB3VehicleEssentialParamsf", 0x003012D0u, 108u, b3gen_003012D0, matched),
+    B3_NATIVE_ROW_D("ComputeVehicleRenderData__16CB3StreamedTrackFP25CB3VehicleEssentialParamsf", 0x003012D0u, 108u, b3gen_003012D0, matched, b3direct_003012D0, "GPF:V"),
 };

@@ -28,9 +28,10 @@ using namespace b3gen_B3HUDDPad2dObject_003D6BA0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D6BA0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { Prepare__18CB3HUDDPad2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(a0.cast<void>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>(), *a4.cast<::GtMathPs2::CGtV4d>()); }
 static const bool b3reg_0_003D6BA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, const CGtV2d &, const CGtV2d &, const CGtV2d &, const CGtV4d) -> decltype(Prepare__18CB3HUDDPad2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(std::declval<void *>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<const CGtV4d>()))>(&Prepare__18CB3HUDDPad2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d)), 0x003D6BA0u);   // native2: callback address
+void b3direct_003D6BA0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; Prepare__18CB3HUDDPad2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(a0.cast<void>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>(), *a4.cast<::GtMathPs2::CGtV4d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDDPad2dObject_003D6BA0[] = {
-    B3_NATIVE_ROW("Prepare__18CB3HUDDPad2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d", 0x003D6BA0u, 144u, b3gen_003D6BA0, matched),
+    B3_NATIVE_ROW_D("Prepare__18CB3HUDDPad2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d", 0x003D6BA0u, 144u, b3gen_003D6BA0, matched, b3direct_003D6BA0, "PGGGP:V"),
 };

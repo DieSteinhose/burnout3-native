@@ -158,9 +158,10 @@ using namespace b3gen_GetIrradiance__16CB3StreamedTrackFiQ29GtMathPs26CGtV3dP16C
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00301340(b3host::gp<void> self, int a0, b3host::gp<void> a1, b3host::gp<void> a2, float a3) { self.cast<b3gen_GetIrradiance__16CB3StreamedTrackFiQ29GtMathPs26CGtV3dP16CGtIrradianceMapf::CB3StreamedTrack>()->GetIrradiance(a0, *a1.cast<::GtMathPs2::CGtV3d>(), a2.cast<CGtIrradianceMap>(), ps2f(a3)); }
+void b3direct_00301340(const void* self_d, std::uint64_t a0_d, const void* a1_d, const void* a2_d, float a3) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_GetIrradiance__16CB3StreamedTrackFiQ29GtMathPs26CGtV3dP16CGtIrradianceMapf::CB3StreamedTrack>()->GetIrradiance(a0, *a1.cast<::GtMathPs2::CGtV3d>(), a2.cast<CGtIrradianceMap>(), ps2f(a3)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetIrradiance__16CB3StreamedTrackFiQ29GtMathPs26CGtV3dP16CGtIrradianceMapf[] = {
-    B3_NATIVE_ROW("GetIrradiance__16CB3StreamedTrackFiQ29GtMathPs26CGtV3dP16CGtIrradianceMapf", 0x00301340u, 1984u, b3gen_00301340, nonmatching),
+    B3_NATIVE_ROW_D("GetIrradiance__16CB3StreamedTrackFiQ29GtMathPs26CGtV3dP16CGtIrradianceMapf", 0x00301340u, 1984u, b3gen_00301340, nonmatching, b3direct_00301340, "GIPPF:V"),
 };

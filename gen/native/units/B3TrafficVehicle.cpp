@@ -119,30 +119,36 @@ void CB3TrafficVehicle::Construct()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00167D10(b3host::gp<void> a0) { func_00167D10(a0.cast<CB3TrafficVehicle>()); }
 static const bool b3reg_0_00167D10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3TrafficVehicle *) -> decltype(func_00167D10(std::declval<CB3TrafficVehicle *>()))>(&func_00167D10)), 0x00167D10u);   // native2: callback address
+void b3direct_00167D10(const void* a0_d) { b3host::hp a0{a0_d}; func_00167D10(a0.cast<CB3TrafficVehicle>()); }
 void b3gen_00173D30(b3host::gp<void> a0) { func_00173D30(a0.cast<CB3TrafficVehicle>()); }
 static const bool b3reg_0_00173D30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3TrafficVehicle *) -> decltype(func_00173D30(std::declval<CB3TrafficVehicle *>()))>(&func_00173D30)), 0x00173D30u);   // native2: callback address
+void b3direct_00173D30(const void* a0_d) { b3host::hp a0{a0_d}; func_00173D30(a0.cast<CB3TrafficVehicle>()); }
 int b3gen_001996D0(b3host::gp<void> self) { return self.cast<CB3TrafficVehicle>()->Prepare(); }
+std::uint64_t b3direct_001996D0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3TrafficVehicle>()->Prepare())); }
 void b3gen_00199710(b3host::gp<void> self) { self.cast<CB3TrafficVehicle>()->Construct(); }
+void b3direct_00199710(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficVehicle>()->Construct(); }
 void b3gen_00186810(b3host::gp<void> self) { self.cast<CB3TrafficVehicle>()->Release(); }
+void b3direct_00186810(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficVehicle>()->Release(); }
 void b3gen_00172000(b3host::gp<void> self) { self.cast<CB3TrafficVehicle>()->RemoveFromLanes(); }
+void b3direct_00172000(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficVehicle>()->RemoveFromLanes(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3TrafficAxle::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0015FA60u, b3host::ptr_arg(this)); }   // Prepare__14CB3TrafficAxleFv
-inline auto CB3TrafficAxle::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x0015FA00u, b3host::ptr_arg(this)); }   // Release__14CB3TrafficAxleFv
-inline auto CB3TrafficParam::RemoveFromTrafficLights() -> decltype(RemoveFromTrafficLights()) { return b3host::call_guest<decltype(RemoveFromTrafficLights())>(0x00161310u, b3host::ptr_arg(this)); }   // RemoveFromTrafficLights__15CB3TrafficParamFv
-inline auto CB3TrafficParam::Remove() -> decltype(Remove()) { return b3host::call_guest<decltype(Remove())>(0x001613B0u, b3host::ptr_arg(this)); }   // Remove__15CB3TrafficParamFv
-inline auto CB3TrafficSystem::AddToDeadTrafficParamList(CB3TrafficParam* p0) -> decltype(AddToDeadTrafficParamList(p0)) { return b3host::call_guest<decltype(AddToDeadTrafficParamList(p0))>(0x00163DD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddToDeadTrafficParamList__16CB3TrafficSystemFP15CB3TrafficParam
-inline auto CB3TrafficVehicle::ResetMemberVariables() -> decltype(ResetMemberVariables()) { return b3host::call_guest<decltype(ResetMemberVariables())>(0x00171E90u, b3host::ptr_arg(this)); }   // ResetMemberVariables__17CB3TrafficVehicleFv
+inline auto CB3TrafficAxle::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0015FA60u>::call(this); }   // Prepare__14CB3TrafficAxleFv
+inline auto CB3TrafficAxle::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x0015FA00u>::call(this); }   // Release__14CB3TrafficAxleFv
+inline auto CB3TrafficParam::RemoveFromTrafficLights() -> decltype(RemoveFromTrafficLights()) { return b3host::guest_fn<decltype(RemoveFromTrafficLights())(decltype(this)), 0x00161310u>::call(this); }   // RemoveFromTrafficLights__15CB3TrafficParamFv
+inline auto CB3TrafficParam::Remove() -> decltype(Remove()) { return b3host::guest_fn<decltype(Remove())(decltype(this)), 0x001613B0u>::call(this); }   // Remove__15CB3TrafficParamFv
+inline auto CB3TrafficSystem::AddToDeadTrafficParamList(CB3TrafficParam* p0) -> decltype(AddToDeadTrafficParamList(p0)) { return b3host::guest_fn<decltype(AddToDeadTrafficParamList(p0))(decltype(this), decltype(p0)), 0x00163DD0u>::call(this, p0); }   // AddToDeadTrafficParamList__16CB3TrafficSystemFP15CB3TrafficParam
+inline auto CB3TrafficVehicle::ResetMemberVariables() -> decltype(ResetMemberVariables()) { return b3host::guest_fn<decltype(ResetMemberVariables())(decltype(this)), 0x00171E90u>::call(this); }   // ResetMemberVariables__17CB3TrafficVehicleFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficVehicle[] = {
-    B3_NATIVE_ROW("func_00167D10", 0x00167D10u, 37836u, b3gen_00167D10, matched),
-    B3_NATIVE_ROW("func_00173D30", 0x00173D30u, 75704u, b3gen_00173D30, matched),
-    B3_NATIVE_ROW("Prepare__17CB3TrafficVehicleFv", 0x001996D0u, 56u, b3gen_001996D0, matched),
-    B3_NATIVE_ROW("Construct__17CB3TrafficVehicleFv", 0x00199710u, 52u, b3gen_00199710, matched),
-    B3_NATIVE_ROW("Release__17CB3TrafficVehicleFv", 0x00186810u, 52u, b3gen_00186810, matched),
-    B3_NATIVE_ROW("RemoveFromLanes__17CB3TrafficVehicleFv", 0x00172000u, 112u, b3gen_00172000, matched),
+    B3_NATIVE_ROW_D("func_00167D10", 0x00167D10u, 37836u, b3gen_00167D10, matched, b3direct_00167D10, "G:V"),
+    B3_NATIVE_ROW_D("func_00173D30", 0x00173D30u, 75704u, b3gen_00173D30, matched, b3direct_00173D30, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__17CB3TrafficVehicleFv", 0x001996D0u, 56u, b3gen_001996D0, matched, b3direct_001996D0, "P:I"),
+    B3_NATIVE_ROW_D("Construct__17CB3TrafficVehicleFv", 0x00199710u, 52u, b3gen_00199710, matched, b3direct_00199710, "P:V"),
+    B3_NATIVE_ROW_D("Release__17CB3TrafficVehicleFv", 0x00186810u, 52u, b3gen_00186810, matched, b3direct_00186810, "P:V"),
+    B3_NATIVE_ROW_D("RemoveFromLanes__17CB3TrafficVehicleFv", 0x00172000u, 112u, b3gen_00172000, matched, b3direct_00172000, "P:V"),
 };

@@ -44,9 +44,10 @@ using namespace b3gen_B3ScoreBonus_00368D60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00368D60(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { OnTailgate__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory(a0.cast<UnkStruct_00368D60>(), a1.cast<void>(), a2.cast<CB3ScoreCategory>()); }
 static const bool b3reg_0_00368D60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00368D60 *, void *, CB3ScoreCategory *) -> decltype(OnTailgate__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory(std::declval<UnkStruct_00368D60 *>(), std::declval<void *>(), std::declval<CB3ScoreCategory *>()))>(&OnTailgate__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory)), 0x00368D60u);   // native2: callback address
+void b3direct_00368D60(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; OnTailgate__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory(a0.cast<UnkStruct_00368D60>(), a1.cast<void>(), a2.cast<CB3ScoreCategory>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ScoreBonus_00368D60[] = {
-    B3_NATIVE_ROW("OnTailgate__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory", 0x00368D60u, 140u, b3gen_00368D60, matched),
+    B3_NATIVE_ROW_D("OnTailgate__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory", 0x00368D60u, 140u, b3gen_00368D60, matched, b3direct_00368D60, "PPP:V"),
 };

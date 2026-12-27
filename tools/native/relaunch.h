@@ -14,6 +14,8 @@
 #ifndef B3NATIVE_RELAUNCH_H
 #define B3NATIVE_RELAUNCH_H
 
+#include "own_env.h"   // readfix (R12, R48)
+
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -75,6 +77,7 @@ inline std::string windows_quote(const std::string& a) {
 // new process runs (the caller then ends this one).
 inline bool relaunch(const std::string& argv0, const std::vector<std::string>& args, int boot_to) {
     const std::string boot = std::to_string(relaunch_boot_to(boot_to));
+    own_env_drop();   // readfix (R12, R48): the variables this run filled itself (the renderer's, the clock): the new run makes its own
     std::printf("native_play: restart: the game started again (B3NATIVE_BOOT_TO=%s):", boot.c_str());
     for (const std::string& a : args) std::printf(" %s", a.c_str());
     std::printf("\n");

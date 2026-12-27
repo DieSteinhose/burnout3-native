@@ -131,3 +131,4 @@ using namespace b3gen_B3ConvexHull_002BA9F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BA9F0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3ConvexHull_002BA9F0::CB3ConvexHull>()->MakeBoxFromBoundingBox(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_002BA9F0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3ConvexHull_002BA9F0::CB3ConvexHull>()->MakeBoxFromBoundingBox(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>()); }

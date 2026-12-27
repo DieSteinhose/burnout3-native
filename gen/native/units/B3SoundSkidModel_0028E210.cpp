@@ -70,9 +70,10 @@ using namespace b3gen_B3SoundSkidModel_0028E210;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028E210(b3host::gp<void> self) { self.cast<b3gen_B3SoundSkidModel_0028E210::CB3SoundSkidModel>()->Release(); }
+void b3direct_0028E210(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundSkidModel_0028E210::CB3SoundSkidModel>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundSkidModel_0028E210[] = {
-    B3_NATIVE_ROW("Release__17CB3SoundSkidModelFv", 0x0028E210u, 204u, b3gen_0028E210, matched),
+    B3_NATIVE_ROW_D("Release__17CB3SoundSkidModelFv", 0x0028E210u, 204u, b3gen_0028E210, matched, b3direct_0028E210, "G:V"),
 };

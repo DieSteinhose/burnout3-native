@@ -329,3 +329,4 @@ using namespace b3gen_GtBuddiesPS2DirtySock;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0035F660(b3host::gp<void> a0) { return func_0035F660(a0.cast<void>()); }
 static const bool b3reg_0_0035F660 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_0035F660(std::declval<void *>()))>(&func_0035F660)), 0x0035F660u);   // native2: callback address
+std::uint64_t b3direct_0035F660(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0035F660(a0.cast<void>()))); }

@@ -125,14 +125,15 @@ using namespace b3gen_B3NetworkManager_002714C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002714C0(b3host::gp<void> self, bool a0) { return self.cast<b3gen_B3NetworkManager_002714C0::CB3NetworkManager>()->Prepare(a0); }
+std::uint64_t b3direct_002714C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3NetworkManager_002714C0::CB3NetworkManager>()->Prepare(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3NetworkManager_002714C0::CB3NetworkManager::PrepareForGameStart() -> decltype(PrepareForGameStart()) { return b3host::call_guest<decltype(PrepareForGameStart())>(0x0026DF70u, b3host::ptr_arg(this)); }   // PrepareForGameStart__17CB3NetworkManagerFv
+inline auto b3gen_B3NetworkManager_002714C0::CB3NetworkManager::PrepareForGameStart() -> decltype(PrepareForGameStart()) { return b3host::guest_fn<decltype(PrepareForGameStart())(decltype(this)), 0x0026DF70u>::call(this); }   // PrepareForGameStart__17CB3NetworkManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager_002714C0[] = {
-    B3_NATIVE_ROW("Prepare__17CB3NetworkManagerFb", 0x002714C0u, 620u, b3gen_002714C0, matched),
+    B3_NATIVE_ROW_D("Prepare__17CB3NetworkManagerFb", 0x002714C0u, 620u, b3gen_002714C0, matched, b3direct_002714C0, "PI:I"),
 };

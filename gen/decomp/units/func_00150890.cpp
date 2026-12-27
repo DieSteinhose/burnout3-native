@@ -39,8 +39,9 @@ using namespace b3gen_func_00150890;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00150890(b3host::gp<void> a0) { Release__12CB3PlayerCarFv(a0.cast<UnkStruct_00150890>()); }
 static const bool b3reg_0_00150890 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00150890 *) -> decltype(Release__12CB3PlayerCarFv(std::declval<UnkStruct_00150890 *>()))>(&Release__12CB3PlayerCarFv)), 0x00150890u);   // native2: callback address
+void b3direct_00150890(const void* a0_d) { b3host::hp a0{a0_d}; Release__12CB3PlayerCarFv(a0.cast<UnkStruct_00150890>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00150890::CB3CrashCombo::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x003642B0u, b3host::ptr_arg(this)); }   // Release__13CB3CrashComboFv
+inline auto b3gen_func_00150890::CB3CrashCombo::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x003642B0u>::call(this); }   // Release__13CB3CrashComboFv

@@ -45,15 +45,16 @@ using namespace b3gen_func_0013B090;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0013B090(b3host::gp<void> a0, b3host::ps2_ulong a1) { return static_cast<float>(func_0013B090(a0.cast<UnkStruct_0013B090>(), a1)); }
 static const bool b3reg_0_0013B090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0013B090 *, b3host::ps2_ulong) -> decltype(func_0013B090(std::declval<UnkStruct_0013B090 *>(), std::declval<b3host::ps2_ulong>()))>(&func_0013B090)), 0x0013B090u);   // native2: callback address
+float b3direct_0013B090(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); return static_cast<float>(func_0013B090(a0.cast<UnkStruct_0013B090>(), a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0013B090::CB3HardCodedTrackList::FindTrack(b3host::ps2_ulong p0) -> decltype(FindTrack(p0)) { return b3host::call_guest<decltype(FindTrack(p0))>(0x003EAB90u, b3host::stub_arg<decltype(p0)>(p0)); }   // FindTrack__21CB3HardCodedTrackListFUl
+inline auto b3gen_func_0013B090::CB3HardCodedTrackList::FindTrack(b3host::ps2_ulong p0) -> decltype(FindTrack(p0)) { return b3host::guest_fn<decltype(FindTrack(p0))(decltype(p0)), 0x003EAB90u>::call(p0); }   // FindTrack__21CB3HardCodedTrackListFUl
 static const bool b3reg_1_003EAB90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_func_0013B090::CB3HardCodedTrackList::FindTrack(std::declval<b3host::ps2_ulong>()))>(&b3gen_func_0013B090::CB3HardCodedTrackList::FindTrack)), 0x003EAB90u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0013B090[] = {
-    B3_NATIVE_ROW("func_0013B090", 0x0013B090u, 68u, b3gen_0013B090, matched),
+    B3_NATIVE_ROW_D("func_0013B090", 0x0013B090u, 68u, b3gen_0013B090, matched, b3direct_0013B090, "PI:F"),
 };

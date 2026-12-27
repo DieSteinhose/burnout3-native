@@ -93,10 +93,11 @@ using namespace b3gen_func_00130B00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00130B00(b3host::gp<void> a0) { return Prepare__15CB3DebugManagerFv(a0.cast<UnkStruct_00130B00>()); }
 static const bool b3reg_0_00130B00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00130B00 *) -> decltype(Prepare__15CB3DebugManagerFv(std::declval<UnkStruct_00130B00 *>()))>(&Prepare__15CB3DebugManagerFv)), 0x00130B00u);   // native2: callback address
+std::uint64_t b3direct_00130B00(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__15CB3DebugManagerFv(a0.cast<UnkStruct_00130B00>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00130B00::CB3AIDebug::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00275ED0u, b3host::ptr_arg(this)); }   // Prepare__10CB3AIDebugFv
-inline auto b3gen_func_00130B00::CB3TrafficDebug::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x002F0360u, b3host::ptr_arg(this)); }   // Prepare__15CB3TrafficDebugFv
-inline auto b3gen_func_00130B00::CB3PhysicsManagerDebug::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x002BECE0u, b3host::ptr_arg(this)); }   // Prepare__22CB3PhysicsManagerDebugFv
+inline auto b3gen_func_00130B00::CB3AIDebug::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00275ED0u>::call(this); }   // Prepare__10CB3AIDebugFv
+inline auto b3gen_func_00130B00::CB3TrafficDebug::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x002F0360u>::call(this); }   // Prepare__15CB3TrafficDebugFv
+inline auto b3gen_func_00130B00::CB3PhysicsManagerDebug::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x002BECE0u>::call(this); }   // Prepare__22CB3PhysicsManagerDebugFv

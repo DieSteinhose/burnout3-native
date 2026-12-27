@@ -88,3 +88,4 @@ using namespace b3gen_SetupCamera__18CB3SkyDomeRendererFff;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021DF80(float a0, float a1) { CB3SkyDomeRenderer::SetupCamera(ps2f(a0), ps2f(a1)); }
 static const bool b3reg_0_0021DF80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f, ps2f) -> decltype(CB3SkyDomeRenderer::SetupCamera(std::declval<ps2f>(), std::declval<ps2f>()))>(&CB3SkyDomeRenderer::SetupCamera)), 0x0021DF80u);   // native2: callback address
+void b3direct_0021DF80(float a0, float a1) { CB3SkyDomeRenderer::SetupCamera(ps2f(a0), ps2f(a1)); }

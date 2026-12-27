@@ -1,5 +1,6 @@
 // hdpack.cpp -- see hdpack.h
 #include "hdpack.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include "getmods.h"         // allowed_host, get_checked: GET MODS' own checks of each address
 #include "b3mod/archive.h"   // remove_tree: a folder removed without following a link
@@ -11,6 +12,8 @@
 #include <memory>
 #include <system_error>
 #include <vector>
+#include <chrono>   // N9
+#include <thread>   // N9
 
 namespace b3launcher::hdpack {
 
@@ -103,7 +106,7 @@ std::uint64_t free_bytes(const fs::path& dir) {
 
 std::string space_problem(std::uint64_t avail, std::uint64_t need) {
     if (!avail || avail >= need + kSpareBytes) return {};
-    return "not enough free space on that disk (" + mb(need + kSpareBytes) + " needed, " + mb(avail) + " free)";
+    return b3settings::fill("not enough free space on that disk ({} needed, {} free)", {mb(need + kSpareBytes), mb(avail)});
 }
 
 Result download(const fs::path& install, const Options& o) {
@@ -111,7 +114,7 @@ Result download(const fs::path& install, const Options& o) {
     std::error_code ec;
     fs::create_directories(install, ec);
     if (!fs::is_directory(install, ec)) {
-        r.why = "cannot create the folder " + b3io::u8string(install);
+        r.why = b3settings::fill("cannot create the folder {}", {b3io::u8string(install)});
         return r;
     }
     const fs::path part = part_file(install, o.sha256);
@@ -134,7 +137,7 @@ Result download(const fs::path& install, const Options& o) {
     if (have < o.bytes) {
         File f(b3io::fopen(part, have ? "ab" : "wb"), std::fclose);
         if (!f) {
-            r.why = "cannot write " + b3io::u8string(part);
+            r.why = b3settings::fill("cannot write {}", {b3io::u8string(part)});
             return r;
         }
         bool too_large = false, restarted = false, write_failed = false;
@@ -174,23 +177,23 @@ Result download(const fs::path& install, const Options& o) {
             return r;
         }
         if (write_failed || !closed) {
-            r.why = "cannot write " + b3io::u8string(part) + " (is the disk full?)";
+            r.why = b3settings::fill("cannot write {} (is the disk full?)", {b3io::u8string(part)});
             r.kept = part_bytes(install, o.sha256);
             return r;
         }
         if (!resp.ok) {
-            r.why = "the download stopped (" + (resp.error.empty() ? std::string("no answer") : resp.error) + ")";
+            r.why = b3settings::fill("the download stopped ({})", {resp.error.empty() ? std::string("no answer") : resp.error});
             r.kept = part_bytes(install, o.sha256);
             return r;
         }
         if (resp.status == 416) fs::remove(part, ec);   // (a part the server does not know: started over next time)
         if (resp.status != 200 && resp.status != 206) {
-            r.why = "the download failed (HTTP " + std::to_string(resp.status) + ")";
+            r.why = b3settings::fill("the download failed (HTTP {})", {std::to_string(resp.status)});
             r.kept = part_bytes(install, o.sha256);
             return r;
         }
         if (have != o.bytes) {
-            r.why = "the download ended early (" + mb(have) + " of " + mb(o.bytes) + ")";
+            r.why = b3settings::fill("the download ended early ({} of {})", {mb(have), mb(o.bytes)});
             r.kept = part_bytes(install, o.sha256);
             return r;
         }
@@ -203,7 +206,7 @@ Result download(const fs::path& install, const Options& o) {
         return r;
     }
     if (sum.empty()) {
-        r.why = "cannot read " + b3io::u8string(part);
+        r.why = b3settings::fill("cannot read {}", {b3io::u8string(part)});
         r.kept = part_bytes(install, o.sha256);
         return r;
     }
@@ -224,7 +227,7 @@ Result unpack(const fs::path& archive, const fs::path& install, const Options& o
     sevenzip::Archive a;
     std::string why;
     if (!sevenzip::read(archive, a, &why, o.limits)) {
-        r.why = "the pack cannot be unpacked: " + why;
+        r.why = b3settings::fill("the pack cannot be unpacked: {}", {why});
         return r;
     }
     if (const std::string w = space_problem(o.free ? o.free(install) : free_bytes(install), a.total); !w.empty()) {
@@ -251,13 +254,13 @@ Result unpack(const fs::path& archive, const fs::path& install, const Options& o
     if (!sevenzip::extract(archive, a, staging, so, &why, &cancelled)) {
         b3mod::remove_tree(staging);
         r.cancelled = cancelled;
-        if (!cancelled) r.why = "the pack could not be unpacked: " + why;
+        if (!cancelled) r.why = b3settings::fill("the pack could not be unpacked: {}", {why});
         return r;
     }
     const fs::path src = staging / kFolderName;
     if (!fs::is_directory(src, ec)) {
         b3mod::remove_tree(staging);
-        r.why = std::string("the archive has no ") + kFolderName + " folder";
+        r.why = b3settings::fill("the archive has no {} folder", {kFolderName});
         return r;
     }
     if (o.progress) {
@@ -265,21 +268,36 @@ Result unpack(const fs::path& archive, const fs::path& install, const Options& o
         pr.step = Step::kPlacing;
         o.progress(pr);
     }
+    // N9: a folder rename on Windows fails while any file in it is open -- an antivirus or the search indexer opening one
+    // of the ~7,800 files just unpacked: tried again for 2 s (as the updater's own moves), not the whole unpack thrown away
+    auto rename_retry = [](const fs::path& from, const fs::path& to, std::error_code& e) {
+        for (int attempt = 0;; ++attempt) {
+            fs::rename(from, to, e);
+            if (!e) return;
+#ifdef _WIN32
+            if (attempt < 20) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                continue;
+            }
+#endif
+            return;
+        }
+    };
     b3mod::remove_tree(old);
     const bool had = fs::exists(fs::symlink_status(target, ec));
     if (had) {
-        fs::rename(target, old, ec);
+        rename_retry(target, old, ec);
         if (ec) {
             b3mod::remove_tree(staging);
-            r.why = "the pack's folder " + b3io::u8string(target) + " could not be replaced (is a file in it open?)";
+            r.why = b3settings::fill("the pack's folder {} could not be replaced (is a file in it open?)", {b3io::u8string(target)});
             return r;
         }
     }
-    fs::rename(src, target, ec);
+    rename_retry(src, target, ec);
     if (ec) {
-        if (had) fs::rename(old, target, ec);
+        if (had) rename_retry(old, target, ec);
         b3mod::remove_tree(staging);
-        r.why = "the pack could not be put in place in " + b3io::u8string(install);
+        r.why = b3settings::fill("the pack could not be put in place in {}", {b3io::u8string(install)});
         return r;
     }
     b3mod::remove_tree(old);

@@ -80,16 +80,17 @@ using namespace b3gen_B3BuddyDisplayComponent_00366440;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00366440(b3host::gp<void> self, bool a0) { return self.cast<b3gen_B3BuddyDisplayComponent_00366440::CB3BuddyDisplayComponent>()->SetFocus(a0); }
+std::uint64_t b3direct_00366440(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3BuddyDisplayComponent_00366440::CB3BuddyDisplayComponent>()->SetFocus(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3BuddyDisplayComponent_00366440::CB3Panel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, unsigned int p3, b3host::ps2f p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4))>(0x003808A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUif
-inline auto b3gen_B3BuddyDisplayComponent_00366440::CGt2dObjectTable::GetRowSize(int p0) -> decltype(GetRowSize(p0)) { return b3host::call_guest<decltype(GetRowSize(p0))>(0x0033EF20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRowSize__16CGt2dObjectTableFi
-inline auto b3gen_B3BuddyDisplayComponent_00366440::CGt2dObjectTable::GetRowPos(int p0) -> decltype(GetRowPos(p0)) { return b3host::call_guest<decltype(GetRowPos(p0))>(0x0033EFF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRowPos__16CGt2dObjectTableFi
+inline auto b3gen_B3BuddyDisplayComponent_00366440::CB3Panel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, unsigned int p3, b3host::ps2f p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x003808A0u>::call(this, p0, p1, p2, p3, p4); }   // Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUif
+inline auto b3gen_B3BuddyDisplayComponent_00366440::CGt2dObjectTable::GetRowSize(int p0) -> decltype(GetRowSize(p0)) { return b3host::guest_fn<decltype(GetRowSize(p0))(decltype(this), decltype(p0)), 0x0033EF20u>::call(this, p0); }   // GetRowSize__16CGt2dObjectTableFi
+inline auto b3gen_B3BuddyDisplayComponent_00366440::CGt2dObjectTable::GetRowPos(int p0) -> decltype(GetRowPos(p0)) { return b3host::guest_fn<decltype(GetRowPos(p0))(decltype(this), decltype(p0)), 0x0033EFF0u>::call(this, p0); }   // GetRowPos__16CGt2dObjectTableFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BuddyDisplayComponent_00366440[] = {
-    B3_NATIVE_ROW("SetFocus__24CB3BuddyDisplayComponentFb", 0x00366440u, 284u, b3gen_00366440, matched),
+    B3_NATIVE_ROW_D("SetFocus__24CB3BuddyDisplayComponentFb", 0x00366440u, 284u, b3gen_00366440, matched, b3direct_00366440, "GI:I"),
 };

@@ -54,9 +54,10 @@ using namespace b3gen_func_00432160;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::ps2_ulong b3gen_00432160(b3host::gp<void> a0) { return func_00432160(a0.cast<UnkStruct_J>()); }
 static const bool b3reg_0_00432160 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_J *) -> decltype(func_00432160(std::declval<UnkStruct_J *>()))>(&func_00432160)), 0x00432160u);   // native2: callback address
+std::uint64_t b3direct_00432160(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(func_00432160(a0.cast<UnkStruct_J>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00432160::CB3HardCodedCrashStageList::GetCrashStageGtID(int p0) -> decltype(GetCrashStageGtID(p0)) { return b3host::call_guest<decltype(GetCrashStageGtID(p0))>(0x003E9520u, b3host::stub_arg<decltype(p0)>(p0)); }   // GetCrashStageGtID__26CB3HardCodedCrashStageListFi
+inline auto b3gen_func_00432160::CB3HardCodedCrashStageList::GetCrashStageGtID(int p0) -> decltype(GetCrashStageGtID(p0)) { return b3host::guest_fn<decltype(GetCrashStageGtID(p0))(decltype(p0)), 0x003E9520u>::call(p0); }   // GetCrashStageGtID__26CB3HardCodedCrashStageListFi
 static const bool b3reg_1_003E9520 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(b3gen_func_00432160::CB3HardCodedCrashStageList::GetCrashStageGtID(std::declval<int>()))>(&b3gen_func_00432160::CB3HardCodedCrashStageList::GetCrashStageGtID)), 0x003E9520u);   // native2: callback address

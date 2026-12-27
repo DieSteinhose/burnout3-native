@@ -109,6 +109,9 @@ int CB3BoostEffectParams::Prepare(CB3Burn* p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0030AAE0(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { func_0030AAE0(a0.cast<UnkStruct_0030AAE0>(), a1.cast<UnkStruct_0030AAE0_a1>(), a2); }
 static const bool b3reg_0_0030AAE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0030AAE0 *, UnkStruct_0030AAE0_a1 *, int) -> decltype(func_0030AAE0(std::declval<UnkStruct_0030AAE0 *>(), std::declval<UnkStruct_0030AAE0_a1 *>(), std::declval<int>()))>(&func_0030AAE0)), 0x0030AAE0u);   // native2: callback address
+void b3direct_0030AAE0(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); func_0030AAE0(a0.cast<UnkStruct_0030AAE0>(), a1.cast<UnkStruct_0030AAE0_a1>(), a2); }
 int b3gen_0030B530(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3BoostEffectParams>()->Prepare(a0.cast<CB3Burn>()); }
+std::uint64_t b3direct_0030B530(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3BoostEffectParams>()->Prepare(a0.cast<CB3Burn>()))); }
 float b3gen_0030B110(b3host::gp<void> a0) { return static_cast<float>(func_0030B110(a0.cast<UnkStruct_0030B110>())); }
 static const bool b3reg_0_0030B110 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0030B110 *) -> decltype(func_0030B110(std::declval<UnkStruct_0030B110 *>()))>(&func_0030B110)), 0x0030B110u);   // native2: callback address
+float b3direct_0030B110(const void* a0_d) { b3host::hp a0{a0_d}; return static_cast<float>(func_0030B110(a0.cast<UnkStruct_0030B110>())); }

@@ -103,3 +103,4 @@ using namespace b3gen_B3VehicleDeform_00461150;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00461150(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return self.cast<b3gen_B3VehicleDeform_00461150::CB3VehicleDeform>()->Prepare(a0.cast<CB3VehicleEssentialParams>(), a1.cast<CB3VehicleParams>()); }
+std::uint64_t b3direct_00461150(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3VehicleDeform_00461150::CB3VehicleDeform>()->Prepare(a0.cast<CB3VehicleEssentialParams>(), a1.cast<CB3VehicleParams>()))); }

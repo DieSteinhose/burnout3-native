@@ -198,9 +198,10 @@ using namespace b3gen_func_00225440;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_00225440(b3host::gp<void> a0, b3host::gp<void> a1, int a2, bool a3, int a4, int a5, unsigned int a6) { return func_00225440(a0.cast<CB3CameraData>(), *a1.cast<::GtMathPs2::CGtMatrix3x4>(), a2, a3, a4, a5, a6); }
 static const bool b3reg_0_00225440 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3CameraData *, CGtMatrix3x4, int, bool, int, int, unsigned int) -> decltype(func_00225440(std::declval<CB3CameraData *>(), std::declval<CGtMatrix3x4>(), std::declval<int>(), std::declval<bool>(), std::declval<int>(), std::declval<int>(), std::declval<unsigned int>()))>(&func_00225440)), 0x00225440u);   // native2: callback address
+std::uint64_t b3direct_00225440(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const bool a3 = b3host::detail::from_image<bool>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); const unsigned int a6 = b3host::detail::from_image<unsigned int>(a6_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_00225440(a0.cast<CB3CameraData>(), *a1.cast<::GtMathPs2::CGtMatrix3x4>(), a2, a3, a4, a5, a6))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00225440[] = {
-    B3_NATIVE_ROW("func_00225440", 0x00225440u, 1772u, b3gen_00225440, nonmatching),
+    B3_NATIVE_ROW_D("func_00225440", 0x00225440u, 1772u, b3gen_00225440, nonmatching, b3direct_00225440, "PPIIIII:I"),
 };

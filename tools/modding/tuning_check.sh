@@ -36,6 +36,9 @@ OUT=${2:-build/tuning_check}
 REF=${REF:-build/golden_ref}
 AT=${TUNE_AT:-21000}
 GRID=1-100000:100
+# every run with the golden reference's pins (baseline.sh's): REF's race and these runs then differ only by what they
+# change (without them the race's RAM parted from the reference at VBlank 19101 and the race shots differed)
+. tools/golden/pins.sh
 case $NP in /*) ;; *) NP=$PWD/$NP ;; esac
 case $OUT in /*) ;; *) OUT=$PWD/$OUT ;; esac
 fail() { echo "tuning_check: FAIL $*"; exit 1; }
@@ -54,6 +57,39 @@ run() {   # run <name> [VAR=value ...]: race_check into $OUT/<name>; its RAM has
   grep -o -e 'tuning: .* on [0-9]* variables\?' -e "tuning: car: .* on the player's car" "$OUT/$n/native_play.log" | sed 's/ (from the recording)//' > "$OUT/$n.edits.txt"
 }
 same() { cmp -s "$1" "$2"; }
+# The polls a run took its shots at: a recorded run ties them to the race's moments ("moments: shot 10700 taken at poll
+# 10671"), a playback (REPLAY / REPLAY_PAD) does not use moments; so the playbacks are given the recording's polls
+# (SHOTS, besides race_check's own 10700 and 11500 at their written polls), and same_shots <playback> <recording>
+# compares the playback's shots at those polls, named as the recording's, with the recording's (overlay views too)
+taken_polls() { grep -o 'moments: shot [0-9]* taken at poll [0-9]*' "$OUT/$1/native_play.log" | awk '{print $NF}' | paste -sd, -; }
+taken_pairs() { grep -o 'moments: shot [0-9]* taken at poll [0-9]*' "$OUT/$1/native_play.log" | awk '{print $3, $NF}'; }
+# close_shots <a list> <b shots.txt> <a's PNG folder> <b's PNG folder>: the same shots, each equal or within the golden's
+# lavapipe noise pass (compare.sh: <= 1 level per channel in <= 32 pixels inside one 32x32 patch, pngdiff.py --noise --
+# the software driver rounds a spark burst's additive blends differently now and then, more often under load). <a list>:
+# "<name> <hash> [<a's own file name>]" lines (a playback's shots named as the recording's).
+close_shots() {
+  local name ha own hb m
+  [ "$(wc -l < "$1")" = "$(wc -l < "$2")" ] || return 1
+  while read -r name ha own; do
+    hb=$(awk -v n="$name" '$1 == n { print $2 }' "$2")
+    [ -n "$hb" ] || return 1
+    [ "$ha" = "$hb" ] && continue
+    [ -f "$3/${own:-$name}" ] && [ -f "$4/$name" ] || return 1
+    m=$(python3 -I tools/golden/pngdiff.py --noise "$3/${own:-$name}" "$4/$name") || return 1
+    case $m in noise*) echo "tuning_check: $name: within the lavapipe noise pass ($m)" ;; *) return 1 ;; esac
+  done < "$1"
+}
+same_shots() {   # same_shots <playback shots.txt> <recording shots.txt> <recording run name> <playback run name>
+  local pairs; pairs=$(taken_pairs "$3")
+  if [ -z "$pairs" ]; then
+    same "$1" "$2" || close_shots "$1" "$2" "$OUT/$4/shots" "$OUT/$3/shots"
+    return
+  fi
+  awk -v P="$pairs" 'BEGIN { n = split(P, a, /[ \n]/); for (i = 1; i < n; i += 2) to[a[i + 1]] = a[i] }
+                     { split($1, f, "_"); if (f[2] in to) { own = $1; sub("^live_" f[2] "_", "live_" to[f[2]] "_", $1); print $1, $2, own } }' "$1" \
+    | sort > "$OUT/$4.mapped.txt"
+  cmp -s <(awk '{ print $1, $2 }' "$OUT/$4.mapped.txt") <(sort "$2") || close_shots "$OUT/$4.mapped.txt" "$2" "$OUT/$4/shots" "$OUT/$3/shots"
+}
 
 # reg: the registry, read only
 run reg B3NATIVE_TUNING=1 B3NATIVE_TUNE_LOG=1
@@ -63,7 +99,8 @@ echo "tuning_check: reg: ${COUNT:-no count line}"
 [ -n "$COUNT" ] || why="$why; reg: no registry count"
 if [ -f "$REF/race/ram.txt" ]; then
   same "$OUT/reg.ram.txt" "$REF/race/ram.txt" && echo "tuning_check: reg: RAM hashes equal to $REF (the console only reads)" || why="$why; reg: RAM differs from $REF/race"
-  same "$OUT/reg.shots.txt" "$REF/race/shots.txt" && echo "tuning_check: reg: shots equal to $REF" || why="$why; reg: shots differ from $REF/race"
+  { same "$OUT/reg.shots.txt" "$REF/race/shots.txt" || close_shots "$OUT/reg.shots.txt" "$REF/race/shots.txt" "$OUT/reg/shots" "$REF/race/shot_png"; } \
+    && echo "tuning_check: reg: shots equal to $REF" || why="$why; reg: shots differ from $REF/race"
 else
   echo "tuning_check: reg: no $REF/race (a golden baseline): the read-only comparison is skipped"
 fi
@@ -124,23 +161,26 @@ before_reg=$(awk -v at="$AT" '{split($2, a, ":"); if (a[1] + 0 < at) print}' "$O
 [ "$before" = "$before_reg" ] || why="$why; rec: RAM differs from reg before the edit"
 same "$OUT/rec.ram.txt" "$OUT/reg.ram.txt" && why="$why; rec: RAM equal to reg after the edit (it did nothing)"
 cp "$OUT/rec/pads.txt" "$OUT/rec.pads.txt"
-run pad REPLAY_PAD="$OUT/rec.pads.txt"
-run file REPLAY="$OUT/rec.b3replay"
+SP=$(taken_polls rec)
+run pad REPLAY_PAD="$OUT/rec.pads.txt" ${SP:+SHOTS=$SP}
+run file REPLAY="$OUT/rec.b3replay" ${SP:+SHOTS=$SP}
 for n in pad file; do
   r=""; s=""; e=""
   same "$OUT/$n.ram.txt" "$OUT/rec.ram.txt" && r=equal || { r=DIFFERENT; why="$why; $n: RAM differs from rec"; }
-  same "$OUT/$n.shots.txt" "$OUT/rec.shots.txt" && s=equal || { s=DIFFERENT; why="$why; $n: shots differ from rec"; }
+  same_shots "$OUT/$n.shots.txt" "$OUT/rec.shots.txt" rec "$n" && s=equal || { s=DIFFERENT; why="$why; $n: shots differ from rec"; }
   same "$OUT/$n.edits.txt" "$OUT/rec.edits.txt" && e=equal || { e=DIFFERENT; why="$why; $n: tuning edits differ from rec"; }
   echo "tuning_check: $n: $(wc -l < "$OUT/$n.ram.txt") RAM hashes $r, $(wc -l < "$OUT/$n.shots.txt") shots $s, $(wc -l < "$OUT/$n.edits.txt") tuning edits $e to rec's"
 done
 grep -h -o 'replay: [0-9]* of [0-9]* checkpoints matched; .*' "$OUT/file/native_play.log" | sed 's/^/tuning_check: file: /'
 
 # tunenav1 (the console's tabs and its car page): ui, a session driven through the F9 overlay itself (offscreen:
-# B3TUNE_OVERLAY_SCRIPT, the overlay's own key handling; polls are about VBlank / 2, and the race cars' physics register
-# at VBlank ~20800, poll ~10570): open it; E E E to the HANDLING tab (past CHANGED and MOST USED); Right Right into its
+# B3TUNE_OVERLAY_SCRIPT, the overlay's own key handling; native_play holds the game until the renderer has run each
+# action, so each runs on its own poll; the race cars' physics register at VBlank ~20707, poll ~10660 with the race's
+# moments: the script from poll 10690, after them -- it once began at 10590 and only worked while the renderer came to
+# it late): open it; E E E to the HANDLING tab (past CHANGED and MOST USED); Right Right into its
 # first section and the player's car; Right steps the first value; Q Q Q to YOUR CAR; Down, Left (the boost one step
 # down), Down x5 and Enter (FILL BOOST), Down and Enter (FREEZE DAMAGE on); E x4 to ENGINE & SPEED, Right Right Right
-# (its first value stepped). tunenav2, after the shot at 10700 (the overlay's pages with the edits in effect): Q Q Q to
+# (its first value stepped). tunenav2 (from poll 10820, after part 1 and the race shot at 10700): Q Q Q to
 # CHANGED (RESET ALL, YOUR CAR's FREEZE DAMAGE, the HANDLING value, the ENGINE & SPEED one), Down Down to the HANDLING
 # value, R (back to its default); Ctrl+R (RESET ALL asks), Escape (no: nothing reset); Ctrl+R, Enter (yes: the ENGINE &
 # SPEED value back, FREEZE DAMAGE off); close. The edits and resets reach native_play at its next VBlank (whichever
@@ -148,12 +188,12 @@ grep -h -o 'replay: [0-9]* of [0-9]* checkpoints matched; .*' "$OUT/file/native_
 # overlay's pages over the race shots (live_<poll>_<alpha>_tune<k>.png): k 0-14 the tabs, 15 HANDLING's first section,
 # 16 its player's car (the markers), 17 CHANGED with the RESET ALL question, 18 CHANGED with a controller's keys, 19
 # HANDLING's first section with a controller's keys, 20 a search
-UI="10590:open;10593:key:E;10596:key:E;10599:key:E;10602:key:Right;10605:key:Right;10608:key:Right"
-UI="$UI;10611:key:Q;10614:key:Q;10617:key:Q;10620:key:Down;10623:key:Left;10626:key:Down;10628:key:Down;10630:key:Down;10632:key:Down"
-UI="$UI;10634:key:Down;10637:key:Return;10640:key:Down;10643:key:Return"
-UI="$UI;10646:key:E;10649:key:E;10652:key:E;10655:key:E;10658:key:Right;10661:key:Right;10664:key:Right"
-UI="$UI;10720:key:Q;10723:key:Q;10726:key:Q;10730:key:Down;10733:key:Down;10736:key:R"
-UI="$UI;10750:key:R+ctrl;10754:key:Escape;10762:key:R+ctrl;10766:key:Return;10780:close"
+UI="10690:open;10693:key:E;10696:key:E;10699:key:E;10702:key:Right;10705:key:Right;10708:key:Right"
+UI="$UI;10711:key:Q;10714:key:Q;10717:key:Q;10720:key:Down;10723:key:Left;10726:key:Down;10728:key:Down;10730:key:Down;10732:key:Down"
+UI="$UI;10734:key:Down;10737:key:Return;10740:key:Down;10743:key:Return"
+UI="$UI;10746:key:E;10749:key:E;10752:key:E;10755:key:E;10758:key:Right;10761:key:Right;10764:key:Right"
+UI="$UI;10820:key:Q;10823:key:Q;10826:key:Q;10830:key:Down;10833:key:Down;10836:key:R"
+UI="$UI;10850:key:R+ctrl;10854:key:Escape;10862:key:R+ctrl;10866:key:Return;10880:close"
 UISHOTS="tab:0,tab:1,tab:2,tab:3,tab:4,tab:5,tab:6,tab:7,tab:8,tab:9,tab:10,tab:11,tab:12,tab:13,tab:14,tab:3/0,tab:3/0/0,tab:1+ask,tab:1+pad,tab:3/0+pad,search:mass"
 run ui B3NATIVE_TUNING=1 B3TUNE_OVERLAY_SCRIPT="$UI" B3TUNE_OVERLAY_SHOTS="$UISHOTS" B3TUNE_FAVOURITES="$OUT/ui.favourites.ini" RECORD_REPLAY="$OUT/ui.b3replay"
 U=$OUT/ui/native_play.log
@@ -178,12 +218,13 @@ echo "tuning_check: ui: $(grep -h -e '^\[b3tune\] reset' "$U" | tr '\n' ';' | cu
 echo "tuning_check: ui: $(ls "$OUT/ui/shots"/live_*_tune*.png 2>/dev/null | wc -l) overlay shots in $OUT/ui/shots"
 cp "$OUT/ui/pads.txt" "$OUT/ui.pads.txt"
 # (the replays draw the same overlay shots: the shots' draws are then the same sequence as ui's)
-run uipad REPLAY_PAD="$OUT/ui.pads.txt" B3NATIVE_TUNING=1 B3TUNE_OVERLAY_SHOTS="$UISHOTS"
-run uifile REPLAY="$OUT/ui.b3replay" B3NATIVE_TUNING=1 B3TUNE_OVERLAY_SHOTS="$UISHOTS"
+SP=$(taken_polls ui)
+run uipad REPLAY_PAD="$OUT/ui.pads.txt" B3NATIVE_TUNING=1 B3TUNE_OVERLAY_SHOTS="$UISHOTS" ${SP:+SHOTS=$SP}
+run uifile REPLAY="$OUT/ui.b3replay" B3NATIVE_TUNING=1 B3TUNE_OVERLAY_SHOTS="$UISHOTS" ${SP:+SHOTS=$SP}
 for n in uipad uifile; do
   r=""; s=""; e=""
   same "$OUT/$n.ram.txt" "$OUT/ui.ram.txt" && r=equal || { r=DIFFERENT; why="$why; $n: RAM differs from ui"; }
-  same "$OUT/$n.shots.txt" "$OUT/ui.shots.txt" && s=equal || { s=DIFFERENT; why="$why; $n: shots differ from ui"; }
+  same_shots "$OUT/$n.shots.txt" "$OUT/ui.shots.txt" ui "$n" && s=equal || { s=DIFFERENT; why="$why; $n: shots differ from ui"; }
   same "$OUT/$n.edits.txt" "$OUT/ui.edits.txt" && e=equal || { e=DIFFERENT; why="$why; $n: tuning edits differ from ui"; }
   echo "tuning_check: $n: $(wc -l < "$OUT/$n.ram.txt") RAM hashes $r, $(wc -l < "$OUT/$n.shots.txt") shots $s, $(wc -l < "$OUT/$n.edits.txt") edits $e to ui's"
 done

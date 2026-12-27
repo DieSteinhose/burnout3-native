@@ -284,9 +284,10 @@ using namespace b3gen_Update__18CB3BehaviourRotateFP9CGtCameraf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E5E40(b3host::gp<void> a0, b3host::gp<void> a1, float a2) { Update__18CB3BehaviourRotateFP9CGtCameraf(a0.cast<UnkStruct_002E5E40>(), a1.cast<UnkStruct_002E5E40_cam>(), ps2f(a2)); }
 static const bool b3reg_0_002E5E40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002E5E40 *, UnkStruct_002E5E40_cam *, ps2f) -> decltype(Update__18CB3BehaviourRotateFP9CGtCameraf(std::declval<UnkStruct_002E5E40 *>(), std::declval<UnkStruct_002E5E40_cam *>(), std::declval<ps2f>()))>(&Update__18CB3BehaviourRotateFP9CGtCameraf)), 0x002E5E40u);   // native2: callback address
+void b3direct_002E5E40(const void* a0_d, const void* a1_d, float a2) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; Update__18CB3BehaviourRotateFP9CGtCameraf(a0.cast<UnkStruct_002E5E40>(), a1.cast<UnkStruct_002E5E40_cam>(), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__18CB3BehaviourRotateFP9CGtCameraf[] = {
-    B3_NATIVE_ROW("Update__18CB3BehaviourRotateFP9CGtCameraf", 0x002E5E40u, 2228u, b3gen_002E5E40, nonmatching),
+    B3_NATIVE_ROW_D("Update__18CB3BehaviourRotateFP9CGtCameraf", 0x002E5E40u, 2228u, b3gen_002E5E40, nonmatching, b3direct_002E5E40, "PPF:V"),
 };

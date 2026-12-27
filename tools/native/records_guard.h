@@ -1,6 +1,6 @@
 // records_guard.h -- a race that keeps no game records (raceopts' races with their options, elim1's Single Event
 // Eliminator, heavyseries' heavyweight races, gameopts' mirrored / Crashbreaker races): CB3Records::Update called with no record kinds, the records left as a
-// race that set no record leaves them.
+// race that set no record leaves them. From records1 one wrapper makes the call for every feature (records_router.h).
 //
 // CB3Records::Update 0x3D1090(records 0x01EA7810, the record kinds, a flag) [C func_003D1090: a1 the kinds (0 returns at
 // once; 0x30 / 0x10 pick the crash tables), a2 only gates a second update; func_0042F0F0 passes (&D_01EA7810, +0x1C,
@@ -11,8 +11,8 @@
 // Crash event) the junction's, type 1 (0x10) or 2 and D_004E2EF0 = the stage's +0x68, as func_003D1090 sets them.
 //
 // A call the game makes with no kinds itself (integfix: e.g. a results page with none by design) goes straight through,
-// D_004E2EE0 / E8 / F0 as the game leaves them (type 3). Two guards on the same call (both hooks on 0x3D1090): the outer
-// one sets the values after the inner one passed the call through.
+// D_004E2EE0 / E8 / F0 as the game leaves them (type 3). (Before records1 each feature had its own guard on the call, the
+// outer one setting the values after the inner one passed it through; the router makes one call.)
 #ifndef B3NATIVE_RECORDS_GUARD_H
 #define B3NATIVE_RECORDS_GUARD_H
 

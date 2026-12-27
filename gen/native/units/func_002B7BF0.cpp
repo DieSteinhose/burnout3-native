@@ -64,9 +64,10 @@ using namespace b3gen_func_002B7BF0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_002B7BF0(b3host::gp<void> a0, unsigned char a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5) { return static_cast<float>(func_002B7BF0(a0.cast<int>(), a1, a2.cast<void>(), a3.cast<CGtPlane>(), *a4.cast<::GtMathPs2::CGtV3d>(), *a5.cast<::GtMathPs2::CGtV3d>())); }
 static const bool b3reg_0_002B7BF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int *, unsigned char, void *, CGtPlane *, CGtV3d, CGtV3d) -> decltype(func_002B7BF0(std::declval<int *>(), std::declval<unsigned char>(), std::declval<void *>(), std::declval<CGtPlane *>(), std::declval<CGtV3d>(), std::declval<CGtV3d>()))>(&func_002B7BF0)), 0x002B7BF0u);   // native2: callback address
+float b3direct_002B7BF0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d) { b3host::hp a0{a0_d}; const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; return static_cast<float>(func_002B7BF0(a0.cast<int>(), a1, a2.cast<void>(), a3.cast<CGtPlane>(), *a4.cast<::GtMathPs2::CGtV3d>(), *a5.cast<::GtMathPs2::CGtV3d>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002B7BF0[] = {
-    B3_NATIVE_ROW("func_002B7BF0", 0x002B7BF0u, 444u, b3gen_002B7BF0, nonmatching),
+    B3_NATIVE_ROW_D("func_002B7BF0", 0x002B7BF0u, 444u, b3gen_002B7BF0, nonmatching, b3direct_002B7BF0, "PIPPPP:F"),
 };

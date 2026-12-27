@@ -103,9 +103,10 @@ using namespace b3gen_UpdatePreSimulation__7CB3GameFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00132090(b3host::gp<void> self) { self.cast<b3gen_UpdatePreSimulation__7CB3GameFv::CB3Game>()->UpdatePreSimulation(); }
+void b3direct_00132090(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdatePreSimulation__7CB3GameFv::CB3Game>()->UpdatePreSimulation(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdatePreSimulation__7CB3GameFv[] = {
-    B3_NATIVE_ROW("UpdatePreSimulation__7CB3GameFv", 0x00132090u, 544u, b3gen_00132090, nonmatching),
+    B3_NATIVE_ROW_D("UpdatePreSimulation__7CB3GameFv", 0x00132090u, 544u, b3gen_00132090, nonmatching, b3direct_00132090, "P:V"),
 };

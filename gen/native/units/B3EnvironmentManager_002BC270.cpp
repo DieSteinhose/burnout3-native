@@ -30,9 +30,10 @@ using namespace b3gen_B3EnvironmentManager_002BC270;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BC270(b3host::gp<void> a0) { RenderClouds__21CB3EnvironmentManagerFv(a0.cast<UnkStruct_a165_em>()); }
 static const bool b3reg_0_002BC270 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a165_em *) -> decltype(RenderClouds__21CB3EnvironmentManagerFv(std::declval<UnkStruct_a165_em *>()))>(&RenderClouds__21CB3EnvironmentManagerFv)), 0x002BC270u);   // native2: callback address
+void b3direct_002BC270(const void* a0_d) { b3host::hp a0{a0_d}; RenderClouds__21CB3EnvironmentManagerFv(a0.cast<UnkStruct_a165_em>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EnvironmentManager_002BC270[] = {
-    B3_NATIVE_ROW("RenderClouds__21CB3EnvironmentManagerFv", 0x002BC270u, 56u, b3gen_002BC270, matched),
+    B3_NATIVE_ROW_D("RenderClouds__21CB3EnvironmentManagerFv", 0x002BC270u, 56u, b3gen_002BC270, matched, b3direct_002BC270, "P:V"),
 };

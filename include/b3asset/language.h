@@ -10,7 +10,8 @@
 // table given to the game is the disc's with its offsets in the US ids' order (us_order), cached in the user's folder.
 //
 // Codes seen on the discs: FR GE IT (Europe, SLES-52585), EN SP DU SW (Europe and Australia, SLES-52584), JA (Japan,
-// and Korea's table). JA is listed but not offered: the US game's fonts have no CJK glyphs.
+// and Korea's table). JA is offered only on the Japanese disc (jpdisc: the US game's fonts have no CJK glyphs; that
+// disc's program gives the game its own, b3asset/usprogram.h jp_fonts).
 //
 // Header-only on b3asset/discfs.h, so every program that reads the disc (native_play, the renderer, the launcher)
 // gets it without another object.
@@ -19,6 +20,7 @@
 
 #include <algorithm>
 #include "b3port/fileio.h"   // fsrobust: UTF-8 paths
+#include "b3asset/jp_program.h"   // jpdisc: the Japanese disc's font
 #include <atomic>
 #include <cctype>
 #include <cstdint>
@@ -27,10 +29,14 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <set>
+#include <mutex>
+#include <map>
 #include <string>
 #include <vector>
 
 #include "b3asset/discfs.h"
+#include "b3asset/disc_release.h"   // discfix (D3): own_text
 
 namespace b3asset::language {
 
@@ -45,38 +51,62 @@ inline std::string name_of(const std::string& code) {
     static const struct { const char* code; const char* name; } kNames[] = {
         {"US", "English (US)"}, {"EN", "English (UK)"}, {"FR", "Fran\xC3\xA7" "ais (French)"}, {"GE", "Deutsch (German)"},
         {"IT", "Italiano (Italian)"}, {"SP", "Espa\xC3\xB1" "ol (Spanish)"}, {"DU", "Nederlands (Dutch)"}, {"SW", "Svenska (Swedish)"},
-        {"JA", "Japanese"},
+        {"JA", "\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E (Japanese)"},
     };
     for (const auto& n : kNames)
         if (code == n.code) return n.name;
     return code;
 }
 
-// Whether the US game can show a language's text (its fonts cover the European tables' letters, not CJK).
-inline bool supported(const std::string& code) { return code != "JA"; }
+// saves160: a language's own name, for a sentence ("Fran\xC3\xA7" "ais", "Deutsch"): name_of's without the English in
+// brackets; the two Englishes keep theirs ("English (UK)", "English (US)"); an unknown code: itself
+inline std::string own_name(const std::string& code) {
+    const std::string n = name_of(code);
+    if (code == "EN" || code == "US") return n;
+    const std::size_t b = n.find(" (");
+    return b == std::string::npos ? n : n.substr(0, b);
+}
+
+// jpdisc: `disc` holds the Japanese program (SLPM_657.19), whose fonts the port gives the game
+inline bool japanese_program(const std::filesystem::path& disc) {
+    return !disc.empty() && !disc::resolve_ci(disc, jp::kName).empty();
+}
+// Whether the US game can show a language's text (its fonts cover the European tables' letters, not CJK; `japanese`:
+// with the Japanese disc's fonts, Japanese too).
+inline bool supported(const std::string& code, bool japanese = false) { return code != "JA" || japanese; }
 
 // i25lang: a European GLOBAL table (DATA/GLOBAL<code>.BIN) in the US game's ids. The table: u32 count at +0x08, the u32
 // offsets of the UTF-16 strings from +0x0C's position. Every European table seen (FR GE IT SP DU SW and the UK English,
 // SLES-52584 / 52585) has the US table's 4006 strings and one more, kPalInserted ("DISCONNECT"), before the US game's
 // 2871: the US id k is their k below it, k + 1 from it. `out`: the same file with its count the US one and its offsets
 // in the US order (the strings where they are). False (out untouched): another layout -- a table of the US count is
-// already in the US ids (out = it), any other is left as it is
+// already in the US ids (out = it), any other is left as it is.
+// discfix (review): a table of the European count is taken by its count and structure, whatever its 2871 says (a fan
+// translation translates "DISCONNECT" too); `known` (if given) says whether it is one of the inserted strings seen
+// (the European "DISCONNECT", the Japanese U+5207 U+65AD) -- for the log, not a condition
 constexpr std::uint32_t kUsGlobalCount = 4006, kPalInserted = 2871;
-inline bool us_order(const std::vector<std::uint8_t>& pal, std::uint32_t us_count, std::vector<std::uint8_t>& out) {
+inline bool us_order(const std::vector<std::uint8_t>& pal, std::uint32_t us_count, std::vector<std::uint8_t>& out, bool* known = nullptr) {
     auto u32 = [&](std::size_t o) {
         return std::uint32_t(pal[o]) | std::uint32_t(pal[o + 1]) << 8 | std::uint32_t(pal[o + 2]) << 16 | std::uint32_t(pal[o + 3]) << 24;
     };
     if (pal.size() < 0x10) return false;
     const std::uint32_t n = u32(8), table = u32(12);
     if (table < 0x10 || std::uint64_t(table) + 4ull * n > pal.size()) return false;
+    if (known) *known = true;
     if (n == us_count) { out = pal; return true; }
     if (us_count != kUsGlobalCount || n != us_count + 1) return false;
-    {   // (the inserted string is the untranslated "DISCONNECT" in every one: else another layout, left as it is)
+    {   // (the inserted string is the untranslated "DISCONNECT" in every European one -- jpdisc: the Japanese table's is
+        // translated, U+5207 U+65AD "disconnect"; another: a translation of the table, said in `known`)
         const std::size_t at = u32(table + 4 * std::size_t(kPalInserted));
-        static const char kWord[] = "DISCONNECT";
-        if (at + 2 * sizeof kWord > pal.size()) return false;
-        for (std::size_t i = 0; i < sizeof kWord; ++i)   // (its UTF-16 and the terminator)
-            if (pal[at + 2 * i] != std::uint8_t(kWord[i]) || pal[at + 2 * i + 1] != 0) return false;
+        auto is = [&](const std::u16string& w) {   // (its UTF-16 and the terminator)
+            if (at + 2 * (w.size() + 1) > pal.size()) return false;
+            for (std::size_t i = 0; i <= w.size(); ++i) {
+                const char16_t c = i < w.size() ? w[i] : u'\0';
+                if (pal[at + 2 * i] != std::uint8_t(c & 0xFF) || pal[at + 2 * i + 1] != std::uint8_t(c >> 8)) return false;
+            }
+            return true;
+        };
+        if (known) *known = is(u"DISCONNECT") || is(std::u16string{char16_t(0x5207), char16_t(0x65AD)});
     }
     out = pal;
     auto put = [&](std::size_t o, std::uint32_t v) { for (int k = 0; k < 4; ++k) out[o + std::size_t(k)] = std::uint8_t(v >> (8 * k)); };
@@ -84,6 +114,93 @@ inline bool us_order(const std::vector<std::uint8_t>& pal, std::uint32_t us_coun
     for (std::uint32_t k = 0; k < us_count; ++k) put(table + 4 * std::size_t(k), u32(table + 4 * std::size_t(k < kPalInserted ? k : k + 1)));
     put(table + 4 * std::size_t(us_count), 0);   // (the table's last slot, past the count: unused)
     return true;
+}
+
+// discfix (D1): what the game takes from a string table without a check (docs/modding/file-formats/strings.md): it loads
+// GLOBAL into a memory block of 0x41800 bytes and HEAD into one of 0x800 (a longer file is cut there), makes every
+// offset a pointer (0 a null one) and asks for ids 0..4005 / 0..10 with no range check. So a table is one the game can
+// take only when it is within its block, has those strings, and each of the `need` strings it asks for lies in it with
+// its 0x0000 end. No stricter than the game (discfix review): an offset of 0 (a null, for a string it never shows), an
+// odd one, the strings past `need` are its own business.
+constexpr std::uint32_t kUsHeadCount = 11;
+constexpr std::size_t kGlobalBlock = 0x41800, kHeadBlock = 0x800;
+inline bool table_ok(const std::vector<std::uint8_t>& t, std::uint32_t need, std::size_t block, std::string* why = nullptr) {
+    const auto fail = [&](const char* w) { if (why) *why = w; return false; };
+    auto u32 = [&](std::size_t o) {
+        return std::uint32_t(t[o]) | std::uint32_t(t[o + 1]) << 8 | std::uint32_t(t[o + 2]) << 16 | std::uint32_t(t[o + 3]) << 24;
+    };
+    if (t.size() < 0x10) return fail("too short for a string table");
+    if (t.size() > block) return fail("larger than the game's room for it");
+    const std::uint32_t n = u32(8), table = u32(12);
+    if (n < need) return fail("fewer strings than the game asks for");
+    if (std::uint64_t(table) + 4ull * n > t.size()) return fail("its list of strings runs past its end");
+    // (each byte position: whether a 0x0000 unit starts there or two, four... bytes on -- one pass, however the offsets
+    //  share text)
+    std::vector<bool> ends(t.size() + 2, false);
+    for (std::size_t b = t.size(); b-- > 0;) ends[b] = (b + 1 < t.size() && t[b] == 0 && t[b + 1] == 0) || ends[b + 2];
+    for (std::uint32_t k = 0; k < need; ++k) {
+        const std::size_t at = u32(table + 4 * std::size_t(k));
+        if (at == 0) continue;   // (a null: the game's own way for a string it never shows)
+        if (at >= t.size()) return fail("a string lies outside it");
+        if (!ends[at]) return fail("a string runs past its end");
+    }
+    return true;
+}
+
+// discfix (D1): a GLOBAL table (a disc's GLOBAL<code>.BIN, or a Korean disc's GLOBALUS.BIN) as the game gets it: in the
+// US ids (us_order), with the Japanese disc's font's fixes when `japanese_font` (japanese_font_fixed), checked
+// (table_ok). False (why says what; `out` then unspecified) for one the game cannot take. A HEAD table is the disc's
+// as it is: head_ok.
+inline std::vector<std::uint8_t> japanese_font_fixed(std::vector<std::uint8_t> t);
+// `note` (if given): set when its string 2871 is not one of the known inserted ones (a translated table, taken by its
+// count: us_order)
+inline bool game_global(const std::vector<std::uint8_t>& disc_table, bool japanese_font, std::vector<std::uint8_t>& out, std::string* why = nullptr,
+                        std::string* note = nullptr) {
+    bool known = true;
+    if (!us_order(disc_table, kUsGlobalCount, out, &known)) {
+        if (why) *why = "not a string table in a layout the port knows";
+        return false;
+    }
+    if (!known && note) *note = "its string 2871 is not \"DISCONNECT\" (a translated table): taken by its count, 2871 left out";
+    if (japanese_font) out = japanese_font_fixed(std::move(out));
+    return table_ok(out, kUsGlobalCount, kGlobalBlock, why);
+}
+inline bool head_ok(const std::vector<std::uint8_t>& head, std::string* why = nullptr) { return table_ok(head, kUsHeadCount, kHeadBlock, why); }
+
+// discfix (D1): a language's two tables at `root` (a disc or the imported folder) as the game would get them -- THE test
+// platform_disc set_language applies and the language plan (tools/native/language_plan.h) repeats: each read whole and
+// within its block, GLOBAL taken by game_global (`as_is`, B3NATIVE_LANG_IDS=0: by table_ok as it is), HEAD by head_ok.
+// `disc_global` / `as_game` (if given) get GLOBAL as read and as the game gets it. False (why says what).
+inline std::filesystem::path file(const std::filesystem::path& disc, const std::string& code, bool head);
+inline bool game_tables(const std::filesystem::path& root, const std::string& code, bool japanese_font, bool as_is, std::string* why = nullptr,
+                        std::vector<std::uint8_t>* disc_global = nullptr, std::vector<std::uint8_t>* as_game = nullptr, std::string* note = nullptr) {
+    const std::filesystem::path g = file(root, code, false), h = file(root, code, true);
+    auto read_table = [](const std::filesystem::path& f, std::size_t block, std::vector<std::uint8_t>& out) {
+        const std::int64_t n = f.empty() ? -1 : disc::file_size(f);
+        return n > 0 && std::uint64_t(n) <= block && disc::read_file(f, out) && out.size() == std::size_t(n);
+    };
+    auto name = [](const std::filesystem::path& f) { const std::u8string u = f.filename().u8string(); return std::string(u.begin(), u.end()); };
+    std::vector<std::uint8_t> pal, head, fixed;
+    std::string w;
+    if (g.empty() || h.empty()) w = "its files are not there";
+    else if (!read_table(g, kGlobalBlock, pal)) w = name(g) + " cannot be read whole, or is too large";
+    else if (!read_table(h, kHeadBlock, head)) w = name(h) + " cannot be read whole, or is too large";
+    else if (std::string t; !(as_is ? table_ok(pal, kUsGlobalCount, kGlobalBlock, &t) : game_global(pal, japanese_font, fixed, &t, note))) w = name(g) + ": " + t;
+    else if (!head_ok(head, &t)) w = name(h) + ": " + t;
+    if (!w.empty()) {
+        if (why) *why = w;
+        return false;
+    }
+    if (as_game) *as_game = as_is ? pal : std::move(fixed);
+    if (disc_global) *disc_global = std::move(pal);
+    return true;
+}
+
+// discfix (D3): whether `game` brings its own text and no US table -- the European discs and the Japanese one, told by
+// their program (disc_release.h), the one rule native_play, the launcher and both settings pages use
+inline bool own_text(const std::filesystem::path& game) {
+    const std::string r = usprogram::release_of(usprogram::program_on(game));
+    return r == "EU" || r == "JP";
 }
 
 // A two-letter code, upper-cased; empty when `s` is not one.
@@ -102,6 +219,26 @@ inline std::filesystem::path file(const std::filesystem::path& disc, const std::
     return !p.empty() && disc::is_file(p) ? p : std::filesystem::path{};
 }
 
+// eudisc (1.6.0): the game's string table of a disc in the US ids, for the host's own readers (the launcher's car
+// names): DATA/GLOBALUS.BIN; on a European disc (no US table) its first language's of UK English, French, German,
+// Italian, Spanish, Dutch, Swedish, through us_order. False when the disc has none.
+inline bool game_strings(const std::filesystem::path& disc, std::vector<std::uint8_t>& out) {
+    out.clear();
+    if (disc.empty()) return false;
+    const std::filesystem::path us = disc::resolve_ci(disc, "DATA/GLOBALUS.BIN");
+    // (discfix D2: a table no larger than the game's block -- a damaged image's record can give a file any size)
+    auto small = [](const std::filesystem::path& f) { const std::int64_t n = disc::file_size(f); return n > 0 && std::uint64_t(n) <= kGlobalBlock; };
+    if (!us.empty() && small(us) && disc::read_file(us, out) && !out.empty()) return true;
+    // (jpdisc: JA last -- the Japanese disc's only table; the Korean disc has GLOBALUS)
+    for (const char* code : {"EN", "FR", "GE", "IT", "SP", "DU", "SW", "JA"}) {
+        const std::filesystem::path f = file(disc, code, false);
+        std::vector<std::uint8_t> pal;
+        if (!f.empty() && small(f) && disc::read_file(f, pal) && us_order(pal, kUsGlobalCount, out)) return true;
+    }
+    out.clear();
+    return false;
+}
+
 // The languages on a disc: every GLOBAL<code>.BIN in its DATA folder that has its HEAD<code>.BIN, by code. The US
 // pair is left out (it is the game's own text, English).
 inline std::vector<Language> on_disc(const std::filesystem::path& disc) {
@@ -116,10 +253,115 @@ inline std::vector<Language> on_disc(const std::filesystem::path& disc) {
         if (n.size() != 12 || n.compare(0, 6, "GLOBAL") != 0 || n.compare(8, 4, ".BIN") != 0) continue;
         const std::string code = normalise(n.substr(6, 2));
         if (code.empty() || code == "US" || file(disc, code, true).empty()) continue;
-        out.push_back({code, name_of(code), supported(code)});
+        out.push_back({code, name_of(code), supported(code, japanese_program(disc))});
     }
     std::sort(out.begin(), out.end(), [](const Language& a, const Language& b) { return a.code < b.code; });
     return out;
+}
+
+// langask (2026-12-20): THE call for the languages a player can choose now -- LANGUAGE lists these (the launcher's
+// refresh_languages, the in-game page's scan_languages) and asks for the import of every other European language
+// (missing): the supported languages imported into `imported` (imported_root(pref) or B3NATIVE_LANGUAGES_DIR).
+// eudisc (1.6.0): on a European disc (`game`: own_text; its program is made into the US one,
+// b3asset/usprogram.h) the disc's own languages first, read from it with no import; so neither lists nor asks about them.
+// By code, each once.
+// jpdisc (review): a table as the Japanese disc's game gets it -- a string that is only "½" (every English table's 2528:
+// a lap's half) as "1/2", which that disc's font draws (the string appended, its offset pointed there); the rest as it is
+inline std::vector<std::uint8_t> japanese_font_fixed(std::vector<std::uint8_t> t) {
+    auto u32 = [&](std::size_t o) {
+        return o + 4 <= t.size() ? std::uint32_t(t[o]) | std::uint32_t(t[o + 1]) << 8 | std::uint32_t(t[o + 2]) << 16 | std::uint32_t(t[o + 3]) << 24 : 0u;
+    };
+    if (t.size() < 0x10) return t;
+    const std::uint32_t n = u32(8), table = u32(12);
+    if (table < 0x10 || std::uint64_t(table) + 4ull * n > t.size()) return t;
+    for (std::uint32_t k = 0; k < n; ++k) {
+        const std::size_t at = u32(table + 4 * std::size_t(k));
+        if (at + 4 > t.size() || t[at] != 0xBD || t[at + 1] != 0 || t[at + 2] != 0 || t[at + 3] != 0) continue;
+        while (t.size() % 2) t.push_back(0);
+        const std::uint32_t to = std::uint32_t(t.size());
+        for (const char c : {'1', '/', '2', '\0'}) t.push_back(std::uint8_t(c)), t.push_back(0);
+        for (int b = 0; b < 4; ++b) t[table + 4 * std::size_t(k) + std::size_t(b)] = std::uint8_t(to >> (8 * b));
+    }
+    return t;
+}
+
+// jpdisc (review): every character of the language `code`'s two tables at `root` (GLOBAL<code>.BIN, HEAD<code>.BIN: u32
+// count at +8, u32 offsets from +0xC's position, UTF-16 strings) is in `chars` (a font's: b3asset/jp_program.h); false
+// when a table cannot be read or `chars` is empty. Read once per table.
+inline bool drawable(const std::filesystem::path& root, const std::string& code, const std::set<char16_t>& chars) {
+    static std::mutex m;
+    static std::map<std::string, bool> cache;
+    if (chars.empty()) return false;
+    const std::string key = root.string() + "|" + normalise(code) + "|" + std::to_string(chars.size());
+    {
+        std::lock_guard<std::mutex> lk(m);
+        if (const auto it = cache.find(key); it != cache.end()) return it->second;
+    }
+    bool ok = true;
+    for (const bool head : {false, true}) {
+        std::vector<std::uint8_t> b;
+        const std::filesystem::path f = file(root, code, head);
+        if (f.empty() || !disc::read_file(f, b) || b.size() < 0x10) { ok = false; break; }
+        b = japanese_font_fixed(std::move(b));   // (as the game gets it there)
+        auto u32 = [&](std::size_t o) {
+            return o + 4 <= b.size() ? std::uint32_t(b[o]) | std::uint32_t(b[o + 1]) << 8 | std::uint32_t(b[o + 2]) << 16 | std::uint32_t(b[o + 3]) << 24
+                                     : 0u;
+        };
+        const std::uint32_t n = u32(8), table = u32(12);
+        if (table < 0x10 || std::uint64_t(table) + 4ull * n > b.size()) { ok = false; break; }
+        for (std::uint32_t k = 0; k < n && ok; ++k)
+            for (std::size_t at = u32(table + 4 * std::size_t(k)); at + 1 < b.size(); at += 2) {
+                const char16_t c = char16_t(b[at] | b[at + 1] << 8);
+                if (c == 0) break;
+                if (c >= 0x20 && !chars.count(c)) { ok = false; break; }
+            }
+    }
+    std::lock_guard<std::mutex> lk(m);
+    cache[key] = ok;
+    return ok;
+}
+
+// jpdisc (review): on the Japanese disc an imported language only when that disc's font draws every character of it
+// (drawable: English likely, the accented ones not)
+inline std::vector<Language> available(const std::filesystem::path& imported, const std::filesystem::path& game = {}) {
+    std::vector<Language> out;
+    if (!game.empty() && disc::is_dir(game) && own_text(game))
+        for (const Language& l : on_disc(game))
+            if (l.supported) out.push_back(l);
+    const bool japanese = japanese_program(game);
+    for (const Language& l : on_disc(imported))
+        if (l.supported && std::none_of(out.begin(), out.end(), [&](const Language& o) { return o.code == l.code; }) &&
+            (!japanese || drawable(imported, l.code, jp::menu_font_chars(game))))
+            out.push_back(l);
+    return out;
+}
+
+// langask: the European languages the US game can show (FR GE IT SP DU SW) that `have` (available()'s, as code / name
+// pairs) lacks, as code / name pairs: LANGUAGE lists them after the available ones; a pick of one asks for the import.
+// eudisc: playing from a European disc (`european`), English (UK English, EN) is one of them too: there is no US text
+// jpdisc (review): on the Japanese disc (`japanese`) English alone -- that disc's font draws an English table (its lone
+// "½" given as "1/2": japanese_font_fixed), not the accented languages; an imported table is offered there only when
+// it draws all of it (available, drawable)
+inline std::vector<std::pair<std::string, std::string>> missing(const std::vector<std::pair<std::string, std::string>>& have, bool european = false,
+                                                                bool japanese = false) {
+    std::vector<std::pair<std::string, std::string>> out;
+    for (const char* code : {"EN", "FR", "GE", "IT", "SP", "DU", "SW"})
+        if ((european || std::string(code) != "EN") && (!japanese || std::string(code) == "EN"))
+        if (std::none_of(have.begin(), have.end(), [&](const auto& l) { return l.first == code; })) out.emplace_back(code, name_of(code));
+    return out;
+}
+
+// eudisc: the language a European disc (`game`: own_text) plays in when LANGUAGE names none the disc or
+// the imported folder has: French on the Fr/De/It disc, UK English on the En/Es/Nl/Sv one (else its first). Empty: not
+// a European disc (the US disc's own English). native_play and both settings pages use it.
+inline std::string disc_default(const std::filesystem::path& game) {
+    if (game.empty() || !disc::is_dir(game) || !own_text(game)) return {};
+    std::vector<std::string> codes;
+    for (const Language& l : on_disc(game))
+        if (l.supported) codes.push_back(l.code);
+    for (const char* first : {"FR", "EN"})
+        if (std::find(codes.begin(), codes.end(), first) != codes.end()) return first;
+    return codes.empty() ? std::string() : codes.front();
 }
 
 // The folder imported languages live in: <preferences>/languages, holding DATA/GLOBAL<code>.BIN and HEAD<code>.BIN as
@@ -129,8 +371,19 @@ inline std::filesystem::path imported_root(const std::filesystem::path& pref) { 
 // One-time import (the launcher's IMPORT LANGUAGES): every supported language on `disc` copied into
 // imported_root(pref) (two small files each; the disc is not needed afterwards). Returns the languages copied; `why`
 // says what failed when none was.
-inline std::vector<Language> import_from_disc(const std::filesystem::path& disc, const std::filesystem::path& pref, std::string* why = nullptr) {
+// discfix (D1, D7): a language's two tables are read and checked first (game_global, head_ok: what the game would get
+// from them), then written as a pair -- both to temporary files, then put in place; a HEAD that cannot be put in place
+// puts the GLOBAL that was there back. A language whose tables are damaged is not imported, and an earlier import of
+// it stays as it was: in `refused` (if given), with why and whether an earlier import of it is kept.
+struct Refused {
+    Language language;
+    std::string why;
+    bool kept = false;   // an earlier import of it stays
+};
+inline std::vector<Language> import_from_disc(const std::filesystem::path& disc, const std::filesystem::path& pref, std::string* why = nullptr,
+                                              std::vector<Refused>* refused = nullptr) {
     std::vector<Language> done;
+    if (refused) refused->clear();
     const std::vector<Language> found = on_disc(disc);
     if (found.empty()) {
         if (why) *why = "no language files (DATA/GLOBAL??.BIN with HEAD??.BIN) on that disc";
@@ -143,25 +396,43 @@ inline std::vector<Language> import_from_disc(const std::filesystem::path& disc,
         if (why) *why = "could not create " + dest.string();
         return done;
     }
+    // a table read whole, refused unread past its block (a damaged image's directory can give a file any size)
+    auto read_table = [&](const std::filesystem::path& src, std::size_t block, std::vector<std::uint8_t>& out) {
+        const std::int64_t n = src.empty() ? -1 : disc::file_size(src);
+        return n > 0 && std::uint64_t(n) <= block && disc::read_file(src, out) && out.size() == std::size_t(n);
+    };
+    bool copy_failed = false;
     for (const Language& l : found) {
         if (!l.supported) continue;
-        bool ok = true;
-        for (const bool head : {false, true}) {
-            std::vector<std::uint8_t> bytes;
-            const std::filesystem::path src = file(disc, l.code, head);
-            ok = ok && !src.empty() && disc::read_file(src, bytes) && !bytes.empty();
-            if (!ok) break;
-            const std::filesystem::path to = dest / ((head ? "HEAD" : "GLOBAL") + l.code + ".BIN");
-            std::filesystem::path tmp = to;
-            tmp += ".part";
-            // fsrobust: written wide (the pref path can hold any name), flushed, then put in place in one step
-            ok = b3io::write_synced(tmp, std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size())) &&
-                 b3io::commit_replace(tmp, to);
-            if (!ok) break;
+        std::vector<std::uint8_t> g, h, as_game;
+        std::string bad;
+        if (!read_table(file(disc, l.code, false), kGlobalBlock, g)) bad = "its GLOBAL" + l.code + ".BIN cannot be read whole, or is too large";
+        else if (!read_table(file(disc, l.code, true), kHeadBlock, h)) bad = "its HEAD" + l.code + ".BIN cannot be read whole, or is too large";
+        else if (std::string w; !game_global(g, false, as_game, &w)) bad = "GLOBAL" + l.code + ".BIN: " + w;
+        else if (!head_ok(h, &w)) bad = "HEAD" + l.code + ".BIN: " + w;
+        const std::filesystem::path to_g = dest / ("GLOBAL" + l.code + ".BIN"), to_h = dest / ("HEAD" + l.code + ".BIN");
+        if (!bad.empty()) {
+            if (refused) refused->push_back({l, bad, !file(imported_root(pref), l.code, false).empty()});
+            continue;
         }
+        // fsrobust: written wide (the pref path can hold any name), flushed, then put in place in one step each
+        auto part = [](std::filesystem::path p) { return p += ".part"; };
+        auto bytes = [](const std::vector<std::uint8_t>& b) { return std::string_view(reinterpret_cast<const char*>(b.data()), b.size()); };
+        std::vector<std::uint8_t> old_g;   // the GLOBAL in place now (put back if the HEAD cannot follow it)
+        const bool had_g = std::filesystem::exists(to_g, ec) && disc::read_file(to_g, old_g);
+        bool ok = b3io::write_synced(part(to_g), bytes(g)) && b3io::write_synced(part(to_h), bytes(h)) && b3io::commit_replace(part(to_g), to_g);
+        if (ok && !b3io::commit_replace(part(to_h), to_h)) {
+            ok = false;
+            if (had_g) (void)(b3io::write_synced(part(to_g), bytes(old_g)) && b3io::commit_replace(part(to_g), to_g));
+            else std::filesystem::remove(to_g, ec);
+        }
+        std::filesystem::remove(part(to_g), ec);
+        std::filesystem::remove(part(to_h), ec);
         if (ok) done.push_back(l);
+        else copy_failed = true;
     }
-    if (done.empty() && why) *why = "the language files could not be copied to " + dest.string();
+    if (done.empty() && why)
+        *why = copy_failed ? "the language files could not be copied to " + dest.string() : "the text of every language on that disc is damaged";
     return done;
 }
 
@@ -190,11 +461,12 @@ inline char dj_letter(const std::string& code) {
     if (c == "GE") return 'G';
     if (c == "IT") return 'I';
     if (c == "SP") return 'S';
+    if (c == "JA") return 'J';   // jpdisc: the Japanese disc's J_DJ* banks (the US program's prefix table has J_)
     return 0;
 }
 // The languages with a DJ of their own, in the order the settings list them.
 inline const std::vector<std::string>& dj_codes() {
-    static const std::vector<std::string> k{"FR", "GE", "IT", "SP"};
+    static const std::vector<std::string> k{"FR", "GE", "IT", "SP", "JA"};   // (jpdisc: JA, the Japanese disc's)
     return k;
 }
 
@@ -392,6 +664,7 @@ inline std::string training_tag(const std::string& code) {
     if (c == "GE") return "GER";
     if (c == "IT") return "ITA";
     if (c == "SP") return "SPA";
+    if (c == "JA") return "JAP";   // jpdisc: TRC_JAP / TRD_JAP
     return {};
 }
 // A localized training video's disc key ("OVID/TRC_GER.M2V") -> its language code ("GE") and the English video's key

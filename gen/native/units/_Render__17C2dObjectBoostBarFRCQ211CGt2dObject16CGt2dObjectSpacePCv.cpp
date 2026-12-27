@@ -180,7 +180,7 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                     if (lrShatterTime <= 2.0f) {
                         if (lrShatterTime < 0.0f)
                             lrShatterTime = 0.0f;
-                        CGtV2d lCentre(lrX - 0.5f * lrXStep, lrHalfAcceleration * (lrShatterTime * lrShatterTime) + 0.5f * lrYStep);
+                        CGtV2d lCentre = b3host::Seq{lrHalfAcceleration * (lrShatterTime * lrShatterTime) + 0.5f * lrYStep, lrX - 0.5f * lrXStep}([&](auto&& b3o0_1, auto&& b3o0_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
                         CGtV2d lVelocityScale = lObjectSpace.mSize * lrShatterTime;
                         ps2f lrScale = 1.0f + 0.5f * lrShatterTime;
                         ps2f lrV = 0.130859375f;
@@ -194,30 +194,30 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                             // [C] random order: the two spin rates, then (y, x) of each half's velocity
                             ps2f lrAngularVelA = 75.398224f * (lRandom.RandomReal() - 0.5f) * lrShatterTime;
                             ps2f lrAngularVelB = 75.398224f * (lRandom.RandomReal() - 0.5f) * lrShatterTime;
-                            CGtV4d lSinCos = SinCosFast2(lrAngularVelA, lrAngularVelB);
+                            CGtV4d lSinCos = b3host::Seq{lrAngularVelB, lrAngularVelA}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return SinCosFast2(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
                             ps2f vy = -4.571429f + 4.75f * lRandom.RandomReal();
                             ps2f vx = 0.35555556f * lRandom.RandomReal();
-                            CGtV2d lVelocity(vx, vy);
+                            CGtV2d lVelocity = b3host::Seq{vy, vx}([&](auto&& b3o2_1, auto&& b3o2_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
                             // the first half (the top-left corner, spun by A)
-                            CGtV2d lRight((ps2f)(lSinCos.Y() * w), (ps2f)(lSinCos.X() * h));
-                            CGtV2d lDown((ps2f)(-lSinCos.X() * w), (ps2f)(lSinCos.Y() * h));
+                            CGtV2d lRight = b3host::Seq{(ps2f)(lSinCos.X() * h), (ps2f)(lSinCos.Y() * w)}([&](auto&& b3o3_1, auto&& b3o3_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
+                            CGtV2d lDown = b3host::Seq{(ps2f)(lSinCos.Y() * h), (ps2f)(-lSinCos.X() * w)}([&](auto&& b3o4_1, auto&& b3o4_0) -> CGtV2d { return CGtV2d(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
                             CGtV2d lParticleCentre = lCentre + lVelocity * lVelocityScale;
                             xy[0] = lParticleCentre - (lRight + lDown) * 0.5f;
                             xy[1] = xy[0] + lRight;
                             xy[2] = xy[1] + lDown;
-                            uv[0] = CGtV2d(lrU, lrV);
-                            uv[1] = CGtV2d(lrULeft, lrV);
+                            uv[0] = b3host::Seq{lrV, lrU}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
+                            uv[1] = b3host::Seq{lrV, lrULeft}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
                             lrV += lrVStep;
-                            uv[2] = CGtV2d(lrULeft, lrV);
+                            uv[2] = b3host::Seq{lrV, lrULeft}([&](auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); });
                             uv[3] = uv[2];
-                            uv[4] = CGtV2d(lrU, lrV);
+                            uv[4] = b3host::Seq{lrV, lrU}([&](auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); });
                             uv[5] = uv[0];
                             // the second half (the bottom-right corner, spun by B and growing)
                             vy = -4.571429f + 4.75f * lRandom.RandomReal();
                             vx = 0.35555556f * lRandom.RandomReal();
-                            lVelocity = CGtV2d(vx, vy);
-                            lRight = CGtV2d((ps2f)(lSinCos.W() * ws), (ps2f)(lSinCos.Z() * hs));
-                            lDown = CGtV2d((ps2f)(-lSinCos.Z() * ws), (ps2f)(lSinCos.W() * hs));
+                            lVelocity = b3host::Seq{vy, vx}([&](auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1)); });
+                            lRight = b3host::Seq{(ps2f)(lSinCos.Z() * hs), (ps2f)(lSinCos.W() * ws)}([&](auto&& b3o10_1, auto&& b3o10_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1)); });
+                            lDown = b3host::Seq{(ps2f)(lSinCos.W() * hs), (ps2f)(-lSinCos.Z() * ws)}([&](auto&& b3o11_1, auto&& b3o11_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o11_0)&&>(b3o11_0), static_cast<decltype(b3o11_1)&&>(b3o11_1)); });
                             lParticleCentre = lCentre + lVelocity * lVelocityScale;
                             lCentre.marValues[1] += lrYStep;
                             xy[3] = lParticleCentre + (lRight + lDown) * 0.5f;
@@ -239,8 +239,7 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                     lrULeft = lrU;
                     lrShatterTime -= lrTimeStep;
                 }
-                _RenderParticles__17C2dObjectBoostBarFPC22B3HUDParticleParamsTagRCQ211CGt2dObject16CGt2dObjectSpacePCQ314CB3HUDBoostBar19CBoostBarObjectData9CParticleif(
-                    &D_004B78B0, lObjectSpace, lpObjectData->field_280, b3host::pcast<void>((20)), lpObjectData->field_514, lbCompact);
+                b3host::Seq{lbCompact, lpObjectData->field_514, b3host::pcast<void>((20)), lpObjectData->field_280, lObjectSpace, &D_004B78B0}([&](auto&& b3o12_5, auto&& b3o12_4, auto&& b3o12_3, auto&& b3o12_2, auto&& b3o12_1, auto&& b3o12_0) -> decltype(auto) { return _RenderParticles__17C2dObjectBoostBarFPC22B3HUDParticleParamsTagRCQ211CGt2dObject16CGt2dObjectSpacePCQ314CB3HUDBoostBar19CBoostBarObjectData9CParticleif(static_cast<decltype(b3o12_0)&&>(b3o12_0), static_cast<decltype(b3o12_1)&&>(b3o12_1), static_cast<decltype(b3o12_2)&&>(b3o12_2), static_cast<decltype(b3o12_3)&&>(b3o12_3), static_cast<decltype(b3o12_4)&&>(b3o12_4), static_cast<decltype(b3o12_5)&&>(b3o12_5)); });
             }
         }
         break;
@@ -251,8 +250,7 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
     func_001A8180(lObjectSpace, lnMultiplier, lrBackgroundWidth, lrFlash);
     Gt2dRenderer::SetTextureAddressMode((Gt2dRenderer::EGt2dRendererTexAddress)0);
     func_00217E70(1);
-    _RenderParticles__17C2dObjectBoostBarFPC22B3HUDParticleParamsTagRCQ211CGt2dObject16CGt2dObjectSpacePCQ314CB3HUDBoostBar19CBoostBarObjectData9CParticleif(
-        &D_004B7860, lObjectSpace, lpObjectData->field_0, b3host::pcast<void>((20)), lpObjectData->field_500, lbCompact);
+    b3host::Seq{lbCompact, lpObjectData->field_500, b3host::pcast<void>((20)), lpObjectData->field_0, lObjectSpace, &D_004B7860}([&](auto&& b3o13_5, auto&& b3o13_4, auto&& b3o13_3, auto&& b3o13_2, auto&& b3o13_1, auto&& b3o13_0) -> decltype(auto) { return _RenderParticles__17C2dObjectBoostBarFPC22B3HUDParticleParamsTagRCQ211CGt2dObject16CGt2dObjectSpacePCQ314CB3HUDBoostBar19CBoostBarObjectData9CParticleif(static_cast<decltype(b3o13_0)&&>(b3o13_0), static_cast<decltype(b3o13_1)&&>(b3o13_1), static_cast<decltype(b3o13_2)&&>(b3o13_2), static_cast<decltype(b3o13_3)&&>(b3o13_3), static_cast<decltype(b3o13_4)&&>(b3o13_4), static_cast<decltype(b3o13_5)&&>(b3o13_5)); });
     if (!(lpObjectData->field_50C <= 0.0f)) {
         // the blue flame: flickers with the random byte (and its nibble swap)
         ps2f lrBlueIntensity = lpObjectData->field_50C;
@@ -316,17 +314,17 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                 CGtV4d c2 = Interpolate(lColourA, lColourB, lrShimmer + 0.6f * lpCol[5]);
                 lnCount++;
                 laLowerRGBAs[lnNumVerts] = c0;
-                laLowerXYs[lnNumVerts] = CGtV2d(lrX, lrY0);
+                laLowerXYs[lnNumVerts] = b3host::Seq{lrY0, lrX}([&](auto&& b3o14_1, auto&& b3o14_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o14_0)&&>(b3o14_0), static_cast<decltype(b3o14_1)&&>(b3o14_1)); });
                 laUpperRGBAs[lnNumVerts] = c1;
                 laLowerUVs[lnNumVerts] = CGtV2d(lrU, 0.001953125f);
                 laUpperUVs[lnNumVerts] = CGtV2d(lrU, 0.0625f);
-                laUpperXYs[lnNumVerts] = CGtV2d(lrX, lrY1);
+                laUpperXYs[lnNumVerts] = b3host::Seq{lrY1, lrX}([&](auto&& b3o15_1, auto&& b3o15_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o15_0)&&>(b3o15_0), static_cast<decltype(b3o15_1)&&>(b3o15_1)); });
                 laLowerRGBAs[lnNumVerts + 1] = c1;
-                laLowerXYs[lnNumVerts + 1] = CGtV2d(lrX, lrY1);
+                laLowerXYs[lnNumVerts + 1] = b3host::Seq{lrY1, lrX}([&](auto&& b3o16_1, auto&& b3o16_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o16_0)&&>(b3o16_0), static_cast<decltype(b3o16_1)&&>(b3o16_1)); });
                 laUpperRGBAs[lnNumVerts + 1] = c2;
                 laLowerUVs[lnNumVerts + 1] = CGtV2d(lrU, 0.0625f);
                 laUpperUVs[lnNumVerts + 1] = CGtV2d(lrU, 0.123046875f);
-                laUpperXYs[lnNumVerts + 1] = CGtV2d(lrX, lrY2);
+                laUpperXYs[lnNumVerts + 1] = b3host::Seq{lrY2, lrX}([&](auto&& b3o17_1, auto&& b3o17_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o17_0)&&>(b3o17_0), static_cast<decltype(b3o17_1)&&>(b3o17_1)); });
                 lnNumVerts += 2;
                 lrX += lrXStep;
             } while (lrRatio < 0.999f);
@@ -363,8 +361,8 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                     lrX0 = lrXLeft;
                     lrULeft = 0.0f;
                 }
-                laXYs[0] = CGtV2d(lrX0, lrYTop);
-                laXYs[1] = CGtV2d(lrXRight, lrYBottom);
+                laXYs[0] = b3host::Seq{lrYTop, lrX0}([&](auto&& b3o18_1, auto&& b3o18_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o18_0)&&>(b3o18_0), static_cast<decltype(b3o18_1)&&>(b3o18_1)); });
+                laXYs[1] = b3host::Seq{lrYBottom, lrXRight}([&](auto&& b3o19_1, auto&& b3o19_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o19_0)&&>(b3o19_0), static_cast<decltype(b3o19_1)&&>(b3o19_1)); });
                 laUVs[0] = CGtV2d(lrULeft, 0.0f);
                 laUVs[1] = CGtV2d(1.0f, 1.0f);
                 int lnFrame = b3host::icast<int>((lrCurrentTime * lrFrequency)) % 30;
@@ -372,7 +370,7 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                 Gt2dRenderer::RenderSpritesTex(laRGBAs[0], lOffset, 1, laXYs, laUVs);
                 if (!(lrULeft <= 0.015625f)) {
                     // the clipped part, faded out towards the left
-                    laXYs[1] = CGtV2d(lrX0, lrYBottom);
+                    laXYs[1] = b3host::Seq{lrYBottom, lrX0}([&](auto&& b3o20_1, auto&& b3o20_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o20_0)&&>(b3o20_0), static_cast<decltype(b3o20_1)&&>(b3o20_1)); });
                     laUVs[1] = CGtV2d(lrULeft, 1.0f);
                     ps2f lrU2;
                     if (lrXLeft < 0.0f) {
@@ -383,8 +381,8 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                     }
                     laUVs[3] = CGtV2d(lrU2, 1.0f);
                     laUVs[2] = CGtV2d(lrU2, 0.0f);
-                    laXYs[2] = CGtV2d(lrXLeft, lrYTop);
-                    laXYs[3] = CGtV2d(lrXLeft, lrYBottom);
+                    laXYs[2] = b3host::Seq{lrYTop, lrXLeft}([&](auto&& b3o21_1, auto&& b3o21_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o21_0)&&>(b3o21_0), static_cast<decltype(b3o21_1)&&>(b3o21_1)); });
+                    laXYs[3] = b3host::Seq{lrYBottom, lrXLeft}([&](auto&& b3o22_1, auto&& b3o22_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o22_0)&&>(b3o22_0), static_cast<decltype(b3o22_1)&&>(b3o22_1)); });
                     Gt2dRenderer::RenderTriStripGouraudTex(lOffset, 4, laXYs, laUVs, laRGBAs);
                 }
                 lrXRight -= lrElementStep;
@@ -428,9 +426,9 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                         lrY0 = lrYBottom + lrInterpolated * (lrY0 - lrYBottom);
                         lrY1 = lrYBottom + lrInterpolated * (lrYMiddle - lrYBottom);
                     }
-                    laXYs[lnNumPoints] = CGtV2d(lrX * lrUpperXScale, lrY0);
+                    laXYs[lnNumPoints] = b3host::Seq{lrY0, lrX * lrUpperXScale}([&](auto&& b3o23_1, auto&& b3o23_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o23_0)&&>(b3o23_0), static_cast<decltype(b3o23_1)&&>(b3o23_1)); });
                     laUVs[lnNumPoints] = CGtV2d(lrU, 0.015625f);
-                    laXYs[lnNumPoints + 1] = CGtV2d(lrX * lrMidXScale, lrY1);
+                    laXYs[lnNumPoints + 1] = b3host::Seq{lrY1, lrX * lrMidXScale}([&](auto&& b3o24_1, auto&& b3o24_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o24_0)&&>(b3o24_0), static_cast<decltype(b3o24_1)&&>(b3o24_1)); });
                     laUVs[lnNumPoints + 1] = CGtV2d(lrU, 0.65f);
                     lnNumPoints += 2;
                     if (lrX < lrElementWidth) {
@@ -458,7 +456,7 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                         lrA = lrA * lrA;
                         lrY = lrYBottom + lrA * (lObjectSpace.mSize.marValues[1] - lrYBottom);
                     }
-                    laXYs[lnNumPoints] = CGtV2d(lrX, lrY);
+                    laXYs[lnNumPoints] = b3host::Seq{lrY, lrX}([&](auto&& b3o25_1, auto&& b3o25_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o25_0)&&>(b3o25_0), static_cast<decltype(b3o25_1)&&>(b3o25_1)); });
                     laUVs[lnNumPoints] = CGtV2d(lrU, 0.984375f);
                     lnNumPoints += 2;
                     if (lrX < lrElementWidth) {
@@ -492,7 +490,7 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
             laUVs[0] = CGtV2d(0.0f, 0.0f);
             laUVs[1] = CGtV2d(0.0f, 1.0f);
             laXYs[0] = CGtV2d(lrX0, 0.0f);
-            laXYs[1] = CGtV2d(lrX0, lrY1);
+            laXYs[1] = b3host::Seq{lrY1, lrX0}([&](auto&& b3o26_1, auto&& b3o26_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o26_0)&&>(b3o26_0), static_cast<decltype(b3o26_1)&&>(b3o26_1)); });
             laRGBAs[0] = lZero;
             laRGBAs[1] = lZero;
             ps2f lrUScale = b3host::ee_div(1.025f, lObjectSpace.mSize.marValues[0]);
@@ -505,7 +503,7 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
                 laRGBAs[3] = lColour;
                 ps2f lrXA = lrX0 + lrXFade;
                 laXYs[2] = CGtV2d(lrXA, 0.0f);
-                laXYs[3] = CGtV2d(lrXA, lrY1);
+                laXYs[3] = b3host::Seq{lrY1, lrXA}([&](auto&& b3o27_1, auto&& b3o27_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o27_0)&&>(b3o27_0), static_cast<decltype(b3o27_1)&&>(b3o27_1)); });
                 laUVs[2] = CGtV2d(lrUScale * (lrXA - lrX0), 0.0f);
                 laUVs[3] = CGtV2d(lrUScale * (lrXA - lrX0), 1.0f);
                 lrX = lrX1 - lrXFade;
@@ -520,11 +518,11 @@ void C2dObjectBoostBar::_Render(const CGt2dObject::CGt2dObjectSpace &lObjectSpac
             laRGBAs[lnNumPoints - 4] = lColour;
             laRGBAs[lnNumPoints - 3] = lColour;
             laUVs[lnNumPoints - 3] = CGtV2d(lrU, 1.0f);
-            laXYs[lnNumPoints - 3] = CGtV2d(lrX, lrY1);
+            laXYs[lnNumPoints - 3] = b3host::Seq{lrY1, lrX}([&](auto&& b3o28_1, auto&& b3o28_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o28_0)&&>(b3o28_0), static_cast<decltype(b3o28_1)&&>(b3o28_1)); });
             ps2f lrURight = lrUScale * (lrX1 - lrX0);
             laXYs[lnNumPoints - 2] = CGtV2d(lrX1, 0.0f);
             laUVs[lnNumPoints - 2] = CGtV2d(lrURight, 0.0f);
-            laXYs[lnNumPoints - 1] = CGtV2d(lrX1, lrY1);
+            laXYs[lnNumPoints - 1] = b3host::Seq{lrY1, lrX1}([&](auto&& b3o29_1, auto&& b3o29_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o29_0)&&>(b3o29_0), static_cast<decltype(b3o29_1)&&>(b3o29_1)); });
             laUVs[lnNumPoints - 1] = CGtV2d(lrURight, 1.0f);
             laRGBAs[lnNumPoints - 2] = lZero;
             laRGBAs[lnNumPoints - 1] = lZero;
@@ -542,25 +540,26 @@ using namespace b3gen__Render__17C2dObjectBoostBarFRCQ211CGt2dObject16CGt2dObjec
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A6290(b3host::gp<void> a0, b3host::gp<void> a1) { C2dObjectBoostBar::_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 static const bool b3reg_0_001A6290 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGt2dObject::CGt2dObjectSpace &, const void *) -> decltype(C2dObjectBoostBar::_Render(std::declval<const CGt2dObject::CGt2dObjectSpace &>(), std::declval<const void *>()))>(&C2dObjectBoostBar::_Render)), 0x001A6290u);   // native2: callback address
+void b3direct_001A6290(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; C2dObjectBoostBar::_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00219C90u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__12Gt2dRendererFP10CGtTexture
+inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(p0)), 0x00219C90u>::call(p0); }   // SetTexture__12Gt2dRendererFP10CGtTexture
 static const bool b3reg_1_00219C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtTexture*) -> decltype(Gt2dRenderer::SetTexture(std::declval<CGtTexture*>()))>(&Gt2dRenderer::SetTexture)), 0x00219C90u);   // native2: callback address
-inline auto Gt2dRenderer::RenderSpritesTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderSpritesTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderSpritesTex(p0, p1, p2, p3, p4))>(0x00219830u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderSpritesTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderSpritesTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderSpritesTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderSpritesTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00219830u>::call(p0, p1, p2, p3, p4); }   // RenderSpritesTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
 static const bool b3reg_3_00219830 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderSpritesTex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderSpritesTex)), 0x00219830u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriListFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriListFlatTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderTriListFlatTex(p0, p1, p2, p3, p4))>(0x00219150u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderTriListFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderTriListFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriListFlatTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderTriListFlatTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00219150u>::call(p0, p1, p2, p3, p4); }   // RenderTriListFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
 static const bool b3reg_5_00219150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderTriListFlatTex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderTriListFlatTex)), 0x00219150u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4))>(0x00218D00u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderTriStripFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderTriStripFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00218D00u>::call(p0, p1, p2, p3, p4); }   // RenderTriStripFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
 static const bool b3reg_7_00218D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderTriStripFlatTex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderTriStripFlatTex)), 0x00218D00u);   // native2: callback address
-inline auto Gt2dRenderer::SetTextureAddressMode(Gt2dRenderer::EGt2dRendererTexAddress p0) -> decltype(SetTextureAddressMode(p0)) { return b3host::call_guest<decltype(SetTextureAddressMode(p0))>(0x00217C40u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTextureAddressMode__12Gt2dRendererFQ212Gt2dRenderer23EGt2dRendererTexAddress
+inline auto Gt2dRenderer::SetTextureAddressMode(Gt2dRenderer::EGt2dRendererTexAddress p0) -> decltype(SetTextureAddressMode(p0)) { return b3host::guest_fn<decltype(SetTextureAddressMode(p0))(decltype(p0)), 0x00217C40u>::call(p0); }   // SetTextureAddressMode__12Gt2dRendererFQ212Gt2dRenderer23EGt2dRendererTexAddress
 static const bool b3reg_9_00217C40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(Gt2dRenderer::EGt2dRendererTexAddress) -> decltype(Gt2dRenderer::SetTextureAddressMode(std::declval<Gt2dRenderer::EGt2dRendererTexAddress>()))>(&Gt2dRenderer::SetTextureAddressMode)), 0x00217C40u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripGouraudTex(GtMathPs2::CGtV2d const& p0, int p1, GtMathPs2::CGtV2d const* p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV4d const* p4) -> decltype(RenderTriStripGouraudTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderTriStripGouraudTex(p0, p1, p2, p3, p4))>(0x002187B0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderTriStripGouraudTex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV4d
+inline auto Gt2dRenderer::RenderTriStripGouraudTex(GtMathPs2::CGtV2d const& p0, int p1, GtMathPs2::CGtV2d const* p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV4d const* p4) -> decltype(RenderTriStripGouraudTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderTriStripGouraudTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x002187B0u>::call(p0, p1, p2, p3, p4); }   // RenderTriStripGouraudTex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV4d
 static const bool b3reg_11_002187B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV4d const*) -> decltype(Gt2dRenderer::RenderTriStripGouraudTex(std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV4d const*>()))>(&Gt2dRenderer::RenderTriStripGouraudTex)), 0x002187B0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__Render__17C2dObjectBoostBarFRCQ211CGt2dObject16CGt2dObjectSpacePCv[] = {
-    B3_NATIVE_ROW("_Render__17C2dObjectBoostBarFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x001A6290u, 6256u, b3gen_001A6290, nonmatching),
+    B3_NATIVE_ROW_D("_Render__17C2dObjectBoostBarFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x001A6290u, 6256u, b3gen_001A6290, nonmatching, b3direct_001A6290, "PG:V"),
 };

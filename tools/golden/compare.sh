@@ -6,12 +6,19 @@
 # One line per scenario and item, "PASS" or "FAIL" with what differs (behaviour only: VBlank windows, counts, MB
 # indices, shot names -- never code), then the rate, then the verdict. Items:
 #   verdict   the new run's race_check verdict is PASS
-#   shots     every shot hash equal, except a shot taken in photo mode in either run (photo.txt: the free camera moves
+#   shots     every shot hash equal (shotkeep: the new run's PNG of a shot that differs is kept in <new>/<s>/shot_png, the
+#             others deleted; KEEP_SHOTS=1 keeps them all), except a shot taken in photo mode in either run (photo.txt: the free camera moves
 #             by host time). SHOT_TOL=<pixels>:<levels>[:<specks>] (default off; replay_check sets it): a shot whose PNGs
 #             (the runs' shot_png/ or rc/shots/) differ in at most <pixels> pixels by at most <levels> per channel, plus
 #             at most <specks> pixels by more (default 0), passes, reported "within tolerance (N px, max d; K specks)"
 #             -- lavapipe, the WSL test machines' software Vulkan driver, draws a crash's spark burst slightly
-#             differently from identical input (faint edge pixels and a few 1-pixel specks, 1 run in 5)
+#             differently from identical input (faint edge pixels and a few 1-pixel specks, 1 run in 5).
+#             The lavapipe noise pass (always on; the decision, 2026-12-20): a shot whose PNG differs from the old
+#             run's (<old>/<s>/shot_png/<shot>: a reference keeps its PNGs there, tools/golden/add_shot_pngs.sh) by at
+#             most 1 level per channel in at most 32 pixels, all inside one 32x32 patch (pngdiff.py --noise), passes,
+#             reported "<shot> PASS (lavapipe ±1 noise: N px at x,y)" -- the effects layer's additive blends rounded
+#             once in a while under load (2026-12-20: 9 px in the race's spark streaks, 0 of 12 reruns); the exact
+#             matches are still counted ("PASS <n> equal"). Without the old run's PNG: FAIL as before.
 #   trace     the time-trace digest equal: every window's call count and hash, every address's count (a FAIL names
 #             the first differing VBlank window and the addresses whose counts differ); trace2.txt ... likewise
 #   dma sif rwa   the logs equal line for line (a FAIL gives the first differing line number and the line counts)
@@ -20,6 +27,16 @@
 #             pointer-argument bounce windows leave host bytes below the guest stack pointer; see
 #             tools/native/layer_check.sh) -- reported as transient, not a failure; RAM_STRICT=1 fails on it too
 #   rate      the median of the new rates within RATE_TOL % (default 2) of the old median (lower only: faster passes)
+# The behaviour golden (architecture audit §4.2), on its own "behaviour:" lines, outside the items above and their count:
+#   state     the game-state digest per race frame equal (tools/golden/state_compare.py: a FAIL names the first differing
+#             frame and items); "skip" where either recording has none (a recording from before it, rec_det: compared
+#             exactly as before)
+#   sound audio flow   the game's sound requests per tick window, the mixed PCM per race window, the front end's course
+#             (the flow item's sequence), equal (state_compare.py)
+#   save      the card as the scenario left it (save.txt: each file's SHA-256) equal; "skip" where either has none
+#   durations reported when they differ, never failed
+# The playerdefaults scenario (baseline.sh: the race route as a fresh install plays it): its trace, dma, sif, rwa and ram
+# are reported only (REPORT_ONLY below); its verdict, shots and behaviour items fail as any scenario's
 # determ1: a scenario with any failing item is copied, as recorded, to $KEEP_FAILED/<scenario>.<UTC time> (default
 # <new recording>.failed; KEEP_FAILED=none: not kept), so that a re-run into the same folder (baseline.sh starts each
 # scenario afresh) does not erase the evidence of a run that differed.
@@ -38,6 +55,11 @@ OLD=${1:?usage: compare.sh <old> <new>}
 NEW=${2:?usage: compare.sh <old> <new>}
 RATE_TOL=${RATE_TOL:-2}
 KEEP_FAILED=${KEEP_FAILED:-${NEW%/}.failed}
+# a reference that is not there, or holds no scenario, is a failure: with nothing to compare the loop below would pass
+have=0
+for d in "$OLD"/*/; do [ -f "$d/verdict" ] && have=$((have + 1)); done
+if [ "$have" = 0 ]; then echo "compare: FAIL no recorded scenario in $OLD"; exit 1; fi
+if [ ! -d "$NEW" ]; then echo "compare: FAIL no recording at $NEW"; exit 1; fi
 . "$(dirname "$0")/../local_env.sh"; b3_local_env "$(dirname "$0")/../.."
 FLAKE_DIR=${FLAKE_DIR:-none}
 FLAKE_MAX_SCEN=${FLAKE_MAX_SCEN:-3}
@@ -45,7 +67,24 @@ FLAKE_CAP_MB=${FLAKE_CAP_MB:-3000}
 fail=""
 failed=""      # the scenarios with any failing item
 logfailed=""   # flakenet: those whose log items (trace dma sif rwa ram) differ
-fl() { fail="$fail $1"; }
+# playerdefaults: that scenario runs the game as a fresh install has it (none of baseline.sh's pins): its mechanism items
+# (trace, DMA / SIF / RW Audio logs, RAM) follow the port's own rows -- their EE time and their text in guest memory --
+# so they are reported, never failed; its behaviour items and its shots fail as everywhere. REPORT_ONLY: such
+# <scenario>:<item> pairs (an item's numbered copies, trace2 ..., included)
+REPORT_ONLY=${REPORT_ONLY-playerdefaults:trace playerdefaults:dma playerdefaults:sif playerdefaults:rwa playerdefaults:ram}
+# EXPECTED: more such pairs, for this compare only, with EXPECTED_WHY the reason said (replay_check: a recording whose
+# custom songs were late -- a slow music folder -- played back on a normal one: the game's state equal, the sound not)
+EXPECTED=${EXPECTED-}
+fl() {
+  local x
+  for x in $EXPECTED; do
+    case $1 in "$x"|"$x"[0-9]*) say "compare: $1: differs, as expected (${EXPECTED_WHY:-said by the caller})"; return ;; esac
+  done
+  for x in $REPORT_ONLY; do
+    case $1 in "$x"|"$x"[0-9]*) say "compare: $1: differs, reported only (a mechanism item of a player-defaults run)"; return ;; esac
+  done
+  fail="$fail $1"
+}
 keep() {   # keep <scenario>: determ1: the failing recording copied apart (once per scenario)
   [ "$KEEP_FAILED" = none ] || [ ! -d "$NEW/$1" ] && return
   local k
@@ -108,17 +147,28 @@ def poll(name):
 missing = sorted(set(a) ^ set(b), key=lambda x: int(poll(x) or 0))
 diff = [k for k in a if k in b and a[k] != b[k] and poll(k) not in photo]
 skipped = sum(1 for k in a if poll(k) in photo)
+def png(run, name):
+    for sub in ('shot_png', os.path.join('rc', 'shots')):
+        p = os.path.join(run, sub, name)
+        if os.path.isfile(p):
+            return p
+    return None
+# the lavapipe noise pass: <= 1 level, <= 32 px, one 32x32 patch (pngdiff.py --noise); the old run's PNG needed
+noisy, left0 = [], []
+for k in diff:
+    pa, pb = png(sys.argv[6], k), png(sys.argv[7], k)
+    m = subprocess.run([sys.executable, '-I', sys.argv[8], '--noise', pa, pb], capture_output=True, text=True) if pa and pb else None
+    if m is not None and m.returncode == 0 and m.stdout.split()[:1] == ['noise']:
+        px, x, y = (int(v) for v in m.stdout.split()[1:4])
+        noisy.append('%s PASS (lavapipe \u00b11 noise: %d px at %d,%d)' % (k, px, x, y))
+    else:
+        left0.append(k)
+diff = left0
 # SHOT_TOL: a differing shot within <pixels>:<levels>[:<specks>] of the other run's passes (lavapipe's own pixels)
 tol, within = sys.argv[5], []
 if tol and diff:
     tv = [int(x) for x in tol.split(':')]
     tp, tl, ts = tv[0], tv[1], (tv[2] if len(tv) > 2 else 0)
-    def png(run, name):
-        for sub in ('shot_png', os.path.join('rc', 'shots')):
-            p = os.path.join(run, sub, name)
-            if os.path.isfile(p):
-                return p
-        return None
     left = []
     for k in diff:
         pa, pb = png(sys.argv[6], k), png(sys.argv[7], k)
@@ -136,11 +186,41 @@ if missing or diff:
     print('FAIL %s%s' % ('differ: ' + ' '.join(sorted(diff, key=key)) if diff else '',
                          ('; only in one run: ' + ' '.join(missing)) if missing else ''))
 else:
-    print('PASS %d equal%s%s' % (len(a) - skipped - len(within), ', %d photo-mode shots not compared' % skipped if skipped else '',
-                                 ''.join(', ' + w for w in sorted(within, key=key))))
+    print('PASS %d equal%s%s%s' % (len(a) - skipped - len(within) - len(noisy), ', %d photo-mode shots not compared' % skipped if skipped else '',
+                                   ''.join(', ' + w for w in sorted(within, key=key)), ''.join(', ' + w for w in sorted(noisy, key=key))))
 PY
 )
   say "compare: $s shots: $r"; case $r in PASS*) ;; *) fl "$s:shots" ;; esac
+  # shotkeep: the new run's PNGs of shots equal to the old's deleted, those that differ kept (KEEP_SHOTS=1: all kept)
+  if [ -d "$n/shot_png" ] && [ "${KEEP_SHOTS:-0}" != 1 ]; then
+    kept=$(python3 -I - "$d/shots.txt" "$n/shots.txt" "$n/shot_png" "$d/photo.txt" "$n/photo.txt" <<'PY'
+import os, sys
+def shots(p):
+    try:
+        return dict(l.split()[:2] for l in open(p) if len(l.split()) >= 2)
+    except OSError:
+        return {}
+def polls(p):
+    try:
+        return set(open(p).read().split())
+    except OSError:
+        return set()
+a, b, png = shots(sys.argv[1]), shots(sys.argv[2]), sys.argv[3]
+photo = polls(sys.argv[4]) | polls(sys.argv[5])   # (photo-mode shots: never compared, never kept)
+kept = []
+for f in sorted(os.listdir(png)):
+    p = f.split('_')
+    if (f in a and a.get(f) == b.get(f)) or (len(p) > 1 and p[1] in photo):
+        os.remove(os.path.join(png, f))
+    else:
+        kept.append(f)
+if not kept:
+    os.rmdir(png)
+print(' '.join(kept))
+PY
+)
+    [ -n "$kept" ] && say "compare: $s shots: the differing shots' PNGs kept in $n/shot_png: $kept"
+  fi
   # time traces
   for t in "$d"/trace*.txt; do
     tb=$(basename "$t")
@@ -175,7 +255,29 @@ PY
     item=${f%%.*}
     if [ ! -f "$d/$f" ]; then say "compare: $s $item: FAIL no old $f"; fl "$s:$item"; continue; fi
     if [ ! -f "$n/$f" ]; then say "compare: $s $item: FAIL no new $f"; fl "$s:$item"; continue; fi
-    if cmp -s <(zcat -f "$d/$f") <(zcat -f "$n/$f"); then
+    if [ "$item" = sif ] && [ "${SIF_ALLOW:-}" = cmd6 ] && ! cmp -s <(zcat -f "$d/$f") <(zcat -f "$n/$f"); then
+      # perfA (batch A's condition): SIF_ALLOW=cmd6 -- equal line for line except the EE cycle stamp of
+      # `Q <vblank> <cycles> now 6` lines (B3ROUTE's command 6 delivered at an earlier safe point when no ptr_arg window
+      # is open); same lines, same order, same count, same VBlank; anything else FAILs
+      r=$(python3 -I - <(zcat -f "$d/$f") <(zcat -f "$n/$f") <<'PY'
+import sys
+a = open(sys.argv[1]).read().split('\n'); b = open(sys.argv[2]).read().split('\n')
+if len(a) != len(b):
+    print("FAIL %d vs %d lines" % (len(a) - 1, len(b) - 1)); sys.exit()
+moved = 0
+for i, (x, y) in enumerate(zip(a, b)):
+    if x == y:
+        continue
+    xs, ys = x.split(), y.split()
+    if len(xs) == 5 and len(ys) == 5 and xs[0] == ys[0] == 'Q' and xs[3] == ys[3] == 'now' and xs[4] == ys[4] == '6' and xs[1] == ys[1]:
+        moved += 1
+        continue
+    print("FAIL line %d differs beyond a command-6 stamp: %s | %s" % (i + 1, x[:80], y[:80])); sys.exit()
+print("PASS %d lines equal apart from %d command-6 delivery stamps (SIF_ALLOW=cmd6)" % (len(a) - 1, moved))
+PY
+)
+      say "compare: $s $item: $r"; case $r in PASS*) ;; *) fl "$s:$item" ;; esac
+    elif cmp -s <(zcat -f "$d/$f") <(zcat -f "$n/$f"); then
       say "compare: $s $item: PASS $(zcat -f "$d/$f" | wc -l) lines equal"
     else
       first=$(cmp <(zcat -f "$d/$f") <(zcat -f "$n/$f") 2>&1 | grep -o 'line [0-9]*' | head -1)
@@ -214,6 +316,33 @@ else:
 PY
 )
   say "compare: $s ram: $r"; case $r in PASS*) ;; *) fl "$s:ram" ;; esac
+  # the behaviour golden: its own lines (today's items above and their count unchanged)
+  r=$(python3 -I "$(dirname "$0")/state_compare.py" "$d" "$n")
+  say "behaviour: $s state: $r"; case $r in FAIL*) fl "$s:state" ;; esac
+  for it in sound audio flow input; do
+    r=$(python3 -I "$(dirname "$0")/state_compare.py" "$d" "$n" "$it")
+    say "behaviour: $s $it: $r"; case $r in FAIL*) fl "$s:$it" ;; esac
+  done
+  if [ -f "$d/save.txt" ] && [ -f "$n/save.txt" ]; then
+    if cmp -s "$d/save.txt" "$n/save.txt"; then say "behaviour: $s save: PASS $(wc -l < "$n/save.txt") card files equal"
+    else say "behaviour: $s save: FAIL differ: $(diff "$d/save.txt" "$n/save.txt" | grep '^>' | awk '{print $3}' | tr '\n' ' ' | cut -c1-160)"; fl "$s:save"; fi
+  else
+    say "behaviour: $s save: skip (no save digest in $([ -f "$d/save.txt" ] && echo the new || echo the old) recording)"
+  fi
+  # saves.txt (B3NATIVE_SAVE_DIGEST, batch B's save item): each save the game completed -- its tick and the payload's
+  # SHA-256 -- equal line for line (a replay's throwaway card included, which save.txt above never sees)
+  if [ -f "$d/saves.txt" ] && [ -f "$n/saves.txt" ]; then
+    if cmp -s "$d/saves.txt" "$n/saves.txt"; then say "behaviour: $s saves: PASS $(wc -l < "$n/saves.txt") saves equal"
+    else say "behaviour: $s saves: FAIL $(wc -l < "$d/saves.txt") vs $(wc -l < "$n/saves.txt") saves; first difference: $(diff "$d/saves.txt" "$n/saves.txt" | grep -m1 '^[<>]' | cut -c1-120)"; fl "$s:saves"; fi
+  elif [ -f "$d/saves.txt" ] || [ -f "$n/saves.txt" ]; then
+    say "behaviour: $s saves: skip (no save item in $([ -f "$d/saves.txt" ] && echo the new || echo the old) recording)"
+  fi
+  if [ -f "$d/card.txt" ] && [ -f "$n/card.txt" ] && ! cmp -s "$d/card.txt" "$n/card.txt"; then
+    say "behaviour: $s card: differs (reported, not failed): $(diff "$d/card.txt" "$n/card.txt" | grep '^>' | awk '{print $3}' | tr '\n' ' ' | cut -c1-160)"
+  fi
+  if [ -f "$d/durations.txt" ] && [ -f "$n/durations.txt" ] && ! cmp -s "$d/durations.txt" "$n/durations.txt"; then
+    say "behaviour: $s durations: differ (reported, not failed): $(diff "$d/durations.txt" "$n/durations.txt" | grep '^[<>]' | head -4 | tr '\n' ' ' | cut -c1-200)"
+  fi
   if [ "$fail" != "$fail_before" ]; then
     failed="$failed $s"
     case "${fail#"$fail_before"}" in *":trace"*|*":dma"*|*":sif"*|*":rwa"*|*":ram"*) logfailed="$logfailed $s" ;; esac

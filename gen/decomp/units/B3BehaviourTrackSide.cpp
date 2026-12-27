@@ -49,6 +49,10 @@ void CB3BehaviourTrackSide::Construct(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00300BD0(b3host::gp<void> self, int a0) { self.cast<CB3BehaviourTrackSide>()->Construct(a0); }
+void b3direct_00300BD0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3BehaviourTrackSide>()->Construct(a0); }
 void b3gen_002FD2A0(b3host::gp<void> self) { self.cast<CB3BehaviourTrackSide>()->Destruct(); }
+void b3direct_002FD2A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourTrackSide>()->Destruct(); }
 void b3gen_002FD2B0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourTrackSide>()->Release(a0.cast<void>()); }
+void b3direct_002FD2B0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourTrackSide>()->Release(a0.cast<void>()); }
 void b3gen_00300BC0(b3host::gp<void> self, int a0, b3host::gp<void> a1, int a2) { self.cast<CB3BehaviourTrackSide>()->SetParameters(static_cast<EB3BehaviourType>(a0), a1.cast<CB3AttribsTrackSide>(), a2); }
+void b3direct_00300BC0(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3BehaviourTrackSide>()->SetParameters(static_cast<EB3BehaviourType>(a0), a1.cast<CB3AttribsTrackSide>(), a2); }

@@ -68,9 +68,10 @@ using namespace b3gen_B3DebugManager_00130030;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00130030(b3host::gp<void> a0, float a1, float a2, float a3, bool a4) { RenderPerfMonDataCallback__15CB3DebugManagerFPCcfffb(a0.cast<const char>(), ps2f(a1), ps2f(a2), ps2f(a3), a4); }
 static const bool b3reg_0_00130030 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *, ps2f, ps2f, ps2f, bool) -> decltype(RenderPerfMonDataCallback__15CB3DebugManagerFPCcfffb(std::declval<const char *>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<bool>()))>(&RenderPerfMonDataCallback__15CB3DebugManagerFPCcfffb)), 0x00130030u);   // native2: callback address
+void b3direct_00130030(const void* a0_d, float a1, float a2, float a3, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const bool a4 = b3host::detail::from_image<bool>(a4_d); RenderPerfMonDataCallback__15CB3DebugManagerFPCcfffb(a0.cast<const char>(), ps2f(a1), ps2f(a2), ps2f(a3), a4); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DebugManager_00130030[] = {
-    B3_NATIVE_ROW("RenderPerfMonDataCallback__15CB3DebugManagerFPCcfffb", 0x00130030u, 864u, b3gen_00130030, matched),
+    B3_NATIVE_ROW_D("RenderPerfMonDataCallback__15CB3DebugManagerFPCcfffb", 0x00130030u, 864u, b3gen_00130030, matched, b3direct_00130030, "GFFFI:V"),
 };

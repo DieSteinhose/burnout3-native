@@ -20,3 +20,4 @@ using namespace b3gen_B3AITarget_0014D410;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014D410(b3host::gp<void> self) { self.cast<b3gen_B3AITarget_0014D410::CB3AITarget>()->Release(); }
+void b3direct_0014D410(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AITarget_0014D410::CB3AITarget>()->Release(); }

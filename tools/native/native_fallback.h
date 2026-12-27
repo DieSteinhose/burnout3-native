@@ -26,6 +26,7 @@
 #define B3NATIVE_NATIVE_FALLBACK_H
 
 #include "b3host/native_backend.h"
+#include "b3host/fiber_tls.h"   // fibersd
 #include "native_table.h"
 #include "platform.h"
 #include "platform_vu0.h"
@@ -188,6 +189,14 @@ private:
         thread_local ThreadMinis t;
         return t;
     }
+    // fibersd: a guest thread's minis go with it when guest threads are fibers (b3host/fiber_tls.h); registered through a
+    // function (its body sees the complete class: ThreadMinis' member initializers)
+    static bool add_minis_slot() {
+        return b3host::fiber_tls::add({"fallback_minis", sizeof(ThreadMinis), [](void* s) { ::new (s) ThreadMinis(); },
+                                       [](void* s) { std::swap(minis(), *static_cast<ThreadMinis*>(s)); },
+                                       [](void* s) { static_cast<ThreadMinis*>(s)->~ThreadMinis(); }});
+    }
+    static inline const bool minis_slot_ = add_minis_slot();
 
     mini::R5900& make_mini() {
         auto m = std::make_unique<mini::R5900>();

@@ -124,3 +124,4 @@ using namespace b3gen_HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysi
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002612A0(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysicsf::CB3EffectsManager>()->HandleBattleSparks(a0.cast<CB3RaceCarPhysics>(), ps2f(a1)); }
+void b3direct_002612A0(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_HandleBattleSparks__17CB3EffectsManagerFP17CB3RaceCarPhysicsf::CB3EffectsManager>()->HandleBattleSparks(a0.cast<CB3RaceCarPhysics>(), ps2f(a1)); }

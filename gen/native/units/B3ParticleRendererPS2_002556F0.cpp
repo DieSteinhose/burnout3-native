@@ -86,9 +86,10 @@ using namespace b3gen_B3ParticleRendererPS2_002556F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002556F0(b3host::gp<void> self, b3host::gp<void> a0, float a1, float a2) { self.cast<b3gen_B3ParticleRendererPS2_002556F0::CB3ParticleArray::CB3ParticleBank>()->Update(a0.cast<CB3ParticleArray>(), ps2f(a1), ps2f(a2)); }
+void b3direct_002556F0(const void* self_d, const void* a0_d, float a1, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3ParticleRendererPS2_002556F0::CB3ParticleArray::CB3ParticleBank>()->Update(a0.cast<CB3ParticleArray>(), ps2f(a1), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ParticleRendererPS2_002556F0[] = {
-    B3_NATIVE_ROW("Update__Q216CB3ParticleArray15CB3ParticleBankFP16CB3ParticleArrayff", 0x002556F0u, 424u, b3gen_002556F0, matched),
+    B3_NATIVE_ROW_D("Update__Q216CB3ParticleArray15CB3ParticleBankFP16CB3ParticleArrayff", 0x002556F0u, 424u, b3gen_002556F0, matched, b3direct_002556F0, "GGFF:V"),
 };

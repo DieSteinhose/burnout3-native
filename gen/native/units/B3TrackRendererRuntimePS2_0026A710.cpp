@@ -88,9 +88,10 @@ using namespace b3gen_B3TrackRendererRuntimePS2_0026A710;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0026A710(b3host::gp<void> self, int a0) { return self.cast<b3gen_B3TrackRendererRuntimePS2_0026A710::CB3TrackRenderer>()->PushCameraForInstanceRendering(static_cast<EB3RenderableCamera>(a0)); }
+std::uint64_t b3direct_0026A710(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3TrackRendererRuntimePS2_0026A710::CB3TrackRenderer>()->PushCameraForInstanceRendering(static_cast<EB3RenderableCamera>(a0)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrackRendererRuntimePS2_0026A710[] = {
-    B3_NATIVE_ROW("PushCameraForInstanceRendering__16CB3TrackRendererF19EB3RenderableCamera", 0x0026A710u, 204u, b3gen_0026A710, matched),
+    B3_NATIVE_ROW_D("PushCameraForInstanceRendering__16CB3TrackRendererF19EB3RenderableCamera", 0x0026A710u, 204u, b3gen_0026A710, matched, b3direct_0026A710, "GI:I"),
 };

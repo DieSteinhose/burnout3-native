@@ -26,9 +26,10 @@ using namespace b3gen_lg_lgcodec;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002C3080(int a0) { return b3host::gp<void>(lgCodecEnumerate(a0)); }
 static const bool b3reg_0_002C3080 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(lgCodecEnumerate(std::declval<int>()))>(&lgCodecEnumerate)), 0x002C3080u);   // native2: callback address
+const void* b3direct_002C3080(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::hptr(lgCodecEnumerate(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_lg_lgcodec[] = {
-    B3_NATIVE_ROW("lgCodecEnumerate", 0x002C3080u, 52u, b3gen_002C3080, lg),
+    B3_NATIVE_ROW_D("lgCodecEnumerate", 0x002C3080u, 52u, b3gen_002C3080, lg, b3direct_002C3080, "I:P"),
 };

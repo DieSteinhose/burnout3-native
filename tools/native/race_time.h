@@ -57,7 +57,7 @@ inline const char* race_time_name(int c) {
 // A chosen value (not Default) is at night / in the rain
 constexpr bool race_time_night(int c) { return c == kRaceTimeNight || c == kRaceTimeNightRain; }
 constexpr bool race_time_rain(int c) { return c == kRaceTimeRain || c == kRaceTimeNightRain; }
-// weather: held back (as night mode, input_bindings.h kRaceTimeThisRelease) until the owner releases it; B3_WEATHER_ROW=1
+// weather: held back (as night mode, input_bindings.h kRaceTimeThisRelease) until released; B3_WEATHER_ROW=1
 // (tests) gives SELECT OPTIONS' row its rain values
 constexpr bool kWeatherThisRelease = false;
 

@@ -84,15 +84,16 @@ using namespace b3gen_func_00132560;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00132560(b3host::gp<void> a0) { func_00132560(a0.cast<UnkStruct_00132560>()); }
 static const bool b3reg_0_00132560 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00132560 *) -> decltype(func_00132560(std::declval<UnkStruct_00132560 *>()))>(&func_00132560)), 0x00132560u);   // native2: callback address
+void b3direct_00132560(const void* a0_d) { b3host::hp a0{a0_d}; func_00132560(a0.cast<UnkStruct_00132560>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00132560::CB3Burn::UnregisterStaticVariables() -> decltype(UnregisterStaticVariables()) { return b3host::call_guest<decltype(UnregisterStaticVariables())>(0x0014E600u); }   // UnregisterStaticVariables__7CB3BurnFv
+inline auto b3gen_func_00132560::CB3Burn::UnregisterStaticVariables() -> decltype(UnregisterStaticVariables()) { return b3host::guest_fn<decltype(UnregisterStaticVariables())(), 0x0014E600u>::call(); }   // UnregisterStaticVariables__7CB3BurnFv
 static const bool b3reg_1_0014E600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_func_00132560::CB3Burn::UnregisterStaticVariables())>(&b3gen_func_00132560::CB3Burn::UnregisterStaticVariables)), 0x0014E600u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00132560[] = {
-    B3_NATIVE_ROW("func_00132560", 0x00132560u, 152u, b3gen_00132560, matched),
+    B3_NATIVE_ROW_D("func_00132560", 0x00132560u, 152u, b3gen_00132560, matched, b3direct_00132560, "P:V"),
 };

@@ -82,3 +82,4 @@ using namespace b3gen_ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMat
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CC200(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<b3gen_ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ_b47bafdc::CB3VehiclePhysics>()->ApplyRamp(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_001CC200(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ_b47bafdc::CB3VehiclePhysics>()->ApplyRamp(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>()); }

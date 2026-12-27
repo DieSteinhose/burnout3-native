@@ -51,8 +51,9 @@ using namespace b3gen_B3PhysicsManager_001B8D20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B8D20(b3host::gp<void> self) { self.cast<b3gen_B3PhysicsManager_001B8D20::CB3PhysicsManager>()->Release(); }
+void b3direct_001B8D20(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PhysicsManager_001B8D20::CB3PhysicsManager>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PhysicsManager_001B8D20::UnkStruct_001B8D20_o::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3PhysicsManager_001B8D20::UnkStruct_001B8D20_o, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3PhysicsManager_001B8D20::UnkStruct_001B8D20_o::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3PhysicsManager_001B8D20::UnkStruct_001B8D20_o, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC

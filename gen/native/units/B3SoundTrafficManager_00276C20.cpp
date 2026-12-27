@@ -57,15 +57,16 @@ using namespace b3gen_B3SoundTrafficManager_00276C20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00276C20(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3SoundTrafficManager_00276C20::CB3SoundTrafficManager>()->CrashingTraffic(a0.cast<CB3VehiclePhysics>()); }
+void b3direct_00276C20(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundTrafficManager_00276C20::CB3SoundTrafficManager>()->CrashingTraffic(a0.cast<CB3VehiclePhysics>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTrafficManager_00276C20::CB3SoundCrashedTraffic::SetOwner(b3gen_B3SoundTrafficManager_00276C20::CB3VehiclePhysics* p0) -> decltype(SetOwner(p0)) { return b3host::call_guest<decltype(SetOwner(p0))>(0x00290440u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetOwner__22CB3SoundCrashedTrafficFP17CB3VehiclePhysics
-inline auto b3gen_B3SoundTrafficManager_00276C20::CB3SoundCrashedTraffic::SetActive() -> decltype(SetActive()) { return b3host::call_guest<decltype(SetActive())>(0x00290430u, b3host::ptr_arg(this)); }   // SetActive__22CB3SoundCrashedTrafficFv
+inline auto b3gen_B3SoundTrafficManager_00276C20::CB3SoundCrashedTraffic::SetOwner(b3gen_B3SoundTrafficManager_00276C20::CB3VehiclePhysics* p0) -> decltype(SetOwner(p0)) { return b3host::guest_fn<decltype(SetOwner(p0))(decltype(this), decltype(p0)), 0x00290440u>::call(this, p0); }   // SetOwner__22CB3SoundCrashedTrafficFP17CB3VehiclePhysics
+inline auto b3gen_B3SoundTrafficManager_00276C20::CB3SoundCrashedTraffic::SetActive() -> decltype(SetActive()) { return b3host::guest_fn<decltype(SetActive())(decltype(this)), 0x00290430u>::call(this); }   // SetActive__22CB3SoundCrashedTrafficFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTrafficManager_00276C20[] = {
-    B3_NATIVE_ROW("CrashingTraffic__22CB3SoundTrafficManagerFP17CB3VehiclePhysics", 0x00276C20u, 224u, b3gen_00276C20, matched),
+    B3_NATIVE_ROW_D("CrashingTraffic__22CB3SoundTrafficManagerFP17CB3VehiclePhysics", 0x00276C20u, 224u, b3gen_00276C20, matched, b3direct_00276C20, "PG:V"),
 };

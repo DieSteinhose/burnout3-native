@@ -24,9 +24,10 @@ using namespace b3gen_GtLobbyDirtySock_0033C880;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0033C880(unsigned int a0) { return b3host::gp<void>(RpcAlloc(a0)); }
 static const bool b3reg_0_0033C880 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(RpcAlloc(std::declval<unsigned int>()))>(&RpcAlloc)), 0x0033C880u);   // native2: callback address
+const void* b3direct_0033C880(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::hptr(RpcAlloc(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_0033C880[] = {
-    B3_NATIVE_ROW("RpcAlloc", 0x0033C880u, 12u, b3gen_0033C880, matched),
+    B3_NATIVE_ROW_D("RpcAlloc", 0x0033C880u, 12u, b3gen_0033C880, matched, b3direct_0033C880, "I:P"),
 };

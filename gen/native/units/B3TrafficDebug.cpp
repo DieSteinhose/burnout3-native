@@ -68,23 +68,28 @@ void CB3TrafficDebug::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F02C0(b3host::gp<void> self) { self.cast<CB3TrafficDebug>()->RenderWorld(); }
+void b3direct_002F02C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficDebug>()->RenderWorld(); }
 void b3gen_002F0380(b3host::gp<void> self) { self.cast<CB3TrafficDebug>()->Construct(); }
+void b3direct_002F0380(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficDebug>()->Construct(); }
 void b3gen_002F0330(b3host::gp<void> self) { self.cast<CB3TrafficDebug>()->Update(); }
+void b3direct_002F0330(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficDebug>()->Update(); }
 void b3gen_002F0360(b3host::gp<void> self) { self.cast<CB3TrafficDebug>()->Prepare(); }
+void b3direct_002F0360(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficDebug>()->Prepare(); }
 void b3gen_002F0370(b3host::gp<void> self) { self.cast<CB3TrafficDebug>()->Destruct(); }
+void b3direct_002F0370(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficDebug>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3TrafficDebug::RenderNearMissData() -> decltype(RenderNearMissData()) { return b3host::call_guest<decltype(RenderNearMissData())>(0x002EFE00u, b3host::ptr_arg(this)); }   // RenderNearMissData__15CB3TrafficDebugFv
-inline auto CB3TrafficDebug::RenderSpatialTriggers() -> decltype(RenderSpatialTriggers()) { return b3host::call_guest<decltype(RenderSpatialTriggers())>(0x002EF0F0u, b3host::ptr_arg(this)); }   // RenderSpatialTriggers__15CB3TrafficDebugFv
+inline auto CB3TrafficDebug::RenderNearMissData() -> decltype(RenderNearMissData()) { return b3host::guest_fn<decltype(RenderNearMissData())(decltype(this)), 0x002EFE00u>::call(this); }   // RenderNearMissData__15CB3TrafficDebugFv
+inline auto CB3TrafficDebug::RenderSpatialTriggers() -> decltype(RenderSpatialTriggers()) { return b3host::guest_fn<decltype(RenderSpatialTriggers())(decltype(this)), 0x002EF0F0u>::call(this); }   // RenderSpatialTriggers__15CB3TrafficDebugFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficDebug[] = {
-    B3_NATIVE_ROW("RenderWorld__15CB3TrafficDebugFv", 0x002F02C0u, 108u, b3gen_002F02C0, matched),
-    B3_NATIVE_ROW("Construct__15CB3TrafficDebugFv", 0x002F0380u, 28u, b3gen_002F0380, matched),
-    B3_NATIVE_ROW("Update__15CB3TrafficDebugFv", 0x002F0330u, 40u, b3gen_002F0330, matched),
-    B3_NATIVE_ROW("Prepare__15CB3TrafficDebugFv", 0x002F0360u, 8u, b3gen_002F0360, matched),
-    B3_NATIVE_ROW("Destruct__15CB3TrafficDebugFv", 0x002F0370u, 8u, b3gen_002F0370, matched),
+    B3_NATIVE_ROW_D("RenderWorld__15CB3TrafficDebugFv", 0x002F02C0u, 108u, b3gen_002F02C0, matched, b3direct_002F02C0, "P:V"),
+    B3_NATIVE_ROW_D("Construct__15CB3TrafficDebugFv", 0x002F0380u, 28u, b3gen_002F0380, matched, b3direct_002F0380, "P:V"),
+    B3_NATIVE_ROW_D("Update__15CB3TrafficDebugFv", 0x002F0330u, 40u, b3gen_002F0330, matched, b3direct_002F0330, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__15CB3TrafficDebugFv", 0x002F0360u, 8u, b3gen_002F0360, matched, b3direct_002F0360, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__15CB3TrafficDebugFv", 0x002F0370u, 8u, b3gen_002F0370, matched, b3direct_002F0370, "P:V"),
 };

@@ -128,9 +128,10 @@ using namespace b3gen_CheckCrashingTraffic__17CB3AIAvoidanceMapFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013E920(b3host::gp<void> self) { self.cast<b3gen_CheckCrashingTraffic__17CB3AIAvoidanceMapFv::CB3AIAvoidanceMap>()->CheckCrashingTraffic(); }
+void b3direct_0013E920(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_CheckCrashingTraffic__17CB3AIAvoidanceMapFv::CB3AIAvoidanceMap>()->CheckCrashingTraffic(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CheckCrashingTraffic__17CB3AIAvoidanceMapFv[] = {
-    B3_NATIVE_ROW("CheckCrashingTraffic__17CB3AIAvoidanceMapFv", 0x0013E920u, 1060u, b3gen_0013E920, nonmatching),
+    B3_NATIVE_ROW_D("CheckCrashingTraffic__17CB3AIAvoidanceMapFv", 0x0013E920u, 1060u, b3gen_0013E920, nonmatching, b3direct_0013E920, "P:V"),
 };

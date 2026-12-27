@@ -89,9 +89,10 @@ using namespace b3gen_IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUsf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00148690(b3host::gp<void> self, b3host::gp<void> a0, unsigned short a1, float a2) { return self.cast<const b3gen_IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUsf::CB3AILane>()->IsInSegment(*a0.cast<::GtMathPs2::CGtV3d>(), a1, ps2f(a2)); }
+std::uint64_t b3direct_00148690(const void* self_d, const void* a0_d, std::uint64_t a1_d, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<const b3gen_IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUsf::CB3AILane>()->IsInSegment(*a0.cast<::GtMathPs2::CGtV3d>(), a1, ps2f(a2)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUsf[] = {
-    B3_NATIVE_ROW("IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUsf", 0x00148690u, 1000u, b3gen_00148690, nonmatching),
+    B3_NATIVE_ROW_D("IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUsf", 0x00148690u, 1000u, b3gen_00148690, nonmatching, b3direct_00148690, "PPIF:I"),
 };

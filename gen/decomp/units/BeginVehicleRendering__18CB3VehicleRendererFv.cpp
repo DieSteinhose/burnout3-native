@@ -174,3 +174,4 @@ using namespace b3gen_BeginVehicleRendering__18CB3VehicleRendererFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00220540(b3host::gp<void> self) { self.cast<b3gen_BeginVehicleRendering__18CB3VehicleRendererFv::CB3VehicleRenderer>()->BeginVehicleRendering(); }
+void b3direct_00220540(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_BeginVehicleRendering__18CB3VehicleRendererFv::CB3VehicleRenderer>()->BeginVehicleRendering(); }

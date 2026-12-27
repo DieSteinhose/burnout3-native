@@ -99,9 +99,10 @@ using namespace b3gen_B3PlayerCameraManager_002E7D20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002E7D20(b3host::gp<void> self) { return self.cast<b3gen_B3PlayerCameraManager_002E7D20::CB3PlayerCameraManager>()->PrepareBuffer(); }
+std::uint64_t b3direct_002E7D20(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3PlayerCameraManager_002E7D20::CB3PlayerCameraManager>()->PrepareBuffer())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCameraManager_002E7D20[] = {
-    B3_NATIVE_ROW("PrepareBuffer__22CB3PlayerCameraManagerFv", 0x002E7D20u, 472u, b3gen_002E7D20, matched),
+    B3_NATIVE_ROW_D("PrepareBuffer__22CB3PlayerCameraManagerFv", 0x002E7D20u, 472u, b3gen_002E7D20, matched, b3direct_002E7D20, "G:I"),
 };

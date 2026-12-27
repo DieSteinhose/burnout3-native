@@ -35,3 +35,4 @@ void CGt2dScene::Construct(int numLayers, int maxObjects, int frames, void* memo
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D7960(b3host::gp<void> self, int a0, int a1, int a2, b3host::gp<void> a3, unsigned int a4) { self.cast<CGt2dScene>()->Construct(a0, a1, a2, a3.cast<void>(), a4); }
+void b3direct_001D7960(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); self.cast<CGt2dScene>()->Construct(a0, a1, a2, a3.cast<void>(), a4); }

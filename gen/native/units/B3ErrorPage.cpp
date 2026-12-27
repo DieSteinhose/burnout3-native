@@ -107,19 +107,22 @@ int CB3ErrorPage::Prepare(EGlobalStrings p0, EGlobalStrings p1, EB3MessageBoxTyp
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00352030(b3host::gp<void> self) { self.cast<CB3ErrorPage>()->Release(); }
+void b3direct_00352030(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ErrorPage>()->Release(); }
 void b3gen_00352040() { Update__12CB3ErrorPageFv(); }
 static const bool b3reg_0_00352040 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Update__12CB3ErrorPageFv())>(&Update__12CB3ErrorPageFv)), 0x00352040u);   // native2: callback address
+void b3direct_00352040() { Update__12CB3ErrorPageFv(); }
 int b3gen_00352210(b3host::gp<void> self, int a0, int a1, int a2) { return self.cast<CB3ErrorPage>()->Prepare(static_cast<EGlobalStrings>(a0), static_cast<EGlobalStrings>(a1), static_cast<EB3MessageBoxType>(a2)); }
+std::uint64_t b3direct_00352210(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3ErrorPage>()->Prepare(static_cast<EGlobalStrings>(a0), static_cast<EGlobalStrings>(a1), static_cast<EB3MessageBoxType>(a2)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ErrorPage[] = {
-    B3_NATIVE_ROW("Release__12CB3ErrorPageFv", 0x00352030u, 8u, b3gen_00352030, matched),
-    B3_NATIVE_ROW("Update__12CB3ErrorPageFv", 0x00352040u, 232u, b3gen_00352040, matched),
-    B3_NATIVE_ROW("Prepare__12CB3ErrorPageF14EGlobalStrings14EGlobalStrings17EB3MessageBoxType", 0x00352210u, 164u, b3gen_00352210, matched),
+    B3_NATIVE_ROW_D("Release__12CB3ErrorPageFv", 0x00352030u, 8u, b3gen_00352030, matched, b3direct_00352030, "P:V"),
+    B3_NATIVE_ROW_D("Update__12CB3ErrorPageFv", 0x00352040u, 232u, b3gen_00352040, matched, b3direct_00352040, ":V"),
+    B3_NATIVE_ROW_D("Prepare__12CB3ErrorPageF14EGlobalStrings14EGlobalStrings17EB3MessageBoxType", 0x00352210u, 164u, b3gen_00352210, matched, b3direct_00352210, "GIII:I"),
 };

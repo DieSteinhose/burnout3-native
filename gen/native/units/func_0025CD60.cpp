@@ -152,7 +152,7 @@ extern "C" void func_0025CD60(UnkStruct_0025CD60_mgr *self, CGtV3d b3_arg_lPos, 
         b3host::GuestLocal<CGtV3d> b3_esc_lPrelight; CGtV3d &lPrelight = *b3_esc_lPrelight; /* decomp2host T31: escapes into guest memory */
         lPrelight.SetX(lParams.Z());
         lPrelight.SetY(lParams.Z());
-        lPrelight.SetZ(func_0025CD60_inl2(lParams.Z(), lParams.W()));
+        lPrelight.SetZ(b3host::Seq{lParams.W(), lParams.Z()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0025CD60_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }));
         ps2f lrSizeScale = lParams.f[1];
         lrSizeScale *= lrSizeScale;
         lrSizeScale *= lrSizeScale;
@@ -171,14 +171,15 @@ using namespace b3gen_func_0025CD60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0025CD60(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, float a5, float a6, b3host::gp<void> a7, bool a8) { func_0025CD60(a0.cast<UnkStruct_0025CD60_mgr>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), *a4.cast<::GtMathPs2::CGtV3d>(), ps2f(a5), ps2f(a6), *a7.cast<const UnkStruct_0025CD60_lighting>(), a8); }
 static const bool b3reg_0_0025CD60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0025CD60_mgr *, CGtV3d, CGtV3d, CGtV3d, CGtV3d, ps2f, ps2f, const UnkStruct_0025CD60_lighting &, bool) -> decltype(func_0025CD60(std::declval<UnkStruct_0025CD60_mgr *>(), std::declval<CGtV3d>(), std::declval<CGtV3d>(), std::declval<CGtV3d>(), std::declval<CGtV3d>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<const UnkStruct_0025CD60_lighting &>(), std::declval<bool>()))>(&func_0025CD60)), 0x0025CD60u);   // native2: callback address
+void b3direct_0025CD60(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, float a5, float a6, const void* a7_d, std::uint64_t a8_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a7{a7_d}; const bool a8 = b3host::detail::from_image<bool>(a8_d); func_0025CD60(a0.cast<UnkStruct_0025CD60_mgr>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), *a4.cast<::GtMathPs2::CGtV3d>(), ps2f(a5), ps2f(a6), *a7.cast<const UnkStruct_0025CD60_lighting>(), a8); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0025CD60::CB3DebrisArray::SpawnDebris(GtMathPs2::CGtV3d p0, GtMathPs2::CGtV3d p1, GtMathPs2::CGtV3d p2, GtMathPs2::CGtV3d p3, b3host::ps2f p4, b3host::ps2f p5, b3host::ps2f p6, b3host::ps2f p7) -> decltype(SpawnDebris(p0, p1, p2, p3, p4, p5, p6, p7)) { return b3host::call_guest<decltype(SpawnDebris(p0, p1, p2, p3, p4, p5, p6, p7))>(0x002F46F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5), b3host::stub_arg<decltype(p6)>(p6), b3host::stub_arg<decltype(p7)>(p7)); }   // SpawnDebris__14CB3DebrisArrayFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dffff
+inline auto b3gen_func_0025CD60::CB3DebrisArray::SpawnDebris(GtMathPs2::CGtV3d p0, GtMathPs2::CGtV3d p1, GtMathPs2::CGtV3d p2, GtMathPs2::CGtV3d p3, b3host::ps2f p4, b3host::ps2f p5, b3host::ps2f p6, b3host::ps2f p7) -> decltype(SpawnDebris(p0, p1, p2, p3, p4, p5, p6, p7)) { return b3host::guest_fn<decltype(SpawnDebris(p0, p1, p2, p3, p4, p5, p6, p7))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5), decltype(p6), decltype(p7)), 0x002F46F0u>::call(this, p0, p1, p2, p3, p4, p5, p6, p7); }   // SpawnDebris__14CB3DebrisArrayFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dffff
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0025CD60[] = {
-    B3_NATIVE_ROW("func_0025CD60", 0x0025CD60u, 1732u, b3gen_0025CD60, nonmatching),
+    B3_NATIVE_ROW_D("func_0025CD60", 0x0025CD60u, 1732u, b3gen_0025CD60, nonmatching, b3direct_0025CD60, "PPPPPFFPI:V"),
 };

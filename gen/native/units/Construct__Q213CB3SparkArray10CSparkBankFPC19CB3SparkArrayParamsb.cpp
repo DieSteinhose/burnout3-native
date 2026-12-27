@@ -176,9 +176,10 @@ using namespace b3gen_Construct__Q213CB3SparkArray10CSparkBankFPC19CB3SparkArray
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00264170(b3host::gp<void> self, b3host::gp<void> a0, bool a1) { self.cast<b3gen_Construct__Q213CB3SparkArray10CSparkBankFPC19CB3SparkArrayParamsb::CB3SparkArray::CSparkBank>()->Construct(a0.cast<const CB3SparkArrayParams>(), a1); }
+void b3direct_00264170(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_Construct__Q213CB3SparkArray10CSparkBankFPC19CB3SparkArrayParamsb::CB3SparkArray::CSparkBank>()->Construct(a0.cast<const CB3SparkArrayParams>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Construct__Q213CB3SparkArray10CSparkBankFPC19CB3SparkArrayParamsb[] = {
-    B3_NATIVE_ROW("Construct__Q213CB3SparkArray10CSparkBankFPC19CB3SparkArrayParamsb", 0x00264170u, 1944u, b3gen_00264170, nonmatching),
+    B3_NATIVE_ROW_D("Construct__Q213CB3SparkArray10CSparkBankFPC19CB3SparkArrayParamsb", 0x00264170u, 1944u, b3gen_00264170, nonmatching, b3direct_00264170, "GGI:V"),
 };

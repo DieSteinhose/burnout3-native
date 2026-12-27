@@ -90,14 +90,15 @@ using namespace b3gen_func_00379140;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00379140(b3host::gp<void> a0, b3host::ps2_ulong a1) { return func_00379140(a0.cast<UnkStruct_00379140>(), a1); }
 static const bool b3reg_0_00379140 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00379140 *, b3host::ps2_ulong) -> decltype(func_00379140(std::declval<UnkStruct_00379140 *>(), std::declval<b3host::ps2_ulong>()))>(&func_00379140)), 0x00379140u);   // native2: callback address
+std::uint64_t b3direct_00379140(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_00379140(a0.cast<UnkStruct_00379140>(), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00379140[] = {
-    B3_NATIVE_ROW("func_00379140", 0x00379140u, 228u, b3gen_00379140, matched),
+    B3_NATIVE_ROW_D("func_00379140", 0x00379140u, 228u, b3gen_00379140, matched, b3direct_00379140, "GI:I"),
 };

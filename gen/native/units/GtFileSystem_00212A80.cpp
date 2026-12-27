@@ -91,9 +91,10 @@ using namespace b3gen_GtFileSystem_00212A80;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00212A80(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, char a4) { return b3host::gp<void>(CGTFileSystem::BuildFileName(a0.cast<char>(), a1, a2.cast<const char>(), a3.cast<const char>(), a4)); }
 static const bool b3reg_0_00212A80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char *, int, const char *, const char *, char) -> decltype(CGTFileSystem::BuildFileName(std::declval<char *>(), std::declval<int>(), std::declval<const char *>(), std::declval<const char *>(), std::declval<char>()))>(&CGTFileSystem::BuildFileName)), 0x00212A80u);   // native2: callback address
+const void* b3direct_00212A80(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const char a4 = b3host::detail::from_image<char>(a4_d); return b3host::hptr(CGTFileSystem::BuildFileName(a0.cast<char>(), a1, a2.cast<const char>(), a3.cast<const char>(), a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystem_00212A80[] = {
-    B3_NATIVE_ROW("BuildFileName__13CGTFileSystemFPciPCcPCcc", 0x00212A80u, 248u, b3gen_00212A80, matched),
+    B3_NATIVE_ROW_D("BuildFileName__13CGTFileSystemFPciPCcPCcc", 0x00212A80u, 248u, b3gen_00212A80, matched, b3direct_00212A80, "GIPPI:P"),
 };

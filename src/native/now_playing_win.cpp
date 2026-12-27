@@ -75,6 +75,16 @@ struct ISessionAbi : IInspectable {
     virtual HRESULT STDMETHODCALLTYPE TryGetMediaPropertiesAsync(IAsyncOperationAbi** op) = 0;
     virtual HRESULT STDMETHODCALLTYPE GetTimelineProperties(void** value) = 0;
     virtual HRESULT STDMETHODCALLTYPE GetPlaybackInfo(IPlaybackInfoAbi** value) = 0;
+    // musicskip: the controls, in the metadata's order (Windows SDK 10.0.26100 windows.media.control.h), each an
+    // IAsyncOperation<bool> (true: the session took it)
+    virtual HRESULT STDMETHODCALLTYPE TryPlayAsync(IAsyncOperationAbi** op) = 0;
+    virtual HRESULT STDMETHODCALLTYPE TryPauseAsync(IAsyncOperationAbi** op) = 0;
+    virtual HRESULT STDMETHODCALLTYPE TryStopAsync(IAsyncOperationAbi** op) = 0;
+    virtual HRESULT STDMETHODCALLTYPE TryRecordAsync(IAsyncOperationAbi** op) = 0;
+    virtual HRESULT STDMETHODCALLTYPE TryFastForwardAsync(IAsyncOperationAbi** op) = 0;
+    virtual HRESULT STDMETHODCALLTYPE TryRewindAsync(IAsyncOperationAbi** op) = 0;
+    virtual HRESULT STDMETHODCALLTYPE TrySkipNextAsync(IAsyncOperationAbi** op) = 0;
+    virtual HRESULT STDMETHODCALLTYPE TrySkipPreviousAsync(IAsyncOperationAbi** op) = 0;
 };
 struct IManagerAbi : IInspectable {
     virtual HRESULT STDMETHODCALLTYPE GetCurrentSession(ISessionAbi** value) = 0;
@@ -134,11 +144,13 @@ class SmtcProvider : public Provider {
 public:
     SmtcProvider(Combase& c, bool uninit, IManagerAbi* m) : c_(c), uninit_(uninit) { manager_.p = m; }
     ~SmtcProvider() override {
+        shown_.put();   // (before RoUninitialize)
         if (manager_.p) { manager_.p->Release(); manager_.p = nullptr; }
         if (uninit_) c_.ro_uninitialize();
     }
     const char* name() const override { return "Windows media sessions"; }
     bool read(Track& out, std::string* why) override;
+    bool command(Command c, std::string* why) override;
 
 private:
     std::string utf8(HSTRING h) {
@@ -165,6 +177,7 @@ private:
     Combase& c_;
     bool uninit_;
     Ref<IManagerAbi> manager_;
+    Ref<ISessionAbi> shown_;   // musicskip: the session the last read showed (null: none)
 };
 
 // Waits for an async operation (the poller's thread: a short poll loop) and takes its result
@@ -216,6 +229,8 @@ bool SmtcProvider::read(Track& out, std::string* why) {
             }
         if (!chosen && current && status == 5) { chosen.p = current.p; chosen.p->AddRef(); }
     }
+    shown_.put();   // musicskip: the session shown (released at the next read)
+    if (chosen) { shown_.p = chosen.p; shown_.p->AddRef(); }
     if (!chosen) return true;   // nothing playing or paused
     out.status = status == 4 ? Status::kPlaying : Status::kPaused;
     HSTRING aumid = nullptr;
@@ -237,6 +252,28 @@ bool SmtcProvider::read(Track& out, std::string* why) {
     out.artist = text([&](HSTRING* h) { return props->get_Artist(h); });
     if (out.artist.empty()) out.artist = text([&](HSTRING* h) { return props->get_AlbumArtist(h); });
     out.album = text([&](HSTRING* h) { return props->get_AlbumTitle(h); });
+    return true;
+}
+
+// musicskip: TrySkipNextAsync / TrySkipPreviousAsync on the session the last read showed, its bool result waited for
+// (the poller's thread, 2 s at most)
+bool SmtcProvider::command(Command c, std::string* why) {
+    if (!shown_) {
+        if (why) *why = "no media session shown";
+        return false;
+    }
+    Ref<IAsyncOperationAbi> op;
+    const HRESULT hr = c == Command::kPrevious ? shown_->TrySkipPreviousAsync(op.put()) : shown_->TrySkipNextAsync(op.put());
+    if (FAILED(hr) || !op) {
+        if (why) *why = std::string(c == Command::kPrevious ? "TrySkipPreviousAsync " : "TrySkipNextAsync ") + hex(hr);
+        return false;
+    }
+    boolean took = 0;   // IAsyncOperation<bool>::GetResults(boolean*)
+    if (!await(op.p, reinterpret_cast<void**>(&took), why)) return false;
+    if (!took) {
+        if (why) *why = "the media session refused it (the player does not allow skipping now)";
+        return false;
+    }
     return true;
 }
 

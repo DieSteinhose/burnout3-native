@@ -165,8 +165,9 @@ using namespace b3gen_B3HUDScore_001A37A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001A37A0(b3host::gp<void> self, int a0, int a1, int a2, int a3) { return self.cast<b3gen_B3HUDScore_001A37A0::CB3HUDScore>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2, a3); }
+std::uint64_t b3direct_001A37A0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3HUDScore_001A37A0::CB3HUDScore>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2, a3))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00154A30_4::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(UnkStruct_00154A30_4, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto UnkStruct_00154A30_4::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00154A30_4, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20

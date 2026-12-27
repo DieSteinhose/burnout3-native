@@ -102,15 +102,18 @@ using namespace b3gen_GtThreadMgrPS2;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00237050(int a0) { SleepThread__12CGtThreadMgrFi(a0); }
 static const bool b3reg_0_00237050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(SleepThread__12CGtThreadMgrFi(std::declval<int>()))>(&SleepThread__12CGtThreadMgrFi)), 0x00237050u);   // native2: callback address
+void b3direct_00237050(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); SleepThread__12CGtThreadMgrFi(a0); }
 int b3gen_00237270(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3) { return CreateThread__12CGtThreadMgrFPFPv_iPviQ212CGtThreadMgr17EThreadPriorities(a0.cast<void>(), a1.cast<void>(), a2, a3.cast<void>()); }
 static const bool b3reg_0_00237270 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *, int, void *) -> decltype(CreateThread__12CGtThreadMgrFPFPv_iPviQ212CGtThreadMgr17EThreadPriorities(std::declval<void *>(), std::declval<void *>(), std::declval<int>(), std::declval<void *>()))>(&CreateThread__12CGtThreadMgrFPFPv_iPviQ212CGtThreadMgr17EThreadPriorities)), 0x00237270u);   // native2: callback address
+std::uint64_t b3direct_00237270(const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(CreateThread__12CGtThreadMgrFPFPv_iPviQ212CGtThreadMgr17EThreadPriorities(a0.cast<void>(), a1.cast<void>(), a2, a3.cast<void>()))); }
 int b3gen_002370A0(int a0) { return func_002370A0(a0); }
 static const bool b3reg_0_002370A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(func_002370A0(std::declval<int>()))>(&func_002370A0)), 0x002370A0u);   // native2: callback address
+std::uint64_t b3direct_002370A0(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(func_002370A0(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtThreadMgrPS2[] = {
-    B3_NATIVE_ROW("SleepThread__12CGtThreadMgrFi", 0x00237050u, 64u, b3gen_00237050, matched),
-    B3_NATIVE_ROW("CreateThread__12CGtThreadMgrFPFPv_iPviQ212CGtThreadMgr17EThreadPriorities", 0x00237270u, 120u, b3gen_00237270, matched),
-    B3_NATIVE_ROW("func_002370A0", 0x002370A0u, 124u, b3gen_002370A0, matched),
+    B3_NATIVE_ROW_D("SleepThread__12CGtThreadMgrFi", 0x00237050u, 64u, b3gen_00237050, matched, b3direct_00237050, "I:V"),
+    B3_NATIVE_ROW_D("CreateThread__12CGtThreadMgrFPFPv_iPviQ212CGtThreadMgr17EThreadPriorities", 0x00237270u, 120u, b3gen_00237270, matched, b3direct_00237270, "GPIG:I"),
+    B3_NATIVE_ROW_D("func_002370A0", 0x002370A0u, 124u, b3gen_002370A0, matched, b3direct_002370A0, "I:I"),
 };

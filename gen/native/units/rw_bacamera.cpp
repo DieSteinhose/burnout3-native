@@ -1196,63 +1196,82 @@ using namespace b3gen_rw_bacamera;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001E2428(int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { return RwCameraRegisterPlugin(a0, a1, a2.cast<void>(), a3.cast<void>(), a4.cast<void>()); }
 static const bool b3reg_0_001E2428 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int, void *, void *, void *) -> decltype(RwCameraRegisterPlugin(std::declval<int>(), std::declval<unsigned int>(), std::declval<void *>(), std::declval<void *>(), std::declval<void *>()))>(&RwCameraRegisterPlugin)), 0x001E2428u);   // native2: callback address
+std::uint64_t b3direct_001E2428(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::detail::image_of<int>(static_cast<int>(RwCameraRegisterPlugin(a0, a1, a2.cast<void>(), a3.cast<void>(), a4.cast<void>()))); }
 b3host::gp<void> b3gen_001E2590(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwCameraOpen(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001E2590 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwCameraOpen(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwCameraOpen)), 0x001E2590u);   // native2: callback address
+const void* b3direct_001E2590(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwCameraOpen(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001E2528(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwCameraClose(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001E2528 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwCameraClose(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwCameraClose)), 0x001E2528u);   // native2: callback address
+const void* b3direct_001E2528(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwCameraClose(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001E1D00() { return b3host::gp<void>(RwCameraCreate()); }
 static const bool b3reg_0_001E1D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwCameraCreate())>(&RwCameraCreate)), 0x001E1D00u);   // native2: callback address
+const void* b3direct_001E1D00() { return b3host::hptr(RwCameraCreate()); }
 int b3gen_001E2068(b3host::gp<void> a0) { return RwCameraDestroy(a0.cast<UnkStruct_RwCameraView>()); }
 static const bool b3reg_0_001E2068 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraView *) -> decltype(RwCameraDestroy(std::declval<UnkStruct_RwCameraView *>()))>(&RwCameraDestroy)), 0x001E2068u);   // native2: callback address
+std::uint64_t b3direct_001E2068(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwCameraDestroy(a0.cast<UnkStruct_RwCameraView>()))); }
 int b3gen_001E1FB0(b3host::gp<void> a0) { return RwCameraBeginUpdate(a0.cast<UnkStruct_RwCameraView>()); }
 static const bool b3reg_0_001E1FB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraView *) -> decltype(RwCameraBeginUpdate(std::declval<UnkStruct_RwCameraView *>()))>(&RwCameraBeginUpdate)), 0x001E1FB0u);   // native2: callback address
+std::uint64_t b3direct_001E1FB0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwCameraBeginUpdate(a0.cast<UnkStruct_RwCameraView>()))); }
 int b3gen_001E1FD0(b3host::gp<void> a0) { return RwCameraEndUpdate(a0.cast<UnkStruct_RwCameraView>()); }
 static const bool b3reg_0_001E1FD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraView *) -> decltype(RwCameraEndUpdate(std::declval<UnkStruct_RwCameraView *>()))>(&RwCameraEndUpdate)), 0x001E1FD0u);   // native2: callback address
+std::uint64_t b3direct_001E1FD0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwCameraEndUpdate(a0.cast<UnkStruct_RwCameraView>()))); }
 b3host::gp<void> b3gen_001E1FF0(b3host::gp<void> a0) { return b3host::gp<void>(func_001E1FF0(a0.cast<UnkStruct_RwCameraView>())); }
 static const bool b3reg_0_001E1FF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraView *) -> decltype(func_001E1FF0(std::declval<UnkStruct_RwCameraView *>()))>(&func_001E1FF0)), 0x001E1FF0u);   // native2: callback address
+const void* b3direct_001E1FF0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_001E1FF0(a0.cast<UnkStruct_RwCameraView>())); }
 b3host::gp<void> b3gen_001E2028(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return b3host::gp<void>(RwCameraShowRaster(a0.cast<UnkStruct_RwCameraView>(), a1, a2)); }
 static const bool b3reg_0_001E2028 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraView *, unsigned int, unsigned int) -> decltype(RwCameraShowRaster(std::declval<UnkStruct_RwCameraView *>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&RwCameraShowRaster)), 0x001E2028u);   // native2: callback address
+const void* b3direct_001E2028(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::hptr(RwCameraShowRaster(a0.cast<UnkStruct_RwCameraView>(), a1, a2)); }
 b3host::gp<void> b3gen_001E2110(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(RwCameraSetViewWindow(a0.cast<UnkStruct_RwCameraView>(), a1.cast<const ps2f>())); }
 static const bool b3reg_0_001E2110 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraView *, const ps2f *) -> decltype(RwCameraSetViewWindow(std::declval<UnkStruct_RwCameraView *>(), std::declval<const ps2f *>()))>(&RwCameraSetViewWindow)), 0x001E2110u);   // native2: callback address
+const void* b3direct_001E2110(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(RwCameraSetViewWindow(a0.cast<UnkStruct_RwCameraView>(), a1.cast<const ps2f>())); }
 b3host::gp<void> b3gen_001E2288(b3host::gp<void> a0, float a1) { return b3host::gp<void>(RwCameraSetNearClipPlane(a0.cast<UnkStruct_RwCameraView>(), ps2f(a1))); }
 static const bool b3reg_0_001E2288 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraView *, ps2f) -> decltype(RwCameraSetNearClipPlane(std::declval<UnkStruct_RwCameraView *>(), std::declval<ps2f>()))>(&RwCameraSetNearClipPlane)), 0x001E2288u);   // native2: callback address
+const void* b3direct_001E2288(const void* a0_d, float a1) { b3host::hp a0{a0_d}; return b3host::hptr(RwCameraSetNearClipPlane(a0.cast<UnkStruct_RwCameraView>(), ps2f(a1))); }
 b3host::gp<void> b3gen_001E2358(b3host::gp<void> a0, float a1) { return b3host::gp<void>(RwCameraSetFarClipPlane(a0.cast<UnkStruct_RwCameraView>(), ps2f(a1))); }
 static const bool b3reg_0_001E2358 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraView *, ps2f) -> decltype(RwCameraSetFarClipPlane(std::declval<UnkStruct_RwCameraView *>(), std::declval<ps2f>()))>(&RwCameraSetFarClipPlane)), 0x001E2358u);   // native2: callback address
+const void* b3direct_001E2358(const void* a0_d, float a1) { b3host::hp a0{a0_d}; return b3host::hptr(RwCameraSetFarClipPlane(a0.cast<UnkStruct_RwCameraView>(), ps2f(a1))); }
 void b3gen_001E0B48(b3host::gp<void> a0) { CameraBuildPerspClipPlanes(a0.cast<UnkStruct_RwCameraSync>()); }
 static const bool b3reg_0_001E0B48 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraSync *) -> decltype(CameraBuildPerspClipPlanes(std::declval<UnkStruct_RwCameraSync *>()))>(&CameraBuildPerspClipPlanes)), 0x001E0B48u);   // native2: callback address
+void b3direct_001E0B48(const void* a0_d) { b3host::hp a0{a0_d}; CameraBuildPerspClipPlanes(a0.cast<UnkStruct_RwCameraSync>()); }
 b3host::gp<void> b3gen_001E1410(b3host::gp<void> a0) { return b3host::gp<void>(CameraBuildPerspViewMatrix(a0.cast<UnkStruct_RwCameraSync>())); }
 static const bool b3reg_0_001E1410 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraSync *) -> decltype(CameraBuildPerspViewMatrix(std::declval<UnkStruct_RwCameraSync *>()))>(&CameraBuildPerspViewMatrix)), 0x001E1410u);   // native2: callback address
+const void* b3direct_001E1410(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(CameraBuildPerspViewMatrix(a0.cast<UnkStruct_RwCameraSync>())); }
 b3host::gp<void> b3gen_001E1B28(b3host::gp<void> a0) { return b3host::gp<void>(CameraBuildParallelViewMatrix(a0.cast<UnkStruct_RwCameraSync>())); }
 static const bool b3reg_0_001E1B28 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraSync *) -> decltype(CameraBuildParallelViewMatrix(std::declval<UnkStruct_RwCameraSync *>()))>(&CameraBuildParallelViewMatrix)), 0x001E1B28u);   // native2: callback address
+const void* b3direct_001E1B28(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(CameraBuildParallelViewMatrix(a0.cast<UnkStruct_RwCameraSync>())); }
 void b3gen_001E15E8(b3host::gp<void> a0) { CameraBuildParallelClipPlanes(a0.cast<UnkStruct_RwCameraSync>()); }
 static const bool b3reg_0_001E15E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwCameraSync *) -> decltype(CameraBuildParallelClipPlanes(std::declval<UnkStruct_RwCameraSync *>()))>(&CameraBuildParallelClipPlanes)), 0x001E15E8u);   // native2: callback address
+void b3direct_001E15E8(const void* a0_d) { b3host::hp a0{a0_d}; CameraBuildParallelClipPlanes(a0.cast<UnkStruct_RwCameraSync>()); }
 int b3gen_001E2610(b3host::gp<void> a0) { return CameraSync(a0.cast<void>()); }
 static const bool b3reg_0_001E2610 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(CameraSync(std::declval<void *>()))>(&CameraSync)), 0x001E2610u);   // native2: callback address
+std::uint64_t b3direct_001E2610(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(CameraSync(a0.cast<void>()))); }
 int b3gen_001E2680(b3host::gp<void> a0) { return CameraEndUpdate(a0.cast<void>()); }
 static const bool b3reg_0_001E2680 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(CameraEndUpdate(std::declval<void *>()))>(&CameraEndUpdate)), 0x001E2680u);   // native2: callback address
+std::uint64_t b3direct_001E2680(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(CameraEndUpdate(a0.cast<void>()))); }
 int b3gen_001E26D8(b3host::gp<void> a0) { return CameraBeginUpdate(a0.cast<void>()); }
 static const bool b3reg_0_001E26D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(CameraBeginUpdate(std::declval<void *>()))>(&CameraBeginUpdate)), 0x001E26D8u);   // native2: callback address
+std::uint64_t b3direct_001E26D8(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(CameraBeginUpdate(a0.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_bacamera[] = {
-    B3_NATIVE_ROW("RwCameraRegisterPlugin", 0x001E2428u, 68u, b3gen_001E2428, rw),
-    B3_NATIVE_ROW("_rwCameraOpen", 0x001E2590u, 124u, b3gen_001E2590, rw),
-    B3_NATIVE_ROW("_rwCameraClose", 0x001E2528u, 104u, b3gen_001E2528, rw),
-    B3_NATIVE_ROW("RwCameraCreate", 0x001E1D00u, 332u, b3gen_001E1D00, rw),
-    B3_NATIVE_ROW("RwCameraDestroy", 0x001E2068u, 92u, b3gen_001E2068, rw),
-    B3_NATIVE_ROW("RwCameraBeginUpdate", 0x001E1FB0u, 32u, b3gen_001E1FB0, rw),
-    B3_NATIVE_ROW("RwCameraEndUpdate", 0x001E1FD0u, 32u, b3gen_001E1FD0, rw),
-    B3_NATIVE_ROW("func_001E1FF0", 0x001E1FF0u, 52u, b3gen_001E1FF0, rw),
-    B3_NATIVE_ROW("RwCameraShowRaster", 0x001E2028u, 48u, b3gen_001E2028, rw),
-    B3_NATIVE_ROW("RwCameraSetViewWindow", 0x001E2110u, 100u, b3gen_001E2110, rw),
-    B3_NATIVE_ROW("RwCameraSetNearClipPlane", 0x001E2288u, 204u, b3gen_001E2288, rw),
-    B3_NATIVE_ROW("RwCameraSetFarClipPlane", 0x001E2358u, 204u, b3gen_001E2358, rw),
-    B3_NATIVE_ROW("CameraBuildPerspClipPlanes", 0x001E0B48u, 2244u, b3gen_001E0B48, rw),
-    B3_NATIVE_ROW("CameraBuildPerspViewMatrix", 0x001E1410u, 472u, b3gen_001E1410, rw),
-    B3_NATIVE_ROW("CameraBuildParallelViewMatrix", 0x001E1B28u, 468u, b3gen_001E1B28, rw),
-    B3_NATIVE_ROW("CameraBuildParallelClipPlanes", 0x001E15E8u, 1344u, b3gen_001E15E8, rw),
-    B3_NATIVE_ROW("CameraSync", 0x001E2610u, 108u, b3gen_001E2610, rw),
-    B3_NATIVE_ROW("CameraEndUpdate", 0x001E2680u, 88u, b3gen_001E2680, rw),
-    B3_NATIVE_ROW("CameraBeginUpdate", 0x001E26D8u, 96u, b3gen_001E26D8, rw),
+    B3_NATIVE_ROW_D("RwCameraRegisterPlugin", 0x001E2428u, 68u, b3gen_001E2428, rw, b3direct_001E2428, "IIPPP:I"),
+    B3_NATIVE_ROW_D("_rwCameraOpen", 0x001E2590u, 124u, b3gen_001E2590, rw, b3direct_001E2590, "GII:P"),
+    B3_NATIVE_ROW_D("_rwCameraClose", 0x001E2528u, 104u, b3gen_001E2528, rw, b3direct_001E2528, "GII:P"),
+    B3_NATIVE_ROW_D("RwCameraCreate", 0x001E1D00u, 332u, b3gen_001E1D00, rw, b3direct_001E1D00, ":P"),
+    B3_NATIVE_ROW_D("RwCameraDestroy", 0x001E2068u, 92u, b3gen_001E2068, rw, b3direct_001E2068, "P:I"),
+    B3_NATIVE_ROW_D("RwCameraBeginUpdate", 0x001E1FB0u, 32u, b3gen_001E1FB0, rw, b3direct_001E1FB0, "P:I"),
+    B3_NATIVE_ROW_D("RwCameraEndUpdate", 0x001E1FD0u, 32u, b3gen_001E1FD0, rw, b3direct_001E1FD0, "P:I"),
+    B3_NATIVE_ROW_D("func_001E1FF0", 0x001E1FF0u, 52u, b3gen_001E1FF0, rw, b3direct_001E1FF0, "G:P"),
+    B3_NATIVE_ROW_D("RwCameraShowRaster", 0x001E2028u, 48u, b3gen_001E2028, rw, b3direct_001E2028, "GII:P"),
+    B3_NATIVE_ROW_D("RwCameraSetViewWindow", 0x001E2110u, 100u, b3gen_001E2110, rw, b3direct_001E2110, "GP:P"),
+    B3_NATIVE_ROW_D("RwCameraSetNearClipPlane", 0x001E2288u, 204u, b3gen_001E2288, rw, b3direct_001E2288, "GF:P"),
+    B3_NATIVE_ROW_D("RwCameraSetFarClipPlane", 0x001E2358u, 204u, b3gen_001E2358, rw, b3direct_001E2358, "GF:P"),
+    B3_NATIVE_ROW_D("CameraBuildPerspClipPlanes", 0x001E0B48u, 2244u, b3gen_001E0B48, rw, b3direct_001E0B48, "P:V"),
+    B3_NATIVE_ROW_D("CameraBuildPerspViewMatrix", 0x001E1410u, 472u, b3gen_001E1410, rw, b3direct_001E1410, "G:P"),
+    B3_NATIVE_ROW_D("CameraBuildParallelViewMatrix", 0x001E1B28u, 468u, b3gen_001E1B28, rw, b3direct_001E1B28, "G:P"),
+    B3_NATIVE_ROW_D("CameraBuildParallelClipPlanes", 0x001E15E8u, 1344u, b3gen_001E15E8, rw, b3direct_001E15E8, "P:V"),
+    B3_NATIVE_ROW_D("CameraSync", 0x001E2610u, 108u, b3gen_001E2610, rw, b3direct_001E2610, "G:I"),
+    B3_NATIVE_ROW_D("CameraEndUpdate", 0x001E2680u, 88u, b3gen_001E2680, rw, b3direct_001E2680, "G:I"),
+    B3_NATIVE_ROW_D("CameraBeginUpdate", 0x001E26D8u, 96u, b3gen_001E26D8, rw, b3direct_001E26D8, "G:I"),
 };

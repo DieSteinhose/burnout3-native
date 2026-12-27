@@ -92,9 +92,10 @@ using namespace b3gen_GetFileSystemFromFileName__13CGTFileSystemFPCc;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00212BD0(b3host::gp<void> a0) { return b3host::gp<void>(CGTFileSystem::GetFileSystemFromFileName(a0.cast<const char>())); }
 static const bool b3reg_0_00212BD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *) -> decltype(CGTFileSystem::GetFileSystemFromFileName(std::declval<const char *>()))>(&CGTFileSystem::GetFileSystemFromFileName)), 0x00212BD0u);   // native2: callback address
+const void* b3direct_00212BD0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(CGTFileSystem::GetFileSystemFromFileName(a0.cast<const char>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetFileSystemFromFileName__13CGTFileSystemFPCc[] = {
-    B3_NATIVE_ROW("GetFileSystemFromFileName__13CGTFileSystemFPCc", 0x00212BD0u, 212u, b3gen_00212BD0, nonmatching),
+    B3_NATIVE_ROW_D("GetFileSystemFromFileName__13CGTFileSystemFPCc", 0x00212BD0u, 212u, b3gen_00212BD0, nonmatching, b3direct_00212BD0, "P:P"),
 };

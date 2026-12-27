@@ -224,14 +224,15 @@ using namespace b3gen_B3SoundRaceCar_0028DD80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028DD80(b3host::gp<void> self) { self.cast<b3gen_B3SoundRaceCar_0028DD80::CB3SoundRaceCar>()->Construct(); }
+void b3direct_0028DD80(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundRaceCar_0028DD80::CB3SoundRaceCar>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundRaceCar_0028DD80::CB3SoundSkidModel::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x0028ED30u, b3host::ptr_arg(this)); }   // Construct__17CB3SoundSkidModelFv
+inline auto b3gen_B3SoundRaceCar_0028DD80::CB3SoundSkidModel::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x0028ED30u>::call(this); }   // Construct__17CB3SoundSkidModelFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundRaceCar_0028DD80[] = {
-    B3_NATIVE_ROW("Construct__15CB3SoundRaceCarFv", 0x0028DD80u, 552u, b3gen_0028DD80, matched),
+    B3_NATIVE_ROW_D("Construct__15CB3SoundRaceCarFv", 0x0028DD80u, 552u, b3gen_0028DD80, matched, b3direct_0028DD80, "G:V"),
 };

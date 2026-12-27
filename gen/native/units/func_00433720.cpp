@@ -189,19 +189,20 @@ using namespace b3gen_func_00433720;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00433720(b3host::gp<void> a0) { func_00433720(a0.cast<UnkStruct_00433720>()); }
 static const bool b3reg_0_00433720 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00433720 *) -> decltype(func_00433720(std::declval<UnkStruct_00433720 *>()))>(&func_00433720)), 0x00433720u);   // native2: callback address
+void b3direct_00433720(const void* a0_d) { b3host::hp a0{a0_d}; func_00433720(a0.cast<UnkStruct_00433720>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00433720::CB3Profile::IsTrackUnlocked(b3host::ps2_ulong p0) -> decltype(IsTrackUnlocked(p0)) { return b3host::call_guest<decltype(IsTrackUnlocked(p0))>(0x0013A760u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackUnlocked__10CB3ProfileFUl
-inline auto b3gen_func_00433720::CB3TrackList::GetTrackRegion(b3host::ps2_ulong p0) -> decltype(GetTrackRegion(p0)) { return b3host::call_guest<decltype(GetTrackRegion(p0))>(0x00251870u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetTrackRegion__12CB3TrackListFUl
-inline auto b3gen_func_00433720::CB3TrackList::IsTrackMarathon(b3host::ps2_ulong p0) -> decltype(IsTrackMarathon(p0)) { return b3host::call_guest<decltype(IsTrackMarathon(p0))>(0x00251A00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackMarathon__12CB3TrackListFUl
-inline auto b3gen_func_00433720::CB3TrackList::IsTrackPointToPoint(b3host::ps2_ulong p0) -> decltype(IsTrackPointToPoint(p0)) { return b3host::call_guest<decltype(IsTrackPointToPoint(p0))>(0x002519B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackPointToPoint__12CB3TrackListFUl
-inline auto b3gen_func_00433720::CB3InputManager::GetMenuLeft(signed char p0) -> decltype(GetMenuLeft(p0)) { return b3host::call_guest<decltype(GetMenuLeft(p0))>(0x0022CDE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuLeft__15CB3InputManagerFSc
-inline auto b3gen_func_00433720::CB3InputManager::GetMenuRight(signed char p0) -> decltype(GetMenuRight(p0)) { return b3host::call_guest<decltype(GetMenuRight(p0))>(0x0022CD60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuRight__15CB3InputManagerFSc
+inline auto b3gen_func_00433720::CB3Profile::IsTrackUnlocked(b3host::ps2_ulong p0) -> decltype(IsTrackUnlocked(p0)) { return b3host::guest_fn<decltype(IsTrackUnlocked(p0))(decltype(this), decltype(p0)), 0x0013A760u>::call(this, p0); }   // IsTrackUnlocked__10CB3ProfileFUl
+inline auto b3gen_func_00433720::CB3TrackList::GetTrackRegion(b3host::ps2_ulong p0) -> decltype(GetTrackRegion(p0)) { return b3host::guest_fn<decltype(GetTrackRegion(p0))(decltype(this), decltype(p0)), 0x00251870u>::call(this, p0); }   // GetTrackRegion__12CB3TrackListFUl
+inline auto b3gen_func_00433720::CB3TrackList::IsTrackMarathon(b3host::ps2_ulong p0) -> decltype(IsTrackMarathon(p0)) { return b3host::guest_fn<decltype(IsTrackMarathon(p0))(decltype(this), decltype(p0)), 0x00251A00u>::call(this, p0); }   // IsTrackMarathon__12CB3TrackListFUl
+inline auto b3gen_func_00433720::CB3TrackList::IsTrackPointToPoint(b3host::ps2_ulong p0) -> decltype(IsTrackPointToPoint(p0)) { return b3host::guest_fn<decltype(IsTrackPointToPoint(p0))(decltype(this), decltype(p0)), 0x002519B0u>::call(this, p0); }   // IsTrackPointToPoint__12CB3TrackListFUl
+inline auto b3gen_func_00433720::CB3InputManager::GetMenuLeft(signed char p0) -> decltype(GetMenuLeft(p0)) { return b3host::guest_fn<decltype(GetMenuLeft(p0))(decltype(this), decltype(p0)), 0x0022CDE0u>::call(this, p0); }   // GetMenuLeft__15CB3InputManagerFSc
+inline auto b3gen_func_00433720::CB3InputManager::GetMenuRight(signed char p0) -> decltype(GetMenuRight(p0)) { return b3host::guest_fn<decltype(GetMenuRight(p0))(decltype(this), decltype(p0)), 0x0022CD60u>::call(this, p0); }   // GetMenuRight__15CB3InputManagerFSc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00433720[] = {
-    B3_NATIVE_ROW("func_00433720", 0x00433720u, 848u, b3gen_00433720, matched),
+    B3_NATIVE_ROW_D("func_00433720", 0x00433720u, 848u, b3gen_00433720, matched, b3direct_00433720, "G:V"),
 };

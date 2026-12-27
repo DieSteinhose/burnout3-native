@@ -81,17 +81,22 @@ void CB3CoronaDynamicArray::Construct(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00307630(b3host::gp<void> self, int a0) { self.cast<CB3CoronaDynamicArray>()->Construct(a0); }
+void b3direct_00307630(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3CoronaDynamicArray>()->Construct(a0); }
 void b3gen_00306E00(b3host::gp<void> self) { self.cast<CB3CoronaRenderer>()->SetRenderstates(); }
+void b3direct_00306E00(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CoronaRenderer>()->SetRenderstates(); }
 void b3gen_00307430(b3host::gp<void> self) { self.cast<CB3CoronaRenderer>()->Construct(); }
+void b3direct_00307430(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CoronaRenderer>()->Construct(); }
 void b3gen_00307500(b3host::gp<void> self, int a0) { self.cast<CB3CoronaDynamicArray>()->BeginUpdate(a0); }
+void b3direct_00307500(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3CoronaDynamicArray>()->BeginUpdate(a0); }
 void b3gen_00307620(b3host::gp<void> self) { self.cast<CB3CoronaDynamicArray>()->Destruct(); }
+void b3direct_00307620(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CoronaDynamicArray>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CoronaRendererPS2[] = {
-    B3_NATIVE_ROW("Construct__21CB3CoronaDynamicArrayFi", 0x00307630u, 152u, b3gen_00307630, matched),
-    B3_NATIVE_ROW("SetRenderstates__17CB3CoronaRendererFv", 0x00306E00u, 116u, b3gen_00306E00, matched),
-    B3_NATIVE_ROW("Construct__17CB3CoronaRendererFv", 0x00307430u, 8u, b3gen_00307430, matched),
-    B3_NATIVE_ROW("BeginUpdate__21CB3CoronaDynamicArrayFi", 0x00307500u, 92u, b3gen_00307500, matched),
-    B3_NATIVE_ROW("Destruct__21CB3CoronaDynamicArrayFv", 0x00307620u, 8u, b3gen_00307620, matched),
+    B3_NATIVE_ROW_D("Construct__21CB3CoronaDynamicArrayFi", 0x00307630u, 152u, b3gen_00307630, matched, b3direct_00307630, "PI:V"),
+    B3_NATIVE_ROW_D("SetRenderstates__17CB3CoronaRendererFv", 0x00306E00u, 116u, b3gen_00306E00, matched, b3direct_00306E00, "P:V"),
+    B3_NATIVE_ROW_D("Construct__17CB3CoronaRendererFv", 0x00307430u, 8u, b3gen_00307430, matched, b3direct_00307430, "G:V"),
+    B3_NATIVE_ROW_D("BeginUpdate__21CB3CoronaDynamicArrayFi", 0x00307500u, 92u, b3gen_00307500, matched, b3direct_00307500, "GI:V"),
+    B3_NATIVE_ROW_D("Destruct__21CB3CoronaDynamicArrayFv", 0x00307620u, 8u, b3gen_00307620, matched, b3direct_00307620, "P:V"),
 };

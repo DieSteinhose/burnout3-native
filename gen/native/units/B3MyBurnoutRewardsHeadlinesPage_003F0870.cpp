@@ -168,17 +168,18 @@ using namespace b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003F0870(b3host::gp<void> self) { self.cast<b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::CB3MyBurnoutRewardsHeadlinesPage>()->Update(); }
+void b3direct_003F0870(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::CB3MyBurnoutRewardsHeadlinesPage>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::call_guest<decltype(GetMenuBack(p0))>(0x0022CF60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuBack__15CB3InputManagerFSc
-inline auto b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::call_guest<decltype(GetMenuDown(p0))>(0x0022CE60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuDown__15CB3InputManagerFSc
-inline auto b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::call_guest<decltype(GetMenuUp(p0))>(0x0022CEE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuUp__15CB3InputManagerFSc
-inline auto b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::UnkStruct_D_01E8E7A0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::UnkStruct_D_01E8E7A0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::guest_fn<decltype(GetMenuBack(p0))(decltype(this), decltype(p0)), 0x0022CF60u>::call(this, p0); }   // GetMenuBack__15CB3InputManagerFSc
+inline auto b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::guest_fn<decltype(GetMenuDown(p0))(decltype(this), decltype(p0)), 0x0022CE60u>::call(this, p0); }   // GetMenuDown__15CB3InputManagerFSc
+inline auto b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::guest_fn<decltype(GetMenuUp(p0))(decltype(this), decltype(p0)), 0x0022CEE0u>::call(this, p0); }   // GetMenuUp__15CB3InputManagerFSc
+inline auto b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::UnkStruct_D_01E8E7A0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3MyBurnoutRewardsHeadlinesPage_003F0870::UnkStruct_D_01E8E7A0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MyBurnoutRewardsHeadlinesPage_003F0870[] = {
-    B3_NATIVE_ROW("Update__32CB3MyBurnoutRewardsHeadlinesPageFv", 0x003F0870u, 696u, b3gen_003F0870, matched),
+    B3_NATIVE_ROW_D("Update__32CB3MyBurnoutRewardsHeadlinesPageFv", 0x003F0870u, 696u, b3gen_003F0870, matched, b3direct_003F0870, "G:V"),
 };

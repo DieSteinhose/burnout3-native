@@ -40,9 +40,10 @@ using namespace b3gen_B3ReplayFrame_00154D20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00154D20(b3host::gp<void> self, b3host::gp<void> a0, unsigned char a1) { self.cast<b3gen_B3ReplayFrame_00154D20::CB3ReplayFrame>()->ArchiveDrivingControls(a0.cast<CDrivingControls>(), a1); }
+void b3direct_00154D20(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); self.cast<b3gen_B3ReplayFrame_00154D20::CB3ReplayFrame>()->ArchiveDrivingControls(a0.cast<CDrivingControls>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ReplayFrame_00154D20[] = {
-    B3_NATIVE_ROW("ArchiveDrivingControls__14CB3ReplayFrameFP16CDrivingControlsUc", 0x00154D20u, 156u, b3gen_00154D20, matched),
+    B3_NATIVE_ROW_D("ArchiveDrivingControls__14CB3ReplayFrameFP16CDrivingControlsUc", 0x00154D20u, 156u, b3gen_00154D20, matched, b3direct_00154D20, "PPI:V"),
 };

@@ -27,9 +27,11 @@ void CB3MenuComponentBase::Construct(int type)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003193A0(b3host::gp<void> self) { return self.cast<CB3MenuComponentBase>()->Prepare(); }
+std::uint64_t b3direct_003193A0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3MenuComponentBase>()->Prepare())); }
 void b3gen_003193B0(b3host::gp<void> self, int a0) { self.cast<CB3MenuComponentBase>()->Construct(a0); }
+void b3direct_003193B0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3MenuComponentBase>()->Construct(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3MenuPageManager::AddComponent(CB3MenuComponentBase* p0, int p1) -> decltype(AddComponent(p0, p1)) { return b3host::call_guest<decltype(AddComponent(p0, p1))>(0x0030D6B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // AddComponent__18CB3MenuPageManagerFP20CB3MenuComponentBasei
+inline auto CB3MenuPageManager::AddComponent(CB3MenuComponentBase* p0, int p1) -> decltype(AddComponent(p0, p1)) { return b3host::guest_fn<decltype(AddComponent(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0030D6B0u>::call(this, p0, p1); }   // AddComponent__18CB3MenuPageManagerFP20CB3MenuComponentBasei

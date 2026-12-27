@@ -114,14 +114,15 @@ using namespace b3gen_func_0026CAB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026CAB0(b3host::gp<void> a0) { HostMigrationEnterGame__17CB3NetworkManagerFv(a0.cast<UnkStruct_0026CAB0>()); }
 static const bool b3reg_0_0026CAB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0026CAB0 *) -> decltype(HostMigrationEnterGame__17CB3NetworkManagerFv(std::declval<UnkStruct_0026CAB0 *>()))>(&HostMigrationEnterGame__17CB3NetworkManagerFv)), 0x0026CAB0u);   // native2: callback address
+void b3direct_0026CAB0(const void* a0_d) { b3host::hp a0{a0_d}; HostMigrationEnterGame__17CB3NetworkManagerFv(a0.cast<UnkStruct_0026CAB0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0026CAB0::UnkStruct_0026CAB0_2::vfunc_80() -> decltype(vfunc_80()) { return b3host::vcall_this<decltype(vfunc_80())>(this, offsetof(b3gen_func_0026CAB0::UnkStruct_0026CAB0_2, b3_vptr), 0x80u); }   // T13 virtual, slot 0x80
+inline auto b3gen_func_0026CAB0::UnkStruct_0026CAB0_2::vfunc_80() -> decltype(vfunc_80()) { return b3host::vcall_direct<decltype(vfunc_80()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0026CAB0::UnkStruct_0026CAB0_2, b3_vptr), 0x80u); }   // T13 virtual, slot 0x80
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0026CAB0[] = {
-    B3_NATIVE_ROW("HostMigrationEnterGame__17CB3NetworkManagerFv", 0x0026CAB0u, 304u, b3gen_0026CAB0, matched),
+    B3_NATIVE_ROW_D("HostMigrationEnterGame__17CB3NetworkManagerFv", 0x0026CAB0u, 304u, b3gen_0026CAB0, matched, b3direct_0026CAB0, "G:V"),
 };

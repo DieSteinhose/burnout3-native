@@ -99,13 +99,16 @@ void CB3PageTextComponent::Construct()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00379450(b3host::gp<void> a0) { return func_00379450(a0.cast<UnkStruct_00379450>()); }
 static const bool b3reg_0_00379450 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00379450 *) -> decltype(func_00379450(std::declval<UnkStruct_00379450 *>()))>(&func_00379450)), 0x00379450u);   // native2: callback address
+std::uint64_t b3direct_00379450(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00379450(a0.cast<UnkStruct_00379450>()))); }
 void b3gen_00379910(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, int a2, unsigned int a3) { self.cast<CB3PageTextComponent>()->Prepare(*a0.cast<const GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>(), static_cast<EGlobalStrings>(a2), a3); }
+void b3direct_00379910(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); self.cast<CB3PageTextComponent>()->Prepare(*a0.cast<const GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>(), static_cast<EGlobalStrings>(a2), a3); }
 void b3gen_00379980(b3host::gp<void> self) { self.cast<CB3PageTextComponent>()->Construct(); }
+void b3direct_00379980(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PageTextComponent>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PageTextComponent[] = {
-    B3_NATIVE_ROW("func_00379450", 0x00379450u, 360u, b3gen_00379450, matched),
-    B3_NATIVE_ROW("Prepare__20CB3PageTextComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d14EGlobalStringsUi", 0x00379910u, 108u, b3gen_00379910, matched),
-    B3_NATIVE_ROW("Construct__20CB3PageTextComponentFv", 0x00379980u, 16u, b3gen_00379980, matched),
+    B3_NATIVE_ROW_D("func_00379450", 0x00379450u, 360u, b3gen_00379450, matched, b3direct_00379450, "P:I"),
+    B3_NATIVE_ROW_D("Prepare__20CB3PageTextComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d14EGlobalStringsUi", 0x00379910u, 108u, b3gen_00379910, matched, b3direct_00379910, "GGGII:V"),
+    B3_NATIVE_ROW_D("Construct__20CB3PageTextComponentFv", 0x00379980u, 16u, b3gen_00379980, matched, b3direct_00379980, "P:V"),
 };

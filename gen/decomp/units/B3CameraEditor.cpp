@@ -74,3 +74,4 @@ void CB3CameraEditor::Construct(CB3PlayerCameraManager* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00374530(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3CameraEditor>()->Construct(a0.cast<CB3PlayerCameraManager>()); }
+void b3direct_00374530(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3CameraEditor>()->Construct(a0.cast<CB3PlayerCameraManager>()); }

@@ -82,9 +82,10 @@ using namespace b3gen_B3OnlineLobbyPage_00313650;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00313650(b3host::gp<void> self, int a0, unsigned char a1) { self.cast<b3gen_B3OnlineLobbyPage_00313650::CB3OnlineLobbyPage>()->SetPlayerHeadsetStatus(a0, a1); }
+void b3direct_00313650(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); self.cast<b3gen_B3OnlineLobbyPage_00313650::CB3OnlineLobbyPage>()->SetPlayerHeadsetStatus(a0, a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00313650[] = {
-    B3_NATIVE_ROW("SetPlayerHeadsetStatus__18CB3OnlineLobbyPageFiUc", 0x00313650u, 340u, b3gen_00313650, matched),
+    B3_NATIVE_ROW_D("SetPlayerHeadsetStatus__18CB3OnlineLobbyPageFiUc", 0x00313650u, 340u, b3gen_00313650, matched, b3direct_00313650, "GII:V"),
 };

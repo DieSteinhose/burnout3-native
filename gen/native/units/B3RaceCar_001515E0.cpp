@@ -86,14 +86,15 @@ using namespace b3gen_B3RaceCar_001515E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001515E0(b3host::gp<void> self) { self.cast<b3gen_B3RaceCar_001515E0::CB3RaceCar>()->CalcRaceDistFromRaceCars(); }
+void b3direct_001515E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3RaceCar_001515E0::CB3RaceCar>()->CalcRaceDistFromRaceCars(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3RaceCar_001515E0::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::call_guest<decltype(GetTotalRaceDistFromAILaneStart())>(0x0015AC00u, b3host::ptr_arg(this)); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
+inline auto b3gen_B3RaceCar_001515E0::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::guest_fn<decltype(GetTotalRaceDistFromAILaneStart())(decltype(this)), 0x0015AC00u>::call(this); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCar_001515E0[] = {
-    B3_NATIVE_ROW("CalcRaceDistFromRaceCars__10CB3RaceCarFv", 0x001515E0u, 388u, b3gen_001515E0, matched),
+    B3_NATIVE_ROW_D("CalcRaceDistFromRaceCars__10CB3RaceCarFv", 0x001515E0u, 388u, b3gen_001515E0, matched, b3direct_001515E0, "G:V"),
 };

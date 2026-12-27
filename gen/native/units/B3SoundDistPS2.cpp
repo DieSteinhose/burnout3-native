@@ -88,13 +88,16 @@ void CB3SoundDistortion::SetChannels(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FCF00(b3host::gp<void> self) { self.cast<CB3SoundDistortion>()->StopDistortion(); }
+void b3direct_002FCF00(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundDistortion>()->StopDistortion(); }
 void b3gen_002FCFC0(b3host::gp<void> self) { self.cast<CB3SoundDistortion>()->StartDistortion(); }
+void b3direct_002FCFC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundDistortion>()->StartDistortion(); }
 void b3gen_002FD090(b3host::gp<void> self, int a0) { self.cast<CB3SoundDistortion>()->SetChannels(a0); }
+void b3direct_002FD090(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3SoundDistortion>()->SetChannels(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDistPS2[] = {
-    B3_NATIVE_ROW("StopDistortion__18CB3SoundDistortionFv", 0x002FCF00u, 192u, b3gen_002FCF00, matched),
-    B3_NATIVE_ROW("StartDistortion__18CB3SoundDistortionFv", 0x002FCFC0u, 208u, b3gen_002FCFC0, matched),
-    B3_NATIVE_ROW("SetChannels__18CB3SoundDistortionFi", 0x002FD090u, 72u, b3gen_002FD090, matched),
+    B3_NATIVE_ROW_D("StopDistortion__18CB3SoundDistortionFv", 0x002FCF00u, 192u, b3gen_002FCF00, matched, b3direct_002FCF00, "G:V"),
+    B3_NATIVE_ROW_D("StartDistortion__18CB3SoundDistortionFv", 0x002FCFC0u, 208u, b3gen_002FCFC0, matched, b3direct_002FCFC0, "G:V"),
+    B3_NATIVE_ROW_D("SetChannels__18CB3SoundDistortionFi", 0x002FD090u, 72u, b3gen_002FD090, matched, b3direct_002FD090, "PI:V"),
 };

@@ -13,9 +13,10 @@ using namespace b3gen_Prepare__17CB3SpatialTriggerFP22CB3PlanarTriggerStruct;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00272BA0(b3host::gp<void> a0, b3host::gp<void> a1) { return Prepare__17CB3SpatialTriggerFP22CB3PlanarTriggerStruct(a0.cast<UnkStruct_a165_t>(), a1.cast<void>()); }
 static const bool b3reg_0_00272BA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a165_t *, void *) -> decltype(Prepare__17CB3SpatialTriggerFP22CB3PlanarTriggerStruct(std::declval<UnkStruct_a165_t *>(), std::declval<void *>()))>(&Prepare__17CB3SpatialTriggerFP22CB3PlanarTriggerStruct)), 0x00272BA0u);   // native2: callback address
+std::uint64_t b3direct_00272BA0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__17CB3SpatialTriggerFP22CB3PlanarTriggerStruct(a0.cast<UnkStruct_a165_t>(), a1.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__17CB3SpatialTriggerFP22CB3PlanarTriggerStruct[] = {
-    B3_NATIVE_ROW("Prepare__17CB3SpatialTriggerFP22CB3PlanarTriggerStruct", 0x00272BA0u, 12u, b3gen_00272BA0, matched),
+    B3_NATIVE_ROW_D("Prepare__17CB3SpatialTriggerFP22CB3PlanarTriggerStruct", 0x00272BA0u, 12u, b3gen_00272BA0, matched, b3direct_00272BA0, "PG:I"),
 };

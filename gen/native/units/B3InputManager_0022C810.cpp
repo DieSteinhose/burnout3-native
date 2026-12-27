@@ -54,14 +54,15 @@ using namespace b3gen_B3InputManager_0022C810;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0022C810(b3host::gp<void> self, int a0, signed char a1) { return self.cast<b3gen_B3InputManager_0022C810::CB3InputManager>()->GetMenuButton(static_cast<CB3MenuInput::EMenuControls>(a0), a1); }
+std::uint64_t b3direct_0022C810(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const signed char a1 = b3host::detail::from_image<signed char>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3InputManager_0022C810::CB3InputManager>()->GetMenuButton(static_cast<CB3MenuInput::EMenuControls>(a0), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3InputManager_0022C810::CB3InputManager::GetAvailableControllers(b3host::gp<b3gen_B3InputManager_0022C810::CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::call_guest<decltype(GetAvailableControllers(p0, p1))>(0x0022C610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
+inline auto b3gen_B3InputManager_0022C810::CB3InputManager::GetAvailableControllers(b3host::gp<b3gen_B3InputManager_0022C810::CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::guest_fn<decltype(GetAvailableControllers(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0022C610u>::call(this, p0, p1); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3InputManager_0022C810[] = {
-    B3_NATIVE_ROW("GetMenuButton__15CB3InputManagerFQ212CB3MenuInput13EMenuControlsSc", 0x0022C810u, 172u, b3gen_0022C810, matched),
+    B3_NATIVE_ROW_D("GetMenuButton__15CB3InputManagerFQ212CB3MenuInput13EMenuControlsSc", 0x0022C810u, 172u, b3gen_0022C810, matched, b3direct_0022C810, "GII:I"),
 };

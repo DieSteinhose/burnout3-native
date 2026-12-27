@@ -124,9 +124,10 @@ using namespace b3gen_AddTrailSegment__15CB3TrailEmitterFQ29GtMathPs26CGtV3dQ29G
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002BCF60(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return self.cast<b3gen_AddTrailSegment__15CB3TrailEmitterFQ29GtMathPs26CGtV3dQ29GtMathPs26CGt_429597d9::CB3TrailEmitter>()->AddTrailSegment(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>(), a2.cast<const CGtMatrix3x4>()); }
+std::uint64_t b3direct_002BCF60(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_AddTrailSegment__15CB3TrailEmitterFQ29GtMathPs26CGtV3dQ29GtMathPs26CGt_429597d9::CB3TrailEmitter>()->AddTrailSegment(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>(), a2.cast<const CGtMatrix3x4>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_AddTrailSegment__15CB3TrailEmitterFQ29GtMathPs26CGtV3dQ29GtMathPs26CGt_429597d9[] = {
-    B3_NATIVE_ROW("AddTrailSegment__15CB3TrailEmitterFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPCQ29GtMathPs212CGtMatrix3x4", 0x002BCF60u, 960u, b3gen_002BCF60, nonmatching),
+    B3_NATIVE_ROW_D("AddTrailSegment__15CB3TrailEmitterFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPCQ29GtMathPs212CGtMatrix3x4", 0x002BCF60u, 960u, b3gen_002BCF60, nonmatching, b3direct_002BCF60, "PPPP:I"),
 };

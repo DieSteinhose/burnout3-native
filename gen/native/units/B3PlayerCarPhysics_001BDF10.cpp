@@ -17,14 +17,15 @@ void CB3PlayerCarPhysics::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BDF10(b3host::gp<void> self) { self.cast<CB3PlayerCarPhysics>()->Construct(); }
+void b3direct_001BDF10(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PlayerCarPhysics>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3AICarPhysics::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x001D2D10u, b3host::ptr_arg(this)); }   // Construct__15CB3AICarPhysicsFv
+inline auto CB3AICarPhysics::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x001D2D10u>::call(this); }   // Construct__15CB3AICarPhysicsFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCarPhysics_001BDF10[] = {
-    B3_NATIVE_ROW("Construct__19CB3PlayerCarPhysicsFv", 0x001BDF10u, 68u, b3gen_001BDF10, matched),
+    B3_NATIVE_ROW_D("Construct__19CB3PlayerCarPhysicsFv", 0x001BDF10u, 68u, b3gen_001BDF10, matched, b3direct_001BDF10, "P:V"),
 };

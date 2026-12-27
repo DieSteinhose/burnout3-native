@@ -77,9 +77,10 @@ using namespace b3gen_FindClosestAILaneSegment__9CB3AILaneFPP9CB3AILanePUsPScQ29
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00147290(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, signed char a4) { CB3AILane::FindClosestAILaneSegment(a0.cast<b3host::gp<CB3AILane>>(), a1.cast<unsigned short>(), a2.cast<signed char>(), *a3.cast<::GtMathPs2::CGtV3d>(), a4); }
 static const bool b3reg_0_00147290 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::gp<CB3AILane> *, unsigned short*, signed char*, CGtV3d, signed char) -> decltype(CB3AILane::FindClosestAILaneSegment(std::declval<b3host::gp<CB3AILane> *>(), std::declval<unsigned short*>(), std::declval<signed char*>(), std::declval<CGtV3d>(), std::declval<signed char>()))>(&CB3AILane::FindClosestAILaneSegment)), 0x00147290u);   // native2: callback address
+void b3direct_00147290(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const signed char a4 = b3host::detail::from_image<signed char>(a4_d); CB3AILane::FindClosestAILaneSegment(a0.cast<b3host::gp<CB3AILane>>(), a1.cast<unsigned short>(), a2.cast<signed char>(), *a3.cast<::GtMathPs2::CGtV3d>(), a4); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_FindClosestAILaneSegment__9CB3AILaneFPP9CB3AILanePUsPScQ29GtMathPs26CGtV3dSc[] = {
-    B3_NATIVE_ROW("FindClosestAILaneSegment__9CB3AILaneFPP9CB3AILanePUsPScQ29GtMathPs26CGtV3dSc", 0x00147290u, 380u, b3gen_00147290, nonmatching),
+    B3_NATIVE_ROW_D("FindClosestAILaneSegment__9CB3AILaneFPP9CB3AILanePUsPScQ29GtMathPs26CGtV3dSc", 0x00147290u, 380u, b3gen_00147290, nonmatching, b3direct_00147290, "PPPPI:V"),
 };

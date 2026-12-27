@@ -27,3 +27,4 @@ using namespace b3gen_Gt2dFrameHierarchy_001D5DC0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D5DC0(b3host::gp<void> a0) { SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv(a0.cast<UnkStruct_Gt2dSpace>()); }
 static const bool b3reg_0_001D5DC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dSpace *) -> decltype(SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv(std::declval<UnkStruct_Gt2dSpace *>()))>(&SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv)), 0x001D5DC0u);   // native2: callback address
+void b3direct_001D5DC0(const void* a0_d) { b3host::hp a0{a0_d}; SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv(a0.cast<UnkStruct_Gt2dSpace>()); }

@@ -88,13 +88,11 @@ extern "C" int func_001A3C70(UnkStruct_001A3C70 *self, int p0, EHUDAlign p1, int
     if (D_004E2918 > 1) text = func_00271A00(&D_0051BA44, 0x7D7);
     else text = func_00271A00(&D_0051BA44, 0x7D8);
     Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(self->field_20[2], CGtV2d(0.0f, 0.0f), CGtV2d(1.0f, 1.0f), CGtV2d(168.0f, 27.0f), mgr->field_10, 3);
-    func_003824D0(self->field_20[1], CGtV2d(-18.0f, -8.100000381f), CGtV2d(1.0f, D_00665ED0.field_0->field_10), 27.0f,
-                  Interpolate(mgr->field_60, mgr->field_30, 0.25f), mgr->field_30, text, 0x11, 1.25f, 3.402823466e+38f);
+    b3host::Seq{text, mgr->field_30, Interpolate(mgr->field_60, mgr->field_30, 0.25f), CGtV2d(1.0f, D_00665ED0.field_0->field_10), CGtV2d(-18.0f, -8.100000381f), self->field_20[1]}([&](auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), 27.0f, static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), 0x11, 1.25f, 3.402823466e+38f); });
     self->field_30[0] = 0x30;
     self->field_30[1] = 0;
-    self->field_40.Set(self->field_20[1]->field_0 - 6.0f, 0.0f + self->field_20[1]->field_4 + 27.0f * D_00665ED0.field_0->field_10);
-    func_003824D0(self->field_20[0], self->field_40, CGtV2d(1.0f, D_00665ED0.field_0->field_10), 48.0f,
-                  mgr->field_60, Interpolate(mgr->field_60, mgr->field_30, 0.75f), self->field_30, 0x31, 1.5f, 3.402823466e+38f);
+    b3host::Seq{self->field_40, 0.0f + self->field_20[1]->field_4 + 27.0f * D_00665ED0.field_0->field_10, self->field_20[1]->field_0 - 6.0f}([&](auto&& b3o1_o, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return b3o1_o.Set(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+    b3host::Seq{self->field_30, Interpolate(mgr->field_60, mgr->field_30, 0.75f), mgr->field_60, CGtV2d(1.0f, D_00665ED0.field_0->field_10), self->field_40, self->field_20[0]}([&](auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), 48.0f, static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), 0x31, 1.5f, 3.402823466e+38f); });
     self->field_48 = 0;
     return 1;
 }
@@ -106,9 +104,10 @@ using namespace b3gen_func_001A3C70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001A3C70(b3host::gp<void> a0, int a1, int a2, int a3) { return func_001A3C70(a0.cast<UnkStruct_001A3C70>(), a1, static_cast<EHUDAlign>(a2), a3); }
 static const bool b3reg_0_001A3C70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A3C70 *, int, EHUDAlign, int) -> decltype(func_001A3C70(std::declval<UnkStruct_001A3C70 *>(), std::declval<int>(), std::declval<EHUDAlign>(), std::declval<int>()))>(&func_001A3C70)), 0x001A3C70u);   // native2: callback address
+std::uint64_t b3direct_001A3C70(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(func_001A3C70(a0.cast<UnkStruct_001A3C70>(), a1, static_cast<EHUDAlign>(a2), a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001A3C70[] = {
-    B3_NATIVE_ROW("func_001A3C70", 0x001A3C70u, 708u, b3gen_001A3C70, nonmatching),
+    B3_NATIVE_ROW_D("func_001A3C70", 0x001A3C70u, 708u, b3gen_001A3C70, nonmatching, b3direct_001A3C70, "PIII:I"),
 };

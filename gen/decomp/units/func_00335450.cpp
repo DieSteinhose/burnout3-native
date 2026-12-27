@@ -110,8 +110,9 @@ using namespace b3gen_func_00335450;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00335450(b3host::gp<void> a0, int a1, int a2, int a3, bool a4) { return func_00335450(a0.cast<UnkStruct_00335450>(), a1, static_cast<EHUDAlign>(a2), a3, a4); }
 static const bool b3reg_0_00335450 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00335450 *, int, EHUDAlign, int, bool) -> decltype(func_00335450(std::declval<UnkStruct_00335450 *>(), std::declval<int>(), std::declval<EHUDAlign>(), std::declval<int>(), std::declval<bool>()))>(&func_00335450)), 0x00335450u);   // native2: callback address
+std::uint64_t b3direct_00335450(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(func_00335450(a0.cast<UnkStruct_00335450>(), a1, static_cast<EHUDAlign>(a2), a3, a4))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00154A30_4::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(UnkStruct_00154A30_4, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto UnkStruct_00154A30_4::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00154A30_4, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20

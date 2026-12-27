@@ -55,9 +55,10 @@ using namespace b3gen_FindStageIDFromProgressionIndex__10CB3ProfileFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::ps2_ulong b3gen_0013B770(b3host::gp<void> self, int a0) { return static_cast<b3host::ps2_ulong>(self.cast<b3gen_FindStageIDFromProgressionIndex__10CB3ProfileFi::CB3Profile>()->FindStageIDFromProgressionIndex(a0)); }
+std::uint64_t b3direct_0013B770(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(self.cast<b3gen_FindStageIDFromProgressionIndex__10CB3ProfileFi::CB3Profile>()->FindStageIDFromProgressionIndex(a0)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_FindStageIDFromProgressionIndex__10CB3ProfileFi[] = {
-    B3_NATIVE_ROW("FindStageIDFromProgressionIndex__10CB3ProfileFi", 0x0013B770u, 172u, b3gen_0013B770, nonmatching),
+    B3_NATIVE_ROW_D("FindStageIDFromProgressionIndex__10CB3ProfileFi", 0x0013B770u, 172u, b3gen_0013B770, nonmatching, b3direct_0013B770, "GI:I"),
 };

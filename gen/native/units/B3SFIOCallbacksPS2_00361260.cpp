@@ -32,9 +32,10 @@ using namespace b3gen_B3SFIOCallbacksPS2_00361260;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00361260(b3host::gp<void> a0, unsigned int a1, int a2) { SFIOCreateCallback__16CB3SFIOCallbacksFPCcUi11SFIODeviceE(a0.cast<const char>(), a1, a2); }
 static const bool b3reg_0_00361260 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *, unsigned int, int) -> decltype(SFIOCreateCallback__16CB3SFIOCallbacksFPCcUi11SFIODeviceE(std::declval<const char *>(), std::declval<unsigned int>(), std::declval<int>()))>(&SFIOCreateCallback__16CB3SFIOCallbacksFPCcUi11SFIODeviceE)), 0x00361260u);   // native2: callback address
+void b3direct_00361260(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); SFIOCreateCallback__16CB3SFIOCallbacksFPCcUi11SFIODeviceE(a0.cast<const char>(), a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SFIOCallbacksPS2_00361260[] = {
-    B3_NATIVE_ROW("SFIOCreateCallback__16CB3SFIOCallbacksFPCcUi11SFIODeviceE", 0x00361260u, 88u, b3gen_00361260, matched),
+    B3_NATIVE_ROW_D("SFIOCreateCallback__16CB3SFIOCallbacksFPCcUi11SFIODeviceE", 0x00361260u, 88u, b3gen_00361260, matched, b3direct_00361260, "PII:V"),
 };

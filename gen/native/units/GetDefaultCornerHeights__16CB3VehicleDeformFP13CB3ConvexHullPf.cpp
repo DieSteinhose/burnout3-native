@@ -65,9 +65,10 @@ using namespace b3gen_GetDefaultCornerHeights__16CB3VehicleDeformFP13CB3ConvexHu
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00461270(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_GetDefaultCornerHeights__16CB3VehicleDeformFP13CB3ConvexHullPf::CB3VehicleDeform>()->GetDefaultCornerHeights(a0.cast<CB3ConvexHull>(), a1.cast<ps2f>()); }
+void b3direct_00461270(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_GetDefaultCornerHeights__16CB3VehicleDeformFP13CB3ConvexHullPf::CB3VehicleDeform>()->GetDefaultCornerHeights(a0.cast<CB3ConvexHull>(), a1.cast<ps2f>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetDefaultCornerHeights__16CB3VehicleDeformFP13CB3ConvexHullPf[] = {
-    B3_NATIVE_ROW("GetDefaultCornerHeights__16CB3VehicleDeformFP13CB3ConvexHullPf", 0x00461270u, 464u, b3gen_00461270, nonmatching),
+    B3_NATIVE_ROW_D("GetDefaultCornerHeights__16CB3VehicleDeformFP13CB3ConvexHullPf", 0x00461270u, 464u, b3gen_00461270, nonmatching, b3direct_00461270, "GPP:V"),
 };

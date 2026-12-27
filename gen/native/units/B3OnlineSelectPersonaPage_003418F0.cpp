@@ -166,15 +166,16 @@ using namespace b3gen_B3OnlineSelectPersonaPage_003418F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003418F0(b3host::gp<void> self, b3host::gp<void> b3_arg_a0) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ return self.cast<b3gen_B3OnlineSelectPersonaPage_003418F0::CB3OnlineSelectPersonaPage>()->Prepare(a0.cast<char>()); }
+std::uint64_t b3direct_003418F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3OnlineSelectPersonaPage_003418F0::CB3OnlineSelectPersonaPage>()->Prepare(a0.cast<char>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineSelectPersonaPage_003418F0::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
-inline auto b3gen_B3OnlineSelectPersonaPage_003418F0::UnkStruct_D_01E89544_a149::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003418F0::UnkStruct_D_01E89544_a149, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineSelectPersonaPage_003418F0::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
+inline auto b3gen_B3OnlineSelectPersonaPage_003418F0::UnkStruct_D_01E89544_a149::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003418F0::UnkStruct_D_01E89544_a149, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineSelectPersonaPage_003418F0[] = {
-    B3_NATIVE_ROW("Prepare__26CB3OnlineSelectPersonaPageFPc", 0x003418F0u, 888u, b3gen_003418F0, matched),
+    B3_NATIVE_ROW_D("Prepare__26CB3OnlineSelectPersonaPageFPc", 0x003418F0u, 888u, b3gen_003418F0, matched, b3direct_003418F0, "GP:I"),
 };

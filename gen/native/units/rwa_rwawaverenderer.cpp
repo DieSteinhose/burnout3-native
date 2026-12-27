@@ -464,8 +464,7 @@ extern "C" RwUInt32 _RwaWaveRendererStateUploadNextBlock(RwUInt8 *st)
             done = 0;
             break;
         }
-        _RwaOsWaveUploadForRenderer(b3host::pcast<RwaWave>(f), dst, func_002AB160_inl1(pk, 4) + i * func_002AB160_inl1(st, 0xA0),
-                                    func_002AB160_inl1(st, 0xA0));
+        b3host::Seq{func_002AB160_inl1(st, 0xA0), func_002AB160_inl1(pk, 4) + i * func_002AB160_inl1(st, 0xA0), dst, b3host::pcast<RwaWave>(f)}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return _RwaOsWaveUploadForRenderer(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3)); });
         RwUInt32 n = func_002AB160_inl1(st, 0x44);
         if (!(n < func_002AB160_inl1(st, 0x9C)))
             break;
@@ -475,7 +474,7 @@ extern "C" RwUInt32 _RwaWaveRendererStateUploadNextBlock(RwUInt8 *st)
     if (i == func_002AB160_inl1(st, 0x9C))
         i = 0;
     if (func_002AB160_inl1(st, 0x44) == func_002AB160_inl1(st, 0x9C)) {
-        memcpy(b3host::pcast<void>((func_002AB160_inl1(st, 0x40) + blk * 24)), b3host::pcast<void>(func_002AB160_inl1(pk, 0xC)), 0x10);
+        b3host::Seq{b3host::pcast<void>(func_002AB160_inl1(pk, 0xC)), b3host::pcast<void>((func_002AB160_inl1(st, 0x40) + blk * 24))}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return memcpy(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), 0x10); });
         RwUInt32 n = blk + 1;
         if (n == func_002AB160_inl1(st, 0x3C))
             n = 0;
@@ -1010,7 +1009,7 @@ extern "C" RwUInt32 _RwaWaveRendererCreateAudioFeeds(RwaObj *obj, RwaObj *p1, Rw
     func_002AB160_inl1(st, 0xA4) = func_002AB160_inl1(st, 0x4C) / n;
     for (RwUInt32 i = 0; i < n; i++) {
         RwUInt8 *f = b3host::pcast<RwUInt8>((func_002AB160_inl1(st, 0x98) + i * 0x130));
-        if (!RwaSPU2WaveCreate(b3host::icast<RwUInt32>(p1), b3host::icast<RwUInt32>(wf), b3host::icast<RwUInt32>(wf), params[0xD], b3host::icast<RwUInt32>(f)))
+        if (!b3host::Seq{b3host::icast<RwUInt32>(f), params[0xD], b3host::icast<RwUInt32>(wf), b3host::icast<RwUInt32>(wf), b3host::icast<RwUInt32>(p1)}([&](auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return RwaSPU2WaveCreate(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4)); }))
             return 0;
         func_002AB160_inl1(f, 0x54) |= 0x20;
         if (params[0xC])
@@ -1018,7 +1017,7 @@ extern "C" RwUInt32 _RwaWaveRendererCreateAudioFeeds(RwaObj *obj, RwaObj *p1, Rw
         else
             func_002AB160_inl1(f, 0x54) &= ~0x40u;
         ctx[2] = b3host::icast<unsigned int>((f + 0x60));
-        if (!RwaSPU2VoiceCreate(b3host::icast<RwUInt32>(p1), 0, b3host::icast<RwUInt32>(fixed), (UnkFn_002AC070)_RwaWaveRendererCreateVoiceCallback, b3host::icast<RwUInt32>(ctx)))
+        if (!b3host::Seq{b3host::icast<RwUInt32>(ctx), (UnkFn_002AC070)_RwaWaveRendererCreateVoiceCallback, b3host::icast<RwUInt32>(fixed), b3host::icast<RwUInt32>(p1)}([&](auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_0) -> decltype(auto) { return RwaSPU2VoiceCreate(static_cast<decltype(b3o3_0)&&>(b3o3_0), 0, static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4)); }))
             return 0;
         _rwaSPU2VoiceSetWave(f + 0x60, f);
         *b3host::pcast<RwUInt16>((f + 0xBC)) |= 0x100;
@@ -1040,132 +1039,174 @@ using namespace b3gen_rwa_rwawaverenderer;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002AB160(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaWaveRendererSetFlush(a0.cast<RwaObj>(), a1, a2.cast<RwBool>())); }
 static const bool b3reg_0_002AB160 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwBool *) -> decltype(_RwaWaveRendererSetFlush(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwBool *>()))>(&_RwaWaveRendererSetFlush)), 0x002AB160u);   // native2: callback address
+const void* b3direct_002AB160(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaWaveRendererSetFlush(a0.cast<RwaObj>(), a1, a2.cast<RwBool>())); }
 b3host::gp<void> b3gen_002AB1D0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaWaveRendererGetStatus(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002AB1D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(_RwaWaveRendererGetStatus(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&_RwaWaveRendererGetStatus)), 0x002AB1D0u);   // native2: callback address
+const void* b3direct_002AB1D0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaWaveRendererGetStatus(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002AB240(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaWaveRendererGetStreamPos(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002AB240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(_RwaWaveRendererGetStreamPos(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&_RwaWaveRendererGetStreamPos)), 0x002AB240u);   // native2: callback address
+const void* b3direct_002AB240(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaWaveRendererGetStreamPos(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002AB310(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002AB310(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002AB310 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(func_002AB310(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&func_002AB310)), 0x002AB310u);   // native2: callback address
+const void* b3direct_002AB310(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(func_002AB310(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002AB3A0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaWaveRendererSetGain(a0.cast<RwaObj>(), a1, a2.cast<RwReal>())); }
 static const bool b3reg_0_002AB3A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwReal *) -> decltype(_RwaWaveRendererSetGain(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwReal *>()))>(&_RwaWaveRendererSetGain)), 0x002AB3A0u);   // native2: callback address
+const void* b3direct_002AB3A0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaWaveRendererSetGain(a0.cast<RwaObj>(), a1, a2.cast<RwReal>())); }
 b3host::gp<void> b3gen_002AB420(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaWaveRendererSetFreq(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002AB420 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(_RwaWaveRendererSetFreq(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&_RwaWaveRendererSetFreq)), 0x002AB420u);   // native2: callback address
+const void* b3direct_002AB420(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaWaveRendererSetFreq(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002AB490(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_RwaWaveRendererGetParams(a0.cast<RwaObj>(), a1.cast<RwUInt32>())); }
 static const bool b3reg_0_002AB490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32 *) -> decltype(_RwaWaveRendererGetParams(std::declval<RwaObj *>(), std::declval<RwUInt32 *>()))>(&_RwaWaveRendererGetParams)), 0x002AB490u);   // native2: callback address
+const void* b3direct_002AB490(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_RwaWaveRendererGetParams(a0.cast<RwaObj>(), a1.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002AB500(b3host::gp<void> a0) { return b3host::gp<void>(_RwaWaveRendererFinishExecute(a0.cast<RwaObj>())); }
 static const bool b3reg_0_002AB500 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *) -> decltype(_RwaWaveRendererFinishExecute(std::declval<RwaObj *>()))>(&_RwaWaveRendererFinishExecute)), 0x002AB500u);   // native2: callback address
+const void* b3direct_002AB500(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_RwaWaveRendererFinishExecute(a0.cast<RwaObj>())); }
 void b3gen_002AC170(b3host::gp<void> a0) { _RwaWaveRendererStop(a0.cast<RwaObj>()); }
 static const bool b3reg_0_002AC170 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *) -> decltype(_RwaWaveRendererStop(std::declval<RwaObj *>()))>(&_RwaWaveRendererStop)), 0x002AC170u);   // native2: callback address
+void b3direct_002AC170(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererStop(a0.cast<RwaObj>()); }
 void b3gen_002AC1E0(b3host::gp<void> a0) { _RwaWaveRendererPause(a0.cast<RwaObj>()); }
 static const bool b3reg_0_002AC1E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *) -> decltype(_RwaWaveRendererPause(std::declval<RwaObj *>()))>(&_RwaWaveRendererPause)), 0x002AC1E0u);   // native2: callback address
+void b3direct_002AC1E0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererPause(a0.cast<RwaObj>()); }
 void b3gen_002AC280(b3host::gp<void> a0) { _RwaWaveRendererStart(a0.cast<RwaObj>()); }
 static const bool b3reg_0_002AC280 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *) -> decltype(_RwaWaveRendererStart(std::declval<RwaObj *>()))>(&_RwaWaveRendererStart)), 0x002AC280u);   // native2: callback address
+void b3direct_002AC280(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererStart(a0.cast<RwaObj>()); }
 void b3gen_002AC470(b3host::gp<void> a0) { _RwaWaveRendererStateInitialise(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002AC470 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateInitialise(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateInitialise)), 0x002AC470u);   // native2: callback address
+void b3direct_002AC470(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererStateInitialise(a0.cast<RwUInt8>()); }
 int b3gen_002AC540(b3host::gp<void> a0) { return _RwaWaveRendererStateHasPlayedLastValidPacket(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002AC540 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateHasPlayedLastValidPacket(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateHasPlayedLastValidPacket)), 0x002AC540u);   // native2: callback address
+std::uint64_t b3direct_002AC540(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_RwaWaveRendererStateHasPlayedLastValidPacket(a0.cast<RwUInt8>()))); }
 int b3gen_002AC580(b3host::gp<void> a0) { return _RwaWaveRendererStateHasPlayedLastPacket(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002AC580 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateHasPlayedLastPacket(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateHasPlayedLastPacket)), 0x002AC580u);   // native2: callback address
+std::uint64_t b3direct_002AC580(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_RwaWaveRendererStateHasPlayedLastPacket(a0.cast<RwUInt8>()))); }
 int b3gen_002AC600(b3host::gp<void> a0) { return _RwaWaveRendererStateGotLastPacket(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002AC600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateGotLastPacket(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateGotLastPacket)), 0x002AC600u);   // native2: callback address
+std::uint64_t b3direct_002AC600(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_RwaWaveRendererStateGotLastPacket(a0.cast<RwUInt8>()))); }
 unsigned int b3gen_002AC610(b3host::gp<void> a0) { return _RwaWaveRendererStateUploadNextBlock(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002AC610 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateUploadNextBlock(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateUploadNextBlock)), 0x002AC610u);   // native2: callback address
+std::uint64_t b3direct_002AC610(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_RwaWaveRendererStateUploadNextBlock(a0.cast<RwUInt8>()))); }
 void b3gen_002AC8E0(b3host::gp<void> a0) { _RwaWaveRendererStateUpdatePackets(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002AC8E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateUpdatePackets(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateUpdatePackets)), 0x002AC8E0u);   // native2: callback address
+void b3direct_002AC8E0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererStateUpdatePackets(a0.cast<RwUInt8>()); }
 b3host::gp<void> b3gen_002ACB10(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(func_002ACB10(a0.cast<RwUInt8>(), a1.cast<RwReal>())); }
 static const bool b3reg_0_002ACB10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwReal *) -> decltype(func_002ACB10(std::declval<RwUInt8 *>(), std::declval<RwReal *>()))>(&func_002ACB10)), 0x002ACB10u);   // native2: callback address
+const void* b3direct_002ACB10(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(func_002ACB10(a0.cast<RwUInt8>(), a1.cast<RwReal>())); }
 b3host::gp<void> b3gen_002ACB30(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(func_002ACB30(a0.cast<RwUInt8>(), a1.cast<RwReal>())); }
 static const bool b3reg_0_002ACB30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwReal *) -> decltype(func_002ACB30(std::declval<RwUInt8 *>(), std::declval<RwReal *>()))>(&func_002ACB30)), 0x002ACB30u);   // native2: callback address
+const void* b3direct_002ACB30(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(func_002ACB30(a0.cast<RwUInt8>(), a1.cast<RwReal>())); }
 void b3gen_002ACB50(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2) { _RwaWaveRendererStateForAllAudioFeeds(a0.cast<RwUInt8>(), b3host::by_value<UnkFn_002ACB50>(a1), a2.cast<void>()); }
 static const bool b3reg_0_002ACB50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, UnkFn_002ACB50, void *) -> decltype(_RwaWaveRendererStateForAllAudioFeeds(std::declval<RwUInt8 *>(), std::declval<UnkFn_002ACB50>(), std::declval<void *>()))>(&_RwaWaveRendererStateForAllAudioFeeds)), 0x002ACB50u);   // native2: callback address
+void b3direct_002ACB50(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); b3host::hp a2{a2_d}; _RwaWaveRendererStateForAllAudioFeeds(a0.cast<RwUInt8>(), b3host::by_value<UnkFn_002ACB50>(a1), a2.cast<void>()); }
 int b3gen_002ACBD0(b3host::gp<void> a0) { return _RwaWaveRendererStateWavesUploading(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002ACBD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateWavesUploading(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateWavesUploading)), 0x002ACBD0u);   // native2: callback address
+std::uint64_t b3direct_002ACBD0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_RwaWaveRendererStateWavesUploading(a0.cast<RwUInt8>()))); }
 unsigned int b3gen_002ACC70(b3host::gp<void> a0) { return _RwaWaveRendererStateGetFreeBufferSpace(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002ACC70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateGetFreeBufferSpace(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateGetFreeBufferSpace)), 0x002ACC70u);   // native2: callback address
+std::uint64_t b3direct_002ACC70(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_RwaWaveRendererStateGetFreeBufferSpace(a0.cast<RwUInt8>()))); }
 void b3gen_002ACE00(b3host::gp<void> a0) { _RwaWaveRendererStateUpdatePacketTracking(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002ACE00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateUpdatePacketTracking(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateUpdatePacketTracking)), 0x002ACE00u);   // native2: callback address
+void b3direct_002ACE00(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererStateUpdatePacketTracking(a0.cast<RwUInt8>()); }
 unsigned int b3gen_002ACF10(b3host::gp<void> a0) { return _RwaWaveRendererStateGetPlayingPacketIndex(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002ACF10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateGetPlayingPacketIndex(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateGetPlayingPacketIndex)), 0x002ACF10u);   // native2: callback address
+std::uint64_t b3direct_002ACF10(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_RwaWaveRendererStateGetPlayingPacketIndex(a0.cast<RwUInt8>()))); }
 void b3gen_002ACD10(b3host::gp<void> a0) { _RwaWaveRendererStateDestroyNULLPacket(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002ACD10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateDestroyNULLPacket(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateDestroyNULLPacket)), 0x002ACD10u);   // native2: callback address
+void b3direct_002ACD10(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererStateDestroyNULLPacket(a0.cast<RwUInt8>()); }
 void b3gen_002ACD20(b3host::gp<void> a0, int a1) { _RwaWaveRendererStateCreateNULLPacket(a0.cast<RwUInt8>(), a1); }
 static const bool b3reg_0_002ACD20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwBool) -> decltype(_RwaWaveRendererStateCreateNULLPacket(std::declval<RwUInt8 *>(), std::declval<RwBool>()))>(&_RwaWaveRendererStateCreateNULLPacket)), 0x002ACD20u);   // native2: callback address
+void b3direct_002ACD20(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); _RwaWaveRendererStateCreateNULLPacket(a0.cast<RwUInt8>(), a1); }
 void b3gen_002ACDB0(b3host::gp<void> a0) { _RwaWaveRendererStateDestroyTrackingBuffer(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002ACDB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateDestroyTrackingBuffer(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateDestroyTrackingBuffer)), 0x002ACDB0u);   // native2: callback address
+void b3direct_002ACDB0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererStateDestroyTrackingBuffer(a0.cast<RwUInt8>()); }
 b3host::gp<void> b3gen_002ACDC0(b3host::gp<void> a0) { return b3host::gp<void>(_RwaWaveRendererStateCreateTrackingBuffer(a0.cast<RwUInt8>())); }
 static const bool b3reg_0_002ACDC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaWaveRendererStateCreateTrackingBuffer(std::declval<RwUInt8 *>()))>(&_RwaWaveRendererStateCreateTrackingBuffer)), 0x002ACDC0u);   // native2: callback address
+const void* b3direct_002ACDC0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_RwaWaveRendererStateCreateTrackingBuffer(a0.cast<RwUInt8>())); }
 void b3gen_002ACF60(b3host::gp<void> a0, b3host::gp<void> a1) { _RwaWaveRendererDestroyVoiceCallback(a0.cast<RwaObj>(), a1.cast<RwUInt32>()); }
 static const bool b3reg_0_002ACF60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32 *) -> decltype(_RwaWaveRendererDestroyVoiceCallback(std::declval<RwaObj *>(), std::declval<RwUInt32 *>()))>(&_RwaWaveRendererDestroyVoiceCallback)), 0x002ACF60u);   // native2: callback address
+void b3direct_002ACF60(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; _RwaWaveRendererDestroyVoiceCallback(a0.cast<RwaObj>(), a1.cast<RwUInt32>()); }
 unsigned int b3gen_002AD000(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, unsigned int a3) { return _RwaWaveRendererCreateVoiceCallback(a0.cast<RwaObjDef>(), a1.cast<RwUInt32>(), a2, a3); }
 static const bool b3reg_0_002AD000 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjDef *, RwUInt32 *, RwUInt32, RwUInt32) -> decltype(_RwaWaveRendererCreateVoiceCallback(std::declval<RwaObjDef *>(), std::declval<RwUInt32 *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaWaveRendererCreateVoiceCallback)), 0x002AD000u);   // native2: callback address
+std::uint64_t b3direct_002AD000(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_RwaWaveRendererCreateVoiceCallback(a0.cast<RwaObjDef>(), a1.cast<RwUInt32>(), a2, a3))); }
 void b3gen_002AD0B0(unsigned int a0) { _RwaWaveRendererSubCreateGlobalNULLPacket(a0); }
 static const bool b3reg_0_002AD0B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(_RwaWaveRendererSubCreateGlobalNULLPacket(std::declval<RwUInt32>()))>(&_RwaWaveRendererSubCreateGlobalNULLPacket)), 0x002AD0B0u);   // native2: callback address
+void b3direct_002AD0B0(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); _RwaWaveRendererSubCreateGlobalNULLPacket(a0); }
 int b3gen_002AB790(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return _RwaWaveRendererDestroy(a0.cast<RwaObj>(), a1, a2); }
 static const bool b3reg_0_002AB790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32) -> decltype(_RwaWaveRendererDestroy(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaWaveRendererDestroy)), 0x002AB790u);   // native2: callback address
+std::uint64_t b3direct_002AB790(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(_RwaWaveRendererDestroy(a0.cast<RwaObj>(), a1, a2))); }
 b3host::gp<void> b3gen_002AB880(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3, unsigned int a4) { return b3host::gp<void>(_RwaWaveRendererCreate(a0.cast<RwaObj>(), a1.cast<RwaObj>(), a2.cast<RwUInt32>(), a3, a4)); }
 static const bool b3reg_0_002AB880 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwaObj *, RwUInt32 *, RwUInt32, RwUInt32) -> decltype(_RwaWaveRendererCreate(std::declval<RwaObj *>(), std::declval<RwaObj *>(), std::declval<RwUInt32 *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaWaveRendererCreate)), 0x002AB880u);   // native2: callback address
+const void* b3direct_002AB880(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); return b3host::hptr(_RwaWaveRendererCreate(a0.cast<RwaObj>(), a1.cast<RwaObj>(), a2.cast<RwUInt32>(), a3, a4)); }
 b3host::gp<void> b3gen_002AB210(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaWaveRendererSetOutputConnection(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002AB210 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(_RwaWaveRendererSetOutputConnection(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&_RwaWaveRendererSetOutputConnection)), 0x002AB210u);   // native2: callback address
+const void* b3direct_002AB210(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaWaveRendererSetOutputConnection(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002AB380(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002AB380(a0.cast<RwaObj>(), a1, a2.cast<RwReal>())); }
 static const bool b3reg_0_002AB380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwReal *) -> decltype(func_002AB380(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwReal *>()))>(&func_002AB380)), 0x002AB380u);   // native2: callback address
+const void* b3direct_002AB380(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(func_002AB380(a0.cast<RwaObj>(), a1, a2.cast<RwReal>())); }
 b3host::gp<void> b3gen_002AB400(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002AB400(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002AB400 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(func_002AB400(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&func_002AB400)), 0x002AB400u);   // native2: callback address
+const void* b3direct_002AB400(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(func_002AB400(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002AB4F0(b3host::gp<void> a0) { return b3host::gp<void>(func_002AB4F0(a0.cast<RwaObj>())); }
 static const bool b3reg_0_002AB4F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *) -> decltype(func_002AB4F0(std::declval<RwaObj *>()))>(&func_002AB4F0)), 0x002AB4F0u);   // native2: callback address
+const void* b3direct_002AB4F0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_002AB4F0(a0.cast<RwaObj>())); }
 b3host::gp<void> b3gen_002AB9E0() { return b3host::gp<void>(func_002AB9E0()); }
 static const bool b3reg_0_002AB9E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_002AB9E0())>(&func_002AB9E0)), 0x002AB9E0u);   // native2: callback address
+const void* b3direct_002AB9E0() { return b3host::hptr(func_002AB9E0()); }
 void b3gen_002AB9F0(b3host::gp<void> a0) { _RwaWaveRendererRegisterCommon(a0.cast<RwaObjDef>()); }
 static const bool b3reg_0_002AB9F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjDef *) -> decltype(_RwaWaveRendererRegisterCommon(std::declval<RwaObjDef *>()))>(&_RwaWaveRendererRegisterCommon)), 0x002AB9F0u);   // native2: callback address
+void b3direct_002AB9F0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaWaveRendererRegisterCommon(a0.cast<RwaObjDef>()); }
 b3host::gp<void> b3gen_002ABCE0() { return b3host::gp<void>(RwaWaveRendererRegister()); }
 static const bool b3reg_0_002ABCE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaWaveRendererRegister())>(&RwaWaveRendererRegister)), 0x002ABCE0u);   // native2: callback address
+const void* b3direct_002ABCE0() { return b3host::hptr(RwaWaveRendererRegister()); }
 void b3gen_002ABD90(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { _RwaWaveRendererDestroyAudioFeeds(a0.cast<RwaObj>(), a1, a2); }
 static const bool b3reg_0_002ABD90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32) -> decltype(_RwaWaveRendererDestroyAudioFeeds(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaWaveRendererDestroyAudioFeeds)), 0x002ABD90u);   // native2: callback address
+void b3direct_002ABD90(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); _RwaWaveRendererDestroyAudioFeeds(a0.cast<RwaObj>(), a1, a2); }
 unsigned int b3gen_002ABE50(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3, unsigned int a4) { return _RwaWaveRendererCreateAudioFeeds(a0.cast<RwaObj>(), a1.cast<RwaObj>(), a2.cast<RwUInt32>(), a3, a4); }
 static const bool b3reg_0_002ABE50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwaObj *, RwUInt32 *, RwUInt32, RwUInt32) -> decltype(_RwaWaveRendererCreateAudioFeeds(std::declval<RwaObj *>(), std::declval<RwaObj *>(), std::declval<RwUInt32 *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaWaveRendererCreateAudioFeeds)), 0x002ABE50u);   // native2: callback address
+std::uint64_t b3direct_002ABE50(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_RwaWaveRendererCreateAudioFeeds(a0.cast<RwaObj>(), a1.cast<RwaObj>(), a2.cast<RwUInt32>(), a3, a4))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwawaverenderer[] = {
-    B3_NATIVE_ROW("_RwaWaveRendererSetFlush", 0x002AB160u, 108u, b3gen_002AB160, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererGetStatus", 0x002AB1D0u, 56u, b3gen_002AB1D0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererGetStreamPos", 0x002AB240u, 200u, b3gen_002AB240, rwa),
-    B3_NATIVE_ROW("func_002AB310", 0x002AB310u, 104u, b3gen_002AB310, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererSetGain", 0x002AB3A0u, 84u, b3gen_002AB3A0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererSetFreq", 0x002AB420u, 108u, b3gen_002AB420, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererGetParams", 0x002AB490u, 92u, b3gen_002AB490, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererFinishExecute", 0x002AB500u, 648u, b3gen_002AB500, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStop", 0x002AC170u, 108u, b3gen_002AC170, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererPause", 0x002AC1E0u, 152u, b3gen_002AC1E0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStart", 0x002AC280u, 496u, b3gen_002AC280, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateInitialise", 0x002AC470u, 208u, b3gen_002AC470, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateHasPlayedLastValidPacket", 0x002AC540u, 60u, b3gen_002AC540, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateHasPlayedLastPacket", 0x002AC580u, 116u, b3gen_002AC580, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateGotLastPacket", 0x002AC600u, 16u, b3gen_002AC600, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateUploadNextBlock", 0x002AC610u, 716u, b3gen_002AC610, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateUpdatePackets", 0x002AC8E0u, 560u, b3gen_002AC8E0, rwa),
-    B3_NATIVE_ROW("func_002ACB10", 0x002ACB10u, 28u, b3gen_002ACB10, rwa),
-    B3_NATIVE_ROW("func_002ACB30", 0x002ACB30u, 28u, b3gen_002ACB30, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateForAllAudioFeeds", 0x002ACB50u, 124u, b3gen_002ACB50, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateWavesUploading", 0x002ACBD0u, 148u, b3gen_002ACBD0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateGetFreeBufferSpace", 0x002ACC70u, 152u, b3gen_002ACC70, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateUpdatePacketTracking", 0x002ACE00u, 268u, b3gen_002ACE00, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateGetPlayingPacketIndex", 0x002ACF10u, 76u, b3gen_002ACF10, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateDestroyNULLPacket", 0x002ACD10u, 8u, b3gen_002ACD10, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateCreateNULLPacket", 0x002ACD20u, 144u, b3gen_002ACD20, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateDestroyTrackingBuffer", 0x002ACDB0u, 8u, b3gen_002ACDB0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererStateCreateTrackingBuffer", 0x002ACDC0u, 64u, b3gen_002ACDC0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererDestroyVoiceCallback", 0x002ACF60u, 152u, b3gen_002ACF60, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererCreateVoiceCallback", 0x002AD000u, 168u, b3gen_002AD000, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererSubCreateGlobalNULLPacket", 0x002AD0B0u, 116u, b3gen_002AD0B0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererDestroy", 0x002AB790u, 236u, b3gen_002AB790, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererCreate", 0x002AB880u, 352u, b3gen_002AB880, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererSetOutputConnection", 0x002AB210u, 44u, b3gen_002AB210, rwa),
-    B3_NATIVE_ROW("func_002AB380", 0x002AB380u, 20u, b3gen_002AB380, rwa),
-    B3_NATIVE_ROW("func_002AB400", 0x002AB400u, 32u, b3gen_002AB400, rwa),
-    B3_NATIVE_ROW("func_002AB4F0", 0x002AB4F0u, 8u, b3gen_002AB4F0, rwa),
-    B3_NATIVE_ROW("func_002AB9E0", 0x002AB9E0u, 12u, b3gen_002AB9E0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererRegisterCommon", 0x002AB9F0u, 752u, b3gen_002AB9F0, rwa),
-    B3_NATIVE_ROW("RwaWaveRendererRegister", 0x002ABCE0u, 172u, b3gen_002ABCE0, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererDestroyAudioFeeds", 0x002ABD90u, 180u, b3gen_002ABD90, rwa),
-    B3_NATIVE_ROW("_RwaWaveRendererCreateAudioFeeds", 0x002ABE50u, 792u, b3gen_002ABE50, rwa),
+    B3_NATIVE_ROW_D("_RwaWaveRendererSetFlush", 0x002AB160u, 108u, b3gen_002AB160, rwa, b3direct_002AB160, "GIP:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererGetStatus", 0x002AB1D0u, 56u, b3gen_002AB1D0, rwa, b3direct_002AB1D0, "GIP:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererGetStreamPos", 0x002AB240u, 200u, b3gen_002AB240, rwa, b3direct_002AB240, "GIP:P"),
+    B3_NATIVE_ROW_D("func_002AB310", 0x002AB310u, 104u, b3gen_002AB310, rwa, b3direct_002AB310, "GIP:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererSetGain", 0x002AB3A0u, 84u, b3gen_002AB3A0, rwa, b3direct_002AB3A0, "GIP:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererSetFreq", 0x002AB420u, 108u, b3gen_002AB420, rwa, b3direct_002AB420, "GIG:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererGetParams", 0x002AB490u, 92u, b3gen_002AB490, rwa, b3direct_002AB490, "GP:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererFinishExecute", 0x002AB500u, 648u, b3gen_002AB500, rwa, b3direct_002AB500, "G:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStop", 0x002AC170u, 108u, b3gen_002AC170, rwa, b3direct_002AC170, "G:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererPause", 0x002AC1E0u, 152u, b3gen_002AC1E0, rwa, b3direct_002AC1E0, "G:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStart", 0x002AC280u, 496u, b3gen_002AC280, rwa, b3direct_002AC280, "G:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateInitialise", 0x002AC470u, 208u, b3gen_002AC470, rwa, b3direct_002AC470, "G:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateHasPlayedLastValidPacket", 0x002AC540u, 60u, b3gen_002AC540, rwa, b3direct_002AC540, "G:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateHasPlayedLastPacket", 0x002AC580u, 116u, b3gen_002AC580, rwa, b3direct_002AC580, "G:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateGotLastPacket", 0x002AC600u, 16u, b3gen_002AC600, rwa, b3direct_002AC600, "G:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateUploadNextBlock", 0x002AC610u, 716u, b3gen_002AC610, rwa, b3direct_002AC610, "G:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateUpdatePackets", 0x002AC8E0u, 560u, b3gen_002AC8E0, rwa, b3direct_002AC8E0, "G:V"),
+    B3_NATIVE_ROW_D("func_002ACB10", 0x002ACB10u, 28u, b3gen_002ACB10, rwa, b3direct_002ACB10, "GP:P"),
+    B3_NATIVE_ROW_D("func_002ACB30", 0x002ACB30u, 28u, b3gen_002ACB30, rwa, b3direct_002ACB30, "GP:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateForAllAudioFeeds", 0x002ACB50u, 124u, b3gen_002ACB50, rwa, b3direct_002ACB50, "GIP:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateWavesUploading", 0x002ACBD0u, 148u, b3gen_002ACBD0, rwa, b3direct_002ACBD0, "G:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateGetFreeBufferSpace", 0x002ACC70u, 152u, b3gen_002ACC70, rwa, b3direct_002ACC70, "G:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateUpdatePacketTracking", 0x002ACE00u, 268u, b3gen_002ACE00, rwa, b3direct_002ACE00, "G:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateGetPlayingPacketIndex", 0x002ACF10u, 76u, b3gen_002ACF10, rwa, b3direct_002ACF10, "G:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateDestroyNULLPacket", 0x002ACD10u, 8u, b3gen_002ACD10, rwa, b3direct_002ACD10, "P:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateCreateNULLPacket", 0x002ACD20u, 144u, b3gen_002ACD20, rwa, b3direct_002ACD20, "GI:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateDestroyTrackingBuffer", 0x002ACDB0u, 8u, b3gen_002ACDB0, rwa, b3direct_002ACDB0, "G:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererStateCreateTrackingBuffer", 0x002ACDC0u, 64u, b3gen_002ACDC0, rwa, b3direct_002ACDC0, "G:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererDestroyVoiceCallback", 0x002ACF60u, 152u, b3gen_002ACF60, rwa, b3direct_002ACF60, "GP:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererCreateVoiceCallback", 0x002AD000u, 168u, b3gen_002AD000, rwa, b3direct_002AD000, "GPII:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererSubCreateGlobalNULLPacket", 0x002AD0B0u, 116u, b3gen_002AD0B0, rwa, b3direct_002AD0B0, "I:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererDestroy", 0x002AB790u, 236u, b3gen_002AB790, rwa, b3direct_002AB790, "GII:I"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererCreate", 0x002AB880u, 352u, b3gen_002AB880, rwa, b3direct_002AB880, "GGGII:P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererSetOutputConnection", 0x002AB210u, 44u, b3gen_002AB210, rwa, b3direct_002AB210, "GIP:P"),
+    B3_NATIVE_ROW_D("func_002AB380", 0x002AB380u, 20u, b3gen_002AB380, rwa, b3direct_002AB380, "GIP:P"),
+    B3_NATIVE_ROW_D("func_002AB400", 0x002AB400u, 32u, b3gen_002AB400, rwa, b3direct_002AB400, "GIP:P"),
+    B3_NATIVE_ROW_D("func_002AB4F0", 0x002AB4F0u, 8u, b3gen_002AB4F0, rwa, b3direct_002AB4F0, "G:P"),
+    B3_NATIVE_ROW_D("func_002AB9E0", 0x002AB9E0u, 12u, b3gen_002AB9E0, rwa, b3direct_002AB9E0, ":P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererRegisterCommon", 0x002AB9F0u, 752u, b3gen_002AB9F0, rwa, b3direct_002AB9F0, "G:V"),
+    B3_NATIVE_ROW_D("RwaWaveRendererRegister", 0x002ABCE0u, 172u, b3gen_002ABCE0, rwa, b3direct_002ABCE0, ":P"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererDestroyAudioFeeds", 0x002ABD90u, 180u, b3gen_002ABD90, rwa, b3direct_002ABD90, "GII:V"),
+    B3_NATIVE_ROW_D("_RwaWaveRendererCreateAudioFeeds", 0x002ABE50u, 792u, b3gen_002ABE50, rwa, b3direct_002ABE50, "GGPII:I"),
 };

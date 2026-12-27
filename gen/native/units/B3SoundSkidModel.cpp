@@ -46,11 +46,13 @@ void CB3SoundSkidModel::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028E120(b3host::gp<void> self, float a0, b3host::gp<void> a1) { self.cast<const CB3SoundSkidModelGraph>()->CalcVolumeOutput(ps2f(a0), *a1.cast<ps2f>()); }
+void b3direct_0028E120(const void* self_d, float a0, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a1{a1_d}; self.cast<const CB3SoundSkidModelGraph>()->CalcVolumeOutput(ps2f(a0), *a1.cast<ps2f>()); }
 void b3gen_0028E200(b3host::gp<void> self) { self.cast<CB3SoundSkidModel>()->Destruct(); }
+void b3direct_0028E200(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundSkidModel>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundSkidModel[] = {
-    B3_NATIVE_ROW("CalcVolumeOutput__22CB3SoundSkidModelGraphCFfRf", 0x0028E120u, 220u, b3gen_0028E120, matched),
-    B3_NATIVE_ROW("Destruct__17CB3SoundSkidModelFv", 0x0028E200u, 8u, b3gen_0028E200, matched),
+    B3_NATIVE_ROW_D("CalcVolumeOutput__22CB3SoundSkidModelGraphCFfRf", 0x0028E120u, 220u, b3gen_0028E120, matched, b3direct_0028E120, "PFG:V"),
+    B3_NATIVE_ROW_D("Destruct__17CB3SoundSkidModelFv", 0x0028E200u, 8u, b3gen_0028E200, matched, b3direct_0028E200, "P:V"),
 };

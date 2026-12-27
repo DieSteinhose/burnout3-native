@@ -4,7 +4,7 @@
 
 The ready-made Mac download is a disk image, `burnout3-native-<version>-macos-arm64.dmg`, with **Burnout 3
 Native.app** in it: the launcher, the game and its renderer (Metal through SDL 3), SDL 3 itself and the mod tool, all
-inside the app. It needs a Mac with Apple Silicon (M1 or later) and the macOS version its `README-TESTERS.txt` names.
+inside the app. It needs a Mac with Apple Silicon (M1 or later) and the macOS version its `README.txt` names.
 No Homebrew and no developer tools are needed to play.
 
 1. Open the `.dmg` and drag **Burnout 3 Native** onto the **Applications** folder beside it.
@@ -19,7 +19,7 @@ No Homebrew and no developer tools are needed to play.
 Your saves, settings and logs are in `~/Library/Application Support/b3port/native/` (Finder: Go > Go to Folder...),
 the same folder the build-it-yourself steps below use. Inside the app (right-click > Show Package Contents):
 `Contents/MacOS` holds `b3launcher` (the app's own program), `native_play`, `libb3render.so`, `libSDL3.0.dylib` and
-`b3modtool`; `Contents/Resources` holds `README-TESTERS.txt`, `KNOWN-ISSUES.txt`, `LICENSES/` and the Blender add-on
+`b3modtool`; `Contents/Resources` holds `README.txt`, `KNOWN-ISSUES.txt`, `LICENSES/` and the Blender add-on
 (`Blender add-on/b3_car_tools.zip`, with a README). The player guide, [PLAYING.md](PLAYING.md), covers the rest. Section 10 below builds the same
 app yourself.
 
@@ -193,7 +193,7 @@ Done on Linux without a Mac:
 Not checkable here: Apple clang / ld64 / Mach-O, macOS's ucontext on arm64, SDL3 with Cocoa + Metal, and the
 windowless Metal path.
 
-On Linux: `tools/mac/cross_check.sh [a64|lcx|lcx17|all]` repeats these checks (toolchain:
+On Linux: `tools/mac/cross_check.sh [a64|lcx|lcx17|gen|app|sdk|all]` repeats these checks (toolchain:
 `tools/mac/toolchain-linux.sha256`; `RETAIL_ELF=<disc>/SLUS_210.50` for the oracle). `VU0_CAPTURE=<file>
 tools/mac/cross_check.sh vu0` replays captured VU0 launches on the generated programs built for aarch64
 (docs/vu0-micro.md, vu0cap); on a Mac, `make build/vu0_replay` and `build/vu0_replay <file>` do the same natively.
@@ -280,11 +280,17 @@ report if the game stops.
 setup of section 1 (the Xcode command line tools; `brew install sdl3 pkg-config make`):
 
 ```
-tools/release/package_mac.sh                     # build + package: build/release/burnout3-native-<version>-macos-arm64.dmg
-SMOKE=1 tools/release/package_mac.sh             # ... then the smoke test of the packaged app (no game data needed)
-SMOKE=1 B3_GAME_DIR=<disc folder> SAVES=<card folder> tools/release/package_mac.sh
-                                                 # ... plus the strict race from the app's own native_play
+NO_PGO=1 tools/release/package_mac.sh            # build + package: build/release/burnout3-native-<version>-macos-arm64.dmg
+NO_PGO=1 SMOKE=1 tools/release/package_mac.sh   # ... then the smoke test of the packaged app (no game data needed)
+PGO_TRAIN=1 B3_GAME_DIR=<disc folder> SAVES=<card folder> SMOKE=1 tools/release/package_mac.sh
+                                                 # the release build: the PGO profile made first, then the package,
+                                                 # its smoke test and the strict race from the app's own native_play
 ```
+
+native_play is built with ThinLTO and, for a release, the profile from real play (docs/pgo.md). Without a profile the
+script stops and says so: `NO_PGO=1` builds without one (a check build, as the release workflow's, which has no game
+data), `PGO_TRAIN=1` makes it on this Mac from your disc and a memory card, and `PGO_DIR=<folder with b3.profdata>`
+reuses one made before, until the code or Xcode changes.
 
 - **The build** (`build/mac-release/`, log `release-build.log`): native_play, libb3render.so, the launcher and
   b3modtool with Apple clang from the committed native bundle (`NATIVE_FROM=bundle`, as `tools/mac/native.sh`), for

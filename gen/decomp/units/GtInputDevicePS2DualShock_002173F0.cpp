@@ -90,3 +90,4 @@ using namespace b3gen_GtInputDevicePS2DualShock_002173F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002173F0(b3host::gp<void> self) { self.cast<b3gen_GtInputDevicePS2DualShock_002173F0::CGtInputDevicePS2DualShock>()->Construct(); }
+void b3direct_002173F0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtInputDevicePS2DualShock_002173F0::CGtInputDevicePS2DualShock>()->Construct(); }

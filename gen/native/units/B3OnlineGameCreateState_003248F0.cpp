@@ -253,17 +253,18 @@ using namespace b3gen_B3OnlineGameCreateState_003248F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003248F0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { Action__24CB3OnlineGameCreateStateF14EGtStateActionPvPvPv(a0.cast<UnkStruct_GCS>(), static_cast<EGtStateAction>(a1), a2.cast<void>(), a3.cast<void>(), a4.cast<void>()); }
 static const bool b3reg_0_003248F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_GCS *, EGtStateAction, void *, void *, void *) -> decltype(Action__24CB3OnlineGameCreateStateF14EGtStateActionPvPvPv(std::declval<UnkStruct_GCS *>(), std::declval<EGtStateAction>(), std::declval<void *>(), std::declval<void *>(), std::declval<void *>()))>(&Action__24CB3OnlineGameCreateStateF14EGtStateActionPvPvPv)), 0x003248F0u);   // native2: callback address
+void b3direct_003248F0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; Action__24CB3OnlineGameCreateStateF14EGtStateActionPvPvPv(a0.cast<UnkStruct_GCS>(), static_cast<EGtStateAction>(a1), a2.cast<void>(), a3.cast<void>(), a4.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_FSM::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_FSM, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_FSM::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_1C(p0, p1))>(this, offsetof(b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_FSM, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x1C
-inline auto b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_Lob::vfunc_68() -> decltype(vfunc_68()) { return b3host::vcall_this<decltype(vfunc_68())>(this, offsetof(b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_Lob, b3_vptr), 0x68u); }   // T13 virtual, slot 0x68
-inline auto b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_Lob2::vfunc_3C() -> decltype(vfunc_3C()) { return b3host::vcall_this<decltype(vfunc_3C())>(this, offsetof(b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_Lob2, b3_vptr), 0x3Cu); }   // T13 virtual, slot 0x3C
+inline auto b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_FSM::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_FSM, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_FSM::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_1C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_FSM, b3_vptr), 0x1Cu, p0, p1); }   // T13 virtual, slot 0x1C
+inline auto b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_Lob::vfunc_68() -> decltype(vfunc_68()) { return b3host::vcall_direct<decltype(vfunc_68()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_Lob, b3_vptr), 0x68u); }   // T13 virtual, slot 0x68
+inline auto b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_Lob2::vfunc_3C() -> decltype(vfunc_3C()) { return b3host::vcall_direct<decltype(vfunc_3C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineGameCreateState_003248F0::UnkStruct_Lob2, b3_vptr), 0x3Cu); }   // T13 virtual, slot 0x3C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineGameCreateState_003248F0[] = {
-    B3_NATIVE_ROW("Action__24CB3OnlineGameCreateStateF14EGtStateActionPvPvPv", 0x003248F0u, 1304u, b3gen_003248F0, matched),
+    B3_NATIVE_ROW_D("Action__24CB3OnlineGameCreateStateF14EGtStateActionPvPvPv", 0x003248F0u, 1304u, b3gen_003248F0, matched, b3direct_003248F0, "PIPGP:V"),
 };

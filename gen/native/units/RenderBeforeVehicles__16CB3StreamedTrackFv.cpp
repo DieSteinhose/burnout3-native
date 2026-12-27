@@ -376,14 +376,15 @@ using namespace b3gen_RenderBeforeVehicles__16CB3StreamedTrackFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021C780(b3host::gp<void> self) { self.cast<b3gen_RenderBeforeVehicles__16CB3StreamedTrackFv::CB3StreamedTrack>()->RenderBeforeVehicles(); }
+void b3direct_0021C780(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_RenderBeforeVehicles__16CB3StreamedTrackFv::CB3StreamedTrack>()->RenderBeforeVehicles(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderBeforeVehicles__16CB3StreamedTrackFv::CB3StreamedTrack::DoUnitFrustumTesting() -> decltype(DoUnitFrustumTesting()) { return b3host::call_guest<decltype(DoUnitFrustumTesting())>(0x0021D080u, b3host::ptr_arg(this)); }   // DoUnitFrustumTesting__16CB3StreamedTrackFv
+inline auto b3gen_RenderBeforeVehicles__16CB3StreamedTrackFv::CB3StreamedTrack::DoUnitFrustumTesting() -> decltype(DoUnitFrustumTesting()) { return b3host::guest_fn<decltype(DoUnitFrustumTesting())(decltype(this)), 0x0021D080u>::call(this); }   // DoUnitFrustumTesting__16CB3StreamedTrackFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderBeforeVehicles__16CB3StreamedTrackFv[] = {
-    B3_NATIVE_ROW("RenderBeforeVehicles__16CB3StreamedTrackFv", 0x0021C780u, 2148u, b3gen_0021C780, nonmatching),
+    B3_NATIVE_ROW_D("RenderBeforeVehicles__16CB3StreamedTrackFv", 0x0021C780u, 2148u, b3gen_0021C780, nonmatching, b3direct_0021C780, "G:V"),
 };

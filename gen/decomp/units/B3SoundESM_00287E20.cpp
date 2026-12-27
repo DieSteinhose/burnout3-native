@@ -114,11 +114,12 @@ using namespace b3gen_B3SoundESM_00287E20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00287E20(b3host::gp<void> self) { self.cast<b3gen_B3SoundESM_00287E20::CB3SoundESMHigh>()->Release(); }
+void b3direct_00287E20(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundESM_00287E20::CB3SoundESMHigh>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundESM_00287E20::CB3SoundESMHigh::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_this<decltype(vfunc_18())>(this, offsetof(b3gen_B3SoundESM_00287E20::CB3SoundESMHigh, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3SoundESM_00287E20::CGtSoundBankManager::UnloadBank(b3gen_B3SoundESM_00287E20::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::call_guest<decltype(UnloadBank(p0))>(0x00383FF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
-inline auto b3gen_B3SoundESM_00287E20::CGtSoundVoiceManager::FreeRealVoice(b3gen_B3SoundESM_00287E20::CGtSoundRealVoice* p0) -> decltype(FreeRealVoice(p0)) { return b3host::call_guest<decltype(FreeRealVoice(p0))>(0x00388EE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // FreeRealVoice__20CGtSoundVoiceManagerFP17CGtSoundRealVoice
-inline auto b3gen_B3SoundESM_00287E20::CGtSoundVoiceManager::FreeVirtualVoice(b3gen_B3SoundESM_00287E20::CGtSoundVirtualVoice* p0) -> decltype(FreeVirtualVoice(p0)) { return b3host::call_guest<decltype(FreeVirtualVoice(p0))>(0x00388EA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // FreeVirtualVoice__20CGtSoundVoiceManagerFP20CGtSoundVirtualVoice
+inline auto b3gen_B3SoundESM_00287E20::CB3SoundESMHigh::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_direct<decltype(vfunc_18()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3SoundESM_00287E20::CB3SoundESMHigh, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3SoundESM_00287E20::CGtSoundBankManager::UnloadBank(b3gen_B3SoundESM_00287E20::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::guest_fn<decltype(UnloadBank(p0))(decltype(this), decltype(p0)), 0x00383FF0u>::call(this, p0); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
+inline auto b3gen_B3SoundESM_00287E20::CGtSoundVoiceManager::FreeRealVoice(b3gen_B3SoundESM_00287E20::CGtSoundRealVoice* p0) -> decltype(FreeRealVoice(p0)) { return b3host::guest_fn<decltype(FreeRealVoice(p0))(decltype(this), decltype(p0)), 0x00388EE0u>::call(this, p0); }   // FreeRealVoice__20CGtSoundVoiceManagerFP17CGtSoundRealVoice
+inline auto b3gen_B3SoundESM_00287E20::CGtSoundVoiceManager::FreeVirtualVoice(b3gen_B3SoundESM_00287E20::CGtSoundVirtualVoice* p0) -> decltype(FreeVirtualVoice(p0)) { return b3host::guest_fn<decltype(FreeVirtualVoice(p0))(decltype(this), decltype(p0)), 0x00388EA0u>::call(this, p0); }   // FreeVirtualVoice__20CGtSoundVoiceManagerFP20CGtSoundVirtualVoice

@@ -123,9 +123,10 @@ using namespace b3gen_B3AIDriver_00145D10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00145D10(b3host::gp<void> self) { return self.cast<b3gen_B3AIDriver_00145D10::CB3AIDriver>()->Prepare(); }
+std::uint64_t b3direct_00145D10(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3AIDriver_00145D10::CB3AIDriver>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AIDriver_00145D10::CB3AIDriver::GenerateProfile() -> decltype(GenerateProfile()) { return b3host::call_guest<decltype(GenerateProfile())>(0x00144970u, b3host::ptr_arg(this)); }   // GenerateProfile__11CB3AIDriverFv
-inline auto b3gen_B3AIDriver_00145D10::CB3AIDriver::CalcDifficultyIndex() -> decltype(CalcDifficultyIndex()) { return b3host::call_guest<decltype(CalcDifficultyIndex())>(0x00144D00u, b3host::ptr_arg(this)); }   // CalcDifficultyIndex__11CB3AIDriverFv
+inline auto b3gen_B3AIDriver_00145D10::CB3AIDriver::GenerateProfile() -> decltype(GenerateProfile()) { return b3host::guest_fn<decltype(GenerateProfile())(decltype(this)), 0x00144970u>::call(this); }   // GenerateProfile__11CB3AIDriverFv
+inline auto b3gen_B3AIDriver_00145D10::CB3AIDriver::CalcDifficultyIndex() -> decltype(CalcDifficultyIndex()) { return b3host::guest_fn<decltype(CalcDifficultyIndex())(decltype(this)), 0x00144D00u>::call(this); }   // CalcDifficultyIndex__11CB3AIDriverFv

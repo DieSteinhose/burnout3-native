@@ -46,9 +46,10 @@ using namespace b3gen_B3Score_0015A750;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0015A750(b3host::gp<void> self, int a0) { return static_cast<float>(self.cast<b3gen_B3Score_0015A750::CB3Score>()->GetRaceCheckpointTime(a0)); }
+float b3direct_0015A750(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return static_cast<float>(self.cast<b3gen_B3Score_0015A750::CB3Score>()->GetRaceCheckpointTime(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_0015A750[] = {
-    B3_NATIVE_ROW("GetRaceCheckpointTime__8CB3ScoreFi", 0x0015A750u, 128u, b3gen_0015A750, matched),
+    B3_NATIVE_ROW_D("GetRaceCheckpointTime__8CB3ScoreFi", 0x0015A750u, 128u, b3gen_0015A750, matched, b3direct_0015A750, "PI:F"),
 };

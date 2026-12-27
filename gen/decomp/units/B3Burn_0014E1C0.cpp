@@ -58,3 +58,4 @@ using namespace b3gen_B3Burn_0014E1C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014E1C0(b3host::gp<void> self) { self.cast<b3gen_B3Burn_0014E1C0::CB3Burn>()->AddSegment(); }
+void b3direct_0014E1C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Burn_0014E1C0::CB3Burn>()->AddSegment(); }

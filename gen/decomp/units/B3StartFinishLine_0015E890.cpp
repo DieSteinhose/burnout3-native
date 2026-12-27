@@ -34,3 +34,4 @@ using namespace b3gen_B3StartFinishLine_0015E890;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015E890(b3host::gp<void> self) { self.cast<b3gen_B3StartFinishLine_0015E890::CB3StartFinishLine>()->Construct(); }
+void b3direct_0015E890(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3StartFinishLine_0015E890::CB3StartFinishLine>()->Construct(); }

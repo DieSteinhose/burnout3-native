@@ -34,7 +34,21 @@ namespace sa = b3native::script_addr;
 
 namespace {
 
-constexpr gaddr kA = 0x00100000u, kB = 0x00100010u, kF = 0x00100020u, kS = 0x00100030u;
+constexpr gaddr kA = 0x00100000u, kB = 0x00100010u, kF = 0x00100020u, kS = 0x00100030u, kT = 0x00100060u, kW = 0x00100070u;
+HookTable* g_table = nullptr;
+int call(HookTable& t, gaddr a, std::uint32_t a0, std::uint32_t a1 = 0);
+struct TestUnwind {};   // stands for the host's own control flow (a guest thread unwound): not a std::exception
+int gen_throw(int x) {   // a game function that ends with another exception than HostError
+    if (x == 1) throw std::runtime_error("test: the play ended");
+    if (x == 2) throw TestUnwind{};
+    return 7;
+}
+int g_other_thread_result = 0;
+int gen_other_thread(int x) {   // a game function that blocks while another guest thread runs the hooked leaf_b
+    std::thread t([x] { g_other_thread_result = call(*g_table, kB, std::uint32_t(x)); });
+    t.join();
+    return 0;
+}
 int gen_slow(int ms) {   // a game function that takes its time (a track load, a VBlank wait while unfocused)
     std::this_thread::sleep_for(std::chrono::milliseconds(ms));
     return ms;
@@ -57,13 +71,15 @@ int takedown(std::uint32_t score, std::uint32_t victim) {
     copy_to_guest(score + 0x68, &n, 4);
     return int(n);
 }
-std::atomic<bool> g_on{true};
+b3host::RowFlag g_on{true};
 std::atomic<std::uint64_t> g_nested{0};
 const NativeOverride kRows[] = {
     {kA, &traced_entry<kA, &native_entry<&gen_a>>, 4, &g_on, &g_nested},
     {kB, &traced_entry<kB, &native_entry<&gen_b>>, 4, &g_on, &g_nested},
     {kF, &traced_entry<kF, &native_entry<&gen_fatal>>, 4, &g_on, &g_nested},
     {kS, &traced_entry<kS, &native_entry<&gen_slow>>, 4, &g_on, &g_nested},
+    {kT, &traced_entry<kT, &native_entry<&gen_throw>>, 4, &g_on, &g_nested},
+    {kW, &traced_entry<kW, &native_entry<&gen_other_thread>>, 4, &g_on, &g_nested},
     {sa::kSetFinished, &traced_entry<sa::kSetFinished, &native_entry<&finish>>, 4, &g_on, &g_nested},
     {sa::kStartCrashing, &traced_entry<sa::kStartCrashing, &native_entry<&crash>>, 4, &g_on, &g_nested},
     {sa::kOnTakeDown, &traced_entry<sa::kOnTakeDown, &native_entry<&takedown>>, 4, &g_on, &g_nested},
@@ -73,6 +89,8 @@ const TableEntry kEntries[] = {
     {kB, "leaf_b", "game:matched", 'i'},
     {kF, "leaf_fatal", "game:matched", 'i'},
     {kS, "leaf_slow", "game:matched", 'i'},
+    {kT, "leaf_throw", "game:matched", 'i'},
+    {kW, "leaf_other_thread", "game:matched", 'i'},
     {sa::kSetFinished, "SetFinished", "game:matched", 'i'},
     {sa::kStartCrashing, "StartCrashing", "game:matched", 'i'},
     {sa::kOnTakeDown, "OnTakeDown", "game:matched", 'i'},
@@ -108,9 +126,13 @@ struct Fixture {   // guest RAM (a NativeBackend), a private hook table, a fresh
         CodeMods::Host h;
         h.port_version = "test";
         h.vblank = [this] { return vb; };
-        h.disc_size = [](const std::string& p) -> std::int64_t { return p == "DATA/TEST.BIN" ? 3 : p == "DATA/FATAL.BIN" ? 4 : -1; };
+        h.disc_size = [](const std::string& p) -> std::int64_t {
+            return p == "DATA/TEST.BIN" ? 3 : (p == "DATA/FATAL.BIN" || p == "DATA/STD.BIN" || p == "DATA/UNWIND.BIN") ? 4 : -1;
+        };
         h.disc_read = [](const std::string& p, std::uint64_t off, void* dst, std::uint64_t n) -> std::int64_t {
             if (p == "DATA/FATAL.BIN") b3host::fatal("test: the disc read failed");   // a host fatal inside a binding
+            if (p == "DATA/STD.BIN") throw std::length_error("test: no memory for it");   // a binding's own failure
+            if (p == "DATA/UNWIND.BIN") throw TestUnwind{};                              // neither (Lua's catch sees it)
             if (p != "DATA/TEST.BIN" || off > 3) return -1;
             const std::uint64_t k = std::min<std::uint64_t>(n, 3 - off);
             std::memcpy(dst, "abc" + off, k);
@@ -120,6 +142,7 @@ struct Fixture {   // guest RAM (a NativeBackend), a private hook table, a fresh
         h.texture = [this](std::uint32_t id, std::uint32_t, std::uint32_t, const std::uint8_t*) { textures.insert(id); };
         h.texture_free = [this](std::uint32_t id) { textures.erase(id); };
         mods = std::make_unique<CodeMods>(table, arena, h);
+        g_table = &table;
     }
     ~Fixture() {
         mods.reset();
@@ -185,7 +208,7 @@ struct Fixture {   // guest RAM (a NativeBackend), a private hook table, a fresh
     }
 };
 
-int call(HookTable& t, gaddr a, std::uint32_t a0, std::uint32_t a1 = 0) {
+int call(HookTable& t, gaddr a, std::uint32_t a0, std::uint32_t a1) {
     CallArgs c;
     c.gpr[0] = detail::gpr64(a0);
     c.gpr[1] = detail::gpr64(a1);
@@ -271,6 +294,8 @@ TEST(sandbox_refusals) {
         assert(b3.data.read("disc:DATA/TEST.BIN") == "abc" and b3.data.size("disc:DATA/TEST.BIN") == 3)
         assert(b3.data.read("disc:DATA/TEST.BIN", 1, 1) == "b")
         assert(b3.data.read("../hashroot/hm/mod.ini") == nil and b3.data.read("/etc/hostname") == nil)
+        assert(b3.data.read("data/outside.txt") == nil and b3.data.size("data/outside.txt") == nil, "a link out of the mod")
+        assert(b3.data.read("data/inside.txt") == "note", "a link inside the mod")
         local h = b3.data.open("data/note.txt")
         assert(h:read(2) == "no" and h:tell() == 2 and h:read() == "te" and h:read() == nil and h:size() == 4)
         assert(b3.data.open("data/none.txt") == nil)
@@ -278,7 +303,15 @@ TEST(sandbox_refusals) {
         assert(not pcall(math.randomseed))
         b3.log("sandbox ok")
     )";
-    CHECK(f.load("sandbox", main, false, {{"scripts/lib/util.lua", "return { twice = function(x) return 2 * x end }"}, {"data/note.txt", "note"}}));
+    write_mod("sandbox", main, {{"scripts/lib/util.lua", "return { twice = function(x) return 2 * x end }"}, {"data/note.txt", "note"}});
+    {   // robust: links in the mod's folder, one to a file outside it, one to its own file
+        const fs::path d = fs::path(B3_SCRIPTMODS_DIR) / "sandbox" / "data";
+        std::ofstream(fs::path(B3_SCRIPTMODS_DIR) / "secret.txt", std::ios::binary) << "secret";
+        std::error_code ec;
+        fs::create_symlink(fs::absolute(fs::path(B3_SCRIPTMODS_DIR) / "secret.txt"), d / "outside.txt", ec);
+        fs::create_symlink("note.txt", d / "inside.txt", ec);
+    }
+    CHECK(f.load_config(f.config("sandbox", false)));
     CHECK(f.logged("mod sandbox: sandbox ok"));
     if (!f.logged("sandbox ok")) f.dump();
 }
@@ -495,6 +528,52 @@ TEST(textures_are_capped_per_mod_and_freed_with_it) {   // modsec
     Fixture h;
     CHECK(!h.load("texfail", "b3.draw.texture(1, 1, '\\0\\0\\0\\0')\nerror('no')\n"));
     CHECK(h.textures.empty());
+}
+
+// modsec: a finalizer runs with every hook off (lua_close too), and the table library's loops run no instruction
+TEST(no_finalizers_and_c_loops_are_timed) {
+    {
+        Fixture f;
+        CHECK(f.load("gc", R"(
+            local ok, e = pcall(setmetatable, {}, {__gc = function() while true do end end})
+            assert(not ok and e:find("finalizers are not available"), e)
+            local mt = {}
+            local t = setmetatable({}, mt)
+            mt.__gc = function() while true do end end   -- set later: never a finalizer
+            t = nil
+            collectgarbage()
+            assert(getmetatable(setmetatable({}, {__index = {}})) ~= nil)
+            b3.log("gc ok")
+        )"));
+        CHECK(f.logged("mod gc: gc ok"));
+        const auto t0 = std::chrono::steady_clock::now();
+        f.mods.reset();   // lua_close: returns
+        CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(5));
+    }
+    const char* loops[] = {
+        "table.move({}, 1, math.maxinteger - 1, 2)",
+        "table.insert(setmetatable({}, {__len = function() return 1 << 62 end}), 1, 0)",
+        "load(collectgarbage)",
+        "string.find(string.rep('a', 8 << 20), string.rep('a', 1 << 20) .. 'b', 1, true)",   // review: lmemfind
+    };
+    for (const char* loop : loops) {
+        Fixture f;
+        write_mod("cloop", std::string("b3.on_vblank(function(vb) if vb == 2 then pcall(function() ") + loop +
+                               " end) b3.log('returned') end b3.log('tick', vb) end)\n");
+        b3native::ScriptConfig c = f.config("cloop");
+        c.time_limit_ms = 50;
+        CHECK(f.load_config(c));
+        f.vblank();
+        const auto t0 = std::chrono::steady_clock::now();
+        f.vblank();
+        CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(5));
+        CHECK(f.logged("mod cloop: error: the script was stopped at VBlank 2: it ran for more than 50 ms in one VBlank"));
+        CHECK(!f.logged("returned"));
+        if (!f.logged("50 ms")) {
+            std::printf("    loop: %s\n", loop);
+            f.dump();
+        }
+    }
 }
 
 TEST(memory_cap_stops_a_script) {
@@ -762,6 +841,112 @@ TEST(a_fatal_error_in_the_game_is_not_the_scripts_to_catch) {   // modsec
         CHECK(call(f.table, kF, 0) == 0 && g_fatal_halfway == before + 1);   // passed straight to the game's function
         CHECK(!f.logged("next returned"));
     }
+}
+
+// modsec: Lua's own catch(...) would have made these errors a pcall in the script catches
+TEST(other_exceptions_from_the_game_go_on_through_the_script) {
+    for (int kind = 1; kind <= 2; ++kind) {   // a std::exception (the end of the play), then the host's own unwind
+        Fixture f;
+        write_mod("thrown", R"(
+            b3.on_vblank(function(vb)
+                if vb == 1 then
+                    local ok, e = pcall(b3.call, 0x00100060, KIND)
+                    b3.log("pcall returned", ok, e)
+                end
+                if vb == 2 then return pcall(b3.call, 0x00100060, KIND) end   -- handed back in a tail call
+                b3.log("tick", vb, b3.call(0x00100060, 0))
+            end)
+            b3.hook.wrap(0x00100010, function(call)
+                local ok = pcall(call.next, call)
+                b3.log("next returned", ok)
+            end)
+        )");
+        {
+            std::string main;
+            std::ifstream in(fs::path(B3_SCRIPTMODS_DIR) / "thrown" / "scripts" / "main.lua", std::ios::binary);
+            main.assign(std::istreambuf_iterator<char>(in), {});
+            for (std::size_t at; (at = main.find("KIND")) != std::string::npos;) main.replace(at, 4, std::to_string(kind));
+            std::ofstream(fs::path(B3_SCRIPTMODS_DIR) / "thrown" / "scripts" / "main.lua", std::ios::binary) << main;
+        }
+        CHECK(f.load_config(f.unsafe_config("thrown", {kT})));
+        auto threw = [&](auto&& fn) {
+            try {
+                fn();
+            } catch (const std::runtime_error& e) {
+                return kind == 1 && std::string(e.what()) == "test: the play ended";
+            } catch (const TestUnwind&) {
+                return kind == 2;
+            }
+            return false;
+        };
+        CHECK(threw([&] { f.vblank(); }));   // through the script's pcall, on to the game
+        CHECK(!f.logged("pcall returned"));
+        CHECK(threw([&] { f.vblank(); }));   // through `return pcall(...)` too
+        CHECK(f.logged("mod thrown: the game's code it called was ended"));
+        CHECK(!f.logged("error: the script was stopped"));   // the script is not stopped for it
+        f.vblank();
+        CHECK(f.logged("mod thrown: tick 3 7"));
+        if (!f.logged("tick 3 7")) f.dump();
+    }
+    {   // call:next in a hook, the same way
+        Fixture f;
+        write_mod("thrown-next", R"(
+            b3.hook.wrap(0x00100060, function(call)
+                local ok = pcall(call.next, call)
+                b3.log("next returned", ok)
+            end)
+        )");
+        CHECK(f.load_config(f.config("thrown-next")));
+        bool threw = false;
+        try {
+            call(f.table, kT, 2);
+        } catch (const TestUnwind&) {
+            threw = true;
+        }
+        CHECK(threw && !f.logged("next returned"));
+        CHECK(call(f.table, kT, 0) == 7 && f.logged("mod thrown-next: next returned true"));   // the script goes on
+    }
+    {   // a binding: its own std::exception is an error in the script; anything else goes on to the game
+        Fixture f;
+        CHECK(f.load("binding-throws", R"(
+            b3.on_vblank(function(vb)
+                if vb == 1 then
+                    local ok, e = pcall(b3.data.read, "disc:DATA/STD.BIN")
+                    b3.log("std", ok, e)
+                else
+                    local ok = pcall(b3.data.read, "disc:DATA/UNWIND.BIN")
+                    b3.log("unwind pcall returned", ok)
+                end
+            end)
+        )"));
+        f.vblank();
+        CHECK(f.logged("mod binding-throws: std false a b3 function failed: test: no memory for it"));
+        bool threw = false;
+        try {
+            f.vblank();
+        } catch (const TestUnwind&) {
+            threw = true;
+        }
+        CHECK(threw && !f.logged("unwind pcall returned"));
+        if (!threw) f.dump();
+    }
+}
+
+// modsec: a script's state is entered by one guest thread at a time
+TEST(another_thread_does_not_enter_a_busy_state) {
+    Fixture f;
+    write_mod("busy", R"(
+        b3.hook.wrap(0x00100010, function(call) call:next() call:set_result(call:result() + 1) b3.log("hook ran") end)
+        b3.on_vblank(function() b3.call(0x00100070, 5) b3.log("call returned") end)
+    )");
+    CHECK(f.load_config(f.unsafe_config("busy", {kW})));
+    CHECK(call(f.table, kB, 1) == 102 && f.lines("mod busy: hook ran").size() == 1);   // its own thread: the hook runs
+    f.vblank();   // b3.call -> leaf_other_thread: another thread reaches the hook while the state is busy
+    CHECK(g_other_thread_result == 105);   // the game's call, as without the mod
+    CHECK(f.lines("mod busy: hook ran").size() == 1 && f.logged("mod busy: call returned"));
+    CHECK(f.logged("mod busy: warning: 1 hook or callback reached on another game thread while the script was inside the game's code (from VBlank 1)"));
+    CHECK(call(f.table, kB, 1) == 102 && f.lines("mod busy: hook ran").size() == 2);   // free again
+    if (!f.logged("call returned")) f.dump();
 }
 
 TEST(errors_stop_the_script_and_hooks_pass_through) {

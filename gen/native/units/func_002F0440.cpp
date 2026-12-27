@@ -68,9 +68,10 @@ using namespace b3gen_func_002F0440;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002F0440(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6, b3host::gp<void> a7) { return func_002F0440(a0.cast<void>(), a1.cast<const CGtMatrix3x4>(), a2.cast<void>(), a3.cast<const CGtMatrix3x4>(), a4.cast<const CGtMatrix3x4>(), a5.cast<void>(), a6.cast<CGtV3d>(), a7.cast<CGtV3d>()); }
 static const bool b3reg_0_002F0440 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, const CGtMatrix3x4 *, void *, const CGtMatrix3x4 *, const CGtMatrix3x4 *, void *, CGtV3d *, CGtV3d *) -> decltype(func_002F0440(std::declval<void *>(), std::declval<const CGtMatrix3x4 *>(), std::declval<void *>(), std::declval<const CGtMatrix3x4 *>(), std::declval<const CGtMatrix3x4 *>(), std::declval<void *>(), std::declval<CGtV3d *>(), std::declval<CGtV3d *>()))>(&func_002F0440)), 0x002F0440u);   // native2: callback address
+std::uint64_t b3direct_002F0440(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d, const void* a6_d, const void* a7_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; b3host::hp a7{a7_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_002F0440(a0.cast<void>(), a1.cast<const CGtMatrix3x4>(), a2.cast<void>(), a3.cast<const CGtMatrix3x4>(), a4.cast<const CGtMatrix3x4>(), a5.cast<void>(), a6.cast<CGtV3d>(), a7.cast<CGtV3d>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002F0440[] = {
-    B3_NATIVE_ROW("func_002F0440", 0x002F0440u, 508u, b3gen_002F0440, nonmatching),
+    B3_NATIVE_ROW_D("func_002F0440", 0x002F0440u, 508u, b3gen_002F0440, nonmatching, b3direct_002F0440, "PPPPPPGG:I"),
 };

@@ -365,7 +365,7 @@ void CB3OnlineJoinGamePage::Update()
                             Show__28CB3OnScreenKeyboardComponentFbb(&D_01E899C0, 1, 0);
                             SetAllowableCharacters__28CB3OnScreenKeyboardComponentF14EGlobalStrings(&D_01E899C0, 0xC58);
                             D_01E8CBCC.field_0 = 0x11;
-                            SetDisplayText__28CB3OnScreenKeyboardComponentFPUsb(&D_01E899C0, b3host::pcast<void>((func_00271A00(&D_0051BA44, 0x9BF))), 1);
+                            b3host::Seq{b3host::pcast<void>((func_00271A00(&D_0051BA44, 0x9BF))), &D_01E899C0}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return SetDisplayText__28CB3OnScreenKeyboardComponentFPUsb(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), 1); });
                         } else {
                             if (func_00329210(this, SEL(this).field_0)) {
                                 STATE(this) = 1;
@@ -374,13 +374,13 @@ void CB3OnlineJoinGamePage::Update()
                                 if (D_01E8D49A.field_0 != 0) (b3host::pcast<UnkStruct_00327F10_vc>(&D_01E8D490))->vfunc_C();
                                 if (D_01E8D4BA.field_0 != 0) (b3host::pcast<UnkStruct_00327F10_vc>(&D_01E8D4B0))->vfunc_C();
                                 if (D_01E8EB02.field_0 != 0) (b3host::pcast<UnkStruct_00327F10_vc>(&D_01E8EAF8))->vfunc_C();
-                                unsigned short buf[38];
+                                b3host::GuestLocalArray<unsigned short, (38)> b3_esc_buf; unsigned short (&buf)[38] = *b3_esc_buf; /* decomp2host T31: escapes into guest memory */
                                 b3host::GuestLocal<b3host::gp<unsigned short>> b3_esc_p; b3host::gp<unsigned short> &p = *b3_esc_p; /* decomp2host T31: escapes into guest memory */
                                 ConvertUTF8toUTF16Fast__10CGtUnicodeFPCUcPUsi(field_10, b3host::pcast<UnkStruct_00327F10_10>(buf), 32);
                                 p = buf;
-                                func_003180A0(b3host::pcast<void>((field_1274)), b3host::pcast<void>((func_00271A00(&D_0051BA44, 98))), &p);
-                                SetString__19CB3HelpBarComponentFPCUsbbf(&D_01E89788, b3host::pcast<const unsigned short>(field_1274), 0, 0, 80.0f);
-                                func_00351E40(&D_01E8D4B0, &krTextPosition, &krTextHandle, &krTextBackgroundPosition, &krTextBackgroundHandle, &krTextBackgroundSize, b3host::pcast<void>((field_1274)), 3, 1, 103, 0, 32.0f, 496.0f);
+                                b3host::Seq{&p, b3host::pcast<void>((func_00271A00(&D_0051BA44, 98))), b3host::pcast<void>((field_1274))}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003180A0(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
+                                b3host::Seq{b3host::pcast<const unsigned short>(field_1274), &D_01E89788}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return SetString__19CB3HelpBarComponentFPCUsbbf(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), 0, 0, 80.0f); });
+                                b3host::Seq{b3host::pcast<void>((field_1274)), &krTextBackgroundSize, &krTextBackgroundHandle, &krTextBackgroundPosition, &krTextHandle, &krTextPosition, &D_01E8D4B0}([&](auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_00351E40(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), 3, 1, 103, 0, 32.0f, 496.0f); });
                             }
                         }
                     }
@@ -423,11 +423,11 @@ void CB3OnlineJoinGamePage::Update()
         {
             unsigned char f = field_15E8[SEL(this).field_0].field_44;
             if (((f & 0x10) && D_00665ECE.field_0) || ((f & 0x20) && !D_00665ECE.field_0)) {
-                SetString__19CB3HelpBarComponentFPCUsbbf(&D_01E89788, b3host::pcast<const unsigned short>(func_00271A00(&D_0051BA44, 0x5F)), 0, 1, 80.0f);
+                b3host::Seq{b3host::pcast<const unsigned short>(func_00271A00(&D_0051BA44, 0x5F)), &D_01E89788}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return SetString__19CB3HelpBarComponentFPCUsbbf(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), 0, 1, 80.0f); });
             } else if (D_00665ECE.field_0) {
-                SetString__19CB3HelpBarComponentFPCUsbbf(&D_01E89788, b3host::pcast<const unsigned short>(func_00271A00(&D_0051BA44, 0xB3C)), 0, 1, 80.0f);
+                b3host::Seq{b3host::pcast<const unsigned short>(func_00271A00(&D_0051BA44, 0xB3C)), &D_01E89788}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return SetString__19CB3HelpBarComponentFPCUsbbf(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), 0, 1, 80.0f); });
             } else {
-                SetString__19CB3HelpBarComponentFPCUsbbf(&D_01E89788, b3host::pcast<const unsigned short>(func_00271A00(&D_0051BA44, 0xB3D)), 0, 1, 80.0f);
+                b3host::Seq{b3host::pcast<const unsigned short>(func_00271A00(&D_0051BA44, 0xB3D)), &D_01E89788}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return SetString__19CB3HelpBarComponentFPCUsbbf(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1), 0, 1, 80.0f); });
             }
         }
         if (SEL(this).field_C + SEL(this).field_0 >= GetNumGamesInCurrentLobby__20CGtLobbyPS2DirtySockFv(&D_01E3CD44)) {
@@ -530,8 +530,8 @@ void CB3OnlineJoinGamePage::Update()
         if (field_15C4 == 0) {
             STATE(this) = 0;
             if (D_01E8D4BA.field_0 != 0) (b3host::pcast<UnkStruct_00327F10_vc>(&D_01E8D4B0))->vfunc_C();
-            SetString__19CB3HelpBarComponentFPCUsbbf(&D_01E89788, b3host::pcast<const unsigned short>(func_00271A00(&D_0051BA44, 0x5F)), 0, 0, 80.0f);
-            func_00351F00(&D_01E8D4B0, &krTextPosition, &krTextHandle, &krTextBackgroundPosition, &krTextBackgroundHandle, &krTextBackgroundSize, 0x5F, 3, 1, 103, 0, 32.0f, 496.0f);
+            b3host::Seq{b3host::pcast<const unsigned short>(func_00271A00(&D_0051BA44, 0x5F)), &D_01E89788}([&](auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return SetString__19CB3HelpBarComponentFPCUsbbf(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), 0, 0, 80.0f); });
+            b3host::Seq{&krTextBackgroundSize, &krTextBackgroundHandle, &krTextBackgroundPosition, &krTextHandle, &krTextPosition, &D_01E8D4B0}([&](auto&& b3o8_5, auto&& b3o8_4, auto&& b3o8_3, auto&& b3o8_2, auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return func_00351F00(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1), static_cast<decltype(b3o8_2)&&>(b3o8_2), static_cast<decltype(b3o8_3)&&>(b3o8_3), static_cast<decltype(b3o8_4)&&>(b3o8_4), static_cast<decltype(b3o8_5)&&>(b3o8_5), 0x5F, 3, 1, 103, 0, 32.0f, 496.0f); });
             FESelect__18CB3HUDSoundManagerFv(&D_01E7A800);
         } else {
             StartLeadOut__18CB3MenuPageManagerF20EB3MenuFlowFSMEvents(&D_01E90240, (EB3MenuFlowFSMEvents)0x18, 0);
@@ -581,16 +581,17 @@ using namespace b3gen_B3OnlineJoinGamePage_00327F10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00327F10(b3host::gp<void> self) { self.cast<b3gen_B3OnlineJoinGamePage_00327F10::CB3OnlineJoinGamePage>()->Update(); }
+void b3direct_00327F10(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineJoinGamePage_00327F10::CB3OnlineJoinGamePage>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_vc::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_vc, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_lobby::vfunc_38(b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_3* p0) -> decltype(vfunc_38(p0)) { return b3host::vcall_this<decltype(vfunc_38(p0))>(this, offsetof(b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_lobby, b3_vptr), 0x38u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x38
-inline auto b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_lobby::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_this<decltype(vfunc_58())>(this, offsetof(b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_lobby, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
+inline auto b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_vc::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_vc, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_lobby::vfunc_38(b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_3* p0) -> decltype(vfunc_38(p0)) { return b3host::vcall_direct<decltype(vfunc_38(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_lobby, b3_vptr), 0x38u, p0); }   // T13 virtual, slot 0x38
+inline auto b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_lobby::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_direct<decltype(vfunc_58()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineJoinGamePage_00327F10::UnkStruct_00327F10_lobby, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineJoinGamePage_00327F10[] = {
-    B3_NATIVE_ROW("Update__21CB3OnlineJoinGamePageFv", 0x00327F10u, 4852u, b3gen_00327F10, matched),
+    B3_NATIVE_ROW_D("Update__21CB3OnlineJoinGamePageFv", 0x00327F10u, 4852u, b3gen_00327F10, matched, b3direct_00327F10, "G:V"),
 };

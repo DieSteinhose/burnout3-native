@@ -1575,7 +1575,7 @@ bool b3gen_00134270(b3host::gp<void> self);
 void b3gen_00389AB0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
 void b3gen_003933E0(b3host::gp<void> a0);
 bool b3gen_0012EF50(b3host::gp<void> self);
-void b3gen_00150120(b3host::gp<void> self);
+int b3gen_00150120(b3host::gp<void> self);
 int b3gen_00272BA0(b3host::gp<void> a0, b3host::gp<void> a1);
 bool b3gen_0014E7C0(b3host::gp<void> self);
 void b3gen_00231700(b3host::gp<void> a0, int a1);
@@ -4657,6 +4657,525 @@ void b3gen_0019B760(b3host::gp<void> self);
 void b3gen_0019B750(b3host::gp<void> self);
 void b3gen_002768F0(b3host::gp<void> a0);
 void b3gen_00276870(b3host::gp<void> a0);
+int b3gen_004126E8(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, int a3, b3host::gp<void> a4, int a5);
+void b3gen_00412808(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+int b3gen_004129A0(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_00412A30(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+void b3gen_00412AA8(b3host::gp<void> a0);
+unsigned int b3gen_00412B08(b3host::gp<void> a0);
+void b3gen_00412BA8(b3host::gp<void> a0);
+void b3gen_00412C00(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3, b3host::gp<void> a4);
+void b3gen_00412CB0(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00412E68(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_00413228(b3host::gp<void> a0);
+int b3gen_00413310();
+void b3gen_00413318(b3host::gp<void> a0, int a1);
+int b3gen_004133F0(b3host::gp<void> a0, int a1, std::uint64_t a2, b3host::gp<void> a3, int a4);
+int b3gen_004134B0(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_004136C0(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_00413920(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_004139E8(b3host::gp<void> a0);
+int b3gen_00413A80(b3host::gp<void> a0, int a1, b3host::gp<void> a2, std::uint64_t a3, b3host::gp<void> a4, int a5);
+int b3gen_00413BA8(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3, int a4, int a5);
+b3host::gp<void> b3gen_00413CD8(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00413E28(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00413EE0(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_004140C8(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_004142A0(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_00414420(unsigned int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3);
+void b3gen_00414508(b3host::gp<void> a0);
+int b3gen_00414570(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00414578(b3host::gp<void> a0);
+void b3gen_00414580(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2);
+int b3gen_00414590(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3, int a4, int a5);
+int b3gen_00414670(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3, b3host::gp<void> a4, b3host::gp<void> a5, std::uint64_t a6, b3host::gp<void> a7);
+int b3gen_00414930(b3host::gp<void> a0, int a1);
+void b3gen_00414A28(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00414AD8(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_00414CD0(b3host::gp<void> a0);
+int b3gen_00414CD8(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00414D60(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3, int a4);
+int b3gen_00414F78(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3, int a4);
+int b3gen_00414FA8(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3, int a4, int a5);
+int b3gen_004150B0(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3, int a4);
+void b3gen_00416940(b3host::gp<void> a0, int a1);
+int b3gen_00416948(b3host::gp<void> a0);
+int b3gen_00416950(b3host::gp<void> a0, int a1, int a2, b3host::gp<void> a3);
+int b3gen_004150B8(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3, int a4);
+b3host::gp<void> b3gen_00415318(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00415378(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3, int a4);
+int b3gen_00415488(b3host::gp<void> a0, int a1, b3host::gp<void> a2, std::uint64_t a3, b3host::gp<void> a4, int a5);
+int b3gen_004155F0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_00415650(b3host::gp<void> a0, int a1);
+void b3gen_00415680(b3host::gp<void> a0);
+void b3gen_00415690(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_004156C0(b3host::gp<void> a0, int a1);
+int b3gen_004156C8(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_00415718(b3host::gp<void> a0, int a1);
+int b3gen_00415720(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00415748(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3);
+int b3gen_00415850(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3, int a4);
+int b3gen_00415890(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3, int a4);
+void b3gen_004158D0(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2);
+void b3gen_004158E0(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2);
+unsigned int b3gen_004158F0(b3host::gp<void> a0);
+int b3gen_004165E0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, std::uint64_t a3, b3host::gp<void> a4, int a5);
+int b3gen_00416798(b3host::gp<void> a0, b3host::gp<void> a1, int a2, std::uint64_t a3, b3host::gp<void> a4, int a5, int a6);
+int b3gen_00416990(int a0);
+void b3gen_00416BC0(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00416BF8();
+int b3gen_00416C38(b3host::gp<void> a0);
+int b3gen_00416C58(b3host::gp<void> a0);
+void b3gen_00416C78(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00416C98(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_00416CC0(b3host::gp<void> a0, int a1);
+void b3gen_00416CE0(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+void b3gen_0041A6F0(b3host::gp<void> a0);
+void b3gen_0041B5C0(b3host::gp<void> a0);
+void b3gen_0041B5F8(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+void b3gen_0041B6C8(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+void b3gen_0041B840(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3);
+void b3gen_0041B9C0(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+void b3gen_0041BA60(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4, int a5);
+void b3gen_0041BBD8(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4, int a5);
+int b3gen_0041BFB0(b3host::gp<void> a0);
+b3host::gp<void> b3gen_0041BFC8(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_0041BFE8(b3host::gp<void> a0, b3host::gp<void> a1);
+unsigned int b3gen_0041C090(b3host::gp<void> a0, unsigned int a1);
+void b3gen_0041C0D0(b3host::gp<void> a0);
+int b3gen_0041C130(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+unsigned int b3gen_0041C188(b3host::gp<void> a0, unsigned int a1);
+void b3gen_0041C1C0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3);
+void b3gen_0041C448(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4);
+int b3gen_0041C4B8(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2);
+int b3gen_0041C5B0(b3host::gp<void> a0);
+void b3gen_0041C678(b3host::gp<void> a0);
+void b3gen_0041C740(b3host::gp<void> a0);
+unsigned int b3gen_0041C7C0(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+unsigned int b3gen_0041C848(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0041BE58(b3host::gp<void> a0, unsigned int a1);
+unsigned int b3gen_0041BEE8();
+void b3gen_0041BF90();
+int b3gen_003FFE48(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_003FFE90(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_003FFF48(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00400060(int a0);
+unsigned int b3gen_00400078(unsigned int a0);
+int b3gen_004000B0(int a0);
+unsigned int b3gen_004000C8(unsigned int a0);
+b3host::gp<void> b3gen_00400128(unsigned int a0);
+unsigned int b3gen_00400180(b3host::gp<void> a0);
+int b3gen_004001C8(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00400248(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3);
+unsigned int b3gen_00400490();
+int b3gen_004004B0(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00400700(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_00400778(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040A058(b3host::gp<void> a0);
+int b3gen_0040A1E0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040A218(int a0, int a1, int a2);
+void b3gen_0040A290(b3host::gp<void> a0);
+void b3gen_0040A2E8(b3host::gp<void> a0);
+b3host::gp<void> b3gen_0040A350(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_0040A410(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040A4A0(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_0040A4B8(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_0040A568(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040A5C8(b3host::gp<void> a0);
+int b3gen_0040A5D0(b3host::gp<void> a0);
+b3host::gp<void> b3gen_0040A5D8(b3host::gp<void> a0, int a1);
+void b3gen_0040A618(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3);
+void b3gen_0040A638(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3);
+int b3gen_0040A658(b3host::gp<void> a0, int a1);
+int b3gen_0040A678(b3host::gp<void> a0, int a1);
+int b3gen_0040A698(b3host::gp<void> a0);
+void b3gen_0040A7E0(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_0040A7E8(b3host::gp<void> a0);
+b3host::gp<void> b3gen_0040A7F0(int a0, int a1);
+void b3gen_0040A898(b3host::gp<void> a0);
+void b3gen_0040A8F0(b3host::gp<void> a0, unsigned int a1);
+void b3gen_0040A8F8(b3host::gp<void> a0);
+int b3gen_0040A978(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_0040AA18(b3host::gp<void> a0);
+int b3gen_0040AAC0(b3host::gp<void> a0);
+int b3gen_0040AAC8(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040AB38(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040ABB0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040AC78(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040AD08(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_0040AD88(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040AE20(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040AF00(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040AF68(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_0040AFC0(b3host::gp<void> a0, int a1);
+void b3gen_0040B038(b3host::gp<void> a0);
+b3host::gp<void> b3gen_0040B048(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00418FA8(b3host::gp<void> a0);
+int b3gen_00419030(b3host::gp<void> a0);
+int b3gen_00419048(b3host::gp<void> a0);
+int b3gen_00419060(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00419078(b3host::gp<void> a0);
+int b3gen_00419088(b3host::gp<void> a0, int a1);
+int b3gen_004190A8(b3host::gp<void> a0);
+int b3gen_004190C8(b3host::gp<void> a0);
+int b3gen_004190D8(b3host::gp<void> a0);
+int b3gen_004190F8(b3host::gp<void> a0);
+int b3gen_00419110(b3host::gp<void> a0);
+int b3gen_00419128(b3host::gp<void> a0);
+void b3gen_00419140(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_004191A8(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_004191D0(b3host::gp<void> a0);
+int b3gen_004191E8(b3host::gp<void> a0);
+int b3gen_00419200(b3host::gp<void> a0);
+int b3gen_00419210(b3host::gp<void> a0);
+int b3gen_00419268(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_00419358(b3host::gp<void> a0, int a1, int a2);
+b3host::gp<void> b3gen_004193A8(b3host::gp<void> a0, int a1, int a2);
+void b3gen_00419450(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3);
+int b3gen_004194E0(b3host::gp<void> a0);
+int b3gen_00419570(b3host::gp<void> a0);
+void b3gen_00419590(b3host::gp<void> a0, int a1);
+void b3gen_004195F8(b3host::gp<void> a0, int a1);
+void b3gen_004196B0(b3host::gp<void> a0);
+b3host::gp<void> b3gen_004196E8(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_00419728(b3host::gp<void> a0, int a1);
+int b3gen_00419768(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_004197F8(b3host::gp<void> a0);
+int b3gen_00419820(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3);
+int b3gen_004198A0(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3);
+int b3gen_004198C8(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3);
+int b3gen_004198F0(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3);
+int b3gen_00419950(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3);
+int b3gen_00419A18(b3host::gp<void> a0, b3host::gp<void> a1, int a2, std::uint64_t a3, b3host::gp<void> a4);
+int b3gen_00419A90(b3host::gp<void> a0, b3host::gp<void> a1, int a2, std::uint64_t a3, b3host::gp<void> a4);
+void b3gen_00419B30(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2);
+int b3gen_00419B98(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3);
+int b3gen_00419C60(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00419C88(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00419CE8(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_00419D10(b3host::gp<void> a0, unsigned int a1);
+int b3gen_00419D18(b3host::gp<void> a0);
+int b3gen_00419D68(b3host::gp<void> a0);
+int b3gen_00419D88(b3host::gp<void> a0);
+int b3gen_00419E10();
+int b3gen_00419E18(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00419E58(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00419E90(b3host::gp<void> a0);
+int b3gen_00419F00(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3, std::uint64_t a4, b3host::gp<void> a5);
+int b3gen_0041A098(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_0041A0B8(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_0041A0F8(b3host::gp<void> a0, int a1, int a2);
+int b3gen_0041A158(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0041A178(b3host::gp<void> a0, int a1);
+int b3gen_0041A1D0(b3host::gp<void> a0, int a1, int a2, b3host::gp<void> a3, int a4);
+int b3gen_0041A278(b3host::gp<void> a0, int a1);
+int b3gen_0041A2D8(b3host::gp<void> a0);
+int b3gen_0041A330(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, std::uint64_t a3, b3host::gp<void> a4);
+int b3gen_0041A588(b3host::gp<void> a0, int a1, b3host::gp<void> a2, std::uint64_t a3, b3host::gp<void> a4);
+int b3gen_0041A600(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+int b3gen_0041A658(b3host::gp<void> a0);
+int b3gen_0041A698(b3host::gp<void> a0);
+int b3gen_0041A6B8(b3host::gp<void> a0, int a1, int a2, b3host::gp<void> a3);
+b3host::gp<void> b3gen_0041A6D8(b3host::gp<void> a0);
+void b3gen_00416AD8(b3host::gp<void> a0);
+void b3gen_00416B88(b3host::gp<void> a0, int a1);
+void b3gen_00416D40(b3host::gp<void> a0);
+void b3gen_00416D80(b3host::gp<void> a0);
+void b3gen_00416DF0(b3host::gp<void> a0);
+void b3gen_00416E78(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+void b3gen_00416EF8(b3host::gp<void> a0);
+void b3gen_00416F98(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_004171F8(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_004173D8(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_00417460(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_00417530(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3);
+b3host::gp<void> b3gen_004175B0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+int b3gen_004177F8(b3host::gp<void> a0, b3host::gp<void> a1, int a2, std::uint64_t a3, b3host::gp<void> a4);
+int b3gen_004179A8(b3host::gp<void> a0);
+int b3gen_00417A48(b3host::gp<void> a0, int a1);
+void b3gen_00417B00(b3host::gp<void> a0);
+int b3gen_00417B88(b3host::gp<void> a0, int a1);
+int b3gen_00417C40(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_00417D50(b3host::gp<void> a0, int a1, int a2);
+int b3gen_00417E78(b3host::gp<void> a0);
+void b3gen_00417EE0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+int b3gen_004180F8(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3, std::uint64_t a4, b3host::gp<void> a5);
+void b3gen_00418430(b3host::gp<void> a0);
+void b3gen_00418480(b3host::gp<void> a0);
+int b3gen_004184D0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3);
+void b3gen_00418578(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_00418618(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3, b3host::gp<void> a4);
+b3host::gp<void> b3gen_00418790(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_00418898(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_00418918(unsigned int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3);
+void b3gen_004189B0(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2);
+void b3gen_004189E8(b3host::gp<void> a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8);
+void b3gen_00418A78(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00418A80(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3);
+int b3gen_00418AB8(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3, b3host::gp<void> a4);
+int b3gen_00418B10(b3host::gp<void> a0, std::uint64_t a1, b3host::gp<void> a2);
+int b3gen_00418B30(b3host::gp<void> a0);
+void b3gen_00418B48(b3host::gp<void> a0);
+void b3gen_00418B80(b3host::gp<void> a0);
+void b3gen_00418BF0(b3host::gp<void> a0);
+int b3gen_00418CA8(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00418D10(b3host::gp<void> a0);
+int b3gen_00418D88(b3host::gp<void> a0);
+int b3gen_00418DB8(b3host::gp<void> a0);
+int b3gen_00418E00(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3);
+b3host::gp<void> b3gen_00418E60(b3host::gp<void> a0, int a1);
+int b3gen_00418E80(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2);
+int b3gen_00418EC8(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2);
+int b3gen_00418F10(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2);
+int b3gen_00418F58(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_00418FA0(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00404798(b3host::gp<void> a0, int a1, unsigned int a2, b3host::gp<void> a3);
+b3host::gp<void> b3gen_00404808(b3host::gp<void> a0, int a1, unsigned int a2, b3host::gp<void> a3);
+int b3gen_004048B8(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00404A10(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3, int a4);
+void b3gen_00404BD0(b3host::gp<void> a0);
+void b3gen_00404C10(b3host::gp<void> a0, int a1);
+void b3gen_00404CE8(b3host::gp<void> a0, int a1, int a2);
+void b3gen_00404D88(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_00404E30(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+int b3gen_00404E80(b3host::gp<void> a0, int a1, unsigned int a2, b3host::gp<void> a3);
+int b3gen_00404EF0(b3host::gp<void> a0, int a1);
+void b3gen_00404F58(b3host::gp<void> a0);
+int b3gen_00405000(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_00405018(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+void b3gen_00405180(b3host::gp<void> a0);
+void b3gen_00405330(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_004053A8(b3host::gp<void> a0);
+void b3gen_004053D8(b3host::gp<void> a0);
+void b3gen_004053F0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3, int a4);
+void b3gen_004054F8(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_00405668(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_004056E8(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2);
+void b3gen_004058D0(b3host::gp<void> a0);
+void b3gen_00405958(b3host::gp<void> a0, int a1);
+int b3gen_00405B08(b3host::gp<void> a0, int a1, unsigned int a2, b3host::gp<void> a3);
+int b3gen_00405B50(b3host::gp<void> a0, int a1);
+int b3gen_00405B98(b3host::gp<void> a0, b3host::gp<void> a1, int a2, unsigned int a3, b3host::gp<void> a4, int a5);
+int b3gen_00405C50(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_00405C60(b3host::gp<void> a0, int a1, unsigned int a2, b3host::gp<void> a3);
+b3host::gp<void> b3gen_00405D00(b3host::gp<void> a0, int a1, unsigned int a2, b3host::gp<void> a3);
+void b3gen_00405D38(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_00405E28(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_00406008(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_004060D0(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_00406118(b3host::gp<void> a0, int a1, int a2);
+int b3gen_00406160(b3host::gp<void> a0, int a1, int a2);
+int b3gen_004061C0(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_00406378(b3host::gp<void> a0, int a1);
+int b3gen_00406430(b3host::gp<void> a0, int a1, b3host::gp<void> a2, unsigned int a3, b3host::gp<void> a4);
+int b3gen_00406758(b3host::gp<void> a0, int a1);
+int b3gen_004067D0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3, unsigned int a4, b3host::gp<void> a5);
+void b3gen_00406920(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00406AD0(b3host::gp<void> a0, int a1);
+int b3gen_00406C70(b3host::gp<void> a0, int a1, int a2, int a3, b3host::gp<void> a4, int a5);
+int b3gen_00406DE8(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_004090E8(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_00409618(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00409990(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00409998(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_00409A50(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_00409AC8();
+unsigned int b3gen_00409AD0(b3host::gp<void> a0);
+void b3gen_00409AF0(b3host::gp<void> a0, int a1);
+void b3gen_00409B60(b3host::gp<void> a0, int a1, int a2);
+b3host::gp<void> b3gen_00409B88(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_00409BF8(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_00409C50(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3);
+void b3gen_00409D78();
+int b3gen_00409DA8(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00409F08(b3host::gp<void> a0);
+int b3gen_00409F38(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+b3host::gp<void> b3gen_0040A020();
+void b3gen_00406E20(b3host::gp<void> a0);
+unsigned int b3gen_0040B100();
+int b3gen_0040B108();
+int b3gen_0040B268(b3host::gp<void> a0);
+int b3gen_0040B2B0(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040B328(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_0040DB50(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3, unsigned int a4);
+int b3gen_00401BC0();
+b3host::gp<void> b3gen_00401BC8();
+unsigned int b3gen_00401D20();
+int b3gen_00401D40(unsigned int a0, b3host::gp<void> a1);
+int b3gen_00401DC8(unsigned int a0, b3host::gp<void> a1);
+void b3gen_00401E30();
+void b3gen_00401ED8();
+int b3gen_004020F8(b3host::gp<void> a0);
+int b3gen_004021D8(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00402260(b3host::gp<void> a0, int a1);
+int b3gen_004022E8(int a0, b3host::gp<void> a1, int a2);
+int b3gen_00402668();
+int b3gen_004026C8(int a0);
+void b3gen_00402770(int a0);
+int b3gen_00402A60(int a0);
+int b3gen_0040B3F8(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040B478(b3host::gp<void> a0);
+void b3gen_0040B4D0(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_0040B4F0(b3host::gp<void> a0, unsigned int a1);
+int b3gen_0040B530(int a0);
+b3host::gp<void> b3gen_0040B558(int a0);
+void b3gen_0040B608(b3host::gp<void> a0);
+void b3gen_0040B650(b3host::gp<void> a0);
+int b3gen_0040B990(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, b3host::gp<void> a3);
+int b3gen_0040BA88(b3host::gp<void> a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3);
+int b3gen_0040BB00(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_0040BB70(b3host::gp<void> a0);
+b3host::gp<void> b3gen_00402AC8(int a0);
+void b3gen_00402C08(b3host::gp<void> a0);
+int b3gen_00402C88(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, int a3);
+int b3gen_00402DD0(b3host::gp<void> a0);
+int b3gen_00402E60(b3host::gp<void> a0, unsigned int a1, int a2);
+int b3gen_00402F68(b3host::gp<void> a0);
+int b3gen_00402FF8(b3host::gp<void> a0, int a1);
+void b3gen_00403188(b3host::gp<void> a0);
+int b3gen_00403190(b3host::gp<void> a0, int a1, int a2, b3host::gp<void> a3, int a4);
+int b3gen_004032D8(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, b3host::gp<void> a8);
+int b3gen_004032F8(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3);
+int b3gen_004034C0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4);
+int b3gen_00403610(b3host::gp<void> a0, int a1);
+int b3gen_00403690(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+unsigned int b3gen_00403720();
+int b3gen_00403740(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, b3host::gp<void> a8);
+b3host::gp<void> b3gen_00403768();
+void b3gen_00403830(b3host::gp<void> a0);
+void b3gen_004038A0(b3host::gp<void> a0);
+int b3gen_004038A8(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00403950(b3host::gp<void> a0, int a1);
+int b3gen_004039E0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3);
+int b3gen_00403B58(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+int b3gen_00403C30(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3);
+int b3gen_00403D38(int a0);
+int b3gen_00403DA0(int a0, int a1, b3host::gp<void> a2);
+void b3gen_00403E20(int a0);
+int b3gen_00403E28(int a0, b3host::gp<void> a1, b3host::gp<void> a2);
+int b3gen_00403F00(int a0, unsigned int a1, int a2);
+int b3gen_00404438(b3host::gp<void> a0);
+void b3gen_00404518(b3host::gp<void> a0);
+b3host::gp<void> b3gen_004045A0(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_00404670(b3host::gp<void> a0, int a1);
+unsigned int b3gen_00404690(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_00403F98();
+void b3gen_00404038(b3host::gp<void> a0);
+int b3gen_004040A8(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, int a3);
+int b3gen_00404140(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3);
+int b3gen_004041D8(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, int a3);
+int b3gen_00404270(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, b3host::gp<void> a8);
+int b3gen_00404288(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3);
+void b3gen_0040BBD0(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_0040BC58(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_0040C000(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_0040C078(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+unsigned int b3gen_0040C448(unsigned int a0, b3host::gp<void> a1);
+int b3gen_0040C490(b3host::gp<void> a0, int a1, int a2, int a3);
+void b3gen_0040C528(b3host::gp<void> a0, unsigned int a1);
+int b3gen_0040C5D0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3, b3host::gp<void> a4, int a5);
+void b3gen_0040C6A8(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3, b3host::gp<void> a4, int a5);
+b3host::gp<void> b3gen_0040C748(b3host::gp<void> a0);
+void b3gen_0040C848(b3host::gp<void> a0);
+int b3gen_0040C8A8(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, b3host::gp<void> a3);
+int b3gen_0040C9D0(b3host::gp<void> a0, int a1);
+int b3gen_0040CAA0(b3host::gp<void> a0);
+b3host::gp<void> b3gen_0040CAC0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3);
+int b3gen_0040CB48(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_0040CB98(b3host::gp<void> a0, int a1, int a2, b3host::gp<void> a3, int a4);
+int b3gen_0040CC58(b3host::gp<void> a0, int a1, int a2);
+b3host::gp<void> b3gen_0040CCC0(b3host::gp<void> a0, int a1, int a2, int a3, b3host::gp<void> a4, int a5);
+int b3gen_0040CDB8(b3host::gp<void> a0, int a1, int a2, int a3);
+void b3gen_0040CF08(b3host::gp<void> a0, int a1);
+int b3gen_0040CF88(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2);
+int b3gen_0040D020(b3host::gp<void> a0, int a1, int a2, int a3, b3host::gp<void> a4, int a5, unsigned int a6, b3host::gp<void> a7);
+b3host::gp<void> b3gen_0040D3A8(b3host::gp<void> a0);
+int b3gen_0040D3F0(b3host::gp<void> a0);
+int b3gen_0040D450(b3host::gp<void> a0, unsigned int a1);
+b3host::gp<void> b3gen_0040D4D0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, int a3);
+b3host::gp<void> b3gen_0040D568(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, int a3);
+b3host::gp<void> b3gen_0040D600(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, int a3);
+int b3gen_0040D698(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2);
+int b3gen_0040D730(b3host::gp<void> a0);
+b3host::gp<void> b3gen_0040D7A0(b3host::gp<void> a0, int a1, unsigned int a2, b3host::gp<void> a3, int a4);
+int b3gen_0040D8D0(b3host::gp<void> a0, int a1, int a2);
+int b3gen_0040D990(b3host::gp<void> a0, unsigned int a1);
+int b3gen_0040DA18(b3host::gp<void> a0, unsigned int a1);
+int b3gen_0040DA90(b3host::gp<void> a0, int a1, int a2);
+void b3gen_0040DF40(b3host::gp<void> a0, b3host::gp<void> a1);
+void b3gen_0040DF78(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+void b3gen_0040E268(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040E440(b3host::gp<void> a0, int a1);
+void b3gen_0040E500(b3host::gp<void> a0);
+void b3gen_0040E508(b3host::gp<void> a0);
+int b3gen_0040E538(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040E638(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2);
+int b3gen_0040E738(b3host::gp<void> a0, unsigned int a1);
+b3host::gp<void> b3gen_0040E770(b3host::gp<void> a0, unsigned int a1);
+b3host::gp<void> b3gen_0040E7A0(b3host::gp<void> a0, unsigned int a1);
+int b3gen_0040E7D0(b3host::gp<void> a0, unsigned int a1);
+b3host::gp<void> b3gen_0040E800(b3host::gp<void> a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3, int a4);
+int b3gen_0040E880(b3host::gp<void> a0, unsigned int a1);
+int b3gen_0040E8B0(b3host::gp<void> a0);
+b3host::gp<void> b3gen_0040E8E0(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+b3host::gp<void> b3gen_0040E948(b3host::gp<void> a0, unsigned int a1);
+unsigned int b3gen_0040EB20(b3host::gp<void> a0);
+int b3gen_0040EC30(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3);
+int b3gen_0040ECE0(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040ED40(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+int b3gen_0040ED88(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_0040F120(int a0);
+void b3gen_0040F130(b3host::gp<void> a0, int a1);
+b3host::gp<void> b3gen_0040F280(b3host::gp<void> a0, b3host::gp<void> a1);
+b3host::gp<void> b3gen_0040F400(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2);
+b3host::gp<void> b3gen_0040F478(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+b3host::gp<void> b3gen_0040F4C0(b3host::gp<void> a0);
+int b3gen_0040F520(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_0040F5F0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3);
+int b3gen_0040F768(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_0040F7B0(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_0040F8B8(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_0040F978(b3host::gp<void> a0, int a1);
+int b3gen_0040FA48(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3);
+int b3gen_0040FB30(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3);
+int b3gen_0040FBD0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, unsigned int a3);
+int b3gen_0040FD00(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3);
+int b3gen_0040FD88(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3);
+int b3gen_0040FF70(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4);
+int b3gen_00410050(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4);
+int b3gen_00410128(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4, b3host::gp<void> a5);
+int b3gen_00410448(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4);
+int b3gen_00410558(b3host::gp<void> a0, int a1, b3host::gp<void> a2, unsigned int a3);
+int b3gen_00410630(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9);
+int b3gen_00410718(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3, int a4, int a5);
+int b3gen_00410800(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3);
+int b3gen_00410878(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_00410D20(b3host::gp<void> a0, int a1);
+int b3gen_00410DA0(b3host::gp<void> a0, int a1);
+unsigned int b3gen_00410DF8(b3host::gp<void> a0, unsigned int a1);
+int b3gen_00410E70(b3host::gp<void> a0, int a1);
+int b3gen_00410EF8(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3, int a4, int a5);
+int b3gen_00411170(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3);
+int b3gen_00411400(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_004118B8(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3, b3host::gp<void> a4);
+b3host::gp<void> b3gen_00410C28(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3, b3host::gp<void> a4);
+int b3gen_004115C0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3);
+unsigned int b3gen_00411A50(b3host::gp<void> a0, unsigned int a1);
+int b3gen_00411D00(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6, int a7);
+int b3gen_00411E10(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3);
+int b3gen_00411EE0(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+b3host::gp<void> b3gen_00411FA8(b3host::gp<void> a0, b3host::gp<void> a1, int a2);
+int b3gen_00412080(int a0);
+int b3gen_004120C0(b3host::gp<void> a0, b3host::gp<void> a1);
+int b3gen_00412178(b3host::gp<void> a0, int a1);
+int b3gen_004121F0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3);
+int b3gen_00412288(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_004122A8(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3);
+int b3gen_004123C0(b3host::gp<void> a0);
+int b3gen_00412438(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_004124C8(b3host::gp<void> a0, int a1, b3host::gp<void> a2);
+int b3gen_00412578(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3);
+int b3gen_00412620(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3, b3host::gp<void> a4);
 b3host::gp<void> b3gen_002C3080(int a0);
 void b3gen_00443860(b3host::gp<void> a0);
 void b3gen_00443888(int a0);
@@ -6744,6 +7263,7 @@ void b3gen_004392D0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a
 void b3gen_00439620(b3host::gp<void> a0, b3host::gp<void> a1);
 void b3gen_0043A990(b3host::gp<void> a0);
 void b3gen_0043AF00(b3host::gp<void> a0);
+void b3gen_0043B770(b3host::gp<void> a0);
 void b3gen_0043BC90(int a0, b3host::gp<void> a1);
 void b3gen_0043C960(b3host::gp<void> a0, unsigned int a1, unsigned int a2);
 void b3gen_0043CCE0(b3host::gp<void> a0, unsigned int a1, int a2, int a3);
@@ -11574,6 +12094,525 @@ void b3gen_0021B910(b3host::gp<void> a0, b3host::gp<void> a1);
     X("Destruct__15CB3WrongWayWallFv", 0x0019B750u, 8u, 0x589026cfbec22f44ull, b3gen_0019B750, matched) \
     X("func_002768F0", 0x002768F0u, 132u, 0x76f3e73dde36f4e6ull, b3gen_002768F0, matched) \
     X("RenderTwoPlayer__8CB3WorldFv", 0x00276870u, 116u, 0xde739e0be96ea8a6ull, b3gen_00276870, matched) \
+    X("_BuddyApiProd", 0x004126E8u, 172u, 0xa1e446742648defbull, b3gen_004126E8, ea) \
+    X("func_00412808", 0x00412808u, 404u, 0xed6424753ff07a08ull, b3gen_00412808, ea) \
+    X("_BuddyApiFlagsFromAttr", 0x004129A0u, 140u, 0x0880fc64563ccb3aull, b3gen_004129A0, ea) \
+    X("_BuddyApiTransact", 0x00412A30u, 120u, 0xd378841229ccfa4full, b3gen_00412A30, ea) \
+    X("func_00412AA8", 0x00412AA8u, 92u, 0xe6a0f485f6d2bbd8ull, b3gen_00412AA8, ea) \
+    X("_BuddyApiExtractRandomSeed", 0x00412B08u, 156u, 0xebebd76a26031c71ull, b3gen_00412B08, ea) \
+    X("_BuddyApiTruncUsername", 0x00412BA8u, 88u, 0xef6116581cd67582ull, b3gen_00412BA8, ea) \
+    X("_BuddyApiParseResource", 0x00412C00u, 172u, 0xa789dbfae0d50708ull, b3gen_00412C00, ea) \
+    X("_BuddyApiRecv", 0x00412CB0u, 436u, 0x99e1265883ee8b99ull, b3gen_00412CB0, ea) \
+    X("_BuddyApiPresRecv", 0x00412E68u, 956u, 0x5feb089928d56396ull, b3gen_00412E68, ea) \
+    X("_BuddyApiPresSend", 0x00413228u, 232u, 0x47cdc99e80e2ad1bull, b3gen_00413228, ea) \
+    X("func_00413310", 0x00413310u, 8u, 0x0262b40483065ae9ull, b3gen_00413310, ea) \
+    X("func_00413318", 0x00413318u, 216u, 0xdbd37fc0f3525462ull, b3gen_00413318, ea) \
+    X("_BuddyApiSetCallback", 0x004133F0u, 192u, 0x4907632acb9c217eull, b3gen_004133F0, ea) \
+    X("_BuddyApiHandleROSTMsg", 0x004134B0u, 528u, 0x741784a25acc1038ull, b3gen_004134B0, ea) \
+    X("_BuddyApiHandlePGETMsg", 0x004136C0u, 604u, 0xda15c60a3cfc9edaull, b3gen_004136C0, ea) \
+    X("func_00413920", 0x00413920u, 200u, 0x2f434b6cfdad1263ull, b3gen_00413920, ea) \
+    X("BuddyApiDisconnect", 0x004139E8u, 152u, 0xcdad2ea01d4d2302ull, b3gen_004139E8, ea) \
+    X("_BuddyApiSendMsg", 0x00413A80u, 296u, 0xa3fdd6c8f76d54f6ull, b3gen_00413A80, ea) \
+    X("func_00413BA8", 0x00413BA8u, 304u, 0xf90999ab88049ce5ull, b3gen_00413BA8, ea) \
+    X("_BuddyApiAddOrSetFlags", 0x00413CD8u, 336u, 0xcc6e1b247d691a3dull, b3gen_00413CD8, ea) \
+    X("_BuddyApiDeleteIfNeeded", 0x00413E28u, 180u, 0x944a67eb6b4b5233ull, b3gen_00413E28, ea) \
+    X("func_00413EE0", 0x00413EE0u, 484u, 0x00871080a95e2e71ull, b3gen_00413EE0, ea) \
+    X("_BuddyApiHandleRNOTMsg", 0x004140C8u, 472u, 0x62212920438fa159ull, b3gen_004140C8, ea) \
+    X("_BuddyApiHandleSearchedUserMsg", 0x004142A0u, 380u, 0x04c7f7e5eba765b2ull, b3gen_004142A0, ea) \
+    X("BuddyApiCreate", 0x00414420u, 228u, 0x50a70220ef6f6d67ull, b3gen_00414420, ea) \
+    X("BuddyApiDestroy", 0x00414508u, 104u, 0x0213ff3bc2111b42ull, b3gen_00414508, ea) \
+    X("func_00414570", 0x00414570u, 8u, 0x59f53f552396410aull, b3gen_00414570, ea) \
+    X("func_00414578", 0x00414578u, 8u, 0x5eaa931d3a980c99ull, b3gen_00414578, ea) \
+    X("func_00414580", 0x00414580u, 12u, 0x090145d12a5075d3ull, b3gen_00414580, ea) \
+    X("BuddyApiConfig", 0x00414590u, 220u, 0x9f430f9fac979023ull, b3gen_00414590, ea) \
+    X("BuddyApiConnect", 0x00414670u, 704u, 0x9c14370bd2b2367eull, b3gen_00414670, ea) \
+    X("_BuddyApiReconnect", 0x00414930u, 248u, 0xbda4dd33688456d4ull, b3gen_00414930, ea) \
+    X("BuddyApiFlush", 0x00414A28u, 176u, 0x94bf7cfbbfe28e55ull, b3gen_00414A28, ea) \
+    X("func_00414AD8", 0x00414AD8u, 504u, 0x8ba7339bc7725e5cull, b3gen_00414AD8, ea) \
+    X("func_00414CD0", 0x00414CD0u, 8u, 0x9b6cbd534175be9aull, b3gen_00414CD0, ea) \
+    X("_BuddyApiValidateName", 0x00414CD8u, 132u, 0xff95900cacf86792ull, b3gen_00414CD8, ea) \
+    X("BuddyApiAdd", 0x00414D60u, 532u, 0x6c35acfdcfbb155cull, b3gen_00414D60, ea) \
+    X("func_00414F78", 0x00414F78u, 44u, 0xf901225a1af3d64cull, b3gen_00414F78, ea) \
+    X("func_00414FA8", 0x00414FA8u, 260u, 0x986ae37cf14382caull, b3gen_00414FA8, ea) \
+    X("func_004150B0", 0x004150B0u, 8u, 0xc83efff2eb2f04b9ull, b3gen_004150B0, ea) \
+    X("func_00416940", 0x00416940u, 8u, 0x589026cfbec22f44ull, b3gen_00416940, ea) \
+    X("func_00416948", 0x00416948u, 8u, 0x6f650be627ada957ull, b3gen_00416948, ea) \
+    X("func_00416950", 0x00416950u, 64u, 0x4eb1323492763a0full, b3gen_00416950, ea) \
+    X("BuddyApiDel", 0x004150B8u, 604u, 0x3224b7fc99bb743eull, b3gen_004150B8, ea) \
+    X("BuddyApiFind", 0x00415318u, 96u, 0xdd2eb5a0f48b6dedull, b3gen_00415318, ea) \
+    X("func_00415378", 0x00415378u, 268u, 0xbff4eb1babdcefdbull, b3gen_00415378, ea) \
+    X("func_00415488", 0x00415488u, 360u, 0x036b9bdd3dc9e47dull, b3gen_00415488, ea) \
+    X("func_004155F0", 0x004155F0u, 96u, 0x3390857e385e517dull, b3gen_004155F0, ea) \
+    X("func_00415650", 0x00415650u, 48u, 0x6540f17712458d48ull, b3gen_00415650, ea) \
+    X("func_00415680", 0x00415680u, 16u, 0x66ef239dde1d3e15ull, b3gen_00415680, ea) \
+    X("func_00415690", 0x00415690u, 44u, 0x5d42441b441a70e2ull, b3gen_00415690, ea) \
+    X("func_004156C0", 0x004156C0u, 8u, 0xf89f5374869c41d5ull, b3gen_004156C0, ea) \
+    X("BuddyApiPresDiff", 0x004156C8u, 76u, 0x43be588da1bfb669ull, b3gen_004156C8, ea) \
+    X("func_00415718", 0x00415718u, 8u, 0x332ff3d869fa4eb9ull, b3gen_00415718, ea) \
+    X("BuddyApiPresExtra", 0x00415720u, 36u, 0xc7c6e66651a5f2f1ull, b3gen_00415720, ea) \
+    X("BuddyApiPresSend", 0x00415748u, 264u, 0x681dc7ba3426bcb1ull, b3gen_00415748, ea) \
+    X("func_00415850", 0x00415850u, 60u, 0xd0783ed7169f28a8ull, b3gen_00415850, ea) \
+    X("func_00415890", 0x00415890u, 60u, 0x461b284af1f66e41ull, b3gen_00415890, ea) \
+    X("func_004158D0", 0x004158D0u, 12u, 0xf4e70d23d852b2efull, b3gen_004158D0, ea) \
+    X("func_004158E0", 0x004158E0u, 12u, 0x6dc67ac6979e4097ull, b3gen_004158E0, ea) \
+    X("BuddyApiUpdate", 0x004158F0u, 3308u, 0x0f6eb49136139457ull, b3gen_004158F0, ea) \
+    X("func_004165E0", 0x004165E0u, 436u, 0x277867f9a0ac60a0ull, b3gen_004165E0, ea) \
+    X("BuddyApiRespondGame", 0x00416798u, 424u, 0xad21070181600193ull, b3gen_00416798, ea) \
+    X("_msgTypeToOp", 0x00416990u, 180u, 0xefb8c26846d8a5ccull, b3gen_00416990, ea) \
+    X("_signalBuddyListChanged", 0x00416BC0u, 56u, 0x5f10d5656bfea506ull, b3gen_00416BC0, ea) \
+    X("_listCreate", 0x00416BF8u, 64u, 0x0128afc849b4cbabull, b3gen_00416BF8, ea) \
+    X("_listGetCount", 0x00416C38u, 28u, 0xc8df8bbbbdb1e3b8ull, b3gen_00416C38, ea) \
+    X("_listIsDirty", 0x00416C58u, 32u, 0x7f91d368331af874ull, b3gen_00416C58, ea) \
+    X("_listDestroy", 0x00416C78u, 28u, 0x5ca879a65e2c463dull, b3gen_00416C78, ea) \
+    X("_listItemAdd", 0x00416C98u, 36u, 0x1a485cb0bb47f5d3ull, b3gen_00416C98, ea) \
+    X("_listItemGetByIndex", 0x00416CC0u, 28u, 0x6ca0b9c5baabd41cull, b3gen_00416CC0, ea) \
+    X("_listItemDestroy", 0x00416CE0u, 96u, 0x336ac0ea34731ff3ull, b3gen_00416CE0, ea) \
+    X("_MD5Transform", 0x0041A6F0u, 3788u, 0xca16f2e835924a0eull, b3gen_0041A6F0, ea) \
+    X("CryptMD5Init", 0x0041B5C0u, 56u, 0xf31556d797951c56ull, b3gen_0041B5C0, ea) \
+    X("CryptMD5Update", 0x0041B5F8u, 208u, 0x1cd1f760c60fa5bbull, b3gen_0041B5F8, ea) \
+    X("CryptMD5Final", 0x0041B6C8u, 376u, 0x20763e74600175d9ull, b3gen_0041B6C8, ea) \
+    X("CryptSSC2Init", 0x0041B840u, 384u, 0x68785a6c4bb1e14cull, b3gen_0041B840, ea) \
+    X("CryptSSC2Apply", 0x0041B9C0u, 160u, 0x103eb62e66591d0aull, b3gen_0041B9C0, ea) \
+    X("CryptSSC2StringEncrypt", 0x0041BA60u, 376u, 0x2d737fffd8edbbccull, b3gen_0041BA60, ea) \
+    X("CryptSSC2StringDecrypt", 0x0041BBD8u, 280u, 0x959b044f65e6fab8ull, b3gen_0041BBD8, ea) \
+    X("_DirtyElfValidateHeader", 0x0041BFB0u, 24u, 0xeb57c4669c2edd56ull, b3gen_0041BFB0, ea) \
+    X("_DirtyElfGetSectionByNum", 0x0041BFC8u, 28u, 0x6c78433f694b8f3bull, b3gen_0041BFC8, ea) \
+    X("_DirtyElfGetSectionByName", 0x0041BFE8u, 168u, 0x1b11ee68879594d5ull, b3gen_0041BFE8, ea) \
+    X("_DirtyElfGetSectionOffset", 0x0041C090u, 64u, 0xda21992ce51922b1ull, b3gen_0041C090, ea) \
+    X("_DirtyElfCalcPatchTableSize", 0x0041C0D0u, 92u, 0x04599b9212e9a82cull, b3gen_0041C0D0, ea) \
+    X("_DirtyElfSetPatchTable", 0x0041C130u, 88u, 0xd67ab67d1031a506ull, b3gen_0041C130, ea) \
+    X("_DirtyElfPatchAddr", 0x0041C188u, 56u, 0x6a15943da3187ae2ull, b3gen_0041C188, ea) \
+    X("_DirtyElfRelocateSection", 0x0041C1C0u, 648u, 0xca0a8f209da78982ull, b3gen_0041C1C0, ea) \
+    X("DirtyElfInit", 0x0041C448u, 108u, 0xa0f88746a180bcc0ull, b3gen_0041C448, ea) \
+    X("DirtyElfParse", 0x0041C4B8u, 248u, 0xcf1b097445fe2980ull, b3gen_0041C4B8, ea) \
+    X("DirtyElfRelocate", 0x0041C5B0u, 196u, 0xfe6456d74acad3a6ull, b3gen_0041C5B0, ea) \
+    X("DirtyElfShrink", 0x0041C678u, 156u, 0x15114c65239c5448ull, b3gen_0041C678, ea) \
+    X("DirtyElfUnload", 0x0041C740u, 124u, 0xd3d80173261c9f11ull, b3gen_0041C740, ea) \
+    X("DirtyElfGetSymbolAddrByIndex", 0x0041C7C0u, 136u, 0x90e59a9f2997725full, b3gen_0041C7C0, ea) \
+    X("DirtyElfGetSymbolAddrByName", 0x0041C848u, 180u, 0x2ea80fc8032663a9ull, b3gen_0041C848, ea) \
+    X("DirtyDnasInit", 0x0041BE58u, 144u, 0xddf2f17011abe0ccull, b3gen_0041BE58, ea) \
+    X("DirtyDnasShrink", 0x0041BEE8u, 48u, 0x25ed87da324d620bull, b3gen_0041BEE8, ea) \
+    X("DirtyDnasShutdown", 0x0041BF90u, 32u, 0x7639dce5153a7b98ull, b3gen_0041BF90, ea) \
+    X("SockaddrCompare", 0x003FFE48u, 72u, 0x60282f17810bd8fbull, b3gen_003FFE48, ea) \
+    X("SockaddrInSetAddrText", 0x003FFE90u, 180u, 0x3e95ad411c856dddull, b3gen_003FFE90, ea) \
+    X("SockaddrInGetAddrText", 0x003FFF48u, 280u, 0xc678f6688bfee8a6ull, b3gen_003FFF48, ea) \
+    X("func_00400060", 0x00400060u, 24u, 0x79ece93e420fdae1ull, b3gen_00400060, ea) \
+    X("SocketHtonl", 0x00400078u, 52u, 0x26a8dde34daa955eull, b3gen_00400078, ea) \
+    X("func_004000B0", 0x004000B0u, 24u, 0x616fab26e03fc981ull, b3gen_004000B0, ea) \
+    X("SocketNtohl", 0x004000C8u, 96u, 0x9bbe90e38060e61dull, b3gen_004000C8, ea) \
+    X("SocketInAddrGetText", 0x00400128u, 88u, 0x9feb74a8472b0542ull, b3gen_00400128, ea) \
+    X("SocketInTextGetAddr", 0x00400180u, 72u, 0x6cf9ced96b73d455ull, b3gen_00400180, ea) \
+    X("SockaddrInParse", 0x004001C8u, 128u, 0xf6e7d7688f926249ull, b3gen_004001C8, ea) \
+    X("SockaddrInParse2", 0x00400248u, 424u, 0xbb9c0ea5751dfc7eull, b3gen_00400248, ea) \
+    X("NetTick", 0x00400490u, 28u, 0x84d77ad28e0c3838ull, b3gen_00400490, ea) \
+    X("NetCompare", 0x004004B0u, 128u, 0xabae3e7c8fed5473ull, b3gen_004004B0, ea) \
+    X("DirtyAddrToHostAddr", 0x00400700u, 120u, 0xfc239740cf775009ull, b3gen_00400700, ea) \
+    X("DirtyAddrFromHostAddr", 0x00400778u, 88u, 0x4a0bf2121b84fa30ull, b3gen_00400778, ea) \
+    X("DispListExpand", 0x0040A058u, 388u, 0x21b8a7f8b1352251ull, b3gen_0040A058, ea) \
+    X("DispListCompare", 0x0040A1E0u, 52u, 0xa34e7c88d85241b3ull, b3gen_0040A1E0, ea) \
+    X("DispListCreate", 0x0040A218u, 116u, 0xba292d06039e5a23ull, b3gen_0040A218, ea) \
+    X("DispListDestroy", 0x0040A290u, 88u, 0x788f7212c5fc930full, b3gen_0040A290, ea) \
+    X("DispListClear", 0x0040A2E8u, 104u, 0x1fe60801b8f7c235ull, b3gen_0040A2E8, ea) \
+    X("DispListAdd", 0x0040A350u, 192u, 0x9adfc690d5e24d1bull, b3gen_0040A350, ea) \
+    X("DispListSet", 0x0040A410u, 140u, 0x8cb410033f9a700full, b3gen_0040A410, ea) \
+    X("DispListGet", 0x0040A4A0u, 20u, 0x28fccd99671fb65dull, b3gen_0040A4A0, ea) \
+    X("DispListDelByIndex", 0x0040A4B8u, 172u, 0xc1e91262456c5d23ull, b3gen_0040A4B8, ea) \
+    X("DispListDel", 0x0040A568u, 92u, 0x4fe746de151b86d4ull, b3gen_0040A568, ea) \
+    X("DispListCount", 0x0040A5C8u, 8u, 0x59c98f97d5425762ull, b3gen_0040A5C8, ea) \
+    X("func_0040A5D0", 0x0040A5D0u, 8u, 0xd6a38733c7da652eull, b3gen_0040A5D0, ea) \
+    X("DispListIndex", 0x0040A5D8u, 60u, 0x391946c54750c0bdull, b3gen_0040A5D8, ea) \
+    X("DispListSort", 0x0040A618u, 32u, 0xa5d815027e7b3e19ull, b3gen_0040A618, ea) \
+    X("DispListFilt", 0x0040A638u, 32u, 0xfceaf3b614325635ull, b3gen_0040A638, ea) \
+    X("DispListChange", 0x0040A658u, 28u, 0xf2bc412cd13fa7f1ull, b3gen_0040A658, ea) \
+    X("DispListDirty", 0x0040A678u, 28u, 0x9aaf2f4add731ec5ull, b3gen_0040A678, ea) \
+    X("DispListOrder", 0x0040A698u, 324u, 0x29c2680ad1f5ba5full, b3gen_0040A698, ea) \
+    X("func_0040A7E0", 0x0040A7E0u, 8u, 0xd6044a3e8e9c6ef9ull, b3gen_0040A7E0, ea) \
+    X("DispListDataGet", 0x0040A7E8u, 8u, 0xd5f9083e8e91f74eull, b3gen_0040A7E8, ea) \
+    X("HasherCreate", 0x0040A7F0u, 168u, 0x5f0c2f03b62b961eull, b3gen_0040A7F0, ea) \
+    X("HasherDestroy", 0x0040A898u, 88u, 0x344e12506bea60ffull, b3gen_0040A898, ea) \
+    X("func_0040A8F0", 0x0040A8F0u, 8u, 0x5628e1da84003aedull, b3gen_0040A8F0, ea) \
+    X("func_0040A8F8", 0x0040A8F8u, 128u, 0xfca3f6b91e5767c8ull, b3gen_0040A8F8, ea) \
+    X("HasherExpand", 0x0040A978u, 160u, 0x740dfd9f93fb53cfull, b3gen_0040A978, ea) \
+    X("HasherFlush", 0x0040AA18u, 164u, 0x55b3ec2442bc14b2ull, b3gen_0040AA18, ea) \
+    X("func_0040AAC0", 0x0040AAC0u, 8u, 0x56e37ecfbd559bfaull, b3gen_0040AAC0, ea) \
+    X("HashStrHash", 0x0040AAC8u, 108u, 0xcbfe6867f6378446ull, b3gen_0040AAC8, ea) \
+    X("func_0040AB38", 0x0040AB38u, 120u, 0xbec1d3157777d89eull, b3gen_0040AB38, ea) \
+    X("HashStrAdd", 0x0040ABB0u, 200u, 0xee7289ebf41407c9ull, b3gen_0040ABB0, ea) \
+    X("HashStrReplace", 0x0040AC78u, 144u, 0x2f21b90bae5123eaull, b3gen_0040AC78, ea) \
+    X("HashStrFind", 0x0040AD08u, 128u, 0x6a7f0a328c15cfd1ull, b3gen_0040AD08, ea) \
+    X("HashStrDel", 0x0040AD88u, 152u, 0x5e5d3432c8ec96dfull, b3gen_0040AD88, ea) \
+    X("HashNumAdd", 0x0040AE20u, 224u, 0x05088dd7d715182bull, b3gen_0040AE20, ea) \
+    X("func_0040AF00", 0x0040AF00u, 100u, 0x7a9f08b385c527f2ull, b3gen_0040AF00, ea) \
+    X("HashNumFind", 0x0040AF68u, 88u, 0x95d354988a01c4beull, b3gen_0040AF68, ea) \
+    X("HashNumDel", 0x0040AFC0u, 120u, 0xe287a7b405af56d0ull, b3gen_0040AFC0, ea) \
+    X("HasherEnumInit", 0x0040B038u, 12u, 0x10cd7bd332532c80ull, b3gen_0040B038, ea) \
+    X("HasherEnum", 0x0040B048u, 180u, 0xbc2e0d5607f3439full, b3gen_0040B048, ea) \
+    X("func_00418FA8", 0x00418FA8u, 136u, 0x5469dcf962dcfcabull, b3gen_00418FA8, ea) \
+    X("HLBBudIsBlocked", 0x00419030u, 20u, 0x0df03384ea1489d1ull, b3gen_00419030, ea) \
+    X("func_00419048", 0x00419048u, 20u, 0xe6bdb34a5930dee3ull, b3gen_00419048, ea) \
+    X("func_00419060", 0x00419060u, 20u, 0xb2937eceb987c8a3ull, b3gen_00419060, ea) \
+    X("func_00419078", 0x00419078u, 12u, 0xff53225de9f0ac35ull, b3gen_00419078, ea) \
+    X("func_00419088", 0x00419088u, 28u, 0x8a1c3c6c3dfcf409ull, b3gen_00419088, ea) \
+    X("func_004190A8", 0x004190A8u, 32u, 0xa9b8cf3f04d172f0ull, b3gen_004190A8, ea) \
+    X("func_004190C8", 0x004190C8u, 16u, 0xb1c9e2e5ef9a4eccull, b3gen_004190C8, ea) \
+    X("func_004190D8", 0x004190D8u, 28u, 0x06722779f749af0full, b3gen_004190D8, ea) \
+    X("func_004190F8", 0x004190F8u, 20u, 0x922d03c0a40c5e76ull, b3gen_004190F8, ea) \
+    X("func_00419110", 0x00419110u, 20u, 0x01bcab41f5554322ull, b3gen_00419110, ea) \
+    X("HLBBudIsSameProduct", 0x00419128u, 20u, 0x8bb7cfedd8d6f13aull, b3gen_00419128, ea) \
+    X("func_00419140", 0x00419140u, 100u, 0x1fe1ccdf7fc78912ull, b3gen_00419140, ea) \
+    X("HLBBudGetPresenceExtra", 0x004191A8u, 40u, 0x0fcc535a7fa04a56ull, b3gen_004191A8, ea) \
+    X("HLBBudIsNoReplyBud", 0x004191D0u, 20u, 0x80f767cf32e8a435ull, b3gen_004191D0, ea) \
+    X("func_004191E8", 0x004191E8u, 20u, 0x8fb39e8d92106c7aull, b3gen_004191E8, ea) \
+    X("HLBBudGetVOIPState", 0x00419200u, 12u, 0x9501e0e71b3555a1ull, b3gen_00419200, ea) \
+    X("HLBBudCanVoiceChat", 0x00419210u, 88u, 0x420fa8a9004e0148ull, b3gen_00419210, ea) \
+    X("func_00419268", 0x00419268u, 240u, 0x0dee31658429335full, b3gen_00419268, ea) \
+    X("HLBMsgListGetMsgByIndex", 0x00419358u, 76u, 0xf05ac9eba37ff50aull, b3gen_00419358, ea) \
+    X("HLBMsgListGetFirstUnreadMsg", 0x004193A8u, 164u, 0x06a2d1e5454f5e53ull, b3gen_004193A8, ea) \
+    X("HLBMsgListGetMsgText", 0x00419450u, 144u, 0x6375434f98e2aabaull, b3gen_00419450, ea) \
+    X("HLBMsgListGetUnreadCount", 0x004194E0u, 140u, 0x4342f24d91e74bc3ull, b3gen_004194E0, ea) \
+    X("HLBMsgListGetTotalCount", 0x00419570u, 28u, 0xb9d688f63deee7c6ull, b3gen_00419570, ea) \
+    X("HLBMsgListDelete", 0x00419590u, 100u, 0x63fa7ee5d8116e49ull, b3gen_00419590, ea) \
+    X("HLBMsgListDeleteAll", 0x004195F8u, 180u, 0x6442badf062f775aull, b3gen_004195F8, ea) \
+    X("_HLBMsgListDestroy", 0x004196B0u, 52u, 0x7759fceeb015f48full, b3gen_004196B0, ea) \
+    X("HLBListGetBuddyByName", 0x004196E8u, 60u, 0x13af62280b7d0854ull, b3gen_004196E8, ea) \
+    X("HLBListGetBuddyByIndex", 0x00419728u, 60u, 0x490e8c26ebeb5141ull, b3gen_00419728, ea) \
+    X("HLBListGetIndexByName", 0x00419768u, 140u, 0x079ab1ed531bc7ceull, b3gen_00419768, ea) \
+    X("HLBListGetBuddyCount", 0x004197F8u, 40u, 0x5580ced2e7b76c56ull, b3gen_004197F8, ea) \
+    X("HLBListBlockBuddy", 0x00419820u, 124u, 0x0156a32f63e7a4daull, b3gen_00419820, ea) \
+    X("HLBListUnBlockBuddy", 0x004198A0u, 36u, 0x3db57e0a07a39120ull, b3gen_004198A0, ea) \
+    X("HLBListMakeBuddy", 0x004198C8u, 40u, 0x54f7ddd14162e7acull, b3gen_004198C8, ea) \
+    X("HLBListUnMakeBuddy", 0x004198F0u, 96u, 0x6cf11af915b252fdull, b3gen_004198F0, ea) \
+    X("func_00419950", 0x00419950u, 196u, 0xaf1fdd27fe7505b5ull, b3gen_00419950, ea) \
+    X("func_00419A18", 0x00419A18u, 120u, 0x9438acef0ac102a1ull, b3gen_00419A18, ea) \
+    X("HLBListAnswerGameInvite", 0x00419A90u, 160u, 0x37776f2e87ac1b61ull, b3gen_00419A90, ea) \
+    X("func_00419B30", 0x00419B30u, 100u, 0x53a5e3cecee466c4ull, b3gen_00419B30, ea) \
+    X("func_00419B98", 0x00419B98u, 196u, 0xd7c82cabaad8e4a2ull, b3gen_00419B98, ea) \
+    X("HLBListFlagTempBuddy", 0x00419C60u, 40u, 0x68c2ed817eb19058ull, b3gen_00419C60, ea) \
+    X("HLBListUnFlagTempBuddy", 0x00419C88u, 92u, 0xc099ead2ccc8d66aull, b3gen_00419C88, ea) \
+    X("HLBListDeleteTempBuddy", 0x00419CE8u, 36u, 0x096b6d412848a6caull, b3gen_00419CE8, ea) \
+    X("func_00419D10", 0x00419D10u, 8u, 0xd913cac3f4d94149ull, b3gen_00419D10, ea) \
+    X("func_00419D18", 0x00419D18u, 80u, 0x6b45c41ea09717a8ull, b3gen_00419D18, ea) \
+    X("func_00419D68", 0x00419D68u, 28u, 0x96f0203b235019ddull, b3gen_00419D68, ea) \
+    X("HLBListBuddyWithMsg", 0x00419D88u, 132u, 0xa3910a5141e109f0ull, b3gen_00419D88, ea) \
+    X("func_00419E10", 0x00419E10u, 8u, 0x0262b40483065ae9ull, b3gen_00419E10, ea) \
+    X("HLBListAddToGroup", 0x00419E18u, 60u, 0x65408e60fee8528eull, b3gen_00419E18, ea) \
+    X("HLBListRemoveFromGroup", 0x00419E58u, 56u, 0x62653092c9b67f9aull, b3gen_00419E58, ea) \
+    X("HLBListClearGroup", 0x00419E90u, 108u, 0x89b82a92cf30f8afull, b3gen_00419E90, ea) \
+    X("func_00419F00", 0x00419F00u, 408u, 0xd7ca27088fe0943eull, b3gen_00419F00, ea) \
+    X("HLBApiPresenceDiff", 0x0041A098u, 28u, 0xbb2f8ae9fe293164ull, b3gen_0041A098, ea) \
+    X("func_0041A0B8", 0x0041A0B8u, 60u, 0xd771d9435ad04462ull, b3gen_0041A0B8, ea) \
+    X("func_0041A0F8", 0x0041A0F8u, 96u, 0x5489a2ccd19014a8ull, b3gen_0041A0F8, ea) \
+    X("HLBApiPresenceExtra", 0x0041A158u, 28u, 0x90946cacc51da676ull, b3gen_0041A158, ea) \
+    X("func_0041A178", 0x0041A178u, 84u, 0x1180e3768103780bull, b3gen_0041A178, ea) \
+    X("func_0041A1D0", 0x0041A1D0u, 168u, 0x48050df818ecfd98ull, b3gen_0041A1D0, ea) \
+    X("func_0041A278", 0x0041A278u, 96u, 0xd19d2362fb8f50c5ull, b3gen_0041A278, ea) \
+    X("func_0041A2D8", 0x0041A2D8u, 84u, 0x1ac04ddc2b3c88d9ull, b3gen_0041A2D8, ea) \
+    X("func_0041A330", 0x0041A330u, 600u, 0x6d4e958ee43c906full, b3gen_0041A330, ea) \
+    X("func_0041A588", 0x0041A588u, 120u, 0x31a6a610c498fff7ull, b3gen_0041A588, ea) \
+    X("func_0041A600", 0x0041A600u, 84u, 0x5f751b274a69ff2cull, b3gen_0041A600, ea) \
+    X("func_0041A658", 0x0041A658u, 60u, 0x931734aff7b5368bull, b3gen_0041A658, ea) \
+    X("func_0041A698", 0x0041A698u, 28u, 0x417d85102ff41b75ull, b3gen_0041A698, ea) \
+    X("func_0041A6B8", 0x0041A6B8u, 28u, 0xb2fdd796e20cd99full, b3gen_0041A6B8, ea) \
+    X("func_0041A6D8", 0x0041A6D8u, 20u, 0xd8b11de3017125d5ull, b3gen_0041A6D8, ea) \
+    X("func_00416AD8", 0x00416AD8u, 172u, 0x005241fce6042b76ull, b3gen_00416AD8, ea) \
+    X("func_00416B88", 0x00416B88u, 56u, 0xaefeee6330582febull, b3gen_00416B88, ea) \
+    X("_HLBDestroyBuddy", 0x00416D40u, 60u, 0x3692bc9c369a5493ull, b3gen_00416D40, ea) \
+    X("_HLBRosterDestroy", 0x00416D80u, 112u, 0x8b5739a126598cb8ull, b3gen_00416D80, ea) \
+    X("func_00416DF0", 0x00416DF0u, 132u, 0xa42eaf327d11c51dull, b3gen_00416DF0, ea) \
+    X("func_00416E78", 0x00416E78u, 128u, 0x1bef5aa9a0cd9be7ull, b3gen_00416E78, ea) \
+    X("func_00416EF8", 0x00416EF8u, 160u, 0x04504b1e986859a1ull, b3gen_00416EF8, ea) \
+    X("_HLBConnectCallback", 0x00416F98u, 604u, 0x275465ed400185a8ull, b3gen_00416F98, ea) \
+    X("_HLBOpCallback", 0x004171F8u, 476u, 0xc242643dd7f4f727ull, b3gen_004171F8, ea) \
+    X("_constructHLBud", 0x004173D8u, 132u, 0xf5eb39e005e612d3ull, b3gen_004173D8, ea) \
+    X("func_00417460", 0x00417460u, 204u, 0xbb20934cd619e758ull, b3gen_00417460, ea) \
+    X("func_00417530", 0x00417530u, 124u, 0x1600383f71b8b2a3ull, b3gen_00417530, ea) \
+    X("func_004175B0", 0x004175B0u, 580u, 0xc48944fa96c76d1aull, b3gen_004175B0, ea) \
+    X("_HLBListRemoveBuddy", 0x004177F8u, 432u, 0x6a49581aaab13dafull, b3gen_004177F8, ea) \
+    X("_removeFirstTempBuddy", 0x004179A8u, 156u, 0xd3dc676705075b7eull, b3gen_004179A8, ea) \
+    X("_countBuddies", 0x00417A48u, 184u, 0x7153476332c61ae2ull, b3gen_00417A48, ea) \
+    X("func_00417B00", 0x00417B00u, 136u, 0x854b8db9ea418210ull, b3gen_00417B00, ea) \
+    X("_canAddBuddy", 0x00417B88u, 180u, 0x0b896db23a0992fdull, b3gen_00417B88, ea) \
+    X("_MsgListGetOldestMsgForBuddy", 0x00417C40u, 268u, 0x07e162cc7be26315ull, b3gen_00417C40, ea) \
+    X("_HLBMsgListDeleteOldestMsg", 0x00417D50u, 292u, 0xbfcebfe6eaa8867eull, b3gen_00417D50, ea) \
+    X("_HLBMsgListJettisonOldMsg", 0x00417E78u, 104u, 0xe2cfbab8f1843578ull, b3gen_00417E78, ea) \
+    X("_HLBMsgListAddMsg", 0x00417EE0u, 536u, 0xd6f8876e3de7e4b9ull, b3gen_00417EE0, ea) \
+    X("_HLBListAddChangeBuddy", 0x004180F8u, 824u, 0x32efcef83f01caccull, b3gen_004180F8, ea) \
+    X("func_00418430", 0x00418430u, 76u, 0x72f339c452b7ab73ull, b3gen_00418430, ea) \
+    X("func_00418480", 0x00418480u, 76u, 0xdcad01f339e02f55ull, b3gen_00418480, ea) \
+    X("func_004184D0", 0x004184D0u, 164u, 0x47b6916af774ac89ull, b3gen_004184D0, ea) \
+    X("_HLBMsgCallback", 0x00418578u, 156u, 0xa9175b7bf5c9d5e5ull, b3gen_00418578, ea) \
+    X("_HLBBuddyChangeCallback", 0x00418618u, 372u, 0xd01c1c1478c5af3full, b3gen_00418618, ea) \
+    X("HLBApiCreate", 0x00418790u, 264u, 0xe497699d835f66f6ull, b3gen_00418790, ea) \
+    X("func_00418898", 0x00418898u, 124u, 0xee5a41ede940f67bull, b3gen_00418898, ea) \
+    X("func_00418918", 0x00418918u, 152u, 0x98612d1e0069b1d6ull, b3gen_00418918, ea) \
+    X("func_004189B0", 0x004189B0u, 52u, 0x129104bb82e803e1ull, b3gen_004189B0, ea) \
+    X("func_004189E8", 0x004189E8u, 144u, 0x612c41d281036bfaull, b3gen_004189E8, ea) \
+    X("func_00418A78", 0x00418A78u, 8u, 0x5663f6cdb6c98bd5ull, b3gen_00418A78, ea) \
+    X("HLBApiInitialize", 0x00418A80u, 52u, 0xd7cd4316138a62daull, b3gen_00418A80, ea) \
+    X("HLBApiConnect", 0x00418AB8u, 88u, 0xab9a9d3174b4703aull, b3gen_00418AB8, ea) \
+    X("func_00418B10", 0x00418B10u, 28u, 0x81350dcb1dcf7569ull, b3gen_00418B10, ea) \
+    X("HLBApiGetConnectState", 0x00418B30u, 20u, 0x81a747b8fe483621ull, b3gen_00418B30, ea) \
+    X("HLBApiDisconnect", 0x00418B48u, 52u, 0xeb0920bf6aff3882ull, b3gen_00418B48, ea) \
+    X("HLBApiDestroy", 0x00418B80u, 108u, 0x194bf061b0b4c73full, b3gen_00418B80, ea) \
+    X("HLBApiUpdate", 0x00418BF0u, 180u, 0xfd3cbcdf2e846b7cull, b3gen_00418BF0, ea) \
+    X("func_00418CA8", 0x00418CA8u, 100u, 0x618263198c113b22ull, b3gen_00418CA8, ea) \
+    X("func_00418D10", 0x00418D10u, 116u, 0x77e15735db78e7fcull, b3gen_00418D10, ea) \
+    X("func_00418D88", 0x00418D88u, 44u, 0x1fd6691d54be1217ull, b3gen_00418D88, ea) \
+    X("func_00418DB8", 0x00418DB8u, 68u, 0xe9ae8534d6e5a344ull, b3gen_00418DB8, ea) \
+    X("func_00418E00", 0x00418E00u, 96u, 0x4e21e11efacdbf5cull, b3gen_00418E00, ea) \
+    X("func_00418E60", 0x00418E60u, 28u, 0xc78c19df2ee4d76aull, b3gen_00418E60, ea) \
+    X("func_00418E80", 0x00418E80u, 68u, 0x07931a14c22e567aull, b3gen_00418E80, ea) \
+    X("func_00418EC8", 0x00418EC8u, 68u, 0x04207dda80277b6aull, b3gen_00418EC8, ea) \
+    X("func_00418F10", 0x00418F10u, 68u, 0x7377ab9b1893dc92ull, b3gen_00418F10, ea) \
+    X("func_00418F58", 0x00418F58u, 68u, 0xda10aafc26970bc2ull, b3gen_00418F58, ea) \
+    X("HLBBudGetName", 0x00418FA0u, 8u, 0x56e37ecfbd559bfaull, b3gen_00418FA0, ea) \
+    X("_LobbyApiNewRequest", 0x00404798u, 112u, 0xb71d7a6bbbf1a8a7ull, b3gen_00404798, ea) \
+    X("_LobbyApiEnqueueRequestCallback", 0x00404808u, 176u, 0xe9b5d95faaf7bddeull, b3gen_00404808, ea) \
+    X("_LobbyApiDequeueRequestCallback", 0x004048B8u, 340u, 0x88b2387b7a3338bfull, b3gen_004048B8, ea) \
+    X("_LobbyApiDequeuePingRequest", 0x00404A10u, 448u, 0x4a5bc994f230fdfbull, b3gen_00404A10, ea) \
+    X("_LobbyApiClearQueue", 0x00404BD0u, 64u, 0x24627e720805edddull, b3gen_00404BD0, ea) \
+    X("func_00404C10", 0x00404C10u, 212u, 0x5628b75b73087967ull, b3gen_00404C10, ea) \
+    X("_LobbyApiPopul", 0x00404CE8u, 160u, 0x71831ad0520358a6ull, b3gen_00404CE8, ea) \
+    X("_LobbyApiGlobalCallback", 0x00404D88u, 164u, 0x54a6d3a0ec6ca18full, b3gen_00404D88, ea) \
+    X("_LobbyApiOneShotCB", 0x00404E30u, 76u, 0xe7886aa01c46cf8bull, b3gen_00404E30, ea) \
+    X("_LobbyApiSetOneShotCB", 0x00404E80u, 108u, 0xf1a6a6757916f72bull, b3gen_00404E80, ea) \
+    X("_LobbyApiCancelOneShotCB", 0x00404EF0u, 100u, 0x27642fded1482dd9ull, b3gen_00404EF0, ea) \
+    X("_LobbyApiUpdateDispLists", 0x00404F58u, 164u, 0x750b952047ea4c6aull, b3gen_00404F58, ea) \
+    X("func_00405000", 0x00405000u, 24u, 0x848558e81aaf7440ull, b3gen_00405000, ea) \
+    X("_LobbyApiPingManagerCallback", 0x00405018u, 360u, 0xef638127ee6d51f2ull, b3gen_00405018, ea) \
+    X("_LobbyApiUpdatePing", 0x00405180u, 428u, 0x8f4e933e544a56afull, b3gen_00405180, ea) \
+    X("func_00405330", 0x00405330u, 116u, 0x0b2dd56784452054ull, b3gen_00405330, ea) \
+    X("_LobbyApiPingServer", 0x004053A8u, 44u, 0xe0f2903dc4bc46dcull, b3gen_004053A8, ea) \
+    X("_LobbyApiResetServerIcmpPingState", 0x004053D8u, 24u, 0x6f46574631f6f6b2ull, b3gen_004053D8, ea) \
+    X("_LobbyApiProcessRoomChange", 0x004053F0u, 260u, 0x7b839313ae4c416eull, b3gen_004053F0, ea) \
+    X("_LobbyApiExtractUserSet", 0x004054F8u, 364u, 0x64e70493d69ec47dull, b3gen_004054F8, ea) \
+    X("_LobbyApiConfigCallback", 0x00405668u, 128u, 0x13adb25111679449ull, b3gen_00405668, ea) \
+    X("LobbyApiCreate", 0x004056E8u, 484u, 0x83dee479c9a87d42ull, b3gen_004056E8, ea) \
+    X("LobbyApiDestroy", 0x004058D0u, 132u, 0x96f46860d9a74959ull, b3gen_004058D0, ea) \
+    X("LobbyApiDisconnect", 0x00405958u, 432u, 0x347709dd445d0cc2ull, b3gen_00405958, ea) \
+    X("LobbyApiSetCallback", 0x00405B08u, 68u, 0x9362b68957681164ull, b3gen_00405B08, ea) \
+    X("LobbyApiClearCallback", 0x00405B50u, 68u, 0x11202dd3050b3b70ull, b3gen_00405B50, ea) \
+    X("LobbyApiConnect", 0x00405B98u, 184u, 0x5c0deb2af8b85b05ull, b3gen_00405B98, ea) \
+    X("func_00405C50", 0x00405C50u, 12u, 0x18d40ebe1ae64547ull, b3gen_00405C50, ea) \
+    X("func_00405C60", 0x00405C60u, 156u, 0x0921aaf5f264f5a2ull, b3gen_00405C60, ea) \
+    X("func_00405D00", 0x00405D00u, 56u, 0x2863d5c8f7a109a9ull, b3gen_00405D00, ea) \
+    X("LobbyApiListFree", 0x00405D38u, 236u, 0xe46114229e416e6dull, b3gen_00405D38, ea) \
+    X("LobbyApiListAdd", 0x00405E28u, 480u, 0x7f1c13bad984ecabull, b3gen_00405E28, ea) \
+    X("LobbyApiListDel", 0x00406008u, 200u, 0x6a3ab2a6815aa697ull, b3gen_00406008, ea) \
+    X("LobbyApiListFindByName", 0x004060D0u, 72u, 0x4999e2a41ce38dc1ull, b3gen_004060D0, ea) \
+    X("LobbyApiListFindByKey", 0x00406118u, 72u, 0x83746e6c8cf94b09ull, b3gen_00406118, ea) \
+    X("func_00406160", 0x00406160u, 96u, 0xc65fd612036e4ff6ull, b3gen_00406160, ea) \
+    X("LobbyApiInfoInt", 0x004061C0u, 440u, 0xe9b63f16a337ad70ull, b3gen_004061C0, ea) \
+    X("LobbyApiInfoPtr", 0x00406378u, 184u, 0xf4ae7007b2f42c5full, b3gen_00406378, ea) \
+    X("LobbyApiRequestCB", 0x00406430u, 808u, 0xf25e59d2d5290c01ull, b3gen_00406430, ea) \
+    X("LobbyApiCancelCB", 0x00406758u, 120u, 0x58a6ff7b0ff39e2bull, b3gen_00406758, ea) \
+    X("LobbyApiPing", 0x004067D0u, 336u, 0x8032c20d97485b1full, b3gen_004067D0, ea) \
+    X("func_00406920", 0x00406920u, 428u, 0x77e6a601dd4db7d1ull, b3gen_00406920, ea) \
+    X("LobbyApiRerank", 0x00406AD0u, 412u, 0x7ea67df453b6ae96ull, b3gen_00406AD0, ea) \
+    X("func_00406C70", 0x00406C70u, 376u, 0xa79cf581f6bf7382ull, b3gen_00406C70, ea) \
+    X("LobbyApiRoomEntry", 0x00406DE8u, 52u, 0xb06e58df92b94715ull, b3gen_00406DE8, ea) \
+    X("LobbyApiExtractPlayRecord", 0x004090E8u, 1324u, 0xc50c022f4707f37aull, b3gen_004090E8, ea) \
+    X("LobbyApiExtractUserRecord", 0x00409618u, 888u, 0x59e861d79a103be1ull, b3gen_00409618, ea) \
+    X("func_00409990", 0x00409990u, 8u, 0x6fabf9a1ecaaed98ull, b3gen_00409990, ea) \
+    X("LobbyApiGetUserInfo", 0x00409998u, 180u, 0x50f9f5a8b1667a0full, b3gen_00409998, ea) \
+    X("LobbyApiGetUserSetInfo", 0x00409A50u, 116u, 0xd57edeb171355f4cull, b3gen_00409A50, ea) \
+    X("func_00409AC8", 0x00409AC8u, 8u, 0x589026cfbec22f44ull, b3gen_00409AC8, ea) \
+    X("LobbyApiGetTick", 0x00409AD0u, 28u, 0x1c0f3de6beba7ff6ull, b3gen_00409AD0, ea) \
+    X("LobbyApiColor", 0x00409AF0u, 112u, 0x36c505f56218297bull, b3gen_00409AF0, ea) \
+    X("func_00409B60", 0x00409B60u, 40u, 0x7785d5a86b86c9f1ull, b3gen_00409B60, ea) \
+    X("_CheatParseHex", 0x00409B88u, 112u, 0x870dbcf9e6574572ull, b3gen_00409B88, ea) \
+    X("_CheatParseRange", 0x00409BF8u, 88u, 0xfd5d53cf8ae51015ull, b3gen_00409BF8, ea) \
+    X("CheatCalcResponse", 0x00409C50u, 296u, 0xddd5aec59e7866ffull, b3gen_00409C50, ea) \
+    X("_LobbyBuildTrophyEncodeString", 0x00409D78u, 48u, 0xb77a8cf71b199dbfull, b3gen_00409D78, ea) \
+    X("LobbyApiCheckRoomEntry", 0x00409DA8u, 348u, 0xca18a90f89e3b768ull, b3gen_00409DA8, ea) \
+    X("LobbyApiGetTrophyCount", 0x00409F08u, 44u, 0xb27d105be1dee329ull, b3gen_00409F08, ea) \
+    X("LobbyApiGetTrophies", 0x00409F38u, 228u, 0xe5861c095e4573d6ull, b3gen_00409F38, ea) \
+    X("LobbyApiGetTrophyEncodeString", 0x0040A020u, 56u, 0xa03c87f3ffb4dc65ull, b3gen_0040A020, ea) \
+    X("LobbyApiUpdate", 0x00406E20u, 8900u, 0x6d130759c71289c2ull, b3gen_00406E20, ea) \
+    X("LobbyTime", 0x0040B100u, 8u, 0x0262b40483065ae9ull, b3gen_0040B100, ea) \
+    X("LobbyZone", 0x0040B108u, 348u, 0xd05b9f4bd28e8db1ull, b3gen_0040B108, ea) \
+    X("func_0040B268", 0x0040B268u, 68u, 0xf81a5d4afc33afecull, b3gen_0040B268, ea) \
+    X("LobbyNameCmp", 0x0040B2B0u, 120u, 0xf1b214be8e28aedeull, b3gen_0040B2B0, ea) \
+    X("func_0040B328", 0x0040B328u, 208u, 0x9bb6293612ea9ad7ull, b3gen_0040B328, ea) \
+    X("LobbyMSort", 0x0040DB50u, 1004u, 0xc5160a75f23afaa0ull, b3gen_0040DB50, ea) \
+    X("func_00401BC0", 0x00401BC0u, 8u, 0xbbc24cd5e25245c7ull, b3gen_00401BC0, ea) \
+    X("func_00401BC8", 0x00401BC8u, 344u, 0x78a7d0bac946c06bull, b3gen_00401BC8, ea) \
+    X("func_00401D20", 0x00401D20u, 28u, 0x29f56f0668852f76ull, b3gen_00401D20, ea) \
+    X("func_00401D40", 0x00401D40u, 136u, 0xc928bb72d3d70cafull, b3gen_00401D40, ea) \
+    X("func_00401DC8", 0x00401DC8u, 104u, 0xbbed545deaef330full, b3gen_00401DC8, ea) \
+    X("NetConnIdle", 0x00401E30u, 168u, 0xcff191172e2347a9ull, b3gen_00401E30, ea) \
+    X("func_00401ED8", 0x00401ED8u, 104u, 0xb34f3bac5aae4bf0ull, b3gen_00401ED8, ea) \
+    X("NetConnStartup", 0x004020F8u, 224u, 0xb363a2559f193bceull, b3gen_004020F8, ea) \
+    X("NetConnQuery", 0x004021D8u, 136u, 0xa7993f1088b12b50ull, b3gen_004021D8, ea) \
+    X("NetConnConnect", 0x00402260u, 136u, 0x8c556072151f4e68ull, b3gen_00402260, ea) \
+    X("func_004022E8", 0x004022E8u, 892u, 0x52b7f09a74c3010dull, b3gen_004022E8, ea) \
+    X("NetConnDisconnect", 0x00402668u, 96u, 0x9ba9b00ac963c3a3ull, b3gen_00402668, ea) \
+    X("NetConnShutdown", 0x004026C8u, 164u, 0x536fb1ea28006780ull, b3gen_004026C8, ea) \
+    X("NetConnSleep", 0x00402770u, 84u, 0x0c04f1d4a2281beaull, b3gen_00402770, ea) \
+    X("func_00402A60", 0x00402A60u, 104u, 0x86fd881eadb94758ull, b3gen_00402A60, ea) \
+    X("_PingManagerFindRecordByAddress", 0x0040B3F8u, 128u, 0x0962e5109c42b77bull, b3gen_0040B3F8, ea) \
+    X("_PingManagerFindRecordLRU", 0x0040B478u, 88u, 0x45da973ef5687e56ull, b3gen_0040B478, ea) \
+    X("_PingManagerInvalidateRecord", 0x0040B4D0u, 28u, 0x687b48bdac32f67bull, b3gen_0040B4D0, ea) \
+    X("_PingManagerUpdateTimer", 0x0040B4F0u, 64u, 0x2e9342a1eb1c733dull, b3gen_0040B4F0, ea) \
+    X("_PingManagerGetPing", 0x0040B530u, 40u, 0xb94b1b896c9bcb27ull, b3gen_0040B530, ea) \
+    X("PingManagerCreate", 0x0040B558u, 172u, 0x63393204d9dbed5bull, b3gen_0040B558, ea) \
+    X("PingManagerDestroy", 0x0040B608u, 72u, 0xa8eb61217e808de6ull, b3gen_0040B608, ea) \
+    X("PingManagerUpdate", 0x0040B650u, 828u, 0x1789882e251c7ec1ull, b3gen_0040B650, ea) \
+    X("PingManagerPingAddress", 0x0040B990u, 248u, 0x11202cd954a4378full, b3gen_0040B990, ea) \
+    X("func_0040BA88", 0x0040BA88u, 120u, 0xcd1a8fd960c1616eull, b3gen_0040BA88, ea) \
+    X("PingManagerInvalidateAddress", 0x0040BB00u, 108u, 0x04d1839bdfae9464ull, b3gen_0040BB00, ea) \
+    X("PingManagerInvalidateCache", 0x0040BB70u, 96u, 0x95796e02b9e90c69ull, b3gen_0040BB70, ea) \
+    X("ProtoAriesCreate", 0x00402AC8u, 316u, 0xa2a7a5eed8b7219aull, b3gen_00402AC8, ea) \
+    X("ProtoAriesDestroy", 0x00402C08u, 128u, 0xd4e90242e4044118ull, b3gen_00402C08, ea) \
+    X("ProtoAriesConnect", 0x00402C88u, 328u, 0x84a2a76fe6649036ull, b3gen_00402C88, ea) \
+    X("ProtoAriesUnconnect", 0x00402DD0u, 140u, 0x51c359215c537e03ull, b3gen_00402DD0, ea) \
+    X("ProtoAriesListen", 0x00402E60u, 260u, 0xc2d5f2f82064d525ull, b3gen_00402E60, ea) \
+    X("func_00402F68", 0x00402F68u, 140u, 0x086b5e7b0f09c81cull, b3gen_00402F68, ea) \
+    X("ProtoAriesStatus", 0x00402FF8u, 396u, 0xb79852e9da468179ull, b3gen_00402FF8, ea) \
+    X("ProtoAriesUpdate", 0x00403188u, 8u, 0x589026cfbec22f44ull, b3gen_00403188, ea) \
+    X("ProtoAriesSend", 0x00403190u, 324u, 0xd3accb0b951c6419ull, b3gen_00403190, ea) \
+    X("func_004032D8", 0x004032D8u, 28u, 0xad2702ec6a955070ull, b3gen_004032D8, ea) \
+    X("ProtoAriesPeek", 0x004032F8u, 456u, 0xec678a4ac1c3163cull, b3gen_004032F8, ea) \
+    X("ProtoAriesRecv", 0x004034C0u, 332u, 0xfe6ad6aa47f3d3a4ull, b3gen_004034C0, ea) \
+    X("func_00403610", 0x00403610u, 128u, 0x5cbf882dcb863221ull, b3gen_00403610, ea) \
+    X("func_00403690", 0x00403690u, 140u, 0x1396119d74975106ull, b3gen_00403690, ea) \
+    X("func_00403720", 0x00403720u, 28u, 0x84d77ad28e0c3838ull, b3gen_00403720, ea) \
+    X("func_00403740", 0x00403740u, 40u, 0x2938b170ec6d66c0ull, b3gen_00403740, ea) \
+    X("func_00403768", 0x00403768u, 200u, 0x6a11957074a51766ull, b3gen_00403768, ea) \
+    X("func_00403830", 0x00403830u, 112u, 0x8789a1374c976fa1ull, b3gen_00403830, ea) \
+    X("func_004038A0", 0x004038A0u, 8u, 0x589026cfbec22f44ull, b3gen_004038A0, ea) \
+    X("func_004038A8", 0x004038A8u, 168u, 0x0840b5066cfbfc70ull, b3gen_004038A8, ea) \
+    X("func_00403950", 0x00403950u, 144u, 0xb06794932a1dfe2bull, b3gen_00403950, ea) \
+    X("func_004039E0", 0x004039E0u, 376u, 0x8c0b6d00dfad1b15ull, b3gen_004039E0, ea) \
+    X("func_00403B58", 0x00403B58u, 212u, 0x6fde002634dffd75ull, b3gen_00403B58, ea) \
+    X("func_00403C30", 0x00403C30u, 260u, 0xa6a3fa09d4c1ae6dull, b3gen_00403C30, ea) \
+    X("func_00403D38", 0x00403D38u, 100u, 0x01613cad96c10855ull, b3gen_00403D38, ea) \
+    X("func_00403DA0", 0x00403DA0u, 124u, 0xb59c199aaafeda85ull, b3gen_00403DA0, ea) \
+    X("func_00403E20", 0x00403E20u, 8u, 0x589026cfbec22f44ull, b3gen_00403E20, ea) \
+    X("func_00403E28", 0x00403E28u, 216u, 0xb93f2f1282ee0619ull, b3gen_00403E28, ea) \
+    X("func_00403F00", 0x00403F00u, 148u, 0xd6b8a0c5b707effbull, b3gen_00403F00, ea) \
+    X("_SocketLookupDone", 0x00404438u, 224u, 0x4607a8bc97fc3ce5ull, b3gen_00404438, ea) \
+    X("_SocketLookupFree", 0x00404518u, 136u, 0xa545580995e70f4aull, b3gen_00404518, ea) \
+    X("_SocketLookup", 0x004045A0u, 204u, 0x366c43300cdccdc2ull, b3gen_004045A0, ea) \
+    X("ProtoNameAsync", 0x00404670u, 28u, 0x72e362ac73b4189aull, b3gen_00404670, ea) \
+    X("ProtoNameSync", 0x00404690u, 96u, 0x96738639c1446bc0ull, b3gen_00404690, ea) \
+    X("func_00403F98", 0x00403F98u, 156u, 0xb58ed3768981d74aull, b3gen_00403F98, ea) \
+    X("func_00404038", 0x00404038u, 112u, 0x180a8410374e541eull, b3gen_00404038, ea) \
+    X("func_004040A8", 0x004040A8u, 148u, 0xbf22accd994804deull, b3gen_004040A8, ea) \
+    X("ProtoPingRequest2", 0x00404140u, 152u, 0x26e96a620511c788ull, b3gen_00404140, ea) \
+    X("func_004041D8", 0x004041D8u, 148u, 0xa2c50b86145b54f4ull, b3gen_004041D8, ea) \
+    X("func_00404270", 0x00404270u, 24u, 0xf7279f07fa1adcd4ull, b3gen_00404270, ea) \
+    X("ProtoPingResponse", 0x00404288u, 432u, 0x922ef6eead4fbe4dull, b3gen_00404288, ea) \
+    X("func_0040BBD0", 0x0040BBD0u, 132u, 0x683b533aef589764ull, b3gen_0040BBD0, ea) \
+    X("func_0040BC58", 0x0040BC58u, 936u, 0x6be080375f83c192ull, b3gen_0040BC58, ea) \
+    X("func_0040C000", 0x0040C000u, 120u, 0x992e721c67059199ull, b3gen_0040C000, ea) \
+    X("_LobbyRankSnapCb", 0x0040C078u, 972u, 0xcc32e61aa58553baull, b3gen_0040C078, ea) \
+    X("func_0040C448", 0x0040C448u, 68u, 0x03f7c3ac703d57ceull, b3gen_0040C448, ea) \
+    X("func_0040C490", 0x0040C490u, 148u, 0x1e9b6e655b2d1f1cull, b3gen_0040C490, ea) \
+    X("func_0040C528", 0x0040C528u, 168u, 0x0c237143cd815143ull, b3gen_0040C528, ea) \
+    X("func_0040C5D0", 0x0040C5D0u, 216u, 0xeaddcbdd510a3b77ull, b3gen_0040C5D0, ea) \
+    X("func_0040C6A8", 0x0040C6A8u, 156u, 0xbb44605909655296ull, b3gen_0040C6A8, ea) \
+    X("func_0040C748", 0x0040C748u, 252u, 0x5eb6f19c893249cfull, b3gen_0040C748, ea) \
+    X("func_0040C848", 0x0040C848u, 92u, 0x43b95ebe21dc1f21ull, b3gen_0040C848, ea) \
+    X("func_0040C8A8", 0x0040C8A8u, 292u, 0xc9626477360810e1ull, b3gen_0040C8A8, ea) \
+    X("func_0040C9D0", 0x0040C9D0u, 208u, 0x3cbaaba4ef3e0e46ull, b3gen_0040C9D0, ea) \
+    X("func_0040CAA0", 0x0040CAA0u, 32u, 0xe0ffea78bd7e7e81ull, b3gen_0040CAA0, ea) \
+    X("func_0040CAC0", 0x0040CAC0u, 132u, 0x2a16a2c9270e3611ull, b3gen_0040CAC0, ea) \
+    X("func_0040CB48", 0x0040CB48u, 76u, 0x7c3668a70ff57fd4ull, b3gen_0040CB48, ea) \
+    X("func_0040CB98", 0x0040CB98u, 192u, 0xebfe141b138836e9ull, b3gen_0040CB98, ea) \
+    X("func_0040CC58", 0x0040CC58u, 104u, 0xf0b770469a1d1fb7ull, b3gen_0040CC58, ea) \
+    X("func_0040CCC0", 0x0040CCC0u, 248u, 0xd3855336dd70dddaull, b3gen_0040CCC0, ea) \
+    X("func_0040CDB8", 0x0040CDB8u, 332u, 0x517764b8286d3e31ull, b3gen_0040CDB8, ea) \
+    X("func_0040CF08", 0x0040CF08u, 124u, 0x59b513558a698da5ull, b3gen_0040CF08, ea) \
+    X("func_0040CF88", 0x0040CF88u, 148u, 0x3f2a86a2587d2d72ull, b3gen_0040CF88, ea) \
+    X("func_0040D020", 0x0040D020u, 900u, 0x078c16027e61be40ull, b3gen_0040D020, ea) \
+    X("func_0040D3A8", 0x0040D3A8u, 72u, 0x8ba06183d72d9b0dull, b3gen_0040D3A8, ea) \
+    X("func_0040D3F0", 0x0040D3F0u, 92u, 0xc03f55346d292456ull, b3gen_0040D3F0, ea) \
+    X("func_0040D450", 0x0040D450u, 124u, 0x75bddd7bacb43eefull, b3gen_0040D450, ea) \
+    X("func_0040D4D0", 0x0040D4D0u, 152u, 0xade7709a725ea0e6ull, b3gen_0040D4D0, ea) \
+    X("func_0040D568", 0x0040D568u, 152u, 0x3d581545aebcadd5ull, b3gen_0040D568, ea) \
+    X("func_0040D600", 0x0040D600u, 152u, 0xef6bcbceeada3455ull, b3gen_0040D600, ea) \
+    X("func_0040D698", 0x0040D698u, 152u, 0x3e890c8cb6fe0f7bull, b3gen_0040D698, ea) \
+    X("func_0040D730", 0x0040D730u, 108u, 0x2b035aeff0d4a214ull, b3gen_0040D730, ea) \
+    X("func_0040D7A0", 0x0040D7A0u, 304u, 0x89b756b1b936070aull, b3gen_0040D7A0, ea) \
+    X("func_0040D8D0", 0x0040D8D0u, 192u, 0x2e12c52216bced75ull, b3gen_0040D8D0, ea) \
+    X("func_0040D990", 0x0040D990u, 136u, 0x72a80f5cba6fb7b0ull, b3gen_0040D990, ea) \
+    X("func_0040DA18", 0x0040DA18u, 116u, 0x4633c6537f98c418ull, b3gen_0040DA18, ea) \
+    X("func_0040DA90", 0x0040DA90u, 188u, 0xea07b652d82e36d1ull, b3gen_0040DA90, ea) \
+    X("func_0040DF40", 0x0040DF40u, 52u, 0x0776f97846164fa0ull, b3gen_0040DF40, ea) \
+    X("_LobbyStatbookViewCb", 0x0040DF78u, 752u, 0x74ea5cd13b8a15ccull, b3gen_0040DF78, ea) \
+    X("_LobbyStatbookRowCb", 0x0040E268u, 468u, 0xe19f38ba2c36d3b5ull, b3gen_0040E268, ea) \
+    X("_LobbyStatbookCreate", 0x0040E440u, 192u, 0x8823bdfa9f78abceull, b3gen_0040E440, ea) \
+    X("func_0040E500", 0x0040E500u, 8u, 0x56b22b126efde2f8ull, b3gen_0040E500, ea) \
+    X("func_0040E508", 0x0040E508u, 48u, 0x76eb95dffd6a3d71ull, b3gen_0040E508, ea) \
+    X("func_0040E538", 0x0040E538u, 252u, 0x4cc1edd8cd191254ull, b3gen_0040E538, ea) \
+    X("func_0040E638", 0x0040E638u, 252u, 0x578d4afb8894cb58ull, b3gen_0040E638, ea) \
+    X("func_0040E738", 0x0040E738u, 56u, 0x73071521c7610257ull, b3gen_0040E738, ea) \
+    X("func_0040E770", 0x0040E770u, 44u, 0xbf946dcc046bb5b6ull, b3gen_0040E770, ea) \
+    X("func_0040E7A0", 0x0040E7A0u, 44u, 0xbf3f2e5167c77ec6ull, b3gen_0040E7A0, ea) \
+    X("func_0040E7D0", 0x0040E7D0u, 44u, 0x1de1cf042e5c7b3full, b3gen_0040E7D0, ea) \
+    X("func_0040E800", 0x0040E800u, 124u, 0x9b834a0a506f9c2aull, b3gen_0040E800, ea) \
+    X("func_0040E880", 0x0040E880u, 44u, 0xa0590725895dd9dbull, b3gen_0040E880, ea) \
+    X("func_0040E8B0", 0x0040E8B0u, 48u, 0xc03d48583e40aefdull, b3gen_0040E8B0, ea) \
+    X("_ParseNumber", 0x0040E8E0u, 104u, 0x85db296c20871205ull, b3gen_0040E8E0, ea) \
+    X("_SecsToTime", 0x0040E948u, 468u, 0x4d68bbbe1bdadf2cull, b3gen_0040E948, ea) \
+    X("_TimeToSecs", 0x0040EB20u, 272u, 0x6c9b697a5584984full, b3gen_0040EB20, ea) \
+    X("_EncodeBinary7", 0x0040EC30u, 172u, 0x8264929c897b773eull, b3gen_0040EC30, ea) \
+    X("_DecodeBinary7", 0x0040ECE0u, 96u, 0xec900b75fc4bc6d7ull, b3gen_0040ECE0, ea) \
+    X("_TagFieldNametag", 0x0040ED40u, 72u, 0x8eb18a907bd34615ull, b3gen_0040ED40, ea) \
+    X("_TagFieldInsert", 0x0040ED88u, 916u, 0xeed996ad0e236d38ull, b3gen_0040ED88, ea) \
+    X("func_0040F120", 0x0040F120u, 12u, 0x9010eaebb7ab069aull, b3gen_0040F120, ea) \
+    X("func_0040F130", 0x0040F130u, 336u, 0x60c87df677c4549cull, b3gen_0040F130, ea) \
+    X("TagFieldFind", 0x0040F280u, 380u, 0x5f9991206f7e0a95ull, b3gen_0040F280, ea) \
+    X("TagFieldFind2", 0x0040F400u, 120u, 0xbc6d0af0b5f1b9daull, b3gen_0040F400, ea) \
+    X("TagFieldFindIdx", 0x0040F478u, 68u, 0x0f9026ca678007e9ull, b3gen_0040F478, ea) \
+    X("TagFieldSkip", 0x0040F4C0u, 92u, 0xf200309114958dd2ull, b3gen_0040F4C0, ea) \
+    X("TagFieldDelete", 0x0040F520u, 204u, 0x95c1b8f8ea3cfd1cull, b3gen_0040F520, ea) \
+    X("TagFieldRename", 0x0040F5F0u, 376u, 0xc039050a75bf0971ull, b3gen_0040F5F0, ea) \
+    X("TagFieldDupl", 0x0040F768u, 72u, 0xa29e2883663e0720ull, b3gen_0040F768, ea) \
+    X("func_0040F7B0", 0x0040F7B0u, 264u, 0x5250288f83f9a74bull, b3gen_0040F7B0, ea) \
+    X("func_0040F8B8", 0x0040F8B8u, 192u, 0xde5f021313a73d99ull, b3gen_0040F8B8, ea) \
+    X("func_0040F978", 0x0040F978u, 208u, 0xc1bc136c51dc42adull, b3gen_0040F978, ea) \
+    X("TagFieldSetNumber", 0x0040FA48u, 232u, 0x4e8b59afc57fd97bull, b3gen_0040FA48, ea) \
+    X("TagFieldSetFlags", 0x0040FB30u, 156u, 0x0746c9346da1ac4cull, b3gen_0040FB30, ea) \
+    X("TagFieldSetAddress", 0x0040FBD0u, 304u, 0x0cfa0d7d92ef7b48ull, b3gen_0040FBD0, ea) \
+    X("TagFieldSetToken", 0x0040FD00u, 136u, 0x2a05b8efea403b11ull, b3gen_0040FD00, ea) \
+    X("TagFieldSetString", 0x0040FD88u, 484u, 0x0af863f05e371821ull, b3gen_0040FD88, ea) \
+    X("TagFieldSetBinary", 0x0040FF70u, 220u, 0x948b194655d4c502ull, b3gen_0040FF70, ea) \
+    X("TagFieldSetBinary7", 0x00410050u, 212u, 0xabf3b62915d52588ull, b3gen_00410050, ea) \
+    X("TagFieldSetStructure", 0x00410128u, 800u, 0x9890e18f8f82e593ull, b3gen_00410128, ea) \
+    X("TagFieldSetCrypt", 0x00410448u, 272u, 0x8847f79f97baeb8bull, b3gen_00410448, ea) \
+    X("TagFieldSetEpoch", 0x00410558u, 212u, 0xaf3e110d3fd2f646ull, b3gen_00410558, ea) \
+    X("TagFieldSetDate", 0x00410630u, 232u, 0xeec9ae57ed8b8ae0ull, b3gen_00410630, ea) \
+    X("TagFieldSetPackedDate", 0x00410718u, 228u, 0x38d2645c87db740aull, b3gen_00410718, ea) \
+    X("func_00410800", 0x00410800u, 116u, 0x34fb2291ad84c37bull, b3gen_00410800, ea) \
+    X("TagFieldSetMerge", 0x00410878u, 216u, 0x430deeb8c18c378cull, b3gen_00410878, ea) \
+    X("TagFieldGetNumber", 0x00410D20u, 124u, 0x48d1fb8eb4bdfd15ull, b3gen_00410D20, ea) \
+    X("TagFieldGetFlags", 0x00410DA0u, 88u, 0x79b94df1e25b70c4ull, b3gen_00410DA0, ea) \
+    X("TagFieldGetAddress", 0x00410DF8u, 120u, 0x88dbfdab0ad0631eull, b3gen_00410DF8, ea) \
+    X("TagFieldGetToken", 0x00410E70u, 132u, 0x5b1abf0bac320e05ull, b3gen_00410E70, ea) \
+    X("TagFieldGetDelim", 0x00410EF8u, 632u, 0x17d4433ece290b62ull, b3gen_00410EF8, ea) \
+    X("TagFieldGetString", 0x00411170u, 652u, 0x1e8553f9aab1edf1ull, b3gen_00411170, ea) \
+    X("TagFieldGetBinary", 0x00411400u, 444u, 0xea260088ecbed559ull, b3gen_00411400, ea) \
+    X("TagFieldGetCrypt", 0x004118B8u, 404u, 0x0d57b8e3d316eb4bull, b3gen_004118B8, ea) \
+    X("func_00410C28", 0x00410C28u, 248u, 0x8ec1d6f506544a88ull, b3gen_00410C28, ea) \
+    X("TagFieldGetStructure", 0x004115C0u, 756u, 0xf02d2548a39ce219ull, b3gen_004115C0, ea) \
+    X("TagFieldGetEpoch", 0x00411A50u, 688u, 0xf4c2f7923af9a32dull, b3gen_00411A50, ea) \
+    X("TagFieldGetDate", 0x00411D00u, 268u, 0x1198184fcef33a86ull, b3gen_00411D00, ea) \
+    X("TagFieldGetPackedDate", 0x00411E10u, 204u, 0xd2d738f0a2ed55f1ull, b3gen_00411E10, ea) \
+    X("func_00411EE0", 0x00411EE0u, 200u, 0xde40fd3dea015b50ull, b3gen_00411EE0, ea) \
+    X("func_00411FA8", 0x00411FA8u, 212u, 0xb0b6cbc439fd6c20ull, b3gen_00411FA8, ea) \
+    X("_Utf8GetNumBytes", 0x00412080u, 60u, 0xb07397ed1a23a835ull, b3gen_00412080, ea) \
+    X("_Utf8DecodeToUCS2", 0x004120C0u, 180u, 0x48863729f935b52cull, b3gen_004120C0, ea) \
+    X("_Utf8EncodeFromUCS2", 0x00412178u, 120u, 0xa305fe2d0c4da332ull, b3gen_00412178, ea) \
+    X("_Utf8Translate", 0x004121F0u, 148u, 0x306ea0571c008473ull, b3gen_004121F0, ea) \
+    X("Utf8Strip", 0x00412288u, 28u, 0xc1a73cc13fd7d9c2ull, b3gen_00412288, ea) \
+    X("Utf8Replace", 0x004122A8u, 276u, 0xb4a6e082a07ca08eull, b3gen_004122A8, ea) \
+    X("Utf8StrLen", 0x004123C0u, 116u, 0x19f4c86756d4a96dull, b3gen_004123C0, ea) \
+    X("Utf8EncodeFromUCS2", 0x00412438u, 140u, 0xf3643a5786e3023eull, b3gen_00412438, ea) \
+    X("Utf8DecodeToUCS2", 0x004124C8u, 176u, 0x82f958e62e72f032ull, b3gen_004124C8, ea) \
+    X("Utf8EncodeFrom8Bit", 0x00412578u, 164u, 0x02f0ebdeb556ef59ull, b3gen_00412578, ea) \
+    X("Utf8TranslateTo8Bit", 0x00412620u, 200u, 0x31dfbf0ba581f156ull, b3gen_00412620, ea) \
     X("lgCodecEnumerate", 0x002C3080u, 52u, 0xa221e56b3c6e654full, b3gen_002C3080, lg) \
     X("func_00443860", 0x00443860u, 40u, 0xea9bfeedb8809ad0ull, b3gen_00443860, lg) \
     X("func_00443888", 0x00443888u, 84u, 0x01a0f4ae2a675f88ull, b3gen_00443888, lg) \
@@ -13661,6 +14700,7 @@ void b3gen_0021B910(b3host::gp<void> a0, b3host::gp<void> a1);
     X("func_00439620", 0x00439620u, 1732u, 0x506befe4da624717ull, b3gen_00439620, nonmatching) \
     X("func_0043A990", 0x0043A990u, 1364u, 0x995c1b713e8d11d8ull, b3gen_0043A990, nonmatching) \
     X("func_0043AF00", 0x0043AF00u, 1440u, 0xc01dbc2e0f647be8ull, b3gen_0043AF00, nonmatching) \
+    X("func_0043B770", 0x0043B770u, 1216u, 0x7da9172526f09de5ull, b3gen_0043B770, nonmatching) \
     X("func_0043BC90", 0x0043BC90u, 1728u, 0x5b9cdf4baa71c91eull, b3gen_0043BC90, nonmatching) \
     X("func_0043C960", 0x0043C960u, 616u, 0x4008fbc9bde1838dull, b3gen_0043C960, nonmatching) \
     X("func_0043CCE0", 0x0043CCE0u, 3468u, 0xbec895a21a73e54cull, b3gen_0043CCE0, nonmatching) \

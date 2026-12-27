@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+#include "b3asset/discfs.h"
+
 namespace b3launcher::showroom {
 
 // showroom2: the series, as SELECT CAR groups the cars (EB3MenuCarClasses): 0..4 the five classes, 5 the specials, 6 the
@@ -46,9 +48,15 @@ std::vector<std::string> car_names(const std::vector<std::string>& strings);
 int name_index(const std::string& folder, int number);
 
 // The player cars of `game_dir` (a folder or a disc image: b3asset/discfs.h) in the game's order, named from its string
-// table. `note`: what was missing (no PVEH folder, no string table), empty when all is there.
+// table. `note`: what was missing (no PVEH folder, no string table), empty when all is there. modlist: a car folder that
+// cannot be listed (a busy or network drive: tried 5 times over half a second) is never taken as one with no cars: the
+// list is empty, `note` says which folder could not be read, and `unread` (if given) is set.
 std::vector<CarEntry> list_cars(const std::filesystem::path& game_dir, std::string* note = nullptr,
-                                std::vector<std::string>* strings = nullptr);   // (the string table, for series_name)
+                                std::vector<std::string>* strings = nullptr,   // (the string table, for series_name)
+                                bool* unread = nullptr);
+// modlist: a folder's entries (b3asset::disc::list_dir) tried up to 5 times over half a second while it cannot be listed;
+// false when it still cannot be
+bool list_folder(const std::filesystem::path& dir, std::vector<b3asset::disc::Entry>& out);
 
 // showroom2: a series' name as SELECT CAR shows it: the game's string (GetClassString 0x42DA70: 0xBEF.. for 0..6, the
 // specials 0xBF5, the heavyweights 0xBF4; trafficseries' 380 / 381), "CUSTOM" / "BETA" for the player's; a fallback

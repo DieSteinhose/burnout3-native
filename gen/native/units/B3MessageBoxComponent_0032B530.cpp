@@ -122,14 +122,15 @@ using namespace b3gen_B3MessageBoxComponent_0032B530;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0032B530(b3host::gp<void> self) { self.cast<b3gen_B3MessageBoxComponent_0032B530::CB3MessageBoxComponent>()->Release(); }
+void b3direct_0032B530(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3MessageBoxComponent_0032B530::CB3MessageBoxComponent>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3MessageBoxComponent_0032B530::UnkStruct_D_01E89800::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3MessageBoxComponent_0032B530::UnkStruct_D_01E89800, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3MessageBoxComponent_0032B530::UnkStruct_D_01E89800::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3MessageBoxComponent_0032B530::UnkStruct_D_01E89800, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MessageBoxComponent_0032B530[] = {
-    B3_NATIVE_ROW("Release__22CB3MessageBoxComponentFv", 0x0032B530u, 388u, b3gen_0032B530, matched),
+    B3_NATIVE_ROW_D("Release__22CB3MessageBoxComponentFv", 0x0032B530u, 388u, b3gen_0032B530, matched, b3direct_0032B530, "G:V"),
 };

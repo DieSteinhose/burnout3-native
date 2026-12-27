@@ -74,7 +74,7 @@ CGtV3d CB3VehicleDeform::GetPivotPos(EVirtualBoneIndex bone)
     }
     CGtV3d p = func_003E0590_inl6(this, i1, i2);
     const CGtV3d &mp = field_14->field_700[3].mPos;
-    ps2f a = func_003E0590_inl4(p.X(), field_14->field_700[3].mPos.X());
+    ps2f a = b3host::Seq{field_14->field_700[3].mPos.X(), p.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003E0590_inl4(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     ps2f x = func_003E0590_inl7(field_14->field_700[3].mRight.GetLength(), a) + (ps2f)field_14->field_700[3].mPos.X();
     p.SetX(x);
     p -= mp;
@@ -92,14 +92,15 @@ using namespace b3gen_GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E0590(b3host::gp<void> ret, b3host::gp<void> self, int a0) { *ret.cast<::GtMathPs2::CGtV3d>() = self.cast<b3gen_GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex::CB3VehicleDeform>()->GetPivotPos(static_cast<EVirtualBoneIndex>(a0)); }
+void b3direct_003E0590(const void* ret_d, const void* self_d, std::uint64_t a0_d) { b3host::hp ret{ret_d}; b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); *ret.cast<::GtMathPs2::CGtV3d>() = self.cast<b3gen_GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex::CB3VehicleDeform>()->GetPivotPos(static_cast<EVirtualBoneIndex>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex::CB3VehicleDeform::GetWindscreenPos(bool p0, bool p1) -> decltype(GetWindscreenPos(p0, p1)) { return b3host::call_guest<decltype(GetWindscreenPos(p0, p1))>(0x003E6FD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetWindscreenPos__16CB3VehicleDeformFbb
+inline auto b3gen_GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex::CB3VehicleDeform::GetWindscreenPos(bool p0, bool p1) -> decltype(GetWindscreenPos(p0, p1)) { return b3host::guest_fn<decltype(GetWindscreenPos(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003E6FD0u>::call(this, p0, p1); }   // GetWindscreenPos__16CB3VehicleDeformFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex[] = {
-    B3_NATIVE_ROW("GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex", 0x003E0590u, 496u, b3gen_003E0590, nonmatching),
+    B3_NATIVE_ROW_D("GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex", 0x003E0590u, 496u, b3gen_003E0590, nonmatching, b3direct_003E0590, "PGI:V"),
 };

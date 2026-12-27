@@ -79,3 +79,4 @@ using namespace b3gen_UpdateExplosionTrails__19CB3ExplosionManagerFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00399C30(b3host::gp<void> self, float a0) { self.cast<b3gen_UpdateExplosionTrails__19CB3ExplosionManagerFf::CB3ExplosionManager>()->UpdateExplosionTrails(ps2f(a0)); }
+void b3direct_00399C30(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_UpdateExplosionTrails__19CB3ExplosionManagerFf::CB3ExplosionManager>()->UpdateExplosionTrails(ps2f(a0)); }

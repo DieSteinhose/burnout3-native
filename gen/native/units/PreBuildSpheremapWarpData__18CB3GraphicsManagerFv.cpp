@@ -113,7 +113,7 @@ void CB3GraphicsManager::PreBuildSpheremapWarpData()
     CGtMatrix3x4 lRotationMatrix;
     CGtMatrix3x4 lTempMatrix;
     CGtMatrix3x4 lTemp;
-    lRotationMatrix = CreateRotationMatrix3x4(D_004B9DC0, 0.017453292f * krEnvmapRotateAngle.field_0);
+    lRotationMatrix = b3host::Seq{0.017453292f * krEnvmapRotateAngle.field_0, D_004B9DC0}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CreateRotationMatrix3x4(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     lTempMatrix = CreateRotationMatrix3x4(lRotationMatrix.mAt, 0.7853982f);
     lTemp = lRotationMatrix * lTempMatrix;
     CGtV3d lHalf(-0.5f, 0.5f, 0.0f);
@@ -201,9 +201,10 @@ using namespace b3gen_PreBuildSpheremapWarpData__18CB3GraphicsManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002298B0(b3host::gp<void> self) { self.cast<b3gen_PreBuildSpheremapWarpData__18CB3GraphicsManagerFv::CB3GraphicsManager>()->PreBuildSpheremapWarpData(); }
+void b3direct_002298B0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_PreBuildSpheremapWarpData__18CB3GraphicsManagerFv::CB3GraphicsManager>()->PreBuildSpheremapWarpData(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PreBuildSpheremapWarpData__18CB3GraphicsManagerFv[] = {
-    B3_NATIVE_ROW("PreBuildSpheremapWarpData__18CB3GraphicsManagerFv", 0x002298B0u, 6244u, b3gen_002298B0, nonmatching),
+    B3_NATIVE_ROW_D("PreBuildSpheremapWarpData__18CB3GraphicsManagerFv", 0x002298B0u, 6244u, b3gen_002298B0, nonmatching, b3direct_002298B0, "G:V"),
 };

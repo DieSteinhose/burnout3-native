@@ -47,9 +47,10 @@ using namespace b3gen_B3SoundTrafficManager_00276B00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::ps2_ulong b3gen_00276B00(b3host::gp<void> a0, bool a1) { return GetNextHornVariant__22CB3SoundTrafficManagerFb(a0.cast<UnkStruct_00276B00>(), a1); }
 static const bool b3reg_0_00276B00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00276B00 *, bool) -> decltype(GetNextHornVariant__22CB3SoundTrafficManagerFb(std::declval<UnkStruct_00276B00 *>(), std::declval<bool>()))>(&GetNextHornVariant__22CB3SoundTrafficManagerFb)), 0x00276B00u);   // native2: callback address
+std::uint64_t b3direct_00276B00(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(GetNextHornVariant__22CB3SoundTrafficManagerFb(a0.cast<UnkStruct_00276B00>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTrafficManager_00276B00[] = {
-    B3_NATIVE_ROW("GetNextHornVariant__22CB3SoundTrafficManagerFb", 0x00276B00u, 268u, b3gen_00276B00, matched),
+    B3_NATIVE_ROW_D("GetNextHornVariant__22CB3SoundTrafficManagerFb", 0x00276B00u, 268u, b3gen_00276B00, matched, b3direct_00276B00, "PI:I"),
 };

@@ -211,17 +211,18 @@ using namespace b3gen_func_0042B030;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0042B030(b3host::gp<void> a0, unsigned char a1, unsigned char a2) { return func_0042B030(a0.cast<UnkStruct_0042B030>(), a1, a2); }
 static const bool b3reg_0_0042B030 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0042B030 *, unsigned char, unsigned char) -> decltype(func_0042B030(std::declval<UnkStruct_0042B030 *>(), std::declval<unsigned char>(), std::declval<unsigned char>()))>(&func_0042B030)), 0x0042B030u);   // native2: callback address
+std::uint64_t b3direct_0042B030(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); const unsigned char a2 = b3host::detail::from_image<unsigned char>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_0042B030(a0.cast<UnkStruct_0042B030>(), a1, a2))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0042B030::CB3RaceCar::SetCarID(b3host::ps2_ulong p0) -> decltype(SetCarID(p0)) { return b3host::call_guest<decltype(SetCarID(p0))>(0x00151100u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetCarID__10CB3RaceCarFUl
-inline auto b3gen_func_0042B030::CGt2dScene::ConstructObject(int p0, b3gen_func_0042B030::CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::call_guest<decltype(ConstructObject(p0, p1))>(0x001D7580u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame
-inline auto b3gen_func_0042B030::CB3MenuComponentBase::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x003193A0u, b3host::ptr_arg(this)); }   // Prepare__20CB3MenuComponentBaseFv
-inline auto b3gen_func_0042B030::UnkStruct_0042B030_cam::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_this<decltype(vfunc_10())>(this, offsetof(b3gen_func_0042B030::UnkStruct_0042B030_cam, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
+inline auto b3gen_func_0042B030::CB3RaceCar::SetCarID(b3host::ps2_ulong p0) -> decltype(SetCarID(p0)) { return b3host::guest_fn<decltype(SetCarID(p0))(decltype(this), decltype(p0)), 0x00151100u>::call(this, p0); }   // SetCarID__10CB3RaceCarFUl
+inline auto b3gen_func_0042B030::CGt2dScene::ConstructObject(int p0, b3gen_func_0042B030::CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::guest_fn<decltype(ConstructObject(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001D7580u>::call(this, p0, p1); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame
+inline auto b3gen_func_0042B030::CB3MenuComponentBase::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x003193A0u>::call(this); }   // Prepare__20CB3MenuComponentBaseFv
+inline auto b3gen_func_0042B030::UnkStruct_0042B030_cam::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_direct<decltype(vfunc_10()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0042B030::UnkStruct_0042B030_cam, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0042B030[] = {
-    B3_NATIVE_ROW("func_0042B030", 0x0042B030u, 1080u, b3gen_0042B030, matched),
+    B3_NATIVE_ROW_D("func_0042B030", 0x0042B030u, 1080u, b3gen_0042B030, matched, b3direct_0042B030, "GII:I"),
 };

@@ -42,5 +42,7 @@ extern "C" void func_00289AF0(UnkStruct_00289AF0 *self, int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00289320(b3host::gp<void> self, float a0) { self.cast<CB3SoundGameModeManager>()->TriggerSpotDucker(ps2f(a0)); }
+void b3direct_00289320(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundGameModeManager>()->TriggerSpotDucker(ps2f(a0)); }
 void b3gen_00289AF0(b3host::gp<void> a0, int a1) { func_00289AF0(a0.cast<UnkStruct_00289AF0>(), a1); }
 static const bool b3reg_0_00289AF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00289AF0 *, int) -> decltype(func_00289AF0(std::declval<UnkStruct_00289AF0 *>(), std::declval<int>()))>(&func_00289AF0)), 0x00289AF0u);   // native2: callback address
+void b3direct_00289AF0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00289AF0(a0.cast<UnkStruct_00289AF0>(), a1); }

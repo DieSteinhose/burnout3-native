@@ -132,9 +132,10 @@ using namespace b3gen_B3OnePlayerStage_00134A20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00134A20(b3host::gp<void> a0) { Render__17CB3OnePlayerStageFv(a0.cast<UnkStruct_OPS>()); }
 static const bool b3reg_0_00134A20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_OPS *) -> decltype(Render__17CB3OnePlayerStageFv(std::declval<UnkStruct_OPS *>()))>(&Render__17CB3OnePlayerStageFv)), 0x00134A20u);   // native2: callback address
+void b3direct_00134A20(const void* a0_d) { b3host::hp a0{a0_d}; Render__17CB3OnePlayerStageFv(a0.cast<UnkStruct_OPS>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnePlayerStage_00134A20::UnkStruct_OPS_ui::vfunc_E8(int p0) -> decltype(vfunc_E8(p0)) { return b3host::vcall_this<decltype(vfunc_E8(p0))>(this, offsetof(b3gen_B3OnePlayerStage_00134A20::UnkStruct_OPS_ui, b3_vptr), 0xE8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xE8
-inline auto CGt2dFont::GetStringWidth(unsigned short const* p0) const -> decltype(GetStringWidth(p0)) { return b3host::call_guest<decltype(GetStringWidth(p0))>(0x001D8150u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetStringWidth__9CGt2dFontCFPCUs
+inline auto b3gen_B3OnePlayerStage_00134A20::UnkStruct_OPS_ui::vfunc_E8(int p0) -> decltype(vfunc_E8(p0)) { return b3host::vcall_direct<decltype(vfunc_E8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnePlayerStage_00134A20::UnkStruct_OPS_ui, b3_vptr), 0xE8u, p0); }   // T13 virtual, slot 0xE8
+inline auto CGt2dFont::GetStringWidth(unsigned short const* p0) const -> decltype(GetStringWidth(p0)) { return b3host::guest_fn<decltype(GetStringWidth(p0))(decltype(this), decltype(p0)), 0x001D8150u>::call(this, p0); }   // GetStringWidth__9CGt2dFontCFPCUs

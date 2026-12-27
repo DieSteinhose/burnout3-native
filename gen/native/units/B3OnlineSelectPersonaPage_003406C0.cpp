@@ -533,17 +533,18 @@ using namespace b3gen_B3OnlineSelectPersonaPage_003406C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003406C0(b3host::gp<void> self) { self.cast<b3gen_B3OnlineSelectPersonaPage_003406C0::CB3OnlineSelectPersonaPage>()->Update(); }
+void b3direct_003406C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineSelectPersonaPage_003406C0::CB3OnlineSelectPersonaPage>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_vc::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_vc, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_this<decltype(vfunc_58())>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
-inline auto b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby::vfunc_64() -> decltype(vfunc_64()) { return b3host::vcall_this<decltype(vfunc_64())>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby, b3_vptr), 0x64u); }   // T13 virtual, slot 0x64
-inline auto b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby::vfunc_94() -> decltype(vfunc_94()) { return b3host::vcall_this<decltype(vfunc_94())>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby, b3_vptr), 0x94u); }   // T13 virtual, slot 0x94
+inline auto b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_vc::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_vc, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_direct<decltype(vfunc_58()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
+inline auto b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby::vfunc_64() -> decltype(vfunc_64()) { return b3host::vcall_direct<decltype(vfunc_64()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby, b3_vptr), 0x64u); }   // T13 virtual, slot 0x64
+inline auto b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby::vfunc_94() -> decltype(vfunc_94()) { return b3host::vcall_direct<decltype(vfunc_94()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectPersonaPage_003406C0::UnkStruct_003406C0_lobby, b3_vptr), 0x94u); }   // T13 virtual, slot 0x94
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineSelectPersonaPage_003406C0[] = {
-    B3_NATIVE_ROW("Update__26CB3OnlineSelectPersonaPageFv", 0x003406C0u, 4644u, b3gen_003406C0, matched),
+    B3_NATIVE_ROW_D("Update__26CB3OnlineSelectPersonaPageFv", 0x003406C0u, 4644u, b3gen_003406C0, matched, b3direct_003406C0, "G:V"),
 };

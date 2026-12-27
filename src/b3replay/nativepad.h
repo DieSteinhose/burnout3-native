@@ -9,15 +9,31 @@
 //
 // Threads: the window thread calls handle() / poll_gamepads(); the game thread calls sample(). Both under one mutex;
 // the steering ramp advances on the game thread (dt = its VBlank period), so it follows game time, not frame rate.
+// padstall (2026-12-14, Windows only; B3_PAD_THREAD=0: as before): SDL's joystick update runs every driver's Detect under
+// its joystick lock, and on Windows a device change makes it enumerate DirectInput (IDirectInput8::EnumDevices: ~117 ms
+// on a test PC, every call) -- inside SDL_PumpEvents, so the window's events stalled (193 / 154 / 123 ms as that PC's
+// Xbox pad connected). There a pad thread owns SDL's gamepads: SDL_HINT_AUTO_UPDATE_JOYSTICKS 0 (SDL_PumpEvents no longer
+// updates them), and one step per window frame (poll_gamepads signals it, never waits) runs SDL_UpdateJoysticks, the
+// gamepad events the window thread queued (handle), the poll (state, rumble, triggers, gyro). The window thread makes
+// no SDL gamepad call; the reopen (TRIGGER RUMBLE) and the release at the end run with the thread parked / stopped.
+// padinit (2026-12-18, an RTX window check: a device removed froze the window ~1 s, SDL's HIDAPI device window -- registered
+// for every device interface -- taking 500 ms of it on the window's thread): the pad thread also starts SDL's gamepad
+// subsystem (its drivers' device windows are then its own: Windows sends their WM_DEVICECHANGE there, and SDL pumps them
+// in SDL_UpdateJoysticks), restarts it for TRIGGER RUMBLE (pt_reopen_) and quits it as it ends.
 // Viewer keys stay usable with Ctrl / Cmd (input_keys_sdl.h leaves those to the window).
 #ifndef B3REPLAY_NATIVEPAD_H
 #define B3REPLAY_NATIVEPAD_H
 
+#include <string>
 #include <algorithm>
 #include <array>
+#include <bitset>
 #include <atomic>
 #include <cstdint>
+#include <condition_variable>
+#include <cstdlib>
 #include <mutex>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -35,6 +51,7 @@ namespace b3replay {
 class NativePad {
 public:
     static NativePad& instance();
+    ~NativePad();
 
     // --native-pad: on (opens the SDL gamepad subsystem; call on the window thread after SDL_Init)
     void enable();
@@ -42,8 +59,11 @@ public:
 
     // Window thread: one event; true if the pad used it (keys, focus loss, gamepads coming and going).
     bool handle(const SDL_Event& e);
-    // Window thread, once per frame: the open gamepads' state -> their merged report.
+    // Window thread, once per frame: the open gamepads' state -> their merged report (padstall: the pad thread's step)
     void poll_gamepads();
+    // padstall: the pad thread stopped and joined (window thread; before SDL_Quit; release_pads does it too). Nothing
+    // without one (other systems, B3_PAD_THREAD=0)
+    void stop_pad_thread();
 
     // Game thread: the report for this VBlank (keys composed with the gamepads); the ramp advances by dt seconds.
     std::array<std::uint8_t, 32> sample(float dt);
@@ -132,6 +152,11 @@ public:
     void set_trigger_game(int port, const b3native::pad::TriggerGame& g);
     // pad1: the pads as they were before the game (window thread, when the window closes): triggers free, sensors off
     void release_pads();
+    // issue #16 (window thread, from the settings): TRIGGER RUMBLE's controller path on Windows (b3port/trigger_rumble.h).
+    // The first call notes the start's (its hints were set before SDL_Init); a change sets the hints (or puts them back)
+    // and opens the controllers again through SDL's gamepad subsystem, each pad keeping its player's seat (input_keys.h
+    // match_pads / PadSeats::rekey). Nothing on other systems (B3NATIVE_PAD_REOPEN_TEST=1: there too, a check aid).
+    void set_trigger_path(bool rumble_triggers);
     // mac5: the device the prompts show (the button prompts, the video skip hint): the last one used -- a key press, a
     // gamepad's button, a gamepad connected, or a stick / trigger held past half way (prompts.h PromptDeviceTracker:
     // its hysteresis); the PlayStation's (the game's own prompts) until any input. A gamepad's kind is the label SDL
@@ -177,6 +202,16 @@ public:
     // (b3r_race_time_page); while it is, the TIME OF DAY action's key and chord (PortAction::RaceTime) are taken from the
     // game's input (the game sees none of them) and each press is counted for native_play (b3r_race_time_presses)
     void set_race_time_page(bool up) { race_page_.store(up); }
+    // online waiting room (live test 2026-12-13): on a keyboard Esc reads as "back", not Start: there Enter is
+    // Start for the host (2; a joiner 1: Enter stays Cross) and Esc the room's OPTIONS (Circle); 0 elsewhere
+    void set_room_keys(int mode) { room_keys_.store(mode); }
+    static constexpr int kTitleKeys = 7;   // the title screen: Enter and Space are its Start
+    int take_results_esc() { return results_esc_.exchange(0); }   // [menus hook] (RESULTS' Esc presses, mode 5)
+    int take_results_t() { return results_t_.exchange(0); }       // [menus hook] (RESULTS' T presses, mode 5)
+    int take_room_space() { return room_space_.exchange(0); }     // [menus hook] (the host's Space in the ROOM, mode 2: ours)
+    int take_room_t() { return room_t_.exchange(0); }             // [menus hook] (the keyboard's T in the ROOM, modes 1 / 2: ours)
+    int take_room_esc() { return room_esc_.exchange(0); }         // roominput: the keyboard's Esc in the ROOM (modes 1 / 2): its Leave
+    int take_results_pad_chat() { return results_pad_chat_.exchange(0); }   // [menus hook] (a pad's R1 on RESULTS, mode 5)
     int take_race_time_presses() { return race_presses_.exchange(0); }
     // paintsel (tools/native/paint_select.h): native_play says each VBlank whether SELECT CAR takes input and whose page it
     // is (b3r_paint_page: 0 / 1, -1 none). While it is, the CAR PAINT PANEL action's key (PortAction::PaintPanel, P) and
@@ -197,6 +232,7 @@ public:
     }
     // replayview: REPLAY presses (key and pad) since the last call; native_play acts on them on a results page or in a replay
     int take_replay_presses() { return replay_presses_.exchange(0); }
+    int take_records_presses() { return records_presses_.exchange(0); }   // records3: RECORDS BOARD presses
     // replaycams: native_play says each VBlank whether the game's replay is being watched (replay_view.h showing(), from
     // the request to the leave): the replay viewer's five bindings are taken out of the game's input only then (the
     // game's own state, not the renderer's ticks, which lag: a results page after a leave gets its D-pad and Start)
@@ -222,14 +258,31 @@ public:
     // window's text input (SDL_StartTextInput) feeds take_text, Backspace / Enter come as 8 / 10, and the keys that type
     // (letters, digits, space, punctuation, Shift, Backspace, Enter) no longer press pad buttons; arrows, Escape, Tab and
     // the rest still do. type(): scripted text (b3r_pad_text).
-    void set_text_mode(bool on) { text_mode_.store(on); }
-    bool text_mode() const { return text_mode_.load(); }
+    // (2: the port's own text entry, online's code keypad: Esc is typed as 27 there, its Back, instead of the pad's
+    // Start: the keys that would be Back on a keyboard type letters)
+    void set_text_mode(int on) { text_mode_.store(on); }
+    bool text_mode() const { return text_mode_.load() != 0; }
     // settingsui: a key that types while the game's keyboard is up (a letter, a digit, Enter ...: not a shortcut then);
     // the window's shortcuts check it first (a shortcut rebound to a letter does not fire while a name is typed)
     bool typing(std::uint16_t scancode, unsigned sdl_mod) const;
     void sync_text_input(SDL_Window* w);   // window thread, once per frame: SDL's text input follows the mode
     void type(const char* utf8);
     int take_text(char* out, int max);
+    // online: what a paste types (the clipboard's printable ASCII, line breaks as spaces, trimmed)
+    static std::string paste_text(const char* clip);
+    // online: text for the clipboard, from the game's thread; set on the window's thread (poll_gamepads)
+    void set_clipboard(const std::string& t) { std::lock_guard<std::mutex> l(mu_); clip_out_ = t; clip_pending_ = true; }
+    // online keypad's PASTE: the clipboard typed, as Ctrl+V does (read on the window's thread at its next poll)
+    void request_paste() {
+        if (const char* test = std::getenv("B3NATIVE_TEST_CLIPBOARD")) { type(paste_text(test).c_str()); return; }   // (checks: no window)
+        std::lock_guard<std::mutex> l(mu_);
+        paste_pending_ = true;
+    }
+private:
+    bool script_ctrl_ = false;   // a script's Ctrl held (its Ctrl+V: a paste)
+    std::string clip_out_;
+    bool clip_pending_ = false, paste_pending_ = false;
+public:
 
 private:
     std::array<std::uint8_t, 32> last_{};
@@ -265,6 +318,8 @@ private:
     std::atomic<std::uint64_t> port_pad_edges_{0};
     // party1 (tools/native/party_modes.h): PARTY MODES' buttons -- MOON JUMP's held keys and chord, CRASH / AI DRIVER presses
     std::atomic<int> party_moon_keys_{0}, party_crash_{0}, party_ai_{0};
+    std::bitset<512> party_moon_held_;   // MOON JUMP's keys held (party_moon_keys_ their count; under party_moon_m_)
+    std::mutex party_moon_m_;
     std::atomic<bool> party_moon_pad_{false};
     bool party_pad_prev_[3] = {};
     bool replay_pad_prev_[5] = {};   // replaycams
@@ -273,14 +328,26 @@ private:
     void party_key(std::uint16_t scancode, bool down);
     std::vector<std::uint32_t> hd_presses_;   // hdkey (under mu_)
     std::atomic<bool> race_page_{false};      // todrace
+    std::atomic<int> room_keys_{0};           // (set_room_keys)
+    std::atomic<int> results_esc_{0};         // [menus hook] (RESULTS' Esc, room keys mode 5: ours, not the page's)
+    std::atomic<int> results_t_{0};           // [menus hook] (RESULTS' T, the chat)
+    std::atomic<int> room_space_{0};          // [menus hook] (the host's Space in the ROOM: our Start)
+    bool results_tri_ = false;                // [menus hook] (RESULTS: a pad's Triangle held last sample -- its edge is Leave)
+    bool results_r1_ = false;                 // [menus hook] (and its R1: the chat keyboard)
+    std::atomic<int> room_t_{0};              // [menus hook] (the keyboard's T in the ROOM)
+    std::atomic<int> room_esc_{0};            // roominput (the keyboard's Esc in the ROOM: its Leave)
+    std::atomic<int> results_pad_chat_{0};    // [menus hook] (a pad's R1 on RESULTS)
+    std::uint16_t room_key(std::uint16_t sc, bool down, bool plain);   // (the room's Enter / Esc translation)
+    std::pair<std::uint16_t, std::uint16_t> room_swapped_[4] = {};   // (a translated key down: its key, the key it was taken as)
     std::atomic<int> race_presses_{0};
     b3native::input::PageChord race_chord_;   // todrace: the chord's withholding, kept until released (under mu_)
     bool race_keys_safe_ = true, race_pad_safe_ = true;   // todrace: the bindings take nothing the pages read (under mu_)
     void race_time_press(const char* by);
     std::atomic<int> paint_page_{-1}, paint_presses_{0};   // paintsel
     std::atomic<int> shift_up_presses_{0}, shift_down_presses_{0};   // gearbox
-    bool shift_up_prev_ = false, shift_down_prev_ = false, replay_prev_ = false;
+    bool shift_up_prev_ = false, shift_down_prev_ = false, replay_prev_ = false, records_prev_ = false;
     std::atomic<int> replay_presses_{0};   // replayview
+    std::atomic<int> records_presses_{0};  // records3
     std::atomic<bool> replay_showing_{false};   // replaycams (set_replay_showing)
     void shift_press(bool up, const char* by);
     bool paint_keys_safe_ = true;                           // paintsel: its key is none SELECT CAR reads (under mu_)
@@ -308,7 +375,7 @@ private:
     bool test_replay_prev_[5] = {};   // replaycams: the scripted test pad's presses
     void pad_used(SDL_JoystickID id);              // (mu_ held)
     bool keyboard_used_ = false;
-    std::atomic<bool> text_mode_{false};   // mac5
+    std::atomic<int> text_mode_{0};   // mac5 (2: the port's own text entry)
     bool composing_ = false;     // settingsui: an input method's composition is open (its Enter commits it, not Done)
     double committed_at_ = -1;   // ... and when one was last committed (the Enter that did it may come just after)
     bool text_started_ = false;            // (window thread)
@@ -327,6 +394,8 @@ private:
         std::uint64_t at = 0;
     };
     std::vector<Rumbling> rumbling_;       // (window thread) what each pad was last given
+    int trigger_path_ = -1;                // issue #16 (window thread): the controller path in use (1 RawInput), -1 not yet noted
+    void reopen_pads(bool rawinput);       // issue #16 (window thread)
     void give_rumble(const std::vector<std::pair<SDL_Gamepad*, int>>& pads);   // (window thread)
     // pad1: gyro steering (per pad: its sensors and steering state) and adaptive triggers (what each pad was given)
     struct Motion {
@@ -346,6 +415,30 @@ private:
     std::atomic<bool> triggers_on_{false};
     std::atomic<int> triggers_strength_{100};
     void give_triggers(const std::vector<std::pair<SDL_Gamepad*, int>>& pads);   // (window thread)
+    void poll_now();                       // the poll (the window thread, or padstall's pad thread)
+    bool handle_pad_event(const SDL_Event& e);   // a gamepad event (the window thread, or padstall's pad thread)
+    // padstall (Windows): the pad thread (pt_: under pt_mu_)
+    bool threaded_ = false;
+    std::thread pad_thread_;
+    std::mutex pt_mu_;
+    std::condition_variable pt_cv_;
+    bool pt_step_ = false, pt_quit_ = false, pt_park_ = false, pt_parked_ = false;
+    std::vector<SDL_Event> pt_events_;
+    void pad_thread_main();
+    void park(bool on);                    // window thread: the pad thread parked (true: waits until it is) / resumed
+    bool pt_abandon_ = false;              // padinit: the process ending without release_pads: no SDL call at the thread's end
+    int pt_reopen_ = -1;                   // padinit: a TRIGGER RUMBLE restart for the pad thread (0 / 1: rawinput), -1 none
+    void free_pads();                      // the pads' effects off and sensors off (release_pads without stopping the thread)
+    static bool pad_thread_wanted() {      // padstall / padinit: Windows, unless B3_PAD_THREAD=0
+#ifdef _WIN32
+        static const bool want = [] { const char* e = std::getenv("B3_PAD_THREAD"); return !(e && e[0] == '0'); }();
+        return want;
+#else
+        return false;
+#endif
+    }
+    // the race-start timings (padstall: logged over 5 ms): a pad's open, its first trigger rumble
+    std::uint64_t first_trigger_rumble_logged_ = 0;
 };
 
 }  // namespace b3replay

@@ -58,15 +58,16 @@ using namespace b3gen_func_00420D60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00420D60(b3host::gp<void> a0) { StartFormat__24CB3MemCardControllerBaseFv(a0.cast<void>()); }
 static const bool b3reg_0_00420D60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(StartFormat__24CB3MemCardControllerBaseFv(std::declval<void *>()))>(&StartFormat__24CB3MemCardControllerBaseFv)), 0x00420D60u);   // native2: callback address
+void b3direct_00420D60(const void* a0_d) { b3host::hp a0{a0_d}; StartFormat__24CB3MemCardControllerBaseFv(a0.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_D_01ECD950::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(UnkStruct_D_01ECD950, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto UnkStruct_D_01ECD950::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_1C(p0, p1))>(this, offsetof(UnkStruct_D_01ECD950, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x1C
+inline auto UnkStruct_D_01ECD950::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(UnkStruct_D_01ECD950, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto UnkStruct_D_01ECD950::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_1C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(UnkStruct_D_01ECD950, b3_vptr), 0x1Cu, p0, p1); }   // T13 virtual, slot 0x1C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00420D60[] = {
-    B3_NATIVE_ROW("StartFormat__24CB3MemCardControllerBaseFv", 0x00420D60u, 192u, b3gen_00420D60, matched),
+    B3_NATIVE_ROW_D("StartFormat__24CB3MemCardControllerBaseFv", 0x00420D60u, 192u, b3gen_00420D60, matched, b3direct_00420D60, "P:V"),
 };

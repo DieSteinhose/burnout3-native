@@ -99,15 +99,16 @@ using namespace b3gen_B3SoundGameModeManager_00289A50;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00289A50(b3host::gp<void> self) { self.cast<b3gen_B3SoundGameModeManager_00289A50::CB3SoundGameModeManager>()->StartTakedownPitcher(); }
+void b3direct_00289A50(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundGameModeManager_00289A50::CB3SoundGameModeManager>()->StartTakedownPitcher(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundGameModeManager_00289A50::CGtSoundRealVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00385680u, b3host::ptr_arg(this)); }   // Stop__17CGtSoundRealVoiceFv
-inline auto b3gen_B3SoundGameModeManager_00289A50::CGtSoundVoiceManager::TriggerRealVoice(b3gen_B3SoundGameModeManager_00289A50::CGtSoundVoiceParams const* p0) -> decltype(TriggerRealVoice(p0)) { return b3host::call_guest<decltype(TriggerRealVoice(p0))>(0x00388BD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerRealVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundGameModeManager_00289A50::CGtSoundRealVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00385680u>::call(this); }   // Stop__17CGtSoundRealVoiceFv
+inline auto b3gen_B3SoundGameModeManager_00289A50::CGtSoundVoiceManager::TriggerRealVoice(b3gen_B3SoundGameModeManager_00289A50::CGtSoundVoiceParams const* p0) -> decltype(TriggerRealVoice(p0)) { return b3host::guest_fn<decltype(TriggerRealVoice(p0))(decltype(this), decltype(p0)), 0x00388BD0u>::call(this, p0); }   // TriggerRealVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundGameModeManager_00289A50[] = {
-    B3_NATIVE_ROW("StartTakedownPitcher__23CB3SoundGameModeManagerFv", 0x00289A50u, 156u, b3gen_00289A50, matched),
+    B3_NATIVE_ROW_D("StartTakedownPitcher__23CB3SoundGameModeManagerFv", 0x00289A50u, 156u, b3gen_00289A50, matched, b3direct_00289A50, "G:V"),
 };

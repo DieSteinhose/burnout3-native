@@ -54,9 +54,10 @@ using namespace b3gen_B3SoundESMManager_002FAE90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002FAE90(b3host::gp<void> self, bool a0) { return b3host::gp<void>(self.cast<b3gen_B3SoundESMManager_002FAE90::CB3SoundESMManager>()->RequestESM(a0)); }
+const void* b3direct_002FAE90(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::hptr(self.cast<b3gen_B3SoundESMManager_002FAE90::CB3SoundESMManager>()->RequestESM(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESMManager_002FAE90[] = {
-    B3_NATIVE_ROW("RequestESM__18CB3SoundESMManagerFb", 0x002FAE90u, 152u, b3gen_002FAE90, matched),
+    B3_NATIVE_ROW_D("RequestESM__18CB3SoundESMManagerFb", 0x002FAE90u, 152u, b3gen_002FAE90, matched, b3direct_002FAE90, "GI:P"),
 };

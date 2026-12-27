@@ -113,11 +113,17 @@ struct Builder {
             else { rear(1, r.tail); rear(2, r.brake); }
         } else if (b & 0x10) group(2, k.light[2], mul(0.75f, size));
         else if (b & 0x08) group(1, k.light[3], mul(0.5f, size));
+        // (tcfix's hazard lights, TRAFFIC CHECK Revenge's uncheckable traffic, are these indicators, both sides at once)
+        const float ind = mul(0.5f, size);
         for (int g : {5, 6}) {
             if (!(b & (g == 5 ? 0x20 : 0x40))) continue;
-            if (rear_red) group_red(g, k.light[4], k.light[3], mul(0.5f, size));
-            else group(g, k.light[4], mul(0.5f, size));
+            if (rear_red) group_red(g, k.light[4], k.light[3], ind);
+            else group(g, k.light[4], ind);
         }
+        // tcfix: hazard lights on a vehicle with no indicator lamps (a trailer): its tail and head lamps blink in the indicators'
+        // colour instead (drawn only)
+        if (v.corona.hazard && t->group[5].empty() && t->group[6].empty())
+            for (int g : {1, 2, 0}) group(g, k.light[4], ind);
         if (b & 0x80) group(4, k.light[5], mul(0.5f, size));
     }
     // func_00257230 [C asm; L draft fix2]: the boost glow
@@ -400,7 +406,7 @@ void Coronas::emit(b3gfx::Device& dev, int a, b3gfx::TextureId tex, std::vector<
         d.blend_fix = 1.0f;                   // FIX 0x80
         d.clamp_uv = true;
         d.night_glow = true;                  // night mode: lights stay bright
-        out.push_back(d);
+        out.push_back(std::move(d));   // allocs (P3): moved, not copied
     }
 }
 

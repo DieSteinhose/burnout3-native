@@ -352,15 +352,16 @@ using namespace b3gen_CalcSpeed__15CB3TrafficParamFibb;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00161B50(b3host::gp<void> self, int a0, bool a1, bool a2) { self.cast<b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3TrafficParam>()->CalcSpeed(a0, a1, a2); }
+void b3direct_00161B50(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); const bool a2 = b3host::detail::from_image<bool>(a2_d); self.cast<b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3TrafficParam>()->CalcSpeed(a0, a1, a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3TrafficParam::CalcFormationSpeedChange() -> decltype(CalcFormationSpeedChange()) { return b3host::call_guest<decltype(CalcFormationSpeedChange())>(0x001605C0u, b3host::ptr_arg(this)); }   // CalcFormationSpeedChange__15CB3TrafficParamFv
-inline auto b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3PhysicsManager::InduceTrafficVehicleCrash(b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3TrafficVehicle* p0, b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3VehiclePhysics* p1, bool p2) -> decltype(InduceTrafficVehicleCrash(p0, p1, p2)) { return b3host::call_guest<decltype(InduceTrafficVehicleCrash(p0, p1, p2))>(0x001B82F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // InduceTrafficVehicleCrash__17CB3PhysicsManagerFP17CB3TrafficVehicleP17CB3VehiclePhysicsb
+inline auto b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3TrafficParam::CalcFormationSpeedChange() -> decltype(CalcFormationSpeedChange()) { return b3host::guest_fn<decltype(CalcFormationSpeedChange())(decltype(this)), 0x001605C0u>::call(this); }   // CalcFormationSpeedChange__15CB3TrafficParamFv
+inline auto b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3PhysicsManager::InduceTrafficVehicleCrash(b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3TrafficVehicle* p0, b3gen_CalcSpeed__15CB3TrafficParamFibb::CB3VehiclePhysics* p1, bool p2) -> decltype(InduceTrafficVehicleCrash(p0, p1, p2)) { return b3host::guest_fn<decltype(InduceTrafficVehicleCrash(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x001B82F0u>::call(this, p0, p1, p2); }   // InduceTrafficVehicleCrash__17CB3PhysicsManagerFP17CB3TrafficVehicleP17CB3VehiclePhysicsb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CalcSpeed__15CB3TrafficParamFibb[] = {
-    B3_NATIVE_ROW("CalcSpeed__15CB3TrafficParamFibb", 0x00161B50u, 4240u, b3gen_00161B50, nonmatching),
+    B3_NATIVE_ROW_D("CalcSpeed__15CB3TrafficParamFibb", 0x00161B50u, 4240u, b3gen_00161B50, nonmatching, b3direct_00161B50, "GIII:V"),
 };

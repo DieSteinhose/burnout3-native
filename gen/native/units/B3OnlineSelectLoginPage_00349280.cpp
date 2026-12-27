@@ -212,18 +212,19 @@ using namespace b3gen_B3OnlineSelectLoginPage_00349280;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00349280(b3host::gp<void> self) { self.cast<b3gen_B3OnlineSelectLoginPage_00349280::CB3OnlineSelectLoginPage>()->PrepareSelectLoginControls(); }
+void b3direct_00349280(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineSelectLoginPage_00349280::CB3OnlineSelectLoginPage>()->PrepareSelectLoginControls(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E89518::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E89518, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E89544::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E89544, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E8961C::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E8961C, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E8D4F0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E8D4F0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E89518::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E89518, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E89544::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E89544, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E8961C::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E8961C, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E8D4F0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineSelectLoginPage_00349280::UnkStruct_D_01E8D4F0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineSelectLoginPage_00349280[] = {
-    B3_NATIVE_ROW("PrepareSelectLoginControls__24CB3OnlineSelectLoginPageFv", 0x00349280u, 568u, b3gen_00349280, matched),
+    B3_NATIVE_ROW_D("PrepareSelectLoginControls__24CB3OnlineSelectLoginPageFv", 0x00349280u, 568u, b3gen_00349280, matched, b3direct_00349280, "G:V"),
 };

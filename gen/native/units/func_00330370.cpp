@@ -389,24 +389,25 @@ using namespace b3gen_func_00330370;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00330370(b3host::gp<void> a0) { func_00330370(a0.cast<CB3AIAggressionBehaviour>()); }
 static const bool b3reg_0_00330370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3AIAggressionBehaviour *) -> decltype(func_00330370(std::declval<CB3AIAggressionBehaviour *>()))>(&func_00330370)), 0x00330370u);   // native2: callback address
+void b3direct_00330370(const void* a0_d) { b3host::hp a0{a0_d}; func_00330370(a0.cast<CB3AIAggressionBehaviour>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::FindTarget() -> decltype(FindTarget()) { return b3host::call_guest<decltype(FindTarget())>(0x0032FF80u, b3host::ptr_arg(this)); }   // FindTarget__24CB3AIAggressionBehaviourFv
-inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::UpdateSlam() -> decltype(UpdateSlam()) { return b3host::call_guest<decltype(UpdateSlam())>(0x0032FB30u, b3host::ptr_arg(this)); }   // UpdateSlam__24CB3AIAggressionBehaviourFv
-inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::MoveToTarget() -> decltype(MoveToTarget()) { return b3host::call_guest<decltype(MoveToTarget())>(0x0032F840u, b3host::ptr_arg(this)); }   // MoveToTarget__24CB3AIAggressionBehaviourFv
-inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::StopAttacking(bool p0, bool p1) -> decltype(StopAttacking(p0, p1)) { return b3host::call_guest<decltype(StopAttacking(p0, p1))>(0x0032F550u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // StopAttacking__24CB3AIAggressionBehaviourFbb
-inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::UpdateAggressiveHornBlast() -> decltype(UpdateAggressiveHornBlast()) { return b3host::call_guest<decltype(UpdateAggressiveHornBlast())>(0x0032EE00u, b3host::ptr_arg(this)); }   // UpdateAggressiveHornBlast__24CB3AIAggressionBehaviourFv
-inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::CanSlam() -> decltype(CanSlam()) { return b3host::call_guest<decltype(CanSlam())>(0x0032FD90u, b3host::ptr_arg(this)); }   // CanSlam__24CB3AIAggressionBehaviourFv
-inline auto b3gen_func_00330370::CB3AICar::CalcSeparationAlongTrack(b3gen_func_00330370::CB3RaceCar* p0) -> decltype(CalcSeparationAlongTrack(p0)) { return b3host::call_guest<decltype(CalcSeparationAlongTrack(p0))>(0x001419F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CalcSeparationAlongTrack__8CB3AICarFP10CB3RaceCar
-inline auto b3gen_func_00330370::CB3AICar::CalcSeparationAcrossTrack(b3gen_func_00330370::CB3RaceCar* p0) -> decltype(CalcSeparationAcrossTrack(p0)) { return b3host::call_guest<decltype(CalcSeparationAcrossTrack(p0))>(0x00141AE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CalcSeparationAcrossTrack__8CB3AICarFP10CB3RaceCar
-inline auto b3gen_func_00330370::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::call_guest<decltype(WasSlammedWithinTime(p0))>(0x00156170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // WasSlammedWithinTime__8CB3ScoreFf
-inline auto b3gen_func_00330370::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::call_guest<decltype(GetTotalRaceDistFromAILaneStart())>(0x0015AC00u, b3host::ptr_arg(this)); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
-inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::CanStickySpeedMatch() const -> decltype(CanStickySpeedMatch()) { return b3host::call_guest<decltype(CanStickySpeedMatch())>(0x0032F0D0u, b3host::ptr_arg(this)); }   // CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv
+inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::FindTarget() -> decltype(FindTarget()) { return b3host::guest_fn<decltype(FindTarget())(decltype(this)), 0x0032FF80u>::call(this); }   // FindTarget__24CB3AIAggressionBehaviourFv
+inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::UpdateSlam() -> decltype(UpdateSlam()) { return b3host::guest_fn<decltype(UpdateSlam())(decltype(this)), 0x0032FB30u>::call(this); }   // UpdateSlam__24CB3AIAggressionBehaviourFv
+inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::MoveToTarget() -> decltype(MoveToTarget()) { return b3host::guest_fn<decltype(MoveToTarget())(decltype(this)), 0x0032F840u>::call(this); }   // MoveToTarget__24CB3AIAggressionBehaviourFv
+inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::StopAttacking(bool p0, bool p1) -> decltype(StopAttacking(p0, p1)) { return b3host::guest_fn<decltype(StopAttacking(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0032F550u>::call(this, p0, p1); }   // StopAttacking__24CB3AIAggressionBehaviourFbb
+inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::UpdateAggressiveHornBlast() -> decltype(UpdateAggressiveHornBlast()) { return b3host::guest_fn<decltype(UpdateAggressiveHornBlast())(decltype(this)), 0x0032EE00u>::call(this); }   // UpdateAggressiveHornBlast__24CB3AIAggressionBehaviourFv
+inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::CanSlam() -> decltype(CanSlam()) { return b3host::guest_fn<decltype(CanSlam())(decltype(this)), 0x0032FD90u>::call(this); }   // CanSlam__24CB3AIAggressionBehaviourFv
+inline auto b3gen_func_00330370::CB3AICar::CalcSeparationAlongTrack(b3gen_func_00330370::CB3RaceCar* p0) -> decltype(CalcSeparationAlongTrack(p0)) { return b3host::guest_fn<decltype(CalcSeparationAlongTrack(p0))(decltype(this), decltype(p0)), 0x001419F0u>::call(this, p0); }   // CalcSeparationAlongTrack__8CB3AICarFP10CB3RaceCar
+inline auto b3gen_func_00330370::CB3AICar::CalcSeparationAcrossTrack(b3gen_func_00330370::CB3RaceCar* p0) -> decltype(CalcSeparationAcrossTrack(p0)) { return b3host::guest_fn<decltype(CalcSeparationAcrossTrack(p0))(decltype(this), decltype(p0)), 0x00141AE0u>::call(this, p0); }   // CalcSeparationAcrossTrack__8CB3AICarFP10CB3RaceCar
+inline auto b3gen_func_00330370::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::guest_fn<decltype(WasSlammedWithinTime(p0))(decltype(this), decltype(p0)), 0x00156170u>::call(this, p0); }   // WasSlammedWithinTime__8CB3ScoreFf
+inline auto b3gen_func_00330370::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::guest_fn<decltype(GetTotalRaceDistFromAILaneStart())(decltype(this)), 0x0015AC00u>::call(this); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
+inline auto b3gen_func_00330370::CB3AIAggressionBehaviour::CanStickySpeedMatch() const -> decltype(CanStickySpeedMatch()) { return b3host::guest_fn<decltype(CanStickySpeedMatch())(decltype(this)), 0x0032F0D0u>::call(this); }   // CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00330370[] = {
-    B3_NATIVE_ROW("func_00330370", 0x00330370u, 6068u, b3gen_00330370, nonmatching),
+    B3_NATIVE_ROW_D("func_00330370", 0x00330370u, 6068u, b3gen_00330370, nonmatching, b3direct_00330370, "G:V"),
 };

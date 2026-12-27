@@ -34,9 +34,10 @@ using namespace b3gen_B3BehaviourRaceCarFollow_002E3420;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E3420(b3host::gp<void> self) { self.cast<b3gen_B3BehaviourRaceCarFollow_002E3420::CB3BehaviourRaceCarFollow>()->Destruct(); }
+void b3direct_002E3420(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3BehaviourRaceCarFollow_002E3420::CB3BehaviourRaceCarFollow>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3BehaviourRaceCarFollow_002E3420::CB3CameraAttribsCar::Release(b3host::ps2_ulong p0) -> decltype(Release(p0)) { return b3host::call_guest<decltype(Release(p0))>(0x002F8AA0u, b3host::stub_arg<decltype(p0)>(p0)); }   // Release__19CB3CameraAttribsCarFUl
+inline auto b3gen_B3BehaviourRaceCarFollow_002E3420::CB3CameraAttribsCar::Release(b3host::ps2_ulong p0) -> decltype(Release(p0)) { return b3host::guest_fn<decltype(Release(p0))(decltype(p0)), 0x002F8AA0u>::call(p0); }   // Release__19CB3CameraAttribsCarFUl
 static const bool b3reg_1_002F8AA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_B3BehaviourRaceCarFollow_002E3420::CB3CameraAttribsCar::Release(std::declval<b3host::ps2_ulong>()))>(&b3gen_B3BehaviourRaceCarFollow_002E3420::CB3CameraAttribsCar::Release)), 0x002F8AA0u);   // native2: callback address

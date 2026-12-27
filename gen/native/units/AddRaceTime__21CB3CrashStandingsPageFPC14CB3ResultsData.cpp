@@ -200,14 +200,15 @@ using namespace b3gen_AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003C0430(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData::CB3CrashStandingsPage>()->AddRaceTime(a0.cast<const CB3ResultsData>()); }
+void b3direct_003C0430(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData::CB3CrashStandingsPage>()->AddRaceTime(a0.cast<const CB3ResultsData>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData::UnkStruct_D_01E8D450::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData::UnkStruct_D_01E8D450, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData::UnkStruct_D_01E8D450::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData::UnkStruct_D_01E8D450, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData[] = {
-    B3_NATIVE_ROW("AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData", 0x003C0430u, 1096u, b3gen_003C0430, nonmatching),
+    B3_NATIVE_ROW_D("AddRaceTime__21CB3CrashStandingsPageFPC14CB3ResultsData", 0x003C0430u, 1096u, b3gen_003C0430, nonmatching, b3direct_003C0430, "GP:V"),
 };

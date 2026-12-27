@@ -73,9 +73,9 @@ public:
 void CB3CollidingBody::SetRealisticMomentsOfInertia()
 {
     CGtV3d lInertia;                     // [C] unset before the lane writes (retail reads its stack home)
-    ps2f x = GtMath::Max(field_1D0.X(), -field_1E0.X());
-    ps2f y = GtMath::Max(field_1D0.Y(), -field_1E0.Y());
-    ps2f z = GtMath::Max(field_1D0.Z(), -field_1E0.Z());
+    ps2f x = b3host::Seq{-field_1E0.X(), field_1D0.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    ps2f y = b3host::Seq{-field_1E0.Y(), field_1D0.Y()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+    ps2f z = b3host::Seq{-field_1E0.Z(), field_1D0.Z()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     ps2f lrXPlaneSquared = x * x;
     ps2f lrYPlaneSquared = y * y;
     ps2f lrZPlaneSquared = z * z;
@@ -107,9 +107,10 @@ using namespace b3gen_SetRealisticMomentsOfInertia__16CB3CollidingBodyFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AC0A0(b3host::gp<void> self) { self.cast<b3gen_SetRealisticMomentsOfInertia__16CB3CollidingBodyFv::CB3CollidingBody>()->SetRealisticMomentsOfInertia(); }
+void b3direct_001AC0A0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_SetRealisticMomentsOfInertia__16CB3CollidingBodyFv::CB3CollidingBody>()->SetRealisticMomentsOfInertia(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetRealisticMomentsOfInertia__16CB3CollidingBodyFv[] = {
-    B3_NATIVE_ROW("SetRealisticMomentsOfInertia__16CB3CollidingBodyFv", 0x001AC0A0u, 944u, b3gen_001AC0A0, nonmatching),
+    B3_NATIVE_ROW_D("SetRealisticMomentsOfInertia__16CB3CollidingBodyFv", 0x001AC0A0u, 944u, b3gen_001AC0A0, nonmatching, b3direct_001AC0A0, "P:V"),
 };

@@ -169,9 +169,10 @@ using namespace b3gen_B3RaceCarPhysicsAttribs_002540E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002540E0(b3host::gp<void> self) { self.cast<b3gen_B3RaceCarPhysicsAttribs_002540E0::CB3RaceCarPhysicsAttribs>()->Construct(); }
+void b3direct_002540E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3RaceCarPhysicsAttribs_002540E0::CB3RaceCarPhysicsAttribs>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCarPhysicsAttribs_002540E0[] = {
-    B3_NATIVE_ROW("Construct__24CB3RaceCarPhysicsAttribsFv", 0x002540E0u, 604u, b3gen_002540E0, matched),
+    B3_NATIVE_ROW_D("Construct__24CB3RaceCarPhysicsAttribsFv", 0x002540E0u, 604u, b3gen_002540E0, matched, b3direct_002540E0, "P:V"),
 };

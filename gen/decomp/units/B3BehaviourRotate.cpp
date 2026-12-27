@@ -23,3 +23,4 @@ void CB3BehaviourRotate::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E5E20(b3host::gp<void> self) { self.cast<CB3BehaviourRotate>()->Destruct(); }
+void b3direct_002E5E20(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourRotate>()->Destruct(); }

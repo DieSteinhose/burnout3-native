@@ -133,3 +133,4 @@ using namespace b3gen_B3VehiclePhysics_001CC580;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CC580(b3host::gp<void> self, unsigned int a0, float a1, b3host::gp<void> a2, bool a3) { self.cast<b3gen_B3VehiclePhysics_001CC580::CB3VehiclePhysics>()->FireAirRamWithDirection(a0, ps2f(a1), *a2.cast<::GtMathPs2::CGtV3d>(), a3); }
+void b3direct_001CC580(const void* self_d, std::uint64_t a0_d, float a1, const void* a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a2{a2_d}; const bool a3 = b3host::detail::from_image<bool>(a3_d); self.cast<b3gen_B3VehiclePhysics_001CC580::CB3VehiclePhysics>()->FireAirRamWithDirection(a0, ps2f(a1), *a2.cast<::GtMathPs2::CGtV3d>(), a3); }

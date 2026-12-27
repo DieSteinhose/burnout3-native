@@ -80,9 +80,10 @@ using namespace b3gen_SharedNetworkLoginSavePrepare__16CB3SFIOCallbacksFPcPc;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00361710(b3host::gp<void> a0, b3host::gp<void> a1) { CB3SFIOCallbacks::SharedNetworkLoginSavePrepare(a0.cast<char>(), a1.cast<char>()); }
 static const bool b3reg_0_00361710 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char *, char *) -> decltype(CB3SFIOCallbacks::SharedNetworkLoginSavePrepare(std::declval<char *>(), std::declval<char *>()))>(&CB3SFIOCallbacks::SharedNetworkLoginSavePrepare)), 0x00361710u);   // native2: callback address
+void b3direct_00361710(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; CB3SFIOCallbacks::SharedNetworkLoginSavePrepare(a0.cast<char>(), a1.cast<char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SharedNetworkLoginSavePrepare__16CB3SFIOCallbacksFPcPc[] = {
-    B3_NATIVE_ROW("SharedNetworkLoginSavePrepare__16CB3SFIOCallbacksFPcPc", 0x00361710u, 244u, b3gen_00361710, nonmatching),
+    B3_NATIVE_ROW_D("SharedNetworkLoginSavePrepare__16CB3SFIOCallbacksFPcPc", 0x00361710u, 244u, b3gen_00361710, nonmatching, b3direct_00361710, "PP:V"),
 };

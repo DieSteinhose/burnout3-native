@@ -134,7 +134,7 @@ ps2f CB3VehicleDeform::GetNewBonnetLengths(ps2f p0, bool p1, ps2f *p2, ps2f *p3)
     d2 -= pos;
     if (p1) goto flag;
 back:
-    *p2 = func_003E4BD0_inl3(d2.Z(), d1.Z());
+    *p2 = b3host::Seq{d1.Z(), d2.Z()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003E4BD0_inl3(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     XAxisType l2 __attribute__((uninitialized)); l2 = d2.GetLength(); /* decomp2host T8 */
     ps2f f2 __attribute__((uninitialized)); f2 = l2; /* decomp2host T8 */
     if ((b3host::icast<b3host::ps2_ulong>(l2.lVector) & 0x7F800000) <= 0x37800000) return 0.0f;
@@ -149,9 +149,10 @@ using namespace b3gen_GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_003E4BD0(b3host::gp<void> self, float a0, bool a1, b3host::gp<void> a2, b3host::gp<void> a3) { return static_cast<float>(self.cast<b3gen_GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf::CB3VehicleDeform>()->GetNewBonnetLengths(ps2f(a0), a1, a2.cast<ps2f>(), a3.cast<ps2f>())); }
+float b3direct_003E4BD0(const void* self_d, float a0, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { b3host::hp self{self_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return static_cast<float>(self.cast<b3gen_GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf::CB3VehicleDeform>()->GetNewBonnetLengths(ps2f(a0), a1, a2.cast<ps2f>(), a3.cast<ps2f>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf[] = {
-    B3_NATIVE_ROW("GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf", 0x003E4BD0u, 1136u, b3gen_003E4BD0, nonmatching),
+    B3_NATIVE_ROW_D("GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf", 0x003E4BD0u, 1136u, b3gen_003E4BD0, nonmatching, b3direct_003E4BD0, "GFIPP:F"),
 };

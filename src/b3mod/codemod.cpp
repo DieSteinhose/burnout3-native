@@ -2,6 +2,7 @@
 #include "b3mod/codemod.h"
 
 #include "../native/sha256.h"
+#include "b3port/fileio.h"   // R41: replace_file, read_text
 
 #include <algorithm>
 #include <cstdio>
@@ -36,21 +37,8 @@ bool read_text(const fs::path& p, std::string& out) {
 bool write_text(const fs::path& path, const std::string& text, std::string* why) {
     std::error_code ec;
     if (path.has_parent_path()) fs::create_directories(path.parent_path(), ec);
-    const fs::path tmp = path.string() + ".tmp";
-    {
-        std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
-        if (!f || !(f << text)) {
-            if (why) *why = "cannot write " + path_utf8(tmp);
-            return false;
-        }
-    }
-    fs::rename(tmp, path, ec);
-    if (ec) {
-        if (why) *why = "cannot replace " + path_utf8(path) + ": " + ec.message();
-        fs::remove(tmp, ec);
-        return false;
-    }
-    return true;
+    // R41: written, flushed and checked before it takes the old file's place (a full disk keeps the old file)
+    return b3io::replace_file(path, text, why);
 }
 template <class F>
 void for_lines(std::string_view text, F&& f) {
@@ -284,7 +272,18 @@ void LiveSettings::remove_mod(const std::string& mod) {
 int LiveSettings::find(std::string_view mod, std::string_view key) const {
     for (std::size_t k = 0; k < rows_.size(); ++k)
         if (rows_[k].mod == mod && rows_[k].key == key) return int(k);
-    return -1;
+    // readfix (R14): "<mod>.<key>" split at its first dot by the page's queue, the scripts' and the recordings' parsers --
+    // a mod id with a dot of its own ("author.mymod", valid_id allows it) is matched by the whole name, the row's
+    // qualified(); of two rows with the same whole name (an id and a key both with dots) the longer id's
+    const std::size_t n = mod.size() + 1 + key.size();
+    int best = -1;
+    for (std::size_t k = 0; k < rows_.size(); ++k) {
+        const SettingRow& r = rows_[k];
+        if (r.mod.size() + 1 + r.key.size() != n || r.mod.size() <= mod.size()) continue;
+        const std::string q = r.qualified(), w = std::string(mod) + "." + std::string(key);
+        if (q == w && (best < 0 || r.mod.size() > rows_[std::size_t(best)].mod.size())) best = int(k);
+    }
+    return best;
 }
 
 void LiveSettings::play(std::vector<SettingSet> events) {
@@ -299,7 +298,7 @@ bool LiveSettings::request(std::string_view mod, std::string_view key, std::stri
     if (playing_) return false;
     const int i = find(mod, key);
     if (i < 0 || value_from_text(rows_[std::size_t(i)], text) < 0) return false;
-    requests_.push_back({0, std::string(mod), std::string(key), std::string(text)});
+    requests_.push_back({0, rows_[std::size_t(i)].mod, rows_[std::size_t(i)].key, std::string(text)});   // (the row's own id and key: R14)
     return true;
 }
 
@@ -320,6 +319,7 @@ bool LiveSettings::apply(const SettingSet& s, std::vector<SettingSet>& out) {
     if (v < 0 || v == r.value) return false;
     r.value = v;
     SettingSet done = s;
+    done.mod = r.mod, done.key = r.key;   // (the row's own id and key, however the name was split: R14)
     done.value = value_text(r, v);   // the canonical text (a recording names the value as files do)
     out.push_back(std::move(done));
     return true;
@@ -451,7 +451,12 @@ bool add_trust(const fs::path& pref, const std::string& digest, const std::strin
     if (!valid_id(id)) { if (why) *why = "not a mod id"; return false; }
     if (trusted(pref, id, digest)) return true;
     std::string text;
-    if (!read_text(trust_file(pref), text) || text.empty())
+    // R41: a list there that cannot be read now is never replaced by a new one holding this mod alone
+    if (b3io::read_text(trust_file(pref), text) == b3io::ReadText::kFailed) {
+        if (why) *why = "cannot read " + path_utf8(trust_file(pref));
+        return false;
+    }
+    if (text.empty())
         text = "# Burnout 3 port: the mods' code you allowed to run (the launcher asks once per mod and set of files).\n"
                "# The hash covers every library in the mod (and an unsafe script's files): a change to any of them is\n"
                "# asked about again. Delete a line to be asked again.\n[trusted]\n";

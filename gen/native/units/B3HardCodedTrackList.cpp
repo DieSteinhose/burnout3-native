@@ -41,12 +41,14 @@ loop0_test:
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003EAB90(b3host::ps2_ulong a0) { return CB3HardCodedTrackList::FindTrack(a0); }
 static const bool b3reg_0_003EAB90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(CB3HardCodedTrackList::FindTrack(std::declval<b3host::ps2_ulong>()))>(&CB3HardCodedTrackList::FindTrack)), 0x003EAB90u);   // native2: callback address
+std::uint64_t b3direct_003EAB90(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(CB3HardCodedTrackList::FindTrack(a0))); }
 b3host::ps2_ulong b3gen_003EAB70(int a0) { return GetTrackGtID__21CB3HardCodedTrackListFi(a0); }
 static const bool b3reg_0_003EAB70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(GetTrackGtID__21CB3HardCodedTrackListFi(std::declval<int>()))>(&GetTrackGtID__21CB3HardCodedTrackListFi)), 0x003EAB70u);   // native2: callback address
+std::uint64_t b3direct_003EAB70(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(GetTrackGtID__21CB3HardCodedTrackListFi(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HardCodedTrackList[] = {
-    B3_NATIVE_ROW("FindTrack__21CB3HardCodedTrackListFUl", 0x003EAB90u, 64u, b3gen_003EAB90, matched),
-    B3_NATIVE_ROW("GetTrackGtID__21CB3HardCodedTrackListFi", 0x003EAB70u, 24u, b3gen_003EAB70, matched),
+    B3_NATIVE_ROW_D("FindTrack__21CB3HardCodedTrackListFUl", 0x003EAB90u, 64u, b3gen_003EAB90, matched, b3direct_003EAB90, "I:I"),
+    B3_NATIVE_ROW_D("GetTrackGtID__21CB3HardCodedTrackListFi", 0x003EAB70u, 24u, b3gen_003EAB70, matched, b3direct_003EAB70, "I:I"),
 };

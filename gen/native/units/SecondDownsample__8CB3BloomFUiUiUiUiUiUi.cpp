@@ -68,9 +68,10 @@ using namespace b3gen_SecondDownsample__8CB3BloomFUiUiUiUiUiUi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002651C0(b3host::gp<void> self, unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5) { self.cast<b3gen_SecondDownsample__8CB3BloomFUiUiUiUiUiUi::CB3Bloom>()->SecondDownsample(a0, a1, a2, a3, a4, a5); }
+void b3direct_002651C0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); self.cast<b3gen_SecondDownsample__8CB3BloomFUiUiUiUiUiUi::CB3Bloom>()->SecondDownsample(a0, a1, a2, a3, a4, a5); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SecondDownsample__8CB3BloomFUiUiUiUiUiUi[] = {
-    B3_NATIVE_ROW("SecondDownsample__8CB3BloomFUiUiUiUiUiUi", 0x002651C0u, 496u, b3gen_002651C0, nonmatching),
+    B3_NATIVE_ROW_D("SecondDownsample__8CB3BloomFUiUiUiUiUiUi", 0x002651C0u, 496u, b3gen_002651C0, nonmatching, b3direct_002651C0, "PIIIIII:V"),
 };

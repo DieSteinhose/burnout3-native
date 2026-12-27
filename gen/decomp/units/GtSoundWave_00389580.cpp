@@ -41,3 +41,4 @@ using namespace b3gen_GtSoundWave_00389580;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00389580(b3host::gp<void> self) { return static_cast<float>(self.cast<const b3gen_GtSoundWave_00389580::CGtSoundWave>()->CalcFrequency()); }
+float b3direct_00389580(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<const b3gen_GtSoundWave_00389580::CGtSoundWave>()->CalcFrequency()); }

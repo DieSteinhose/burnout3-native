@@ -34,7 +34,7 @@ def main():
         import glob
         import sys
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "decomp2host"))
-        from decomp2host import PORT_ROOT, PORT_TRACKS   # the one list of port tracks (rw, rwa, ...)
+        from decomp2host import PORT_ROOT, PORT_TRACKS, PORT_TRACKS_TEST_ONLY   # the one list of port tracks (rw, rwa, ...)
         lines = open(a.base).read().splitlines()
         if a.sinit_retail:
             def _sinit(l):
@@ -48,6 +48,8 @@ def main():
         with open(a.out, "w") as f:
             f.write("\n".join(lines) + "\n")
             for track, d in sorted(PORT_TRACKS.items()):
+                if track in PORT_TRACKS_TEST_ONLY:
+                    continue   # online 0a: unit-tested, not in native_play yet (decomp2host PORT_TRACKS_TEST_ONLY)
                 for g in sorted(glob.glob(os.path.join(PORT_ROOT, d, "*.cpp"))):
                     for mm in re.finditer(r"^//\s*0x([0-9A-Fa-f]{8})[ \t]*$", open(g, errors="replace").read(), re.M):
                         addr = int(mm.group(1), 16)

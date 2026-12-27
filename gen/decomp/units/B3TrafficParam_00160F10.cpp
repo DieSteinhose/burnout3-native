@@ -137,8 +137,9 @@ using namespace b3gen_B3TrafficParam_00160F10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00160F10(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, bool a3, bool a4) { return self.cast<b3gen_B3TrafficParam_00160F10::CB3TrafficParam>()->FindLaneChange(a0.cast<b3host::gp<CB3TrafficLane>>(), a1.cast<ps2f>(), a2.cast<ps2f>(), a3, a4); }
+std::uint64_t b3direct_00160F10(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const bool a3 = b3host::detail::from_image<bool>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3TrafficParam_00160F10::CB3TrafficParam>()->FindLaneChange(a0.cast<b3host::gp<CB3TrafficLane>>(), a1.cast<ps2f>(), a2.cast<ps2f>(), a3, a4))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TrafficParam_00160F10::CB3TrafficLane::DoesNeighbourExist(int p0, b3gen_B3TrafficParam_00160F10::ESegmentNeighbourTypes p1) -> decltype(DoesNeighbourExist(p0, p1)) { return b3host::call_guest<decltype(DoesNeighbourExist(p0, p1))>(0x00160520u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // DoesNeighbourExist__14CB3TrafficLaneFi22ESegmentNeighbourTypes
+inline auto b3gen_B3TrafficParam_00160F10::CB3TrafficLane::DoesNeighbourExist(int p0, b3gen_B3TrafficParam_00160F10::ESegmentNeighbourTypes p1) -> decltype(DoesNeighbourExist(p0, p1)) { return b3host::guest_fn<decltype(DoesNeighbourExist(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00160520u>::call(this, p0, p1); }   // DoesNeighbourExist__14CB3TrafficLaneFi22ESegmentNeighbourTypes

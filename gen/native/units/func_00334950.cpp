@@ -164,9 +164,10 @@ using namespace b3gen_func_00334950;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00334950(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, float a5, float a6) { func_00334950(a0.cast<CGtCameraFrustum>(), *a1.cast<const CGtMatrix3x4>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>(), *a4.cast<const CGtV2d>(), ps2f(a5), ps2f(a6)); }
 static const bool b3reg_0_00334950 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtCameraFrustum *, const CGtMatrix3x4 &, const CGtV2d &, const CGtV2d &, const CGtV2d &, ps2f, ps2f) -> decltype(func_00334950(std::declval<CGtCameraFrustum *>(), std::declval<const CGtMatrix3x4 &>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&func_00334950)), 0x00334950u);   // native2: callback address
+void b3direct_00334950(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, float a5, float a6) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; func_00334950(a0.cast<CGtCameraFrustum>(), *a1.cast<const CGtMatrix3x4>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>(), *a4.cast<const CGtV2d>(), ps2f(a5), ps2f(a6)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00334950[] = {
-    B3_NATIVE_ROW("func_00334950", 0x00334950u, 1348u, b3gen_00334950, nonmatching),
+    B3_NATIVE_ROW_D("func_00334950", 0x00334950u, 1348u, b3gen_00334950, nonmatching, b3direct_00334950, "PPPPPFF:V"),
 };

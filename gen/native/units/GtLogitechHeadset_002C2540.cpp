@@ -33,9 +33,10 @@ using namespace b3gen_GtLogitechHeadset_002C2540;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002C2540(b3host::gp<void> ret, b3host::gp<void> self, int a0) { *ret.cast<UnkStruct_Desc>() = self.cast<b3gen_GtLogitechHeadset_002C2540::CGtLogitechHeadset>()->GetHeadsetCodecDesc(a0); }
+void b3direct_002C2540(const void* ret_d, const void* self_d, std::uint64_t a0_d) { b3host::hp ret{ret_d}; b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); *ret.cast<UnkStruct_Desc>() = self.cast<b3gen_GtLogitechHeadset_002C2540::CGtLogitechHeadset>()->GetHeadsetCodecDesc(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLogitechHeadset_002C2540[] = {
-    B3_NATIVE_ROW("GetHeadsetCodecDesc__18CGtLogitechHeadsetFi", 0x002C2540u, 112u, b3gen_002C2540, matched),
+    B3_NATIVE_ROW_D("GetHeadsetCodecDesc__18CGtLogitechHeadsetFi", 0x002C2540u, 112u, b3gen_002C2540, matched, b3direct_002C2540, "PPI:V"),
 };

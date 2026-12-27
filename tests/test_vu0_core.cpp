@@ -9,6 +9,7 @@
 #include "b3asset/vif.h"
 #include "b3asset/vu1.h"
 #include "test.h"
+#include "../src/native/vu0_aot_rt.h"   // vu0viring: the generated programs' VI history
 
 using namespace b3asset;
 
@@ -59,6 +60,66 @@ struct Vu0Core {
     }
     float f(u32 r, int l) const { return t::bitsf(c.vf[r][l]); }
 };
+
+// vu0viring: Rt's VI history as a ring answers branch_vi as the shifted array did (the reference below, the code it
+// replaced), over a long random run: more than 8 writes (the ring wraps), r0, ineligible writes, delay slots, gaps
+TEST(vu0_aot_vi_history_ring_equals_the_shifted_array) {
+    struct Ref {
+        struct W { std::uint64_t cycle; std::uint8_t reg; std::uint16_t before; bool eligible; } vh[8] = {};
+        unsigned nvh = 0;
+        std::uint16_t vi[16] = {};
+        void write(std::uint64_t now, int r, std::uint16_t v, bool el) {
+            r &= 15;
+            if (r == 0) return;
+            if (nvh == 8) { std::memmove(vh, vh + 1, 7 * sizeof vh[0]); --nvh; }
+            vh[nvh++] = {now, std::uint8_t(r), vi[r], el};
+            vi[r] = v;
+        }
+        std::uint16_t branch(std::uint64_t now, int r, bool in_delay) const {
+            r &= 15;
+            std::uint16_t v = vi[r];
+            if (r == 0 || in_delay || nvh == 0) return v;
+            const W& n = vh[nvh - 1];
+            if (n.cycle + 1 != now || n.reg != r || !n.eligible) return v;
+            for (unsigned k = nvh; k-- > 0;) {
+                if (now - vh[k].cycle > 4) break;
+                if (vh[k].reg == r) {
+                    if (!vh[k].eligible) break;
+                    v = vh[k].before;
+                }
+            }
+            return v;
+        }
+    } ref;
+    b3native::vu0aot::Core core;
+    b3native::vu0aot::View view(core);
+    alignas(16) std::uint32_t data[256 * 4] = {};
+    b3native::vu0aot::Rt rt(view, data);
+    std::uint32_t seed = 12345;
+    auto rnd = [&](std::uint32_t m) { seed = seed * 1664525u + 1013904223u; return (seed >> 8) % m; };
+    std::uint64_t now = 0;
+    unsigned mismatches = 0, backups = 0;
+    for (int step = 0; step < 200000; ++step) {
+        const unsigned op = rnd(10);
+        if (op < 6) {
+            const int r = int(rnd(4));
+            const std::uint16_t v = std::uint16_t(rnd(65536));
+            const bool el = rnd(5) != 0;
+            ref.write(now, r, v, el);
+            rt.write_vi(now, r, v, el);
+        } else {
+            const int r = int(rnd(4));
+            const bool d = rnd(8) == 0;
+            const std::uint16_t a = ref.branch(now, r, d), b = rt.branch_vi(now, r, d);
+            mismatches += a != b;
+            backups += a != ref.vi[r & 15];
+        }
+        if (rnd(3) == 0) now += 1 + rnd(2);
+        for (int r = 0; r < 16; ++r) mismatches += ref.vi[r] != core.vi[r];
+    }
+    CHECK(mismatches == 0);
+    CHECK(backups > 1000);   // the walk-back really ran
+}
 
 }  // namespace
 

@@ -3863,6 +3863,31 @@
     X(b3rows_B3World, 5) \
     X(b3rows_B3WrongWayWall, 3) \
     X(b3rows_B3WorldPS2, 2) \
+    X(b3rows_ea_buddyapi, 65) \
+    X(b3rows_ea_buddylist, 8) \
+    X(b3rows_ea_crypt, 8) \
+    X(b3rows_ea_dirtyelf, 18) \
+    X(b3rows_ea_dirtynet, 15) \
+    X(b3rows_ea_displist, 20) \
+    X(b3rows_ea_hasher, 19) \
+    X(b3rows_ea_hlbapi, 67) \
+    X(b3rows_ea_hlbroster, 52) \
+    X(b3rows_ea_lobbyapi, 47) \
+    X(b3rows_ea_lobbyapi_info, 15) \
+    X(b3rows_ea_lobbyapi_update, 1) \
+    X(b3rows_ea_lobbymisc, 5) \
+    X(b3rows_ea_lobbysort, 1) \
+    X(b3rows_ea_netconn, 15) \
+    X(b3rows_ea_pingmanager, 12) \
+    X(b3rows_ea_protoaries, 16) \
+    X(b3rows_ea_protohttp, 7) \
+    X(b3rows_ea_protomangle, 6) \
+    X(b3rows_ea_protoname, 5) \
+    X(b3rows_ea_protoping, 7) \
+    X(b3rows_ea_ranksnap, 36) \
+    X(b3rows_ea_statbook, 15) \
+    X(b3rows_ea_tagfield, 48) \
+    X(b3rows_ea_utf8, 11) \
     X(b3rows_lg_lgcodec, 1) \
     X(b3rows_lg_lgdev, 30) \
     X(b3rows_rw_babbox, 1) \
@@ -4788,6 +4813,7 @@
     X(b3rows_func_00439620, 1) \
     X(b3rows_func_0043A990, 1) \
     X(b3rows_func_0043AF00, 1) \
+    X(b3rows_func_0043B770, 1) \
     X(b3rows_func_0043BC90, 1) \
     X(b3rows_func_0043C960, 1) \
     X(b3rows_func_0043CCE0, 1) \

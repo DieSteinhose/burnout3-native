@@ -103,9 +103,10 @@ using namespace b3gen_B3SkyDomeRendererPS2_0021E100;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0021E100(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return CB3SkyDomeRenderer::Prepare(a0.cast<CGtTexture>(), a1.cast<CGtTexture>(), a2.cast<CGtTexture>()); }
 static const bool b3reg_0_0021E100 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtTexture *, CGtTexture *, CGtTexture *) -> decltype(CB3SkyDomeRenderer::Prepare(std::declval<CGtTexture *>(), std::declval<CGtTexture *>(), std::declval<CGtTexture *>()))>(&CB3SkyDomeRenderer::Prepare)), 0x0021E100u);   // native2: callback address
+std::uint64_t b3direct_0021E100(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(CB3SkyDomeRenderer::Prepare(a0.cast<CGtTexture>(), a1.cast<CGtTexture>(), a2.cast<CGtTexture>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SkyDomeRendererPS2_0021E100[] = {
-    B3_NATIVE_ROW("Prepare__18CB3SkyDomeRendererFP10CGtTextureP10CGtTextureP10CGtTexture", 0x0021E100u, 584u, b3gen_0021E100, matched),
+    B3_NATIVE_ROW_D("Prepare__18CB3SkyDomeRendererFP10CGtTextureP10CGtTextureP10CGtTexture", 0x0021E100u, 584u, b3gen_0021E100, matched, b3direct_0021E100, "PPP:I"),
 };

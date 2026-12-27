@@ -86,16 +86,17 @@ using namespace b3gen_B3OnScreenKeyboardComponent_0034E3D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034E3D0(int a0, int a1, int a2, int a3, b3host::gp<void> a4) { CB3OnScreenKeyboardComponent::KeyboardEventCallback(a0, a1, a2, a3, a4.cast<void>()); }
 static const bool b3reg_0_0034E3D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int, int, void *) -> decltype(CB3OnScreenKeyboardComponent::KeyboardEventCallback(std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<void *>()))>(&CB3OnScreenKeyboardComponent::KeyboardEventCallback)), 0x0034E3D0u);   // native2: callback address
+void b3direct_0034E3D0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); b3host::hp a4{a4_d}; CB3OnScreenKeyboardComponent::KeyboardEventCallback(a0, a1, a2, a3, a4.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardComponent::HighlightKey(b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardCell p0, bool p1) -> decltype(HighlightKey(p0, p1)) { return b3host::call_guest<decltype(HighlightKey(p0, p1))>(0x0034EEB0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // HighlightKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCellb
-inline auto b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardComponent::UnHighlightKeys() -> decltype(UnHighlightKeys()) { return b3host::call_guest<decltype(UnHighlightKeys())>(0x0034D3A0u, b3host::ptr_arg(this)); }   // UnHighlightKeys__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardComponent::PressKey(b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardCell p0) -> decltype(PressKey(p0)) { return b3host::call_guest<decltype(PressKey(p0))>(0x0034E960u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // PressKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCell
+inline auto b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardComponent::HighlightKey(b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardCell p0, bool p1) -> decltype(HighlightKey(p0, p1)) { return b3host::guest_fn<decltype(HighlightKey(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0034EEB0u>::call(this, p0, p1); }   // HighlightKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCellb
+inline auto b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardComponent::UnHighlightKeys() -> decltype(UnHighlightKeys()) { return b3host::guest_fn<decltype(UnHighlightKeys())(decltype(this)), 0x0034D3A0u>::call(this); }   // UnHighlightKeys__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardComponent::PressKey(b3gen_B3OnScreenKeyboardComponent_0034E3D0::CB3OnScreenKeyboardCell p0) -> decltype(PressKey(p0)) { return b3host::guest_fn<decltype(PressKey(p0))(decltype(this), decltype(p0)), 0x0034E960u>::call(this, p0); }   // PressKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCell
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_0034E3D0[] = {
-    B3_NATIVE_ROW("KeyboardEventCallback__28CB3OnScreenKeyboardComponentFiiiiPv", 0x0034E3D0u, 1424u, b3gen_0034E3D0, matched),
+    B3_NATIVE_ROW_D("KeyboardEventCallback__28CB3OnScreenKeyboardComponentFiiiiPv", 0x0034E3D0u, 1424u, b3gen_0034E3D0, matched, b3direct_0034E3D0, "IIIIG:V"),
 };

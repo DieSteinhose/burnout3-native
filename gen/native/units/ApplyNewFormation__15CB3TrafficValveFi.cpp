@@ -89,9 +89,10 @@ using namespace b3gen_ApplyNewFormation__15CB3TrafficValveFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002664B0(b3host::gp<void> self, int a0) { self.cast<b3gen_ApplyNewFormation__15CB3TrafficValveFi::CB3TrafficValve>()->ApplyNewFormation(a0); }
+void b3direct_002664B0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_ApplyNewFormation__15CB3TrafficValveFi::CB3TrafficValve>()->ApplyNewFormation(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ApplyNewFormation__15CB3TrafficValveFi[] = {
-    B3_NATIVE_ROW("ApplyNewFormation__15CB3TrafficValveFi", 0x002664B0u, 648u, b3gen_002664B0, nonmatching),
+    B3_NATIVE_ROW_D("ApplyNewFormation__15CB3TrafficValveFi", 0x002664B0u, 648u, b3gen_002664B0, nonmatching, b3direct_002664B0, "GI:V"),
 };

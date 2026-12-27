@@ -18,11 +18,13 @@ bool CB3VSelectComponent::Prepare(ps2f f4, const CB3MenuComponentSelectionData *
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00321470(b3host::gp<void> self, float a0, b3host::gp<void> a1, b3host::gp<void> a2) { return self.cast<CB3VSelectComponent>()->Prepare(ps2f(a0), a1.cast<const CB3MenuComponentSelectionData>(), a2.cast<CB3VSelectComponentEntryData>()); }
+std::uint64_t b3direct_00321470(const void* self_d, float a0, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3VSelectComponent>()->Prepare(ps2f(a0), a1.cast<const CB3MenuComponentSelectionData>(), a2.cast<CB3VSelectComponentEntryData>()))); }
 bool b3gen_00321430(b3host::gp<void> self, float a0, float a1, b3host::gp<void> a2, b3host::gp<void> a3) { return self.cast<CB3VSelectComponent>()->Prepare(ps2f(a0), ps2f(a1), a2.cast<const CB3MenuComponentSelectionData>(), a3.cast<CB3VSelectComponentEntryData>()); }
+std::uint64_t b3direct_00321430(const void* self_d, float a0, float a1, const void* a2_d, const void* a3_d) { b3host::hp self{self_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3VSelectComponent>()->Prepare(ps2f(a0), ps2f(a1), a2.cast<const CB3MenuComponentSelectionData>(), a3.cast<CB3VSelectComponentEntryData>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VSelectComponent_00321430[] = {
-    B3_NATIVE_ROW("Prepare__19CB3VSelectComponentFPC29CB3MenuComponentSelectionDataP28CB3VSelectComponentEntryData", 0x00321470u, 60u, b3gen_00321470, matched),
-    B3_NATIVE_ROW("Prepare__19CB3VSelectComponentFfPC29CB3MenuComponentSelectionDataP28CB3VSelectComponentEntryData", 0x00321430u, 56u, b3gen_00321430, matched),
+    B3_NATIVE_ROW_D("Prepare__19CB3VSelectComponentFPC29CB3MenuComponentSelectionDataP28CB3VSelectComponentEntryData", 0x00321470u, 60u, b3gen_00321470, matched, b3direct_00321470, "PFGG:I"),
+    B3_NATIVE_ROW_D("Prepare__19CB3VSelectComponentFfPC29CB3MenuComponentSelectionDataP28CB3VSelectComponentEntryData", 0x00321430u, 56u, b3gen_00321430, matched, b3direct_00321430, "PFFGG:I"),
 };

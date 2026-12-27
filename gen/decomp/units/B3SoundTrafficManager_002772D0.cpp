@@ -55,3 +55,4 @@ using namespace b3gen_B3SoundTrafficManager_002772D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002772D0(b3host::gp<void> self) { return self.cast<b3gen_B3SoundTrafficManager_002772D0::CB3SoundTrafficManager>()->Prepare(); }
+std::uint64_t b3direct_002772D0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3SoundTrafficManager_002772D0::CB3SoundTrafficManager>()->Prepare())); }

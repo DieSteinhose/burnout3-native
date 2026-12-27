@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <cmath>
 
 #include "b3host/call.h"
 
@@ -35,6 +36,18 @@ void fabs_(const CallArgs& a, CallResult& r) {
     r = CallResult{};
     r.v0 = b3host::detail::gpr64(x & 0x7FFFFFFFFFFFFFFFull);
     r.v1 = 0x7FFFFFFFull;
+}
+// online 1: ceil (0x11D2B0), fdlibm's on the EE's soft doubles (the double's bits in a0): the host's ceil gives the same value
+// (it is exact); the lobby page's list arithmetic reaches it.
+void ceil_(const CallArgs& a, CallResult& r) {
+    const std::uint64_t x = std::uint64_t(a.gpr[0].w[0]) | std::uint64_t(a.gpr[0].w[1]) << 32;
+    double d;
+    std::memcpy(&d, &x, 8);
+    d = std::ceil(d);
+    std::uint64_t y;
+    std::memcpy(&y, &d, 8);
+    r = CallResult{};
+    r.v0 = b3host::detail::gpr64(y);
 }
 void memset_(const CallArgs& a, CallResult& r) {
     b3host::fill_guest(a32(a, 0), static_cast<std::uint8_t>(a32(a, 1)), a32(a, 2));
@@ -282,7 +295,7 @@ void q_sort(gaddr a, std::uint32_t n, std::uint32_t es, gaddr cmp) {
 // = next * 0x5851F42D4C957F2D + 1, returns (next >> 32) & 0x7FFFFFFF.
 namespace {
 constexpr gaddr kImpurePtr = 0x004876E8u, kCtypeTab = 0x004B3459u;
-std::uint64_t strtol_r(gaddr nptr, gaddr endptr, std::uint32_t base_in) {
+std::uint64_t strtol_r(gaddr nptr, gaddr endptr, std::uint32_t base_in, bool is_unsigned = false) {
     const gaddr reent = b3host::load<std::uint32_t>(kImpurePtr);
     auto cls = [](int c) { return u8(kCtypeTab + static_cast<std::uint32_t>(c)); };
     gaddr s = nptr;
@@ -298,7 +311,7 @@ std::uint64_t strtol_r(gaddr nptr, gaddr endptr, std::uint32_t base_in) {
     }
     if (base == 0) base = c == '0' ? 8 : 10;
     const std::uint64_t ub = static_cast<std::uint64_t>(static_cast<std::int64_t>(base));
-    std::uint64_t cutoff = neg ? 0x8000000000000000ull : 0x7FFFFFFFFFFFFFFFull;
+    std::uint64_t cutoff = is_unsigned ? ~0ull : neg ? 0x8000000000000000ull : 0x7FFFFFFFFFFFFFFFull;   // strtoul: ULONG_MAX
     const std::int64_t cutlim = static_cast<std::int32_t>(static_cast<std::uint32_t>(cutoff % ub));
     cutoff /= ub;
     std::uint64_t acc = 0;
@@ -315,7 +328,7 @@ std::uint64_t strtol_r(gaddr nptr, gaddr endptr, std::uint32_t base_in) {
         ++s;
     }
     if (any < 0) {
-        acc = neg ? 0x8000000000000000ull : 0x7FFFFFFFFFFFFFFFull;
+        acc = is_unsigned ? ~0ull : neg ? 0x8000000000000000ull : 0x7FFFFFFFFFFFFFFFull;
         b3host::store<std::uint32_t>(reent, 34u);
     } else if (neg) {
         acc = 0 - acc;
@@ -327,8 +340,49 @@ std::uint64_t strtol_r(gaddr nptr, gaddr endptr, std::uint32_t base_in) {
 void strtol_(const CallArgs& a, CallResult& r) {
     r.v0 = b3host::detail::gpr64(strtol_r(a32(a, 0), a32(a, 1), a32(a, 2)));
 }
+// online 1: strtoul (0x129168 = _strtoul_r(_impure_ptr, ...)): the same walk with ULONG_MAX as the cutoff (DirtyAddr's "$xxxxxxxx" text)
+void strtoul_(const CallArgs& a, CallResult& r) {
+    r.v0 = b3host::detail::gpr64(strtol_r(a32(a, 0), a32(a, 1), a32(a, 2), true));
+}
+// online 1: strtok (0x128BE8) = __strtok_r(s, delim, &_impure_ptr->_strtok_last (+0x5C)) (func_00128C08, newlib's): skip leading
+// delimiters, a token ends at the next delimiter (overwritten with NUL) or the string's end; the last position is kept in the
+// reent; a null s continues from it (null after the end).
+void strtok_(const CallArgs& a, CallResult& r) {
+    const gaddr last = b3host::load<std::uint32_t>(kImpurePtr) + 0x5Cu;
+    gaddr s = a32(a, 0);
+    const gaddr delim = a32(a, 1);
+    r.v0 = b3host::detail::gpr64(0);
+    if (!s) {
+        s = b3host::load<std::uint32_t>(last);
+        if (!s) return;
+    }
+    auto isdelim = [&](std::uint8_t c) {
+        for (gaddr d = delim;; ++d) {
+            const std::uint8_t dc = u8(d);
+            if (dc == c) return true;
+            if (!dc) return false;
+        }
+    };
+    std::uint8_t c;
+    do { c = u8(s); ++s; } while (c && isdelim(c));   // the delimiter set's NUL ends the test; a NUL c stops the loop
+    if (!c) { b3host::store<std::uint32_t>(last, 0); return; }
+    const gaddr tok = s - 1;
+    for (;;) {
+        c = u8(s); ++s;
+        if (c && !isdelim(c)) continue;
+        if (!c) s = 0; else b3host::store<std::uint8_t>(s - 1, 0);
+        b3host::store<std::uint32_t>(last, s);
+        r.v0 = b3host::detail::gpr64(static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<std::int32_t>(tok))));
+        return;
+    }
+}
 void atoi_(const CallArgs& a, CallResult& r) {
     ret32(r, static_cast<std::uint32_t>(strtol_r(a32(a, 0), 0, 10)));
+}
+// online 1: srand (0x125D28): the reent's 64-bit seed (+0xA8) = the low 32 bits of the argument, zero-extended.
+void srand_(const CallArgs& a, CallResult& r) {
+    b3host::store<std::uint64_t>(b3host::load<std::uint32_t>(kImpurePtr) + 0xA8u, a32(a, 0));
+    r.v0 = b3host::detail::gpr64(0);
 }
 void rand_(const CallArgs&, CallResult& r) {
     const gaddr st = b3host::load<std::uint32_t>(kImpurePtr) + 0xA8u;

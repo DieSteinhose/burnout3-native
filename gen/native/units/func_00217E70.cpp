@@ -69,15 +69,16 @@ using namespace b3gen_func_00217E70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217E70(int a0) { func_00217E70(static_cast<Gt2dRenderer::EGt2dRendererBlend>(a0)); }
 static const bool b3reg_0_00217E70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(Gt2dRenderer::EGt2dRendererBlend) -> decltype(func_00217E70(std::declval<Gt2dRenderer::EGt2dRendererBlend>()))>(&func_00217E70)), 0x00217E70u);   // native2: callback address
+void b3direct_00217E70(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); func_00217E70(static_cast<Gt2dRenderer::EGt2dRendererBlend>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00217E70::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::call_guest<decltype(_Dispatch())>(0x0021A4F0u); }   // _Dispatch__12Gt2dRendererFv
+inline auto b3gen_func_00217E70::Gt2dRenderer::_Dispatch() -> decltype(_Dispatch()) { return b3host::guest_fn<decltype(_Dispatch())(), 0x0021A4F0u>::call(); }   // _Dispatch__12Gt2dRendererFv
 static const bool b3reg_1_0021A4F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_func_00217E70::Gt2dRenderer::_Dispatch())>(&b3gen_func_00217E70::Gt2dRenderer::_Dispatch)), 0x0021A4F0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00217E70[] = {
-    B3_NATIVE_ROW("func_00217E70", 0x00217E70u, 328u, b3gen_00217E70, matched),
+    B3_NATIVE_ROW_D("func_00217E70", 0x00217E70u, 328u, b3gen_00217E70, matched, b3direct_00217E70, "I:V"),
 };

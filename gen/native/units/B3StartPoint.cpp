@@ -44,15 +44,19 @@ void CB3StartPoint::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0015E8C0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3StartPoint>()->Prepare(a0.cast<CB3StartPositionStruct>()); }
+std::uint64_t b3direct_0015E8C0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3StartPoint>()->Prepare(a0.cast<CB3StartPositionStruct>()))); }
 void b3gen_0015E8D0(b3host::gp<void> self) { self.cast<CB3StartPoint>()->Construct(); }
+void b3direct_0015E8D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StartPoint>()->Construct(); }
 void b3gen_0015E8B0(b3host::gp<void> self) { self.cast<CB3StartPoint>()->Release(); }
+void b3direct_0015E8B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StartPoint>()->Release(); }
 void b3gen_0015E8A0(b3host::gp<void> self) { self.cast<CB3StartPoint>()->Destruct(); }
+void b3direct_0015E8A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StartPoint>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StartPoint[] = {
-    B3_NATIVE_ROW("Prepare__13CB3StartPointFP22CB3StartPositionStruct", 0x0015E8C0u, 12u, b3gen_0015E8C0, matched),
-    B3_NATIVE_ROW("Construct__13CB3StartPointFv", 0x0015E8D0u, 8u, b3gen_0015E8D0, matched),
-    B3_NATIVE_ROW("Release__13CB3StartPointFv", 0x0015E8B0u, 8u, b3gen_0015E8B0, matched),
-    B3_NATIVE_ROW("Destruct__13CB3StartPointFv", 0x0015E8A0u, 8u, b3gen_0015E8A0, matched),
+    B3_NATIVE_ROW_D("Prepare__13CB3StartPointFP22CB3StartPositionStruct", 0x0015E8C0u, 12u, b3gen_0015E8C0, matched, b3direct_0015E8C0, "PG:I"),
+    B3_NATIVE_ROW_D("Construct__13CB3StartPointFv", 0x0015E8D0u, 8u, b3gen_0015E8D0, matched, b3direct_0015E8D0, "P:V"),
+    B3_NATIVE_ROW_D("Release__13CB3StartPointFv", 0x0015E8B0u, 8u, b3gen_0015E8B0, matched, b3direct_0015E8B0, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__13CB3StartPointFv", 0x0015E8A0u, 8u, b3gen_0015E8A0, matched, b3direct_0015E8A0, "P:V"),
 };

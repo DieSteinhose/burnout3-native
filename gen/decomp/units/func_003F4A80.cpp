@@ -39,8 +39,9 @@ using namespace b3gen_func_003F4A80;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003F4A80() { func_003F4A80(); }
 static const bool b3reg_0_003F4A80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003F4A80())>(&func_003F4A80)), 0x003F4A80u);   // native2: callback address
+void b3direct_003F4A80() { func_003F4A80(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3Profile::Evaluate() -> decltype(Evaluate()) { return b3host::call_guest<decltype(Evaluate())>(0x00139C00u, b3host::ptr_arg(this)); }   // Evaluate__10CB3ProfileFv
+inline auto CB3Profile::Evaluate() -> decltype(Evaluate()) { return b3host::guest_fn<decltype(Evaluate())(decltype(this)), 0x00139C00u>::call(this); }   // Evaluate__10CB3ProfileFv

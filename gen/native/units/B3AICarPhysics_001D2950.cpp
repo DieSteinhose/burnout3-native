@@ -19,9 +19,10 @@ using namespace b3gen_B3AICarPhysics_001D2950;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D2950(b3host::gp<void> a0) { Release__15CB3AICarPhysicsFv(a0.cast<void>()); }
 static const bool b3reg_0_001D2950 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(Release__15CB3AICarPhysicsFv(std::declval<void *>()))>(&Release__15CB3AICarPhysicsFv)), 0x001D2950u);   // native2: callback address
+void b3direct_001D2950(const void* a0_d) { b3host::hp a0{a0_d}; Release__15CB3AICarPhysicsFv(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AICarPhysics_001D2950[] = {
-    B3_NATIVE_ROW("Release__15CB3AICarPhysicsFv", 0x001D2950u, 8u, b3gen_001D2950, matched),
+    B3_NATIVE_ROW_D("Release__15CB3AICarPhysicsFv", 0x001D2950u, 8u, b3gen_001D2950, matched, b3direct_001D2950, "P:V"),
 };

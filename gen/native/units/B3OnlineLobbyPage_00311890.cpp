@@ -226,15 +226,16 @@ using namespace b3gen_B3OnlineLobbyPage_00311890;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00311890(b3host::gp<void> a0) { BuildGameOptionsText__18CB3OnlineLobbyPageFv(a0.cast<UnkStruct_00311890>()); }
 static const bool b3reg_0_00311890 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00311890 *) -> decltype(BuildGameOptionsText__18CB3OnlineLobbyPageFv(std::declval<UnkStruct_00311890 *>()))>(&BuildGameOptionsText__18CB3OnlineLobbyPageFv)), 0x00311890u);   // native2: callback address
+void b3direct_00311890(const void* a0_d) { b3host::hp a0{a0_d}; BuildGameOptionsText__18CB3OnlineLobbyPageFv(a0.cast<UnkStruct_00311890>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLobbyPage_00311890::UnkStruct_D_01E3CD44::vfunc_80() -> decltype(vfunc_80()) { return b3host::vcall_this<decltype(vfunc_80())>(this, offsetof(b3gen_B3OnlineLobbyPage_00311890::UnkStruct_D_01E3CD44, b3_vptr), 0x80u); }   // T13 virtual, slot 0x80
-inline auto b3gen_B3OnlineLobbyPage_00311890::UnkStruct_D_01E3CD44::vfunc_BC(void* p0) -> decltype(vfunc_BC(p0)) { return b3host::vcall_this<decltype(vfunc_BC(p0))>(this, offsetof(b3gen_B3OnlineLobbyPage_00311890::UnkStruct_D_01E3CD44, b3_vptr), 0xBCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xBC
+inline auto b3gen_B3OnlineLobbyPage_00311890::UnkStruct_D_01E3CD44::vfunc_80() -> decltype(vfunc_80()) { return b3host::vcall_direct<decltype(vfunc_80()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineLobbyPage_00311890::UnkStruct_D_01E3CD44, b3_vptr), 0x80u); }   // T13 virtual, slot 0x80
+inline auto b3gen_B3OnlineLobbyPage_00311890::UnkStruct_D_01E3CD44::vfunc_BC(void* p0) -> decltype(vfunc_BC(p0)) { return b3host::vcall_direct<decltype(vfunc_BC(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineLobbyPage_00311890::UnkStruct_D_01E3CD44, b3_vptr), 0xBCu, p0); }   // T13 virtual, slot 0xBC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00311890[] = {
-    B3_NATIVE_ROW("BuildGameOptionsText__18CB3OnlineLobbyPageFv", 0x00311890u, 1540u, b3gen_00311890, matched),
+    B3_NATIVE_ROW_D("BuildGameOptionsText__18CB3OnlineLobbyPageFv", 0x00311890u, 1540u, b3gen_00311890, matched, b3direct_00311890, "P:V"),
 };

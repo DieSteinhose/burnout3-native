@@ -101,15 +101,19 @@ void CB3TrailSystem::Construct()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002BD7F0(b3host::gp<void> a0) { return func_002BD7F0(a0.cast<UnkStruct_002BD7F0>()); }
 static const bool b3reg_0_002BD7F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002BD7F0 *) -> decltype(func_002BD7F0(std::declval<UnkStruct_002BD7F0 *>()))>(&func_002BD7F0)), 0x002BD7F0u);   // native2: callback address
+std::uint64_t b3direct_002BD7F0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_002BD7F0(a0.cast<UnkStruct_002BD7F0>()))); }
 void b3gen_002BD9A0(b3host::gp<void> self) { self.cast<CB3TrailSystem>()->Construct(); }
+void b3direct_002BD9A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrailSystem>()->Construct(); }
 void b3gen_002BD7E0(b3host::gp<void> self) { self.cast<CB3TrailSystem>()->Release(); }
+void b3direct_002BD7E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrailSystem>()->Release(); }
 void b3gen_002BD990(b3host::gp<void> self) { self.cast<CB3TrailSystem>()->Destruct(); }
+void b3direct_002BD990(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrailSystem>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrailSystem[] = {
-    B3_NATIVE_ROW("func_002BD7F0", 0x002BD7F0u, 404u, b3gen_002BD7F0, matched),
-    B3_NATIVE_ROW("Construct__14CB3TrailSystemFv", 0x002BD9A0u, 96u, b3gen_002BD9A0, matched),
-    B3_NATIVE_ROW("Release__14CB3TrailSystemFv", 0x002BD7E0u, 8u, b3gen_002BD7E0, matched),
-    B3_NATIVE_ROW("Destruct__14CB3TrailSystemFv", 0x002BD990u, 8u, b3gen_002BD990, matched),
+    B3_NATIVE_ROW_D("func_002BD7F0", 0x002BD7F0u, 404u, b3gen_002BD7F0, matched, b3direct_002BD7F0, "G:I"),
+    B3_NATIVE_ROW_D("Construct__14CB3TrailSystemFv", 0x002BD9A0u, 96u, b3gen_002BD9A0, matched, b3direct_002BD9A0, "G:V"),
+    B3_NATIVE_ROW_D("Release__14CB3TrailSystemFv", 0x002BD7E0u, 8u, b3gen_002BD7E0, matched, b3direct_002BD7E0, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__14CB3TrailSystemFv", 0x002BD990u, 8u, b3gen_002BD990, matched, b3direct_002BD990, "P:V"),
 };

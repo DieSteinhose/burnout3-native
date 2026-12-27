@@ -6,6 +6,7 @@
 #include <iterator>
 
 #include "b3asset/discfs.h"
+#include "b3asset/usprogram.h"   // eudisc: a European disc's program
 #include "b3host/ps2float.h"
 
 namespace b3asset {
@@ -41,7 +42,11 @@ float f32at(const std::uint8_t* p) { float f; std::memcpy(&f, p, 4); return f; }
 bool read_sun_flare_table(const std::string& elf_path, SunFlareTable& out, std::string* why) {
     out = SunFlareTable{};
     std::vector<std::uint8_t> d;   // iso1: a disc folder's or a disc image's (b3asset/discfs.h)
-    if (!disc::read_file(elf_path, d)) return fail(why, "cannot read " + elf_path);
+    if (!disc::read_file(elf_path, d)) {   // eudisc: a European disc: the US program's image made from its own
+        usprogram::Program p;
+        if (!usprogram::load(std::filesystem::path(elf_path).parent_path(), p)) return fail(why, "cannot read " + elf_path);
+        d = std::move(p.elf);
+    }
     const std::uint8_t* t = elf_at(d, 0x4BB610, 12 * 0x18);   // D_004BB610 [C RenderCorona's table]
     const std::uint8_t* b = elf_at(d, 0x4E1978, 1);           // D_004E1978 (lbSecondaries)
     if (!t || !b) return fail(why, elf_path + ": not the retail ELF (no D_004BB610 / D_004E1978)");

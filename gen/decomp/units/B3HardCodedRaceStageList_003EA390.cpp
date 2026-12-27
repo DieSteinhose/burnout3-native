@@ -39,3 +39,4 @@ using namespace b3gen_B3HardCodedRaceStageList_003EA390;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003EA390(int a0) { return CB3HardCodedRaceStageList::GetNumStagesInChallenge(a0); }
 static const bool b3reg_0_003EA390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(CB3HardCodedRaceStageList::GetNumStagesInChallenge(std::declval<int>()))>(&CB3HardCodedRaceStageList::GetNumStagesInChallenge)), 0x003EA390u);   // native2: callback address
+std::uint64_t b3direct_003EA390(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(CB3HardCodedRaceStageList::GetNumStagesInChallenge(a0))); }

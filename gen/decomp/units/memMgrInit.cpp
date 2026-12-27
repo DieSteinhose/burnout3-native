@@ -108,3 +108,4 @@ using namespace b3gen_memMgrInit;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00222650(b3host::gp<void> a0) { Construct__19CB3MemoryManagerPS2Fv(a0.cast<UnkStruct_mm>()); }
 static const bool b3reg_0_00222650 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_mm *) -> decltype(Construct__19CB3MemoryManagerPS2Fv(std::declval<UnkStruct_mm *>()))>(&Construct__19CB3MemoryManagerPS2Fv)), 0x00222650u);   // native2: callback address
+void b3direct_00222650(const void* a0_d) { b3host::hp a0{a0_d}; Construct__19CB3MemoryManagerPS2Fv(a0.cast<UnkStruct_mm>()); }

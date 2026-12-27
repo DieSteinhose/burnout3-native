@@ -160,16 +160,17 @@ using namespace b3gen_func_0036C370;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0036C370(int a0, b3host::gp<void> a1) { func_0036C370(a0, a1.cast<UnkStruct_0036C370_a1>()); }
 static const bool b3reg_0_0036C370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, UnkStruct_0036C370_a1 *) -> decltype(func_0036C370(std::declval<int>(), std::declval<UnkStruct_0036C370_a1 *>()))>(&func_0036C370)), 0x0036C370u);   // native2: callback address
+void b3direct_0036C370(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; func_0036C370(a0, a1.cast<UnkStruct_0036C370_a1>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0036C370::UnkStruct_D_01E8970C::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_0036C370::UnkStruct_D_01E8970C, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_0036C370::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_0036C370::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_0036C370::CB3BuddyDisplayComponent::SetFocus(bool p0) -> decltype(SetFocus(p0)) { return b3host::call_guest<decltype(SetFocus(p0))>(0x00366440u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetFocus__24CB3BuddyDisplayComponentFb
+inline auto b3gen_func_0036C370::UnkStruct_D_01E8970C::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0036C370::UnkStruct_D_01E8970C, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_0036C370::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0036C370::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_0036C370::CB3BuddyDisplayComponent::SetFocus(bool p0) -> decltype(SetFocus(p0)) { return b3host::guest_fn<decltype(SetFocus(p0))(decltype(this), decltype(p0)), 0x00366440u>::call(this, p0); }   // SetFocus__24CB3BuddyDisplayComponentFb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0036C370[] = {
-    B3_NATIVE_ROW("func_0036C370", 0x0036C370u, 388u, b3gen_0036C370, matched),
+    B3_NATIVE_ROW_D("func_0036C370", 0x0036C370u, 388u, b3gen_0036C370, matched, b3direct_0036C370, "IG:V"),
 };

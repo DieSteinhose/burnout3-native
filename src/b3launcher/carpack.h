@@ -3,7 +3,7 @@
 // extra cars, never in place of the game's. Header-only (tests/test_carpack.cpp); the launcher's page and its worker are
 // main.cpp's.
 //
-// No duplicates across the game's cars, BETA and CUSTOM (the owner's rule):
+// No duplicates across the game's cars, BETA and CUSTOM (the rule):
 //   1. a file identical to the player's disc file at its path: skipped ("already in the game");
 //   2. a car that is one of the BETA series' cut cars -- by its geometry (b3asset/carprint.h: the pack's author converted
 //      them, so their bytes are not the BETA import's): into BETA as that car (its folder, name and donor), skipped when
@@ -30,6 +30,7 @@
 #include <cctype>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <fstream>
 #include <functional>
 #include <set>
@@ -191,14 +192,26 @@ inline bool car_path(const std::string& rel, std::string* cls, std::string* car,
     return (*ext == "BGV" || *ext == "BTV" || *ext == "HWD" || *ext == "LWD") && b3native::extra_car_leaf(*car) &&
            (b3native::extra_donor_class(c) || c == "TSPC");
 }
-// A folder name for the pack (printable, no separators; "Car pack" when nothing is left)
-inline std::string pack_folder_name(const std::string& s) {
+// A folder name for the pack (printable, no separators, at most `max` bytes cut on a whole character -- R18: never inside
+// one, which Windows' path conversion refuses; "Car pack" when nothing is left)
+inline std::string pack_folder_name(const std::string& s, std::size_t max = 48) {
     std::string o;
-    for (char c : s) {
-        const unsigned char u = static_cast<unsigned char>(c);
-        if (u < 0x20 || u == 0x7F || std::string("/\\:*?\"<>|").find(c) != std::string::npos) continue;
-        o += c;
-        if (o.size() == 48) break;
+    for (std::size_t i = 0; i < s.size();) {
+        const unsigned char u = static_cast<unsigned char>(s[i]);
+        const std::size_t n = u < 0x80 ? 1 : (u >> 5) == 6 ? 2 : (u >> 4) == 14 ? 3 : (u >> 3) == 30 ? 4 : 1;
+        if (n == 1 && (u < 0x20 || u == 0x7F || u >= 0x80 || std::string("/\\:*?\"<>|").find(s[i]) != std::string::npos)) {
+            ++i;   // (a control, a separator, or a byte that starts no character)
+            continue;
+        }
+        bool whole = i + n <= s.size();
+        for (std::size_t k = 1; whole && k < n; ++k) whole = (static_cast<unsigned char>(s[i + k]) & 0xC0) == 0x80;
+        if (!whole) {   // (a broken character: left out)
+            ++i;
+            continue;
+        }
+        if (o.size() + n > max) break;
+        o.append(s, i, n);
+        i += n;
     }
     while (!o.empty() && (o.back() == ' ' || o.back() == '.')) o.pop_back();
     while (!o.empty() && (o.front() == ' ' || o.front() == '.')) o.erase(0, 1);
@@ -215,6 +228,9 @@ inline Plan plan(std::vector<InFile> files, const std::string& pack_name, const 
                  const std::vector<KnownPack>& packs = known_packs()) {
     Plan out;
     out.pack = pack_folder_name(pack_name);
+    // (R19: never a class folder's name -- the scan would read "COMP" as one and find none of the pack's cars; as
+    // extra_series.h names a single car's folder)
+    if (b3native::extra_donor_class(b3native::traffic_upper_path(out.pack))) out.pack += " (pack)";
     out.files = std::move(files);
     // what is imported already: every car file's bytes in both folders, the BETA cars by key
     std::set<std::uint64_t> have;
@@ -251,6 +267,15 @@ inline Plan plan(std::vector<InFile> files, const std::string& pack_name, const 
     std::vector<b3native::ExtraDonorCandidate> cands;
     bool cands_read = false;
     std::set<std::string> loose_folders;
+    // (R20: the slots the pack has more than one version of -- different car files in class folders -- whose engine
+    // banks are told apart by their folders)
+    std::map<std::string, std::set<std::uint64_t>> slot_versions;
+    std::map<std::string, std::vector<std::string>> slot_models;   // (each version's file, for the banks' nearness)
+    for (const InFile& f : out.files) {
+        std::string c, k, e;
+        if (car_path(f.rel, &c, &k, &e) && e == "BGV" && slot_versions[c + "/" + k].insert(b3native::extra_hash(f.bytes)).second)
+            slot_models[c + "/" + k].push_back(f.rel);
+    }
     auto upper = [](const std::string& r) {
         std::string u;
         for (char c : r) u += c == '\\' ? '/' : char(std::toupper(static_cast<unsigned char>(c)));
@@ -289,7 +314,12 @@ inline Plan plan(std::vector<InFile> files, const std::string& pack_name, const 
                             o.find('/', dir.size() + 1) == std::string::npos) { loose_dir += " - " + stem; break; }
                     }
                 loose_dir = pack_folder_name(loose_dir);
-                for (int n = 2; loose_folders.count(upper(loose_dir)); ++n) loose_dir = pack_folder_name(loose_dir + " " + std::to_string(n));
+                // (R0: a taken name numbered from its own base, the base cut so " n" always fits -- each try a new name)
+                const std::string base = loose_dir;
+                for (int n = 2; loose_folders.count(upper(loose_dir)); ++n) {
+                    const std::string suffix = " " + std::to_string(n);
+                    loose_dir = pack_folder_name(pack_folder_name(base, 48 - suffix.size()) + suffix);
+                }
                 loose_folders.insert(upper(loose_dir));
             } else continue;
         }
@@ -382,12 +412,86 @@ inline Plan plan(std::vector<InFile> files, const std::string& pack_name, const 
             out.items.push_back(it);
             continue;
         }
-        for (std::size_t j = 0; j < out.files.size(); ++j) {
-            std::string c2, k2, e2;
-            if (!car_path(out.files[j].rel, &c2, &k2, &e2) || c2 != cls || k2 != car || (e2 != "HWD" && e2 != "LWD")) continue;
-            std::vector<std::uint8_t> rb;
-            if (disc && disc("PVEH/" + cls + "/" + car + "." + e2, rb) && rb == out.files[j].bytes) continue;   // (the disc's)
-            (e2 == "HWD" ? it.hwd : it.lwd) = j;
+        // R20: a second car of this slot in the pack (a version in a folder of its own): its own folder, named after the
+        // folder it came from ("Blue/PVEH/COMP/CAR1.BGV": "Blue - COMP-CAR1"), so both are written
+        bool twin = false;
+        for (const Item& o : out.items) twin = twin || (o.dest == Dest::kCustom && o.slot == it.slot && o.folder.empty());
+        // read2 [7]: or another version of the slot is in from an earlier import (1.5.x wrote only the first; a group not
+        // ticked then): its folder is there, with other bytes (`have` did not match these)
+        std::error_code tec;
+        const fs::path pack_dir = custom / b3io::u8path(out.pack);
+        twin = twin || fs::exists(pack_dir / b3io::u8path(cls + "-" + car), tec);
+        if (twin) {
+            std::vector<std::string> parts;   // (the path's folders, without the class and a PVEH above it)
+            for (std::size_t a = 0, b; a < f.rel.size(); a = b + 1) {
+                b = f.rel.find_first_of("/\\", a);
+                if (b == std::string::npos) break;
+                parts.push_back(f.rel.substr(a, b - a));
+            }
+            if (!parts.empty()) parts.pop_back();   // (the class)
+            if (!parts.empty() && upper(parts.back()) == "PVEH") parts.pop_back();
+            const std::string base = pack_folder_name((parts.empty() ? std::string() : parts.back() + " - ") + cls + "-" + car);
+            std::string name = base;
+            for (int n = 2; loose_folders.count(upper(name)) || fs::exists(pack_dir / b3io::u8path(name), tec); ++n) {   // (read2 [7]: nor one on disk)
+                const std::string suffix = " " + std::to_string(n);
+                name = pack_folder_name(pack_folder_name(base, 48 - suffix.size()) + suffix);
+            }
+            loose_folders.insert(upper(name));
+            it.folder = name;
+            if (!parts.empty()) it.name += " (" + parts.back() + ")";
+        }
+        // its banks: the pack's of its class and car (wherever they are: "COMP/CAR1.BGV" with "PVEH/COMP/CAR1.HWD").
+        // R20: a slot the pack has more than one version of takes the bank nearest its own file -- in its own folder
+        // first, then under the deepest folder they share -- and only one nearer to it than to the slot's other versions;
+        // a bank as near to another version: not taken, said in the import's result
+        const bool versions = slot_versions[it.slot].size() > 1;
+        const auto dirs = [](const std::string& r) {   // (the folders of a path, upper case)
+            std::vector<std::string> d;
+            std::string cur;
+            for (const char ch : r) {
+                if (ch == '/' || ch == '\\') { d.push_back(cur); cur.clear(); }
+                else cur += char(std::toupper(static_cast<unsigned char>(ch)));
+            }
+            return d;
+        };
+        const auto nearness = [&dirs](const std::string& model, const std::string& bank) {
+            const std::vector<std::string> a = dirs(model), b = dirs(bank);
+            std::size_t n = 0;
+            while (n < a.size() && n < b.size() && a[n] == b[n]) ++n;
+            return n == a.size() && n == b.size() ? n + 1000 : n;   // (the model's own folder: nearest of all)
+        };
+        for (const char* bank : {"HWD", "LWD"}) {
+            std::size_t pick = SIZE_MAX, best_near = 0;
+            bool tie = false;
+            std::vector<std::string> tied;
+            for (std::size_t j = 0; j < out.files.size(); ++j) {
+                std::string c2, k2, e2;
+                if (!car_path(out.files[j].rel, &c2, &k2, &e2) || c2 != cls || k2 != car || e2 != bank) continue;
+                std::vector<std::uint8_t> rb;
+                if (disc && disc("PVEH/" + cls + "/" + car + "." + e2, rb) && rb == out.files[j].bytes) continue;   // (the disc's)
+                if (!versions) {   // (one version: the pack's bank for it, the last found)
+                    pick = j;
+                    continue;
+                }
+                const std::size_t near = nearness(f.rel, out.files[j].rel);
+                bool other_as_near = false;   // (another version of the slot at least as near: not this one's to take)
+                for (const std::string& m2 : slot_models[it.slot])
+                    if (m2 != f.rel && nearness(m2, out.files[j].rel) >= near) other_as_near = true;
+                if (other_as_near) {
+                    tie = true;
+                    tied.push_back(out.files[j].rel);
+                    continue;
+                }
+                if (pick == SIZE_MAX || near > best_near) pick = j, best_near = near;
+            }
+            if (tie && pick == SIZE_MAX) {   // (not told apart: the donor's own sound, and the result says why)
+                for (const std::string& r : tied) {
+                    const std::pair<std::string, std::string> line{r, "an engine bank of a car slot the pack has more than one version of, in no version's own folder"};
+                    if (std::find(out.left_out.begin(), out.left_out.end(), line) == out.left_out.end()) out.left_out.push_back(line);
+                }
+                pick = SIZE_MAX;
+            }
+            if (pick != SIZE_MAX) (std::string(bank) == "HWD" ? it.hwd : it.lwd) = pick;
         }
         it.chosen = group_default(it.group);
         out.items.push_back(it);
@@ -446,7 +550,7 @@ inline Done write(const Plan& p, const fs::path& custom, const fs::path& beta, c
             continue;
         }
         const std::string cls = it.slot.substr(0, it.slot.find('/')), car = it.slot.substr(it.slot.find('/') + 1);
-        const fs::path dst = custom / b3io::u8path(p.pack) / (it.folder.empty() ? cls + "-" + car : it.folder);
+        const fs::path dst = custom / b3io::u8path(p.pack) / b3io::u8path(it.folder.empty() ? cls + "-" + car : it.folder);   // (R18: UTF-8)
         if (fs::exists(dst, ec)) { d.skipped.emplace_back(it.rel, "already imported"); continue; }
         std::string ini = "# A car of " + p.pack +
                           " (Burnout 3 PC port: Import car pack). The game reads it from this folder.\n";

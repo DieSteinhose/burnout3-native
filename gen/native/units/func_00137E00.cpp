@@ -54,15 +54,16 @@ using namespace b3gen_func_00137E00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00137E00(b3host::gp<void> a0) { func_00137E00(a0.cast<UnkStruct_00137E00>()); }
 static const bool b3reg_0_00137E00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00137E00 *) -> decltype(func_00137E00(std::declval<UnkStruct_00137E00 *>()))>(&func_00137E00)), 0x00137E00u);   // native2: callback address
+void b3direct_00137E00(const void* a0_d) { b3host::hp a0{a0_d}; func_00137E00(a0.cast<UnkStruct_00137E00>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00137E00::CB3HardCodedCrashStageList::FindCrashStage(b3host::ps2_ulong p0) -> decltype(FindCrashStage(p0)) { return b3host::call_guest<decltype(FindCrashStage(p0))>(0x003E9540u, b3host::stub_arg<decltype(p0)>(p0)); }   // FindCrashStage__26CB3HardCodedCrashStageListFUl
+inline auto b3gen_func_00137E00::CB3HardCodedCrashStageList::FindCrashStage(b3host::ps2_ulong p0) -> decltype(FindCrashStage(p0)) { return b3host::guest_fn<decltype(FindCrashStage(p0))(decltype(p0)), 0x003E9540u>::call(p0); }   // FindCrashStage__26CB3HardCodedCrashStageListFUl
 static const bool b3reg_1_003E9540 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_func_00137E00::CB3HardCodedCrashStageList::FindCrashStage(std::declval<b3host::ps2_ulong>()))>(&b3gen_func_00137E00::CB3HardCodedCrashStageList::FindCrashStage)), 0x003E9540u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00137E00[] = {
-    B3_NATIVE_ROW("func_00137E00", 0x00137E00u, 280u, b3gen_00137E00, matched),
+    B3_NATIVE_ROW_D("func_00137E00", 0x00137E00u, 280u, b3gen_00137E00, matched, b3direct_00137E00, "P:V"),
 };

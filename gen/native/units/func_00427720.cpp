@@ -41,9 +41,10 @@ using namespace b3gen_func_00427720;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00427720(int a0, int a1) { return b3host::gp<void>(GetTexture__22CB3ImageReward2dObjectF18EB3RewardImageTypei(a0, a1)); }
 static const bool b3reg_0_00427720 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(GetTexture__22CB3ImageReward2dObjectF18EB3RewardImageTypei(std::declval<int>(), std::declval<int>()))>(&GetTexture__22CB3ImageReward2dObjectF18EB3RewardImageTypei)), 0x00427720u);   // native2: callback address
+const void* b3direct_00427720(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(GetTexture__22CB3ImageReward2dObjectF18EB3RewardImageTypei(a0, a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00427720[] = {
-    B3_NATIVE_ROW("GetTexture__22CB3ImageReward2dObjectF18EB3RewardImageTypei", 0x00427720u, 148u, b3gen_00427720, matched),
+    B3_NATIVE_ROW_D("GetTexture__22CB3ImageReward2dObjectF18EB3RewardImageTypei", 0x00427720u, 148u, b3gen_00427720, matched, b3direct_00427720, "II:P"),
 };

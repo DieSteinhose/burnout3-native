@@ -39,10 +39,10 @@ void CHeadingBar2dObject::_Render(const CGt2dObject::CGt2dObjectSpace &space, co
     CGtV2d d = space.mTopLeftPos + b;
     CGtV2d e = d + a;
 
-    quad[0].Set(d.X() + 161.0f * scale.X(), d.Y());
-    quad[1].Set(e.X(), d.Y());
-    quad[2].Set(d.X() + 76.0f * scale.X(), e.Y());
-    quad[3].Set(e.X(), e.Y());
+    b3host::Seq{quad[0], d.Y(), d.X() + 161.0f * scale.X()}([&](auto&& b3o0_o, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    b3host::Seq{quad[1], d.Y(), e.X()}([&](auto&& b3o1_o, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return b3o1_o.Set(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+    b3host::Seq{quad[2], e.Y(), d.X() + 76.0f * scale.X()}([&](auto&& b3o2_o, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return b3o2_o.Set(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
+    b3host::Seq{quad[3], e.Y(), e.X()}([&](auto&& b3o3_o, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return b3o3_o.Set(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
     CGtV4d fill;
     fill = space.mColour * kHeadingTextBarFillColourScale;
     Gt2dRenderer::RenderTriStripFlatUntex(mgr->field_100 * fill, offset, 4, quad);
@@ -90,21 +90,22 @@ void CHeadingBar2dObject::_Render(const CGt2dObject::CGt2dObjectSpace &space, co
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031B130(b3host::gp<void> a0, b3host::gp<void> a1) { CHeadingBar2dObject::_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 static const bool b3reg_0_0031B130 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGt2dObject::CGt2dObjectSpace &, const void *) -> decltype(CHeadingBar2dObject::_Render(std::declval<const CGt2dObject::CGt2dObjectSpace &>(), std::declval<const void *>()))>(&CHeadingBar2dObject::_Render)), 0x0031B130u);   // native2: callback address
+void b3direct_0031B130(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; CHeadingBar2dObject::_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00219C90u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__12Gt2dRendererFP10CGtTexture
+inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(p0)), 0x00219C90u>::call(p0); }   // SetTexture__12Gt2dRendererFP10CGtTexture
 static const bool b3reg_1_00219C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtTexture*) -> decltype(Gt2dRenderer::SetTexture(std::declval<CGtTexture*>()))>(&Gt2dRenderer::SetTexture)), 0x00219C90u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4))>(0x00218D00u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderTriStripFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderTriStripFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00218D00u>::call(p0, p1, p2, p3, p4); }   // RenderTriStripFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
 static const bool b3reg_3_00218D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderTriStripFlatTex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderTriStripFlatTex)), 0x00218D00u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripFlatUntex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3) -> decltype(RenderTriStripFlatUntex(p0, p1, p2, p3)) { return b3host::call_guest<decltype(RenderTriStripFlatUntex(p0, p1, p2, p3))>(0x00218400u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // RenderTriStripFlatUntex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderTriStripFlatUntex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3) -> decltype(RenderTriStripFlatUntex(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(RenderTriStripFlatUntex(p0, p1, p2, p3))(decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00218400u>::call(p0, p1, p2, p3); }   // RenderTriStripFlatUntex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2d
 static const bool b3reg_5_00218400 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderTriStripFlatUntex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderTriStripFlatUntex)), 0x00218400u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripGouraudUntex(GtMathPs2::CGtV2d const& p0, int p1, GtMathPs2::CGtV2d const* p2, GtMathPs2::CGtV4d const* p3) -> decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3)) { return b3host::call_guest<decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3))>(0x00217FC0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV4d
+inline auto Gt2dRenderer::RenderTriStripGouraudUntex(GtMathPs2::CGtV2d const& p0, int p1, GtMathPs2::CGtV2d const* p2, GtMathPs2::CGtV4d const* p3) -> decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3))(decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00217FC0u>::call(p0, p1, p2, p3); }   // RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV4d
 static const bool b3reg_7_00217FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV4d const*) -> decltype(Gt2dRenderer::RenderTriStripGouraudUntex(std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV4d const*>()))>(&Gt2dRenderer::RenderTriStripGouraudUntex)), 0x00217FC0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__Render__19CHeadingBar2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv[] = {
-    B3_NATIVE_ROW("_Render__19CHeadingBar2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x0031B130u, 1284u, b3gen_0031B130, nonmatching),
+    B3_NATIVE_ROW_D("_Render__19CHeadingBar2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x0031B130u, 1284u, b3gen_0031B130, nonmatching, b3direct_0031B130, "PG:V"),
 };

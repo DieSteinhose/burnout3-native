@@ -27,11 +27,13 @@ ps2f CGtScreenCentre::GetPositionX()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00221080(b3host::gp<void> self) { return static_cast<float>(self.cast<CGtScreenCentre>()->GetPositionY()); }
+float b3direct_00221080(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<CGtScreenCentre>()->GetPositionY()); }
 float b3gen_00221090(b3host::gp<void> self) { return static_cast<float>(self.cast<CGtScreenCentre>()->GetPositionX()); }
+float b3direct_00221090(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<CGtScreenCentre>()->GetPositionX()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtScreenCentre[] = {
-    B3_NATIVE_ROW("GetPositionY__15CGtScreenCentreFv", 0x00221080u, 8u, b3gen_00221080, matched),
-    B3_NATIVE_ROW("GetPositionX__15CGtScreenCentreFv", 0x00221090u, 8u, b3gen_00221090, matched),
+    B3_NATIVE_ROW_D("GetPositionY__15CGtScreenCentreFv", 0x00221080u, 8u, b3gen_00221080, matched, b3direct_00221080, "P:F"),
+    B3_NATIVE_ROW_D("GetPositionX__15CGtScreenCentreFv", 0x00221090u, 8u, b3gen_00221090, matched, b3direct_00221090, "P:F"),
 };

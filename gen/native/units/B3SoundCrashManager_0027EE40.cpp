@@ -52,9 +52,10 @@ using namespace b3gen_B3SoundCrashManager_0027EE40;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027EE40(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_B3SoundCrashManager_0027EE40::CB3SoundCrashManager>()->DeformRoof(*a0.cast<::GtMathPs2::CGtV3d>(), ps2f(a1)); }
+void b3direct_0027EE40(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundCrashManager_0027EE40::CB3SoundCrashManager>()->DeformRoof(*a0.cast<::GtMathPs2::CGtV3d>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashManager_0027EE40[] = {
-    B3_NATIVE_ROW("DeformRoof__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df", 0x0027EE40u, 120u, b3gen_0027EE40, matched),
+    B3_NATIVE_ROW_D("DeformRoof__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df", 0x0027EE40u, 120u, b3gen_0027EE40, matched, b3direct_0027EE40, "GPF:V"),
 };

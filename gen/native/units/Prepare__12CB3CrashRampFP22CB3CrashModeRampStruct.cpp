@@ -74,9 +74,10 @@ using namespace b3gen_Prepare__12CB3CrashRampFP22CB3CrashModeRampStruct;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003A1EB0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_Prepare__12CB3CrashRampFP22CB3CrashModeRampStruct::CB3CrashRamp>()->Prepare(a0.cast<CB3CrashModeRampStruct>()); }
+std::uint64_t b3direct_003A1EB0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__12CB3CrashRampFP22CB3CrashModeRampStruct::CB3CrashRamp>()->Prepare(a0.cast<CB3CrashModeRampStruct>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__12CB3CrashRampFP22CB3CrashModeRampStruct[] = {
-    B3_NATIVE_ROW("Prepare__12CB3CrashRampFP22CB3CrashModeRampStruct", 0x003A1EB0u, 532u, b3gen_003A1EB0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__12CB3CrashRampFP22CB3CrashModeRampStruct", 0x003A1EB0u, 532u, b3gen_003A1EB0, nonmatching, b3direct_003A1EB0, "PG:I"),
 };

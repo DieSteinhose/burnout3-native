@@ -107,9 +107,10 @@ using namespace b3gen_RecalculateSize__16CGt2dObjectTableFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033D890(b3host::gp<void> self) { self.cast<b3gen_RecalculateSize__16CGt2dObjectTableFv::CGt2dObjectTable>()->RecalculateSize(); }
+void b3direct_0033D890(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_RecalculateSize__16CGt2dObjectTableFv::CGt2dObjectTable>()->RecalculateSize(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RecalculateSize__16CGt2dObjectTableFv[] = {
-    B3_NATIVE_ROW("RecalculateSize__16CGt2dObjectTableFv", 0x0033D890u, 904u, b3gen_0033D890, nonmatching),
+    B3_NATIVE_ROW_D("RecalculateSize__16CGt2dObjectTableFv", 0x0033D890u, 904u, b3gen_0033D890, nonmatching, b3direct_0033D890, "G:V"),
 };

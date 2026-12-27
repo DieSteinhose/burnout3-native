@@ -99,12 +99,12 @@ void CB3DebrisRenderer::RenderDebrisArray(CB3DebrisArray *arr, ps2f t)
         if (!(p->field_30 < t))
             continue;
         dt = t - p->field_30;
-        CGtV4d pos = ((p->field_0 + func_002F4320_inl1(p->field_10, dt)) + func_002F4320_inl1(kHalfDebrisAcceleration, dt * dt));
+        CGtV4d pos = ((p->field_0 + func_002F4320_inl1(p->field_10, dt)) + b3host::Seq{dt * dt, kHalfDebrisAcceleration}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002F4320_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }));
         CGtSphere s;
         UnkStruct_002F4320_pad pc;
         CGtV3d c;
         c.SetX(pos.X());
-        c.SetY(GtMath::Max(pos.Y(), pos.W()));
+        c.SetY(b3host::Seq{pos.W(), pos.Y()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }));
         c.SetZ(pos.Z());
         ps2f rad = p->field_38 * arr->field_20;
         s.SetPosition(c);
@@ -129,15 +129,16 @@ using namespace b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F4320(b3host::gp<void> a0, float a1) { CB3DebrisRenderer::RenderDebrisArray(a0.cast<CB3DebrisArray>(), ps2f(a1)); }
 static const bool b3reg_0_002F4320 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3DebrisArray *, ps2f) -> decltype(CB3DebrisRenderer::RenderDebrisArray(std::declval<CB3DebrisArray *>(), std::declval<ps2f>()))>(&CB3DebrisRenderer::RenderDebrisArray)), 0x002F4320u);   // native2: callback address
+void b3direct_002F4320(const void* a0_d, float a1) { b3host::hp a0{a0_d}; CB3DebrisRenderer::RenderDebrisArray(a0.cast<CB3DebrisArray>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf::CB3DebrisRenderer::DispatchBuffer() -> decltype(DispatchBuffer()) { return b3host::call_guest<decltype(DispatchBuffer())>(0x002F3C80u); }   // DispatchBuffer__17CB3DebrisRendererFv
+inline auto b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf::CB3DebrisRenderer::DispatchBuffer() -> decltype(DispatchBuffer()) { return b3host::guest_fn<decltype(DispatchBuffer())(), 0x002F3C80u>::call(); }   // DispatchBuffer__17CB3DebrisRendererFv
 static const bool b3reg_1_002F3C80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf::CB3DebrisRenderer::DispatchBuffer())>(&b3gen_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf::CB3DebrisRenderer::DispatchBuffer)), 0x002F3C80u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf[] = {
-    B3_NATIVE_ROW("RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf", 0x002F4320u, 728u, b3gen_002F4320, nonmatching),
+    B3_NATIVE_ROW_D("RenderDebrisArray__17CB3DebrisRendererFP14CB3DebrisArrayf", 0x002F4320u, 728u, b3gen_002F4320, nonmatching, b3direct_002F4320, "GF:V"),
 };

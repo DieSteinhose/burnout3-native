@@ -90,23 +90,28 @@ void CB3PlayerCameraManager::ReleaseBuffer()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E6F40(b3host::gp<void> self, b3host::gp<void> b3_arg_a0, b3host::gp<void> b3_arg_a1, b3host::gp<void> b3_arg_a2) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ b3host::GuestLocal<b3host::gp<void>> b3_esc_a1(b3host::copy_init, b3_arg_a1); b3host::gp<void> &a1 = *b3_esc_a1; /* decomp2host T31: a parameter escaping into guest memory */ b3host::GuestLocal<b3host::gp<void>> b3_esc_a2(b3host::copy_init, b3_arg_a2); b3host::gp<void> &a2 = *b3_esc_a2; /* decomp2host T31: a parameter escaping into guest memory */ self.cast<CB3PlayerCameraManager>()->Construct(a0.cast<void>(), a1.cast<const CGtStateOffset>(), a2.cast<CGtTimer>()); }
+void b3direct_002E6F40(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<CB3PlayerCameraManager>()->Construct(a0.cast<void>(), a1.cast<const CGtStateOffset>(), a2.cast<CGtTimer>()); }
 void b3gen_002E6F50(b3host::gp<void> self) { self.cast<CB3PlayerCameraManager>()->Update(); }
+void b3direct_002E6F50(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PlayerCameraManager>()->Update(); }
 bool b3gen_002E70B0(b3host::gp<void> self) { return self.cast<CB3PlayerCameraManager>()->HasIntroFinished(); }
+std::uint64_t b3direct_002E70B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3PlayerCameraManager>()->HasIntroFinished())); }
 int b3gen_002E70E0() { return func_002E70E0(); }
 static const bool b3reg_0_002E70E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_002E70E0())>(&func_002E70E0)), 0x002E70E0u);   // native2: callback address
+std::uint64_t b3direct_002E70E0() { return b3host::detail::image_of<int>(static_cast<int>(func_002E70E0())); }
 void b3gen_002E7CD0(b3host::gp<void> self) { self.cast<CB3PlayerCameraManager>()->ReleaseBuffer(); }
+void b3direct_002E7CD0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PlayerCameraManager>()->ReleaseBuffer(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtFSM::Construct(void* p0, CGtStateOffset const* p1, CGtTimer* p2) -> decltype(Construct(p0, p1, p2)) { return b3host::call_guest<decltype(Construct(p0, p1, p2))>(0x002177C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer
+inline auto CGtFSM::Construct(void* p0, CGtStateOffset const* p1, CGtTimer* p2) -> decltype(Construct(p0, p1, p2)) { return b3host::guest_fn<decltype(Construct(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x002177C0u>::call(this, p0, p1, p2); }   // Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCameraManager[] = {
-    B3_NATIVE_ROW("Construct__22CB3PlayerCameraManagerFPvPC14CGtStateOffsetP8CGtTimer", 0x002E6F40u, 8u, b3gen_002E6F40, matched),
-    B3_NATIVE_ROW("Update__22CB3PlayerCameraManagerFv", 0x002E6F50u, 8u, b3gen_002E6F50, matched),
-    B3_NATIVE_ROW("HasIntroFinished__22CB3PlayerCameraManagerFv", 0x002E70B0u, 40u, b3gen_002E70B0, matched),
-    B3_NATIVE_ROW("func_002E70E0", 0x002E70E0u, 104u, b3gen_002E70E0, matched),
-    B3_NATIVE_ROW("ReleaseBuffer__22CB3PlayerCameraManagerFv", 0x002E7CD0u, 68u, b3gen_002E7CD0, matched),
+    B3_NATIVE_ROW_D("Construct__22CB3PlayerCameraManagerFPvPC14CGtStateOffsetP8CGtTimer", 0x002E6F40u, 8u, b3gen_002E6F40, matched, b3direct_002E6F40, "PGGG:V"),
+    B3_NATIVE_ROW_D("Update__22CB3PlayerCameraManagerFv", 0x002E6F50u, 8u, b3gen_002E6F50, matched, b3direct_002E6F50, "P:V"),
+    B3_NATIVE_ROW_D("HasIntroFinished__22CB3PlayerCameraManagerFv", 0x002E70B0u, 40u, b3gen_002E70B0, matched, b3direct_002E70B0, "P:I"),
+    B3_NATIVE_ROW_D("func_002E70E0", 0x002E70E0u, 104u, b3gen_002E70E0, matched, b3direct_002E70E0, ":I"),
+    B3_NATIVE_ROW_D("ReleaseBuffer__22CB3PlayerCameraManagerFv", 0x002E7CD0u, 68u, b3gen_002E7CD0, matched, b3direct_002E7CD0, "G:V"),
 };

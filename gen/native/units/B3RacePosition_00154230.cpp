@@ -86,14 +86,15 @@ using namespace b3gen_B3RacePosition_00154230;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00154230(b3host::gp<void> self) { self.cast<b3gen_B3RacePosition_00154230::CB3RacePosition>()->DrawTrafficValues(); }
+void b3direct_00154230(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3RacePosition_00154230::CB3RacePosition>()->DrawTrafficValues(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3RacePosition_00154230::CB3RacePosition::DrawSingleVehicleValue(b3gen_B3RacePosition_00154230::CB3VehiclePhysics* p0, int p1, int p2, b3host::ps2f p3, bool p4) -> decltype(DrawSingleVehicleValue(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(DrawSingleVehicleValue(p0, p1, p2, p3, p4))>(0x001540A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // DrawSingleVehicleValue__15CB3RacePositionFP17CB3VehiclePhysicsiifb
+inline auto b3gen_B3RacePosition_00154230::CB3RacePosition::DrawSingleVehicleValue(b3gen_B3RacePosition_00154230::CB3VehiclePhysics* p0, int p1, int p2, b3host::ps2f p3, bool p4) -> decltype(DrawSingleVehicleValue(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(DrawSingleVehicleValue(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x001540A0u>::call(this, p0, p1, p2, p3, p4); }   // DrawSingleVehicleValue__15CB3RacePositionFP17CB3VehiclePhysicsiifb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RacePosition_00154230[] = {
-    B3_NATIVE_ROW("DrawTrafficValues__15CB3RacePositionFv", 0x00154230u, 276u, b3gen_00154230, matched),
+    B3_NATIVE_ROW_D("DrawTrafficValues__15CB3RacePositionFv", 0x00154230u, 276u, b3gen_00154230, matched, b3direct_00154230, "G:V"),
 };

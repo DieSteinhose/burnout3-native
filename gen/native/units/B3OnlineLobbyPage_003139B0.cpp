@@ -107,9 +107,10 @@ using namespace b3gen_B3OnlineLobbyPage_003139B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003139B0(b3host::gp<void> self, int a0, b3host::gp<void> a1, bool a2, bool a3) { self.cast<b3gen_B3OnlineLobbyPage_003139B0::CB3OnlineLobbyPage>()->SetPlayerName(a0, a1.cast<char>(), a2, a3); }
+void b3direct_003139B0(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); const bool a3 = b3host::detail::from_image<bool>(a3_d); self.cast<b3gen_B3OnlineLobbyPage_003139B0::CB3OnlineLobbyPage>()->SetPlayerName(a0, a1.cast<char>(), a2, a3); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_003139B0[] = {
-    B3_NATIVE_ROW("SetPlayerName__18CB3OnlineLobbyPageFiPcbb", 0x003139B0u, 376u, b3gen_003139B0, matched),
+    B3_NATIVE_ROW_D("SetPlayerName__18CB3OnlineLobbyPageFiPcbb", 0x003139B0u, 376u, b3gen_003139B0, matched, b3direct_003139B0, "GIPII:V"),
 };

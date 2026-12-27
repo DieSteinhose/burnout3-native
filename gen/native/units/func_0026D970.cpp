@@ -117,15 +117,16 @@ using namespace b3gen_func_0026D970;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0026D970(b3host::gp<void> a0) { return func_0026D970(a0.cast<UnkStruct_0026D970>()); }
 static const bool b3reg_0_0026D970 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0026D970 *) -> decltype(func_0026D970(std::declval<UnkStruct_0026D970 *>()))>(&func_0026D970)), 0x0026D970u);   // native2: callback address
+std::uint64_t b3direct_0026D970(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0026D970(a0.cast<UnkStruct_0026D970>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0026D970::UnkStruct_0026D970_1::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_this<decltype(vfunc_AC())>(this, offsetof(b3gen_func_0026D970::UnkStruct_0026D970_1, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
-inline auto b3gen_func_0026D970::UnkStruct_0026D970_1::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_this<decltype(vfunc_D8())>(this, offsetof(b3gen_func_0026D970::UnkStruct_0026D970_1, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
+inline auto b3gen_func_0026D970::UnkStruct_0026D970_1::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_direct<decltype(vfunc_AC()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0026D970::UnkStruct_0026D970_1, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
+inline auto b3gen_func_0026D970::UnkStruct_0026D970_1::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_direct<decltype(vfunc_D8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0026D970::UnkStruct_0026D970_1, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0026D970[] = {
-    B3_NATIVE_ROW("func_0026D970", 0x0026D970u, 236u, b3gen_0026D970, matched),
+    B3_NATIVE_ROW_D("func_0026D970", 0x0026D970u, 236u, b3gen_0026D970, matched, b3direct_0026D970, "G:I"),
 };

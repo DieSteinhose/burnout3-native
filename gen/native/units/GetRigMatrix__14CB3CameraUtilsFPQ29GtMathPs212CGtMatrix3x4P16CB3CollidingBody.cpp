@@ -101,15 +101,16 @@ using namespace b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F6370(b3host::gp<void> a0, b3host::gp<void> a1) { CB3CameraUtils::GetRigMatrix(a0.cast<CGtMatrix3x4>(), a1.cast<CB3CollidingBody>()); }
 static const bool b3reg_0_002F6370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtMatrix3x4 *, CB3CollidingBody *) -> decltype(CB3CameraUtils::GetRigMatrix(std::declval<CGtMatrix3x4 *>(), std::declval<CB3CollidingBody *>()))>(&CB3CameraUtils::GetRigMatrix)), 0x002F6370u);   // native2: callback address
+void b3direct_002F6370(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; CB3CameraUtils::GetRigMatrix(a0.cast<CGtMatrix3x4>(), a1.cast<CB3CollidingBody>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody::CB3CameraUtils::GetRigPosition(GtMathPs2::CGtV3d* p0, b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody::CB3CollidingBody* p1) -> decltype(GetRigPosition(p0, p1)) { return b3host::call_guest<decltype(GetRigPosition(p0, p1))>(0x002F64E0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetRigPosition__14CB3CameraUtilsFPQ29GtMathPs26CGtV3dP16CB3CollidingBody
+inline auto b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody::CB3CameraUtils::GetRigPosition(GtMathPs2::CGtV3d* p0, b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody::CB3CollidingBody* p1) -> decltype(GetRigPosition(p0, p1)) { return b3host::guest_fn<decltype(GetRigPosition(p0, p1))(decltype(p0), decltype(p1)), 0x002F64E0u>::call(p0, p1); }   // GetRigPosition__14CB3CameraUtilsFPQ29GtMathPs26CGtV3dP16CB3CollidingBody
 static const bool b3reg_1_002F64E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV3d*, b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody::CB3CollidingBody*) -> decltype(b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody::CB3CameraUtils::GetRigPosition(std::declval<GtMathPs2::CGtV3d*>(), std::declval<b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody::CB3CollidingBody*>()))>(&b3gen_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody::CB3CameraUtils::GetRigPosition)), 0x002F64E0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody[] = {
-    B3_NATIVE_ROW("GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody", 0x002F6370u, 364u, b3gen_002F6370, nonmatching),
+    B3_NATIVE_ROW_D("GetRigMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P16CB3CollidingBody", 0x002F6370u, 364u, b3gen_002F6370, nonmatching, b3direct_002F6370, "GP:V"),
 };

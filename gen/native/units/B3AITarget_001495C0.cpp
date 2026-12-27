@@ -92,14 +92,14 @@ void CB3AITargetSpline::CalculateSplineVectors()
     b3host::GuestLocalArray<ps2f, (6)> b3_esc_w; ps2f (&w)[6] = *b3_esc_w; /* decomp2host T31: escapes into guest memory */
     b3host::GuestLocalArray<int, (6)> b3_esc_idx; int (&idx)[6] = *b3_esc_idx; /* decomp2host T31: escapes into guest memory */
     UnkStruct_001495C0_pad pad;  // [G] N140: retail's two dead 16-byte slots (by-value CGtV3d copies passed to GetLeftFrac, elided)
-    if (!GetSplineIndices(field_154->field_1BC4->field_4, field_154->field_1BC8, idx)) {
+    if (!b3host::Seq{idx, field_154->field_1BC8, field_154->field_1BC4->field_4}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GetSplineIndices(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); })) {
         return;
     }
     for (int i = 0; i < 6; i++) {
         w[i] = field_154->field_1BCC;
     }
     field_150 = 0;
-    CalculateSpline(idx, field_154->field_1BC4, w, &field_E0, 0, &field_C0, b3host::pcast<CGtV3d>(&field_100));
+    b3host::Seq{b3host::pcast<CGtV3d>(&field_100), &field_C0, &field_E0, w, field_154->field_1BC4, idx}([&](auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CalculateSpline(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), 0, static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6)); });
     field_E0.Normalise();
     field_C0.Normalise();
     field_F0 = func_001495C0_inl2(kYAxis.field_0, field_E0);
@@ -111,8 +111,8 @@ void CB3AITargetSpline::CalculateSplineVectors()
       if (t0->field_1BE8 == 1) {
             ps2f lf;
             ps2f d;
-            d = t0->field_1BC4->GetSignedForwardDistBetweenParams(func_001495C0_inl1(t0->field_1C06), func_001495C0_inl1(t0->field_1C04));
-            lf = GetLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3df(field_154->field_1BC4, field_154->field_1C04, &field_154->field_1C10, 0.0f);
+            d = b3host::Seq{(t0->field_1BC4).operator->(), func_001495C0_inl1(t0->field_1C04), func_001495C0_inl1(t0->field_1C06)}([&](auto&& b3o2_o, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return b3o2_o->GetSignedForwardDistBetweenParams(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
+            lf = b3host::Seq{&field_154->field_1C10, field_154->field_1C04, field_154->field_1BC4}([&](auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return GetLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3df(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), 0.0f); });
             for (int i = 0; i < 6; i++) {
                 ps2f r = b3host::ee_div(field_154->field_1BC4->GetSignedForwardDistBetweenParams((ps2f)idx[i], func_001495C0_inl1(field_154->field_1C04)), d);
                 w[i] = r * field_154->field_1BCC + (1.0f - r) * lf;
@@ -124,8 +124,8 @@ void CB3AITargetSpline::CalculateSplineVectors()
     } else if (t0->field_1BE8 == 2) {
             ps2f lf;
             ps2f d;
-            d = t0->field_1BC4->GetSignedForwardDistBetweenParams(func_001495C0_inl1(t0->field_1C08), func_001495C0_inl1(t0->field_1C06));
-            lf = GetLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3df(field_154->field_1BC4, field_154->field_1C06, &field_154->field_1C20, 0.0f);
+            d = b3host::Seq{(t0->field_1BC4).operator->(), func_001495C0_inl1(t0->field_1C06), func_001495C0_inl1(t0->field_1C08)}([&](auto&& b3o4_o, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return b3o4_o->GetSignedForwardDistBetweenParams(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
+            lf = b3host::Seq{&field_154->field_1C20, field_154->field_1C06, field_154->field_1BC4}([&](auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return GetLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3df(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), 0.0f); });
             for (int i = 0; i < 6; i++) {
                 ps2f r = b3host::ee_div(field_154->field_1BC4->GetSignedForwardDistBetweenParams((ps2f)idx[i], func_001495C0_inl1(field_154->field_1C06)), d);
                 w[i] = r * field_154->field_1BCC + (1.0f - r) * lf;
@@ -151,16 +151,17 @@ using namespace b3gen_B3AITarget_001495C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001495C0(b3host::gp<void> self) { self.cast<b3gen_B3AITarget_001495C0::CB3AITargetSpline>()->CalculateSplineVectors(); }
+void b3direct_001495C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AITarget_001495C0::CB3AITargetSpline>()->CalculateSplineVectors(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AITarget_001495C0::CB3AITargetSpline::CalculateSpline(int* p0, b3gen_B3AITarget_001495C0::CB3AILane* p1, b3host::ps2f* p2, GtMathPs2::CGtV3d* p3, GtMathPs2::CGtV3d* p4, GtMathPs2::CGtV3d* p5, GtMathPs2::CGtV3d* p6) -> decltype(CalculateSpline(p0, p1, p2, p3, p4, p5, p6)) { return b3host::call_guest<decltype(CalculateSpline(p0, p1, p2, p3, p4, p5, p6))>(0x00149180u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5), b3host::stub_arg<decltype(p6)>(p6)); }   // CalculateSpline__17CB3AITargetSplineFPiP9CB3AILanePfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d
-inline auto b3gen_B3AITarget_001495C0::CB3AILane::GetSignedForwardDistBetweenParams(b3host::ps2f p0, b3host::ps2f p1) -> decltype(GetSignedForwardDistBetweenParams(p0, p1)) { return b3host::call_guest<decltype(GetSignedForwardDistBetweenParams(p0, p1))>(0x00147410u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetSignedForwardDistBetweenParams__9CB3AILaneFff
-inline auto b3gen_B3AITarget_001495C0::CB3AITargetSpline::GetSplineIndices(b3gen_B3AITarget_001495C0::CB3AILaneStruct const* p0, unsigned short p1, int* p2) const -> decltype(GetSplineIndices(p0, p1, p2)) { return b3host::call_guest<decltype(GetSplineIndices(p0, p1, p2))>(0x00149B50u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // GetSplineIndices__17CB3AITargetSplineCFPC15CB3AILaneStructUsPi
+inline auto b3gen_B3AITarget_001495C0::CB3AITargetSpline::CalculateSpline(int* p0, b3gen_B3AITarget_001495C0::CB3AILane* p1, b3host::ps2f* p2, GtMathPs2::CGtV3d* p3, GtMathPs2::CGtV3d* p4, GtMathPs2::CGtV3d* p5, GtMathPs2::CGtV3d* p6) -> decltype(CalculateSpline(p0, p1, p2, p3, p4, p5, p6)) { return b3host::guest_fn<decltype(CalculateSpline(p0, p1, p2, p3, p4, p5, p6))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5), decltype(p6)), 0x00149180u>::call(this, p0, p1, p2, p3, p4, p5, p6); }   // CalculateSpline__17CB3AITargetSplineFPiP9CB3AILanePfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d
+inline auto b3gen_B3AITarget_001495C0::CB3AILane::GetSignedForwardDistBetweenParams(b3host::ps2f p0, b3host::ps2f p1) -> decltype(GetSignedForwardDistBetweenParams(p0, p1)) { return b3host::guest_fn<decltype(GetSignedForwardDistBetweenParams(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00147410u>::call(this, p0, p1); }   // GetSignedForwardDistBetweenParams__9CB3AILaneFff
+inline auto b3gen_B3AITarget_001495C0::CB3AITargetSpline::GetSplineIndices(b3gen_B3AITarget_001495C0::CB3AILaneStruct const* p0, unsigned short p1, int* p2) const -> decltype(GetSplineIndices(p0, p1, p2)) { return b3host::guest_fn<decltype(GetSplineIndices(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00149B50u>::call(this, p0, p1, p2); }   // GetSplineIndices__17CB3AITargetSplineCFPC15CB3AILaneStructUsPi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AITarget_001495C0[] = {
-    B3_NATIVE_ROW("CalculateSplineVectors__17CB3AITargetSplineFv", 0x001495C0u, 1412u, b3gen_001495C0, matched),
+    B3_NATIVE_ROW_D("CalculateSplineVectors__17CB3AITargetSplineFv", 0x001495C0u, 1412u, b3gen_001495C0, matched, b3direct_001495C0, "G:V"),
 };

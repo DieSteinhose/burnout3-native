@@ -66,7 +66,7 @@ static inline void func_0035DBB0_inl3(CGtSphereTreeSphere *p, CGtSphereTreeSpher
     c->field_14.prev = &p->field_28.link;
     p->field_28.link.next->prev = &c->field_14;
     p->field_28.link.next = &c->field_14;
-    ps2f d = func_0035DBB0_inl2(c->field_10->field_0.Radius(), c->field_0.Radius());
+    ps2f d = b3host::Seq{c->field_0.Radius(), c->field_10->field_0.Radius()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0035DBB0_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     c->field_30 = d * d;
 }
 // [L] CGtSphereTree::AddToRecomputeList body (0x35D210), inlined
@@ -107,7 +107,7 @@ void CGtSphereTree::Integrate(CGtSphereTreeSphere *p0, RwLinkList *list, CGtSphe
     while (l != &list->link) {
         CGtSphereTreeSphere *s = b3host::pcast<CGtSphereTreeSphere>((b3host::pcast<char>(l) - 0x14));
         l = l->next;
-        ps2f len = func_0035DBB0_inl1(s->field_0.Position(), sphere->field_0.Position()).GetLength();
+        ps2f len = b3host::Seq{sphere->field_0.Position(), s->field_0.Position()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0035DBB0_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }).GetLength();
         ps2f d = len + r;
         if (d < bestDist) {
             if (p0 != 0) {
@@ -154,15 +154,16 @@ using namespace b3gen_Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLink
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035DBB0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3) { self.cast<b3gen_Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSp_7f4e70df::CGtSphereTree>()->Integrate(a0.cast<CGtSphereTreeSphere>(), a1.cast<RwLinkList>(), a2.cast<CGtSphereTreeSphere>(), a3); }
+void b3direct_0035DBB0(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); self.cast<b3gen_Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSp_7f4e70df::CGtSphereTree>()->Integrate(a0.cast<CGtSphereTreeSphere>(), a1.cast<RwLinkList>(), a2.cast<CGtSphereTreeSphere>(), a3); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSp_7f4e70df::GtIntersection::IntersectSphere(GtMathPs2::CGtSphere p0, GtMathPs2::CGtSphere p1) -> decltype(IntersectSphere(p0, p1)) { return b3host::call_guest<decltype(IntersectSphere(p0, p1))>(0x002BF530u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtMathPs29CGtSphere
+inline auto b3gen_Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSp_7f4e70df::GtIntersection::IntersectSphere(GtMathPs2::CGtSphere p0, GtMathPs2::CGtSphere p1) -> decltype(IntersectSphere(p0, p1)) { return b3host::guest_fn<decltype(IntersectSphere(p0, p1))(decltype(p0), decltype(p1)), 0x002BF530u>::call(p0, p1); }   // IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtMathPs29CGtSphere
 static const bool b3reg_1_002BF530 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtSphere, GtMathPs2::CGtSphere) -> decltype(b3gen_Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSp_7f4e70df::GtIntersection::IntersectSphere(std::declval<GtMathPs2::CGtSphere>(), std::declval<GtMathPs2::CGtSphere>()))>(&b3gen_Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSp_7f4e70df::GtIntersection::IntersectSphere)), 0x002BF530u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSp_7f4e70df[] = {
-    B3_NATIVE_ROW("Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSphereTreeSpherei", 0x0035DBB0u, 932u, b3gen_0035DBB0, nonmatching),
+    B3_NATIVE_ROW_D("Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSphereTreeSpherei", 0x0035DBB0u, 932u, b3gen_0035DBB0, nonmatching, b3direct_0035DBB0, "GGGGI:V"),
 };

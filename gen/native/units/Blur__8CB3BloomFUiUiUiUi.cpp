@@ -124,9 +124,10 @@ using namespace b3gen_Blur__8CB3BloomFUiUiUiUi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00264E60(b3host::gp<void> self, unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3) { self.cast<b3gen_Blur__8CB3BloomFUiUiUiUi::CB3Bloom>()->Blur(a0, a1, a2, a3); }
+void b3direct_00264E60(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); self.cast<b3gen_Blur__8CB3BloomFUiUiUiUi::CB3Bloom>()->Blur(a0, a1, a2, a3); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Blur__8CB3BloomFUiUiUiUi[] = {
-    B3_NATIVE_ROW("Blur__8CB3BloomFUiUiUiUi", 0x00264E60u, 852u, b3gen_00264E60, nonmatching),
+    B3_NATIVE_ROW_D("Blur__8CB3BloomFUiUiUiUi", 0x00264E60u, 852u, b3gen_00264E60, nonmatching, b3direct_00264E60, "PIIII:V"),
 };

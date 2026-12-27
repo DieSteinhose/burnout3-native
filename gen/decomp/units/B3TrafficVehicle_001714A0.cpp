@@ -124,3 +124,4 @@ using namespace b3gen_B3TrafficVehicle_001714A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001714A0(b3host::gp<void> self, b3host::gp<void> a0, int a1, float a2) { return self.cast<b3gen_B3TrafficVehicle_001714A0::CB3TrafficVehicle>()->ApplyNiceSameWayBehaviour(a0.cast<CB3TrafficRaceCarInfo>(), a1, ps2f(a2)); }
+std::uint64_t b3direct_001714A0(const void* self_d, const void* a0_d, std::uint64_t a1_d, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3TrafficVehicle_001714A0::CB3TrafficVehicle>()->ApplyNiceSameWayBehaviour(a0.cast<CB3TrafficRaceCarInfo>(), a1, ps2f(a2)))); }

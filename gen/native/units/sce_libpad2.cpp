@@ -444,51 +444,66 @@ using namespace b3gen_sce_libpad2;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00215660(int a0) { return scePad2Init(a0); }
 static const bool b3reg_0_00215660 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(scePad2Init(std::declval<int>()))>(&scePad2Init)), 0x00215660u);   // native2: callback address
+std::uint64_t b3direct_00215660(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(scePad2Init(a0))); }
 int b3gen_002156A0() { return scePad2End(); }
 static const bool b3reg_0_002156A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(scePad2End())>(&scePad2End)), 0x002156A0u);   // native2: callback address
+std::uint64_t b3direct_002156A0() { return b3host::detail::image_of<int>(static_cast<int>(scePad2End())); }
 int b3gen_00215708(b3host::gp<void> a0, b3host::gp<void> a1) { return scePad2CreateSocket(a0.cast<unsigned int>(), a1.cast<UnkStruct_pad2Side>()); }
 static const bool b3reg_0_00215708 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int *, UnkStruct_pad2Side *) -> decltype(scePad2CreateSocket(std::declval<unsigned int *>(), std::declval<UnkStruct_pad2Side *>()))>(&scePad2CreateSocket)), 0x00215708u);   // native2: callback address
+std::uint64_t b3direct_00215708(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(scePad2CreateSocket(a0.cast<unsigned int>(), a1.cast<UnkStruct_pad2Side>()))); }
 int b3gen_00215810(int a0) { return scePad2DeleteSocket(a0); }
 static const bool b3reg_0_00215810 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(scePad2DeleteSocket(std::declval<int>()))>(&scePad2DeleteSocket)), 0x00215810u);   // native2: callback address
+std::uint64_t b3direct_00215810(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(scePad2DeleteSocket(a0))); }
 int b3gen_00215868(int a0, b3host::gp<void> a1) { return scePad2Read(a0, a1.cast<unsigned char>()); }
 static const bool b3reg_0_00215868 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned char *) -> decltype(scePad2Read(std::declval<int>(), std::declval<unsigned char *>()))>(&scePad2Read)), 0x00215868u);   // native2: callback address
+std::uint64_t b3direct_00215868(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(scePad2Read(a0, a1.cast<unsigned char>()))); }
 int b3gen_00215940(int a0, b3host::gp<void> a1) { return scePad2GetButtonProfile(a0, a1.cast<unsigned char>()); }
 static const bool b3reg_0_00215940 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned char *) -> decltype(scePad2GetButtonProfile(std::declval<int>(), std::declval<unsigned char *>()))>(&scePad2GetButtonProfile)), 0x00215940u);   // native2: callback address
+std::uint64_t b3direct_00215940(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(scePad2GetButtonProfile(a0, a1.cast<unsigned char>()))); }
 int b3gen_00215A10(int a0) { return scePad2GetState(a0); }
 static const bool b3reg_0_00215A10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(scePad2GetState(std::declval<int>()))>(&scePad2GetState)), 0x00215A10u);   // native2: callback address
+std::uint64_t b3direct_00215A10(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(scePad2GetState(a0))); }
 int b3gen_00215B50(int a0, b3host::gp<void> a1, int a2) { return scePad2GetButtonInfo(a0, a1.cast<unsigned char>(), a2); }
 static const bool b3reg_0_00215B50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned char *, int) -> decltype(scePad2GetButtonInfo(std::declval<int>(), std::declval<unsigned char *>(), std::declval<int>()))>(&scePad2GetButtonInfo)), 0x00215B50u);   // native2: callback address
+std::uint64_t b3direct_00215B50(std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(scePad2GetButtonInfo(a0, a1.cast<unsigned char>(), a2))); }
 int b3gen_00215C30(int a0) { return scePad2InitDmaDBuff(a0); }
 static const bool b3reg_0_00215C30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(scePad2InitDmaDBuff(std::declval<int>()))>(&scePad2InitDmaDBuff)), 0x00215C30u);   // native2: callback address
+std::uint64_t b3direct_00215C30(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(scePad2InitDmaDBuff(a0))); }
 int b3gen_00215CA8(int a0) { return scePad2LinkDriver(a0); }
 static const bool b3reg_0_00215CA8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(scePad2LinkDriver(std::declval<int>()))>(&scePad2LinkDriver)), 0x00215CA8u);   // native2: callback address
+std::uint64_t b3direct_00215CA8(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(scePad2LinkDriver(a0))); }
 b3host::gp<void> b3gen_00215D00(int a0) { return b3host::gp<void>(scePad2GetSide(a0)); }
 static const bool b3reg_0_00215D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(scePad2GetSide(std::declval<int>()))>(&scePad2GetSide)), 0x00215D00u);   // native2: callback address
+const void* b3direct_00215D00(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::hptr(scePad2GetSide(a0)); }
 b3host::gp<void> b3gen_00215D68(int a0) { return b3host::gp<void>(scePad2GetSide2(a0)); }
 static const bool b3reg_0_00215D68 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(scePad2GetSide2(std::declval<int>()))>(&scePad2GetSide2)), 0x00215D68u);   // native2: callback address
+const void* b3direct_00215D68(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::hptr(scePad2GetSide2(a0)); }
 int b3gen_00215DD0(int a0) { return scePad2CheckDma(a0); }
 static const bool b3reg_0_00215DD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(scePad2CheckDma(std::declval<int>()))>(&scePad2CheckDma)), 0x00215DD0u);   // native2: callback address
+std::uint64_t b3direct_00215DD0(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(scePad2CheckDma(a0))); }
 int b3gen_00215E30(b3host::gp<void> a0, b3host::gp<void> a1) { return scePad2SetButtonOrder(a0.cast<unsigned char>(), a1.cast<UnkStruct_pad2Desc>()); }
 static const bool b3reg_0_00215E30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *, UnkStruct_pad2Desc *) -> decltype(scePad2SetButtonOrder(std::declval<unsigned char *>(), std::declval<UnkStruct_pad2Desc *>()))>(&scePad2SetButtonOrder)), 0x00215E30u);   // native2: callback address
+std::uint64_t b3direct_00215E30(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(scePad2SetButtonOrder(a0.cast<unsigned char>(), a1.cast<UnkStruct_pad2Desc>()))); }
 b3host::gp<void> b3gen_00215EE0(unsigned int a0, b3host::gp<void> a1) { return b3host::gp<void>(func_00215EE0(a0, a1.cast<char>())); }
 static const bool b3reg_0_00215EE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, char *) -> decltype(func_00215EE0(std::declval<unsigned int>(), std::declval<char *>()))>(&func_00215EE0)), 0x00215EE0u);   // native2: callback address
+const void* b3direct_00215EE0(std::uint64_t a0_d, const void* a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; return b3host::hptr(func_00215EE0(a0, a1.cast<char>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libpad2[] = {
-    B3_NATIVE_ROW("scePad2Init", 0x00215660u, 64u, b3gen_00215660, sce),
-    B3_NATIVE_ROW("scePad2End", 0x002156A0u, 104u, b3gen_002156A0, sce),
-    B3_NATIVE_ROW("scePad2CreateSocket", 0x00215708u, 264u, b3gen_00215708, sce),
-    B3_NATIVE_ROW("scePad2DeleteSocket", 0x00215810u, 84u, b3gen_00215810, sce),
-    B3_NATIVE_ROW("scePad2Read", 0x00215868u, 212u, b3gen_00215868, sce),
-    B3_NATIVE_ROW("scePad2GetButtonProfile", 0x00215940u, 208u, b3gen_00215940, sce),
-    B3_NATIVE_ROW("scePad2GetState", 0x00215A10u, 320u, b3gen_00215A10, sce),
-    B3_NATIVE_ROW("scePad2GetButtonInfo", 0x00215B50u, 224u, b3gen_00215B50, sce),
-    B3_NATIVE_ROW("scePad2InitDmaDBuff", 0x00215C30u, 120u, b3gen_00215C30, sce),
-    B3_NATIVE_ROW("scePad2LinkDriver", 0x00215CA8u, 84u, b3gen_00215CA8, sce),
-    B3_NATIVE_ROW("scePad2GetSide", 0x00215D00u, 100u, b3gen_00215D00, sce),
-    B3_NATIVE_ROW("scePad2GetSide2", 0x00215D68u, 100u, b3gen_00215D68, sce),
-    B3_NATIVE_ROW("scePad2CheckDma", 0x00215DD0u, 92u, b3gen_00215DD0, sce),
-    B3_NATIVE_ROW("scePad2SetButtonOrder", 0x00215E30u, 176u, b3gen_00215E30, sce),
-    B3_NATIVE_ROW("func_00215EE0", 0x00215EE0u, 52u, b3gen_00215EE0, sce),
+    B3_NATIVE_ROW_D("scePad2Init", 0x00215660u, 64u, b3gen_00215660, sce, b3direct_00215660, "I:I"),
+    B3_NATIVE_ROW_D("scePad2End", 0x002156A0u, 104u, b3gen_002156A0, sce, b3direct_002156A0, ":I"),
+    B3_NATIVE_ROW_D("scePad2CreateSocket", 0x00215708u, 264u, b3gen_00215708, sce, b3direct_00215708, "GG:I"),
+    B3_NATIVE_ROW_D("scePad2DeleteSocket", 0x00215810u, 84u, b3gen_00215810, sce, b3direct_00215810, "I:I"),
+    B3_NATIVE_ROW_D("scePad2Read", 0x00215868u, 212u, b3gen_00215868, sce, b3direct_00215868, "IP:I"),
+    B3_NATIVE_ROW_D("scePad2GetButtonProfile", 0x00215940u, 208u, b3gen_00215940, sce, b3direct_00215940, "IP:I"),
+    B3_NATIVE_ROW_D("scePad2GetState", 0x00215A10u, 320u, b3gen_00215A10, sce, b3direct_00215A10, "I:I"),
+    B3_NATIVE_ROW_D("scePad2GetButtonInfo", 0x00215B50u, 224u, b3gen_00215B50, sce, b3direct_00215B50, "IPI:I"),
+    B3_NATIVE_ROW_D("scePad2InitDmaDBuff", 0x00215C30u, 120u, b3gen_00215C30, sce, b3direct_00215C30, "I:I"),
+    B3_NATIVE_ROW_D("scePad2LinkDriver", 0x00215CA8u, 84u, b3gen_00215CA8, sce, b3direct_00215CA8, "I:I"),
+    B3_NATIVE_ROW_D("scePad2GetSide", 0x00215D00u, 100u, b3gen_00215D00, sce, b3direct_00215D00, "I:P"),
+    B3_NATIVE_ROW_D("scePad2GetSide2", 0x00215D68u, 100u, b3gen_00215D68, sce, b3direct_00215D68, "I:P"),
+    B3_NATIVE_ROW_D("scePad2CheckDma", 0x00215DD0u, 92u, b3gen_00215DD0, sce, b3direct_00215DD0, "I:I"),
+    B3_NATIVE_ROW_D("scePad2SetButtonOrder", 0x00215E30u, 176u, b3gen_00215E30, sce, b3direct_00215E30, "GG:I"),
+    B3_NATIVE_ROW_D("func_00215EE0", 0x00215EE0u, 52u, b3gen_00215EE0, sce, b3direct_00215EE0, "IP:P"),
 };

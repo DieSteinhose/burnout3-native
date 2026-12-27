@@ -64,9 +64,10 @@ using namespace b3gen_B3HUDPrimaryMessageHandler_003D5510;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D5510(b3host::gp<void> self, bool a0) { self.cast<b3gen_B3HUDPrimaryMessageHandler_003D5510::CB3HUDPrimaryMessageHandler>()->ClearMessage(a0); }
+void b3direct_003D5510(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_B3HUDPrimaryMessageHandler_003D5510::CB3HUDPrimaryMessageHandler>()->ClearMessage(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDPrimaryMessageHandler_003D5510[] = {
-    B3_NATIVE_ROW("ClearMessage__27CB3HUDPrimaryMessageHandlerFb", 0x003D5510u, 156u, b3gen_003D5510, matched),
+    B3_NATIVE_ROW_D("ClearMessage__27CB3HUDPrimaryMessageHandlerFb", 0x003D5510u, 156u, b3gen_003D5510, matched, b3direct_003D5510, "PI:V"),
 };

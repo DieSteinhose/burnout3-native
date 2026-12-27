@@ -594,42 +594,54 @@ using namespace b3gen_rwa_rwaspu2voice;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B0CB0(b3host::gp<void> a0) { _RwaSPU2VoiceSetLRVol(a0.cast<RwaSPU2Voice>()); }
 static const bool b3reg_0_002B0CB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaSPU2Voice *) -> decltype(_RwaSPU2VoiceSetLRVol(std::declval<RwaSPU2Voice *>()))>(&_RwaSPU2VoiceSetLRVol)), 0x002B0CB0u);   // native2: callback address
+void b3direct_002B0CB0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaSPU2VoiceSetLRVol(a0.cast<RwaSPU2Voice>()); }
 void b3gen_002B0F20(b3host::gp<void> a0, float a1) { _rwaSPU2VoiceSetPan(a0.cast<RwaSPU2Voice>(), ps2f(a1)); }
 static const bool b3reg_0_002B0F20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaSPU2Voice *, RwReal) -> decltype(_rwaSPU2VoiceSetPan(std::declval<RwaSPU2Voice *>(), std::declval<RwReal>()))>(&_rwaSPU2VoiceSetPan)), 0x002B0F20u);   // native2: callback address
+void b3direct_002B0F20(const void* a0_d, float a1) { b3host::hp a0{a0_d}; _rwaSPU2VoiceSetPan(a0.cast<RwaSPU2Voice>(), ps2f(a1)); }
 void b3gen_002B0F50(b3host::gp<void> a0, b3host::gp<void> a1) { _rwaSPU2VoiceSetWave(a0.cast<RwaSPU2Voice>(), a1.cast<RwaWave>()); }
 static const bool b3reg_0_002B0F50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaSPU2Voice *, RwaWave *) -> decltype(_rwaSPU2VoiceSetWave(std::declval<RwaSPU2Voice *>(), std::declval<RwaWave *>()))>(&_rwaSPU2VoiceSetWave)), 0x002B0F50u);   // native2: callback address
+void b3direct_002B0F50(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; _rwaSPU2VoiceSetWave(a0.cast<RwaSPU2Voice>(), a1.cast<RwaWave>()); }
 void b3gen_002B0FA0(b3host::gp<void> a0, int a1) { _rwaSPU2VoiceSetLoop(a0.cast<RwaSPU2Voice>(), a1); }
 static const bool b3reg_0_002B0FA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaSPU2Voice *, RwBool) -> decltype(_rwaSPU2VoiceSetLoop(std::declval<RwaSPU2Voice *>(), std::declval<RwBool>()))>(&_rwaSPU2VoiceSetLoop)), 0x002B0FA0u);   // native2: callback address
+void b3direct_002B0FA0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); _rwaSPU2VoiceSetLoop(a0.cast<RwaSPU2Voice>(), a1); }
 b3host::gp<void> b3gen_002B0FE0(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(func_002B0FE0(a0.cast<RwaObj>(), a1.cast<RwUInt32>())); }
 static const bool b3reg_0_002B0FE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32 *) -> decltype(func_002B0FE0(std::declval<RwaObj *>(), std::declval<RwUInt32 *>()))>(&func_002B0FE0)), 0x002B0FE0u);   // native2: callback address
+const void* b3direct_002B0FE0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(func_002B0FE0(a0.cast<RwaObj>(), a1.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002B1000(b3host::gp<void> a0) { return b3host::gp<void>(_RwaSPU2VoiceFinishExecute(a0.cast<RwaSPU2Voice>())); }
 static const bool b3reg_0_002B1000 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaSPU2Voice *) -> decltype(_RwaSPU2VoiceFinishExecute(std::declval<RwaSPU2Voice *>()))>(&_RwaSPU2VoiceFinishExecute)), 0x002B1000u);   // native2: callback address
+const void* b3direct_002B1000(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_RwaSPU2VoiceFinishExecute(a0.cast<RwaSPU2Voice>())); }
 unsigned int b3gen_002B1C00(b3host::gp<void> a0) { return func_002B1C00(a0.cast<RwaSPU2Voice>()); }
 static const bool b3reg_0_002B1C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaSPU2Voice *) -> decltype(func_002B1C00(std::declval<RwaSPU2Voice *>()))>(&func_002B1C00)), 0x002B1C00u);   // native2: callback address
+std::uint64_t b3direct_002B1C00(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_002B1C00(a0.cast<RwaSPU2Voice>()))); }
 b3host::gp<void> b3gen_002B1C10(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002B1C10(a0.cast<RwaSPU2Voice>(), a1.cast<RwaObj>(), a2.cast<RwaSPU2VoiceCreationParams>())); }
 static const bool b3reg_0_002B1C10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaSPU2Voice *, RwaObj *, RwaSPU2VoiceCreationParams *) -> decltype(func_002B1C10(std::declval<RwaSPU2Voice *>(), std::declval<RwaObj *>(), std::declval<RwaSPU2VoiceCreationParams *>()))>(&func_002B1C10)), 0x002B1C10u);   // native2: callback address
+const void* b3direct_002B1C10(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::hptr(func_002B1C10(a0.cast<RwaSPU2Voice>(), a1.cast<RwaObj>(), a2.cast<RwaSPU2VoiceCreationParams>())); }
 b3host::gp<void> b3gen_002B1E00() { return b3host::gp<void>(RwaSPU2VoiceUnregister()); }
 static const bool b3reg_0_002B1E00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSPU2VoiceUnregister())>(&RwaSPU2VoiceUnregister)), 0x002B1E00u);   // native2: callback address
+const void* b3direct_002B1E00() { return b3host::hptr(RwaSPU2VoiceUnregister()); }
 void b3gen_002B1E50(b3host::gp<void> a0) { _RwaSPU2VoiceRegisterCommon(a0.cast<RwaObjDef>()); }
 static const bool b3reg_0_002B1E50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjDef *) -> decltype(_RwaSPU2VoiceRegisterCommon(std::declval<RwaObjDef *>()))>(&_RwaSPU2VoiceRegisterCommon)), 0x002B1E50u);   // native2: callback address
+void b3direct_002B1E50(const void* a0_d) { b3host::hp a0{a0_d}; _RwaSPU2VoiceRegisterCommon(a0.cast<RwaObjDef>()); }
 b3host::gp<void> b3gen_002B2130() { return b3host::gp<void>(RwaSPU2VoiceRegisterUsingInterface()); }
 static const bool b3reg_0_002B2130 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSPU2VoiceRegisterUsingInterface())>(&RwaSPU2VoiceRegisterUsingInterface)), 0x002B2130u);   // native2: callback address
+const void* b3direct_002B2130() { return b3host::hptr(RwaSPU2VoiceRegisterUsingInterface()); }
 b3host::gp<void> b3gen_002B2210(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4) { return b3host::gp<void>(RwaSPU2VoiceCreate(a0, a1, a2, a3, a4)); }
 static const bool b3reg_0_002B2210 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwUInt32) -> decltype(RwaSPU2VoiceCreate(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaSPU2VoiceCreate)), 0x002B2210u);   // native2: callback address
+const void* b3direct_002B2210(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); return b3host::hptr(RwaSPU2VoiceCreate(a0, a1, a2, a3, a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaspu2voice[] = {
-    B3_NATIVE_ROW("_RwaSPU2VoiceSetLRVol", 0x002B0CB0u, 624u, b3gen_002B0CB0, rwa),
-    B3_NATIVE_ROW("_rwaSPU2VoiceSetPan", 0x002B0F20u, 40u, b3gen_002B0F20, rwa),
-    B3_NATIVE_ROW("_rwaSPU2VoiceSetWave", 0x002B0F50u, 80u, b3gen_002B0F50, rwa),
-    B3_NATIVE_ROW("_rwaSPU2VoiceSetLoop", 0x002B0FA0u, 56u, b3gen_002B0FA0, rwa),
-    B3_NATIVE_ROW("func_002B0FE0", 0x002B0FE0u, 24u, b3gen_002B0FE0, rwa),
-    B3_NATIVE_ROW("_RwaSPU2VoiceFinishExecute", 0x002B1000u, 3068u, b3gen_002B1000, rwa),
-    B3_NATIVE_ROW("func_002B1C00", 0x002B1C00u, 8u, b3gen_002B1C00, rwa),
-    B3_NATIVE_ROW("func_002B1C10", 0x002B1C10u, 496u, b3gen_002B1C10, rwa),
-    B3_NATIVE_ROW("RwaSPU2VoiceUnregister", 0x002B1E00u, 72u, b3gen_002B1E00, rwa),
-    B3_NATIVE_ROW("_RwaSPU2VoiceRegisterCommon", 0x002B1E50u, 732u, b3gen_002B1E50, rwa),
-    B3_NATIVE_ROW("RwaSPU2VoiceRegisterUsingInterface", 0x002B2130u, 224u, b3gen_002B2130, rwa),
-    B3_NATIVE_ROW("RwaSPU2VoiceCreate", 0x002B2210u, 36u, b3gen_002B2210, rwa),
+    B3_NATIVE_ROW_D("_RwaSPU2VoiceSetLRVol", 0x002B0CB0u, 624u, b3gen_002B0CB0, rwa, b3direct_002B0CB0, "P:V"),
+    B3_NATIVE_ROW_D("_rwaSPU2VoiceSetPan", 0x002B0F20u, 40u, b3gen_002B0F20, rwa, b3direct_002B0F20, "PF:V"),
+    B3_NATIVE_ROW_D("_rwaSPU2VoiceSetWave", 0x002B0F50u, 80u, b3gen_002B0F50, rwa, b3direct_002B0F50, "PG:V"),
+    B3_NATIVE_ROW_D("_rwaSPU2VoiceSetLoop", 0x002B0FA0u, 56u, b3gen_002B0FA0, rwa, b3direct_002B0FA0, "PI:V"),
+    B3_NATIVE_ROW_D("func_002B0FE0", 0x002B0FE0u, 24u, b3gen_002B0FE0, rwa, b3direct_002B0FE0, "GP:P"),
+    B3_NATIVE_ROW_D("_RwaSPU2VoiceFinishExecute", 0x002B1000u, 3068u, b3gen_002B1000, rwa, b3direct_002B1000, "G:P"),
+    B3_NATIVE_ROW_D("func_002B1C00", 0x002B1C00u, 8u, b3gen_002B1C00, rwa, b3direct_002B1C00, "P:I"),
+    B3_NATIVE_ROW_D("func_002B1C10", 0x002B1C10u, 496u, b3gen_002B1C10, rwa, b3direct_002B1C10, "GGP:P"),
+    B3_NATIVE_ROW_D("RwaSPU2VoiceUnregister", 0x002B1E00u, 72u, b3gen_002B1E00, rwa, b3direct_002B1E00, ":P"),
+    B3_NATIVE_ROW_D("_RwaSPU2VoiceRegisterCommon", 0x002B1E50u, 732u, b3gen_002B1E50, rwa, b3direct_002B1E50, "G:V"),
+    B3_NATIVE_ROW_D("RwaSPU2VoiceRegisterUsingInterface", 0x002B2130u, 224u, b3gen_002B2130, rwa, b3direct_002B2130, ":P"),
+    B3_NATIVE_ROW_D("RwaSPU2VoiceCreate", 0x002B2210u, 36u, b3gen_002B2210, rwa, b3direct_002B2210, "IIIII:P"),
 };

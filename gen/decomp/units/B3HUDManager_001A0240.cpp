@@ -31,3 +31,4 @@ using namespace b3gen_B3HUDManager_001A0240;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A0240(b3host::gp<void> ret, b3host::gp<void> self, b3host::gp<void> a0) { *ret.cast<::GtMathPs2::CGtV2d>() = self.cast<b3gen_B3HUDManager_001A0240::CB3HUD>()->GetHandlePosition(*a0.cast<const CGtV2d>()); }
+void b3direct_001A0240(const void* ret_d, const void* self_d, const void* a0_d) { b3host::hp ret{ret_d}; b3host::hp self{self_d}; b3host::hp a0{a0_d}; *ret.cast<::GtMathPs2::CGtV2d>() = self.cast<b3gen_B3HUDManager_001A0240::CB3HUD>()->GetHandlePosition(*a0.cast<const CGtV2d>()); }

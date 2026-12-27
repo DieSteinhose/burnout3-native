@@ -120,6 +120,67 @@ ExplosionFlash explosion_flash(float elapsed, bool reduce) {
     return f;
 }
 
+ExplosionFlash effects_fade(int state, float time, float duration, bool reduce) {
+    ExplosionFlash f;
+    float c[3], a = 0;
+    if (state == 1) {
+        c[0] = c[1] = c[2] = 1.0f;
+        const float r = time / duration;
+        a = r < 0.5f ? r / 0.5f : 1.0f - (r - 0.5f) / 0.5f;
+        if (!(time < duration)) a = 0.0f;
+        a *= 0.8f;
+    } else if (state == 2) {
+        c[0] = 1.0f;
+        c[1] = 1.6f;   // D_004E0F7C
+        c[2] = 2.0f;
+        if (time < 0.125f) a = 1.0f;
+        else {
+            const float x = (1.0f / duration) * (duration - time);
+            a = x * (x * x);
+        }
+        if (!(time < duration)) a = 0.0f;
+    } else return f;
+    // 0x2276C0: Min(colour x (127.95, 127.95, 127.95, 128.9), 255.9), each lane to an int
+    f.r = std::uint8_t(int(std::min(c[0] * 127.95f, 255.9f)));
+    f.g = std::uint8_t(int(std::min(c[1] * 127.95f, 255.9f)));
+    f.b = std::uint8_t(int(std::min(c[2] * 127.95f, 255.9f)));
+    float av = std::min(a * 128.9f, 255.9f);
+    if (!(av > 0.0f)) return f;
+    if (reduce) {
+        FlashDraw d;
+        d.coverage = 1.0f;
+        d.light = 1.0f;
+        d.white = 1.0f;
+        d.alpha = av / 128.0f;
+        d.gs_alpha = 0x48;
+        av *= flash_cut(d).factor;
+    }
+    f.a = std::uint8_t(int(av));
+    f.on = f.a != 0;
+    return f;
+}
+
+ExplosionFlash screen_flash(const float rgb[3], float alpha, bool reduce) {
+    ExplosionFlash f;
+    f.r = std::uint8_t(int(std::clamp(rgb[0] * 255.9f, 0.0f, 255.9f)));
+    f.g = std::uint8_t(int(std::clamp(rgb[1] * 255.9f, 0.0f, 255.9f)));
+    f.b = std::uint8_t(int(std::clamp(rgb[2] * 255.9f, 0.0f, 255.9f)));
+    float av = std::min(alpha * 128.9f, 255.9f);
+    if (!(av > 0.0f)) return f;
+    if (reduce) {
+        FlashDraw d;
+        d.coverage = 1.0f;
+        d.light = 1.0f;
+        d.white = 1.0f;
+        d.alpha = av / 128.0f;
+        d.gs_alpha = 0x48;
+        av *= flash_cut(d).factor;
+    }
+    f.a = std::uint8_t(int(av));
+    f.on = f.a != 0;
+    return f;
+}
+
 bool static_frame(std::string_view n) {
     return n.size() == 10 && n.substr(0, 9) == "Camchange" && n[9] >= '2' && n[9] <= '5';
 }

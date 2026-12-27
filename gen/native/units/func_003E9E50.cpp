@@ -100,9 +100,10 @@ using namespace b3gen_func_003E9E50;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003E9E50(int a0, int a1, int a2) { return IsChallengeOnThisCircuit__25CB3HardCodedRaceStageListF14EB3TrackRegionii(a0, a1, a2); }
 static const bool b3reg_0_003E9E50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int) -> decltype(IsChallengeOnThisCircuit__25CB3HardCodedRaceStageListF14EB3TrackRegionii(std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&IsChallengeOnThisCircuit__25CB3HardCodedRaceStageListF14EB3TrackRegionii)), 0x003E9E50u);   // native2: callback address
+std::uint64_t b3direct_003E9E50(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(IsChallengeOnThisCircuit__25CB3HardCodedRaceStageListF14EB3TrackRegionii(a0, a1, a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003E9E50[] = {
-    B3_NATIVE_ROW("IsChallengeOnThisCircuit__25CB3HardCodedRaceStageListF14EB3TrackRegionii", 0x003E9E50u, 312u, b3gen_003E9E50, matched),
+    B3_NATIVE_ROW_D("IsChallengeOnThisCircuit__25CB3HardCodedRaceStageListF14EB3TrackRegionii", 0x003E9E50u, 312u, b3gen_003E9E50, matched, b3direct_003E9E50, "III:I"),
 };

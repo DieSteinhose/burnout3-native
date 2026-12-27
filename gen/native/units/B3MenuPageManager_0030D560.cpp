@@ -42,9 +42,10 @@ using namespace b3gen_B3MenuPageManager_0030D560;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0030D560(b3host::gp<void> a0, int a1, unsigned char a2) { StartLeadOut__18CB3MenuPageManagerF20EB3MenuFlowFSMEvents(a0.cast<UnkStruct_0030D560>(), a1, a2); }
 static const bool b3reg_0_0030D560 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0030D560 *, int, unsigned char) -> decltype(StartLeadOut__18CB3MenuPageManagerF20EB3MenuFlowFSMEvents(std::declval<UnkStruct_0030D560 *>(), std::declval<int>(), std::declval<unsigned char>()))>(&StartLeadOut__18CB3MenuPageManagerF20EB3MenuFlowFSMEvents)), 0x0030D560u);   // native2: callback address
+void b3direct_0030D560(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const unsigned char a2 = b3host::detail::from_image<unsigned char>(a2_d); StartLeadOut__18CB3MenuPageManagerF20EB3MenuFlowFSMEvents(a0.cast<UnkStruct_0030D560>(), a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuPageManager_0030D560[] = {
-    B3_NATIVE_ROW("StartLeadOut__18CB3MenuPageManagerF20EB3MenuFlowFSMEvents", 0x0030D560u, 92u, b3gen_0030D560, matched),
+    B3_NATIVE_ROW_D("StartLeadOut__18CB3MenuPageManagerF20EB3MenuFlowFSMEvents", 0x0030D560u, 92u, b3gen_0030D560, matched, b3direct_0030D560, "PII:V"),
 };

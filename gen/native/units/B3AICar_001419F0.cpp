@@ -71,9 +71,10 @@ using namespace b3gen_B3AICar_001419F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_001419F0(b3host::gp<void> self, b3host::gp<void> a0) { return static_cast<float>(self.cast<b3gen_B3AICar_001419F0::CB3AICar>()->CalcSeparationAlongTrack(a0.cast<CB3RaceCar>())); }
+float b3direct_001419F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return static_cast<float>(self.cast<b3gen_B3AICar_001419F0::CB3AICar>()->CalcSeparationAlongTrack(a0.cast<CB3RaceCar>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AICar_001419F0[] = {
-    B3_NATIVE_ROW("CalcSeparationAlongTrack__8CB3AICarFP10CB3RaceCar", 0x001419F0u, 228u, b3gen_001419F0, matched),
+    B3_NATIVE_ROW_D("CalcSeparationAlongTrack__8CB3AICarFP10CB3RaceCar", 0x001419F0u, 228u, b3gen_001419F0, matched, b3direct_001419F0, "PP:F"),
 };

@@ -322,7 +322,9 @@ struct CarListEntry {
 };
 // The 67 player cars in the game's order (src/b3launcher/showroom.h), then with `traffic` every .BTV by path.
 // `note`: what was missing (no PVEH, no string table).
-std::vector<CarListEntry> car_list(const std::string& game, bool traffic = false, std::string* note = nullptr);
+// modlist: `unread` (if given) set when a car folder could not be listed (the list empty, `note` says which): an error,
+// never "no cars"
+std::vector<CarListEntry> car_list(const std::string& game, bool traffic = false, std::string* note = nullptr, bool* unread = nullptr);
 struct RouteEntry {
     std::string key;                 // "TRACKS/US/C1_V1"
     std::string dir, static_path, streamed_path, enviro_path;   // read_host_file paths ("" when missing)

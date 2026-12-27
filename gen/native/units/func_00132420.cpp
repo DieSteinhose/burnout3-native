@@ -149,21 +149,22 @@ using namespace b3gen_func_00132420;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00132420(b3host::gp<void> a0) { func_00132420(a0.cast<UnkStruct_00132420>()); }
 static const bool b3reg_0_00132420 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00132420 *) -> decltype(func_00132420(std::declval<UnkStruct_00132420 *>()))>(&func_00132420)), 0x00132420u);   // native2: callback address
+void b3direct_00132420(const void* a0_d) { b3host::hp a0{a0_d}; func_00132420(a0.cast<UnkStruct_00132420>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00132420::CB3DebugManager::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00130980u, b3host::ptr_arg(this)); }   // Destruct__15CB3DebugManagerFv
-inline auto b3gen_func_00132420::CB3SoundManager::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x0028AEC0u, b3host::ptr_arg(this)); }   // Destruct__15CB3SoundManagerFv
-inline auto b3gen_func_00132420::CAsyncLoadManager::Shutdown() -> decltype(Shutdown()) { return b3host::call_guest<decltype(Shutdown())>(0x0013D410u, b3host::ptr_arg(this)); }   // Shutdown__17CAsyncLoadManagerFv
-inline auto b3gen_func_00132420::UnkStruct_00132420_2::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00132420::UnkStruct_00132420_2, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00132420::UnkStruct_00132420_3::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00132420::UnkStruct_00132420_3, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00132420::UnkStruct_D_01EA2970::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00132420::UnkStruct_D_01EA2970, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00132420::CB3GraphicsManagerBase::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x0019EB10u, b3host::ptr_arg(this)); }   // Destruct__22CB3GraphicsManagerBaseFv
-inline auto b3gen_func_00132420::CB3World::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x0019A1D0u, b3host::ptr_arg(this)); }   // Destruct__8CB3WorldFv
+inline auto b3gen_func_00132420::CB3DebugManager::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00130980u>::call(this); }   // Destruct__15CB3DebugManagerFv
+inline auto b3gen_func_00132420::CB3SoundManager::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x0028AEC0u>::call(this); }   // Destruct__15CB3SoundManagerFv
+inline auto b3gen_func_00132420::CAsyncLoadManager::Shutdown() -> decltype(Shutdown()) { return b3host::guest_fn<decltype(Shutdown())(decltype(this)), 0x0013D410u>::call(this); }   // Shutdown__17CAsyncLoadManagerFv
+inline auto b3gen_func_00132420::UnkStruct_00132420_2::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00132420::UnkStruct_00132420_2, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00132420::UnkStruct_00132420_3::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00132420::UnkStruct_00132420_3, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00132420::UnkStruct_D_01EA2970::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00132420::UnkStruct_D_01EA2970, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00132420::CB3GraphicsManagerBase::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x0019EB10u>::call(this); }   // Destruct__22CB3GraphicsManagerBaseFv
+inline auto b3gen_func_00132420::CB3World::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x0019A1D0u>::call(this); }   // Destruct__8CB3WorldFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00132420[] = {
-    B3_NATIVE_ROW("func_00132420", 0x00132420u, 320u, b3gen_00132420, matched),
+    B3_NATIVE_ROW_D("func_00132420", 0x00132420u, 320u, b3gen_00132420, matched, b3direct_00132420, "G:V"),
 };

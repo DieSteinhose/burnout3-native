@@ -95,17 +95,18 @@ using namespace b3gen_func_003A8EB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A8EB0(b3host::gp<void> a0, float a1) { func_003A8EB0(a0.cast<UnkStruct_003A8EB0>(), ps2f(a1)); }
 static const bool b3reg_0_003A8EB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003A8EB0 *, ps2f) -> decltype(func_003A8EB0(std::declval<UnkStruct_003A8EB0 *>(), std::declval<ps2f>()))>(&func_003A8EB0)), 0x003A8EB0u);   // native2: callback address
+void b3direct_003A8EB0(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_003A8EB0(a0.cast<UnkStruct_003A8EB0>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003A8EB0::CB3HardCodedRaceStageList::GetStageGtID(int p0, int p1) -> decltype(GetStageGtID(p0, p1)) { return b3host::call_guest<decltype(GetStageGtID(p0, p1))>(0x003EA090u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetStageGtID__25CB3HardCodedRaceStageListFii
+inline auto b3gen_func_003A8EB0::CB3HardCodedRaceStageList::GetStageGtID(int p0, int p1) -> decltype(GetStageGtID(p0, p1)) { return b3host::guest_fn<decltype(GetStageGtID(p0, p1))(decltype(p0), decltype(p1)), 0x003EA090u>::call(p0, p1); }   // GetStageGtID__25CB3HardCodedRaceStageListFii
 static const bool b3reg_1_003EA090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(b3gen_func_003A8EB0::CB3HardCodedRaceStageList::GetStageGtID(std::declval<int>(), std::declval<int>()))>(&b3gen_func_003A8EB0::CB3HardCodedRaceStageList::GetStageGtID)), 0x003EA090u);   // native2: callback address
-inline auto b3gen_func_003A8EB0::CB3HardCodedRaceStageList::GetStageTrackID(b3host::ps2_ulong p0) -> decltype(GetStageTrackID(p0)) { return b3host::call_guest<decltype(GetStageTrackID(p0))>(0x003E9A60u, b3host::stub_arg<decltype(p0)>(p0)); }   // GetStageTrackID__25CB3HardCodedRaceStageListFUl
+inline auto b3gen_func_003A8EB0::CB3HardCodedRaceStageList::GetStageTrackID(b3host::ps2_ulong p0) -> decltype(GetStageTrackID(p0)) { return b3host::guest_fn<decltype(GetStageTrackID(p0))(decltype(p0)), 0x003E9A60u>::call(p0); }   // GetStageTrackID__25CB3HardCodedRaceStageListFUl
 static const bool b3reg_3_003E9A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_func_003A8EB0::CB3HardCodedRaceStageList::GetStageTrackID(std::declval<b3host::ps2_ulong>()))>(&b3gen_func_003A8EB0::CB3HardCodedRaceStageList::GetStageTrackID)), 0x003E9A60u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003A8EB0[] = {
-    B3_NATIVE_ROW("func_003A8EB0", 0x003A8EB0u, 396u, b3gen_003A8EB0, nonmatching),
+    B3_NATIVE_ROW_D("func_003A8EB0", 0x003A8EB0u, 396u, b3gen_003A8EB0, nonmatching, b3direct_003A8EB0, "GF:V"),
 };

@@ -64,9 +64,10 @@ using namespace b3gen_B3NetworkMessage_001A84A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A84A0(b3host::gp<void> self, int a0, bool a1) { self.cast<b3gen_B3NetworkMessage_001A84A0::CB3NetworkMessage>()->Prepare(a0, a1); }
+void b3direct_001A84A0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_B3NetworkMessage_001A84A0::CB3NetworkMessage>()->Prepare(a0, a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkMessage_001A84A0[] = {
-    B3_NATIVE_ROW("Prepare__17CB3NetworkMessageFib", 0x001A84A0u, 156u, b3gen_001A84A0, matched),
+    B3_NATIVE_ROW_D("Prepare__17CB3NetworkMessageFib", 0x001A84A0u, 156u, b3gen_001A84A0, matched, b3direct_001A84A0, "PII:V"),
 };

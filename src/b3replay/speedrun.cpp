@@ -3,6 +3,8 @@
 
 #include "b3host/ps2float.h"   // b3fp::ref: the PS2 float model the native game runs with
 
+#include "b3port/fileio.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -171,23 +173,13 @@ bool decode(const std::uint8_t* p, std::size_t n, Best& out, std::string* why) {
 bool save(const std::string& path, const Best& b, std::string* why) {
     const std::vector<std::uint8_t> bytes = encode(b);
     std::error_code ec;
-    const fs::path target(path), tmp(path + ".tmp");
+    const fs::path target(path);
     if (target.has_parent_path()) fs::create_directories(target.parent_path(), ec);
-    {
-        std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
-        if (!f) return fail(why, "cannot write " + tmp.string());
-        f.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
-        f.flush();
-        if (!f) { f.close(); fs::remove(tmp, ec); return fail(why, "cannot write " + tmp.string()); }
-    }
-    fs::rename(tmp, target, ec);
-    if (ec) {   // (a host whose rename does not replace: remove, then rename)
-        std::error_code ec2;
-        fs::remove(target, ec2);
-        ec.clear();
-        fs::rename(tmp, target, ec);
-    }
-    if (ec) { fs::remove(tmp, ec); return fail(why, "cannot replace " + path); }
+    // (readfix: written beside it and put in its place in one step, retried while another program holds it; the old
+    // file is never removed first -- a failed replace leaves it as it was)
+    std::string err;
+    if (!b3io::replace_file(target, std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()), &err))
+        return fail(why, err.empty() ? "cannot replace " + path : err);
     return true;
 }
 

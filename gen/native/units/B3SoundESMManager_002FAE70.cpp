@@ -34,9 +34,10 @@ using namespace b3gen_B3SoundESMManager_002FAE70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FAE70(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3SoundESMManager_002FAE70::CB3SoundESMManager>()->RelinquishESM(a0.cast<CB3SoundESM>()); }
+void b3direct_002FAE70(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundESMManager_002FAE70::CB3SoundESMManager>()->RelinquishESM(a0.cast<CB3SoundESM>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESMManager_002FAE70[] = {
-    B3_NATIVE_ROW("RelinquishESM__18CB3SoundESMManagerFP11CB3SoundESM", 0x002FAE70u, 20u, b3gen_002FAE70, matched),
+    B3_NATIVE_ROW_D("RelinquishESM__18CB3SoundESMManagerFP11CB3SoundESM", 0x002FAE70u, 20u, b3gen_002FAE70, matched, b3direct_002FAE70, "PP:V"),
 };

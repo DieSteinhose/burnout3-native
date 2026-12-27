@@ -528,14 +528,15 @@ using namespace b3gen_ApplyDrivingForces__17CB3RaceCarPhysicsFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001C1B20(b3host::gp<void> self, float a0) { self.cast<b3gen_ApplyDrivingForces__17CB3RaceCarPhysicsFf::CB3RaceCarPhysics>()->ApplyDrivingForces(ps2f(a0)); }
+void b3direct_001C1B20(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_ApplyDrivingForces__17CB3RaceCarPhysicsFf::CB3RaceCarPhysics>()->ApplyDrivingForces(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_ApplyDrivingForces__17CB3RaceCarPhysicsFf::CB3RaceCarPhysics::ApplyLowSpeedDrivingForces(b3host::ps2f p0) -> decltype(ApplyLowSpeedDrivingForces(p0)) { return b3host::call_guest<decltype(ApplyLowSpeedDrivingForces(p0))>(0x001C38F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ApplyLowSpeedDrivingForces__17CB3RaceCarPhysicsFf
+inline auto b3gen_ApplyDrivingForces__17CB3RaceCarPhysicsFf::CB3RaceCarPhysics::ApplyLowSpeedDrivingForces(b3host::ps2f p0) -> decltype(ApplyLowSpeedDrivingForces(p0)) { return b3host::guest_fn<decltype(ApplyLowSpeedDrivingForces(p0))(decltype(this), decltype(p0)), 0x001C38F0u>::call(this, p0); }   // ApplyLowSpeedDrivingForces__17CB3RaceCarPhysicsFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ApplyDrivingForces__17CB3RaceCarPhysicsFf[] = {
-    B3_NATIVE_ROW("ApplyDrivingForces__17CB3RaceCarPhysicsFf", 0x001C1B20u, 7632u, b3gen_001C1B20, nonmatching),
+    B3_NATIVE_ROW_D("ApplyDrivingForces__17CB3RaceCarPhysicsFf", 0x001C1B20u, 7632u, b3gen_001C1B20, nonmatching, b3direct_001C1B20, "PF:V"),
 };

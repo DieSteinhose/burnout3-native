@@ -138,8 +138,8 @@ int CB3HUDCrashCombo::Prepare(int p0, EHUDAlign p1, int p2)
     UnkStruct_003D7190_e1 * t1 = &field_4[field_1C];
     int t2 = field_10;
     field_28 = b3host::pcast<UnkStruct_003D7190_2>((b3host::pcast_elem<char>(D_00522660.field_0, p0) + 0x12BE10));
-    field_24 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame((b3host::pcast<char>(t1) + 0x14), t2, b3host::pcast<CGt2dFrame>(field_8));
-    field_20 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame((b3host::pcast<char>(t1) + 0x14), t2, b3host::pcast<CGt2dFrame>(field_8));
+    field_24 = b3host::Seq{b3host::pcast<CGt2dFrame>(field_8), t2, (b3host::pcast<char>(t1) + 0x14)}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
+    field_20 = b3host::Seq{b3host::pcast<CGt2dFrame>(field_8), t2, (b3host::pcast<char>(t1) + 0x14)}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
     Prepare__23CPromptBarPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(b3host::pcast<void>(field_20), GtMathPs2::CGtV2d(0.0f, 388.0f), GtMathPs2::CGtV2d(0.0f, 0.0f), GtMathPs2::CGtV2d(640.0f, 32.0f));
     field_2C = b3host::pcast<UnkStruct_003D7190_3>(field_24);
     func_003D7190_inl1(this);
@@ -151,9 +151,10 @@ using namespace b3gen_B3HUDCrashCombo_003D7190;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003D7190(b3host::gp<void> self, int a0, int a1, int a2) { return self.cast<b3gen_B3HUDCrashCombo_003D7190::CB3HUDCrashCombo>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2); }
+std::uint64_t b3direct_003D7190(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3HUDCrashCombo_003D7190::CB3HUDCrashCombo>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDCrashCombo_003D7190[] = {
-    B3_NATIVE_ROW("Prepare__16CB3HUDCrashComboFi9EHUDAligni", 0x003D7190u, 420u, b3gen_003D7190, matched),
+    B3_NATIVE_ROW_D("Prepare__16CB3HUDCrashComboFi9EHUDAligni", 0x003D7190u, 420u, b3gen_003D7190, matched, b3direct_003D7190, "GIII:I"),
 };

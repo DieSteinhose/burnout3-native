@@ -61,9 +61,10 @@ using namespace b3gen_B3RadialBlurPS2_002FA3C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FA3C0(b3host::gp<void> self, b3host::ps2_ulong a0, b3host::ps2_ulong a1, int a2, int a3) { self.cast<b3gen_B3RadialBlurPS2_002FA3C0::CB3RadialBlur>()->BlurSetRenderstates(a0, a1, a2, a3); }
+void b3direct_002FA3C0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); self.cast<b3gen_B3RadialBlurPS2_002FA3C0::CB3RadialBlur>()->BlurSetRenderstates(a0, a1, a2, a3); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RadialBlurPS2_002FA3C0[] = {
-    B3_NATIVE_ROW("BlurSetRenderstates__13CB3RadialBlurFUlUlii", 0x002FA3C0u, 208u, b3gen_002FA3C0, matched),
+    B3_NATIVE_ROW_D("BlurSetRenderstates__13CB3RadialBlurFUlUlii", 0x002FA3C0u, 208u, b3gen_002FA3C0, matched, b3direct_002FA3C0, "PIIII:V"),
 };

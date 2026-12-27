@@ -23,9 +23,10 @@ using namespace b3gen_B3SoundScrape_00283510;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00283510(b3host::gp<void> a0, int a1, float a2, float a3, b3host::gp<void> a4) { SetInfo__14CB3SoundScrapeF27ESoundWorldCrashSurfaceTypeffPQ29GtMathPs26CGtV3d(a0.cast<UnkStruct_a165_sc>(), a1, ps2f(a2), ps2f(a3), a4.cast<UnkStruct_a165_v>()); }
 static const bool b3reg_0_00283510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a165_sc *, int, ps2f, ps2f, UnkStruct_a165_v *) -> decltype(SetInfo__14CB3SoundScrapeF27ESoundWorldCrashSurfaceTypeffPQ29GtMathPs26CGtV3d(std::declval<UnkStruct_a165_sc *>(), std::declval<int>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<UnkStruct_a165_v *>()))>(&SetInfo__14CB3SoundScrapeF27ESoundWorldCrashSurfaceTypeffPQ29GtMathPs26CGtV3d)), 0x00283510u);   // native2: callback address
+void b3direct_00283510(const void* a0_d, std::uint64_t a1_d, float a2, float a3, const void* a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a4{a4_d}; SetInfo__14CB3SoundScrapeF27ESoundWorldCrashSurfaceTypeffPQ29GtMathPs26CGtV3d(a0.cast<UnkStruct_a165_sc>(), a1, ps2f(a2), ps2f(a3), a4.cast<UnkStruct_a165_v>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundScrape_00283510[] = {
-    B3_NATIVE_ROW("SetInfo__14CB3SoundScrapeF27ESoundWorldCrashSurfaceTypeffPQ29GtMathPs26CGtV3d", 0x00283510u, 68u, b3gen_00283510, matched),
+    B3_NATIVE_ROW_D("SetInfo__14CB3SoundScrapeF27ESoundWorldCrashSurfaceTypeffPQ29GtMathPs26CGtV3d", 0x00283510u, 68u, b3gen_00283510, matched, b3direct_00283510, "PIFFP:V"),
 };

@@ -189,14 +189,15 @@ using namespace b3gen_B3CrashCombo_00363C90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00363C90(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3CrashCombo_00363C90::CB3CrashCombo>()->OnCrashStart(a0.cast<const CB3CrashStartInfo>()); }
+void b3direct_00363C90(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3CrashCombo_00363C90::CB3CrashCombo>()->OnCrashStart(a0.cast<const CB3CrashStartInfo>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3CrashCombo_00363C90::CB3CrashCombo::ResetData() -> decltype(ResetData()) { return b3host::call_guest<decltype(ResetData())>(0x003640C0u, b3host::ptr_arg(this)); }   // ResetData__13CB3CrashComboFv
+inline auto b3gen_B3CrashCombo_00363C90::CB3CrashCombo::ResetData() -> decltype(ResetData()) { return b3host::guest_fn<decltype(ResetData())(decltype(this)), 0x003640C0u>::call(this); }   // ResetData__13CB3CrashComboFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCombo_00363C90[] = {
-    B3_NATIVE_ROW("OnCrashStart__13CB3CrashComboFPC17CB3CrashStartInfo", 0x00363C90u, 628u, b3gen_00363C90, matched),
+    B3_NATIVE_ROW_D("OnCrashStart__13CB3CrashComboFPC17CB3CrashStartInfo", 0x00363C90u, 628u, b3gen_00363C90, matched, b3direct_00363C90, "PP:V"),
 };

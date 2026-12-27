@@ -110,13 +110,12 @@ extern "C" void func_0039AD90(CB3ExplosionManager *self, const CGtV3d *pPos, ps2
     for (int lnElement = 0; lnElement < 3; lnElement++) {
         CFireElementParams *lpParams = &D_004A4FE0[lnElement];
         unsigned char *lpArray = D_01D9D200 + lpParams->meParticleArray * 0x150 + 0x170;   // [L] CB3ParticleArray
-        ps2f lrNumParticles = func_0039AD90_inl2(D_01EA4CB0[lnElement],
-                                                  lpParams->mrParticlesPerSec * lrTimesteppedQuantity, *b3host::pcast<ps2f>((lpArray + 0x134)));
+        ps2f lrNumParticles = b3host::Seq{*b3host::pcast<ps2f>((lpArray + 0x134)), lpParams->mrParticlesPerSec * lrTimesteppedQuantity, D_01EA4CB0[lnElement]}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0039AD90_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
         int lnNumParticles = b3host::icast<int>(lrNumParticles);
         D_01EA4CB0[lnElement] = lrNumParticles - (ps2f)lnNumParticles;
         CV3dRandomiser lPosRandomiser;
-        lPosRandomiser.mVecA = CGtV3d(lpParams->mrSpawnRadiusXZ, lpParams->mrSpawnPosMaxY, lpParams->mrSpawnRadiusXZ);
-        lPosRandomiser.mVecB = lPosRandomiser.mVecA - CGtV3d(-lpParams->mrSpawnRadiusXZ, lpParams->mrSpawnPosMinY, -lpParams->mrSpawnRadiusXZ);
+        lPosRandomiser.mVecA = b3host::Seq{lpParams->mrSpawnRadiusXZ, lpParams->mrSpawnPosMaxY, lpParams->mrSpawnRadiusXZ}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV3d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
+        lPosRandomiser.mVecB = lPosRandomiser.mVecA - b3host::Seq{-lpParams->mrSpawnRadiusXZ, lpParams->mrSpawnPosMinY, -lpParams->mrSpawnRadiusXZ}([&](auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGtV3d(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2)); });
         lVelScale.SetX(lpParams->mrSpawnVelocityXZScale);
         lVelScale.SetY(lrZero);
         lVelScale.SetZ(lpParams->mrSpawnVelocityXZScale);
@@ -124,11 +123,10 @@ extern "C" void func_0039AD90(CB3ExplosionManager *self, const CGtV3d *pPos, ps2
         lAngVelRandomiser.mVec.SetY(lrMin + lrMin - lrMax);
         lAngVelRandomiser.mVec.SetX(lrMax - lrMin);
         CV3dRandomiser lVelRandomiser;
-        lVelRandomiser.mVecA = CGtV3d(lpParams->mrSpawnVelocityXZRandomness, lpParams->mrSpawnVelocityYMax, lpParams->mrSpawnVelocityXZRandomness);
-        lVelRandomiser.mVecB = lVelRandomiser.mVecA - CGtV3d(-lpParams->mrSpawnVelocityXZRandomness, lpParams->mrSpawnVelocityYMin,
-                                                             -lpParams->mrSpawnVelocityXZRandomness);
-        CGtV4d lMin(lpParams->mrSizeScaleMin, lpParams->mrAlphaMin, lpParams->mrAmbientMin, lpParams->mrDirectionalMin);
-        CGtV4d lMax(lrOne, lrOne, lpParams->mrAmbientMax, lpParams->mrDirectionalMax);
+        lVelRandomiser.mVecA = b3host::Seq{lpParams->mrSpawnVelocityXZRandomness, lpParams->mrSpawnVelocityYMax, lpParams->mrSpawnVelocityXZRandomness}([&](auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return CGtV3d(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2)); });
+        lVelRandomiser.mVecB = lVelRandomiser.mVecA - b3host::Seq{-lpParams->mrSpawnVelocityXZRandomness, lpParams->mrSpawnVelocityYMin, -lpParams->mrSpawnVelocityXZRandomness}([&](auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return CGtV3d(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2)); });
+        CGtV4d lMin = b3host::Seq{lpParams->mrDirectionalMin, lpParams->mrAmbientMin, lpParams->mrAlphaMin, lpParams->mrSizeScaleMin}([&](auto&& b3o5_3, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> CGtV4d { return CGtV4d(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), static_cast<decltype(b3o5_3)&&>(b3o5_3)); });
+        CGtV4d lMax = b3host::Seq{lpParams->mrDirectionalMax, lpParams->mrAmbientMax, lrOne, lrOne}([&](auto&& b3o6_3, auto&& b3o6_2, auto&& b3o6_1, auto&& b3o6_0) -> CGtV4d { return CGtV4d(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1), static_cast<decltype(b3o6_2)&&>(b3o6_2), static_cast<decltype(b3o6_3)&&>(b3o6_3)); });
         CV4dRandomiser lParamsRandomiser;
         lParamsRandomiser.mVecA = lMin + lMin - lMax;
         lParamsRandomiser.mVecB = lMax - lMin;
@@ -141,8 +139,7 @@ extern "C" void func_0039AD90(CB3ExplosionManager *self, const CGtV3d *pPos, ps2
             lVel += lOffset * lVelScale; // [C] w = lVel.w: 0x39B160 qmtc2 v1, vf4; 0x39B168 vadd.xyz vf4, vf4, vf1; 0x39B170 sqc2 vf4, 0x210(sp)
             ps2f lrAngVel = lAngVelRandomiser.RandomInterpolate();
             b3host::GuestLocal<CGtV4d> b3_esc_lParams(b3host::copy_init, lParamsRandomiser.RandomiseXYZW()); CGtV4d &lParams = *b3_esc_lParams; /* decomp2host T31: escapes into guest memory */
-            func_00254A90(lpArray, &lSpawnPos, &lVel, true, true, lrCurrentTime, (ps2f)lParams.Z(), (ps2f)lParams.W(),
-                          (ps2f)lParams.X(), (ps2f)lParams.Y(), lrAngVel);
+            b3host::Seq{lrAngVel, (ps2f)lParams.Y(), (ps2f)lParams.X(), (ps2f)lParams.W(), (ps2f)lParams.Z(), lrCurrentTime, &lVel, &lSpawnPos, lpArray}([&](auto&& b3o7_10, auto&& b3o7_9, auto&& b3o7_8, auto&& b3o7_7, auto&& b3o7_6, auto&& b3o7_5, auto&& b3o7_2, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_00254A90(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), static_cast<decltype(b3o7_2)&&>(b3o7_2), true, true, static_cast<decltype(b3o7_5)&&>(b3o7_5), static_cast<decltype(b3o7_6)&&>(b3o7_6), static_cast<decltype(b3o7_7)&&>(b3o7_7), static_cast<decltype(b3o7_8)&&>(b3o7_8), static_cast<decltype(b3o7_9)&&>(b3o7_9), static_cast<decltype(b3o7_10)&&>(b3o7_10)); });
         }
     }
 }
@@ -153,9 +150,10 @@ using namespace b3gen_func_0039AD90;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0039AD90(b3host::gp<void> a0, b3host::gp<void> a1, float a2, float a3, float a4) { func_0039AD90(a0.cast<CB3ExplosionManager>(), a1.cast<const CGtV3d>(), ps2f(a2), ps2f(a3), ps2f(a4)); }
 static const bool b3reg_0_0039AD90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3ExplosionManager *, const CGtV3d *, ps2f, ps2f, ps2f) -> decltype(func_0039AD90(std::declval<CB3ExplosionManager *>(), std::declval<const CGtV3d *>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&func_0039AD90)), 0x0039AD90u);   // native2: callback address
+void b3direct_0039AD90(const void* a0_d, const void* a1_d, float a2, float a3, float a4) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_0039AD90(a0.cast<CB3ExplosionManager>(), a1.cast<const CGtV3d>(), ps2f(a2), ps2f(a3), ps2f(a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0039AD90[] = {
-    B3_NATIVE_ROW("func_0039AD90", 0x0039AD90u, 1216u, b3gen_0039AD90, nonmatching),
+    B3_NATIVE_ROW_D("func_0039AD90", 0x0039AD90u, 1216u, b3gen_0039AD90, nonmatching, b3direct_0039AD90, "PPFFF:V"),
 };

@@ -82,12 +82,12 @@ bool shadow_strip(const Vehicle::Shadow& s, float k, b3gfx::Vertex out[8]) {
     return true;
 }
 
-void frontend_shadow_strip(const Vehicle::Shadow& s, b3gfx::Vertex out[8]) {
+void frontend_shadow_strip(const Vehicle::Shadow& s, b3gfx::Vertex out[8], const float* at, const float* at_up, float scale, int alpha) {
     // CB3ShadowMgr::RenderFrontEndShadow 0x303750 [L nonmatching C, every constant C asm]: up (0, 1, 0), forward the
     // car's at row (+0x20), position (0, 0.005, 0) (not the car's: the front end's car stands at the origin), the box
     // and wheel base unscaled, RenderAmbientVehicleShadow(m, box, base, 1, 1, 0): alpha int((1 x 90 + 0) x 1) = 90
-    const float up[3] = {0, 1, 0}, pos[3] = {0, 0.005f, 0};
-    shadow_strip_frame(up, s.ess.r[2], pos, s, 1.0f, 90, out);
+    const float up0[3] = {0, 1, 0}, pos0[3] = {0, 0.005f, 0};
+    shadow_strip_frame(at_up ? at_up : up0, s.ess.r[2], at ? at : pos0, s, scale, alpha, out);
 }
 
 void scrape_strip(const ContactFx& c, const ScrapeEmitter& e, std::vector<b3gfx::Vertex>& out) {
@@ -169,6 +169,8 @@ void Effects::clear() {
     particle_key_ = ParticleKey{};
     particle_draws_.clear();
     flash_ = Trail{};
+    fade_ = Trail{};   // issue #17
+    td_flash_ = td_wash_ = Trail{};   // takedowncam
     headlight_ = Trail{};
     textures_.clear();
     txd_.clear();
@@ -222,18 +224,24 @@ void Effects::push_shadows(b3gfx::Device& dev, std::vector<b3gfx::DrawItem>& out
         d.effect = true;
         d.gs_alpha = 0x44;
         d.clamp_uv = true;                    // CLAMP_1 = 5
-        out.push_back(d);
+        out.push_back(std::move(d));   // allocs (P3): moved, not copied
     }
 }
 
-void Effects::draw_frontend_shadow(b3gfx::Device& dev, const Vehicle::Shadow& s, std::vector<b3gfx::DrawItem>& out) {
+void Effects::draw_frontend_shadow(b3gfx::Device& dev, const Vehicle::Shadow& s, std::vector<b3gfx::DrawItem>& out, const float* pos,
+                                   const float* up) {
     sync(dev);   // ids from before a Device::clear_resources are dropped
     verts_.clear();
     idx_.clear();
-    b3gfx::Vertex v[8];
-    frontend_shadow_strip(s, v);
-    verts_.insert(verts_.end(), v, v + 8);
-    for (std::uint32_t t = 0; t < 6; ++t) { idx_.push_back(t); idx_.push_back(t + 1); idx_.push_back(t + 2); }
+    // on a track (`pos`): two strips, the second a little wider. The game's one is made for the garage's dark floor; on a
+    // road in daylight it is hardly seen and the car seems to float
+    for (int pass = 0; pass < (pos ? 2 : 1); ++pass) {
+        b3gfx::Vertex v[8];
+        frontend_shadow_strip(s, v, pos, up, pass ? 1.12f : 1.0f, pos ? 128 : 90);
+        verts_.insert(verts_.end(), v, v + 8);
+        const std::uint32_t b = 8u * std::uint32_t(pass);
+        for (std::uint32_t t = 0; t < 6; ++t) { idx_.push_back(b + t); idx_.push_back(b + t + 1); idx_.push_back(b + t + 2); }
+    }
     push_shadows(dev, out);
 }
 
@@ -312,7 +320,7 @@ void Effects::draw(b3gfx::Device& dev, const std::vector<Vehicle>& vehicles, con
         d.gs_alpha = std::uint8_t(fx.trail_alpha[ty] & 0xFF);
         if (((d.gs_alpha >> 4) & 3) == 2) d.blend_fix = float(fx.trail_alpha[ty] >> 24) / 128.0f;   // C = FIX
         d.clamp_uv = true;                    // s, t stay in [0, 1]; CLAMP_1 at that point not known [G]
-        out.push_back(d);
+        out.push_back(std::move(d));   // allocs (P3): moved, not copied
     }
     // Scrapes (fx2, §19.1): RenderPreFogEffects 0x2620C0 -> CB3ScrapeSystem::Render 0x375AA0 when the view's race car
     // +0x18EA is set: CB3ScrapeRenderer::BeginRender 0x376260 (B3Im3d::BeginRendering 0x365640's state: ALPHA_1 0x44, TEST_1
@@ -348,7 +356,7 @@ void Effects::draw(b3gfx::Device& dev, const std::vector<Vehicle>& vehicles, con
     d.effect = true;
     d.gs_alpha = 0x44;
     d.clamp_uv = false;                       // CLAMP_1 0 (REPEAT) [C BeginRendering 0x365640]
-    out.push_back(d);
+    out.push_back(std::move(d));   // allocs (P3): moved, not copied
 }
 
 // Sparks (fx2, §19.2): CB3SparkRenderer (BeginRender 0x2638C0, RenderSparkArray 0x2637F0, EndRender 0x2636B0) after the
@@ -385,6 +393,8 @@ void Effects::draw_sparks(b3gfx::Device& dev, const FrameEffects& fx, std::vecto
     sync(dev);   // ids from before a Device::clear_resources are dropped
     if (!fx.valid || !fx.effects_on || !particles || !sparks) return;   // settings1: SPARKS
     const ContactFx& c = fx.contact;
+    const int clones = extra ? kExtraSparkClones : 0;   // extraparticles
+    const int skey = sparks | (extra ? 8 : 0);          // (the cached quads' key: the level and EXTRA PARTICLES)
     if (async_sparks) {   // perf1: the worker's finished build in, a new tick's build out; draw what is uploaded
         if (spark_job_.valid() && b3port::future_done(spark_job_)) {   // (spawnsafe: a deferred one is built here)
             SparkBuild b = spark_job_.get();
@@ -399,31 +409,32 @@ void Effects::draw_sparks(b3gfx::Device& dev, const FrameEffects& fx, std::vecto
             spark_key_ = spark_job_key_;
         }
         if (!c.sparks_valid) { spark_cached_ = false; spark_key_ = SparkKey{}; }
-        else if (!spark_key_.same(c, fx.spark_cam914, sparks) && !spark_job_.valid()) {
-            set_spark_key(spark_job_key_, c, fx.spark_cam914, sparks);
+        else if (!spark_key_.same(c, fx.spark_cam914, skey) && !spark_job_.valid()) {
+            set_spark_key(spark_job_key_, c, fx.spark_cam914, skey);
             std::uint32_t cam[4];
             std::memcpy(cam, fx.spark_cam914, sizeof cam);
             const int level = sparks;
-            spark_job_ = b3port::async_or_deferred([c, cam, level]() {   // the tick's objects are shared_ptrs: copied, kept alive (spawnsafe)
+            if (!spark_worker_) spark_worker_ = std::make_unique<b3port::JobThread>();   // fxworkers
+            spark_job_ = spark_worker_->run([c, cam, level, clones]() {   // the tick's objects are shared_ptrs: copied, kept alive (spawnsafe; fxworkers: the kept thread)
                 b3port::name_this_thread("fx sparks");   // split2p (the crash report)
                 SparkBuild b;
                 SparkStats ss;
-                b.ok = build_sparks(c, cam, b.verts, b.idx, &ss, level);
+                b.ok = build_sparks(c, cam, b.verts, b.idx, &ss, level, clones);
                 b.quads = ss.quads;
                 return b;
             });
         }
-    } else if (!c.sparks_valid || !spark_key_.same(c, fx.spark_cam914, sparks)) {   // perf1: a new tick's sparks (else the uploaded ones)
+    } else if (!c.sparks_valid || !spark_key_.same(c, fx.spark_cam914, skey)) {   // perf1: a new tick's sparks (else the uploaded ones)
         spark_.verts.clear();
         spark_.idx.clear();
         SparkStats ss;
-        spark_cached_ = build_sparks(c, fx.spark_cam914, spark_.verts, spark_.idx, &ss, sparks);
+        spark_cached_ = build_sparks(c, fx.spark_cam914, spark_.verts, spark_.idx, &ss, sparks, clones);
         spark_quads_ = ss.quads;
         if (spark_cached_) {
             dev.update_vertex_buffer(spark_.vb, spark_.verts.data(), spark_.verts.size());
             dev.update_index_buffer(spark_.ib, spark_.idx.data(), spark_.idx.size());
         }
-        set_spark_key(spark_key_, c, fx.spark_cam914, sparks);
+        set_spark_key(spark_key_, c, fx.spark_cam914, skey);
     }
     if (!spark_cached_) return;
     if (stats) stats->sparks = spark_quads_;
@@ -445,7 +456,7 @@ void Effects::draw_sparks(b3gfx::Device& dev, const FrameEffects& fx, std::vecto
     d.clamp_uv = true;                    // CLAMP_1 5
     d.night_glow = true;                  // night mode: sparks stay bright
     d.particle = true;                    // sparkrefl: kept out of the road's reflection
-    out.push_back(d);
+    out.push_back(std::move(d));   // allocs (P3): moved, not copied
 }
 
 // Popcorn (fx2, §19.3): RenderPostFogEffects 0x261E00 draws the four CB3PopcornArray first, only while the player's crash
@@ -460,7 +471,7 @@ void Effects::draw_popcorn(b3gfx::Device& dev, const FrameEffects& fx, const Cam
     popcorn_.verts.clear();
     popcorn_.idx.clear();
     std::vector<PopcornDraw> draws;
-    const int n = build_popcorn(c, game, fx.trail_cam, fx.now, view, popcorn_.verts, popcorn_.idx, draws, popcorn);
+    const int n = build_popcorn(c, game, fx.trail_cam, fx.now, view, popcorn_.verts, popcorn_.idx, draws, popcorn, extra ? kExtraPopcornClones : 0);
     if (stats) stats->popcorn = n;
     if (draws.empty()) return;
     dev.update_vertex_buffer(popcorn_.vb, popcorn_.verts.data(), popcorn_.verts.size());
@@ -486,7 +497,7 @@ void Effects::draw_popcorn(b3gfx::Device& dev, const FrameEffects& fx, const Cam
         d.clamp_uv = true;                // CLAMP_1 5
         d.night_glow = std::strstr(pd.texture, "spark") != nullptr;   // night mode: the crash's sparks glow, its debris does not
         d.particle = d.night_glow;        // sparkrefl
-        out.push_back(d);
+        out.push_back(std::move(d));   // allocs (P3): moved, not copied
     }
 }
 
@@ -516,7 +527,9 @@ void Effects::draw_particles(b3gfx::Device& dev, const FrameEffects& fx, std::ve
     if (!particle_vu_->loaded()) return;
     const bool crash = c.scrapes_valid && c.scrape_gate;
     static const bool full = [] { const char* e = std::getenv("B3_PARTICLES"); return e && !std::strcmp(e, "full"); }();
-    const int smoke_lv = particle_layer_level(sparks, full), debris_lv = particle_layer_level(popcorn, full);
+    // extraparticles: EXTRA PARTICLES draws the whole set (as `full`) and a moved copy of it
+    const int smoke_lv = particle_layer_level(sparks, full || extra), debris_lv = particle_layer_level(popcorn, full || extra);
+    const int pclones = extra ? kExtraParticleClones : 0;
     ParticleKey want;
     for (int a = 0; a < 24; ++a) want.arrays[a] = c.particles[a];
     want.cam = c.particle_cam;
@@ -524,9 +537,12 @@ void Effects::draw_particles(b3gfx::Device& dev, const FrameEffects& fx, std::ve
     want.skip = c.particle_skip;
     want.smoke = smoke_lv;
     want.debris = debris_lv;
+    want.extra = extra;
     want.valid = true;
     auto same = [&](const ParticleKey& k) {
-        if (!k.valid || k.cam != want.cam || k.crash != want.crash || k.skip != want.skip || k.smoke != want.smoke || k.debris != want.debris) return false;
+        if (!k.valid || k.cam != want.cam || k.crash != want.crash || k.skip != want.skip || k.smoke != want.smoke || k.debris != want.debris ||
+            k.extra != want.extra)
+            return false;
         for (int a = 0; a < 24; ++a) if (k.arrays[a] != want.arrays[a]) return false;
         return true;
     };
@@ -558,11 +574,11 @@ void Effects::draw_particles(b3gfx::Device& dev, const FrameEffects& fx, std::ve
                          b.us, b.stats.quads, b.stats.triangles, b.draws.size(), static_cast<unsigned long long>(b.stats.vu.kicks),
                          static_cast<unsigned long long>(b.stats.vu.vertices), static_cast<unsigned long long>(b.stats.vu.unprojected_bad));
     };
-    auto build = [](ContactFx cc, bool cr, int sl, int dl, std::shared_ptr<b3asset::ParticleVu> vu, bool worker) {
+    auto build = [pclones](ContactFx cc, bool cr, int sl, int dl, std::shared_ptr<b3asset::ParticleVu> vu, bool worker) {
         if (worker) b3port::name_this_thread("fx particles");   // split2p (the crash report)
         ParticleBuild b;
         const auto t0 = std::chrono::steady_clock::now();
-        b.ok = build_particles(cc, cr, sl, dl, *vu, b.verts, b.idx, b.draws, &b.stats);
+        b.ok = build_particles(cc, cr, sl, dl, *vu, b.verts, b.idx, b.draws, &b.stats, pclones);
         b.us = static_cast<long long>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
         return b;
     };
@@ -574,7 +590,8 @@ void Effects::draw_particles(b3gfx::Device& dev, const FrameEffects& fx, std::ve
         }
         if (!same(particle_key_) && !particle_job_.valid()) {
             particle_job_key_ = want;
-            particle_job_ = b3port::async_or_deferred([build, c, crash, smoke_lv, debris_lv, vu = particle_vu_] { return build(c, crash, smoke_lv, debris_lv, vu, true); });   // (spawnsafe)   // the tick's objects and the VU are shared_ptrs: copied, kept alive
+            if (!particle_worker_) particle_worker_ = std::make_unique<b3port::JobThread>();   // fxworkers
+            particle_job_ = particle_worker_->run([build, c, crash, smoke_lv, debris_lv, vu = particle_vu_] { return build(c, crash, smoke_lv, debris_lv, vu, true); });   // (spawnsafe; fxworkers: the kept thread)   // the tick's objects and the VU are shared_ptrs: copied, kept alive
         }
     } else if (!same(particle_key_)) {   // offscreen: the tick's own build, in place (deterministic shots)
         ParticleBuild b = build(c, crash, smoke_lv, debris_lv, particle_vu_, false);
@@ -605,7 +622,7 @@ void Effects::draw_particles(b3gfx::Device& dev, const FrameEffects& fx, std::ve
         d.night_glow = pd.texture.find("fire") != std::string::npos || pd.texture.find("flash") != std::string::npos ||
                        pd.texture.find("spark") != std::string::npos;
         d.particle = d.night_glow;        // sparkrefl
-        out.push_back(d);
+        out.push_back(std::move(d));   // allocs (P3): moved, not copied
     }
 }
 
@@ -622,14 +639,65 @@ int Effects::draw_explosion_flash(b3gfx::Device& dev, const FrameEffects& fx, co
         return 0;
     const a11y::ExplosionFlash f = a11y::explosion_flash(fx.now - post.crash_time, reduce);
     if (!f.on || f.a == 0) return 0;
+    full_view_fill(dev, flash_, f, cam, aspect, out);
+    return f.a;
+}
+
+// issue #17: func_00255C90's fade (a11y.h effects_fade), after the explosion's flash in RenderPostFogEffects: the same
+// full-screen fill 0x2276C0 (mode 1, additive). Drawn whenever the game's effects manager has one going (races: the
+// Signature Takedown camera's photo flashes; Crash mode's white flash).
+int Effects::draw_effects_fade(b3gfx::Device& dev, const PostIn& post, const Camera& cam, float aspect, bool reduce,
+                               std::vector<b3gfx::DrawItem>& out) {
+    sync(dev);
+    static const bool off = [] { const char* e = std::getenv("B3_EFFECTS_FADE"); return e && e[0] == '0'; }();   // (dev: as before)
+    if (off || !post.valid || !post.fade_valid || post.fade_state == 0 || !cam.valid) return 0;
+    const a11y::ExplosionFlash f = a11y::effects_fade(post.fade_state, post.fade_time, post.fade_duration, reduce);
+    if (!f.on || f.a == 0) return 0;
+    full_view_fill(dev, fade_, f, cam, aspect, out);
+    return f.a;
+}
+
+// takedowncam: Revenge's revenge wash (30 % of (0.56, 0.38, 0.23) over the picture, blended: GS alpha 0x44
+// (Cs - Cd) As + Cd) and its flash (additive, as the game's fades: mode 1, 0x48); drawn only while TAKEDOWN CAMERA Revenge
+// films a takedown (Original: never called with anything on)
+int Effects::draw_takedown_fx(b3gfx::Device& dev, float flash, const float rgb[3], float wash, const Camera& cam, float aspect, bool reduce,
+                              std::vector<b3gfx::DrawItem>& out) {
+    sync(dev);
+    if (!cam.valid) return 0;
+    int drawn = 0;
+    if (wash > 0.0f) {
+        a11y::ExplosionFlash w;
+        w.r = std::uint8_t(0.56f * 255.0f), w.g = std::uint8_t(0.38f * 255.0f), w.b = std::uint8_t(0.23f * 255.0f);
+        w.a = std::uint8_t(int(std::clamp(wash, 0.0f, 1.0f) * 0.30f * 128.0f));
+        if (w.a != 0) {
+            full_view_fill(dev, td_wash_, w, cam, aspect, out);
+            out.back().gs_alpha = 0x44;   // (blended, not added)
+            ++drawn;
+        }
+    }
+    if (flash > 0.0f) {
+        const a11y::ExplosionFlash f = a11y::screen_flash(rgb, flash, reduce);
+        if (f.on) {
+            full_view_fill(dev, td_flash_, f, cam, aspect, out);
+            ++drawn;
+        }
+    }
+    return drawn;
+}
+
+// One GS SPRITE over the viewport (0x2276C0), TEST_1 0x33001 (alpha test NEVER, AFAIL RGB_ONLY, no Z test result kept),
+// ALPHA_1 = table 0x4B9DF0 [1] = 0x48 (Cs As + Cd): a quad just in front of the near plane (reverse-Z: it passes every
+// depth test), oversized so it covers the view at any aspect; `q` holds its vertices (one per fill drawn in a frame)
+void Effects::full_view_fill(b3gfx::Device& dev, Trail& q, const a11y::ExplosionFlash& f, const Camera& cam, float aspect,
+                             std::vector<b3gfx::DrawItem>& out) {
     const float d = std::max(0.05f, cam.znear) * 1.5f;
     const float hw = std::max(cam.half_w, aspect > 0 ? cam.half_h * aspect : 0.0f) * d * 1.1f, hh = cam.half_h * d * 1.1f;
     const float* right = cam.m.r[0];
     const float* up = cam.m.r[1];
     const float* at = cam.m.r[2];
     const float* pos = cam.m.r[3];
-    flash_.verts.clear();
-    flash_.idx.clear();
+    q.verts.clear();
+    q.idx.clear();
     for (int c = 0; c < 4; ++c) {
         const float sx = (c == 0 || c == 3) ? -1.0f : 1.0f, sy = c < 2 ? -1.0f : 1.0f;
         b3gfx::Vertex v;
@@ -637,14 +705,14 @@ int Effects::draw_explosion_flash(b3gfx::Device& dev, const FrameEffects& fx, co
         for (int k = 0; k < 3; ++k) v.pos[k] = pos[k] + at[k] * d + right[k] * hw * sx + up[k] * hh * sy;
         v.normal[1] = 1;
         v.rgba = std::uint32_t(f.r) | std::uint32_t(f.g) << 8 | std::uint32_t(f.b) << 16 | std::uint32_t(f.a) << 24;
-        flash_.verts.push_back(v);
+        q.verts.push_back(v);
     }
-    for (std::uint32_t t : {0u, 1u, 2u, 0u, 2u, 3u}) flash_.idx.push_back(t);
-    dev.update_vertex_buffer(flash_.vb, flash_.verts.data(), flash_.verts.size());
-    dev.update_index_buffer(flash_.ib, flash_.idx.data(), flash_.idx.size());
+    for (std::uint32_t t : {0u, 1u, 2u, 0u, 2u, 3u}) q.idx.push_back(t);
+    dev.update_vertex_buffer(q.vb, q.verts.data(), q.verts.size());
+    dev.update_index_buffer(q.ib, q.idx.data(), q.idx.size());
     b3gfx::DrawItem di;
-    di.vertices = flash_.vb;
-    di.indices = flash_.ib;
+    di.vertices = q.vb;
+    di.indices = q.ib;
     di.index_count = 6;
     di.texture = b3gfx::kNone;
     di.textured = false;
@@ -658,7 +726,6 @@ int Effects::draw_explosion_flash(b3gfx::Device& dev, const FrameEffects& fx, co
     di.gs_alpha = 0x48;
     di.night_glow = true;
     out.push_back(di);
-    return f.a;
 }
 
 }  // namespace b3replay
@@ -731,7 +798,7 @@ void Effects::draw_headlights(b3gfx::Device& dev, const std::vector<Vehicle>& ve
     d.post_fog = true;
     d.night_light = true;
     for (int k = 0; k < 4; ++k) d.night_shape[k] = shape[k];
-    out.push_back(d);
+    out.push_back(std::move(d));   // allocs (P3): moved, not copied
 }
 
 }  // namespace b3replay

@@ -95,3 +95,4 @@ using namespace b3gen_B3ShadowRendererPS2_003039A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003039A0(b3host::gp<void> self) { self.cast<b3gen_B3ShadowRendererPS2_003039A0::CB3ShadowRenderer>()->EndShadowPlaneRendering(); }
+void b3direct_003039A0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3ShadowRendererPS2_003039A0::CB3ShadowRenderer>()->EndShadowPlaneRendering(); }

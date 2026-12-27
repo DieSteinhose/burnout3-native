@@ -266,36 +266,46 @@ using namespace b3gen_sce_libdma;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00103BC8(unsigned int a0) { WaitDma(a0); }
 static const bool b3reg_0_00103BC8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(WaitDma(std::declval<unsigned int>()))>(&WaitDma)), 0x00103BC8u);   // native2: callback address
+void b3direct_00103BC8(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); WaitDma(a0); }
 unsigned int b3gen_00103CC0(unsigned int a0) { return CheckAddress(a0); }
 static const bool b3reg_0_00103CC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(CheckAddress(std::declval<unsigned int>()))>(&CheckAddress)), 0x00103CC0u);   // native2: callback address
+std::uint64_t b3direct_00103CC0(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(CheckAddress(a0))); }
 void b3gen_00103CE8(b3host::gp<void> a0, int a1) { memclr(a0.cast<void>(), a1); }
 static const bool b3reg_0_00103CE8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int) -> decltype(memclr(std::declval<void *>(), std::declval<int>()))>(&memclr)), 0x00103CE8u);   // native2: callback address
+void b3direct_00103CE8(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); memclr(a0.cast<void>(), a1); }
 unsigned int b3gen_00103D20(unsigned int a0) { return sceDmaGetChan(a0); }
 static const bool b3reg_0_00103D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(sceDmaGetChan(std::declval<unsigned int>()))>(&sceDmaGetChan)), 0x00103D20u);   // native2: callback address
+std::uint64_t b3direct_00103D20(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(sceDmaGetChan(a0))); }
 int b3gen_00103D48(int a0) { return sceDmaReset(a0); }
 static const bool b3reg_0_00103D48 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceDmaReset(std::declval<int>()))>(&sceDmaReset)), 0x00103D48u);   // native2: callback address
+std::uint64_t b3direct_00103D48(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceDmaReset(a0))); }
 int b3gen_00103E28(b3host::gp<void> a0) { return sceDmaPutEnv(a0.cast<UnkStruct_sceDmaEnv>()); }
 static const bool b3reg_0_00103E28 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_sceDmaEnv *) -> decltype(sceDmaPutEnv(std::declval<UnkStruct_sceDmaEnv *>()))>(&sceDmaPutEnv)), 0x00103E28u);   // native2: callback address
+std::uint64_t b3direct_00103E28(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(sceDmaPutEnv(a0.cast<UnkStruct_sceDmaEnv>()))); }
 void b3gen_00104050(unsigned int a0, unsigned int a1) { sceDmaSend(a0, a1); }
 static const bool b3reg_0_00104050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int) -> decltype(sceDmaSend(std::declval<unsigned int>(), std::declval<unsigned int>()))>(&sceDmaSend)), 0x00104050u);   // native2: callback address
+void b3direct_00104050(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); sceDmaSend(a0, a1); }
 void b3gen_001040B8(unsigned int a0, unsigned int a1, int a2) { sceDmaSendN(a0, a1, a2); }
 static const bool b3reg_0_001040B8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, int) -> decltype(sceDmaSendN(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<int>()))>(&sceDmaSendN)), 0x001040B8u);   // native2: callback address
+void b3direct_001040B8(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); sceDmaSendN(a0, a1, a2); }
 int b3gen_001042F0(unsigned int a0, int a1, int a2) { return sceDmaSync(a0, a1, a2); }
 static const bool b3reg_0_001042F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, int, int) -> decltype(sceDmaSync(std::declval<unsigned int>(), std::declval<int>(), std::declval<int>()))>(&sceDmaSync)), 0x001042F0u);   // native2: callback address
+std::uint64_t b3direct_001042F0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(sceDmaSync(a0, a1, a2))); }
 unsigned int b3gen_00104360(unsigned int a0) { return sceDmaPause(a0); }
 static const bool b3reg_0_00104360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(sceDmaPause(std::declval<unsigned int>()))>(&sceDmaPause)), 0x00104360u);   // native2: callback address
+std::uint64_t b3direct_00104360(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(sceDmaPause(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libdma[] = {
-    B3_NATIVE_ROW("WaitDma", 0x00103BC8u, 112u, b3gen_00103BC8, sce),
-    B3_NATIVE_ROW("CheckAddress", 0x00103CC0u, 40u, b3gen_00103CC0, sce),
-    B3_NATIVE_ROW("memclr", 0x00103CE8u, 52u, b3gen_00103CE8, sce),
-    B3_NATIVE_ROW("sceDmaGetChan", 0x00103D20u, 40u, b3gen_00103D20, sce),
-    B3_NATIVE_ROW("sceDmaReset", 0x00103D48u, 220u, b3gen_00103D48, sce),
-    B3_NATIVE_ROW("sceDmaPutEnv", 0x00103E28u, 472u, b3gen_00103E28, sce),
-    B3_NATIVE_ROW("sceDmaSend", 0x00104050u, 104u, b3gen_00104050, sce),
-    B3_NATIVE_ROW("sceDmaSendN", 0x001040B8u, 116u, b3gen_001040B8, sce),
-    B3_NATIVE_ROW("sceDmaSync", 0x001042F0u, 56u, b3gen_001042F0, sce),
-    B3_NATIVE_ROW("sceDmaPause", 0x00104360u, 152u, b3gen_00104360, sce),
+    B3_NATIVE_ROW_D("WaitDma", 0x00103BC8u, 112u, b3gen_00103BC8, sce, b3direct_00103BC8, "I:V"),
+    B3_NATIVE_ROW_D("CheckAddress", 0x00103CC0u, 40u, b3gen_00103CC0, sce, b3direct_00103CC0, "I:I"),
+    B3_NATIVE_ROW_D("memclr", 0x00103CE8u, 52u, b3gen_00103CE8, sce, b3direct_00103CE8, "GI:V"),
+    B3_NATIVE_ROW_D("sceDmaGetChan", 0x00103D20u, 40u, b3gen_00103D20, sce, b3direct_00103D20, "I:I"),
+    B3_NATIVE_ROW_D("sceDmaReset", 0x00103D48u, 220u, b3gen_00103D48, sce, b3direct_00103D48, "I:I"),
+    B3_NATIVE_ROW_D("sceDmaPutEnv", 0x00103E28u, 472u, b3gen_00103E28, sce, b3direct_00103E28, "P:I"),
+    B3_NATIVE_ROW_D("sceDmaSend", 0x00104050u, 104u, b3gen_00104050, sce, b3direct_00104050, "II:V"),
+    B3_NATIVE_ROW_D("sceDmaSendN", 0x001040B8u, 116u, b3gen_001040B8, sce, b3direct_001040B8, "III:V"),
+    B3_NATIVE_ROW_D("sceDmaSync", 0x001042F0u, 56u, b3gen_001042F0, sce, b3direct_001042F0, "III:I"),
+    B3_NATIVE_ROW_D("sceDmaPause", 0x00104360u, 152u, b3gen_00104360, sce, b3direct_00104360, "I:I"),
 };

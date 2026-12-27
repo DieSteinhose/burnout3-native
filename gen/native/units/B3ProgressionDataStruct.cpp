@@ -61,9 +61,10 @@ using namespace b3gen_B3ProgressionDataStruct;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00367E70(b3host::gp<void> a0, int a1) { Fixup__24CB3ProgressionDataStructFUi(a0.cast<UnkStruct_00367E70>(), a1); }
 static const bool b3reg_0_00367E70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00367E70 *, int) -> decltype(Fixup__24CB3ProgressionDataStructFUi(std::declval<UnkStruct_00367E70 *>(), std::declval<int>()))>(&Fixup__24CB3ProgressionDataStructFUi)), 0x00367E70u);   // native2: callback address
+void b3direct_00367E70(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); Fixup__24CB3ProgressionDataStructFUi(a0.cast<UnkStruct_00367E70>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ProgressionDataStruct[] = {
-    B3_NATIVE_ROW("Fixup__24CB3ProgressionDataStructFUi", 0x00367E70u, 208u, b3gen_00367E70, matched),
+    B3_NATIVE_ROW_D("Fixup__24CB3ProgressionDataStructFUi", 0x00367E70u, 208u, b3gen_00367E70, matched, b3direct_00367E70, "GI:V"),
 };

@@ -74,9 +74,10 @@ using namespace b3gen_B3CrashCameraDirector_00357550;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00357550(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3CrashCameraDirector_00357550::CB3CrashCameraDirector>()->Construct(a0.cast<CB3PlayerCameraManager>()); }
+void b3direct_00357550(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3CrashCameraDirector_00357550::CB3CrashCameraDirector>()->Construct(a0.cast<CB3PlayerCameraManager>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCameraDirector_00357550[] = {
-    B3_NATIVE_ROW("Construct__22CB3CrashCameraDirectorFP22CB3PlayerCameraManager", 0x00357550u, 164u, b3gen_00357550, matched),
+    B3_NATIVE_ROW_D("Construct__22CB3CrashCameraDirectorFP22CB3PlayerCameraManager", 0x00357550u, 164u, b3gen_00357550, matched, b3direct_00357550, "PG:V"),
 };

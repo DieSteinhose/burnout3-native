@@ -50,9 +50,9 @@ void CB3VehiclePhysics::ApplyRamp(CGtV3d pos, CGtV3d dir, CGtV3d size)
     CGtV3d up = func_001CC200_inl4(CGtV3d(d), side);
     pts[0] = func_001CC200_inl5(CGtV3d(p), func_001CC200_inl2(up, CGtV3d(s).Y()));
     pts[1] = func_001CC200_inl6(CGtV3d(p), func_001CC200_inl1(side, CGtV3d(s).X()));
-    pts[2] = func_001CC200_inl5(func_001CC200_inl6(CGtV3d(p), func_001CC200_inl1(side, CGtV3d(s).X()) * 0.707f), func_001CC200_inl3(CGtV3d(d), CGtV3d(s).Z()) * 0.707f);
+    pts[2] = b3host::Seq{func_001CC200_inl3(CGtV3d(d), CGtV3d(s).Z()) * 0.707f, func_001CC200_inl6(CGtV3d(p), func_001CC200_inl1(side, CGtV3d(s).X()) * 0.707f)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001CC200_inl5(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     pts[3] = func_001CC200_inl5(CGtV3d(p), func_001CC200_inl3(CGtV3d(d), CGtV3d(s).Z()));
-    pts[4] = func_001CC200_inl5(func_001CC200_inl5(CGtV3d(p), func_001CC200_inl1(side, CGtV3d(s).X()) * 0.707f), func_001CC200_inl3(CGtV3d(d), CGtV3d(s).Z()) * 0.707f);
+    pts[4] = b3host::Seq{func_001CC200_inl3(CGtV3d(d), CGtV3d(s).Z()) * 0.707f, func_001CC200_inl5(CGtV3d(p), func_001CC200_inl1(side, CGtV3d(s).X()) * 0.707f)}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001CC200_inl5(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     pts[5] = func_001CC200_inl5(CGtV3d(p), func_001CC200_inl1(side, CGtV3d(s).X()));
     field_11D0[0].field_0 = pts[0];
     field_11D0[0].field_10 = pts[1];
@@ -82,9 +82,10 @@ using namespace b3gen_ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMat
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CC200(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<b3gen_ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ_b47bafdc::CB3VehiclePhysics>()->ApplyRamp(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_001CC200(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ_b47bafdc::CB3VehiclePhysics>()->ApplyRamp(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ_b47bafdc[] = {
-    B3_NATIVE_ROW("ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d", 0x001CC200u, 420u, b3gen_001CC200, nonmatching),
+    B3_NATIVE_ROW_D("ApplyRamp__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d", 0x001CC200u, 420u, b3gen_001CC200, nonmatching, b3direct_001CC200, "PPPP:V"),
 };

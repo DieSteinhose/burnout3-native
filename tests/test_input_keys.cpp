@@ -468,6 +468,55 @@ TEST(pad_seats_extra_pads_wait) {
     CHECK(p.pads() == 0 && !p.port2_connected());
 }
 
+TEST(pad_seats_rekey_keeps_the_seats) {
+    // issue #16: TRIGGER RUMBLE opens the pads again under new ids; each keeps its seat or waiting place
+    PadSeats p;
+    p.added(1);
+    p.added(2);
+    p.added(3);
+    p.added(4);
+    CHECK((p.order() == std::vector<std::uint32_t>{1, 2, 3, 4}));
+    p.rekey({{1, 21}, {2, 22}, {3, 23}, {4, 24}});
+    CHECK(p.seat(0) == 21 && p.seat(1) == 22 && p.role(23) == PadSeats::Role::Waiting && p.role(24) == PadSeats::Role::Waiting);
+    CHECK(p.role(1) == PadSeats::Role::None && p.pads() == 4);
+    // player 1's seat empty (its pad gone earlier), player 2's kept: still so after the re-key
+    PadSeats q;
+    q.added(5);
+    q.added(6);
+    q.removed(5);
+    CHECK((q.order() == std::vector<std::uint32_t>{6}));
+    q.rekey({{6, 16}});
+    CHECK(q.seat(0) == 0 && q.seat(1) == 16);
+    // a pad not found again: its seat empties, the oldest waiting pad takes it (as removed() does)
+    PadSeats r;
+    r.added(1);
+    r.added(2);
+    r.added(3);
+    r.rekey({{1, 0}, {2, 12}, {3, 13}});
+    CHECK(r.seat(0) == 13 && r.seat(1) == 12 && r.pads() == 2);
+}
+
+TEST(match_pads_finds_each_pad_again) {
+    // issue #16: path first, then serial, then vendor / product, then any left (in SDL's order)
+    using P = PadIdentity;
+    const std::vector<P> old = {P{1, 0x045E, 0x0B12, "XInput#0", ""}, P{2, 0x054C, 0x0CE6, "hid#ds", "aa:bb"},
+                                P{3, 0x045E, 0x0B12, "XInput#1", ""}};
+    // the new path lists the DualSense first (same path), the Xbox pads under RawInput paths
+    const std::vector<P> now = {P{12, 0x054C, 0x0CE6, "hid#ds", "aa:bb"}, P{11, 0x045E, 0x0B12, "raw#a", ""},
+                                P{13, 0x045E, 0x0B12, "raw#b", ""}};
+    const auto m = match_pads(old, now);
+    CHECK(m.size() == 3 && m[0] == std::make_pair(1u, 11u) && m[1] == std::make_pair(2u, 12u) && m[2] == std::make_pair(3u, 13u));
+    // the same serial on another path; vendor / product before any; a pad gone pairs with 0
+    const std::vector<P> old2 = {P{1, 0x057E, 0x2009, "a", "sw1"}, P{2, 0x045E, 0x02FF, "b", ""}, P{3, 0x1234, 0x5678, "c", ""}};
+    const std::vector<P> now2 = {P{20, 0x045E, 0x02FF, "y", ""}, P{21, 0x057E, 0x2009, "x", "sw1"}};
+    const auto m2 = match_pads(old2, now2);
+    CHECK(m2[0].second == 21 && m2[1].second == 20 && m2[2].second == 0);
+    // ids differ in vendor / product across the paths (a driver without them): paired in order
+    const auto m3 = match_pads({P{1, 0, 0, "", ""}, P{2, 0, 0, "", ""}}, {P{7, 0x045E, 0x0B12, "r1", ""}, P{8, 0x045E, 0x0B12, "r2", ""}});
+    CHECK(m3[0].second == 7 && m3[1].second == 8);
+    CHECK(match_pads({}, now).empty());
+}
+
 // ---- the report encodings (src/native/input_report.cpp, docs/specs/input.md §1-§3) ----
 // The tabled bytes below were computed apart from the C++ by a few lines of Python over exact rationals (python3 -I):
 //   axis(v) = round_half_away(f32(v * (32768 if v < 0 else 32767)))   (v clamped to -1..1; the product rounded to a

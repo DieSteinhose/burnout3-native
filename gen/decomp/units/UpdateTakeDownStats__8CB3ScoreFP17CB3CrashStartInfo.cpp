@@ -154,3 +154,4 @@ using namespace b3gen_UpdateTakeDownStats__8CB3ScoreFP17CB3CrashStartInfo;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00157410(b3host::gp<void> a0, b3host::gp<void> a1) { UpdateTakeDownStats__8CB3ScoreFP17CB3CrashStartInfo(a0.cast<CB3Score>(), a1.cast<UnkStruct_00157410_i>()); }
 static const bool b3reg_0_00157410 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3Score*, UnkStruct_00157410_i*) -> decltype(UpdateTakeDownStats__8CB3ScoreFP17CB3CrashStartInfo(std::declval<CB3Score*>(), std::declval<UnkStruct_00157410_i*>()))>(&UpdateTakeDownStats__8CB3ScoreFP17CB3CrashStartInfo)), 0x00157410u);   // native2: callback address
+void b3direct_00157410(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; UpdateTakeDownStats__8CB3ScoreFP17CB3CrashStartInfo(a0.cast<CB3Score>(), a1.cast<UnkStruct_00157410_i>()); }

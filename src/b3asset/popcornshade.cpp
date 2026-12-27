@@ -1,3 +1,6 @@
+#include "b3host/ps2float_hw.h"
+#include "b3host/fenv.h"
+#include <optional>
 #include "b3asset/popcornshade.h"
 
 #include <cmath>
@@ -9,6 +12,29 @@ namespace b3asset {
 
 namespace {
 namespace fr = b3fp::ref;
+// perffx (audit §2.4, 2026-12-17): the per-vertex functions' VU operations in hardware -- b3fp::vufast (each value
+// b3fp::ref's bit for bit under Ps2FloatEnv: test_vufloat), inside a PsEnv scope; the per-frame set-up (the EE FPU's
+// divides round to nearest: fpu_div) stays on ref in the host's own environment
+namespace fv {
+using b3fp::vufast::add;
+using b3fp::vufast::sub;
+using b3fp::vufast::mul;
+using b3fp::vufast::madd;
+using b3fp::vufast::msub;
+using b3fp::vufast::vu_div;
+using b3fp::vufast::vu_sqrt;
+using b3fp::vufast::vu_rsqrt;
+using b3fp::ref::clamp;
+using b3fp::ref::chop;
+using b3fp::ref::max;
+using b3fp::ref::min;
+}  // namespace fv
+struct PsEnv {   // the PS2 float environment while vufast's hardware forms run (none with B3_VU0_FLOAT=ref)
+#if defined(B3HOST_HAVE_PS2_FLOAT_ENV)
+    std::optional<b3host::Ps2FloatEnv> env;
+    PsEnv() { if (b3fp::vufast::kHw) env.emplace(); }
+#endif
+};
 using u32 = std::uint32_t;
 using u64 = std::uint64_t;
 constexpr u32 kZero = 0, kOne = 0x3F800000u, kHalf = 0x3F000000u;
@@ -128,82 +154,86 @@ u64 popcorn_alpha(const u64 modes[], const PopcornParams& p) { return modes[p.w[
 
 // Pairs 0x0000..0x0034 and 0x0035..0x003D [C listing, checked by b3vucheck_popcorn].
 PopcornSetup popcorn_setup(const PopcornVuStatic& st) {
+    const PsEnv ps_env_;
     PopcornSetup s;
     const auto& S = st.q;
     for (int r = 0; r < 4; ++r) {
-        const u32 h = fr::mul(S[r][3], kHalf);                                       // 0x0005..0x0008 muli.w
+        const u32 h = fv::mul(S[r][3], kHalf);                                       // 0x0005..0x0008 muli.w
         for (int l = 0; l < 2; ++l) {
-            const u32 v = fr::sub(S[r][l], h);                                       // 0x000A..0x000D subw.xy
-            s.row[r][l] = fr::add(v, v);                                             // 0x0010..0x0013 add.xy
+            const u32 v = fv::sub(S[r][l], h);                                       // 0x000A..0x000D subw.xy
+            s.row[r][l] = fv::add(v, v);                                             // 0x0010..0x0013 add.xy
         }
         s.row[r][3] = S[r][3];
     }
     const u32 za = S[1][2];
-    s.row[3][2] = fr::add(fr::mul(za, S[3][3]), S[0][2]);                            // 0x000F, 0x0014
-    s.row[2][2] = fr::mul(za, S[2][3]);                                              // 0x0015
-    s.row[0][2] = fr::mul(za, S[0][3]);                                              // 0x0016
-    s.row[1][2] = fr::mul(za, S[1][3]);                                              // 0x0017
-    s.half_scale[0] = fr::mul(S[4][0], kHalf);                                       // 0x0009
-    s.half_scale[1] = fr::mul(S[4][1], kHalf);
+    s.row[3][2] = fv::add(fv::mul(za, S[3][3]), S[0][2]);                            // 0x000F, 0x0014
+    s.row[2][2] = fv::mul(za, S[2][3]);                                              // 0x0015
+    s.row[0][2] = fv::mul(za, S[0][3]);                                              // 0x0016
+    s.row[1][2] = fv::mul(za, S[1][3]);                                              // 0x0017
+    s.half_scale[0] = fv::mul(S[4][0], kHalf);                                       // 0x0009
+    s.half_scale[1] = fv::mul(S[4][1], kHalf);
     s.zscale = S[4][2];
-    s.shift[0] = fr::add(S[5][0], S[6][0]);                                          // 0x000E
-    s.shift[1] = fr::add(S[5][1], S[6][1]);
+    s.shift[0] = fv::add(S[5][0], S[6][0]);                                          // 0x000E
+    s.shift[1] = fv::add(S[5][1], S[6][1]);
     s.shift[2] = S[5][2];
-    const u32 gw = fr::mul(kOne, S[7][1]);                                           // 0x001E muly.w
-    s.grav[0] = fr::mul(S[7][0], kHalf);                                             // 0x0022 muli
-    s.grav[1] = fr::mul(S[7][1], kHalf);
-    s.grav[2] = fr::mul(S[7][2], kHalf);
-    s.grav[3] = fr::mul(gw, kHalf);
+    const u32 gw = fv::mul(kOne, S[7][1]);                                           // 0x001E muly.w
+    s.grav[0] = fv::mul(S[7][0], kHalf);                                             // 0x0022 muli
+    s.grav[1] = fv::mul(S[7][1], kHalf);
+    s.grav[2] = fv::mul(S[7][2], kHalf);
+    s.grav[3] = fv::mul(gw, kHalf);
     s.now = S[7][3];                                                                 // 0x0035/0x0039 mr32.z
-    s.dead = fr::sub(S[7][3], S[8][3]);                                              // 0x003A
-    for (int l = 0; l < 2; ++l) s.half_px[l] = fr::mul(fr::mul(S[8][l], S[8][2]), s.half_scale[l]);   // 0x001C, 0x0020
+    s.dead = fv::sub(S[7][3], S[8][3]);                                              // 0x003A
+    for (int l = 0; l < 2; ++l) s.half_px[l] = fv::mul(fv::mul(S[8][l], S[8][2]), s.half_scale[l]);   // 0x001C, 0x0020
     s.size = S[8][2];
-    const u32 q = fr::vu_div(kOne, S[8][3]);                                         // 0x001C div
+    const u32 q = fv::vu_div(kOne, S[8][3]);                                         // 0x001C div
     for (int l = 0; l < 4; ++l) {
         s.c0[l] = S[9][l];
-        s.dc[l] = fr::mul(fr::mul(fr::sub(S[10][l], S[9][l]), q), q);                // 0x001F, 0x0023, 0x0027
+        s.dc[l] = fv::mul(fv::mul(fv::sub(S[10][l], S[9][l]), q), q);                // 0x001F, 0x0023, 0x0027
     }
-    const u32 p = fr::vu_div(kOne, S[2][2]);                                         // 0x0008 ercpr (far')
-    for (int l = 0; l < 4; ++l) s.fade[l] = fr::mul(fr::sub(S[11][l], kOne), p);    // 0x0030, 0x0034
+    const u32 p = fv::vu_div(kOne, S[2][2]);                                         // 0x0008 ercpr (far')
+    for (int l = 0; l < 4; ++l) s.fade[l] = fv::mul(fv::sub(S[11][l], kOne), p);    // 0x0030, 0x0034
     s.st0[0] = S[14][0];
     s.st0[1] = S[14][1];
-    s.st_base[0] = fr::sub(S[14][2], S[14][0]);                                      // 0x0013/0x0017/0x001B
-    s.st_base[1] = fr::sub(S[14][3], S[14][1]);
+    s.st_base[0] = fv::sub(S[14][2], S[14][0]);                                      // 0x0013/0x0017/0x001B
+    s.st_base[1] = fv::sub(S[14][3], S[14][1]);
     return s;
 }
 
 void popcorn_particles(const PopcornSetup& s, const u32* blocks, int nblocks, const u32* stale_p1, std::vector<PopcornParticle>& out) {
+    const PsEnv ps_env_;
     out.clear();
     for (int b = 0; b < nblocks; ++b) {
         const u32* B = blocks + 36 * b;
         for (int j = 0; j < 4; ++j) {
             const u32 ts = B[j];
-            const u32 a = fr::sub(ts, s.now);                    // 0x0043 subz: S flag = born before now
-            const u32 d = fr::sub(ts, s.dead);                   // 0x0046 subw: S flag = dead
+            const u32 a = fv::sub(ts, s.now);                    // 0x0043 subz: S flag = born before now
+            const u32 d = fv::sub(ts, s.dead);                   // 0x0046 subw: S flag = dead
             if (!(a & 0x80000000u) || (d & 0x80000000u)) continue;
-            const u32 sq = fr::mul(a, a);
+            const u32 sq = fv::mul(a, a);
             const u32* P = (b == 0 && j == 1 && stale_p1) ? stale_p1 : B + 4 + 8 * j;
             const u32* V = B + 8 + 8 * j;
             PopcornParticle q;
             q.index = 4 * b + j;
             for (int l = 0; l < 4; ++l) {
-                u32 acc = fr::mul(P[l], kOne);                   // mulaw ACC, p, vf00w
-                acc = fr::msub(acc, V[l], a);                    // msubax ACC, v, a
-                q.pos[l] = fr::madd(acc, s.grav[l], sq);
+                u32 acc = fv::mul(P[l], kOne);                   // mulaw ACC, p, vf00w
+                acc = fv::msub(acc, V[l], a);                    // msubax ACC, v, a
+                q.pos[l] = fv::madd(acc, s.grav[l], sq);
             }
-            q.pos[1] = fr::max(q.pos[1], q.pos[3]);              // 0x004F maxw.y
-            q.age2 = fr::add(kZero, sq);                         // 0x005C addx.z (the stored z lane)
-            for (int l = 0; l < 4; ++l) q.colour[l] = fr::madd(fr::add(s.c0[l], kZero), s.dc[l], q.age2);   // 0x0095/0x0096
+            q.pos[1] = fv::max(q.pos[1], q.pos[3]);              // 0x004F maxw.y
+            q.age2 = fv::add(kZero, sq);                         // 0x005C addx.z (the stored z lane)
+            for (int l = 0; l < 4; ++l) q.colour[l] = fv::madd(fv::add(s.c0[l], kZero), s.dc[l], q.age2);   // 0x0095/0x0096
             out.push_back(q);
         }
     }
 }
 
 void popcorn_fade(const PopcornSetup& s, u32 depth, u32 out[4]) {
-    for (int l = 0; l < 4; ++l) out[l] = fr::madd(fr::add(kOne, kZero), s.fade[l], depth);   // 0x0093/0x0094
+    const PsEnv ps_env_;
+    for (int l = 0; l < 4; ++l) out[l] = fv::madd(fv::add(kOne, kZero), s.fade[l], depth);   // 0x0093/0x0094
 }
 
 PopcornStState popcorn_st_start(const PopcornSetup& s) {
+    const PsEnv ps_env_;
     PopcornStState st;
     st.vf21[0] = s.st0[0];
     st.vf21[1] = s.st0[1];
@@ -214,6 +244,7 @@ float popcorn_view_half_extent(const PopcornSetup& s, float depth) { return bits
 
 void popcorn_project(const PopcornSetup& s, const std::vector<PopcornParticle>& parts, PopcornStState& st,
                      std::vector<PopcornSprite>& out, std::vector<int>* culled) {
+    const PsEnv ps_env_;
     out.clear();
     if (culled) culled->clear();
     bool first = true;
@@ -221,37 +252,37 @@ void popcorn_project(const PopcornSetup& s, const std::vector<PopcornParticle>& 
         PopcornSprite sp;
         sp.index = q.index;
         for (int l = 0; l < 4; ++l) {
-            u32 acc = fr::mul(s.row[3][l], kOne);                // 0x0054 mulaw ACC, vf31, vf00w
-            acc = fr::madd(acc, s.row[0][l], q.pos[0]);
-            acc = fr::madd(acc, s.row[1][l], q.pos[1]);
-            sp.clip[l] = fr::madd(acc, s.row[2][l], q.pos[2]);
+            u32 acc = fv::mul(s.row[3][l], kOne);                // 0x0054 mulaw ACC, vf31, vf00w
+            acc = fv::madd(acc, s.row[0][l], q.pos[0]);
+            acc = fv::madd(acc, s.row[1][l], q.pos[1]);
+            sp.clip[l] = fv::madd(acc, s.row[2][l], q.pos[2]);
         }
         if (clip_bits(sp.clip)) {                                // 0x005B clipw, 0x005F fcand 0x3F
             if (culled) culled->push_back(q.index);
             continue;
         }
         const u32 d = sp.clip[3];
-        const u32 P = fr::vu_div(kOne, d), Q = fr::vu_sqrt(d);  // 0x008E ercpr, sqrt
+        const u32 P = fv::vu_div(kOne, d), Q = fv::vu_sqrt(d);  // 0x008E ercpr, sqrt
         u32 fk[4];
         popcorn_fade(s, d, fk);
-        for (int l = 0; l < 4; ++l) sp.rgba[l] = ftoi(fr::mul(fk[l], q.colour[l]), 0);   // 0x009A mul, 0x00A3 ftoi0
+        for (int l = 0; l < 4; ++l) sp.rgba[l] = ftoi(fv::mul(fk[l], q.colour[l]), 0);   // 0x009A mul, 0x00A3 ftoi0
         u32 c[2][3];
         for (int l = 0; l < 2; ++l) {
-            const u32 acc = fr::mul(s.half_scale[l], sp.clip[l]);   // 0x0097 mula.xy
-            c[0][l] = fr::msub(acc, s.half_px[l], Q);               // 0x0098 msubq
-            c[1][l] = fr::madd(acc, s.half_px[l], Q);               // 0x0099 maddq
+            const u32 acc = fv::mul(s.half_scale[l], sp.clip[l]);   // 0x0097 mula.xy
+            c[0][l] = fv::msub(acc, s.half_px[l], Q);               // 0x0098 msubq
+            c[1][l] = fv::madd(acc, s.half_px[l], Q);               // 0x0099 maddq
         }
-        c[0][2] = c[1][2] = fr::add(kZero, s.zscale);               // 0x008A/0x008B addz.z
+        c[0][2] = c[1][2] = fv::add(kZero, s.zscale);               // 0x008A/0x008B addz.z
         for (int k = 0; k < 2; ++k)
-            for (int l = 0; l < 3; ++l) sp.xyz[k][l] = u32(ftoi(fr::madd(fr::add(s.shift[l], kZero), c[k][l], P), 4));   // 0x009E..0x00A5
+            for (int l = 0; l < 3; ++l) sp.xyz[k][l] = u32(ftoi(fv::madd(fv::add(s.shift[l], kZero), c[k][l], P), 4));   // 0x009E..0x00A5
         if (first) {                                             // 0x009B: the prologue's flip
-            for (int l = 0; l < 2; ++l) st.vf21[l] = fr::sub(s.st_base[l], st.vf21[l]);
+            for (int l = 0; l < 2; ++l) st.vf21[l] = fv::sub(s.st_base[l], st.vf21[l]);
             first = false;
         }
         for (int l = 0; l < 2; ++l) {
             sp.st[0][l] = st.gs[l];                              // corner 0: the GS ST in force (the previous sprite's)
             sp.st[1][l] = st.gs[l] = st.vf21[l];                 // 0x00A3 sq.xyz vf21 (ST before the second XYZF2)
-            st.vf21[l] = fr::sub(s.st_base[l], st.vf21[l]);      // 0x00AA / 0x00B9 / 0x00C8, after every store
+            st.vf21[l] = fv::sub(s.st_base[l], st.vf21[l]);      // 0x00AA / 0x00B9 / 0x00C8, after every store
         }
         out.push_back(sp);
     }

@@ -13,3 +13,4 @@ using namespace b3gen_GetAIMode__13CB3StageLogicFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00134340(b3host::gp<void> self) { return self.cast<b3gen_GetAIMode__13CB3StageLogicFv::CB3StageLogic>()->GetAIMode(); }
+std::uint64_t b3direct_00134340(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GetAIMode__13CB3StageLogicFv::CB3StageLogic>()->GetAIMode())); }

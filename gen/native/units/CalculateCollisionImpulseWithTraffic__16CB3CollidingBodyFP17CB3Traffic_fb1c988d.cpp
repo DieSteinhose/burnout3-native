@@ -59,9 +59,9 @@ ps2f CB3CollidingBody::CalculateCollisionImpulseWithTraffic(CB3TrafficVehicle * 
                                                              CGtV3d lCollisionNormal, ps2f lrRestitution, CGtV3d * lpImpulseOut)
 {
     // half-extents
-    ps2f lrX = GtMath::Max(field_1D0.field_0.X(), -field_1D0.field_10.X());
-    ps2f lrY = GtMath::Max(field_1D0.field_0.Y(), -field_1D0.field_10.Y());
-    ps2f lrZ = GtMath::Max(field_1D0.field_0.Z(), -field_1D0.field_10.Z());
+    ps2f lrX = b3host::Seq{-field_1D0.field_10.X(), field_1D0.field_0.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    ps2f lrY = b3host::Seq{-field_1D0.field_10.Y(), field_1D0.field_0.Y()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+    ps2f lrZ = b3host::Seq{-field_1D0.field_10.Z(), field_1D0.field_0.Z()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     ps2f lrZPlaneSquared = lrZ * lrZ;
     ps2f lrYPlaneSquared = lrY * lrY;
     ps2f lrXPlaneSquared = lrX * lrX;
@@ -99,8 +99,8 @@ ps2f CB3CollidingBody::CalculateCollisionImpulseWithTraffic(CB3TrafficVehicle * 
     XAxisType lNum = DotProduct(lCollisionNormal, lImpactVel) * -(1.0f + lrRestitution);
     CGtV3d rT = lPoint - lpTraffic->field_A0;
     CGtV3d rB = lPoint - field_204->mPos;
-    CGtV3d kB = CrossProduct(TransformVector(*b3host::pcast<const CGtMatrix3x3>((field_40)), CrossProduct(rB, lCollisionNormal)), rB);
-    CGtV3d kT = CrossProduct(TransformVector(*b3host::pcast<const CGtMatrix3x3>((&lInvTrafficTensor.mRight)), CrossProduct(rT, lCollisionNormal)), rT);
+    CGtV3d kB = CrossProduct(b3host::Seq{CrossProduct(rB, lCollisionNormal), *b3host::pcast<const CGtMatrix3x3>((field_40))}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return TransformVector(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }), rB);
+    CGtV3d kT = CrossProduct(b3host::Seq{CrossProduct(rT, lCollisionNormal), *b3host::pcast<const CGtMatrix3x3>((&lInvTrafficTensor.mRight))}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return TransformVector(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); }), rT);
     XAxisType lDen = DotProduct(kB + kT, lCollisionNormal) + (b3host::ee_div(1.0f, field_1F0) + b3host::ee_div(1.0f, lpTraffic->field_168));
     ps2f lrImpVal = b3host::ee_div((ps2f)lNum, (ps2f)lDen);
     *lpImpulseOut = lCollisionNormal * -fabsf(lrImpVal);
@@ -112,9 +112,10 @@ using namespace b3gen_CalculateCollisionImpulseWithTraffic__16CB3CollidingBodyFP
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_001AB120(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, float a4, b3host::gp<void> a5) { return static_cast<float>(self.cast<b3gen_CalculateCollisionImpulseWithTraffic__16CB3CollidingBodyFP17CB3Traffic_fb1c988d::CB3CollidingBody>()->CalculateCollisionImpulseWithTraffic(a0.cast<CB3TrafficVehicle>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), ps2f(a4), a5.cast<CGtV3d>())); }
+float b3direct_001AB120(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, float a4, const void* a5_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a5{a5_d}; return static_cast<float>(self.cast<b3gen_CalculateCollisionImpulseWithTraffic__16CB3CollidingBodyFP17CB3Traffic_fb1c988d::CB3CollidingBody>()->CalculateCollisionImpulseWithTraffic(a0.cast<CB3TrafficVehicle>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), ps2f(a4), a5.cast<CGtV3d>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CalculateCollisionImpulseWithTraffic__16CB3CollidingBodyFP17CB3Traffic_fb1c988d[] = {
-    B3_NATIVE_ROW("CalculateCollisionImpulseWithTraffic__16CB3CollidingBodyFP17CB3TrafficVehicleQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dfPQ29GtMathPs26CGtV3d", 0x001AB120u, 1252u, b3gen_001AB120, nonmatching),
+    B3_NATIVE_ROW_D("CalculateCollisionImpulseWithTraffic__16CB3CollidingBodyFP17CB3TrafficVehicleQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dfPQ29GtMathPs26CGtV3d", 0x001AB120u, 1252u, b3gen_001AB120, nonmatching, b3direct_001AB120, "GPPPPFP:F"),
 };

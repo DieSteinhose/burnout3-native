@@ -146,9 +146,10 @@ int CB3NetworkManager::GetDirtySockErrorString(int e)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0026CD90(b3host::gp<void> self, int a0) { return self.cast<CB3NetworkManager>()->GetDirtySockErrorString(a0); }
+std::uint64_t b3direct_0026CD90(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3NetworkManager>()->GetDirtySockErrorString(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager_0026CD90[] = {
-    B3_NATIVE_ROW("GetDirtySockErrorString__17CB3NetworkManagerFi", 0x0026CD90u, 552u, b3gen_0026CD90, matched),
+    B3_NATIVE_ROW_D("GetDirtySockErrorString__17CB3NetworkManagerFi", 0x0026CD90u, 552u, b3gen_0026CD90, matched, b3direct_0026CD90, "PI:I"),
 };

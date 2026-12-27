@@ -89,15 +89,19 @@ void CGtViewport::Construct(int p0, int p1, int p2)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00211DD0(b3host::gp<void> self, int a0, int a1, int a2) { self.cast<CGtViewport>()->Construct(a0, a1, a2); }
+void b3direct_00211DD0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CGtViewport>()->Construct(a0, a1, a2); }
 void b3gen_00211CB0(b3host::gp<void> self, float a0) { self.cast<CGtViewport>()->SetAspectRatio(ps2f(a0)); }
+void b3direct_00211CB0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CGtViewport>()->SetAspectRatio(ps2f(a0)); }
 void b3gen_00211D50(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtViewport>()->SetCamera(a0.cast<CGtCamera>()); }
+void b3direct_00211D50(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtViewport>()->SetCamera(a0.cast<CGtCamera>()); }
 int b3gen_00211D60(b3host::gp<void> self) { return self.cast<CGtViewport>()->Prepare(); }
+std::uint64_t b3direct_00211D60(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtViewport>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtViewport[] = {
-    B3_NATIVE_ROW("Construct__11CGtViewportFiii", 0x00211DD0u, 248u, b3gen_00211DD0, matched),
-    B3_NATIVE_ROW("SetAspectRatio__11CGtViewportFf", 0x00211CB0u, 8u, b3gen_00211CB0, matched),
-    B3_NATIVE_ROW("SetCamera__11CGtViewportFP9CGtCamera", 0x00211D50u, 12u, b3gen_00211D50, matched),
-    B3_NATIVE_ROW("Prepare__11CGtViewportFv", 0x00211D60u, 16u, b3gen_00211D60, matched),
+    B3_NATIVE_ROW_D("Construct__11CGtViewportFiii", 0x00211DD0u, 248u, b3gen_00211DD0, matched, b3direct_00211DD0, "GIII:V"),
+    B3_NATIVE_ROW_D("SetAspectRatio__11CGtViewportFf", 0x00211CB0u, 8u, b3gen_00211CB0, matched, b3direct_00211CB0, "PF:V"),
+    B3_NATIVE_ROW_D("SetCamera__11CGtViewportFP9CGtCamera", 0x00211D50u, 12u, b3gen_00211D50, matched, b3direct_00211D50, "GG:V"),
+    B3_NATIVE_ROW_D("Prepare__11CGtViewportFv", 0x00211D60u, 16u, b3gen_00211D60, matched, b3direct_00211D60, "P:I"),
 };

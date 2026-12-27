@@ -83,9 +83,10 @@ using namespace b3gen_B3HUDManager_001A0800;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A0800(b3host::gp<void> self) { self.cast<b3gen_B3HUDManager_001A0800::CB3HUDManager>()->Release(); }
+void b3direct_001A0800(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3HUDManager_001A0800::CB3HUDManager>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDManager_001A0800[] = {
-    B3_NATIVE_ROW("Release__13CB3HUDManagerFv", 0x001A0800u, 208u, b3gen_001A0800, matched),
+    B3_NATIVE_ROW_D("Release__13CB3HUDManagerFv", 0x001A0800u, 208u, b3gen_001A0800, matched, b3direct_001A0800, "G:V"),
 };

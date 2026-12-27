@@ -64,9 +64,10 @@ using namespace b3gen_Construct__15CB3ScrapeSystemFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00375E90(b3host::gp<void> self) { self.cast<b3gen_Construct__15CB3ScrapeSystemFv::CB3ScrapeSystem>()->Construct(); }
+void b3direct_00375E90(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Construct__15CB3ScrapeSystemFv::CB3ScrapeSystem>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Construct__15CB3ScrapeSystemFv::CB3ScrapeRenderer::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00376290u); }   // Construct__17CB3ScrapeRendererFv
+inline auto b3gen_Construct__15CB3ScrapeSystemFv::CB3ScrapeRenderer::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(), 0x00376290u>::call(); }   // Construct__17CB3ScrapeRendererFv
 static const bool b3reg_1_00376290 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_Construct__15CB3ScrapeSystemFv::CB3ScrapeRenderer::Construct())>(&b3gen_Construct__15CB3ScrapeSystemFv::CB3ScrapeRenderer::Construct)), 0x00376290u);   // native2: callback address

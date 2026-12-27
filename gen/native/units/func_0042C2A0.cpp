@@ -93,9 +93,10 @@ using namespace b3gen_func_0042C2A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0042C2A0(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { GetEntryPosition__20CB3CarouselComponentFi(a0.cast<UnkStruct_0042C2A0>(), a1.cast<UnkStruct_0042C2A0_a1>(), a2); }
 static const bool b3reg_0_0042C2A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0042C2A0 *, UnkStruct_0042C2A0_a1 *, int) -> decltype(GetEntryPosition__20CB3CarouselComponentFi(std::declval<UnkStruct_0042C2A0 *>(), std::declval<UnkStruct_0042C2A0_a1 *>(), std::declval<int>()))>(&GetEntryPosition__20CB3CarouselComponentFi)), 0x0042C2A0u);   // native2: callback address
+void b3direct_0042C2A0(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); GetEntryPosition__20CB3CarouselComponentFi(a0.cast<UnkStruct_0042C2A0>(), a1.cast<UnkStruct_0042C2A0_a1>(), a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0042C2A0[] = {
-    B3_NATIVE_ROW("GetEntryPosition__20CB3CarouselComponentFi", 0x0042C2A0u, 412u, b3gen_0042C2A0, matched),
+    B3_NATIVE_ROW_D("GetEntryPosition__20CB3CarouselComponentFi", 0x0042C2A0u, 412u, b3gen_0042C2A0, matched, b3direct_0042C2A0, "PPI:V"),
 };

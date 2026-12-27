@@ -5,7 +5,7 @@
 
 ### Burnout 3: Takedown, native on Windows, Linux and macOS
 
-The PS2 game as a real PC program: widescreen, high frame rates, modern controllers and mods,<br>
+The PS2 game as a real PC program: widescreen, high frame rates, modern controllers, mods and online play again,<br>
 with the PS2's physics unchanged. **No emulator, no PS2 code.**
 
 <!-- badges:start -->
@@ -47,7 +47,8 @@ with the PS2's physics unchanged. **No emulator, no PS2 code.**
 
 > [!IMPORTANT]
 > **You need your own copy of the game.** We don't supply the ISO or any game files: the port reads your own
-> Burnout 3: Takedown disc (PS2, NTSC-U, SLUS-21050) as a disc image or a folder, and never changes it.
+> Burnout 3: Takedown disc (PS2: the US SLUS-21050, a European SLES-52584 / SLES-52585, the Japanese SLPM-65719 or the
+> Korean SLKA-25206) as a disc image or a folder, and never changes it.
 
 ## What this is
 
@@ -62,11 +63,11 @@ layer and a renderer of our own. Nothing pretends to be a PS2 and no PS2 code ru
 | **Physics, AI, takedowns** | The game's own | The same: the PS2's float behaviour is reproduced, and defaults never change gameplay |
 | **Picture** | 4:3, fixed frame rate | Any window shape up to ultrawide, a frame rate limit of your choice, MSAA, anisotropic filtering, HD texture packs (and, as a small extra, somewhat sharper textures from your own Xbox disc) |
 | **Controls** | The PS2 pad | Keyboard, mouse in the menus and any gamepad, with remapping, rumble and matching button prompts |
-| **Extras** | | Launcher, photo mode, your own music in EA Trax, speed units, save files of your own, replays, a tuning console, mods |
+| **Extras** | | Launcher, photo mode, your own music in EA Trax, speed units, save files of your own, replays, a tuning console, mods, and online races with friends |
 | **Loading** | The PS2's load times | Fast loading (on by default) |
-| **Online** | Gone with EA's servers | Coming in a future release |
+| **Online** | Gone with EA's servers | Back, between the players' PCs: quick match, your own games, friends and invite codes, with no account |
 
-> **Version 1.5.2.** Found a problem? Please [report it](#reporting-a-bug).
+> **Version 1.6.0.** Found a problem? Please [report it](#reporting-a-bug).
 
 ## Screenshots
 
@@ -188,7 +189,10 @@ make modtool                                   # b3modtool, the mod kit's tool
 
 Intel Macs, Windows on ARM and Linux on ARM are not supported. The exact minimum CPU, memory and graphics card are
 **not measured**: a slow PC can fall behind real time (see [known issues](docs/known-issues.md)), and the **Low**
-preset or safe mode helps. The download is small (about 23 MB for the test builds); your disc stays where it is.
+preset or safe mode helps. The download is small (about 50 MB); your disc stays where it is.
+
+Reports from other machines are very welcome: Linux distributions, the Steam Deck and more Macs are the least tested
+([reporting a bug](#reporting-a-bug)).
 
 ## Controls
 
@@ -220,13 +224,13 @@ the game sees are marked ⚙️ in the feature list and start off.
 
 | Where | What you can do |
 |:--|:--|
-| **DISPLAY** | Fullscreen, vsync, frame rate limit, battery saver, HUD and menu layout for wide screens, split-screen layout, field of view 60 to 120, camera distance and height, interpolation |
+| **DISPLAY** | Fullscreen, vsync, frame rate limit, battery saver, HDR, HUD and menu layout for wide screens, split-screen layout, field of view 60 to 120, camera distance and height, the cameras (crash, bonnet, rear-view mirror), interpolation |
 | **GRAPHICS / EFFECTS** | Quality preset (PS2 original to Ultra), anti-aliasing up to 8x, texture filtering up to 16x, render scale, draw distance, traffic distance, shadows, road reflections, night, bloom, motion blur |
-| **CAR** | Custom paint and finish for both players, car detail, car reflections, garage camera |
+| **CAR** | Custom paint and finish for both players, car detail, car reflections, garage camera, the rivals' paint and cars, the nemesis |
 | **CONTROLS** | Rumble, adaptive triggers, analog triggers, boost toggle, instant restart, remapping per player, gyro |
-| **AUDIO** | Your music folder and playlist |
+| **AUDIO** | Your music folder and playlist, sound output, race sounds (boost music, takedown streak pitch), the DJ |
 | **GAME** | Button prompts, FPS counter, language, speed units, ghosts, speedrun timer, replays, accessibility (reduced flashes, colour-blind filters, HUD size), fast loading |
-| **EXTRAS** | What the port adds to the game itself, each with its own switch: Eliminator, race options, more rivals, more car series, traffic checking, mirror mode, party modes, race replays, and night and rain (experimental) |
+| **EXTRAS** | What the port adds to the game itself, each with its own switch: Eliminator, race options, more rivals, more car series, traffic checking, Burnout Revenge's rules, the rivals' AI, mirror mode, party modes, race replays, progress and records, unlock everything, and night and rain |
 | **Launcher** | HD texture pack (download and install, or your own), your music folder, mods, saves, game data, showroom, update check |
 
 Details and every opt-in: [player guide, section 7](docs/PLAYING.md#7-settings-worth-knowing).
@@ -239,10 +243,10 @@ of field.
 Everything on top of the faithful port is a setting, most of them on a **SETTINGS** page added to the game's own
 main menu, in the game's fonts ([docs/pc-settings.md](docs/pc-settings.md)). **Defaults never change gameplay.** What the
 port adds to the game itself (new modes, SELECT OPTIONS rows, car series, party modes) is on its **EXTRAS** page, each
-part with its own switch, all off until you turn it on but ELIMINATOR, plus night and rain as experimental options ([player guide](docs/PLAYING.md#extras-settings--extras)).
+part with its own switch, all off until you turn it on but ELIMINATOR, night and rain among them ([player guide](docs/PLAYING.md#extras-settings--extras)).
 
 <p align="center">
-✅ in the build &nbsp;·&nbsp; 🚧 built, being checked &nbsp;·&nbsp; 📋 planned &nbsp;·&nbsp; ⚙️ opt-in: off by default, because it changes the game's input, what the game sees or how it plays (the gameplay ones are on the EXTRAS page and keep their races' results apart)
+✅ in the build &nbsp;·&nbsp; 🚧 built, being checked &nbsp;·&nbsp; ⚙️ opt-in: off by default, because it changes the game's input, what the game sees or how it plays (the gameplay ones are on the EXTRAS page and keep their races' results apart)
 </p>
 
 <details>
@@ -258,7 +262,7 @@ part with its own switch, all off until you turn it on but ELIMINATOR, plus nigh
 | ✅ | **Field of view** | 60 to 120 (90 is the game's), with FOV correction |
 | ✅ | **Whole-track draw distance** | No streaming pop-in; traffic drawn out to about 500 m (TRAFFIC DISTANCE), fading in at the far end |
 | ✅ | **Image quality** | MSAA up to 8x, anisotropic filtering up to 16x, cars at full detail at any distance, shadows, motion blur, boost blur, bloom |
-| ✅ | **HD texture packs** | PCSX2-format replacement packs, picked from a folder dialog; the launcher downloads and installs Panda_Venom's HD Remaster pack for you; converted textures cached on disk, so tracks load faster after the first time |
+| ✅ | **HD texture packs** | PCSX2-format replacement packs and PCSX2 texture and paint mods as they are, picked from a folder dialog; the launcher downloads and installs Panda_Venom's HD Remaster pack for you; converted textures cached on disk, so tracks load faster after the first time |
 | ✅ | **Quality presets** | PS2 original, Low, Medium, High, Ultra |
 | ✅ | **The PS2's look, if you want it** | PS2 ORIGINAL draws the console's 15-bit dithered picture, its distant texture detail, its car reflection map and its full boost blur; each a setting of its own |
 | ✅ | **Photo mode** | Pause, then press P (L3 + R3 on a pad), even mid-crash: free camera, HUD off, depth of field, screenshots |
@@ -268,22 +272,27 @@ part with its own switch, all off until you turn it on but ELIMINATOR, plus nigh
 | ✅ | **Road reflections** | The road mirrors the cars, signs and sky: a faint hint when dry, a rippled mirror in the rain, lamps and lights as long streaks at night |
 | ✅ | **Glowing tunnel lights** | Tunnel fittings glow by day (TUNNEL LIGHTS), or as on the Xbox |
 | ✅ | **Camera extras** | Look around your car in a race (right stick or mouse), CAMERA ROLL into corners, FINISH CAMERA set pieces, CRASH CAMERA off |
+| ✅ | **HDR** | On an HDR display, the lamps, the sun, sparks and explosions go brighter than white, with the colours, menus and HUD as without it (off by default, drawn only) |
+| ✅ | **Bonnet camera and rear-view mirror** | The bumper view drawn from just above your bonnet, and a mirror showing the road behind you, with the bonnet camera or in every view (both off by default, drawn only) |
 | ✅ | **Your own colours** | A paint panel on SELECT CAR (body, decals, wheels, boost glow, colour picker, Chrome finish); the car list's pictures drawn in your paint |
 | ✅ | **Direct3D 12 on Windows** | GRAPHICS API Auto, Vulkan or D3D12 |
 | ✅ | **HD packs in PNG and BC7** | PNG and BC7 replacement files load, with HD TEXTURE MEMORY to keep large packs in check |
-| 🚧 | **Night and rain** ⚙️ | Lit lamps, signs and windows at night, the cars' shadows under the street lamps, shaped headlight beams, haze round the lamps; rain, wet roads, puddles and spray. **Experimental: expect bugs, it isn't perfect yet.** Feedback, suggestions and help are very welcome (EXTRAS) |
+| ✅ | **Night and rain** ⚙️ | Lit lamps, signs and windows at night (many windows with a room behind the glass, fading into the fog and the rain), the cars' shadows under the street lamps, shaped headlight beams, haze round the lamps; rain in three strengths, wet roads, puddles and spray, and wet cars with water beading and running off at speed. Per race on SELECT OPTIONS, or for World Tour (EXTRAS > NIGHT AND RAIN) |
+| ✅ | **Extra particles** | More sparks, debris, smoke, glass and fire in crashes, and a fireball when a car is wrecked, in every mode (EXTRA PARTICLES; off by default, drawn only) |
 
 ### 🧭 Front end & launcher
 
 | | Feature | |
 |:-:|:--|:--|
 | ✅ | **SETTINGS in the game** | Display, graphics, effects, camera, interface, music and saves, beside the game's own menus (plus QUIT GAME) |
-| ✅ | **Launcher** | Play, What's new, Settings, HD Textures, Music, Mods, Get Mods, Game Data, Saves, Stats, Showroom, Replays, Controllers, Credits |
+| ✅ | **Launcher** | Play, Online, What's new, Settings, HD Textures, Music, Mods, Get Mods, Game Data, Saves, Stats, Showroom, Replays, Controllers, Credits; every page fits the window, the longer ones in tabs |
 | ✅ | **Any input in the launcher** | Fully usable with the keyboard alone, a gamepad alone or the mouse alone |
 | ✅ | **Fast loading** | Loading screens at full speed with the game's timeline unchanged (a crash event: 18.3 s → 3.1 s); picture and sound start together |
 | ✅ | **Skip intro movies** | Start or Cross skips a movie, never automatically; a small hint shows how |
-| ✅ | **Saves of your own** | Up to five `.sav` files, each with the game's three profiles and backups; import PS2 saves (`.psu`, `.max`, PCSX2 cards) |
-| ✅ | **Stats and achievements** | Your career read from your save, and 13 local achievements on the launcher's Stats page |
+| ✅ | **Saves of your own** | Up to five `.sav` files, each with the game's three profiles and backups; import PS2 saves (`.psu`, `.max`, `.xps`, `.sps`, PCSX2 cards; every release) and the Xbox game's profiles |
+| ✅ | **Stats, records and achievements** | Your career read from your save; your records and each records board, track by track; 46 achievements (13 from your save's stats and 33 of the port's own, which pop up in the game as you earn them, in your language) |
+| ✅ | **Track showroom** | SELECT CAR shows your car on the track you picked, under its own sky, and the race starts from there without a loading screen (TRACK SHOWROOM; off by default, drawn only) |
+| ✅ | **Graphics driver check** | The launcher says when your graphics driver is old enough to draw things wrongly (NVIDIA, AMD and Intel), with a button to the maker's download page |
 | ✅ | **Car showroom** | Every car on your disc in 3D on a turntable, by series (traffic vehicles and your own cars too), with the game's own names, in your HD texture pack and mods' packs |
 | ✅ | **PRESS START at once** | The title takes Start as soon as it shows; START AT can skip the films or go straight to your profile |
 | ✅ | **Car stats** | GRIP and ACCELERATION beside the game's two on the car select |
@@ -291,16 +300,15 @@ part with its own switch, all off until you turn it on but ELIMINATOR, plus nigh
 | ✅ | **Updates** | Each time it starts, the launcher asks GitHub if a newer release is out; **Install update** downloads it, checks its signature and installs it; can be turned off |
 | ✅ | **Safe mode** | After two unclean exits the game starts with safe settings, and says so |
 | ✅ | **Bug reports** | F10 makes one zip: logs, settings, system info and a recording that replays the session; your user name kept out of it |
-| 📋 | **More than three profiles** | The game's profile list extended |
 
 ### 🕹️ Controls & accessibility
 
 | | Feature | |
 |:-:|:--|:--|
-| ✅ | **Keyboard, mouse and gamepads** | The keyboard or any SDL gamepad as the PS2 pad; the mouse in the menus; type your profile name |
+| ✅ | **Keyboard, mouse and gamepads** | The keyboard or any SDL gamepad as the PS2 pad; the mouse in the menus, the option pages' arrows included; type your profile name |
 | ✅ | **Speed units** | MPH or KM/H on the speedometer, distance messages, records and stats, in the game's own words |
-| ✅ | **Matching button prompts** | PlayStation, Xbox, Nintendo, generic or key caps, following the last device you used |
-| ✅ | **Remapping** | Per player, pads and keyboard, in SETTINGS and the launcher; conflicts offer swap, clear or keep both |
+| ✅ | **Matching button prompts** | PlayStation, Xbox, Nintendo, generic or key caps, following the last device you used: redrawn sharp at any size, in one style across the game, the port's pages and the launcher |
+| ✅ | **Remapping** | Per player, pads and keyboard, every key of the game and of the port's own (REPLAY too), in SETTINGS and the launcher; conflicts offer swap, clear or keep both |
 | ✅ | **Local 2-player** | A second gamepad is player 2 |
 | ✅ | **Rumble** ⚙️ | The game's own vibration on your pads, with a strength slider and trigger rumble on Xbox pads |
 | ✅ | **DualSense adaptive triggers, gyro steering** ⚙️ | Triggers that resist, buzz while boosting and kick at a crash; steer by tilting or turning the pad, per player |
@@ -313,13 +321,13 @@ part with its own switch, all off until you turn it on but ELIMINATOR, plus nigh
 
 | | Feature | |
 |:-:|:--|:--|
-| ✅ | **Your own music in EA Trax** | A folder of your songs: EA Trax only, yours only, or mixed; the game's radio plays them |
+| ✅ | **Your own music in EA Trax** | A folder of up to 2000 songs: EA Trax only, yours only, or mixed; the game's radio plays them, and a big folder opens quickly the second time |
 | ✅ | **Now-playing popup** | The EA Trax display shows your song's title, artist and album |
-| ✅ | **Other music apps on Linux** ⚙️ | Whatever Spotify, a browser or any player is playing shows in the EA Trax popup (MPRIS) |
+| ✅ | **Other music apps** ⚙️ | Whatever Spotify, a browser or any player is playing shows in the EA Trax popup (Windows media sessions, Linux MPRIS), and the game's skip button goes to its next song (not on macOS, which has no public interface for it) |
 | ✅ | **Even loudness** | Your songs from different sources played at the same loudness |
-| ✅ | **Cleaner sound** | SOUND OUTPUT Clean (the default) evens out loud moments instead of clipping them; Original keeps the PS2's sound |
+| ✅ | **Cleaner sound** | SOUND OUTPUT Clean (the default) evens out loud moments instead of clipping them; Enhanced also resamples every sound more finely, for clearer high notes; Original keeps the game's own output |
 | ✅ | **Takedown streak pitch** | Each takedown after your 10th since your last crash sounds higher, as in World Tour (off by default) |
-| 🚧 | **Other music apps on Windows** ⚙️ | The same through Windows media sessions: built, its desktop check pending (macOS has no public interface for it) |
+| ✅ | **Boost music** | While you boost, the music gets a fuller, heavier sound, in the spirit of Burnout 2; the game's songs and your own alike (off by default) |
 
 ### 🏁 Play
 
@@ -330,15 +338,24 @@ part with its own switch, all off until you turn it on but ELIMINATOR, plus nigh
 | ✅ | **Speedrun timer** | Game time from the start signal in the HUD's own digits, with splits and bests per event and car |
 | ✅ | **Instant restart** ⚙️ | F5 or Select + Start restarts the event through the game's own pause menu |
 | ✅ | **Eliminator in Single Event** | World Tour's Eliminator on any track (on by default), and TIMED ELIMINATION ⚙️ (last car out every 24 s) |
-| ✅ | **Race options** ⚙️ | Single Event's SELECT OPTIONS: traffic amount and pattern, laps, rivals and their cars, standing start with BOOST START, rival style, time limit, Burnout points |
+| ✅ | **Race options** ⚙️ | Single Event's SELECT OPTIONS: traffic amount and pattern, laps, rivals and their cars (each rival's car and paint chosen yourself, if you like), standing start with BOOST START, rival style, time limit, Burnout points |
 | ✅ | **Up to eight cars** ⚙️ | RACE's RIVALS up to 7 |
 | ✅ | **More cars to drive** ⚙️ | The Heavyweights in Single Event, every traffic vehicle (cars, taxis, the tuk tuk, buses, big rigs), your car mods as a CUSTOM series and the cut prototype cars as BETA |
-| ✅ | **Mirror mode** ⚙️ | Single Event and two-player races on mirrored tracks |
+| ✅ | **Mirror mode** ⚙️ | Single Event and two-player races on mirrored tracks, the sound swapped left and right with the picture |
+| ✅ | **Wreck contact** ⚙️ | Burnout Revenge's rule: a wreck you touch never crashes you, pushing it slows you down |
 | ✅ | **Crashbreaker everywhere** ⚙️ | Blow up your wreck in Race, Time Attack and Road Rage |
-| ✅ | **Traffic checking** ⚙️ | Burnout Revenge's traffic checks (Revenge) or any traffic shoved aside (Extreme), with chains and shots |
+| ✅ | **Traffic checking** ⚙️ | Burnout Revenge's traffic checks, by Revenge's own rules (Revenge: the cars you can't check blink their hazard lights), or any traffic shoved aside (Extreme), with chains and shots |
+| ✅ | **Revenge's traffic** ⚙️ | Heavier wrecks that plough through traffic, exploding wrecks and Crashbreaker blasts that grow with your crash, as in Burnout Revenge |
 | ✅ | **Deformation and loose parts** ⚙️ | How much cars crumple (None to 200 %); every loose part can come off in Road Rage |
 | ✅ | **Party modes** ⚙️ | Crazy AI physics, moon jump, crash on demand, the AI driving your car, kamikaze traffic, tuk-tuks for everyone |
 | ✅ | **Race replay** ⚙️ | Watch the race you just drove from its results page, with your choice of camera |
+| ✅ | **Records boards** | A race with a gameplay extra always counts for your progress, and keeps its records on a board of its own beside your save; DRIVER DETAILS > RECORDS shows each board |
+| ✅ | **Nemesis** | The rival that takes you down most comes back in black and red until you take it down three times (off by default); NEMESIS AGGRESSION ⚙️ makes it hunt you |
+| ✅ | **Rival liveries** | The rivals in curated paint schemes, each car always in its own livery (Per car), and in every paint SELECT CAR offers for their car, not just three; EIGHT COLOURS adds each car's two team colours, for you and the rivals; World Tour's rivals in colours of your choice or as a rainbow |
+| ✅ | **Rival AI** ⚙️ | The rivals' catch-up off, their aggression from none to high, fights between rivals, and how politely the traffic makes way |
+| ✅ | **Bumper to bumper** ⚙️ | As much traffic as the game can hold, every lane filled; and traffic vehicles as Mixed rivals (TRAFFIC IN MIXED) |
+| ✅ | **Your cars as rivals** ⚙️ | Your custom and prototype cars race against you in place of cars of their donor's class |
+| ✅ | **Unlock everything** ⚙️ | Every car, event and track open; those races don't count for your progress, and your own unlocks come back when you turn it off |
 | ✅ | **Car viewer** ⚙️ | The game's own car viewer in YOUR GARAGE |
 | ✅ | **HUD extras** | RPM meter, boost bar shake, rival names and distances over their cars, the rivals' turn signals (off by default) |
 
@@ -359,14 +376,18 @@ part with its own switch, all off until you turn it on but ELIMINATOR, plus nigh
 | ✅ | **Track import** | Edited routes back as patch mods; unedited, all 37 routes come back byte for byte (visual only: cars drive on the original surface) |
 | ✅ | **Blender round trip** | An add-on imports a car from your disc and exports a mod in a few clicks; routes go through Blender's own glTF add-on |
 | ✅ | **Ten tutorials** | From replacing a texture to editing a track in Blender |
+| ✅ | **Gameplay mods keep their own records** | A mod that changes how the game plays says so on its card, and its races keep their records on a board of their own; car mods, textures and sounds count as usual |
 | ✅ | **Car mods as extra cars** | Car mods and car packs as cars of their own in a CUSTOM series (up to 2000), never in place of the game's; car mods from older builds load too |
-| 📋 | **More** | New events and crash junctions; sky import |
 
 ### 🌐 Online
 
 | | Feature | |
 |:-:|:--|:--|
-| 🚧 | **Online play** | EA's servers are long gone; online play is coming in a future release |
+| ✅ | **Online play** | EA's servers are long gone; the port's online play runs between the players' PCs, up to six of them, with no account: QUICK MATCH, CREATE GAME, FIND GAMES (on the internet, on your network, your friends') and JOIN WITH CODE |
+| ✅ | **Friends and invites** | Add a friend by their code or from the players you've raced, see who's online and invite them; YOUR ONLINE RACES shows your races against each player |
+| ✅ | **The waiting room** | Chat, each player's ping, READY marks, the game's code to share; RESULTS fills in as players finish, and a rematch takes everyone back to the room |
+| ✅ | **Two-player modes online** | The game's own two-player modes with a friend on another PC, each on their own full screen, on the host's save (a temporary copy), each player in their own language |
+| ✅ | **Sealed games** | Each player has a key made on their own PC; a game's messages are sealed, so nobody in between can read or change them |
 
 
 </details>
@@ -383,8 +404,9 @@ part with its own switch, all off until you turn it on but ELIMINATOR, plus nigh
   Vulkan on Windows and Linux, Metal on macOS.
 - 🧮 **PS2 maths**: the Emotion Engine's own float behaviour is reproduced, so the physics gives the PS2's results; the
   game's data keeps its PS2 layout inside a 64-bit process.
-- 🔁 **Proof**: 20 scripted scenarios cover every race mode and front-end path with no PS2 code allowed, and every
-  change must leave their timeline, logs, memory and screenshots identical.
+- 🔁 **Proof**: 23 scripted scenarios cover every race mode and front-end path with no PS2 code allowed, and every
+  change must leave their timeline, logs, memory and screenshots identical; races recorded by released versions must
+  still play to the same result.
 
 The full story, from the decompilation to the frame on your screen: **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
 The checks a change must pass: [CONTRIBUTING.md](CONTRIBUTING.md#checks-a-change-must-pass).
@@ -427,9 +449,11 @@ PC parts (renderer, sound, input, saves) are written for the PC.
 <summary><b>What do I need to play?</b></summary>
 <br>
 
-Your own copy of Burnout 3: Takedown for the PS2, the North American release (NTSC-U, SLUS-21050), as a disc image
-(`.iso`, `.bin` or `.chd`) or as the disc's files in a folder. Other regions do not run, but if you also own a European
-disc, **IMPORT LANGUAGES** (Settings > GAME > LANGUAGE AND UNITS, in the launcher) copies its languages into the US game. We don't supply the
+Your own copy of Burnout 3: Takedown for the PS2, as a disc image (`.iso`, `.bin` or `.chd`) or as the disc's files in a
+folder: the North American release (NTSC-U, SLUS-21050), a European one (SLES-52584: English, Spanish, Dutch,
+Swedish; SLES-52585: French, German, Italian), the Japanese one (SLPM-65719) or the Korean one (SLKA-25206, in
+English). A European or Japanese disc plays in its own languages, with nothing to import. Other versions do not run. With the US disc, **IMPORT LANGUAGES** (Settings > GAME > LANGUAGE AND UNITS, in the
+launcher) copies the languages of a European disc you also own. We don't supply the
 ISO or any game files; the [player guide](docs/PLAYING.md#2-making-a-disc-image-of-your-own-disc) shows how to make an
 image of your own disc.
 </details>
@@ -450,7 +474,7 @@ Mac, an Apple Silicon Mac (Metal). The minimum CPU and memory are not measured y
 <br>
 
 Yes, AI assistance was used in developing the port. Every change, however it was written, has to pass the same
-checks: the 20 scripted scenarios must give byte-identical results, so the game still plays exactly as on the PS2.
+checks: the 23 scripted scenarios must give byte-identical results, so the game still plays exactly as on the PS2.
 </details>
 
 <details>
@@ -482,8 +506,12 @@ release when you ask for it.
 <summary><b>Can I play online?</b></summary>
 <br>
 
-Not yet. EA's servers are long gone, and online play is coming in a future release. Picking ONLINE shows
-"Online play is coming soon."
+Yes. EA's servers are long gone, so the port's online play runs between the players' PCs, up to six of them: no
+account to make; a small games list of the port's (on Cloudflare) only helps find open games. Set a player name on the launcher's Online page, then pick ONLINE on the main menu: QUICK MATCH, make
+your own game, find games on the internet or on your own network, or join a friend's with its code. Everyone needs the
+same version of the port and the same gameplay mods. To host for players on the internet, your router has to let them
+in (the game asks it to; if it can't, forward UDP ports 47100-47101). Details:
+[player guide](docs/PLAYING.md#playing-online).
 </details>
 
 <details>
@@ -509,8 +537,10 @@ driver, not nouveau). The [troubleshooting table](docs/PLAYING.md#common-problem
 <summary><b>It says the disc is not the US game, or the folder is wrong</b></summary>
 <br>
 
-The port runs only the US disc (SLUS-21050). Point the launcher at the `.iso`, or at the folder that directly holds
-`SLUS_210.50`, `DATA`, `TRACKS` and the rest. More messages and fixes: the
+The port runs the US disc (SLUS-21050), the two European discs (SLES-52584, SLES-52585), the Japanese disc
+(SLPM-65719) and the Korean disc (SLKA-25206). Point the launcher at the `.iso`, or at the folder that directly holds
+the game program (`SLUS_210.50`, `SLES_525.84`, `SLES_525.85`, `SLPM_657.19` or `SLKA_252.06`),
+`DATA`, `TRACKS` and the rest. More messages and fixes: the
 [troubleshooting table](docs/PLAYING.md#common-problems).
 </details>
 
@@ -540,7 +570,7 @@ In your user data folder (`%APPDATA%\b3port\native` on Windows, `~/.local/share/
 `~/Library/Application Support/b3port/native` on a Mac), never in the game folder, unless you turn on **portable
 mode** (Windows and Linux: everything in an `appdata` folder beside the launcher, for a USB stick); the launcher's
 **Saves** page opens it and can export a save or
-import PS2 saves (`.psu`, `.max`, PCSX2 cards). It can also keep your saves in a folder you choose, such as a
+import PS2 saves (`.psu`, `.max`, `.xps`, `.sps`, PCSX2 cards; from every release) and the Xbox game's profiles. It can also keep your saves in a folder you choose, such as a
 OneDrive, Google Drive or Dropbox folder or a NAS, so two computers (a PC and a Mac) share them. Details:
 [player guide, section 6](docs/PLAYING.md#6-saves).
 </details>
@@ -557,6 +587,8 @@ Yes. On the launcher's **Saves** page press **Import into file N...** and choose
 <a id="reporting-a-bug"></a>
 ## Reporting a bug
 
+The [known issues](docs/known-issues.md) list what is not right yet; if yours isn't there, or you hit one anyway:
+
 1. Note what happened and roughly when (the mode, track or menu).
 2. Press **F10** in the game, or use **Bug report...** on the launcher's Play page. You get one
    `bug-report-<date-time>.zip` on your Desktop, with the logs and a recording of your controls that replays the
@@ -566,20 +598,6 @@ Yes. On the launcher's **Saves** page press **Import into file N...** and choose
    crashed, make the report afterwards: the crashed run's log is in it.
 
 Nothing is ever sent by itself: you send the report. More: [player guide, section 9](docs/PLAYING.md#9-troubleshooting-and-bug-reports).
-
-## What's next
-
-- **Online play**, coming in a future release.
-- **Night and rain**, finished and faster: they are in this version as experimental options (SETTINGS > EXTRAS), for
-  your feedback.
-- **More than three profiles** per save, **new events and crash junctions**, and **sky import** for mods.
-- **Water reflections**, after the car reflections.
-- The now-playing display for **other music apps on Windows** is built and waits for a desktop check.
-- Your reports from other machines: Linux distributions, the Steam Deck and more Macs are the least tested.
-
-The [known issues](docs/known-issues.md) list what is not right yet.
-
-
 
 ## Contributing
 
@@ -631,8 +649,8 @@ Thank you to everyone whose work this port stands on.
   that inspired MIRROR MODE, CRASHBREAKER IN EVERY MODE, the PARTY MODES, and the race options: the rivals' names and
   distances, the rivals' cars, the standing start, the Road Rage time limit and rival style, Burnout points, traffic
   that changes each race, DEFORMATION, the Chrome finish and the crash camera switch. Also START AT, the idle pause
-  and long-event switches, the Crashbreaker's full blast and the car viewer. Also the replay viewer. The ideas only,
-  none of their code.
+  and long-event switches, the Crashbreaker's full blast and the car viewer. Also the replay viewer, and the idea for
+  explosions in every mode (EXTRA PARTICLES). The ideas only, none of their code.
 - [Takedawn](https://github.com/xenophobentx/takedawn) (xenophobentx), [sp00nznet/burnout3](https://github.com/sp00nznet/burnout3)
   with [xboxrecomp](https://github.com/sp00nznet/xboxrecomp), and [burnout3-sw](https://github.com/antoxa2584x/burnout3-sw)
   for their research notes on the Xbox version (race clock, crash cameras, effects, HUD, track formats).
@@ -642,6 +660,7 @@ Thank you to everyone whose work this port stands on.
   and install.
 - [ThirteenAG's WidescreenFixesPack](https://github.com/ThirteenAG/WidescreenFixesPack) and
   [Aero_'s PCSX2 patches](https://github.com/AeroWidescreen/PCSX2-Cheats) for locating the widescreen and HUD code.
+- Banned. (not_kjb), for the idea of Bumper to bumper traffic.
 - bryan (Braia), for the PCSX2 mods that inspired:
   - the HUD: the RPM meter, the boost bar shake and the takedown streak pitch;
   - the cameras: camera roll and the finish camera's set pieces;
@@ -652,13 +671,18 @@ Thank you to everyone whose work this port stands on.
 
   The ideas only, none of their code.
 - escape209, for the mod that put the Heavyweights in the garage, the idea behind the Heavyweights in Single Event.
-- Fresh_Burnout3, for the traffic-checking edit behind TRAFFIC CHECK (2 PLAYERS) Extreme.
+- Fresh_Burnout3, for the traffic-checking edit behind TRAFFIC CHECK (2 PLAYERS) Extreme; the ideas for WRECK CONTACT, EXTRA PARTICLES, Revenge's traffic (CRASHING MASS, TRAFFIC EXPLOSIONS, CRASHBREAKER TIERS) and TRACK SHOWROOM with its seamless race start.
 - KaylinMajeure, for the Traffic Checking mod restoring Burnout Revenge's code, the reference for
   TRAFFIC CHECK (2 PLAYERS) Revenge.
+- Nova, for the idea of BOOST MUSIC (the game's own music fuller while boosting, in the spirit of Burnout 2).
+- paradisecity132969420, for the ideas of RIVAL COLOURS IN WORLD TOUR (World Tour's rivals as a rainbow) and TRAFFIC IN
+  MIXED.
 - Remco (SuperType1), for the Revenge-style orbit camera mod behind the orbit camera's feel (stopping at walls, its
   easing).
+- Ronnie_GT1000, for the idea of EIGHT COLOURS (paints 7 and 8, and the rivals in any of them).
 - [Zezacle](https://github.com/Zezacle), for the mods made for this port (Difficulty Tweaks, Paradise Boost, Relentless
-  Road Rage and Shutup Stryker, on the launcher's Get Mods page) and a video showing the project off.
+  Road Rage and Shutup Stryker, on the launcher's Get Mods page), a video showing the project off, and the idea for the
+  nemesis rival (RIVAL PAINT Per car, NEMESIS).
 - [librw](https://github.com/aap/librw) (aap) as a reference for RenderWare's PS2 rasters and geometry packets.
 - [Burn3](https://github.com/UwUCammie/Burn3) (UwUCammie), [PS2Recomp](https://github.com/ran-j/PS2Recomp) (ran-j) and
   [burnout3-pc](https://github.com/danielgomesvieira2000/burnout3-pc): other PC projects for the game.

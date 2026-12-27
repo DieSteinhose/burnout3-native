@@ -1,5 +1,6 @@
 // oneclick.cpp -- see oneclick.h
 #include "oneclick.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 #include "b3port/fileio.h"   // fsrobust: UTF-8 paths
 
 #include "sign.h"
@@ -33,11 +34,11 @@ std::string hex(const std::array<std::uint8_t, 32>& h) {
 bool get(const Fetch& fetch, const update::Release::Asset& a, bool download, std::size_t max, std::string& body, std::string* why) {
     const update::Response r = fetch(a.url, download, max);
     if (!r.ok) {
-        *why = "could not download " + a.name + " (" + (r.error.empty() ? "no answer" : r.error) + ")";
+        *why = b3settings::fill("could not download {} ({})", {a.name, r.error.empty() ? std::string("no answer") : r.error});
         return false;
     }
     if (r.status != 200) {
-        *why = "could not download " + a.name + " (HTTP " + std::to_string(r.status) + ")";
+        *why = b3settings::fill("could not download {} (HTTP {})", {a.name, std::to_string(r.status)});
         return false;
     }
     body = r.body;

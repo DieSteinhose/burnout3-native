@@ -173,9 +173,10 @@ using namespace b3gen_func_003548C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_003548C0(b3host::gp<void> a0, b3host::gp<void> a1) { return static_cast<float>(func_003548C0(a0.cast<UnkStruct_003548C0>(), a1.cast<UnkStruct_003548C0_a1>())); }
 static const bool b3reg_0_003548C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003548C0 *, UnkStruct_003548C0_a1 *) -> decltype(func_003548C0(std::declval<UnkStruct_003548C0 *>(), std::declval<UnkStruct_003548C0_a1 *>()))>(&func_003548C0)), 0x003548C0u);   // native2: callback address
+float b3direct_003548C0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return static_cast<float>(func_003548C0(a0.cast<UnkStruct_003548C0>(), a1.cast<UnkStruct_003548C0_a1>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003548C0::CB3Score::IsAheadOfIgnoringLaps(b3gen_func_003548C0::CB3Score* p0) -> decltype(IsAheadOfIgnoringLaps(p0)) { return b3host::call_guest<decltype(IsAheadOfIgnoringLaps(p0))>(0x0015ACC0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsAheadOfIgnoringLaps__8CB3ScoreFP8CB3Score
-inline auto b3gen_func_003548C0::CB3Score::GetTotalRaceDistFromStartPos() -> decltype(GetTotalRaceDistFromStartPos()) { return b3host::call_guest<decltype(GetTotalRaceDistFromStartPos())>(0x0015AB10u, b3host::ptr_arg(this)); }   // GetTotalRaceDistFromStartPos__8CB3ScoreFv
+inline auto b3gen_func_003548C0::CB3Score::IsAheadOfIgnoringLaps(b3gen_func_003548C0::CB3Score* p0) -> decltype(IsAheadOfIgnoringLaps(p0)) { return b3host::guest_fn<decltype(IsAheadOfIgnoringLaps(p0))(decltype(this), decltype(p0)), 0x0015ACC0u>::call(this, p0); }   // IsAheadOfIgnoringLaps__8CB3ScoreFP8CB3Score
+inline auto b3gen_func_003548C0::CB3Score::GetTotalRaceDistFromStartPos() -> decltype(GetTotalRaceDistFromStartPos()) { return b3host::guest_fn<decltype(GetTotalRaceDistFromStartPos())(decltype(this)), 0x0015AB10u>::call(this); }   // GetTotalRaceDistFromStartPos__8CB3ScoreFv

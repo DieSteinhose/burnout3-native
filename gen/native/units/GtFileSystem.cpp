@@ -212,27 +212,33 @@ int CGTFileSystem::InstallToRenderWare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00212890(b3host::gp<void> self, b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(self.cast<CGTFileSystem>()->Open(a0.cast<const char>(), a1)); }
+const void* b3direct_00212890(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(self.cast<CGTFileSystem>()->Open(a0.cast<const char>(), a1)); }
 void b3gen_00212A70(b3host::gp<void> self) { self.cast<CGTFileSystem>()->SetAsDefaultFilesystem(); }
+void b3direct_00212A70(const void* self_d) { b3host::hp self{self_d}; self.cast<CGTFileSystem>()->SetAsDefaultFilesystem(); }
 int b3gen_00212CB0(b3host::gp<void> self) { return self.cast<CGTFileSystem>()->InstallToRenderWare(); }
+std::uint64_t b3direct_00212CB0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGTFileSystem>()->InstallToRenderWare())); }
 int b3gen_002125E0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CGTFileSystem>()->FFlush(a0.cast<void>()); }
+std::uint64_t b3direct_002125E0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGTFileSystem>()->FFlush(a0.cast<void>()))); }
 int b3gen_002126E0(b3host::gp<void> self, b3host::gp<void> a0, int a1, b3host::gp<void> a2) { return self.cast<CGTFileSystem>()->FGets(a0.cast<char>(), a1, a2.cast<void>()); }
+std::uint64_t b3direct_002126E0(const void* self_d, const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGTFileSystem>()->FGets(a0.cast<char>(), a1, a2.cast<void>()))); }
 int b3gen_00212770(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CGTFileSystem>()->FClose(a0.cast<void>()); }
+std::uint64_t b3direct_00212770(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGTFileSystem>()->FClose(a0.cast<void>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGTFileSystem::vfunc_C(void* p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_this<decltype(vfunc_C(p0))>(this, offsetof(CGTFileSystem, b3_vptr), 0xCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xC
-inline auto CGTFileSystem::vfunc_10(int p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_this<decltype(vfunc_10(p0))>(this, offsetof(CGTFileSystem, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x10
-inline auto UnkStruct_00212890_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(UnkStruct_00212890_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
-inline auto UnkStruct_00212890_2::vfunc_8(CGTFileSystem* p0, char const* p1, unsigned int p2) -> decltype(vfunc_8(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2))>(this, offsetof(UnkStruct_00212890_2, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0x8
+inline auto CGTFileSystem::vfunc_C(void* p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_direct<decltype(vfunc_C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(CGTFileSystem, b3_vptr), 0xCu, p0); }   // T13 virtual, slot 0xC
+inline auto CGTFileSystem::vfunc_10(int p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_direct<decltype(vfunc_10(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(CGTFileSystem, b3_vptr), 0x10u, p0); }   // T13 virtual, slot 0x10
+inline auto UnkStruct_00212890_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00212890_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto UnkStruct_00212890_2::vfunc_8(CGTFileSystem* p0, char const* p1, unsigned int p2) -> decltype(vfunc_8(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(UnkStruct_00212890_2, b3_vptr), 0x8u, p0, p1, p2); }   // T13 virtual, slot 0x8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystem[] = {
-    B3_NATIVE_ROW("Open__13CGTFileSystemFPCcUi", 0x00212890u, 260u, b3gen_00212890, matched),
-    B3_NATIVE_ROW("SetAsDefaultFilesystem__13CGTFileSystemFv", 0x00212A70u, 8u, b3gen_00212A70, matched),
-    B3_NATIVE_ROW("InstallToRenderWare__13CGTFileSystemFv", 0x00212CB0u, 376u, b3gen_00212CB0, matched),
-    B3_NATIVE_ROW("FFlush__13CGTFileSystemFPv", 0x002125E0u, 8u, b3gen_002125E0, matched),
-    B3_NATIVE_ROW("FGets__13CGTFileSystemFPciPv", 0x002126E0u, 8u, b3gen_002126E0, matched),
-    B3_NATIVE_ROW("FClose__13CGTFileSystemFPv", 0x00212770u, 40u, b3gen_00212770, matched),
+    B3_NATIVE_ROW_D("Open__13CGTFileSystemFPCcUi", 0x00212890u, 260u, b3gen_00212890, matched, b3direct_00212890, "PPI:P"),
+    B3_NATIVE_ROW_D("SetAsDefaultFilesystem__13CGTFileSystemFv", 0x00212A70u, 8u, b3gen_00212A70, matched, b3direct_00212A70, "G:V"),
+    B3_NATIVE_ROW_D("InstallToRenderWare__13CGTFileSystemFv", 0x00212CB0u, 376u, b3gen_00212CB0, matched, b3direct_00212CB0, "G:I"),
+    B3_NATIVE_ROW_D("FFlush__13CGTFileSystemFPv", 0x002125E0u, 8u, b3gen_002125E0, matched, b3direct_002125E0, "PP:I"),
+    B3_NATIVE_ROW_D("FGets__13CGTFileSystemFPciPv", 0x002126E0u, 8u, b3gen_002126E0, matched, b3direct_002126E0, "PPIP:I"),
+    B3_NATIVE_ROW_D("FClose__13CGTFileSystemFPv", 0x00212770u, 40u, b3gen_00212770, matched, b3direct_00212770, "PP:I"),
 };

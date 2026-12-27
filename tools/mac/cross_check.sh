@@ -8,7 +8,14 @@
 #   vu0   (vu0cap) the generated VU0 programs built for aarch64 (build/x-a64/vu0_replay) re-run a capture of x86 launches
 #         under qemu-aarch64, hw (four-lane NEON) and B3_VU0_FLOAT=ref: VU0_CAPTURE=<file> (B3_VU0_CAPTURE of a check
 #         build, docs/vu0-micro.md); not part of all (it needs a capture)
-#   tools/mac/cross_check.sh [a64|lcx|lcx17|vu0|all] (default all); RETAIL_ELF=<disc>/SLUS_210.50 enables the oracle checks.
+#   gen   (mac6) the generated units the Mac builds (gen/native/units, NATIVE_FROM=bundle) -fsyntax-only with clang 21 and
+#         the Makefile's clang flags (-Wno-address-of-temporary): GCC builds them with -fpermissive -w, which let
+#         conflicting declarations through that Apple clang refuses (ea/dirtysock.h vs T36's gfn parameters)
+#   app   the package's four programs (native_play, libb3render.so, b3launcher, b3modtool) built and linked whole with
+#         clang 21 + libc++ (NATIVE_FROM=bundle, -O0): a file no other stage compiles cannot stop the Mac's build unseen
+#         (a GCC-only builtin in the renderer, an error only clang makes of a warning)
+#   sdk   the system headers macOS's SDK has not, or refuses, outside a guard that leaves the Mac out (<ucontext.h>, <malloc.h>, ...)
+#   tools/mac/cross_check.sh [a64|lcx|lcx17|gen|app|sdk|vu0|all] (default all); RETAIL_ELF=<disc>/SLUS_210.50 enables the oracle checks.
 # Toolchain: tools/mac/toolchain-linux.sha256 (unpacked Ubuntu packages, nothing installed). Not covered: Apple's own
 # clang / libc++ / ld64 / Mach-O, macOS ucontext, SDL3 on Cocoa + Metal: those only run on the Mac (docs/mac.md).
 # The a64 sysroot has no zlib: the tests that link it (the disc readers since chd1, the HUD / capture readers, the
@@ -46,11 +53,33 @@ if [ "$WHAT" = lcx17 ] || [ "$WHAT" = all ]; then
            tools/native/gameview_native.cpp $(for t in $(make -s print-mac-tests); do ls tests/$t.cpp 2>/dev/null; done) tests/test_gtmath.cpp tests/test_eeasm.cpp; do
     [ -f "$f" ] || continue; n=$((n + 1))
     if ! out=$(LIBCXX_VER=17 $LIM tools/mac/xc/x64-clang++-libcxx -fsyntax-only -std=c++20 -w -Iinclude -Iinclude/gtmath -Isrc/native \
-        -Isrc/b3gfx -Isrc/b3replay -Isrc/b3launcher -Itests -Itools/native -Ibuild/x-lcx -I"$WS/ext/sdl3-3.4.2/usr/include" -DB3_PS2_FLOAT=1 "$f" 2>&1); then
+        -fno-access-control -Isrc/b3lobby -Isrc/b3gfx -Isrc/b3replay -Isrc/b3launcher -Itests -Itools/native -Ibuild/x-lcx -I"$WS/ext/sdl3-3.4.2/usr/include" -DB3_PS2_FLOAT=1 "$f" 2>&1); then
       bad=$((bad + 1)); echo "  $f"; echo "$out" | grep error | head -3
     fi
   done
   echo "lcx17: $n files, $bad with errors"; [ "$bad" = 0 ] || rc=1
+fi
+if [ "$WHAT" = gen ] || [ "$WHAT" = all ]; then
+  echo "== gen: the generated units (gen/native) -fsyntax-only, clang 21 with the Makefile's clang flags"
+  mkdir -p build/x-gen
+  ls gen/native/units/*.cpp | xargs -P"${JOBS:-8}" -I{} sh -c 'out=$('"$LIM"' tools/mac/xc/x64-clang++-libcxx -fsyntax-only -std=c++20 -w \
+      -fno-access-control -Wno-address-of-temporary -Iinclude -Iinclude/gtmath -Igen/native/include -DB3_BOUNCE_CANARY=1 -DB3_PS2_FLOAT=1 "{}" 2>&1) \
+      || { echo "BAD {}"; echo "$out" | grep -m3 "error:"; }' > build/x-gen/units.log 2>&1
+  bad=$(grep -c '^BAD' build/x-gen/units.log)
+  grep -A3 '^BAD' build/x-gen/units.log | head -40
+  echo "gen: $(ls gen/native/units/*.cpp | wc -l) units, $bad with errors (build/x-gen/units.log)"; [ "$bad" = 0 ] || rc=1
+fi
+if [ "$WHAT" = app ] || [ "$WHAT" = all ]; then
+  echo "== app: the four programs whole, clang 21 + libc++ 21 (BUILD=build/x-mac)"
+  mkdir -p build/x-mac
+  if make -k -j"${JOBS:-8}" BUILD=build/x-mac DECOMP=/nonexistent NATIVE_FROM=bundle CXX="$PWD/tools/mac/xc/x64-clang++-libcxx" CXXFLAGS=-O0 \
+      build/x-mac/native_play build/x-mac/libb3render.so build/x-mac/b3launcher build/x-mac/b3modtool > build/x-mac/app.log 2>&1
+  then echo "app: the four programs built and linked"
+  else echo "app: FAILED (build/x-mac/app.log)"; grep -E '(^|[ :])error:|undefined symbol|No rule' build/x-mac/app.log | sort -u | head -20; rc=1; fi
+fi
+if [ "$WHAT" = sdk ] || [ "$WHAT" = all ]; then
+  echo "== sdk: system headers macOS has not, or refuses"
+  python3 -I tools/mac/sdk_headers.py || rc=1
 fi
 if [ "$WHAT" = vu0 ]; then
   CAP=${VU0_CAPTURE:-}

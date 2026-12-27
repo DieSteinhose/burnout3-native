@@ -76,9 +76,9 @@ extern "C" void IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPolygonI
     ps2f tmin = 0.0f;
     ps2f tmax = 1.0f;
     bool hit = false;
-    if (func_003BEF60_inl1(line->field_0.X(), line->field_10.X(), self->field_0.X(), self->field_10.X(), tmin, tmax)
-        && func_003BEF60_inl1(line->field_0.Y(), line->field_10.Y(), self->field_0.Y(), self->field_10.Y(), tmin, tmax)
-        && func_003BEF60_inl1(line->field_0.Z(), line->field_10.Z(), self->field_0.Z(), self->field_10.Z(), tmin, tmax))
+    if (b3host::Seq{tmax, tmin, self->field_10.X(), self->field_0.X(), line->field_10.X(), line->field_0.X()}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003BEF60_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5)); })
+        && b3host::Seq{tmax, tmin, self->field_10.Y(), self->field_0.Y(), line->field_10.Y(), line->field_0.Y()}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003BEF60_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5)); })
+        && b3host::Seq{tmax, tmin, self->field_10.Z(), self->field_0.Z(), line->field_10.Z(), line->field_0.Z()}([&](auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003BEF60_inl1(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5)); }))
         hit = true;
 
     UnkStruct_003BEF60_e stack[64];   // [C] sp+0x2C0..0x5C0; retail has no depth check
@@ -167,9 +167,10 @@ using namespace b3gen_IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPo
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003BEF60(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3) { IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPolygonIntersectionResultPv_bPv(a0.cast<UnkStruct_003BEF60_t>(), a1.cast<const UnkStruct_003BEF60_l>(), b3host::by_value<UnkFunc_003BEF60_cb>(a2), a3.cast<void>()); }
 static const bool b3reg_0_003BEF60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003BEF60_t *, const UnkStruct_003BEF60_l *, UnkFunc_003BEF60_cb, void *) -> decltype(IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPolygonIntersectionResultPv_bPv(std::declval<UnkStruct_003BEF60_t *>(), std::declval<const UnkStruct_003BEF60_l *>(), std::declval<UnkFunc_003BEF60_cb>(), std::declval<void *>()))>(&IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPolygonIntersectionResultPv_bPv)), 0x003BEF60u);   // native2: callback address
+void b3direct_003BEF60(const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const std::uint64_t a2 = b3host::detail::from_image<std::uint64_t>(a2_d); b3host::hp a3{a3_d}; IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPolygonIntersectionResultPv_bPv(a0.cast<UnkStruct_003BEF60_t>(), a1.cast<const UnkStruct_003BEF60_l>(), b3host::by_value<UnkFunc_003BEF60_cb>(a2), a3.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPolygonInterse_afbd3d9f[] = {
-    B3_NATIVE_ROW("IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPolygonIntersectionResultPv_bPv", 0x003BEF60u, 1972u, b3gen_003BEF60, nonmatching),
+    B3_NATIVE_ROW_D("IntersectLine__18CGtCollisionKDTreeCFRC7CGtLinePFRC28CGtPolygonIntersectionResultPv_bPv", 0x003BEF60u, 1972u, b3gen_003BEF60, nonmatching, b3direct_003BEF60, "PPIP:V"),
 };

@@ -57,9 +57,10 @@ using namespace b3gen_GetRowPos__16CGt2dObjectTableFi;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033EFF0(b3host::gp<void> ret, b3host::gp<void> a0, int a1) { *ret.cast<::GtMathPs2::CGtV2d>() = GetRowPos__16CGt2dObjectTableFi(a0.cast<UnkStruct_Gt2dObjectTable_self>(), a1); }
 static const bool b3reg_0_0033EFF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dObjectTable_self *, int) -> decltype(GetRowPos__16CGt2dObjectTableFi(std::declval<UnkStruct_Gt2dObjectTable_self *>(), std::declval<int>()))>(&GetRowPos__16CGt2dObjectTableFi)), 0x0033EFF0u);   // native2: callback address
+void b3direct_0033EFF0(const void* ret_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp ret{ret_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); *ret.cast<::GtMathPs2::CGtV2d>() = GetRowPos__16CGt2dObjectTableFi(a0.cast<UnkStruct_Gt2dObjectTable_self>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetRowPos__16CGt2dObjectTableFi[] = {
-    B3_NATIVE_ROW("GetRowPos__16CGt2dObjectTableFi", 0x0033EFF0u, 232u, b3gen_0033EFF0, nonmatching),
+    B3_NATIVE_ROW_D("GetRowPos__16CGt2dObjectTableFi", 0x0033EFF0u, 232u, b3gen_0033EFF0, nonmatching, b3direct_0033EFF0, "PGI:V"),
 };

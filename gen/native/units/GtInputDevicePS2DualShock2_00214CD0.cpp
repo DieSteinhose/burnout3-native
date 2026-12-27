@@ -202,9 +202,10 @@ using namespace b3gen_GtInputDevicePS2DualShock2_00214CD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00214CD0(b3host::gp<void> a0) { Update__27CGtInputDevicePS2DualShock2Fv(a0.cast<UnkStruct_DS2_self>()); }
 static const bool b3reg_0_00214CD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_DS2_self *) -> decltype(Update__27CGtInputDevicePS2DualShock2Fv(std::declval<UnkStruct_DS2_self *>()))>(&Update__27CGtInputDevicePS2DualShock2Fv)), 0x00214CD0u);   // native2: callback address
+void b3direct_00214CD0(const void* a0_d) { b3host::hp a0{a0_d}; Update__27CGtInputDevicePS2DualShock2Fv(a0.cast<UnkStruct_DS2_self>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputDevicePS2DualShock2_00214CD0[] = {
-    B3_NATIVE_ROW("Update__27CGtInputDevicePS2DualShock2Fv", 0x00214CD0u, 2384u, b3gen_00214CD0, matched),
+    B3_NATIVE_ROW_D("Update__27CGtInputDevicePS2DualShock2Fv", 0x00214CD0u, 2384u, b3gen_00214CD0, matched, b3direct_00214CD0, "P:V"),
 };

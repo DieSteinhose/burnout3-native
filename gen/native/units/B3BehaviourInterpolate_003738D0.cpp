@@ -38,9 +38,10 @@ using namespace b3gen_B3BehaviourInterpolate_003738D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_003738D0(b3host::gp<void> self) { return static_cast<float>(self.cast<b3gen_B3BehaviourInterpolate_003738D0::CB3BehaviourInterpolate>()->GetTimeScale()); }
+float b3direct_003738D0(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3BehaviourInterpolate_003738D0::CB3BehaviourInterpolate>()->GetTimeScale()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourInterpolate_003738D0[] = {
-    B3_NATIVE_ROW("GetTimeScale__23CB3BehaviourInterpolateFv", 0x003738D0u, 100u, b3gen_003738D0, matched),
+    B3_NATIVE_ROW_D("GetTimeScale__23CB3BehaviourInterpolateFv", 0x003738D0u, 100u, b3gen_003738D0, matched, b3direct_003738D0, "P:F"),
 };

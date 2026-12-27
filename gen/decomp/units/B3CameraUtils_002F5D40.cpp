@@ -89,3 +89,4 @@ using namespace b3gen_B3CameraUtils_002F5D40;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F5D40(b3host::gp<void> self, b3host::gp<void> a0, unsigned short a1, float a2, int a3) { self.cast<b3gen_B3CameraUtils_002F5D40::CB3CameraUtils>()->GetPositionAtParam(a0.cast<CB3AILaneStruct>(), a1, ps2f(a2), static_cast<EAISegmentLinkType>(a3)); }
+void b3direct_002F5D40(const void* self_d, const void* a0_d, std::uint64_t a1_d, float a2, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); const int a3 = b3host::detail::from_image<int>(a3_d); self.cast<b3gen_B3CameraUtils_002F5D40::CB3CameraUtils>()->GetPositionAtParam(a0.cast<CB3AILaneStruct>(), a1, ps2f(a2), static_cast<EAISegmentLinkType>(a3)); }

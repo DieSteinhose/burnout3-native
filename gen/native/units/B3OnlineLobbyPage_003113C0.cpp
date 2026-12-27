@@ -44,9 +44,10 @@ using namespace b3gen_B3OnlineLobbyPage_003113C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003113C0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { _GetImageSize__18CB3OnlineLobbyPageFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(a0.cast<CGtV2d>(), a1.cast<const void>(), a2.cast<const UnkStruct_003113C0_d>()); }
 static const bool b3reg_0_003113C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV2d *, const void *, const UnkStruct_003113C0_d *) -> decltype(_GetImageSize__18CB3OnlineLobbyPageFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(std::declval<CGtV2d *>(), std::declval<const void *>(), std::declval<const UnkStruct_003113C0_d *>()))>(&_GetImageSize__18CB3OnlineLobbyPageFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv)), 0x003113C0u);   // native2: callback address
+void b3direct_003113C0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; _GetImageSize__18CB3OnlineLobbyPageFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(a0.cast<CGtV2d>(), a1.cast<const void>(), a2.cast<const UnkStruct_003113C0_d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_003113C0[] = {
-    B3_NATIVE_ROW("_GetImageSize__18CB3OnlineLobbyPageFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x003113C0u, 128u, b3gen_003113C0, matched),
+    B3_NATIVE_ROW_D("_GetImageSize__18CB3OnlineLobbyPageFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x003113C0u, 128u, b3gen_003113C0, matched, b3direct_003113C0, "PPP:V"),
 };

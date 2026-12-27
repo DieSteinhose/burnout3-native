@@ -186,7 +186,7 @@ float beam_e(int i, vec3 P, out vec3 l) {
 float street_e(int i, vec3 P, out vec3 l) {
     vec3 L = P - spos[i].xyz;
     if (slu[i].w > 0.5) {
-        // nightwin2 (the owner's ask: a lights file's head lights down in its own shape): a square pool -- across the
+        // nightwin2 (asked for: a lights file's head lights down in its own shape): a square pool -- across the
         // lens' two sides (u, v) the head's half size plus the cone's spread over the drop, soft between the inner and
         // outer spread -- so it widens with the drop as a round pool does, but square, turned as the head
         float sc = scol[i].w, d = length(L);

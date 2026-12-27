@@ -86,9 +86,10 @@ using namespace b3gen_func_002514C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002514C0(b3host::gp<void> a0) { FixUp__10CGtTextureFv(a0.cast<UnkStruct_002514C0>()); }
 static const bool b3reg_0_002514C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002514C0 *) -> decltype(FixUp__10CGtTextureFv(std::declval<UnkStruct_002514C0 *>()))>(&FixUp__10CGtTextureFv)), 0x002514C0u);   // native2: callback address
+void b3direct_002514C0(const void* a0_d) { b3host::hp a0{a0_d}; FixUp__10CGtTextureFv(a0.cast<UnkStruct_002514C0>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002514C0[] = {
-    B3_NATIVE_ROW("FixUp__10CGtTextureFv", 0x002514C0u, 212u, b3gen_002514C0, matched),
+    B3_NATIVE_ROW_D("FixUp__10CGtTextureFv", 0x002514C0u, 212u, b3gen_002514C0, matched, b3direct_002514C0, "G:V"),
 };

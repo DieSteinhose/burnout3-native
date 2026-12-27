@@ -23,7 +23,11 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <condition_variable>
+#include <cstdio>
+#include <cstdlib>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -71,6 +75,22 @@ std::vector<HdCandidate> hd_candidate_keys(const GsMemory& gs, const RasterHeade
 const std::string* hd_lookup(const struct HdPack& pack, const GsMemory& gs, const RasterHeader& h, std::uint32_t cbp_add,
                              HdCandidate* which = nullptr);
 
+// pcsx2mods (2026-12-20): PCSX2 keeps a game's textures in textures/<serial>/, with dumps/ (the untouched textures it
+// writes while dumping) beside replacements/ (the only folder it loads). A player's or a mod's folder is read the same
+// way (hd_pack_roots): a folder holding replacements/ is read from there alone; PCSX2's textures/ folder (one folder per
+// game serial) from the game's serial folders, the running disc's first (hd_set_disc_program); and a folder named
+// dumps/ below the one read is never read (it sorted before replacements/ and its originals won: a mod did nothing).
+// The PCSX2 serial folders the pack is read from, in order: the running disc's first (its program: "SLUS_210.50",
+// "SLES_525.84", "SLES_525.85"; "" or unknown: the US one), then the other European one, the US one last (or the two
+// European ones after the US one)
+void set_hd_disc_program(const std::string& program);
+std::vector<std::string> hd_serial_order();
+// The folders `folder` is read from, by those rules, in priority order; `note` (when not the folder itself) says which
+std::vector<std::string> hd_pack_roots(const std::string& folder, const std::vector<std::string>& serials, std::string* note = nullptr);
+// A PCSX2 replacement name with a region part ("...-r<hex>..."): a texture PCSX2 hashed over part of its area; not read
+// (counted: HdPack::region_files)
+bool hd_region_name(const std::string& filename);
+
 // A pack folder indexed by file name (recursive, as PCSX2 scans it; texpack: .dds and .png, in path order, the first of a
 // name used); nothing is read until load_dds.
 struct HdPack {
@@ -79,6 +99,8 @@ struct HdPack {
     std::size_t skipped = 0;                                   // files whose names are not replacement names
     std::size_t dds_files = 0, png_files = 0;                  // texpack: the replacements by kind (.dds, .png)
     std::size_t repeats_ = 0;                                  // texpack: names found again in the same folder (not used)
+    std::size_t region_files = 0, mip_files = 0;               // pcsx2mods: PCSX2 region names (not read); "-mip<n>" levels (not needed)
+    std::string layout;                                        // pcsx2mods: the folders read, when PCSX2's layout chose them
     bool open(const std::string& folder, std::string* why = nullptr);
     // patches3: several folders as one pack, in priority order: a name the first folder has wins over the same name in a
     // later one (the mods' [textures] packs in load order, then the player's own pack). `dir` is the first folder.
@@ -123,11 +145,23 @@ public:
     // faster in parallel). Returns the number of files loaded.
     std::size_t prefetch(const std::vector<std::string>& files, int threads = 8);
     // Drops the files read and the chains built (each decode keeps its own copy or reference); later hits load again.
+    // R40: the chains read from or written to the disk cache (disk_mem_, shared with what uses them) go too once they hold
+    // more than kDiskMemBudget: they were never let go, so a long session with a big pack grew towards everything it
+    // converted (the disk cache's 2 GB cap is the folder's). Under the budget they stay: the next race's cars use them
+    // with no read.
+    static constexpr std::uint64_t kDiskMemBudget = 512ull << 20;
     void trim() {
         const std::lock_guard<Lock> lk(mu_);
         cache_.clear();
         prepared_.clear();
+        if (std::getenv("B3_LOAD_TRACE"))   // (R40's measurement)
+            std::printf("[loadtrace] hd trim: %.1f MB held%s\n", double(disk_mem_bytes_) / 1048576.0, disk_mem_bytes_ > kDiskMemBudget ? ", dropped" : "");
+        if (disk_mem_bytes_ > kDiskMemBudget) {
+            disk_mem_.clear();
+            disk_mem_bytes_ = 0;
+        }
     }
+    std::uint64_t disk_mem_bytes() const { return disk_mem_bytes_; }   // (tests)
     HdPack pack;
     // hdkey (the HD TEXTURES key): a hit from pack.dirs[originals_from] or a later folder keeps the decode it replaces in
     // DecodedRaster::original (the renderer uploads both and switches between them with no reload). hd_enable sets it
@@ -183,7 +217,24 @@ private:
     // thread, the route worker, the paint-map worker; prefetch_data takes it around its own uses)
     std::unordered_map<std::string, std::string> ident_;      // a replacement file's identity (size, time, head / tail hash)
     std::unordered_map<std::uint64_t, Prepared> disk_mem_;      // BC chains read from the disk this run (shared)
+    std::uint64_t disk_mem_bytes_ = 0;                           // R40: their blocks' bytes (trim's budget)
     std::unordered_map<std::uint64_t, bool> touched_;           // entries read this run (touched once: the LRU's age)
+    // loadcache: disk_hit reads and checks an entry with mu_ released (apply called at depth 1): the keys being read now,
+    // and their readers' wake-up for the threads that wait for the same key (one read per entry)
+    std::unordered_set<std::uint64_t> reading_;
+    std::uint64_t generation_ = 0;   // (review) bumped by open(): a read done with mu_ released checks it after
+public:
+    // tests only: called on the reading thread while disk_hit has mu_ released (a reopen in that gap)
+    static std::function<void()>& test_read_gap();
+    // tests only: called on a scanning thread of prefetch_data between rasters (mu_ not held: a reopen there)
+    static std::function<void()>& test_scan_gap();
+private:
+    struct ReadWait {   // (a fresh one on copy / assignment, as Lock)
+        std::condition_variable_any cv;
+        ReadWait() = default;
+        ReadWait(const ReadWait&) {}
+        ReadWait& operator=(const ReadWait&) { return *this; }
+    } read_wait_;
 public:
     // hdcache: the prefetch of car files' rasters from their bytes (a car file read from a disc image has no path):
     // `files` (name, bytes); as prefetch otherwise. It takes no new raster once `go` says no or `budget_ms` (> 0) has
@@ -232,7 +283,7 @@ const std::string& hd_xbox_folder();
 // vpreload: the decoded pictures held for re-use (their bytes, the budget, the decodes dropped for it so far)
 struct HdDecodedStats { std::size_t bytes = 0, budget = 0; std::uint64_t evicted = 0; };
 HdDecodedStats hd_decoded_stats();
-void hd_report();   // one stderr line: lookups, hits, files decoded, time (nothing when off)
+void hd_report(const char* when = "so far");   // one stderr line: lookups, hits, files decoded, time (nothing when off); `when`: "so far", "at the end"
 // hdcache (hdcache.h): the converted replacements kept in `dir` (UTF-8; <user data folder>/cache/hd), under a cap of
 // `cap_mb` (0: hdcache::kDefaultCapMB; $B3_HD_CACHE_MB wins); "" or $B3_HD_CACHE=0: none (the default)
 void set_hd_cache_dir(const std::string& dir, std::uint64_t cap_mb = 0);

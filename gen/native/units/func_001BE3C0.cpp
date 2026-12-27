@@ -115,7 +115,7 @@ extern "C" bool func_001BE3C0(UnkStruct_001BE3C0 * self, void * p1, CGtMatrix3x4
     Initialise__17CB3ConvexHullPropFv(self->field_570);
     self->field_20C = 1;
     MakeFromBoundingBox__13CB3ConvexHullFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d12EB3HullShape(self->field_570, &p3->field_10, &p3->field_0, 0);
-    self->field_1F0 = GtMath::Max(200.0f * (ps2f)func_001BE3C0_inl5(func_001BE3C0_inl3(self->field_1D0.X(), self->field_1E0.X()), func_001BE3C0_inl4(self->field_1D0.Z(), self->field_1E0.Z())), 100.0f);
+    self->field_1F0 = GtMath::Max(200.0f * (ps2f)b3host::Seq{b3host::Seq{self->field_1E0.Z(), self->field_1D0.Z()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001BE3C0_inl4(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), b3host::Seq{self->field_1E0.X(), self->field_1D0.X()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_001BE3C0_inl3(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); })}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001BE3C0_inl5(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }), 100.0f);
     SetRealisticMomentsOfInertia__16CB3CollidingBodyFv(self);
     self->field_224 = 10.0f + D_00522680.field_0;
     self->field_230 = -1;
@@ -137,7 +137,7 @@ extern "C" bool func_001BE3C0(UnkStruct_001BE3C0 * self, void * p1, CGtMatrix3x4
         self->field_C0 = r;
         self->field_B0.SetPlus(self->field_C0.NormaliseGetLength());
     }
-    self->field_1F4 = self->field_1D0.Y() - func_001BE3C0_inl7(self->field_1D0.Y(), self->field_1E0.Y()) * 0.5f;
+    self->field_1F4 = self->field_1D0.Y() - b3host::Seq{self->field_1E0.Y(), self->field_1D0.Y()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_001BE3C0_inl7(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }) * 0.5f;
     return true;
 }
 
@@ -152,9 +152,10 @@ using namespace b3gen_func_001BE3C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001BE3C0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { return func_001BE3C0(a0.cast<UnkStruct_001BE3C0>(), a1.cast<void>(), a2.cast<CGtMatrix3x4>(), a3.cast<const UnkStruct_001BE3C0_box>()); }
 static const bool b3reg_0_001BE3C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001BE3C0 *, void *, CGtMatrix3x4 *, const UnkStruct_001BE3C0_box *) -> decltype(func_001BE3C0(std::declval<UnkStruct_001BE3C0 *>(), std::declval<void *>(), std::declval<CGtMatrix3x4 *>(), std::declval<const UnkStruct_001BE3C0_box *>()))>(&func_001BE3C0)), 0x001BE3C0u);   // native2: callback address
+std::uint64_t b3direct_001BE3C0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_001BE3C0(a0.cast<UnkStruct_001BE3C0>(), a1.cast<void>(), a2.cast<CGtMatrix3x4>(), a3.cast<const UnkStruct_001BE3C0_box>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001BE3C0[] = {
-    B3_NATIVE_ROW("func_001BE3C0", 0x001BE3C0u, 1320u, b3gen_001BE3C0, nonmatching),
+    B3_NATIVE_ROW_D("func_001BE3C0", 0x001BE3C0u, 1320u, b3gen_001BE3C0, nonmatching, b3direct_001BE3C0, "GGGG:I"),
 };

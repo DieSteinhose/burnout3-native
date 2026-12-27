@@ -248,6 +248,9 @@ void FinishCam::on_tick(Tick& t) {
             if (v.id == kPlayerRaceCar && v.kind == VehicleKind::kRaceCar) {
                 for (int k = 0; k < 3; ++k) start_pos_[k] = v.main.r[3][k];
                 have_start_ = true;
+                // (readfix R32: the line-of-sight grid started at the countdown -- it is built on a worker from the first
+                // question, and asked first at the finish it was not ready for the race's own set pieces)
+                if (sight_ && level_.load() > 0) (void)sight_(start_pos_, start_pos_);
                 break;
             }
     if (t.fe_car != 0) have_start_ = false;   // (the front end: the next race's start comes)

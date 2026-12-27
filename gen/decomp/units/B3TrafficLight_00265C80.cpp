@@ -123,3 +123,4 @@ using namespace b3gen_B3TrafficLight_00265C80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00265C80(b3host::gp<void> self) { self.cast<b3gen_B3TrafficLight_00265C80::CB3TrafficLight>()->StopCars(); }
+void b3direct_00265C80(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TrafficLight_00265C80::CB3TrafficLight>()->StopCars(); }

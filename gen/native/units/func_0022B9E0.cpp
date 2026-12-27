@@ -51,14 +51,15 @@ using namespace b3gen_func_0022B9E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0022B9E0(b3host::gp<void> a0) { return func_0022B9E0(a0.cast<CB3InputManager>()); }
 static const bool b3reg_0_0022B9E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3InputManager *) -> decltype(func_0022B9E0(std::declval<CB3InputManager *>()))>(&func_0022B9E0)), 0x0022B9E0u);   // native2: callback address
+std::uint64_t b3direct_0022B9E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0022B9E0(a0.cast<CB3InputManager>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0022B9E0::CB3InputManager::GetAvailableControllers(b3host::gp<b3gen_func_0022B9E0::CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::call_guest<decltype(GetAvailableControllers(p0, p1))>(0x0022C610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
+inline auto b3gen_func_0022B9E0::CB3InputManager::GetAvailableControllers(b3host::gp<b3gen_func_0022B9E0::CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::guest_fn<decltype(GetAvailableControllers(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0022C610u>::call(this, p0, p1); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0022B9E0[] = {
-    B3_NATIVE_ROW("func_0022B9E0", 0x0022B9E0u, 136u, b3gen_0022B9E0, matched),
+    B3_NATIVE_ROW_D("func_0022B9E0", 0x0022B9E0u, 136u, b3gen_0022B9E0, matched, b3direct_0022B9E0, "P:I"),
 };

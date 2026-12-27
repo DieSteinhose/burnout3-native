@@ -57,9 +57,10 @@ using namespace b3gen_B3StreamedTrackPS2_0021CFF0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0021CFF0(b3host::gp<void> a0, int a1) { return IsUnitVisibleToMainCamera__16CB3StreamedTrackFi(a0.cast<UnkStruct_0021CFF0>(), a1); }
 static const bool b3reg_0_0021CFF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0021CFF0 *, int) -> decltype(IsUnitVisibleToMainCamera__16CB3StreamedTrackFi(std::declval<UnkStruct_0021CFF0 *>(), std::declval<int>()))>(&IsUnitVisibleToMainCamera__16CB3StreamedTrackFi)), 0x0021CFF0u);   // native2: callback address
+std::uint64_t b3direct_0021CFF0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(IsUnitVisibleToMainCamera__16CB3StreamedTrackFi(a0.cast<UnkStruct_0021CFF0>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StreamedTrackPS2_0021CFF0[] = {
-    B3_NATIVE_ROW("IsUnitVisibleToMainCamera__16CB3StreamedTrackFi", 0x0021CFF0u, 132u, b3gen_0021CFF0, matched),
+    B3_NATIVE_ROW_D("IsUnitVisibleToMainCamera__16CB3StreamedTrackFi", 0x0021CFF0u, 132u, b3gen_0021CFF0, matched, b3direct_0021CFF0, "PI:I"),
 };

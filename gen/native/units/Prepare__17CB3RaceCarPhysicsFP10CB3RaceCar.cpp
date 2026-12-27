@@ -258,9 +258,10 @@ using namespace b3gen_Prepare__17CB3RaceCarPhysicsFP10CB3RaceCar;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001C6600(b3host::gp<void> a0, b3host::gp<void> a1) { return Prepare__17CB3RaceCarPhysicsFP10CB3RaceCar(a0.cast<UnkStruct_001C6600>(), a1.cast<UnkStruct_001C6600_car>()); }
 static const bool b3reg_0_001C6600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001C6600 *, UnkStruct_001C6600_car *) -> decltype(Prepare__17CB3RaceCarPhysicsFP10CB3RaceCar(std::declval<UnkStruct_001C6600 *>(), std::declval<UnkStruct_001C6600_car *>()))>(&Prepare__17CB3RaceCarPhysicsFP10CB3RaceCar)), 0x001C6600u);   // native2: callback address
+std::uint64_t b3direct_001C6600(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__17CB3RaceCarPhysicsFP10CB3RaceCar(a0.cast<UnkStruct_001C6600>(), a1.cast<UnkStruct_001C6600_car>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__17CB3RaceCarPhysicsFP10CB3RaceCar[] = {
-    B3_NATIVE_ROW("Prepare__17CB3RaceCarPhysicsFP10CB3RaceCar", 0x001C6600u, 2288u, b3gen_001C6600, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__17CB3RaceCarPhysicsFP10CB3RaceCar", 0x001C6600u, 2288u, b3gen_001C6600, nonmatching, b3direct_001C6600, "GG:I"),
 };

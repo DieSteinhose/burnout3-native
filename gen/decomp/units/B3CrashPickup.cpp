@@ -46,5 +46,7 @@ void CB3CrashPickup::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A17E0(b3host::gp<void> self) { self.cast<CB3CrashPickup>()->Construct(); }
+void b3direct_003A17E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashPickup>()->Construct(); }
 void b3gen_003A0FF0(b3host::gp<void> a0) { Release__14CB3CrashPickupFv(a0.cast<UnkStruct_003A0FF0>()); }
 static const bool b3reg_0_003A0FF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003A0FF0 *) -> decltype(Release__14CB3CrashPickupFv(std::declval<UnkStruct_003A0FF0 *>()))>(&Release__14CB3CrashPickupFv)), 0x003A0FF0u);   // native2: callback address
+void b3direct_003A0FF0(const void* a0_d) { b3host::hp a0{a0_d}; Release__14CB3CrashPickupFv(a0.cast<UnkStruct_003A0FF0>()); }

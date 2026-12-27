@@ -165,15 +165,16 @@ using namespace b3gen_func_00435100;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00435100(b3host::gp<void> a0, signed char a1) { return func_00435100(a0.cast<UnkStruct_00435100>(), a1); }
 static const bool b3reg_0_00435100 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00435100 *, signed char) -> decltype(func_00435100(std::declval<UnkStruct_00435100 *>(), std::declval<signed char>()))>(&func_00435100)), 0x00435100u);   // native2: callback address
+std::uint64_t b3direct_00435100(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const signed char a1 = b3host::detail::from_image<signed char>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(func_00435100(a0.cast<UnkStruct_00435100>(), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::call_guest<decltype(ConstructChild())>(0x001D5D60u, b3host::ptr_arg(this)); }   // ConstructChild__10CGt2dFrameFv
-inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::call_guest<decltype(SetIdentity())>(0x001D5DC0u, b3host::ptr_arg(this)); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
+inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::guest_fn<decltype(ConstructChild())(decltype(this)), 0x001D5D60u>::call(this); }   // ConstructChild__10CGt2dFrameFv
+inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::guest_fn<decltype(SetIdentity())(decltype(this)), 0x001D5DC0u>::call(this); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00435100[] = {
-    B3_NATIVE_ROW("func_00435100", 0x00435100u, 1304u, b3gen_00435100, nonmatching),
+    B3_NATIVE_ROW_D("func_00435100", 0x00435100u, 1304u, b3gen_00435100, nonmatching, b3direct_00435100, "PI:I"),
 };

@@ -131,9 +131,10 @@ using namespace b3gen_SetAlpha__13CB3RadialBlurFUlUliiiiP10CGtTextureb;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FA490(b3host::gp<void> self, b3host::ps2_ulong a0, b3host::ps2_ulong a1, int a2, int a3, int a4, int a5, b3host::gp<void> a6, bool a7) { self.cast<b3gen_SetAlpha__13CB3RadialBlurFUlUliiiiP10CGtTextureb::CB3RadialBlur>()->SetAlpha(a0, a1, a2, a3, a4, a5, a6.cast<CGtTexture>(), a7); }
+void b3direct_002FA490(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, const void* a6_d, std::uint64_t a7_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); b3host::hp a6{a6_d}; const bool a7 = b3host::detail::from_image<bool>(a7_d); self.cast<b3gen_SetAlpha__13CB3RadialBlurFUlUliiiiP10CGtTextureb::CB3RadialBlur>()->SetAlpha(a0, a1, a2, a3, a4, a5, a6.cast<CGtTexture>(), a7); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetAlpha__13CB3RadialBlurFUlUliiiiP10CGtTextureb[] = {
-    B3_NATIVE_ROW("SetAlpha__13CB3RadialBlurFUlUliiiiP10CGtTextureb", 0x002FA490u, 736u, b3gen_002FA490, nonmatching),
+    B3_NATIVE_ROW_D("SetAlpha__13CB3RadialBlurFUlUliiiiP10CGtTextureb", 0x002FA490u, 736u, b3gen_002FA490, nonmatching, b3direct_002FA490, "PIIIIIIPI:V"),
 };

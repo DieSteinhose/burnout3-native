@@ -181,13 +181,19 @@ using namespace b3gen_rwa_rwalistenermana;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002AE520(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, unsigned int a4, unsigned int a5) { _rwaListenerManagerCalculateVoiceAttributes(a0.cast<void>(), a1.cast<void>(), a2.cast<UnkStruct_002AE520_in>(), a3.cast<UnkStruct_002AE520_out>(), a4, a5); }
 static const bool b3reg_0_002AE520 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *, UnkStruct_002AE520_in *, UnkStruct_002AE520_out *, RwUInt32, RwUInt32) -> decltype(_rwaListenerManagerCalculateVoiceAttributes(std::declval<void *>(), std::declval<void *>(), std::declval<UnkStruct_002AE520_in *>(), std::declval<UnkStruct_002AE520_out *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_rwaListenerManagerCalculateVoiceAttributes)), 0x002AE520u);   // native2: callback address
+void b3direct_002AE520(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); _rwaListenerManagerCalculateVoiceAttributes(a0.cast<void>(), a1.cast<void>(), a2.cast<UnkStruct_002AE520_in>(), a3.cast<UnkStruct_002AE520_out>(), a4, a5); }
 void b3gen_002AE690(b3host::gp<void> a0) { RwaListenerManagerSetFixedModeListener(a0.cast<RwaVirtualListener>()); }
 static const bool b3reg_0_002AE690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualListener *) -> decltype(RwaListenerManagerSetFixedModeListener(std::declval<RwaVirtualListener *>()))>(&RwaListenerManagerSetFixedModeListener)), 0x002AE690u);   // native2: callback address
+void b3direct_002AE690(const void* a0_d) { b3host::hp a0{a0_d}; RwaListenerManagerSetFixedModeListener(a0.cast<RwaVirtualListener>()); }
 void b3gen_002AE6E0(unsigned int a0) { RwaListenerManagerSetMode(a0); }
 static const bool b3reg_0_002AE6E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(RwaListenerManagerSetMode(std::declval<RwUInt32>()))>(&RwaListenerManagerSetMode)), 0x002AE6E0u);   // native2: callback address
+void b3direct_002AE6E0(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); RwaListenerManagerSetMode(a0); }
 void b3gen_002AE6F0(b3host::gp<void> a0) { RwaListenerManagerRegisterVirtualListener(a0.cast<RwaVirtualListener>()); }
 static const bool b3reg_0_002AE6F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualListener *) -> decltype(RwaListenerManagerRegisterVirtualListener(std::declval<RwaVirtualListener *>()))>(&RwaListenerManagerRegisterVirtualListener)), 0x002AE6F0u);   // native2: callback address
+void b3direct_002AE6F0(const void* a0_d) { b3host::hp a0{a0_d}; RwaListenerManagerRegisterVirtualListener(a0.cast<RwaVirtualListener>()); }
 void b3gen_002AE720() { _rwaListenerManagerCloseModule(); }
 static const bool b3reg_0_002AE720 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaListenerManagerCloseModule())>(&_rwaListenerManagerCloseModule)), 0x002AE720u);   // native2: callback address
+void b3direct_002AE720() { _rwaListenerManagerCloseModule(); }
 int b3gen_002AE740() { return _rwaListenerManagerOpenModule(); }
 static const bool b3reg_0_002AE740 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaListenerManagerOpenModule())>(&_rwaListenerManagerOpenModule)), 0x002AE740u);   // native2: callback address
+std::uint64_t b3direct_002AE740() { return b3host::detail::image_of<int>(static_cast<int>(_rwaListenerManagerOpenModule())); }

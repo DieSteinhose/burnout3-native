@@ -43,9 +43,10 @@ using namespace b3gen_func_00396860;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00396860(b3host::gp<void> a0, int a1, bool a2, int a3, int a4, int a5, b3host::gp<void> a6, bool a7, b3host::gp<void> a8) { return func_00396860(a0.cast<char>(), a1, a2, a3, a4, a5, a6.cast<char>(), a7, a8.cast<UnkStruct_00396860_obj>()); }
 static const bool b3reg_0_00396860 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char *, int, bool, int, int, int, char *, bool, UnkStruct_00396860_obj *) -> decltype(func_00396860(std::declval<char *>(), std::declval<int>(), std::declval<bool>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<char *>(), std::declval<bool>(), std::declval<UnkStruct_00396860_obj *>()))>(&func_00396860)), 0x00396860u);   // native2: callback address
+std::uint64_t b3direct_00396860(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, const void* a6_d, std::uint64_t a7_d, const void* a8_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const bool a2 = b3host::detail::from_image<bool>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); b3host::hp a6{a6_d}; const bool a7 = b3host::detail::from_image<bool>(a7_d); b3host::hp a8{a8_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00396860(a0.cast<char>(), a1, a2, a3, a4, a5, a6.cast<char>(), a7, a8.cast<UnkStruct_00396860_obj>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00396860[] = {
-    B3_NATIVE_ROW("func_00396860", 0x00396860u, 152u, b3gen_00396860, matched),
+    B3_NATIVE_ROW_D("func_00396860", 0x00396860u, 152u, b3gen_00396860, matched, b3direct_00396860, "PIIIIIPIG:I"),
 };

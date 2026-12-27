@@ -48,3 +48,4 @@ int CB3ConvexHullCollide::CollideBodyHullWithWorld(CB3HullWorldTriCollideParams*
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002B9470(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return self.cast<CB3ConvexHullCollide>()->CollideBodyHullWithWorld(a0.cast<CB3HullWorldTriCollideParams>(), a1.cast<CB3CollidingBody>()); }
+std::uint64_t b3direct_002B9470(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3ConvexHullCollide>()->CollideBodyHullWithWorld(a0.cast<CB3HullWorldTriCollideParams>(), a1.cast<CB3CollidingBody>()))); }

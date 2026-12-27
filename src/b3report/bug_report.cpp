@@ -49,6 +49,30 @@ bool match_at(const std::string& s, std::size_t i, const std::string& key) {
 
 }  // namespace
 
+std::string ini_without_keys(const std::string& text, const std::vector<std::string>& keys) {
+    std::string out;
+    out.reserve(text.size());
+    std::size_t at = 0;
+    while (at < text.size()) {
+        std::size_t end = text.find('\n', at);
+        end = end == std::string::npos ? text.size() : end + 1;
+        const std::string line = text.substr(at, end - at);
+        at = end;
+        const std::size_t eq = line.find('=');
+        bool drop = false;
+        if (eq != std::string::npos) {
+            std::size_t b = line.find_first_not_of(" \t");
+            std::size_t e = line.find_last_not_of(" \t", eq == 0 ? 0 : eq - 1);
+            if (b != std::string::npos && b < eq && e != std::string::npos && e >= b) {
+                const std::string key = line.substr(b, e - b + 1);
+                for (const std::string& k : keys) drop = drop || key == k;
+            }
+        }
+        if (!drop) out += line;
+    }
+    return out;
+}
+
 std::vector<std::string> home_folders() {
     std::vector<std::string> out;
     for (const char* v : {"HOME", "USERPROFILE"}) {
@@ -150,6 +174,7 @@ BugReportResult make_bug_report(const BugReportInput& in) {
         bytes = cap_bytes(bytes, in.max_file_bytes);
         const std::string ext = p.extension().string();
         if (ext == ".ini" || ext == ".log" || ext == ".txt") bytes = redact_paths(bytes, homes);
+        if (name == "launcher.ini") bytes = ini_without_keys(bytes, {"online_join"});   // (the last join code typed)
         if (z.add(name, bytes.data(), bytes.size(), mtime_of(p, now))) r.entries.push_back(name);
     };
 

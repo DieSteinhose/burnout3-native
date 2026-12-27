@@ -397,15 +397,16 @@ using namespace b3gen_func_003A03B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003A03B0(b3host::gp<void> a0, bool a1, b3host::gp<void> a2) { return func_003A03B0(a0.cast<UnkStruct_0039D900>(), a1, a2.cast<UnkStruct_003A03B0_set>()); }
 static const bool b3reg_0_003A03B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0039D900 *, bool, UnkStruct_003A03B0_set *) -> decltype(func_003A03B0(std::declval<UnkStruct_0039D900 *>(), std::declval<bool>(), std::declval<UnkStruct_003A03B0_set *>()))>(&func_003A03B0)), 0x003A03B0u);   // native2: callback address
+std::uint64_t b3direct_003A03B0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(func_003A03B0(a0.cast<UnkStruct_0039D900>(), a1, a2.cast<UnkStruct_003A03B0_set>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003A03B0::CB3TrackList::GetTrackRegion(b3host::ps2_ulong p0) -> decltype(GetTrackRegion(p0)) { return b3host::call_guest<decltype(GetTrackRegion(p0))>(0x00251870u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetTrackRegion__12CB3TrackListFUl
-inline auto b3gen_func_003A03B0::CB3TrackList::IsTrackPointToPoint(b3host::ps2_ulong p0) -> decltype(IsTrackPointToPoint(p0)) { return b3host::call_guest<decltype(IsTrackPointToPoint(p0))>(0x002519B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackPointToPoint__12CB3TrackListFUl
+inline auto b3gen_func_003A03B0::CB3TrackList::GetTrackRegion(b3host::ps2_ulong p0) -> decltype(GetTrackRegion(p0)) { return b3host::guest_fn<decltype(GetTrackRegion(p0))(decltype(this), decltype(p0)), 0x00251870u>::call(this, p0); }   // GetTrackRegion__12CB3TrackListFUl
+inline auto b3gen_func_003A03B0::CB3TrackList::IsTrackPointToPoint(b3host::ps2_ulong p0) -> decltype(IsTrackPointToPoint(p0)) { return b3host::guest_fn<decltype(IsTrackPointToPoint(p0))(decltype(this), decltype(p0)), 0x002519B0u>::call(this, p0); }   // IsTrackPointToPoint__12CB3TrackListFUl
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003A03B0[] = {
-    B3_NATIVE_ROW("func_003A03B0", 0x003A03B0u, 1764u, b3gen_003A03B0, matched),
+    B3_NATIVE_ROW_D("func_003A03B0", 0x003A03B0u, 1764u, b3gen_003A03B0, matched, b3direct_003A03B0, "GIG:I"),
 };

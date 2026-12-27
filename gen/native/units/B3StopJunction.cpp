@@ -36,9 +36,10 @@ int CB3StopJunction::Prepare(CB3StopJunctionStruct* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002B6BC0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3StopJunction>()->Prepare(a0.cast<CB3StopJunctionStruct>()); }
+std::uint64_t b3direct_002B6BC0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3StopJunction>()->Prepare(a0.cast<CB3StopJunctionStruct>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StopJunction[] = {
-    B3_NATIVE_ROW("Prepare__15CB3StopJunctionFP21CB3StopJunctionStruct", 0x002B6BC0u, 108u, b3gen_002B6BC0, matched),
+    B3_NATIVE_ROW_D("Prepare__15CB3StopJunctionFP21CB3StopJunctionStruct", 0x002B6BC0u, 108u, b3gen_002B6BC0, matched, b3direct_002B6BC0, "PG:I"),
 };

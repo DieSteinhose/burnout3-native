@@ -166,30 +166,38 @@ extern "C" int func_003F5D10(int n0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003F5AC0(int a0, int a1) { return CB3HardCodedTrackRegionList::GetFakeMipImage(static_cast<EB3TrackRegion>(a0), a1); }
 static const bool b3reg_0_003F5AC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(EB3TrackRegion, int) -> decltype(CB3HardCodedTrackRegionList::GetFakeMipImage(std::declval<EB3TrackRegion>(), std::declval<int>()))>(&CB3HardCodedTrackRegionList::GetFakeMipImage)), 0x003F5AC0u);   // native2: callback address
+std::uint64_t b3direct_003F5AC0(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(CB3HardCodedTrackRegionList::GetFakeMipImage(static_cast<EB3TrackRegion>(a0), a1))); }
 int b3gen_003F5AE0(int a0, int a1) { return CB3HardCodedTrackRegionList::GetZoomImage(static_cast<EB3TrackRegion>(a0), a1); }
 static const bool b3reg_0_003F5AE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(EB3TrackRegion, int) -> decltype(CB3HardCodedTrackRegionList::GetZoomImage(std::declval<EB3TrackRegion>(), std::declval<int>()))>(&CB3HardCodedTrackRegionList::GetZoomImage)), 0x003F5AE0u);   // native2: callback address
+std::uint64_t b3direct_003F5AE0(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(CB3HardCodedTrackRegionList::GetZoomImage(static_cast<EB3TrackRegion>(a0), a1))); }
 int b3gen_003F5B00(int a0, int a1) { return CB3HardCodedTrackRegionList::GetSatMapImage(static_cast<EB3TrackRegion>(a0), a1); }
 static const bool b3reg_0_003F5B00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(EB3TrackRegion, int) -> decltype(CB3HardCodedTrackRegionList::GetSatMapImage(std::declval<EB3TrackRegion>(), std::declval<int>()))>(&CB3HardCodedTrackRegionList::GetSatMapImage)), 0x003F5B00u);   // native2: callback address
+std::uint64_t b3direct_003F5B00(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(CB3HardCodedTrackRegionList::GetSatMapImage(static_cast<EB3TrackRegion>(a0), a1))); }
 int b3gen_003F5B30(int a0, int a1) { return func_003F5B30(a0, a1); }
 static const bool b3reg_0_003F5B30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_003F5B30(std::declval<int>(), std::declval<int>()))>(&func_003F5B30)), 0x003F5B30u);   // native2: callback address
+std::uint64_t b3direct_003F5B30(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_003F5B30(a0, a1))); }
 int b3gen_003F5B90(int a0, int a1) { return GetTrackIconPulseImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni(a0, a1); }
 static const bool b3reg_0_003F5B90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(GetTrackIconPulseImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni(std::declval<int>(), std::declval<int>()))>(&GetTrackIconPulseImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni)), 0x003F5B90u);   // native2: callback address
+std::uint64_t b3direct_003F5B90(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(GetTrackIconPulseImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni(a0, a1))); }
 int b3gen_003F5C00(int a0, int a1) { return func_003F5C00(a0, a1); }
 static const bool b3reg_0_003F5C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_003F5C00(std::declval<int>(), std::declval<int>()))>(&func_003F5C00)), 0x003F5C00u);   // native2: callback address
+std::uint64_t b3direct_003F5C00(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_003F5C00(a0, a1))); }
 void b3gen_003F5C70(b3host::gp<void> ret, int a0, int a1, int a2) { *ret.cast<::GtMathPs2::CGtV2d>() = func_003F5C70(a0, a1, a2); }
 static const bool b3reg_0_003F5C70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int) -> decltype(func_003F5C70(std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_003F5C70)), 0x003F5C70u);   // native2: callback address
+void b3direct_003F5C70(const void* ret_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp ret{ret_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); *ret.cast<::GtMathPs2::CGtV2d>() = func_003F5C70(a0, a1, a2); }
 int b3gen_003F5D10(int a0) { return func_003F5D10(a0); }
 static const bool b3reg_0_003F5D10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(func_003F5D10(std::declval<int>()))>(&func_003F5D10)), 0x003F5D10u);   // native2: callback address
+std::uint64_t b3direct_003F5D10(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(func_003F5D10(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HardCodedTrackRegionList[] = {
-    B3_NATIVE_ROW("GetFakeMipImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni", 0x003F5AC0u, 32u, b3gen_003F5AC0, matched),
-    B3_NATIVE_ROW("GetZoomImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni", 0x003F5AE0u, 32u, b3gen_003F5AE0, matched),
-    B3_NATIVE_ROW("GetSatMapImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni", 0x003F5B00u, 40u, b3gen_003F5B00, matched),
-    B3_NATIVE_ROW("func_003F5B30", 0x003F5B30u, 88u, b3gen_003F5B30, matched),
-    B3_NATIVE_ROW("GetTrackIconPulseImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni", 0x003F5B90u, 104u, b3gen_003F5B90, matched),
-    B3_NATIVE_ROW("func_003F5C00", 0x003F5C00u, 104u, b3gen_003F5C00, matched),
-    B3_NATIVE_ROW("func_003F5C70", 0x003F5C70u, 148u, b3gen_003F5C70, matched),
-    B3_NATIVE_ROW("func_003F5D10", 0x003F5D10u, 68u, b3gen_003F5D10, matched),
+    B3_NATIVE_ROW_D("GetFakeMipImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni", 0x003F5AC0u, 32u, b3gen_003F5AC0, matched, b3direct_003F5AC0, "II:I"),
+    B3_NATIVE_ROW_D("GetZoomImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni", 0x003F5AE0u, 32u, b3gen_003F5AE0, matched, b3direct_003F5AE0, "II:I"),
+    B3_NATIVE_ROW_D("GetSatMapImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni", 0x003F5B00u, 40u, b3gen_003F5B00, matched, b3direct_003F5B00, "II:I"),
+    B3_NATIVE_ROW_D("func_003F5B30", 0x003F5B30u, 88u, b3gen_003F5B30, matched, b3direct_003F5B30, "II:I"),
+    B3_NATIVE_ROW_D("GetTrackIconPulseImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni", 0x003F5B90u, 104u, b3gen_003F5B90, matched, b3direct_003F5B90, "II:I"),
+    B3_NATIVE_ROW_D("func_003F5C00", 0x003F5C00u, 104u, b3gen_003F5C00, matched, b3direct_003F5C00, "II:I"),
+    B3_NATIVE_ROW_D("func_003F5C70", 0x003F5C70u, 148u, b3gen_003F5C70, matched, b3direct_003F5C70, "PIII:V"),
+    B3_NATIVE_ROW_D("func_003F5D10", 0x003F5D10u, 68u, b3gen_003F5D10, matched, b3direct_003F5D10, "I:I"),
 };

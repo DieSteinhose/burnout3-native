@@ -123,18 +123,27 @@ extern "C" int func_0038C050()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0038BFD0(b3host::gp<void> self) { return self.cast<CB3OfflineRoadRageLogic>()->GetHUDType(); }
+std::uint64_t b3direct_0038BFD0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3OfflineRoadRageLogic>()->GetHUDType())); }
 int b3gen_0038BFE0() { return func_0038BFE0(); }
 static const bool b3reg_0_0038BFE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0038BFE0())>(&func_0038BFE0)), 0x0038BFE0u);   // native2: callback address
+std::uint64_t b3direct_0038BFE0() { return b3host::detail::image_of<int>(static_cast<int>(func_0038BFE0())); }
 int b3gen_0038BFF0() { return func_0038BFF0(); }
 static const bool b3reg_0_0038BFF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0038BFF0())>(&func_0038BFF0)), 0x0038BFF0u);   // native2: callback address
+std::uint64_t b3direct_0038BFF0() { return b3host::detail::image_of<int>(static_cast<int>(func_0038BFF0())); }
 int b3gen_0038C000() { return func_0038C000(); }
 static const bool b3reg_0_0038C000 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0038C000())>(&func_0038C000)), 0x0038C000u);   // native2: callback address
+std::uint64_t b3direct_0038C000() { return b3host::detail::image_of<int>(static_cast<int>(func_0038C000())); }
 int b3gen_0038C010() { return func_0038C010(); }
 static const bool b3reg_0_0038C010 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0038C010())>(&func_0038C010)), 0x0038C010u);   // native2: callback address
+std::uint64_t b3direct_0038C010() { return b3host::detail::image_of<int>(static_cast<int>(func_0038C010())); }
 int b3gen_0038C020(b3host::gp<void> self) { return self.cast<CB3OfflineRoadRageLogic>()->GetScoreModeFlags(); }
+std::uint64_t b3direct_0038C020(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3OfflineRoadRageLogic>()->GetScoreModeFlags())); }
 int b3gen_0038C030() { return func_0038C030(); }
 static const bool b3reg_0_0038C030 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0038C030())>(&func_0038C030)), 0x0038C030u);   // native2: callback address
+std::uint64_t b3direct_0038C030() { return b3host::detail::image_of<int>(static_cast<int>(func_0038C030())); }
 int b3gen_0038C040() { return func_0038C040(); }
 static const bool b3reg_0_0038C040 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0038C040())>(&func_0038C040)), 0x0038C040u);   // native2: callback address
+std::uint64_t b3direct_0038C040() { return b3host::detail::image_of<int>(static_cast<int>(func_0038C040())); }
 int b3gen_0038C050() { return func_0038C050(); }
 static const bool b3reg_0_0038C050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0038C050())>(&func_0038C050)), 0x0038C050u);   // native2: callback address
+std::uint64_t b3direct_0038C050() { return b3host::detail::image_of<int>(static_cast<int>(func_0038C050())); }

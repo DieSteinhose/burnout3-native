@@ -13,6 +13,7 @@
 #include "b3asset/gs_memory.h"
 #include "b3asset/hdcache.h"
 #include "b3asset/hdpack.h"
+#include "b3asset/hdalias.h"
 #include "b3asset/png.h"
 #include "b3asset/raster.h"
 #include "test.h"
@@ -206,7 +207,7 @@ TEST(hook_replaces_with_the_raster_extent_of_the_pack_image) {
     write_clut(gs, 64, palette(256));
     DecodedRaster r;
     r.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    r.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});   // opaque: covered everywhere
+    r.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});   // opaque: covered everywhere
     r.max_alpha = 0x80;
     HdKey k;
     CHECK(hd_key(gs, r.hdr, 0, 1, k));
@@ -230,7 +231,7 @@ TEST(hook_replaces_with_the_raster_extent_of_the_pack_image) {
     // the original's alpha bounds the replacement's: 0 where the original's texel is 0, at most its maximum
     DecodedRaster lim;
     lim.hdr = r.hdr;
-    lim.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0)});
+    lim.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0), 0, nullptr});
     for (int y = 0; y < 32; ++y)
         for (int x = 24; x < 48; ++x) lim.levels[0].rgba[(std::size_t(y) * 48 + x) * 4 + 3] = 0x20;
     lim.max_alpha = 0x10;   // raw PS2 alpha: 0x20 once mapped; the right half is the coverage
@@ -285,7 +286,7 @@ TEST(index_ramp_replacements_map_through_the_raster_palette) {
         write_clut(gs, 64, pal);
         DecodedRaster r;
         r.hdr = header(psm, 5, 4, 0, 1, 64, 32, 16);
-        r.levels.push_back(Image{32, 16, std::vector<std::uint8_t>(32 * 16 * 4, 0x11)});
+        r.levels.push_back(Image{32, 16, std::vector<std::uint8_t>(32 * 16 * 4, 0x11), 0, nullptr});
         r.max_alpha = 0x60;
         HdKey k;
         CHECK(hd_key(gs, r.hdr, 0, 1, k));
@@ -325,6 +326,34 @@ TEST(index_ramp_replacements_map_through_the_raster_palette) {
         CHECK(!hd.apply_index_ramp(gs, r, 0));   // already replaced
         fs::remove_all(dir);
     }
+}
+
+// hdeu: a European disc's own version of a texture the pack replaces for the US disc finds the US key's file
+// (hdalias.h); a file of the European key's own wins; no US file: nothing
+TEST(european_disc_keys_find_the_us_replacement) {
+    namespace fs = std::filesystem;
+    const fs::path root = fs::path("build") / "test_hdpack.eu";
+    fs::remove_all(root);
+    auto put = [](const fs::path& dir, const HdKey& k) {
+        fs::create_directories(dir);
+        std::ofstream(dir / (hd_key_name(k) + ".dds"), std::ios::binary) << "x";
+        return (dir / (hd_key_name(k) + ".dds")).string();
+    };
+    CHECK(std::size(kHdEuAliases) == 4);
+    const HdAlias& a = kHdEuAliases[0];
+    const HdKey eu{a.tex, a.clut, a.bits}, us{a.us_tex, a.us_clut, a.us_bits};
+    const std::string u = put(root / "pack", us);
+    HdPack p;
+    CHECK(p.open((root / "pack").string()));
+    CHECK(p.find(us) && *p.find(us) == u);
+    CHECK(p.find(eu) && *p.find(eu) == u);
+    const HdAlias& b = kHdEuAliases[1];
+    CHECK(!p.find(HdKey{b.tex, b.clut, b.bits}));   // its US file is not in this pack
+    CHECK(!p.find(HdKey{a.tex ^ 1, a.clut, a.bits}));
+    const std::string e = put(root / "pack", eu);
+    CHECK(p.open((root / "pack").string()) && *p.find(eu) == e && *p.find(us) == u);
+    for (const HdAlias& x : kHdEuAliases) CHECK(!(x.tex == x.us_tex && x.clut == x.us_clut && x.bits == x.us_bits));
+    fs::remove_all(root);
 }
 
 // patches3: the mods' [textures] packs and the player's pack as one, in priority order (b3mod Overlay::texture_packs)
@@ -378,8 +407,8 @@ TEST(player_pack_hits_keep_the_original) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 64, 32);
-    base.levels.push_back(Image{64, 32, std::vector<std::uint8_t>(64 * 32 * 4, 0x7F)});
-    base.levels.push_back(Image{32, 16, std::vector<std::uint8_t>(32 * 16 * 4, 0x3F)});
+    base.levels.push_back(Image{64, 32, std::vector<std::uint8_t>(64 * 32 * 4, 0x7F), 0, nullptr});
+    base.levels.push_back(Image{32, 16, std::vector<std::uint8_t>(32 * 16 * 4, 0x3F), 0, nullptr});
     base.max_alpha = 0x80;
     HdKey k;
     CHECK(hd_key(gs, base.hdr, 0, 1, k));
@@ -571,7 +600,7 @@ TEST(hook_keeps_bc_replacements_compressed) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});   // opaque: the rule changes nothing
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});   // opaque: the rule changes nothing
     base.max_alpha = 0x80;
     const Image pic = picture(256, 128, true);
     for (int fmt : {kBC1, kBC2, kBC3}) {
@@ -632,7 +661,7 @@ TEST(hook_bc_alpha_rule_and_fallbacks) {
     write_clut(gs, 64, palette(256));
     DecodedRaster lim;   // the original transparent on its left half: the rule cuts the replacement there
     lim.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    lim.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0)});
+    lim.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0), 0, nullptr});
     for (int y = 0; y < 32; ++y)
         for (int x = 24; x < 48; ++x) lim.levels[0].rgba[(std::size_t(y) * 48 + x) * 4 + 3] = 0xFF;
     lim.max_alpha = 0x80;
@@ -681,7 +710,7 @@ TEST(hook_bc_alpha_rule_and_fallbacks) {
     {   // a crop that is not whole blocks (a 46-wide raster: 184 x 128 is, 45: 180 is; 43: 172; a 2x file of 43: 86): RGBA8
         DecodedRaster odd = lim;
         odd.hdr = header(PSMT8, 6, 5, 0, 2, 64, 43, 32);
-        odd.levels[0] = Image{43, 32, std::vector<std::uint8_t>(43 * 32 * 4, 0xFF)};
+        odd.levels[0] = Image{43, 32, std::vector<std::uint8_t>(43 * 32 * 4, 0xFF), 0, nullptr};
         const fs::path d3 = one_file_pack("test_hdpack.bcodd", gs, odd, bc_dds(picture(128, 64, false), kBC1));
         HdTextures hd;
         CHECK(hd.open(d3.string()));
@@ -691,7 +720,7 @@ TEST(hook_bc_alpha_rule_and_fallbacks) {
     {   // stored mips: used as they are (BC1, the whole file)
         DecodedRaster full = lim;
         full.hdr = header(PSMT8, 6, 5, 0, 2, 64, 64, 32);
-        full.levels[0] = Image{64, 32, std::vector<std::uint8_t>(64 * 32 * 4, 0xFF)};
+        full.levels[0] = Image{64, 32, std::vector<std::uint8_t>(64 * 32 * 4, 0xFF), 0, nullptr};
         const auto d = bc_dds(picture(256, 128, false), kBC1, 3);
         const fs::path d4 = one_file_pack("test_hdpack.bcmips", gs, full, d);
         HdTextures hd;
@@ -705,7 +734,7 @@ TEST(hook_bc_alpha_rule_and_fallbacks) {
         // that turned black at the distance that mip is drawn. Levels 1 and 2 built from level 0 instead, as bright as it
         DecodedRaster full = lim;
         full.hdr = header(PSMT8, 6, 5, 0, 2, 64, 64, 32);
-        full.levels[0] = Image{64, 32, std::vector<std::uint8_t>(64 * 32 * 4, 0xFF)};
+        full.levels[0] = Image{64, 32, std::vector<std::uint8_t>(64 * 32 * 4, 0xFF), 0, nullptr};
         auto d = bc_dds(picture(256, 128, false), kBC1, 3);
         const std::size_t l0 = bc_level_bytes(kBC1, 256, 128);
         std::fill(d.begin() + 128 + std::ptrdiff_t(l0), d.end(), std::uint8_t(0));   // levels 1 and 2: black
@@ -911,7 +940,7 @@ TEST(png_replacements_load_and_index) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
     base.max_alpha = 0x80;
     HdKey k;
     CHECK(hd_key(gs, base.hdr, 0, 1, k));
@@ -1149,7 +1178,7 @@ TEST(bc7_dds_replacements_load) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
     base.max_alpha = 0x80;
     // a 256x128 BC7 file (DX10 header, DXGI 98): every block mode 6 with one solid colour per block
     std::vector<std::uint8_t> d = dds_header(256, 128, "DX10");
@@ -1213,7 +1242,7 @@ TEST(png_encoded_to_bc_when_asked) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
     base.max_alpha = 0x80;
     HdKey k;
     CHECK(hd_key(gs, base.hdr, 0, 1, k));
@@ -1392,7 +1421,7 @@ TEST(disk_cache_entries_equal_a_fresh_apply) {
     write_clut(gs, 64, palette(256));
     DecodedRaster plain;   // opaque original: the rule changes nothing
     plain.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    plain.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});
+    plain.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
     plain.max_alpha = 0x80;
     DecodedRaster lim = plain;   // transparent left half: the rule cuts the replacement there (BC3 re-encoded on the BC path)
     for (int y = 0; y < 32; ++y)
@@ -1443,6 +1472,47 @@ TEST(disk_cache_entries_equal_a_fresh_apply) {
     }
 }
 
+// loadcache (review): disk_hit reads an entry with mu_ released; the pack opened again in that gap (another HD pack chosen
+// on SELECT CAR's settings while a prefetch runs: the same object) makes the read a miss -- nothing of the old pack used,
+// no crash on its file list -- and the next apply reads the entry as usual
+TEST(disk_cache_read_survives_a_reopen_in_its_gap) {
+    namespace fs = std::filesystem;
+    GsMemory gs;
+    for (std::uint32_t y = 0; y < 32; ++y)
+        for (std::uint32_t x = 0; x < 64; ++x) gs.write(PSMT8, 0, 2, x, y, (x * 3 + y) & 0xFF);
+    write_clut(gs, 64, palette(256));
+    DecodedRaster base;
+    base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
+    base.max_alpha = 0x80;
+    const fs::path pack = one_file_pack("test_hdpack.reopengap", gs, base, bc_dds(picture(256, 128, true), kBC3));
+    set_hd_compressed(true);
+    {
+        const HdCompressScope scope;
+        const CacheDir cache("test_hdpack.reopengapcache");
+        bool hit = false;
+        const DecodedRaster fresh = apply_once(pack, gs, base, hit);   // converted, then written
+        CHECK(hit && hd_cache_flush());
+        HdTextures hd;
+        CHECK(hd.open(pack.string()));
+        int reopened = 0;
+        HdTextures::test_read_gap() = [&] { ++reopened; hd.open(pack.string()); };
+        DecodedRaster r = base;
+        const bool hit1 = hd.apply(gs, r, 0);
+        HdTextures::test_read_gap() = nullptr;
+        CHECK(reopened == 1 && !hit1 && !r.hd && same_levels(r.levels, base.levels));   // a miss, the raster untouched
+        DecodedRaster r2 = base;
+        CHECK(hd.apply(gs, r2, 0) && r2.hd && same_levels(r2.levels, fresh.levels));   // read again: the same result
+        // R40: the chain read is held for the next use; a trim under the budget keeps it, another pack opened drops it
+        CHECK(hd.disk_mem_bytes() > 0);
+        hd.trim();
+        CHECK(hd.disk_mem_bytes() > 0);
+        CHECK(hd.open(pack.string()) && hd.disk_mem_bytes() == 0);
+    }
+    set_hd_compressed(false);
+    fs::remove_all(pack);
+}
+
 TEST(disk_cache_damaged_entry_is_rebuilt_and_a_changed_file_gets_new_keys) {
     namespace fs = std::filesystem;
     GsMemory gs;
@@ -1451,7 +1521,7 @@ TEST(disk_cache_damaged_entry_is_rebuilt_and_a_changed_file_gets_new_keys) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
     base.max_alpha = 0x80;
     const fs::path pack = one_file_pack("test_hdpack.cachedmg", gs, base, bc_dds(picture(256, 128, true), kBC3));
     bool hit = false;
@@ -1510,7 +1580,7 @@ TEST(disk_cache_holds_its_cap_oldest_first) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
     base.max_alpha = 0x80;
     // RGBA8 entries of 768 x 512 x 4 = 1.5 MB (a 1024 x 512 picture): a 2 MB cap holds one
     const fs::path pack = one_file_pack("test_hdpack.cachecap", gs, base, bc_dds(picture(1024, 512, true), kBC3));
@@ -1543,7 +1613,7 @@ TEST(disk_cache_same_size_and_time_other_bytes_is_another_file) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
     base.max_alpha = 0x80;
     Image a = picture(256, 128, true), b = a;
     for (std::size_t i = 0; i < b.rgba.size(); i += 4) b.rgba[i] ^= 0x3C;   // other colours, the same size of file
@@ -1577,7 +1647,7 @@ TEST(prefetch_takes_no_raster_once_told_to_stop) {
     write_clut(gs, 64, palette(256));
     DecodedRaster base;
     base.hdr = header(PSMT8, 6, 5, 0, 2, 64, 48, 32);
-    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF)});
+    base.levels.push_back(Image{48, 32, std::vector<std::uint8_t>(48 * 32 * 4, 0xFF), 0, nullptr});
     base.max_alpha = 0x80;
     const fs::path pack = one_file_pack("test_hdpack.prefetchstop", gs, base, bc_dds(picture(256, 128, true), kBC3));
     HdTextures hd;
@@ -1587,6 +1657,57 @@ TEST(prefetch_takes_no_raster_once_told_to_stop) {
     CHECK(hd.prefetch_data({{"x", Bytes{none.data(), none.size()}}}, 4, [] { return false; }, 0, &stopped) == 0 && stopped);
     CHECK(hd.prefetch_data({{"x", Bytes{none.data(), none.size()}}}, 4, [] { return true; }, 0, &stopped) == 0 && !stopped);
     fs::remove_all(pack);
+}
+
+// pcsx2mods: PCSX2's folders. A game's folder holds dumps/ (its originals) beside replacements/ (what PCSX2 loads): only
+// replacements/ is read (dumps/ sorted first and its originals won: a mod did nothing). PCSX2's textures/ folder: the game's
+// serial folders, the running disc's first. Region and mip-level names counted apart. (Empty files: names are indexed.)
+TEST(pcsx2_folder_layout) {
+    namespace fs = std::filesystem;
+    const fs::path root = fs::path("build") / "test_hdpack_pcsx2";
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    const auto put = [](const fs::path& p) { fs::create_directories(p.parent_path()); std::ofstream(p, std::ios::binary) << ""; };
+    const std::string n = "dbf01590921cadcd-582cccff900bb621-00002213.png", m = "13e4b169a3d8e7af-96ea424cb59dc7cc-00002213.dds";
+    b3asset::HdKey k, k2;
+    CHECK(b3asset::parse_hd_name(n, k) && b3asset::parse_hd_name(m, k2));
+    // one game's folder: replacements/ read, dumps/ never (also inside it); a region name and a mip level counted
+    const fs::path game = root / "textures" / "SLUS-21050";
+    put(game / "dumps" / n);
+    put(game / "replacements" / "cars" / n);
+    put(game / "replacements" / "dumps" / m);   // (a dumps/ below the one read: not read)
+    put(game / "replacements" / ("1234abcd-r5678ef01-00002213.png"));
+    put(game / "replacements" / ("1234abcd-00002213-mip1.dds"));
+    b3asset::set_hd_disc_program("");
+    b3asset::HdPack p;
+    CHECK(p.open(game.string()));
+    CHECK(p.files.size() == 1 && p.find(k) && p.find(k)->find("replacements") != std::string::npos && !p.find(k2));
+    CHECK(p.region_files == 1 && p.mip_files == 1 && p.layout.find("replacements") != std::string::npos);
+    // PCSX2's textures/ folder: the serial folders (their replacements/), the US disc's first, a European disc's first
+    const fs::path eu = root / "textures" / "SLES-52584";
+    put(eu / "replacements" / n);
+    put(eu / "replacements" / m);
+    b3asset::HdPack all;
+    CHECK(all.open((root / "textures").string()));
+    CHECK(all.files.size() == 2 && all.find(k)->find("SLUS-21050") != std::string::npos && all.find(k2)->find("SLES-52584") != std::string::npos);
+    b3asset::set_hd_disc_program("SLES_525.84");
+    CHECK(b3asset::hd_serial_order().front() == "SLES-52584" && b3asset::hd_serial_order().back() == "SLUS-21050");
+    b3asset::HdPack pal;
+    CHECK(pal.open((root / "textures").string()) && pal.find(k)->find("SLES-52584") != std::string::npos);
+    b3asset::set_hd_disc_program("SLES_525.85");
+    CHECK(b3asset::hd_serial_order().front() == "SLES-52585");
+    b3asset::set_hd_disc_program("");
+    CHECK(b3asset::hd_serial_order().front() == "SLUS-21050");
+    // a plain pack (no PCSX2 layout): the folder itself, a dumps/ below it left out
+    const fs::path plain = root / "plain";
+    put(plain / n);
+    put(plain / "dumps" / m);
+    b3asset::HdPack pl;
+    CHECK(pl.open(plain.string()) && pl.files.size() == 1 && pl.find(k) && pl.layout.empty());
+    // names: a region part anywhere after the hash; not a region: a plain key
+    CHECK(b3asset::hd_region_name("1234-r10x20-00002213.dds") && b3asset::hd_region_name("1234-5678-R9abc-00002213.png"));
+    CHECK(!b3asset::hd_region_name(n) && !b3asset::hd_region_name("readme.txt"));
+    fs::remove_all(root, ec);
 }
 
 TEST_MAIN("hdpack")

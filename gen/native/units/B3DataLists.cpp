@@ -285,34 +285,47 @@ int CB3VehicleList::DoesVehicleExist(b3host::ps2_ulong p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002518E0(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3TrackList>()->GetTrackIndexFromID(a0); }
+std::uint64_t b3direct_002518E0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3TrackList>()->GetTrackIndexFromID(a0))); }
 bool b3gen_002519B0(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3TrackList>()->IsTrackPointToPoint(a0); }
+std::uint64_t b3direct_002519B0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3TrackList>()->IsTrackPointToPoint(a0))); }
 bool b3gen_00251A00(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3TrackList>()->IsTrackMarathon(a0); }
+std::uint64_t b3direct_00251A00(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3TrackList>()->IsTrackMarathon(a0))); }
 void b3gen_00251A30(b3host::gp<void> self, int a0, b3host::gp<void> a1, int a2) { self.cast<CB3TrackList>()->CreateTrackPathFromIndex(a0, a1.cast<char>(), a2); }
+void b3direct_00251A30(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3TrackList>()->CreateTrackPathFromIndex(a0, a1.cast<char>(), a2); }
 void b3gen_00251AE0(b3host::gp<void> self, b3host::ps2_ulong a0, b3host::gp<void> a1, int a2) { self.cast<CB3TrackList>()->CreateTrackPathFromID(a0, a1.cast<char>(), a2); }
+void b3direct_00251AE0(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3TrackList>()->CreateTrackPathFromID(a0, a1.cast<char>(), a2); }
 void b3gen_00251F40(b3host::gp<void> self, int a0, b3host::gp<void> a1, int a2) { self.cast<CB3VehicleList>()->CreateVehiclePathFromIndex(a0, a1.cast<char>(), a2); }
+void b3direct_00251F40(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3VehicleList>()->CreateVehiclePathFromIndex(a0, a1.cast<char>(), a2); }
 int b3gen_00251870(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3TrackList>()->GetTrackRegion(a0); }
+std::uint64_t b3direct_00251870(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3TrackList>()->GetTrackRegion(a0))); }
 b3host::ps2_ulong b3gen_00251C10(b3host::gp<void> self, int a0, int a1) { return self.cast<CB3VehicleList>()->GetCarID(static_cast<EB3MenuCarClasses>(a0), a1); }
+std::uint64_t b3direct_00251C10(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(self.cast<CB3VehicleList>()->GetCarID(static_cast<EB3MenuCarClasses>(a0), a1))); }
 int b3gen_00251CB0(b3host::ps2_ulong a0) { return CB3VehicleList::GetClassFromID(a0); }
 static const bool b3reg_0_00251CB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(CB3VehicleList::GetClassFromID(std::declval<b3host::ps2_ulong>()))>(&CB3VehicleList::GetClassFromID)), 0x00251CB0u);   // native2: callback address
+std::uint64_t b3direct_00251CB0(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(CB3VehicleList::GetClassFromID(a0))); }
 int b3gen_00251E60(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3VehicleList>()->GetVehicleIndexFromID(a0); }
+std::uint64_t b3direct_00251E60(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3VehicleList>()->GetVehicleIndexFromID(a0))); }
 int b3gen_00251EA0(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3VehicleList>()->GetVehicleBoostBarSize(a0); }
+std::uint64_t b3direct_00251EA0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3VehicleList>()->GetVehicleBoostBarSize(a0))); }
 bool b3gen_00251EF0(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3VehicleList>()->IsVehicleDriveable(a0); }
+std::uint64_t b3direct_00251EF0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3VehicleList>()->IsVehicleDriveable(a0))); }
 int b3gen_00252000(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3VehicleList>()->DoesVehicleExist(a0); }
+std::uint64_t b3direct_00252000(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3VehicleList>()->DoesVehicleExist(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DataLists[] = {
-    B3_NATIVE_ROW("GetTrackIndexFromID__12CB3TrackListFUl", 0x002518E0u, 60u, b3gen_002518E0, matched),
-    B3_NATIVE_ROW("IsTrackPointToPoint__12CB3TrackListFUl", 0x002519B0u, 80u, b3gen_002519B0, matched),
-    B3_NATIVE_ROW("IsTrackMarathon__12CB3TrackListFUl", 0x00251A00u, 44u, b3gen_00251A00, matched),
-    B3_NATIVE_ROW("CreateTrackPathFromIndex__12CB3TrackListFiPci", 0x00251A30u, 176u, b3gen_00251A30, matched),
-    B3_NATIVE_ROW("CreateTrackPathFromID__12CB3TrackListFUlPci", 0x00251AE0u, 168u, b3gen_00251AE0, matched),
-    B3_NATIVE_ROW("CreateVehiclePathFromIndex__14CB3VehicleListFiPci", 0x00251F40u, 184u, b3gen_00251F40, matched),
-    B3_NATIVE_ROW("GetTrackRegion__12CB3TrackListFUl", 0x00251870u, 100u, b3gen_00251870, matched),
-    B3_NATIVE_ROW("GetCarID__14CB3VehicleListF17EB3MenuCarClassesi", 0x00251C10u, 152u, b3gen_00251C10, matched),
-    B3_NATIVE_ROW("GetClassFromID__14CB3VehicleListFUl", 0x00251CB0u, 352u, b3gen_00251CB0, matched),
-    B3_NATIVE_ROW("GetVehicleIndexFromID__14CB3VehicleListFUl", 0x00251E60u, 60u, b3gen_00251E60, matched),
-    B3_NATIVE_ROW("GetVehicleBoostBarSize__14CB3VehicleListFUl", 0x00251EA0u, 76u, b3gen_00251EA0, matched),
-    B3_NATIVE_ROW("IsVehicleDriveable__14CB3VehicleListFUl", 0x00251EF0u, 80u, b3gen_00251EF0, matched),
-    B3_NATIVE_ROW("DoesVehicleExist__14CB3VehicleListFUl", 0x00252000u, 68u, b3gen_00252000, matched),
+    B3_NATIVE_ROW_D("GetTrackIndexFromID__12CB3TrackListFUl", 0x002518E0u, 60u, b3gen_002518E0, matched, b3direct_002518E0, "PI:I"),
+    B3_NATIVE_ROW_D("IsTrackPointToPoint__12CB3TrackListFUl", 0x002519B0u, 80u, b3gen_002519B0, matched, b3direct_002519B0, "PI:I"),
+    B3_NATIVE_ROW_D("IsTrackMarathon__12CB3TrackListFUl", 0x00251A00u, 44u, b3gen_00251A00, matched, b3direct_00251A00, "GI:I"),
+    B3_NATIVE_ROW_D("CreateTrackPathFromIndex__12CB3TrackListFiPci", 0x00251A30u, 176u, b3gen_00251A30, matched, b3direct_00251A30, "GIGI:V"),
+    B3_NATIVE_ROW_D("CreateTrackPathFromID__12CB3TrackListFUlPci", 0x00251AE0u, 168u, b3gen_00251AE0, matched, b3direct_00251AE0, "GIGI:V"),
+    B3_NATIVE_ROW_D("CreateVehiclePathFromIndex__14CB3VehicleListFiPci", 0x00251F40u, 184u, b3gen_00251F40, matched, b3direct_00251F40, "GIGI:V"),
+    B3_NATIVE_ROW_D("GetTrackRegion__12CB3TrackListFUl", 0x00251870u, 100u, b3gen_00251870, matched, b3direct_00251870, "GI:I"),
+    B3_NATIVE_ROW_D("GetCarID__14CB3VehicleListF17EB3MenuCarClassesi", 0x00251C10u, 152u, b3gen_00251C10, matched, b3direct_00251C10, "PII:I"),
+    B3_NATIVE_ROW_D("GetClassFromID__14CB3VehicleListFUl", 0x00251CB0u, 352u, b3gen_00251CB0, matched, b3direct_00251CB0, "I:I"),
+    B3_NATIVE_ROW_D("GetVehicleIndexFromID__14CB3VehicleListFUl", 0x00251E60u, 60u, b3gen_00251E60, matched, b3direct_00251E60, "PI:I"),
+    B3_NATIVE_ROW_D("GetVehicleBoostBarSize__14CB3VehicleListFUl", 0x00251EA0u, 76u, b3gen_00251EA0, matched, b3direct_00251EA0, "PI:I"),
+    B3_NATIVE_ROW_D("IsVehicleDriveable__14CB3VehicleListFUl", 0x00251EF0u, 80u, b3gen_00251EF0, matched, b3direct_00251EF0, "PI:I"),
+    B3_NATIVE_ROW_D("DoesVehicleExist__14CB3VehicleListFUl", 0x00252000u, 68u, b3gen_00252000, matched, b3direct_00252000, "PI:I"),
 };

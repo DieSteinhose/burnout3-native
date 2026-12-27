@@ -35,11 +35,13 @@ int CB3HUDScoreList::Prepare(EHUDAlign p0, int p1)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003CB080(b3host::gp<void> self, float a0) { self.cast<CB3HUDScoreList>()->Update(ps2f(a0)); }
+void b3direct_003CB080(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3HUDScoreList>()->Update(ps2f(a0)); }
 int b3gen_003CB400(b3host::gp<void> self, int a0, int a1) { return self.cast<CB3HUDScoreList>()->Prepare(static_cast<EHUDAlign>(a0), a1); }
+std::uint64_t b3direct_003CB400(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3HUDScoreList>()->Prepare(static_cast<EHUDAlign>(a0), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDScoreList[] = {
-    B3_NATIVE_ROW("Update__15CB3HUDScoreListFf", 0x003CB080u, 8u, b3gen_003CB080, matched),
-    B3_NATIVE_ROW("Prepare__15CB3HUDScoreListF9EHUDAligni", 0x003CB400u, 20u, b3gen_003CB400, matched),
+    B3_NATIVE_ROW_D("Update__15CB3HUDScoreListFf", 0x003CB080u, 8u, b3gen_003CB080, matched, b3direct_003CB080, "PF:V"),
+    B3_NATIVE_ROW_D("Prepare__15CB3HUDScoreListF9EHUDAligni", 0x003CB400u, 20u, b3gen_003CB400, matched, b3direct_003CB400, "PII:I"),
 };

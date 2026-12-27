@@ -41,8 +41,9 @@ using namespace b3gen_func_003A6E30;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A6E30(int a0, int a1) { func_003A6E30(a0, a1); }
 static const bool b3reg_0_003A6E30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_003A6E30(std::declval<int>(), std::declval<int>()))>(&func_003A6E30)), 0x003A6E30u);   // native2: callback address
+void b3direct_003A6E30(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); func_003A6E30(a0, a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003A6E30::Gt2dRenderer::SetTexture(b3gen_func_003A6E30::CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00219C90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__12Gt2dRendererFP10CGtTexture
+inline auto b3gen_func_003A6E30::Gt2dRenderer::SetTexture(b3gen_func_003A6E30::CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(this), decltype(p0)), 0x00219C90u>::call(this, p0); }   // SetTexture__12Gt2dRendererFP10CGtTexture

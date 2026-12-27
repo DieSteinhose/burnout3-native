@@ -57,3 +57,4 @@ using namespace b3gen_func_0022D480;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0022D480(b3host::gp<void> self, int a0, int a1) { self.cast<b3gen_func_0022D480::CGtNetworkMessage>()->DecryptData(a0, a1); }
+void b3direct_0022D480(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_func_0022D480::CGtNetworkMessage>()->DecryptData(a0, a1); }

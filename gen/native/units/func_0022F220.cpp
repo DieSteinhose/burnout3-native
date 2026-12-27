@@ -85,9 +85,10 @@ using namespace b3gen_func_0022F220;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0022F220(b3host::gp<void> a0) { Release__12CGtPS2LibNetFv(a0.cast<UnkStruct_0022F220_1>()); }
 static const bool b3reg_0_0022F220 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0022F220_1 *) -> decltype(Release__12CGtPS2LibNetFv(std::declval<UnkStruct_0022F220_1 *>()))>(&Release__12CGtPS2LibNetFv)), 0x0022F220u);   // native2: callback address
+void b3direct_0022F220(const void* a0_d) { b3host::hp a0{a0_d}; Release__12CGtPS2LibNetFv(a0.cast<UnkStruct_0022F220_1>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0022F220[] = {
-    B3_NATIVE_ROW("Release__12CGtPS2LibNetFv", 0x0022F220u, 256u, b3gen_0022F220, matched),
+    B3_NATIVE_ROW_D("Release__12CGtPS2LibNetFv", 0x0022F220u, 256u, b3gen_0022F220, matched, b3direct_0022F220, "P:V"),
 };

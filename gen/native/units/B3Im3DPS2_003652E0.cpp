@@ -58,9 +58,10 @@ using namespace b3gen_B3Im3DPS2_003652E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003652E0(int a0) { B3Im3d::SetBlendMode(static_cast<B3Im3d::EBlendMode>(a0)); }
 static const bool b3reg_0_003652E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(B3Im3d::EBlendMode) -> decltype(B3Im3d::SetBlendMode(std::declval<B3Im3d::EBlendMode>()))>(&B3Im3d::SetBlendMode)), 0x003652E0u);   // native2: callback address
+void b3direct_003652E0(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); B3Im3d::SetBlendMode(static_cast<B3Im3d::EBlendMode>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Im3DPS2_003652E0[] = {
-    B3_NATIVE_ROW("SetBlendMode__6B3Im3dFQ26B3Im3d10EBlendMode", 0x003652E0u, 136u, b3gen_003652E0, matched),
+    B3_NATIVE_ROW_D("SetBlendMode__6B3Im3dFQ26B3Im3d10EBlendMode", 0x003652E0u, 136u, b3gen_003652E0, matched, b3direct_003652E0, "I:V"),
 };

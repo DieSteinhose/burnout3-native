@@ -14,6 +14,10 @@
 #define B3PORT_SPAWN_H
 
 #include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <functional>
+#include <mutex>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -68,6 +72,72 @@ auto async_or_deferred(F&& f) -> std::future<std::invoke_result_t<std::decay_t<F
         return std::async(std::launch::deferred, [p] { return (*p)(); });
     }
 }
+
+// fxworkers (P4, 2026-12-19, the render-thread profile): one thread kept for a stream of jobs -- the window's effects
+// started two std::async threads at every game tick (sparks, particles: 120 thread creations a second, ~0.75 % of the
+// render thread on Windows). run(f) returns f's future, as async_or_deferred: the thread is made at the first job; if
+// the system refuses it, that job and the later ones are deferred (done by the thread that asks, at its get / wait).
+// Jobs run one at a time, in order. The destructor lets the queued jobs finish and joins. run() from one thread.
+class JobThread {
+public:
+    JobThread() = default;
+    ~JobThread() {
+        {
+            std::lock_guard<std::mutex> l(m_);
+            stop_ = true;
+        }
+        cv_.notify_all();
+        if (t_.joinable()) t_.join();
+    }
+    JobThread(const JobThread&) = delete;
+    JobThread& operator=(const JobThread&) = delete;
+    template <class F>
+    auto run(F&& f) -> std::future<std::invoke_result_t<std::decay_t<F>&>> {
+        using R = std::invoke_result_t<std::decay_t<F>&>;
+        auto p = std::make_shared<std::decay_t<F>>(std::forward<F>(f));
+        if (!started_ && !refused_) start();
+        if (refused_) return std::async(std::launch::deferred, [p] { return (*p)(); });
+        auto task = std::make_shared<std::packaged_task<R()>>([p] { return (*p)(); });
+        std::future<R> fut = task->get_future();
+        {
+            std::lock_guard<std::mutex> l(m_);
+            q_.emplace_back([task] { (*task)(); });
+        }
+        cv_.notify_one();
+        return fut;
+    }
+
+private:
+    void start() {
+        try {
+            if (spawn_refused()) throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again));
+            t_ = std::thread([this] { loop(); });
+            started_ = true;
+        } catch (const std::system_error&) {
+            spawn_note("a job thread");
+            refused_ = true;
+        }
+    }
+    void loop() {
+        for (;;) {
+            std::function<void()> job;
+            {
+                std::unique_lock<std::mutex> l(m_);
+                cv_.wait(l, [this] { return stop_ || !q_.empty(); });
+                if (q_.empty()) return;   // (stopping, nothing left)
+                job = std::move(q_.front());
+                q_.pop_front();
+            }
+            job();
+        }
+    }
+    std::mutex m_;
+    std::condition_variable cv_;
+    std::deque<std::function<void()>> q_;
+    bool stop_ = false;
+    bool started_ = false, refused_ = false;   // (the asking thread's)
+    std::thread t_;
+};
 
 // A job's future is done when its work has finished -- or when it was deferred (a refused launch): get() then runs it
 // here. Pollers use this instead of wait_for(0) == ready, which a deferred future never answers

@@ -59,15 +59,16 @@ using namespace b3gen_GtSoundManager_00384E70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00384E70(b3host::gp<void> self) { self.cast<b3gen_GtSoundManager_00384E70::CGtSoundManager>()->StopAll(); }
+void b3direct_00384E70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtSoundManager_00384E70::CGtSoundManager>()->StopAll(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundManager_00384E70::CGtSoundVoiceManager::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x00389080u, b3host::ptr_arg(this)); }   // Release__20CGtSoundVoiceManagerFv
-inline auto b3gen_GtSoundManager_00384E70::CGtSoundStreamManager::StopAll() -> decltype(StopAll()) { return b3host::call_guest<decltype(StopAll())>(0x003869D0u, b3host::ptr_arg(this)); }   // StopAll__21CGtSoundStreamManagerFv
+inline auto b3gen_GtSoundManager_00384E70::CGtSoundVoiceManager::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x00389080u>::call(this); }   // Release__20CGtSoundVoiceManagerFv
+inline auto b3gen_GtSoundManager_00384E70::CGtSoundStreamManager::StopAll() -> decltype(StopAll()) { return b3host::guest_fn<decltype(StopAll())(decltype(this)), 0x003869D0u>::call(this); }   // StopAll__21CGtSoundStreamManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundManager_00384E70[] = {
-    B3_NATIVE_ROW("StopAll__15CGtSoundManagerFv", 0x00384E70u, 60u, b3gen_00384E70, matched),
+    B3_NATIVE_ROW_D("StopAll__15CGtSoundManagerFv", 0x00384E70u, 60u, b3gen_00384E70, matched, b3direct_00384E70, "P:V"),
 };

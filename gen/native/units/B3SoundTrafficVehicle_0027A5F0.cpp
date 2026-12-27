@@ -272,15 +272,16 @@ using namespace b3gen_B3SoundTrafficVehicle_0027A5F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027A5F0(b3host::gp<void> self) { self.cast<b3gen_B3SoundTrafficVehicle_0027A5F0::CB3SoundTrafficVehicle>()->Construct(); }
+void b3direct_0027A5F0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundTrafficVehicle_0027A5F0::CB3SoundTrafficVehicle>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTrafficVehicle_0027A5F0::CB3SoundDoppler::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x002F4F80u, b3host::ptr_arg(this)); }   // Construct__15CB3SoundDopplerFv
-inline auto b3gen_B3SoundTrafficVehicle_0027A5F0::CB3SoundTrafficPass::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00278800u, b3host::ptr_arg(this)); }   // Construct__19CB3SoundTrafficPassFv
+inline auto b3gen_B3SoundTrafficVehicle_0027A5F0::CB3SoundDoppler::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x002F4F80u>::call(this); }   // Construct__15CB3SoundDopplerFv
+inline auto b3gen_B3SoundTrafficVehicle_0027A5F0::CB3SoundTrafficPass::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00278800u>::call(this); }   // Construct__19CB3SoundTrafficPassFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTrafficVehicle_0027A5F0[] = {
-    B3_NATIVE_ROW("Construct__22CB3SoundTrafficVehicleFv", 0x0027A5F0u, 760u, b3gen_0027A5F0, matched),
+    B3_NATIVE_ROW_D("Construct__22CB3SoundTrafficVehicleFv", 0x0027A5F0u, 760u, b3gen_0027A5F0, matched, b3direct_0027A5F0, "G:V"),
 };

@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "race_choice.h"
+#include "../include/b3settings/i18n.h"   // jpgame: every language the port has (game_side_words)
 #include "../src/b3replay/records.h"
 
 #include <cstdint>
@@ -103,7 +104,7 @@ TEST(rows_masked_any_subset) {
     CHECK(few.size() == 1 && b3native::race_page_rows(few, 0) == (V{R::kTraffic, R::kCheck}));
 }
 
-// condrows (the owner's, 2026-11-23): EXPERIMENTAL NIGHT gives a TIME OF DAY row (Day / Night), RAIN a WEATHER row
+// condrows (2026-11-23): EXPERIMENTAL NIGHT gives a TIME OF DAY row (Day / Night), RAIN a WEATHER row
 // (Clear / Rain), both: both rows (Night + Rain is night rain), neither: none. One stored value underneath (race_time.h:
 // 1 Day, 2 Night, 3 Rain, 4 Night rain; the setting's own pair 0), so recordings and the race are as before.
 TEST(conditions_rows_per_toggle) {
@@ -137,7 +138,7 @@ TEST(conditions_rows_per_toggle) {
                 else { rain.set(RaceRow::kWeather, w, x); rain.set(RaceRow::kTime, n, x); }
                 const int want = n == 0 && w == 0 ? 0 : (n ? 2 : 1) + (w ? 2 : 0);
                 CHECK(x.time == want && rain.index(RaceRow::kTime, x) == n && rain.index(RaceRow::kWeather, x) == w);
-                CHECK(x.gameplay_default() && x.record_word() == 0);   // drawn only: the race counts as any (the owner's)
+                CHECK(x.gameplay_default() && x.record_word() == 0);   // drawn only: the race counts as any
             }
     // neither: no rows (race_pages_for without them)
     for (int m = 0; m < 3; ++m)
@@ -367,7 +368,7 @@ TEST(words_per_language) {
     // every label and value, its default tag included, fits a string slot (23 UTF-16 units), each of the 13 row kinds,
     // the day and the night default (i18ncheck: TRANSMISSION's and RIVALS' CARS' first values were cut in FR / IT / SP)
     const auto units = [](const std::string& s) { int n = 0; for (unsigned char ch : s) n += (ch & 0xC0) != 0x80; return n; };
-    for (const char* c : {"", "FR", "GE", "IT", "SP", "DU", "SW"})
+    for (const char* c : {"", "FR", "GE", "IT", "SP", "DU", "SW", "JA"})
         for (const bool night : {false, true}) {
             m.language = c;
             m.night = night;
@@ -382,19 +383,19 @@ TEST(words_per_language) {
             }
         }
     m.night = false;
-    m.language = "JA";   // not one of them: English
+    m.language = "XX";   // not one of them: English (jpgame: JA is one now)
     CHECK(m.text(RaceRow::kTraffic, 4) == "Heavy");
 }
 
-// options3: TRAFFIC's six presets in the page's order (Busy x1.5, Heavy x2, Extreme x5: 40 / 30 / 12 s), the
-// stored values unchanged (Heavy 3), and the race mods' rows
+// options3: TRAFFIC's presets in the page's order (Busy x1.5, Heavy x2, Extreme x5: 40 / 30 / 12 s; bumper: Bumper to
+// bumper x30, stored 6), the stored values unchanged (Heavy 3), and the race mods' rows
 TEST(traffic_presets_and_race_mods) {
     RaceRowModel m;
     RaceChoice c;
-    CHECK(m.count(RaceRow::kTraffic) == 6 && m.index(RaceRow::kTraffic, c) == 2);
-    const char* names[6] = {"Off", "Light", "Normal (Default)", "Busy", "Heavy", "Extreme"};
-    const float scales[6] = {0.0f, 0.5f, 1.0f, 1.5f, 2.0f, 5.0f};
-    for (int i = 0; i < 6; ++i) {
+    CHECK(m.count(RaceRow::kTraffic) == 7 && m.index(RaceRow::kTraffic, c) == 2);
+    const char* names[7] = {"Off", "Light", "Normal (Default)", "Busy", "Heavy", "Extreme", "Bumper to bumper"};
+    const float scales[7] = {0.0f, 0.5f, 1.0f, 1.5f, 2.0f, 5.0f, 30.0f};
+    for (int i = 0; i < 7; ++i) {
         CHECK(m.text(RaceRow::kTraffic, i) == names[i]);
         RaceChoice t;
         m.set(RaceRow::kTraffic, i, t);
@@ -439,8 +440,9 @@ TEST(rival_cars) {
           b3native::race_rival_class(6) == 6 && b3native::race_rival_class(7) == -2 &&
           b3native::race_rival_class(8) == b3native::kRivalClassMixed);
     RaceRowModel m;
-    CHECK(m.count(RaceRow::kCars) == 9 && m.text(RaceRow::kCars, 0) == "Your class (Default)" &&
-          m.text(RaceRow::kCars, 6) == "Heavyweights" && m.text(RaceRow::kCars, 7) == "Same as yours" && m.text(RaceRow::kCars, 8) == "Mixed");
+    CHECK(m.count(RaceRow::kCars) == 10 && m.text(RaceRow::kCars, 0) == "Your class (Default)" &&
+          m.text(RaceRow::kCars, 6) == "Heavyweights" && m.text(RaceRow::kCars, 7) == "Same as yours" && m.text(RaceRow::kCars, 8) == "Mixed" &&
+          m.text(RaceRow::kCars, 9) == "Chosen" && b3native::race_rival_class(9) == b3native::kRivalClassChosen);   // (chooserivals)
     RaceChoice c;
     m.set(RaceRow::kCars, 6, c);
     CHECK(c.cars == 6 && m.index(RaceRow::kCars, c) == 6 && !c.gameplay_default());
@@ -504,8 +506,9 @@ TEST(code_round_trip) {
     CHECK(RaceChoice::parse("t2 l0 r0 d0 e1 m1", d) && d.timed == 1 && d.manual == 1 && d.limit == 0);
     CHECK(RaceChoice::parse("t2 l0 r0 d0 m1", d) && d.manual == 1);
     // refused: out of range, out of order, twice, unknown
-    CHECK(!RaceChoice::parse("t6 l0 r0 d0", d) && !RaceChoice::parse("t2 l0 r3 d0", d) && !RaceChoice::parse("t2 l0 r6 d0", d) &&
-          !RaceChoice::parse("t2 l0 r0 d0 s2", d) && !RaceChoice::parse("t2 l0 r0 d0 k5", d) && !RaceChoice::parse("t2 l0 r0 d0 c9", d) &&
+    CHECK(RaceChoice::parse("t6 l0 r0 d0", d) && d.traffic == 6 && b3replay::records::options_folder(d.record_word()) == "options-traffic-bumper");   // bumper
+    CHECK(!RaceChoice::parse("t7 l0 r0 d0", d) && !RaceChoice::parse("t2 l0 r3 d0", d) && !RaceChoice::parse("t2 l0 r6 d0", d) &&
+          !RaceChoice::parse("t2 l0 r0 d0 s2", d) && !RaceChoice::parse("t2 l0 r0 d0 k5", d) && !RaceChoice::parse("t2 l0 r0 d0 c10", d) &&
           !RaceChoice::parse("t2 l0 r0 d0 m1 e1", d) && !RaceChoice::parse("t2 l0 r0 d0 s1 s1", d) &&
           !RaceChoice::parse("t2 l0 r0 d0 z1", d) && !RaceChoice::parse("t2 l0 r0 d0 x3", d) && !RaceChoice::parse("x", d));
     CHECK(RaceChoice::parse("t2 l0 r5 d0", d) && d.rivals == 5);
@@ -530,6 +533,51 @@ TEST(bgd_stage_laps) {
     CHECK(b3native::race_bgd_laps(f.data(), f.size(), a) == 0);
 }
 
+// mixedtraffic: TRAFFIC IN MIXED's pool (the race classes, then TRAFFIC 7 and TRAFFIC SPECIAL 8), its draw (a class each
+// while classes remain), the records folder
+TEST(mixed_traffic_pool) {
+    const std::vector<int> pool = b3native::mixed_rival_pool_traffic(b3native::mixed_rival_pool(false));
+    CHECK((pool == std::vector<int>{0, 1, 2, 3, 4, 7, 8}));
+    CHECK(b3native::mixed_traffic_class(7) && b3native::mixed_traffic_class(8) && !b3native::mixed_traffic_class(6) && !b3native::mixed_traffic_class(-1));
+    std::uint32_t x = 12345;
+    const std::vector<int> d = b3native::mixed_rival_draw(pool, 7, [&x] { x = x * 1103515245u + 12345u; return x >> 8; });
+    std::vector<int> sorted = d;
+    std::sort(sorted.begin(), sorted.end());
+    CHECK(sorted == pool);   // (7 slots, 7 classes: each once)
+    CHECK(b3replay::records::options_folder(0x8002ull | 0x4000000000ull | b3native::kMixedTrafficRecordBit) == "options-rival-cars-mixed-mixed-traffic");
+}
+
+// wtcolours: RIVAL COLOURS IN WORLD TOUR Rainbow -- a one-make event of 5 rivals: each a look the car has not had (the
+// player's included), in the order 1 2 3 7 8 4 5 6; with 6 paints the copies 4-6 after 1-3; other cars apart
+TEST(wt_rainbow) {
+    using b3native::wt_rainbow;
+    const std::vector<std::uint64_t> one(5, 0x42);
+    CHECK((wt_rainbow(one, 0x42, 0, 8) == std::vector<int>{1, 2, 6, 7, 3}));   // the player's 1 (and its copy 4) taken
+    CHECK((wt_rainbow(one, 0x42, 6, 8) == std::vector<int>{0, 1, 2, 7, 3}));   // the player in 7
+    CHECK((wt_rainbow(one, 0x42, 0, 6) == std::vector<int>{1, 2, 3, 4, 5}));   // without EIGHT COLOURS: 1-6 only
+    CHECK((wt_rainbow(one, 0x99, 0, 8) == std::vector<int>{0, 1, 2, 6, 7}));   // the player in another car
+    const std::vector<std::uint64_t> two = {1, 2, 1, 2, 1};
+    CHECK((wt_rainbow(two, 9, -1, 8) == std::vector<int>{0, 0, 1, 1, 2}));
+    const std::vector<std::uint64_t> many(9, 7);   // more rivals than paints: every paint once, then the order again
+    const std::vector<int> m = wt_rainbow(many, 7, -1, 8);
+    CHECK((m == std::vector<int>{0, 1, 2, 6, 7, 3, 4, 5, 0}));
+    for (int p : wt_rainbow(many, 7, 3, 6)) CHECK(p >= 0 && p < 6);
+}
+
 }  // namespace
+
+
+TEST(game_side_words_race_rows) {   // jpgame: SELECT OPTIONS' words in every language of the port's tables (JA too)
+    for (const b3settings::i18n::Table& t : b3settings::i18n::kTables) {
+        const b3native::RaceWords& w = b3native::race_words(t.code);
+        CHECK(std::string(w.code) == t.code);   // (else English stands in: a language missing from the list)
+        for (const char* s : w.label) CHECK(s && *s);
+        for (const char* s : w.traffic) CHECK(s && *s);
+        for (const char* s : {w.day, w.night, w.dflt, w.rolling, w.standing, w.racing, w.takedowns, w.all, w.off, w.fixed, w.varied,
+                              w.onoff[0], w.onoff[1], w.gears[0], w.gears[1], w.check[0], w.check[1], w.check[2], w.clear, w.rain})
+            CHECK(s && *s);
+        for (const char* s : w.cars) CHECK(s && *s);
+    }
+}
 
 TEST_MAIN("SELECT OPTIONS per-race options (raceopts)")

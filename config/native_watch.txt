@@ -4,3 +4,11 @@
 # function. One guest address a line; an empty list changes nothing in the generated code.
 0x001D5FB0   # _Render__16CGt2dObjectImageFRCQ211CGt2dObject16CGt2dObjectSpacePCv, called directly from Gt2dObjectImage_001D60B0 (census, 753c469)
 0x00214610   # UpdatePort__22CGtInputManagerPS2Pad2F15EGtPS2InputPort, called directly by native Update__22CGtInputManagerPS2Pad2Fv: the poll point at its return (boot2)
+# perf (item 4, 2026-12-19): gameview's HUD capture entries (src/gameview/hud_capture.cpp kBegin .. kDispatch), so their
+# calls go direct (call.h self_watched) instead of by the ABI while gameview watches them: ~2.3M calls a crash scenario
+0x0021A0F0   # Begin__12Gt2dRenderer (HUD capture kBegin)
+0x00219A20   # SetTexture__12Gt2dRenderer (kSetTexture)
+0x00219CA0   # Resume__12Gt2dRenderer (kResume)
+0x00219D50   # Suspend__12Gt2dRenderer (kSuspend)
+0x00219F20   # End__12Gt2dRenderer (kEnd)
+0x0021A4F0   # _Dispatch__12Gt2dRenderer (kDispatch)

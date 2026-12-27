@@ -233,14 +233,15 @@ using namespace b3gen_ReallySetMaterial__16CB3TrackRendererFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026B2F0(b3host::gp<void> self) { self.cast<b3gen_ReallySetMaterial__16CB3TrackRendererFv::CB3TrackRenderer>()->ReallySetMaterial(); }
+void b3direct_0026B2F0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_ReallySetMaterial__16CB3TrackRendererFv::CB3TrackRenderer>()->ReallySetMaterial(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_ReallySetMaterial__16CB3TrackRendererFv::CGtTextureCache::AccessTexture(b3gen_ReallySetMaterial__16CB3TrackRendererFv::CGtTexture* p0, b3host::ps2f p1, b3gen_ReallySetMaterial__16CB3TrackRendererFv::EGtTextureCachePS2_FilterMode p2, bool p3, bool p4) -> decltype(AccessTexture(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(AccessTexture(p0, p1, p2, p3, p4))>(0x00221A70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb
+inline auto b3gen_ReallySetMaterial__16CB3TrackRendererFv::CGtTextureCache::AccessTexture(b3gen_ReallySetMaterial__16CB3TrackRendererFv::CGtTexture* p0, b3host::ps2f p1, b3gen_ReallySetMaterial__16CB3TrackRendererFv::EGtTextureCachePS2_FilterMode p2, bool p3, bool p4) -> decltype(AccessTexture(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(AccessTexture(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00221A70u>::call(this, p0, p1, p2, p3, p4); }   // AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ReallySetMaterial__16CB3TrackRendererFv[] = {
-    B3_NATIVE_ROW("ReallySetMaterial__16CB3TrackRendererFv", 0x0026B2F0u, 1216u, b3gen_0026B2F0, nonmatching),
+    B3_NATIVE_ROW_D("ReallySetMaterial__16CB3TrackRendererFv", 0x0026B2F0u, 1216u, b3gen_0026B2F0, nonmatching, b3direct_0026B2F0, "G:V"),
 };

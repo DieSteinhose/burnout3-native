@@ -120,16 +120,17 @@ using namespace b3gen_func_00156E20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00156E20(b3host::gp<void> a0) { HandleBoostStart__8CB3ScoreFv(a0.cast<UnkStruct_00156E20>()); }
 static const bool b3reg_0_00156E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00156E20 *) -> decltype(HandleBoostStart__8CB3ScoreFv(std::declval<UnkStruct_00156E20 *>()))>(&HandleBoostStart__8CB3ScoreFv)), 0x00156E20u);   // native2: callback address
+void b3direct_00156E20(const void* a0_d) { b3host::hp a0{a0_d}; HandleBoostStart__8CB3ScoreFv(a0.cast<UnkStruct_00156E20>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00156E20::CB3ScoreBonus::OnEvent(b3gen_func_00156E20::EScoreBonusEvent p0, int p1, int p2, bool p3) -> decltype(OnEvent(p0, p1, p2, p3)) { return b3host::call_guest<decltype(OnEvent(p0, p1, p2, p3))>(0x00368EF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib
-inline auto b3gen_func_00156E20::UnkStruct_00156E20_4::vfunc_48() -> decltype(vfunc_48()) { return b3host::vcall_this<decltype(vfunc_48())>(this, offsetof(b3gen_func_00156E20::UnkStruct_00156E20_4, b3_vptr), 0x48u); }   // T13 virtual, slot 0x48
-inline auto b3gen_func_00156E20::CB3Burn::AddBurn(b3host::ps2f p0) -> decltype(AddBurn(p0)) { return b3host::call_guest<decltype(AddBurn(p0))>(0x0014E2D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddBurn__7CB3BurnFf
+inline auto b3gen_func_00156E20::CB3ScoreBonus::OnEvent(b3gen_func_00156E20::EScoreBonusEvent p0, int p1, int p2, bool p3) -> decltype(OnEvent(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(OnEvent(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00368EF0u>::call(this, p0, p1, p2, p3); }   // OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib
+inline auto b3gen_func_00156E20::UnkStruct_00156E20_4::vfunc_48() -> decltype(vfunc_48()) { return b3host::vcall_direct<decltype(vfunc_48()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00156E20::UnkStruct_00156E20_4, b3_vptr), 0x48u); }   // T13 virtual, slot 0x48
+inline auto b3gen_func_00156E20::CB3Burn::AddBurn(b3host::ps2f p0) -> decltype(AddBurn(p0)) { return b3host::guest_fn<decltype(AddBurn(p0))(decltype(this), decltype(p0)), 0x0014E2D0u>::call(this, p0); }   // AddBurn__7CB3BurnFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00156E20[] = {
-    B3_NATIVE_ROW("HandleBoostStart__8CB3ScoreFv", 0x00156E20u, 204u, b3gen_00156E20, matched),
+    B3_NATIVE_ROW_D("HandleBoostStart__8CB3ScoreFv", 0x00156E20u, 204u, b3gen_00156E20, matched, b3direct_00156E20, "G:V"),
 };

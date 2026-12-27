@@ -374,42 +374,54 @@ using namespace b3gen_rwa_rwaobj;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00292820(b3host::gp<void> a0, int a1) { return b3host::gp<void>(_rwaObjFinishExecute(a0.cast<RwaObj>(), a1)); }
 static const bool b3reg_0_00292820 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwBool) -> decltype(_rwaObjFinishExecute(std::declval<RwaObj *>(), std::declval<RwBool>()))>(&_rwaObjFinishExecute)), 0x00292820u);   // native2: callback address
+const void* b3direct_00292820(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(_rwaObjFinishExecute(a0.cast<RwaObj>(), a1)); }
 b3host::gp<void> b3gen_002928D0(b3host::gp<void> a0, int a1) { return b3host::gp<void>(_rwaObjStartExecute(a0.cast<RwaObj>(), a1)); }
 static const bool b3reg_0_002928D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwBool) -> decltype(_rwaObjStartExecute(std::declval<RwaObj *>(), std::declval<RwBool>()))>(&_rwaObjStartExecute)), 0x002928D0u);   // native2: callback address
+const void* b3direct_002928D0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(_rwaObjStartExecute(a0.cast<RwaObj>(), a1)); }
 void b3gen_00292980(std::uint64_t a0, b3host::gp<void> a1) { RwaObjEnum(b3host::by_value<UnkFn_00292980>(a0), a1.cast<void>()); }
 static const bool b3reg_0_00292980 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkFn_00292980, void *) -> decltype(RwaObjEnum(std::declval<UnkFn_00292980>(), std::declval<void *>()))>(&RwaObjEnum)), 0x00292980u);   // native2: callback address
+void b3direct_00292980(std::uint64_t a0_d, const void* a1_d) { const std::uint64_t a0 = b3host::detail::from_image<std::uint64_t>(a0_d); b3host::hp a1{a1_d}; RwaObjEnum(b3host::by_value<UnkFn_00292980>(a0), a1.cast<void>()); }
 int b3gen_002929F0(b3host::gp<void> a0, b3host::gp<void> a1) { return func_002929F0(a0.cast<RwaObj>(), a1.cast<b3host::gp<RwaObj>>()); }
 static const bool b3reg_0_002929F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, b3host::gp<RwaObj> *) -> decltype(func_002929F0(std::declval<RwaObj *>(), std::declval<b3host::gp<RwaObj> *>()))>(&func_002929F0)), 0x002929F0u);   // native2: callback address
+std::uint64_t b3direct_002929F0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_002929F0(a0.cast<RwaObj>(), a1.cast<b3host::gp<RwaObj>>()))); }
 void b3gen_00292A20(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { RwaObjDestroy(a0.cast<RwaObj>(), a1, a2); }
 static const bool b3reg_0_00292A20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32) -> decltype(RwaObjDestroy(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaObjDestroy)), 0x00292A20u);   // native2: callback address
+void b3direct_00292A20(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); RwaObjDestroy(a0.cast<RwaObj>(), a1, a2); }
 void b3gen_00293240() { _rwaObjCloseModule(); }
 static const bool b3reg_0_00293240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaObjCloseModule())>(&_rwaObjCloseModule)), 0x00293240u);   // native2: callback address
+void b3direct_00293240() { _rwaObjCloseModule(); }
 b3host::gp<void> b3gen_00293280() { return b3host::gp<void>(func_00293280()); }
 static const bool b3reg_0_00293280 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00293280())>(&func_00293280)), 0x00293280u);   // native2: callback address
+const void* b3direct_00293280() { return b3host::hptr(func_00293280()); }
 int b3gen_00293290() { return _rwaObjOpenModule(); }
 static const bool b3reg_0_00293290 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaObjOpenModule())>(&_rwaObjOpenModule)), 0x00293290u);   // native2: callback address
+std::uint64_t b3direct_00293290() { return b3host::detail::image_of<int>(static_cast<int>(_rwaObjOpenModule())); }
 b3host::gp<void> b3gen_00292690() { return b3host::gp<void>(RwaObjGetTopLevelObject()); }
 static const bool b3reg_0_00292690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaObjGetTopLevelObject())>(&RwaObjGetTopLevelObject)), 0x00292690u);   // native2: callback address
+const void* b3direct_00292690() { return b3host::hptr(RwaObjGetTopLevelObject()); }
 void b3gen_00292B70(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, unsigned int a3) { _RwaObjInit(a0.cast<RwaObj>(), a1.cast<RwaObjDef>(), a2, a3); }
 static const bool b3reg_0_00292B70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwaObjDef *, RwUInt32, RwUInt32) -> decltype(_RwaObjInit(std::declval<RwaObj *>(), std::declval<RwaObjDef *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaObjInit)), 0x00292B70u);   // native2: callback address
+void b3direct_00292B70(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); _RwaObjInit(a0.cast<RwaObj>(), a1.cast<RwaObjDef>(), a2, a3); }
 unsigned int b3gen_00292D00(b3host::gp<void> a0) { return _rwaObjFindFixed(a0.cast<RwaObjDef>()); }
 static const bool b3reg_0_00292D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjDef *) -> decltype(_rwaObjFindFixed(std::declval<RwaObjDef *>()))>(&_rwaObjFindFixed)), 0x00292D00u);   // native2: callback address
+std::uint64_t b3direct_00292D00(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwaObjFindFixed(a0.cast<RwaObjDef>()))); }
 b3host::gp<void> b3gen_00292E40(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, b3host::gp<void> a3, std::uint64_t a4, unsigned int a5) { return b3host::gp<void>(RwaObjCreate(a0.cast<RwaObjDef>(), a1.cast<RwaObj>(), a2, a3.cast<void>(), b3host::by_value<UnkFn_00292E40>(a4), a5)); }
 static const bool b3reg_0_00292E40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjDef *, RwaObj *, RwUInt32, void *, UnkFn_00292E40, RwUInt32) -> decltype(RwaObjCreate(std::declval<RwaObjDef *>(), std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<void *>(), std::declval<UnkFn_00292E40>(), std::declval<RwUInt32>()))>(&RwaObjCreate)), 0x00292E40u);   // native2: callback address
+const void* b3direct_00292E40(const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; const std::uint64_t a4 = b3host::detail::from_image<std::uint64_t>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); return b3host::hptr(RwaObjCreate(a0.cast<RwaObjDef>(), a1.cast<RwaObj>(), a2, a3.cast<void>(), b3host::by_value<UnkFn_00292E40>(a4), a5)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaobj[] = {
-    B3_NATIVE_ROW("_rwaObjFinishExecute", 0x00292820u, 164u, b3gen_00292820, rwa),
-    B3_NATIVE_ROW("_rwaObjStartExecute", 0x002928D0u, 164u, b3gen_002928D0, rwa),
-    B3_NATIVE_ROW("RwaObjEnum", 0x00292980u, 100u, b3gen_00292980, rwa),
-    B3_NATIVE_ROW("func_002929F0", 0x002929F0u, 40u, b3gen_002929F0, rwa),
-    B3_NATIVE_ROW("RwaObjDestroy", 0x00292A20u, 332u, b3gen_00292A20, rwa),
-    B3_NATIVE_ROW("_rwaObjCloseModule", 0x00293240u, 64u, b3gen_00293240, rwa),
-    B3_NATIVE_ROW("func_00293280", 0x00293280u, 12u, b3gen_00293280, rwa),
-    B3_NATIVE_ROW("_rwaObjOpenModule", 0x00293290u, 156u, b3gen_00293290, rwa),
-    B3_NATIVE_ROW("RwaObjGetTopLevelObject", 0x00292690u, 8u, b3gen_00292690, rwa),
-    B3_NATIVE_ROW("_RwaObjInit", 0x00292B70u, 388u, b3gen_00292B70, rwa),
-    B3_NATIVE_ROW("_rwaObjFindFixed", 0x00292D00u, 120u, b3gen_00292D00, rwa),
-    B3_NATIVE_ROW("RwaObjCreate", 0x00292E40u, 1012u, b3gen_00292E40, rwa),
+    B3_NATIVE_ROW_D("_rwaObjFinishExecute", 0x00292820u, 164u, b3gen_00292820, rwa, b3direct_00292820, "GI:P"),
+    B3_NATIVE_ROW_D("_rwaObjStartExecute", 0x002928D0u, 164u, b3gen_002928D0, rwa, b3direct_002928D0, "GI:P"),
+    B3_NATIVE_ROW_D("RwaObjEnum", 0x00292980u, 100u, b3gen_00292980, rwa, b3direct_00292980, "IP:V"),
+    B3_NATIVE_ROW_D("func_002929F0", 0x002929F0u, 40u, b3gen_002929F0, rwa, b3direct_002929F0, "GP:I"),
+    B3_NATIVE_ROW_D("RwaObjDestroy", 0x00292A20u, 332u, b3gen_00292A20, rwa, b3direct_00292A20, "GII:V"),
+    B3_NATIVE_ROW_D("_rwaObjCloseModule", 0x00293240u, 64u, b3gen_00293240, rwa, b3direct_00293240, ":V"),
+    B3_NATIVE_ROW_D("func_00293280", 0x00293280u, 12u, b3gen_00293280, rwa, b3direct_00293280, ":P"),
+    B3_NATIVE_ROW_D("_rwaObjOpenModule", 0x00293290u, 156u, b3gen_00293290, rwa, b3direct_00293290, ":I"),
+    B3_NATIVE_ROW_D("RwaObjGetTopLevelObject", 0x00292690u, 8u, b3gen_00292690, rwa, b3direct_00292690, ":P"),
+    B3_NATIVE_ROW_D("_RwaObjInit", 0x00292B70u, 388u, b3gen_00292B70, rwa, b3direct_00292B70, "GGII:V"),
+    B3_NATIVE_ROW_D("_rwaObjFindFixed", 0x00292D00u, 120u, b3gen_00292D00, rwa, b3direct_00292D00, "P:I"),
+    B3_NATIVE_ROW_D("RwaObjCreate", 0x00292E40u, 1012u, b3gen_00292E40, rwa, b3direct_00292E40, "GGIGII:P"),
 };

@@ -79,16 +79,17 @@ using namespace b3gen_GtLogitechHeadset_002C26D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002C26D0(b3host::gp<void> self, int a0, int a1) { return self.cast<b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset>()->Prepare(a0, a1); }
+std::uint64_t b3direct_002C26D0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset>()->Prepare(a0, a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset::OpenHeadset(int p0) -> decltype(OpenHeadset(p0)) { return b3host::call_guest<decltype(OpenHeadset(p0))>(0x002C2270u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // OpenHeadset__18CGtLogitechHeadsetFi
-inline auto b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset::vfunc_34(int p0) -> decltype(vfunc_34(p0)) { return b3host::vcall_this<decltype(vfunc_34(p0))>(this, offsetof(b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset, b3_vptr), 0x34u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x34
-inline auto b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset::vfunc_38() -> decltype(vfunc_38()) { return b3host::vcall_this<decltype(vfunc_38())>(this, offsetof(b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset, b3_vptr), 0x38u); }   // T13 virtual, slot 0x38
+inline auto b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset::OpenHeadset(int p0) -> decltype(OpenHeadset(p0)) { return b3host::guest_fn<decltype(OpenHeadset(p0))(decltype(this), decltype(p0)), 0x002C2270u>::call(this, p0); }   // OpenHeadset__18CGtLogitechHeadsetFi
+inline auto b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset::vfunc_34(int p0) -> decltype(vfunc_34(p0)) { return b3host::vcall_direct<decltype(vfunc_34(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset, b3_vptr), 0x34u, p0); }   // T13 virtual, slot 0x34
+inline auto b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset::vfunc_38() -> decltype(vfunc_38()) { return b3host::vcall_direct<decltype(vfunc_38()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GtLogitechHeadset_002C26D0::CGtLogitechHeadset, b3_vptr), 0x38u); }   // T13 virtual, slot 0x38
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLogitechHeadset_002C26D0[] = {
-    B3_NATIVE_ROW("Prepare__18CGtLogitechHeadsetFii", 0x002C26D0u, 352u, b3gen_002C26D0, matched),
+    B3_NATIVE_ROW_D("Prepare__18CGtLogitechHeadsetFii", 0x002C26D0u, 352u, b3gen_002C26D0, matched, b3direct_002C26D0, "PII:I"),
 };

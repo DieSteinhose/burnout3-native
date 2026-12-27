@@ -38,16 +38,17 @@ using namespace b3gen_func_00199E00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00199E00(b3host::gp<void> a0, b3host::ps2_ulong a1) { SetTrackID__8CB3WorldFUl(a0.cast<UnkStruct_00199E00>(), a1); }
 static const bool b3reg_0_00199E00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00199E00 *, b3host::ps2_ulong) -> decltype(SetTrackID__8CB3WorldFUl(std::declval<UnkStruct_00199E00 *>(), std::declval<b3host::ps2_ulong>()))>(&SetTrackID__8CB3WorldFUl)), 0x00199E00u);   // native2: callback address
+void b3direct_00199E00(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); SetTrackID__8CB3WorldFUl(a0.cast<UnkStruct_00199E00>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00199E00::CB3TrackList::IsTrackMarathon(b3host::ps2_ulong p0) -> decltype(IsTrackMarathon(p0)) { return b3host::call_guest<decltype(IsTrackMarathon(p0))>(0x00251A00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackMarathon__12CB3TrackListFUl
-inline auto b3gen_func_00199E00::CB3TrackList::IsTrackPointToPoint(b3host::ps2_ulong p0) -> decltype(IsTrackPointToPoint(p0)) { return b3host::call_guest<decltype(IsTrackPointToPoint(p0))>(0x002519B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackPointToPoint__12CB3TrackListFUl
-inline auto b3gen_func_00199E00::CB3TrackList::IsTrackRightHandDrive(b3host::ps2_ulong p0) -> decltype(IsTrackRightHandDrive(p0)) { return b3host::call_guest<decltype(IsTrackRightHandDrive(p0))>(0x00251920u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackRightHandDrive__12CB3TrackListFUl
+inline auto b3gen_func_00199E00::CB3TrackList::IsTrackMarathon(b3host::ps2_ulong p0) -> decltype(IsTrackMarathon(p0)) { return b3host::guest_fn<decltype(IsTrackMarathon(p0))(decltype(this), decltype(p0)), 0x00251A00u>::call(this, p0); }   // IsTrackMarathon__12CB3TrackListFUl
+inline auto b3gen_func_00199E00::CB3TrackList::IsTrackPointToPoint(b3host::ps2_ulong p0) -> decltype(IsTrackPointToPoint(p0)) { return b3host::guest_fn<decltype(IsTrackPointToPoint(p0))(decltype(this), decltype(p0)), 0x002519B0u>::call(this, p0); }   // IsTrackPointToPoint__12CB3TrackListFUl
+inline auto b3gen_func_00199E00::CB3TrackList::IsTrackRightHandDrive(b3host::ps2_ulong p0) -> decltype(IsTrackRightHandDrive(p0)) { return b3host::guest_fn<decltype(IsTrackRightHandDrive(p0))(decltype(this), decltype(p0)), 0x00251920u>::call(this, p0); }   // IsTrackRightHandDrive__12CB3TrackListFUl
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00199E00[] = {
-    B3_NATIVE_ROW("SetTrackID__8CB3WorldFUl", 0x00199E00u, 164u, b3gen_00199E00, matched),
+    B3_NATIVE_ROW_D("SetTrackID__8CB3WorldFUl", 0x00199E00u, 164u, b3gen_00199E00, matched, b3direct_00199E00, "PI:V"),
 };

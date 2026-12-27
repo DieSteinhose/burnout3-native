@@ -2,16 +2,21 @@
 #include "showroom.h"
 
 #include "b3asset/discfs.h"
+#include "b3settings/fill.h"
+#include "b3asset/language.h"    // eudisc: the game's text on a European disc
+#include "b3asset/usprogram.h"   // eudisc: the US program from a European disc's
 #include "../../tools/native/extra_series.h"   // customseries: the extra cars folders, as the game reads them
 #include "../../tools/native/traffic_series.h"  // trafficseries: the traffic vehicles SELECT CAR offers
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <thread>
 #include <tuple>
 
 namespace b3launcher::showroom {
@@ -164,27 +169,62 @@ std::vector<SeriesEntry> group_series(const std::vector<CarEntry>& cars, const s
     return out;
 }
 
-std::vector<CarEntry> list_cars(const fs::path& game_dir, std::string* note, std::vector<std::string>* strings_out) {
+bool list_folder(const fs::path& dir, std::vector<b3asset::disc::Entry>& out) {
+    for (int tries = 0; tries < 5; ++tries) {
+        if (tries) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        bool error = false;
+        out = b3asset::disc::list_dir(dir, &error);
+        if (!error) return true;
+    }
+    out.clear();
+    return false;
+}
+
+namespace {
+// a folder below `dir` (ASCII case ignored), tried as list_folder while the lookup cannot be answered; `error` set then
+fs::path find_folder(const fs::path& dir, const std::string& name, bool& error) {
+    for (int tries = 0; tries < 5; ++tries) {
+        if (tries) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        const fs::path p = b3asset::disc::resolve_ci(dir, name, &error);
+        if (!error) return p;
+    }
+    return {};
+}
+}  // namespace
+
+std::vector<CarEntry> list_cars(const fs::path& game_dir, std::string* note, std::vector<std::string>* strings_out, bool* unread) {
     namespace disc = b3asset::disc;
     std::vector<CarEntry> out;
     if (note) note->clear();
-    const fs::path pveh = disc::resolve_ci(game_dir, "PVEH");
+    if (unread) *unread = false;
+    // modlist: a folder that cannot be listed just now is said, never taken as one with no cars
+    const auto cannot_read = [&](const std::string& what) {
+        if (note) *note = b3settings::fill("the game's car folder {} could not be read just now (a busy or network drive?): try again", {what});
+        if (unread) *unread = true;
+        out.clear();
+        return out;
+    };
+    bool error = false;
+    const fs::path pveh = find_folder(game_dir, "PVEH", error);
+    if (error) return cannot_read("PVEH");
     if (pveh.empty()) {
         if (note) *note = "no PVEH folder in the game data";
         return out;
     }
     std::vector<std::string> names;
     std::vector<std::uint8_t> bin;
-    const fs::path strings = disc::resolve_ci(game_dir, "DATA/GLOBALUS.BIN");
     std::vector<std::string> all;
-    if (!strings.empty() && disc::read_file(strings, bin)) all = read_strings(bin);
+    if (b3asset::language::game_strings(game_dir, bin)) all = read_strings(bin);   // eudisc: a European disc's text too
     names = car_names(all);
     if (strings_out) *strings_out = all;
     if (names.empty() && note) *note = "the game's car names were not found (DATA/GLOBALUS.BIN): the cars show by class and number";
     for (const Folder& f : kFolders) {
-        const fs::path dir = disc::resolve_ci(pveh, f.name);
+        const fs::path dir = find_folder(pveh, f.name, error);
+        if (error) return cannot_read("PVEH/" + std::string(f.name));
         if (dir.empty()) continue;
-        for (const disc::Entry& e : disc::list_dir(dir)) {
+        std::vector<disc::Entry> entries;
+        if (!list_folder(dir, entries)) return cannot_read("PVEH/" + std::string(f.name));
+        for (const disc::Entry& e : entries) {
             if (e.dir) continue;
             const std::string u = upper(e.name);
             int n = 0;
@@ -217,8 +257,9 @@ std::vector<std::string> traffic_names(const fs::path& game_dir) {
     namespace disc = b3asset::disc;
     std::vector<std::string> out;
     std::vector<std::uint8_t> elf, bin;
-    const fs::path prog = disc::resolve_ci(game_dir, "SLUS_210.50"), strings = disc::resolve_ci(game_dir, "DATA/GLOBALUS.BIN");
-    if (prog.empty() || strings.empty() || !disc::read_file(prog, elf) || !disc::read_file(strings, bin)) return out;
+    b3asset::usprogram::Program prog;   // eudisc: the US program, or its image made from a European disc's
+    if (!b3asset::usprogram::load(game_dir, prog) || !b3asset::language::game_strings(game_dir, bin)) return out;
+    elf = std::move(prog.elf);
     const std::vector<std::string> table = read_strings(bin);
     auto u32 = [&](std::size_t o) { return std::uint32_t(elf[o] | elf[o + 1] << 8 | elf[o + 2] << 16) | std::uint32_t(elf[o + 3]) << 24; };
     if (elf.size() < 0x34 || std::memcmp(elf.data(), "\x7F" "ELF", 4) != 0) return out;
@@ -273,8 +314,7 @@ std::vector<CarEntry> list_more_cars(const fs::path& game_dir, const fs::path& c
             if (!cars_read) {
                 cars_read = true;
                 std::vector<std::uint8_t> bin;
-                const fs::path strings = disc::resolve_ci(game_dir, "DATA/GLOBALUS.BIN");
-                if (!strings.empty() && disc::read_file(strings, bin)) cars = car_names(read_strings(bin));
+                if (b3asset::language::game_strings(game_dir, bin)) cars = car_names(read_strings(bin));
             }
             nm = (k >= 0 && std::size_t(k) < cars.size() ? cars[std::size_t(k)] : e.donor_cls + "/" + e.donor_car) + " MOD";
         }

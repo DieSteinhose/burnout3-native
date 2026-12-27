@@ -18,9 +18,10 @@ void CB3TrafficAxle::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015FAC0(b3host::gp<void> self) { self.cast<CB3TrafficAxle>()->Construct(); }
+void b3direct_0015FAC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficAxle>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficAxle[] = {
-    B3_NATIVE_ROW("Construct__14CB3TrafficAxleFv", 0x0015FAC0u, 8u, b3gen_0015FAC0, matched),
+    B3_NATIVE_ROW_D("Construct__14CB3TrafficAxleFv", 0x0015FAC0u, 8u, b3gen_0015FAC0, matched, b3direct_0015FAC0, "P:V"),
 };

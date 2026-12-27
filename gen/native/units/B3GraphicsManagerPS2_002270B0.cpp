@@ -107,14 +107,15 @@ using namespace b3gen_B3GraphicsManagerPS2_002270B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002270B0(b3host::gp<void> self) { self.cast<b3gen_B3GraphicsManagerPS2_002270B0::CB3GraphicsManager>()->PresentDrawBuffer(); }
+void b3direct_002270B0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3GraphicsManagerPS2_002270B0::CB3GraphicsManager>()->PresentDrawBuffer(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3GraphicsManagerPS2_002270B0::CB3GraphicsManager::RenderPalOrHdtvContrastFilter() -> decltype(RenderPalOrHdtvContrastFilter()) { return b3host::call_guest<decltype(RenderPalOrHdtvContrastFilter())>(0x00227210u, b3host::ptr_arg(this)); }   // RenderPalOrHdtvContrastFilter__18CB3GraphicsManagerFv
+inline auto b3gen_B3GraphicsManagerPS2_002270B0::CB3GraphicsManager::RenderPalOrHdtvContrastFilter() -> decltype(RenderPalOrHdtvContrastFilter()) { return b3host::guest_fn<decltype(RenderPalOrHdtvContrastFilter())(decltype(this)), 0x00227210u>::call(this); }   // RenderPalOrHdtvContrastFilter__18CB3GraphicsManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GraphicsManagerPS2_002270B0[] = {
-    B3_NATIVE_ROW("PresentDrawBuffer__18CB3GraphicsManagerFv", 0x002270B0u, 348u, b3gen_002270B0, matched),
+    B3_NATIVE_ROW_D("PresentDrawBuffer__18CB3GraphicsManagerFv", 0x002270B0u, 348u, b3gen_002270B0, matched, b3direct_002270B0, "G:V"),
 };

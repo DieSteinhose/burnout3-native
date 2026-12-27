@@ -71,9 +71,10 @@ using namespace b3gen_GtLListPoolSortFree__FP14GtLListPoolTag;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B6E20(b3host::gp<void> a0) { SortFree__15CGtFreeListPoolFv(a0.cast<GtLListPoolTag>()); }
 static const bool b3reg_0_002B6E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtLListPoolTag *) -> decltype(SortFree__15CGtFreeListPoolFv(std::declval<GtLListPoolTag *>()))>(&SortFree__15CGtFreeListPoolFv)), 0x002B6E20u);   // native2: callback address
+void b3direct_002B6E20(const void* a0_d) { b3host::hp a0{a0_d}; SortFree__15CGtFreeListPoolFv(a0.cast<GtLListPoolTag>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLListPoolSortFree__FP14GtLListPoolTag[] = {
-    B3_NATIVE_ROW("SortFree__15CGtFreeListPoolFv", 0x002B6E20u, 152u, b3gen_002B6E20, nonmatching),
+    B3_NATIVE_ROW_D("SortFree__15CGtFreeListPoolFv", 0x002B6E20u, 152u, b3gen_002B6E20, nonmatching, b3direct_002B6E20, "P:V"),
 };

@@ -93,20 +93,21 @@ using namespace b3gen_B3AIAvoidance_00140850;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00140850(b3host::gp<void> self, bool a0) { self.cast<b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap>()->Update(a0); }
+void b3direct_00140850(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap>()->Update(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CheckRaceCar() -> decltype(CheckRaceCar()) { return b3host::call_guest<decltype(CheckRaceCar())>(0x0013EED0u, b3host::ptr_arg(this)); }   // CheckRaceCar__17CB3AIAvoidanceMapFv
-inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CheckTraffic() -> decltype(CheckTraffic()) { return b3host::call_guest<decltype(CheckTraffic())>(0x0013ED50u, b3host::ptr_arg(this)); }   // CheckTraffic__17CB3AIAvoidanceMapFv
-inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CheckNoGoZones() -> decltype(CheckNoGoZones()) { return b3host::call_guest<decltype(CheckNoGoZones())>(0x0013DF60u, b3host::ptr_arg(this)); }   // CheckNoGoZones__17CB3AIAvoidanceMapFv
-inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CalculateCarCoverage() -> decltype(CalculateCarCoverage()) { return b3host::call_guest<decltype(CalculateCarCoverage())>(0x0013D910u, b3host::ptr_arg(this)); }   // CalculateCarCoverage__17CB3AIAvoidanceMapFv
-inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CheckCrashingTraffic() -> decltype(CheckCrashingTraffic()) { return b3host::call_guest<decltype(CheckCrashingTraffic())>(0x0013E920u, b3host::ptr_arg(this)); }   // CheckCrashingTraffic__17CB3AIAvoidanceMapFv
-inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CalculateCarPositionInMap(bool p0) -> decltype(CalculateCarPositionInMap(p0)) { return b3host::call_guest<decltype(CalculateCarPositionInMap(p0))>(0x0013D530u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CalculateCarPositionInMap__17CB3AIAvoidanceMapFb
-inline auto b3gen_B3AIAvoidance_00140850::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::call_guest<decltype(WasSlammedWithinTime(p0))>(0x00156170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // WasSlammedWithinTime__8CB3ScoreFf
+inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CheckRaceCar() -> decltype(CheckRaceCar()) { return b3host::guest_fn<decltype(CheckRaceCar())(decltype(this)), 0x0013EED0u>::call(this); }   // CheckRaceCar__17CB3AIAvoidanceMapFv
+inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CheckTraffic() -> decltype(CheckTraffic()) { return b3host::guest_fn<decltype(CheckTraffic())(decltype(this)), 0x0013ED50u>::call(this); }   // CheckTraffic__17CB3AIAvoidanceMapFv
+inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CheckNoGoZones() -> decltype(CheckNoGoZones()) { return b3host::guest_fn<decltype(CheckNoGoZones())(decltype(this)), 0x0013DF60u>::call(this); }   // CheckNoGoZones__17CB3AIAvoidanceMapFv
+inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CalculateCarCoverage() -> decltype(CalculateCarCoverage()) { return b3host::guest_fn<decltype(CalculateCarCoverage())(decltype(this)), 0x0013D910u>::call(this); }   // CalculateCarCoverage__17CB3AIAvoidanceMapFv
+inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CheckCrashingTraffic() -> decltype(CheckCrashingTraffic()) { return b3host::guest_fn<decltype(CheckCrashingTraffic())(decltype(this)), 0x0013E920u>::call(this); }   // CheckCrashingTraffic__17CB3AIAvoidanceMapFv
+inline auto b3gen_B3AIAvoidance_00140850::CB3AIAvoidanceMap::CalculateCarPositionInMap(bool p0) -> decltype(CalculateCarPositionInMap(p0)) { return b3host::guest_fn<decltype(CalculateCarPositionInMap(p0))(decltype(this), decltype(p0)), 0x0013D530u>::call(this, p0); }   // CalculateCarPositionInMap__17CB3AIAvoidanceMapFb
+inline auto b3gen_B3AIAvoidance_00140850::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::guest_fn<decltype(WasSlammedWithinTime(p0))(decltype(this), decltype(p0)), 0x00156170u>::call(this, p0); }   // WasSlammedWithinTime__8CB3ScoreFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAvoidance_00140850[] = {
-    B3_NATIVE_ROW("Update__17CB3AIAvoidanceMapFb", 0x00140850u, 300u, b3gen_00140850, matched),
+    B3_NATIVE_ROW_D("Update__17CB3AIAvoidanceMapFb", 0x00140850u, 300u, b3gen_00140850, matched, b3direct_00140850, "PI:V"),
 };

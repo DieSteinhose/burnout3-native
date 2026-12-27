@@ -59,9 +59,10 @@ using namespace b3gen_B3AILane_00145E70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned short b3gen_00145E70(b3host::gp<void> self, unsigned short a0, short a1) { return self.cast<const b3gen_B3AILane_00145E70::CB3AILane>()->IncrementSegmentIndexClamped(a0, a1); }
+std::uint64_t b3direct_00145E70(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); const short a1 = b3host::detail::from_image<short>(a1_d); return b3host::detail::image_of<unsigned short>(static_cast<unsigned short>(self.cast<const b3gen_B3AILane_00145E70::CB3AILane>()->IncrementSegmentIndexClamped(a0, a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AILane_00145E70[] = {
-    B3_NATIVE_ROW("IncrementSegmentIndexClamped__9CB3AILaneCFUss", 0x00145E70u, 116u, b3gen_00145E70, matched),
+    B3_NATIVE_ROW_D("IncrementSegmentIndexClamped__9CB3AILaneCFUss", 0x00145E70u, 116u, b3gen_00145E70, matched, b3direct_00145E70, "PII:I"),
 };

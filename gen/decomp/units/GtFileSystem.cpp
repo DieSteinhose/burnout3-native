@@ -202,12 +202,15 @@ int CGTFileSystem::InstallToRenderWare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00212890(b3host::gp<void> self, b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(self.cast<CGTFileSystem>()->Open(a0.cast<const char>(), a1)); }
+const void* b3direct_00212890(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(self.cast<CGTFileSystem>()->Open(a0.cast<const char>(), a1)); }
 void b3gen_00212A70(b3host::gp<void> self) { self.cast<CGTFileSystem>()->SetAsDefaultFilesystem(); }
+void b3direct_00212A70(const void* self_d) { b3host::hp self{self_d}; self.cast<CGTFileSystem>()->SetAsDefaultFilesystem(); }
 int b3gen_00212CB0(b3host::gp<void> self) { return self.cast<CGTFileSystem>()->InstallToRenderWare(); }
+std::uint64_t b3direct_00212CB0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGTFileSystem>()->InstallToRenderWare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGTFileSystem::vfunc_10(int p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_this<decltype(vfunc_10(p0))>(this, offsetof(CGTFileSystem, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x10
-inline auto UnkStruct_00212890_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(UnkStruct_00212890_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
-inline auto UnkStruct_00212890_2::vfunc_8(CGTFileSystem* p0, char const* p1, unsigned int p2) -> decltype(vfunc_8(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2))>(this, offsetof(UnkStruct_00212890_2, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0x8
+inline auto CGTFileSystem::vfunc_10(int p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_direct<decltype(vfunc_10(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(CGTFileSystem, b3_vptr), 0x10u, p0); }   // T13 virtual, slot 0x10
+inline auto UnkStruct_00212890_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00212890_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto UnkStruct_00212890_2::vfunc_8(CGTFileSystem* p0, char const* p1, unsigned int p2) -> decltype(vfunc_8(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(UnkStruct_00212890_2, b3_vptr), 0x8u, p0, p1, p2); }   // T13 virtual, slot 0x8

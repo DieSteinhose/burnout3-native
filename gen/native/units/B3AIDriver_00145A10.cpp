@@ -178,17 +178,18 @@ using namespace b3gen_B3AIDriver_00145A10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00145A10(b3host::gp<void> self) { self.cast<b3gen_B3AIDriver_00145A10::CB3AIDriver>()->Update(); }
+void b3direct_00145A10(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AIDriver_00145A10::CB3AIDriver>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AIDriver_00145A10::CB3AIDriver::CheckForDrift() -> decltype(CheckForDrift()) { return b3host::call_guest<decltype(CheckForDrift())>(0x00145700u, b3host::ptr_arg(this)); }   // CheckForDrift__11CB3AIDriverFv
-inline auto b3gen_B3AIDriver_00145A10::CB3AIDriver::GetCurrentMaxSpeed() -> decltype(GetCurrentMaxSpeed()) { return b3host::call_guest<decltype(GetCurrentMaxSpeed())>(0x001446B0u, b3host::ptr_arg(this)); }   // GetCurrentMaxSpeed__11CB3AIDriverFv
-inline auto b3gen_B3AIDriver_00145A10::CB3AIDriver::GetCurrentMinSpeed() -> decltype(GetCurrentMinSpeed()) { return b3host::call_guest<decltype(GetCurrentMinSpeed())>(0x00144810u, b3host::ptr_arg(this)); }   // GetCurrentMinSpeed__11CB3AIDriverFv
-inline auto b3gen_B3AIDriver_00145A10::CB3AIDriver::CalculateSteerAngle() -> decltype(CalculateSteerAngle()) { return b3host::call_guest<decltype(CalculateSteerAngle())>(0x001450C0u, b3host::ptr_arg(this)); }   // CalculateSteerAngle__11CB3AIDriverFv
+inline auto b3gen_B3AIDriver_00145A10::CB3AIDriver::CheckForDrift() -> decltype(CheckForDrift()) { return b3host::guest_fn<decltype(CheckForDrift())(decltype(this)), 0x00145700u>::call(this); }   // CheckForDrift__11CB3AIDriverFv
+inline auto b3gen_B3AIDriver_00145A10::CB3AIDriver::GetCurrentMaxSpeed() -> decltype(GetCurrentMaxSpeed()) { return b3host::guest_fn<decltype(GetCurrentMaxSpeed())(decltype(this)), 0x001446B0u>::call(this); }   // GetCurrentMaxSpeed__11CB3AIDriverFv
+inline auto b3gen_B3AIDriver_00145A10::CB3AIDriver::GetCurrentMinSpeed() -> decltype(GetCurrentMinSpeed()) { return b3host::guest_fn<decltype(GetCurrentMinSpeed())(decltype(this)), 0x00144810u>::call(this); }   // GetCurrentMinSpeed__11CB3AIDriverFv
+inline auto b3gen_B3AIDriver_00145A10::CB3AIDriver::CalculateSteerAngle() -> decltype(CalculateSteerAngle()) { return b3host::guest_fn<decltype(CalculateSteerAngle())(decltype(this)), 0x001450C0u>::call(this); }   // CalculateSteerAngle__11CB3AIDriverFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIDriver_00145A10[] = {
-    B3_NATIVE_ROW("Update__11CB3AIDriverFv", 0x00145A10u, 764u, b3gen_00145A10, matched),
+    B3_NATIVE_ROW_D("Update__11CB3AIDriverFv", 0x00145A10u, 764u, b3gen_00145A10, matched, b3direct_00145A10, "G:V"),
 };

@@ -135,9 +135,10 @@ using namespace b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035D960(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::CGtSphereTree>()->Recompute(a0.cast<CGtSphereTreeSphere>()); }
+void b3direct_0035D960(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::CGtSphereTree>()->Recompute(a0.cast<CGtSphereTreeSphere>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::GtIntersection::IntersectSphere(GtMathPs2::CGtSphere p0, GtMathPs2::CGtSphere p1) -> decltype(IntersectSphere(p0, p1)) { return b3host::call_guest<decltype(IntersectSphere(p0, p1))>(0x002BF530u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtMathPs29CGtSphere
+inline auto b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::GtIntersection::IntersectSphere(GtMathPs2::CGtSphere p0, GtMathPs2::CGtSphere p1) -> decltype(IntersectSphere(p0, p1)) { return b3host::guest_fn<decltype(IntersectSphere(p0, p1))(decltype(p0), decltype(p1)), 0x002BF530u>::call(p0, p1); }   // IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtMathPs29CGtSphere
 static const bool b3reg_1_002BF530 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtSphere, GtMathPs2::CGtSphere) -> decltype(b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::GtIntersection::IntersectSphere(std::declval<GtMathPs2::CGtSphere>(), std::declval<GtMathPs2::CGtSphere>()))>(&b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::GtIntersection::IntersectSphere)), 0x002BF530u);   // native2: callback address

@@ -54,3 +54,4 @@ using namespace b3gen_B3SoundESMManager_002FAE90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002FAE90(b3host::gp<void> self, bool a0) { return b3host::gp<void>(self.cast<b3gen_B3SoundESMManager_002FAE90::CB3SoundESMManager>()->RequestESM(a0)); }
+const void* b3direct_002FAE90(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::hptr(self.cast<b3gen_B3SoundESMManager_002FAE90::CB3SoundESMManager>()->RequestESM(a0)); }

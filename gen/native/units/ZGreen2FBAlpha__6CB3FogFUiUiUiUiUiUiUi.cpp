@@ -117,9 +117,10 @@ using namespace b3gen_ZGreen2FBAlpha__6CB3FogFUiUiUiUiUiUiUi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002416E0(b3host::gp<void> self, unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, unsigned int a6) { self.cast<b3gen_ZGreen2FBAlpha__6CB3FogFUiUiUiUiUiUiUi::CB3Fog>()->ZGreen2FBAlpha(a0, a1, a2, a3, a4, a5, a6); }
+void b3direct_002416E0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); const unsigned int a6 = b3host::detail::from_image<unsigned int>(a6_d); self.cast<b3gen_ZGreen2FBAlpha__6CB3FogFUiUiUiUiUiUiUi::CB3Fog>()->ZGreen2FBAlpha(a0, a1, a2, a3, a4, a5, a6); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ZGreen2FBAlpha__6CB3FogFUiUiUiUiUiUiUi[] = {
-    B3_NATIVE_ROW("ZGreen2FBAlpha__6CB3FogFUiUiUiUiUiUiUi", 0x002416E0u, 728u, b3gen_002416E0, nonmatching),
+    B3_NATIVE_ROW_D("ZGreen2FBAlpha__6CB3FogFUiUiUiUiUiUiUi", 0x002416E0u, 728u, b3gen_002416E0, nonmatching, b3direct_002416E0, "GIIIIIII:V"),
 };

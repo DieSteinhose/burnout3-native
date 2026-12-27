@@ -65,3 +65,4 @@ using namespace b3gen_GtSoundManager_00385160;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00385160(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_GtSoundManager_00385160::CGtSoundManager>()->Construct(a0.cast<CGtSoundManagerConstructParams>()); }
+void b3direct_00385160(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_GtSoundManager_00385160::CGtSoundManager>()->Construct(a0.cast<CGtSoundManagerConstructParams>()); }

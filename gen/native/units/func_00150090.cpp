@@ -50,15 +50,16 @@ using namespace b3gen_func_00150090;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00150090(b3host::gp<void> a0) { return PrepareSound__13CB3NetworkCarFv(a0.cast<UnkStruct_00150090>()); }
 static const bool b3reg_0_00150090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00150090 *) -> decltype(PrepareSound__13CB3NetworkCarFv(std::declval<UnkStruct_00150090 *>()))>(&PrepareSound__13CB3NetworkCarFv)), 0x00150090u);   // native2: callback address
+std::uint64_t b3direct_00150090(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(PrepareSound__13CB3NetworkCarFv(a0.cast<UnkStruct_00150090>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00150090::UnkStruct_00150090_1::vfunc_8(b3host::ps2_ulong p0, int p1) -> decltype(vfunc_8(p0, p1)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1))>(this, offsetof(b3gen_func_00150090::UnkStruct_00150090_1, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x8
-inline auto CB3SoundRaceCarManager::RequestRaceCar(EB3RaceCarType p0) -> decltype(RequestRaceCar(p0)) { return b3host::call_guest<decltype(RequestRaceCar(p0))>(0x002EEFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RequestRaceCar__22CB3SoundRaceCarManagerF14EB3RaceCarType
+inline auto b3gen_func_00150090::UnkStruct_00150090_1::vfunc_8(b3host::ps2_ulong p0, int p1) -> decltype(vfunc_8(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_00150090::UnkStruct_00150090_1, b3_vptr), 0x8u, p0, p1); }   // T13 virtual, slot 0x8
+inline auto CB3SoundRaceCarManager::RequestRaceCar(EB3RaceCarType p0) -> decltype(RequestRaceCar(p0)) { return b3host::guest_fn<decltype(RequestRaceCar(p0))(decltype(this), decltype(p0)), 0x002EEFE0u>::call(this, p0); }   // RequestRaceCar__22CB3SoundRaceCarManagerF14EB3RaceCarType
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00150090[] = {
-    B3_NATIVE_ROW("PrepareSound__13CB3NetworkCarFv", 0x00150090u, 108u, b3gen_00150090, matched),
+    B3_NATIVE_ROW_D("PrepareSound__13CB3NetworkCarFv", 0x00150090u, 108u, b3gen_00150090, matched, b3direct_00150090, "P:I"),
 };

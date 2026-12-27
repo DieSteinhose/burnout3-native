@@ -87,9 +87,10 @@ using namespace b3gen_UpdateMaskCarChangeState__19CB3CarViewComponentFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00427AD0(b3host::gp<void> self, float a0) { self.cast<b3gen_UpdateMaskCarChangeState__19CB3CarViewComponentFf::CB3CarViewComponent>()->UpdateMaskCarChangeState(ps2f(a0)); }
+void b3direct_00427AD0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_UpdateMaskCarChangeState__19CB3CarViewComponentFf::CB3CarViewComponent>()->UpdateMaskCarChangeState(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateMaskCarChangeState__19CB3CarViewComponentFf[] = {
-    B3_NATIVE_ROW("UpdateMaskCarChangeState__19CB3CarViewComponentFf", 0x00427AD0u, 352u, b3gen_00427AD0, matched),
+    B3_NATIVE_ROW_D("UpdateMaskCarChangeState__19CB3CarViewComponentFf", 0x00427AD0u, 352u, b3gen_00427AD0, matched, b3direct_00427AD0, "GF:V"),
 };

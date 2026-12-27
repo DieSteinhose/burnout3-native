@@ -93,14 +93,15 @@ using namespace b3gen_ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathP
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00149C90(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, unsigned short a2, b3host::gp<void> a3) { self.cast<const b3gen_ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9_bd113006::CB3AITargetSpline>()->ClampToWithinDesiredLanes(*a0.cast<::GtMathPs2::CGtV3d>(), a1.cast<const CB3AILane>(), a2, a3.cast<GtMathPs2::CGtV3d>()); }
+void b3direct_00149C90(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned short a2 = b3host::detail::from_image<unsigned short>(a2_d); b3host::hp a3{a3_d}; self.cast<const b3gen_ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9_bd113006::CB3AITargetSpline>()->ClampToWithinDesiredLanes(*a0.cast<::GtMathPs2::CGtV3d>(), a1.cast<const CB3AILane>(), a2, a3.cast<GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9_bd113006::CB3AITarget::LaneIsUndesirable(b3gen_ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9_bd113006::CB3AILane const* p0, unsigned short p1) const -> decltype(LaneIsUndesirable(p0, p1)) { return b3host::call_guest<decltype(LaneIsUndesirable(p0, p1))>(0x0014A480u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // LaneIsUndesirable__11CB3AITargetCFPC9CB3AILaneUs
+inline auto b3gen_ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9_bd113006::CB3AITarget::LaneIsUndesirable(b3gen_ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9_bd113006::CB3AILane const* p0, unsigned short p1) const -> decltype(LaneIsUndesirable(p0, p1)) { return b3host::guest_fn<decltype(LaneIsUndesirable(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0014A480u>::call(this, p0, p1); }   // LaneIsUndesirable__11CB3AITargetCFPC9CB3AILaneUs
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9_bd113006[] = {
-    B3_NATIVE_ROW("ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9CB3AILaneUsPQ29GtMathPs26CGtV3d", 0x00149C90u, 496u, b3gen_00149C90, nonmatching),
+    B3_NATIVE_ROW_D("ClampToWithinDesiredLanes__17CB3AITargetSplineCFQ29GtMathPs26CGtV3dPC9CB3AILaneUsPQ29GtMathPs26CGtV3d", 0x00149C90u, 496u, b3gen_00149C90, nonmatching, b3direct_00149C90, "GPPIP:V"),
 };

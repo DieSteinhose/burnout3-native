@@ -54,7 +54,7 @@ extern "C" void func_001AAAD0(const CGtMatrix3x4 * src, unsigned char * a, unsig
         else if (m.mUp.X() < -1.0f) m.mUp.SetX(-1.0f);
         if (m.mUp.Y() > 1.0f) m.mUp.SetY(1.0f);
         else if (m.mUp.Y() < -1.0f) m.mUp.SetY(-1.0f);
-        p = func_0011E358(m.mUp.X(), m.mUp.Y());
+        p = b3host::Seq{m.mUp.Y(), m.mUp.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         y = 0.0f;
     } else {
         if (m.mUp.Z() > 1.0f) m.mUp.SetZ(1.0f);
@@ -65,8 +65,8 @@ extern "C" void func_001AAAD0(const CGtMatrix3x4 * src, unsigned char * a, unsig
         else if (m.mRight.Y() < -1.0f) m.mRight.SetY(-1.0f);
         if (m.mRight.X() > 1.0f) m.mRight.SetX(1.0f);
         else if (m.mRight.X() < -1.0f) m.mRight.SetX(-1.0f);
-        p = func_0011E358(m.mUp.Z(), m.mAt.Z());
-        y = func_0011E358(m.mRight.Y(), m.mRight.X());
+        p = b3host::Seq{m.mAt.Z(), m.mUp.Z()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+        y = b3host::Seq{m.mRight.X(), m.mRight.Y()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     }
     *a = func_001AAAD0_inl2(y);
     *b = func_001AAAD0_inl2(p);
@@ -80,9 +80,10 @@ using namespace b3gen_func_001AAAD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AAAD0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { func_001AAAD0(a0.cast<const CGtMatrix3x4>(), a1.cast<unsigned char>(), a2.cast<unsigned char>(), a3.cast<unsigned char>()); }
 static const bool b3reg_0_001AAAD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtMatrix3x4 *, unsigned char *, unsigned char *, unsigned char *) -> decltype(func_001AAAD0(std::declval<const CGtMatrix3x4 *>(), std::declval<unsigned char *>(), std::declval<unsigned char *>(), std::declval<unsigned char *>()))>(&func_001AAAD0)), 0x001AAAD0u);   // native2: callback address
+void b3direct_001AAAD0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; func_001AAAD0(a0.cast<const CGtMatrix3x4>(), a1.cast<unsigned char>(), a2.cast<unsigned char>(), a3.cast<unsigned char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001AAAD0[] = {
-    B3_NATIVE_ROW("func_001AAAD0", 0x001AAAD0u, 1328u, b3gen_001AAAD0, nonmatching),
+    B3_NATIVE_ROW_D("func_001AAAD0", 0x001AAAD0u, 1328u, b3gen_001AAAD0, nonmatching, b3direct_001AAAD0, "PPPP:V"),
 };

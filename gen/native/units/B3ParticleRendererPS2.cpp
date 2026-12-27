@@ -62,19 +62,25 @@ void CB3ParticleArray::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00254A80(b3host::gp<void> self) { self.cast<CB3ParticleRenderer>()->Construct(); }
+void b3direct_00254A80(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ParticleRenderer>()->Construct(); }
 void b3gen_00254F10(b3host::gp<void> self) { self.cast<CB3ParticleArray>()->Release(); }
+void b3direct_00254F10(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ParticleArray>()->Release(); }
 void b3gen_00254A50(b3host::gp<void> self, bool a0) { self.cast<CB3ParticleRenderer>()->BeginRender(a0); }
+void b3direct_00254A50(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<CB3ParticleRenderer>()->BeginRender(a0); }
 void b3gen_00254A70(b3host::gp<void> self) { self.cast<CB3ParticleRenderer>()->Destruct(); }
+void b3direct_00254A70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ParticleRenderer>()->Destruct(); }
 void b3gen_00254D40(b3host::gp<void> self, float a0) { self.cast<CB3ParticleArray>()->BeginUpdate(ps2f(a0)); }
+void b3direct_00254D40(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3ParticleArray>()->BeginUpdate(ps2f(a0)); }
 void b3gen_00255230(b3host::gp<void> self) { self.cast<CB3ParticleArray>()->Destruct(); }
+void b3direct_00255230(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ParticleArray>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ParticleRendererPS2[] = {
-    B3_NATIVE_ROW("Construct__19CB3ParticleRendererFv", 0x00254A80u, 8u, b3gen_00254A80, matched),
-    B3_NATIVE_ROW("Release__16CB3ParticleArrayFv", 0x00254F10u, 8u, b3gen_00254F10, matched),
-    B3_NATIVE_ROW("BeginRender__19CB3ParticleRendererFb", 0x00254A50u, 20u, b3gen_00254A50, matched),
-    B3_NATIVE_ROW("Destruct__19CB3ParticleRendererFv", 0x00254A70u, 8u, b3gen_00254A70, matched),
-    B3_NATIVE_ROW("BeginUpdate__16CB3ParticleArrayFf", 0x00254D40u, 8u, b3gen_00254D40, matched),
-    B3_NATIVE_ROW("Destruct__16CB3ParticleArrayFv", 0x00255230u, 8u, b3gen_00255230, matched),
+    B3_NATIVE_ROW_D("Construct__19CB3ParticleRendererFv", 0x00254A80u, 8u, b3gen_00254A80, matched, b3direct_00254A80, "P:V"),
+    B3_NATIVE_ROW_D("Release__16CB3ParticleArrayFv", 0x00254F10u, 8u, b3gen_00254F10, matched, b3direct_00254F10, "P:V"),
+    B3_NATIVE_ROW_D("BeginRender__19CB3ParticleRendererFb", 0x00254A50u, 20u, b3gen_00254A50, matched, b3direct_00254A50, "GI:V"),
+    B3_NATIVE_ROW_D("Destruct__19CB3ParticleRendererFv", 0x00254A70u, 8u, b3gen_00254A70, matched, b3direct_00254A70, "P:V"),
+    B3_NATIVE_ROW_D("BeginUpdate__16CB3ParticleArrayFf", 0x00254D40u, 8u, b3gen_00254D40, matched, b3direct_00254D40, "PF:V"),
+    B3_NATIVE_ROW_D("Destruct__16CB3ParticleArrayFv", 0x00255230u, 8u, b3gen_00255230, matched, b3direct_00255230, "P:V"),
 };

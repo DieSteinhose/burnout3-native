@@ -18,6 +18,7 @@
 //   b3vucheck_popcorn --capture <scene capture with the fx2 contact block> [--every n] [--dump n]
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -26,6 +27,7 @@
 #include <string>
 #include <vector>
 
+#include "b3host/ps2float_hw.h"
 #include "b3asset/export.h"
 #include "b3asset/popcornshade.h"
 #include "b3asset/trackshade.h"
@@ -37,6 +39,7 @@ using namespace b3asset;
 
 namespace {
 
+double g_model_us = 0;   // perffx: the time in the model's per-vertex calls (the B3_VU0_FLOAT=ref comparison)
 int g_dump = 0;
 std::uint32_t fbits(float f) { std::uint32_t v; std::memcpy(&v, &f, 4); return v; }
 float bitsf(std::uint32_t v) { float f; std::memcpy(&f, &v, 4); return f; }
@@ -120,12 +123,12 @@ bool check_frame(const VuMicroprogram& prog, const FrameIn& f) {
             if (!vif.run(e.data(), e.size(), on_kick, &err)) { std::fprintf(stderr, "VIF: %s\n", err.c_str()); return false; }
             if (!ok) return false;
             std::vector<PopcornParticle> parts, own;
-            popcorn_particles(su, blocks, b.blocks, vf05, parts);
+            { const auto mt0_ = std::chrono::steady_clock::now(); popcorn_particles(su, blocks, b.blocks, vf05, parts); g_model_us += std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - mt0_).count(); }
             popcorn_particles(su, blocks, b.blocks, nullptr, own);
             PopcornStState st_own = stf;
             std::vector<PopcornSprite> spr, spr_own;
             std::vector<int> culled;
-            popcorn_project(su, parts, stf, spr, &culled);
+            { const auto mt0_ = std::chrono::steady_clock::now(); popcorn_project(su, parts, stf, spr, &culled); g_model_us += std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - mt0_).count(); }
             popcorn_project(su, own, st_own, spr_own, nullptr);
             g_tot.particles += parts.size();
             g_tot.culled += culled.size();
@@ -390,6 +393,7 @@ int main(int argc, char** argv) {
                     (unsigned long long)kv.second.n, kv.second.max_err, (unsigned long long)kv.second.bad);
         bad += kv.second.bad;
     }
+    std::printf("model time: %.0f us (%s)\n", g_model_us, b3fp::vufast::kHw ? "hardware" : "ref");
     std::printf("%s\n", bad ? "MISMATCHES" : "ALL WITHIN TOLERANCE");
     return bad ? 1 : 0;
 }

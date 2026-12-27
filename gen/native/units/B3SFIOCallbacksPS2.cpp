@@ -160,38 +160,50 @@ int CB3SFIOCallbacks::SharedNetworkLoginUpdate(SLoginProcessE* p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00361050() { SFIOSetAttrCallback__16CB3SFIOCallbacksFiUi(); }
 static const bool b3reg_0_00361050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SFIOSetAttrCallback__16CB3SFIOCallbacksFiUi())>(&SFIOSetAttrCallback__16CB3SFIOCallbacksFiUi)), 0x00361050u);   // native2: callback address
+void b3direct_00361050() { SFIOSetAttrCallback__16CB3SFIOCallbacksFiUi(); }
 void b3gen_00361070() { func_00361070(); }
 static const bool b3reg_0_00361070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00361070())>(&func_00361070)), 0x00361070u);   // native2: callback address
+void b3direct_00361070() { func_00361070(); }
 void b3gen_00361090(int a0, int a1, int a2) { SFIOSeekCallback__16CB3SFIOCallbacksFii9SFIOSeekE(a0, a1, a2); }
 static const bool b3reg_0_00361090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int) -> decltype(SFIOSeekCallback__16CB3SFIOCallbacksFii9SFIOSeekE(std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&SFIOSeekCallback__16CB3SFIOCallbacksFii9SFIOSeekE)), 0x00361090u);   // native2: callback address
+void b3direct_00361090(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); SFIOSeekCallback__16CB3SFIOCallbacksFii9SFIOSeekE(a0, a1, a2); }
 void b3gen_003611C0(b3host::gp<void> self, int a0, b3host::gp<void> a1, unsigned int a2) { self.cast<CB3SFIOCallbacks>()->SFIOReadCallback(a0, a1.cast<void>(), a2); }
+void b3direct_003611C0(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); self.cast<CB3SFIOCallbacks>()->SFIOReadCallback(a0, a1.cast<void>(), a2); }
 void b3gen_00361220() { SFIODestroyCallback__16CB3SFIOCallbacksFPCc11SFIODeviceE(); }
 static const bool b3reg_0_00361220 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SFIODestroyCallback__16CB3SFIOCallbacksFPCc11SFIODeviceE())>(&SFIODestroyCallback__16CB3SFIOCallbacksFPCc11SFIODeviceE)), 0x00361220u);   // native2: callback address
+void b3direct_00361220() { SFIODestroyCallback__16CB3SFIOCallbacksFPCc11SFIODeviceE(); }
 void b3gen_00361240() { func_00361240(); }
 static const bool b3reg_0_00361240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00361240())>(&func_00361240)), 0x00361240u);   // native2: callback address
+void b3direct_00361240() { func_00361240(); }
 void b3gen_00361420() { SFIOUnMountCallback__16CB3SFIOCallbacksF11SFIODeviceE(); }
 static const bool b3reg_0_00361420 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SFIOUnMountCallback__16CB3SFIOCallbacksF11SFIODeviceE())>(&SFIOUnMountCallback__16CB3SFIOCallbacksF11SFIODeviceE)), 0x00361420u);   // native2: callback address
+void b3direct_00361420() { SFIOUnMountCallback__16CB3SFIOCallbacksF11SFIODeviceE(); }
 void b3gen_003614A0() { func_003614A0(); }
 static const bool b3reg_0_003614A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003614A0())>(&func_003614A0)), 0x003614A0u);   // native2: callback address
+void b3direct_003614A0() { func_003614A0(); }
 b3host::gp<void> b3gen_00361590(b3host::gp<void> self) { return b3host::gp<void>(self.cast<CB3SFIOCallbacks>()->GetSharedNetworkLoginPassword()); }
+const void* b3direct_00361590(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<CB3SFIOCallbacks>()->GetSharedNetworkLoginPassword()); }
 b3host::gp<void> b3gen_003615A0(b3host::gp<void> self) { return b3host::gp<void>(self.cast<CB3SFIOCallbacks>()->GetSharedNetworkLoginName()); }
+const void* b3direct_003615A0(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<CB3SFIOCallbacks>()->GetSharedNetworkLoginName()); }
 int b3gen_003615B0() { return func_003615B0(); }
 static const bool b3reg_0_003615B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003615B0())>(&func_003615B0)), 0x003615B0u);   // native2: callback address
+std::uint64_t b3direct_003615B0() { return b3host::detail::image_of<int>(static_cast<int>(func_003615B0())); }
 int b3gen_003615E0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3SFIOCallbacks>()->SharedNetworkLoginUpdate(a0.cast<SLoginProcessE>()); }
+std::uint64_t b3direct_003615E0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SFIOCallbacks>()->SharedNetworkLoginUpdate(a0.cast<SLoginProcessE>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SFIOCallbacksPS2[] = {
-    B3_NATIVE_ROW("SFIOSetAttrCallback__16CB3SFIOCallbacksFiUi", 0x00361050u, 20u, b3gen_00361050, matched),
-    B3_NATIVE_ROW("func_00361070", 0x00361070u, 20u, b3gen_00361070, matched),
-    B3_NATIVE_ROW("SFIOSeekCallback__16CB3SFIOCallbacksFii9SFIOSeekE", 0x00361090u, 28u, b3gen_00361090, matched),
-    B3_NATIVE_ROW("SFIOReadCallback__16CB3SFIOCallbacksFiPvUi", 0x003611C0u, 88u, b3gen_003611C0, matched),
-    B3_NATIVE_ROW("SFIODestroyCallback__16CB3SFIOCallbacksFPCc11SFIODeviceE", 0x00361220u, 20u, b3gen_00361220, matched),
-    B3_NATIVE_ROW("func_00361240", 0x00361240u, 20u, b3gen_00361240, matched),
-    B3_NATIVE_ROW("SFIOUnMountCallback__16CB3SFIOCallbacksF11SFIODeviceE", 0x00361420u, 20u, b3gen_00361420, matched),
-    B3_NATIVE_ROW("func_003614A0", 0x003614A0u, 28u, b3gen_003614A0, matched),
-    B3_NATIVE_ROW("GetSharedNetworkLoginPassword__16CB3SFIOCallbacksFv", 0x00361590u, 12u, b3gen_00361590, matched),
-    B3_NATIVE_ROW("GetSharedNetworkLoginName__16CB3SFIOCallbacksFv", 0x003615A0u, 12u, b3gen_003615A0, matched),
-    B3_NATIVE_ROW("func_003615B0", 0x003615B0u, 48u, b3gen_003615B0, matched),
-    B3_NATIVE_ROW("SharedNetworkLoginUpdate__16CB3SFIOCallbacksFP14SLoginProcessE", 0x003615E0u, 8u, b3gen_003615E0, matched),
+    B3_NATIVE_ROW_D("SFIOSetAttrCallback__16CB3SFIOCallbacksFiUi", 0x00361050u, 20u, b3gen_00361050, matched, b3direct_00361050, ":V"),
+    B3_NATIVE_ROW_D("func_00361070", 0x00361070u, 20u, b3gen_00361070, matched, b3direct_00361070, ":V"),
+    B3_NATIVE_ROW_D("SFIOSeekCallback__16CB3SFIOCallbacksFii9SFIOSeekE", 0x00361090u, 28u, b3gen_00361090, matched, b3direct_00361090, "III:V"),
+    B3_NATIVE_ROW_D("SFIOReadCallback__16CB3SFIOCallbacksFiPvUi", 0x003611C0u, 88u, b3gen_003611C0, matched, b3direct_003611C0, "PIGI:V"),
+    B3_NATIVE_ROW_D("SFIODestroyCallback__16CB3SFIOCallbacksFPCc11SFIODeviceE", 0x00361220u, 20u, b3gen_00361220, matched, b3direct_00361220, ":V"),
+    B3_NATIVE_ROW_D("func_00361240", 0x00361240u, 20u, b3gen_00361240, matched, b3direct_00361240, ":V"),
+    B3_NATIVE_ROW_D("SFIOUnMountCallback__16CB3SFIOCallbacksF11SFIODeviceE", 0x00361420u, 20u, b3gen_00361420, matched, b3direct_00361420, ":V"),
+    B3_NATIVE_ROW_D("func_003614A0", 0x003614A0u, 28u, b3gen_003614A0, matched, b3direct_003614A0, ":V"),
+    B3_NATIVE_ROW_D("GetSharedNetworkLoginPassword__16CB3SFIOCallbacksFv", 0x00361590u, 12u, b3gen_00361590, matched, b3direct_00361590, "G:P"),
+    B3_NATIVE_ROW_D("GetSharedNetworkLoginName__16CB3SFIOCallbacksFv", 0x003615A0u, 12u, b3gen_003615A0, matched, b3direct_003615A0, "G:P"),
+    B3_NATIVE_ROW_D("func_003615B0", 0x003615B0u, 48u, b3gen_003615B0, matched, b3direct_003615B0, ":I"),
+    B3_NATIVE_ROW_D("SharedNetworkLoginUpdate__16CB3SFIOCallbacksFP14SLoginProcessE", 0x003615E0u, 8u, b3gen_003615E0, matched, b3direct_003615E0, "PP:I"),
 };

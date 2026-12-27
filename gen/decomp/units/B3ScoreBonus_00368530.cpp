@@ -62,3 +62,4 @@ using namespace b3gen_B3ScoreBonus_00368530;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00368530(b3host::gp<void> a0, int a1) { OnCrashEscape__13CB3ScoreBonusFi(a0.cast<UnkStruct_00368530>(), a1); }
 static const bool b3reg_0_00368530 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00368530 *, int) -> decltype(OnCrashEscape__13CB3ScoreBonusFi(std::declval<UnkStruct_00368530 *>(), std::declval<int>()))>(&OnCrashEscape__13CB3ScoreBonusFi)), 0x00368530u);   // native2: callback address
+void b3direct_00368530(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); OnCrashEscape__13CB3ScoreBonusFi(a0.cast<UnkStruct_00368530>(), a1); }

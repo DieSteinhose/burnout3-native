@@ -150,10 +150,11 @@ using namespace b3gen_B3SoundESM_00287F20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00287F20(b3host::gp<void> self, b3host::gp<void> a0, float a1, float a2, float a3) { self.cast<b3gen_B3SoundESM_00287F20::CB3SoundESMHigh>()->Update(a0.cast<const CB3RaceCar>(), ps2f(a1), ps2f(a2), ps2f(a3)); }
+void b3direct_00287F20(const void* self_d, const void* a0_d, float a1, float a2, float a3) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundESM_00287F20::CB3SoundESMHigh>()->Update(a0.cast<const CB3RaceCar>(), ps2f(a1), ps2f(a2), ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundESM_00287F20::CB3SoundESMHigh::CalculateDoppler(b3gen_B3SoundESM_00287F20::CB3RaceCar const* p0, b3host::ps2f* p1, b3host::ps2f* p2) -> decltype(CalculateDoppler(p0, p1, p2)) { return b3host::call_guest<decltype(CalculateDoppler(p0, p1, p2))>(0x00287970u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CalculateDoppler__15CB3SoundESMHighFPC10CB3RaceCarPfPf
-inline auto b3gen_B3SoundESM_00287F20::CB3SoundESMHigh::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_B3SoundESM_00287F20::CB3SoundESMHigh, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto b3gen_B3SoundESM_00287F20::CB3SoundESMHigh::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_this<decltype(vfunc_18())>(this, offsetof(b3gen_B3SoundESM_00287F20::CB3SoundESMHigh, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3SoundESM_00287F20::CB3SoundESMHigh::CalculateDoppler(b3gen_B3SoundESM_00287F20::CB3RaceCar const* p0, b3host::ps2f* p1, b3host::ps2f* p2) -> decltype(CalculateDoppler(p0, p1, p2)) { return b3host::guest_fn<decltype(CalculateDoppler(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00287970u>::call(this, p0, p1, p2); }   // CalculateDoppler__15CB3SoundESMHighFPC10CB3RaceCarPfPf
+inline auto b3gen_B3SoundESM_00287F20::CB3SoundESMHigh::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3SoundESM_00287F20::CB3SoundESMHigh, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3SoundESM_00287F20::CB3SoundESMHigh::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_direct<decltype(vfunc_18()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3SoundESM_00287F20::CB3SoundESMHigh, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18

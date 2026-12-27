@@ -78,3 +78,4 @@ using namespace b3gen_WorldSafeBodyTranslations__17CB3PhysicsManagerFP16CB3Colli
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B3B40(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<b3gen_WorldSafeBodyTranslations__17CB3PhysicsManagerFP16CB3CollidingPairPQ29_7de97877::CB3PhysicsManager>()->WorldSafeBodyTranslations(a0.cast<CB3CollidingPair>(), a1.cast<CGtV3d>(), a2.cast<CGtV3d>()); }
+void b3direct_001B3B40(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_WorldSafeBodyTranslations__17CB3PhysicsManagerFP16CB3CollidingPairPQ29_7de97877::CB3PhysicsManager>()->WorldSafeBodyTranslations(a0.cast<CB3CollidingPair>(), a1.cast<CGtV3d>(), a2.cast<CGtV3d>()); }

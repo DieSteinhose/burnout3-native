@@ -113,8 +113,7 @@ bool CB3HeadingComponent::Prepare(EHeadingType type)
         break;
     case 4:
         field_14 = scene->ConstructObject(field_8 + 2, root);
-        CGt2dObjectImage_Prepare(field_14, CGtV2d(0.0f, -152.0f + yoff), CGtV2d(0.0f, 0.0f), CGtV2d(320.0f, 80.0f),
-                                 mgr->field_110, D_01EA46B0[2], D_01EA4790.uv, D_01EA4798.uv, 0);
+        b3host::Seq{D_01EA4798.uv, D_01EA4790.uv, D_01EA46B0[2], mgr->field_110, CGtV2d(320.0f, 80.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, -152.0f + yoff), field_14}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), 0); });
         break;
     case 0:
     case 1:
@@ -131,7 +130,7 @@ bool CB3HeadingComponent::Prepare(EHeadingType type)
         if (id != 10) {
             field_14 = scene->ConstructObject(field_8 + 2, root);
             const unsigned short *text = D_0051BA48.strings.GetString(id);
-            func_00447E50(field_14, CGtV2d(30.0f, -158.0f + yoff), CGtV2d(0.0f, 0.0f), text, 60.0f, 384.0f);
+            b3host::Seq{text, CGtV2d(0.0f, 0.0f), CGtV2d(30.0f, -158.0f + yoff), field_14}([&](auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00447E50(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), 60.0f, 384.0f); });
         }
         break;
     }
@@ -141,9 +140,7 @@ bool CB3HeadingComponent::Prepare(EHeadingType type)
     case 9: {
         int icon = kan8HeadingAwardIconImages[type - 6];
         field_14 = scene->ConstructObject(field_8 + 2, root);
-        CGt2dObjectImage_Prepare(field_14, CGtV2d(30.0f, 22.0f), CGtV2d(0.0f, 0.0f), CGtV2d(100.0f, 100.0f),
-                                 mgr->field_110, D_01EA46B0[icon],
-                                 D_01EA4790.uv, D_01EA4798.uv, 0);
+        b3host::Seq{D_01EA4798.uv, D_01EA4790.uv, D_01EA46B0[icon], mgr->field_110, CGtV2d(100.0f, 100.0f), CGtV2d(0.0f, 0.0f), CGtV2d(30.0f, 22.0f), field_14}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7), 0); });
         break;
     }
     }
@@ -152,14 +149,15 @@ bool CB3HeadingComponent::Prepare(EHeadingType type)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00319E80(b3host::gp<void> self, int a0) { return self.cast<CB3HeadingComponent>()->Prepare(static_cast<CB3HeadingComponent::EHeadingType>(a0)); }
+std::uint64_t b3direct_00319E80(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3HeadingComponent>()->Prepare(static_cast<CB3HeadingComponent::EHeadingType>(a0)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3Strings::GetString(int p0) -> decltype(GetString(p0)) { return b3host::call_guest<decltype(GetString(p0))>(0x00271A00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // func_00271A00
+inline auto CB3Strings::GetString(int p0) -> decltype(GetString(p0)) { return b3host::guest_fn<decltype(GetString(p0))(decltype(this), decltype(p0)), 0x00271A00u>::call(this, p0); }   // func_00271A00
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HeadingComponent_00319E80[] = {
-    B3_NATIVE_ROW("Prepare__19CB3HeadingComponentFQ219CB3HeadingComponent12EHeadingType", 0x00319E80u, 1144u, b3gen_00319E80, matched),
+    B3_NATIVE_ROW_D("Prepare__19CB3HeadingComponentFQ219CB3HeadingComponent12EHeadingType", 0x00319E80u, 1144u, b3gen_00319E80, matched, b3direct_00319E80, "GI:I"),
 };

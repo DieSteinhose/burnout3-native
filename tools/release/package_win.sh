@@ -1,11 +1,11 @@
 #!/bin/bash
-# package_win.sh -- the Windows test build for testers, as one zip (WSL):
+# package_win.sh -- the Windows package, as one zip (WSL):
 #   burnout3-native-<version>-win64.zip under $REL (default $WIN/release, outside the repo) holding
 #     burnout3-native-<version>-win64/
 #       Burnout3Launcher.exe  native_play.exe  b3render.dll  SDL3.dll  b3-icon.png  b3modtool.exe  mod-catalogue.ini
 #       Blender add-on/  b3_car_tools.zip (the Blender add-on for car mods, a front end on b3modtool:
 #                        tools/blender/make_addon_zip.py; not to be unzipped) and README.txt (README-blender-addon.txt)
-#       README-TESTERS.txt  KNOWN-ISSUES.txt  VERSION.txt  WHATS-NEW.md (docs/release/notes-<version>.md)  WHATS-NEW/ (the earlier ones)
+#       README.txt  KNOWN-ISSUES.txt  VERSION.txt  WHATS-NEW.md (docs/release/notes-<version>.md)  WHATS-NEW/ (the earlier ones)
 #       LICENSES/  (THIRD-PARTY-NOTICES.txt and the license texts: SDL3, zlib, stb_truetype, the decoders, Lua, libchdr
 #                  with LZMA SDK / miniz / zstd, MinGW-w64, GCC runtime)
 #   No developer tools (b3view, b3replay, b3assetdump, gameview_replay, native_boot), no game data, no saves.
@@ -19,7 +19,7 @@
 #                                             here with the toolchain's strip.exe (SDL3.dll is left as shipped)
 # The version is the one compiled into native_play.exe (tools/release/version_info.sh's string); the zip is named
 # after it. A crash report's offsets (native_play's "#k +0x..." lines) need the unstripped build of the same commit:
-# keep it (or rebuild that commit) when a tester sends one.
+# keep it (or rebuild that commit) when a player sends one.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PORT=$(cd "$HERE/../.." && pwd)
@@ -33,7 +33,22 @@ die() { echo "package_win: $*" >&2; exit 1; }
 (cd "$TC" && sha256sum --quiet -c "$PORT/tools/toolchain/toolchain.sha256") || die "toolchain does not match toolchain.sha256"
 if [ -z "${OUT:-}" ]; then
     OUT=$WIN/release-build
-    echo "package_win: building into $OUT (tools/native/build_win.sh RENDER=1 STRIP=1) ..."
+    # r7 (docs/pgo.md): native_play.exe profile-guided, without LTO (MinGW's LTO fails the cross-build check).
+    # PGO_DIR=<the profile folder as Windows sees it, C:/...>; PGO_TRAIN=1 makes it first: an instrumented build into
+    # $OUT, trained on this PC through race_check's Windows path (B3_GAME_DIR, SAVES); NO_PGO=1: a build without one
+    if [ "${NO_PGO:-0}" != 1 ]; then
+        [ -n "${PGO_DIR:-}" ] || die "PGO_DIR=<a Windows profile folder, C:/...> (PGO_TRAIN=1 to make it now; NO_PGO=1: none)"
+        PGOW=$(wslpath -u "$PGO_DIR")
+        if [ "${PGO_TRAIN:-0}" = 1 ]; then
+            echo "package_win: training the profile into $PGO_DIR (an instrumented build, then three sessions offscreen) ..."
+            OUT="$OUT" RENDER=1 PGO=gen PGO_DIR="$PGO_DIR" "$PORT/tools/native/build_win.sh" || die "the instrumented build failed"
+            "$PORT/tools/native/pgo_train.sh" "$OUT/native_play.exe" "$PGOW" "$OUT/pgo_train" || die "the training failed"
+        fi
+        # (the compiler keeps each object's path below PGO_DIR: C~/Users/.../release-build/stage/*.gcda)
+        [ -n "$(find "$PGOW" -name '*.gcda' -print -quit 2>/dev/null)" ] || die "no profile in $PGO_DIR (PGO_TRAIN=1 to make it)"
+        export PGO=use PGO_DIR
+    fi
+    echo "package_win: building into $OUT (tools/native/build_win.sh RENDER=1 STRIP=1${PGO:+ PGO=$PGO}) ..."
     OUT="$OUT" RENDER=1 STRIP=1 "$PORT/tools/native/build_win.sh"
 fi
 FILES=(Burnout3Launcher.exe native_play.exe b3render.dll SDL3.dll b3-icon.png b3modtool.exe mod-catalogue.ini)   # b3modtool: the mod kit's asset tool (docs/modding/b3modtool.md); getmods: the GET MODS list
@@ -63,9 +78,12 @@ ST=$REL/stage/$NAME
 python3 -I -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$REL/stage"
 mkdir -p "$ST/LICENSES"
 for f in "${FILES[@]}"; do cp "$OUT/$f" "$ST/"; done
+# jpdisc: the launcher's Japanese face (Noto Sans JP, a JIS X 0208 subset, SIL OFL 1.1) with its licence beside it
+mkdir -p "$ST/fonts" && cp "$PORT/assets/fonts/NotoSansJP-JIS0208.otf" "$PORT/assets/fonts/OFL.txt" "$ST/fonts/"
 mkdir -p "$ST/Blender add-on"   # (in a folder with its README: players unzipped the zip beside the game)
 python3 -I "$PORT/tools/blender/make_addon_zip.py" "$ST/Blender add-on/b3_car_tools.zip" > /dev/null || die "make_addon_zip failed"   # blender1
-cp -r "$PORT/lights" "$ST/lights"   # nightlights2: the port's night lights files (<region>/<place>.lights, docs/modding/night-lights.md)
+# lightsbake: no lights folder in the package -- the port's night lights are built into the renderer (src/b3replay/lights_baked.h);
+# a lights folder beside the program replaces them (the lights editor's way to try its files in the game)
 
 # strip the port's own programs (a no-op on a STRIP=1 build) with the toolchain's strip.exe, through cmd.exe as the
 # build scripts run the toolchain
@@ -83,7 +101,7 @@ SDLV=$(sed -n 's/^Version: *//p' "$SDL/lib/pkgconfig/sdl3.pc" 2>/dev/null | head
 text() {   # text <source> <dest>
     sed -e "s/@VERSION@/$VER/g" -e "s/@SDL_VERSION@/${SDLV:-3}/g" -e 's/$/\r/' "$1" > "$2"
 }
-text "$HERE/README-TESTERS.txt" "$ST/README-TESTERS.txt"
+text "$HERE/README.txt" "$ST/README.txt"
 text "$HERE/KNOWN-ISSUES.txt" "$ST/KNOWN-ISSUES.txt"
 text "$HERE/README-blender-addon.txt" "$ST/Blender add-on/README.txt"
 # whatsnew: this version's release notes, read by the launcher's WHAT'S NEW page (none: it links GitHub's releases)
@@ -98,7 +116,7 @@ for n in "$PORT"/docs/release/notes-*.md; do
     cp "$n" "$ST/WHATS-NEW/"; chmod 644 "$ST/WHATS-NEW/$(basename "$n")"
 done
 text "$HERE/THIRD-PARTY-NOTICES.txt" "$ST/LICENSES/THIRD-PARTY-NOTICES.txt"
-printf 'Burnout 3 native port %s\r\ntest build for Windows (64-bit), packaged %s\r\n' "$VER" "$(date -u +%Y-%m-%d)" > "$ST/VERSION.txt"
+printf 'Burnout 3 native port %s\r\nfor Windows (64-bit), packaged %s\r\n' "$VER" "$(date -u +%Y-%m-%d)" > "$ST/VERSION.txt"
 L=$TC/share/licenses
 lic() { [ -f "$1" ] || die "no license file $1"; sed 's/$/\r/' "$1" > "$ST/LICENSES/$2"; }
 lic "$SDL/share/licenses/SDL3/LICENSE.txt" SDL3-LICENSE.txt
@@ -115,11 +133,13 @@ lic "$PORT/src/native/third_party/LICENSE-dr_libs.txt" dr_libs-LICENSE.txt
 lic "$PORT/src/native/third_party/LICENSE-minimp3.txt" minimp3-LICENSE.txt
 lic "$PORT/src/native/third_party/LICENSE-stb_vorbis.txt" stb_vorbis-LICENSE.txt
 lic "$PORT/src/third_party/lua-5.4.9/LICENSE.txt" Lua-LICENSE.txt   # lua6: script mods (src/native/script_mods.h)
+lic "$PORT/src/third_party/monocypher-4.0.3/LICENCE.md" Monocypher-LICENSE.txt   # netstack: online's encryption, the signatures
 # chd1: .chd disc images (src/native/third_party/libchdr: libchdr and the LZMA SDK, miniz and zstd decoders in it)
 lic "$PORT/src/native/third_party/libchdr/LICENSE-libchdr.txt" libchdr-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-lzma.txt" lzma-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-miniz.txt" miniz-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-zstd.txt" zstd-LICENSE.txt
+lic "$PORT/assets/fonts/OFL.txt" NotoSansJP-OFL.txt   # jpdisc
 
 # ---- privacy: no trace of the build machine's user (its account name or home folder) in anything packaged ----
 privacy_scan() {   # $1: the staged folder

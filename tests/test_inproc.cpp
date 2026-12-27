@@ -13,6 +13,7 @@
 
 #include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
 #include <filesystem>
 #include <chrono>
@@ -253,6 +254,82 @@ TEST(shot_hold_bounded_by_bytes) {
     b3replay::Tick t;
     t.vehicles.resize(70);   // TRAFFIC Extreme's ~70 vehicles: ~0.3 MB
     CHECK(F::tick_bytes(t) >= 70 * sizeof(b3replay::Vehicle) && F::tick_bytes(t) < 400000);
+}
+
+// feedbudget (live.h): the window's drain stops at the frame's budget after its least records, unless the record just
+// decoded is older than max_age (far behind: it decodes on); no budget (the offscreen path): never
+// shothold: a shot asked while the game runs holds the feed from the moment it is asked (the trim's hold: the earliest
+// pending shot less kPendingBack, released once drawn; several at once and the same poll twice)
+TEST(pending_shot_hold) {
+    namespace R = b3replay;
+    const std::uint32_t none = 0xFFFFFFFFu;
+    CHECK(R::pending_shot_hold() == none);
+    R::pending_shot_add(11400);
+    CHECK(R::pending_shot_hold() == 11400 - R::kPendingBack);
+    R::pending_shot_add(12200);
+    R::pending_shot_add(11400);                                  // (the same poll twice: two shots)
+    CHECK(R::pending_shot_hold() == 11400 - R::kPendingBack);
+    R::pending_shot_done(11400);
+    CHECK(R::pending_shot_hold() == 11400 - R::kPendingBack);   // (one of the two still pending)
+    R::pending_shot_done(11400);
+    CHECK(R::pending_shot_hold() == 12200 - R::kPendingBack);
+    R::pending_shot_done(999);                                   // (never asked: nothing changes)
+    CHECK(R::pending_shot_hold() == 12200 - R::kPendingBack);
+    R::pending_shot_add(100);                                    // (before kPendingBack: from the start)
+    CHECK(R::pending_shot_hold() == 0);
+    R::pending_shot_done(100);
+    R::pending_shot_done(12200);
+    CHECK(R::pending_shot_hold() == none);
+    // a pending hold keeps a front-end tick past the window as the runner's own hold keeps a race tick (the same rule)
+    CHECK(R::LiveFeed::hold_keeps(11200, 11400 - R::kPendingBack, 2000, std::size_t(1) << 20));
+}
+
+TEST(feed_budget_rule) {
+    using F = b3replay::LiveFeed;
+    F::Budget b;
+    b.until_ns = 1000;
+    b.min_records = 2;
+    b.max_age_ns = 500;
+    CHECK(!F::budget_spent(F::Budget{}, 1000, 5000, 4900));   // no budget: the whole queue
+    CHECK(!F::budget_spent(b, 1, 2000, 1900));                // fewer than the least records
+    CHECK(!F::budget_spent(b, 5, 999, 900));                  // the budget not spent
+    CHECK(F::budget_spent(b, 2, 1000, 900));                  // spent, the record fresh: the rest next frame
+    CHECK(!F::budget_spent(b, 9, 2000, 1400));                // spent, but the record 600 old: decodes on
+    CHECK(F::budget_spent(b, 9, 2000, 1600));
+    CHECK(F::budget_spent(b, 9, 2000, 2100));                 // (a stamp after now: fresh)
+}
+
+// feedbudget: a budgeted drain takes the records in order over several drains and ends with the same ticks
+TEST(inproc_feed_budget_same_ticks) {
+    const auto recs = read_records();
+    if (recs.size() < 5000) { std::printf("  (skipped: %s not readable)\n", kCapture); return; }
+    b3replay::Capture ref;
+    std::string err;
+    CHECK(ref.load(kCapture, &err, false));
+    b3live::Inproc q(512ull << 20);
+    b3replay::LiveFeed feed("inproc-budget");
+    feed.inproc = &q;
+    feed.verify = &ref;
+    for (std::size_t i = 0; i < ref.ticks.size(); ++i) feed.verify_index[ref.ticks[i].poll] = i;
+    Producer p(q);
+    for (const auto& r : recs) p.poll(r);   // the whole session queued (a backlog far past any frame's budget)
+    q.close();
+    int drains = 0, most = 0;
+    while (feed.state() != b3replay::LiveFeed::State::kEnded && drains < 1000000) {
+        b3replay::LiveFeed::Budget b;
+        b.until_ns = b3live::now_ns();   // spent at once: the least records a drain
+        b.min_records = 3;
+        b.max_age_ns = ~std::uint64_t(0) >> 1;
+        most = std::max(most, feed.drain(b));
+        ++drains;
+    }
+    std::printf("  %llu records in %d drains (at most %d a drain), %llu identical, %llu budget stops\n", static_cast<unsigned long long>(feed.records), drains,
+                most, static_cast<unsigned long long>(feed.verified), static_cast<unsigned long long>(feed.budget_stops));
+    CHECK(feed.state() == b3replay::LiveFeed::State::kEnded);
+    CHECK(most == 3);
+    CHECK(feed.records == recs.size() && feed.verified == recs.size() && feed.verify_differ == 0 && feed.verify_missing == 0);
+    CHECK(drains >= int(recs.size() / 3));
+    CHECK(feed.budget_stops > 0 && feed.budget_left_max > 0);
 }
 
 TEST_MAIN("test_inproc")

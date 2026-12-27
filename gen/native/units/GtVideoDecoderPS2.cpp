@@ -95,18 +95,22 @@ using namespace b3gen_GtVideoDecoderPS2;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00325990(b3host::gp<void> a0) { Construct__15CGtVideoDecoderFv(a0.cast<UnkStruct_00325990>()); }
 static const bool b3reg_0_00325990 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00325990 *) -> decltype(Construct__15CGtVideoDecoderFv(std::declval<UnkStruct_00325990 *>()))>(&Construct__15CGtVideoDecoderFv)), 0x00325990u);   // native2: callback address
+void b3direct_00325990(const void* a0_d) { b3host::hp a0{a0_d}; Construct__15CGtVideoDecoderFv(a0.cast<UnkStruct_00325990>()); }
 void b3gen_00324ED0(b3host::gp<void> a0) { func_00324ED0(a0.cast<UnkStruct_00324ED0>()); }
 static const bool b3reg_0_00324ED0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00324ED0 *) -> decltype(func_00324ED0(std::declval<UnkStruct_00324ED0 *>()))>(&func_00324ED0)), 0x00324ED0u);   // native2: callback address
+void b3direct_00324ED0(const void* a0_d) { b3host::hp a0{a0_d}; func_00324ED0(a0.cast<UnkStruct_00324ED0>()); }
 unsigned char b3gen_00324EE0(b3host::gp<void> a0) { return func_00324EE0(a0.cast<UnkStruct_00324EE0>()); }
 static const bool b3reg_0_00324EE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00324EE0 *) -> decltype(func_00324EE0(std::declval<UnkStruct_00324EE0 *>()))>(&func_00324EE0)), 0x00324EE0u);   // native2: callback address
+std::uint64_t b3direct_00324EE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(func_00324EE0(a0.cast<UnkStruct_00324EE0>()))); }
 float b3gen_00324EF0(b3host::gp<void> a0) { return static_cast<float>(func_00324EF0(a0.cast<UnkStruct_00324EF0>())); }
 static const bool b3reg_0_00324EF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00324EF0 *) -> decltype(func_00324EF0(std::declval<UnkStruct_00324EF0 *>()))>(&func_00324EF0)), 0x00324EF0u);   // native2: callback address
+float b3direct_00324EF0(const void* a0_d) { b3host::hp a0{a0_d}; return static_cast<float>(func_00324EF0(a0.cast<UnkStruct_00324EF0>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtVideoDecoderPS2[] = {
-    B3_NATIVE_ROW("Construct__15CGtVideoDecoderFv", 0x00325990u, 76u, b3gen_00325990, matched),
-    B3_NATIVE_ROW("func_00324ED0", 0x00324ED0u, 12u, b3gen_00324ED0, matched),
-    B3_NATIVE_ROW("func_00324EE0", 0x00324EE0u, 8u, b3gen_00324EE0, matched),
-    B3_NATIVE_ROW("func_00324EF0", 0x00324EF0u, 20u, b3gen_00324EF0, matched),
+    B3_NATIVE_ROW_D("Construct__15CGtVideoDecoderFv", 0x00325990u, 76u, b3gen_00325990, matched, b3direct_00325990, "P:V"),
+    B3_NATIVE_ROW_D("func_00324ED0", 0x00324ED0u, 12u, b3gen_00324ED0, matched, b3direct_00324ED0, "P:V"),
+    B3_NATIVE_ROW_D("func_00324EE0", 0x00324EE0u, 8u, b3gen_00324EE0, matched, b3direct_00324EE0, "P:I"),
+    B3_NATIVE_ROW_D("func_00324EF0", 0x00324EF0u, 20u, b3gen_00324EF0, matched, b3direct_00324EF0, "P:F"),
 };

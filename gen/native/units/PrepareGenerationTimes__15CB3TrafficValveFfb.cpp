@@ -89,9 +89,10 @@ using namespace b3gen_PrepareGenerationTimes__15CB3TrafficValveFfb;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00268270(b3host::gp<void> self, float a0, bool a1) { self.cast<b3gen_PrepareGenerationTimes__15CB3TrafficValveFfb::CB3TrafficValve>()->PrepareGenerationTimes(ps2f(a0), a1); }
+void b3direct_00268270(const void* self_d, float a0, std::uint64_t a1_d) { b3host::hp self{self_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_PrepareGenerationTimes__15CB3TrafficValveFfb::CB3TrafficValve>()->PrepareGenerationTimes(ps2f(a0), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PrepareGenerationTimes__15CB3TrafficValveFfb[] = {
-    B3_NATIVE_ROW("PrepareGenerationTimes__15CB3TrafficValveFfb", 0x00268270u, 532u, b3gen_00268270, nonmatching),
+    B3_NATIVE_ROW_D("PrepareGenerationTimes__15CB3TrafficValveFfb", 0x00268270u, 532u, b3gen_00268270, nonmatching, b3direct_00268270, "GFI:V"),
 };

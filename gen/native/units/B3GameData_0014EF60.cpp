@@ -69,7 +69,7 @@ extern "C" void Update__12CB3CrashRampFPfPfi(void *, ps2f*, ps2f*, int);
 // 0x0014EF60
 void CB3GameData::Update()
 {
-    UnkStruct_0014EF60_2 local;  // [G] the frame's one local (size: up to the frame top)
+    b3host::GuestLocal<UnkStruct_0014EF60_2> b3_esc_local; UnkStruct_0014EF60_2 &local = *b3_esc_local; /* decomp2host T31: escapes into guest memory */  // [G] the frame's one local (size: up to the frame top)
     if (field_56C == 0) return;
     int t0 = D_0064D37C.field_0;
     local.field_4 = 20.0f;
@@ -91,9 +91,10 @@ using namespace b3gen_B3GameData_0014EF60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014EF60(b3host::gp<void> self) { self.cast<b3gen_B3GameData_0014EF60::CB3GameData>()->Update(); }
+void b3direct_0014EF60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3GameData_0014EF60::CB3GameData>()->Update(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GameData_0014EF60[] = {
-    B3_NATIVE_ROW("Update__11CB3GameDataFv", 0x0014EF60u, 240u, b3gen_0014EF60, matched),
+    B3_NATIVE_ROW_D("Update__11CB3GameDataFv", 0x0014EF60u, 240u, b3gen_0014EF60, matched, b3direct_0014EF60, "G:V"),
 };

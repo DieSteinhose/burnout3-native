@@ -66,5 +66,7 @@ using namespace b3gen_B3ScrapeSystem;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00375D90(b3host::gp<void> a0) { return Prepare__15CB3ScrapeSystemFv(a0.cast<UnkStruct_00375D90>()); }
 static const bool b3reg_0_00375D90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00375D90 *) -> decltype(Prepare__15CB3ScrapeSystemFv(std::declval<UnkStruct_00375D90 *>()))>(&Prepare__15CB3ScrapeSystemFv)), 0x00375D90u);   // native2: callback address
+std::uint64_t b3direct_00375D90(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__15CB3ScrapeSystemFv(a0.cast<UnkStruct_00375D90>()))); }
 void b3gen_00375D80(b3host::gp<void> a0) { func_00375D80(a0.cast<void>()); }
 static const bool b3reg_0_00375D80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00375D80(std::declval<void *>()))>(&func_00375D80)), 0x00375D80u);   // native2: callback address
+void b3direct_00375D80(const void* a0_d) { b3host::hp a0{a0_d}; func_00375D80(a0.cast<void>()); }

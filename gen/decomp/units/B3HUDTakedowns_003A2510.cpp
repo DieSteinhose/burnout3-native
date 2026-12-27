@@ -51,8 +51,9 @@ void CB3HUDTakedowns::Update(ps2f p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A2510(b3host::gp<void> self, float a0) { self.cast<CB3HUDTakedowns>()->Update(ps2f(a0)); }
+void b3direct_003A2510(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3HUDTakedowns>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3HUDTakedowns::PrepareTakedownsObjects() -> decltype(PrepareTakedownsObjects()) { return b3host::call_guest<decltype(PrepareTakedownsObjects())>(0x003A21C0u, b3host::ptr_arg(this)); }   // PrepareTakedownsObjects__15CB3HUDTakedownsFv
+inline auto CB3HUDTakedowns::PrepareTakedownsObjects() -> decltype(PrepareTakedownsObjects()) { return b3host::guest_fn<decltype(PrepareTakedownsObjects())(decltype(this)), 0x003A21C0u>::call(this); }   // PrepareTakedownsObjects__15CB3HUDTakedownsFv

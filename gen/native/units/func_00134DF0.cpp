@@ -138,15 +138,16 @@ using namespace b3gen_func_00134DF0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00134DF0(b3host::gp<void> a0) { func_00134DF0(a0.cast<UnkStruct_00134DF0>()); }
 static const bool b3reg_0_00134DF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00134DF0 *) -> decltype(func_00134DF0(std::declval<UnkStruct_00134DF0 *>()))>(&func_00134DF0)), 0x00134DF0u);   // native2: callback address
+void b3direct_00134DF0(const void* a0_d) { b3host::hp a0{a0_d}; func_00134DF0(a0.cast<UnkStruct_00134DF0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3Strings::GetString(int p0) -> decltype(GetString(p0)) { return b3host::call_guest<decltype(GetString(p0))>(0x00271A00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // func_00271A00
-inline auto b3gen_func_00134DF0::UnkStruct_00134DF0_ui::vfunc_C0() -> decltype(vfunc_C0()) { return b3host::vcall_this<decltype(vfunc_C0())>(this, offsetof(b3gen_func_00134DF0::UnkStruct_00134DF0_ui, b3_vptr), 0xC0u); }   // T13 virtual, slot 0xC0
+inline auto CB3Strings::GetString(int p0) -> decltype(GetString(p0)) { return b3host::guest_fn<decltype(GetString(p0))(decltype(this), decltype(p0)), 0x00271A00u>::call(this, p0); }   // func_00271A00
+inline auto b3gen_func_00134DF0::UnkStruct_00134DF0_ui::vfunc_C0() -> decltype(vfunc_C0()) { return b3host::vcall_direct<decltype(vfunc_C0()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00134DF0::UnkStruct_00134DF0_ui, b3_vptr), 0xC0u); }   // T13 virtual, slot 0xC0
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00134DF0[] = {
-    B3_NATIVE_ROW("func_00134DF0", 0x00134DF0u, 884u, b3gen_00134DF0, nonmatching),
+    B3_NATIVE_ROW_D("func_00134DF0", 0x00134DF0u, 884u, b3gen_00134DF0, nonmatching, b3direct_00134DF0, "P:V"),
 };

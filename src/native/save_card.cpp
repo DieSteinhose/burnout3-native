@@ -58,6 +58,9 @@ constexpr std::size_t kEntryBytes = 512, kEntriesInCluster = kClusterSize / kEnt
 constexpr std::uint16_t kExists = 0x8000, kIsFile = 0x0010, kIsDir = 0x0020, kRootParentMode = 0xA426;
 constexpr std::int64_t kJapan = 9 * 3600;
 
+std::uint32_t rd32(const std::uint8_t* p) {
+    return std::uint32_t(p[0]) | std::uint32_t(p[1]) << 8 | std::uint32_t(p[2]) << 16 | std::uint32_t(p[3]) << 24;
+}
 void le16(std::uint8_t* p, std::uint32_t v) {
     p[0] = static_cast<std::uint8_t>(v);
     p[1] = static_cast<std::uint8_t>(v >> 8);
@@ -475,6 +478,22 @@ bool SaveCard::erase_block(std::uint32_t block) {
     dirty_ = true;
     if (std::getenv("B3NATIVE_CARD_TRACE")) std::fprintf(stderr, "[save-card] erase block %u (slot %d)\n", block, *slot_);
     return true;
+}
+
+// batch B (B1): libmc2's free space (its card information's free clusters) for an image of this format: the FAT's free
+// allocatable clusters less the clusters an empty card already lacks (8135 allocatable, 8000 reported on an empty card)
+std::uint32_t card_free_kb(const std::vector<std::uint8_t>& image) {
+    auto free_in = [](const std::vector<std::uint8_t>& img) {
+        if (img.size() < (kFirstFat + kFatClusters) * kClusterSize) return 0u;
+        const std::uint8_t* fat = img.data() + kFirstFat * kClusterSize;
+        std::uint32_t n = 0;
+        for (std::uint32_t c = 0; c < kAllocatable; ++c)
+            if (rd32(fat + 4 * c) == kFree) ++n;
+        return n;
+    };
+    static const std::uint32_t reserve = [&] { const std::uint32_t e = free_in(build_card_image({})); return e > 8000 ? e - 8000 : 0u; }();
+    const std::uint32_t f = free_in(image);
+    return f > reserve ? f - reserve : 0;
 }
 
 }  // namespace b3native::save

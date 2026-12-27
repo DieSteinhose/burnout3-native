@@ -46,9 +46,10 @@ using namespace b3gen_B3CrashScore_003CD430;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003CD430(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, bool a3, int a4) { HandleCrashTrafficCar__13CB3CrashScoreFP17CB3TrafficPhysicsP17CB3TrafficVehiclebi(a0.cast<UnkStruct_HCT>(), a1.cast<UnkStruct_HCT_phys>(), a2.cast<UnkStruct_HCT_veh>(), a3, a4); }
 static const bool b3reg_0_003CD430 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_HCT *, UnkStruct_HCT_phys *, UnkStruct_HCT_veh *, bool, int) -> decltype(HandleCrashTrafficCar__13CB3CrashScoreFP17CB3TrafficPhysicsP17CB3TrafficVehiclebi(std::declval<UnkStruct_HCT *>(), std::declval<UnkStruct_HCT_phys *>(), std::declval<UnkStruct_HCT_veh *>(), std::declval<bool>(), std::declval<int>()))>(&HandleCrashTrafficCar__13CB3CrashScoreFP17CB3TrafficPhysicsP17CB3TrafficVehiclebi)), 0x003CD430u);   // native2: callback address
+void b3direct_003CD430(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const bool a3 = b3host::detail::from_image<bool>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); HandleCrashTrafficCar__13CB3CrashScoreFP17CB3TrafficPhysicsP17CB3TrafficVehiclebi(a0.cast<UnkStruct_HCT>(), a1.cast<UnkStruct_HCT_phys>(), a2.cast<UnkStruct_HCT_veh>(), a3, a4); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashScore_003CD430[] = {
-    B3_NATIVE_ROW("HandleCrashTrafficCar__13CB3CrashScoreFP17CB3TrafficPhysicsP17CB3TrafficVehiclebi", 0x003CD430u, 160u, b3gen_003CD430, matched),
+    B3_NATIVE_ROW_D("HandleCrashTrafficCar__13CB3CrashScoreFP17CB3TrafficPhysicsP17CB3TrafficVehiclebi", 0x003CD430u, 160u, b3gen_003CD430, matched, b3direct_003CD430, "GGPII:V"),
 };

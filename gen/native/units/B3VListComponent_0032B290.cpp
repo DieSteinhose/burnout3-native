@@ -22,9 +22,10 @@ void CB3VListComponent::Update(ps2f)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0032B290(b3host::gp<void> self, float a0) { self.cast<CB3VListComponent>()->Update(ps2f(a0)); }
+void b3direct_0032B290(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3VListComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VListComponent_0032B290[] = {
-    B3_NATIVE_ROW("Update__17CB3VListComponentFf", 0x0032B290u, 20u, b3gen_0032B290, matched),
+    B3_NATIVE_ROW_D("Update__17CB3VListComponentFf", 0x0032B290u, 20u, b3gen_0032B290, matched, b3direct_0032B290, "PF:V"),
 };

@@ -189,9 +189,10 @@ using namespace b3gen_B3SoundHUDManager_00286C60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00286C60(b3host::gp<void> a0) { Update__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_00286C60>()); }
 static const bool b3reg_0_00286C60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00286C60 *) -> decltype(Update__18CB3HUDSoundManagerFv(std::declval<UnkStruct_00286C60 *>()))>(&Update__18CB3HUDSoundManagerFv)), 0x00286C60u);   // native2: callback address
+void b3direct_00286C60(const void* a0_d) { b3host::hp a0{a0_d}; Update__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_00286C60>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundHUDManager_00286C60[] = {
-    B3_NATIVE_ROW("Update__18CB3HUDSoundManagerFv", 0x00286C60u, 1120u, b3gen_00286C60, matched),
+    B3_NATIVE_ROW_D("Update__18CB3HUDSoundManagerFv", 0x00286C60u, 1120u, b3gen_00286C60, matched, b3direct_00286C60, "P:V"),
 };

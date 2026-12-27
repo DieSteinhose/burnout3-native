@@ -47,8 +47,21 @@
 // - records: in a race with an option that changes it (rules: game_options_record_bits) the post-race records call
 //   (0x3D1090, CB3Records, from 0x42F0F0) is made with no record kinds (a1: it writes none and reports no new record; the
 //   results page's RECORD tags pointed at this race's own tables), and the
-//   profile's "this race counts" test (0x136F30: totals, unlocks, the signature takedowns) answers no -- as raceopts /
+//   profile's "this race counts" test (0x136F30: totals, unlocks, the signature takedowns) answered no before records1
+//   (records_router.h; now only for the PARTY MODES, records_rules.h) -- as raceopts /
 //   heavyseries do (records_guard.h). Their ghosts and best times: the one records word (game_options_record_word).
+// - wreckcontact, WRECK CONTACT Revenge (the word's bit 13; Fresh_Burnout3's idea: Burnout Revenge's rule, a wreck you touch
+//   does not crash you, it slows you down). What the game has [C CollideAndRespondPair 0x1B7220, BodyBodyResponse
+//   0x1B4BF0 drafts]: a race car against a crashing race car (+0x210 set) or a wreck (crashed traffic, body type 4) is
+//   BodyBodyResponse's, the race car first in the pair (+0x24). While that car is not crashing the response moves and
+//   pushes only the wreck (its ta = 2: the car's speed is untouched), then, when the impulse (pair +0x20) is over the limit
+//   (D_004E1640) and kaabCanFatal says so, starts the car's crash (StartRaceCarCrashing 0x1AF450; not within a slam's or a
+//   reset's grace). So in B3 touching any wreck hard enough crashes you: a rival's, the other player's, crashed traffic's.
+//   Ours, with the bit: for a human player's car (body type 2) not crashing against such a wreck, that crash start is not
+//   made (a wrapper on StartRaceCarCrashing refuses it for the car the BodyBodyResponse wrapper marks), and the car takes
+//   the response's own impulse (pair +0x10 the normal, +0x20 its size: the response gives the car -normal x size when both
+//   bodies move, the wreck the opposite, which it got already; on the level, into the physics' impulse accumulator +0x110),
+//   every touch: pushing a wreck slows you down by what its mass takes. The rivals keep the game's rule; your own wreck still takes them down.
 // The options are the host's (native_play: the setting, a replay's "game_options"; $B3NATIVE_GAME_OPTIONS overrides).
 #ifndef B3NATIVE_GAME_OPTIONS_H
 #define B3NATIVE_GAME_OPTIONS_H
@@ -58,7 +71,8 @@
 #include "b3host/host.h"
 #include "game_option_rules.h"
 #include "hook_table.h"
-#include "records_guard.h"
+#include "records_router.h"   // records1
+#include "wreck_slots.h"   // readfix (R16, N8): the wreck list's room, the race cars taken out after the blast
 
 #include <algorithm>
 #include <array>
@@ -90,9 +104,17 @@ public:
     struct Counts {
         std::uint64_t steering = 0, armed = 0, fired = 0, records_skipped = 0, profile_skipped = 0;
         std::uint64_t cars_crashed = 0, cars_thrown = 0;   // gamemods1: Full's race cars crashed / air-rammed by blasts
+        std::uint64_t wreck_touches = 0, wreck_spared = 0, wreck_checked = 0;   // wreckcontact: a player's touches of a wreck, the crashes not made
     };
     const Counts& counts() const { return counts_; }
     static unsigned env_override();   // $B3NATIVE_GAME_OPTIONS (0..3), or -1u when not set
+    // wreckcontact, a test aid: $B3_WRECK_CONTACT_TEST=<VBlank>[,<VBlank>...]: at each, in a race, the rival nearest ahead of
+    // player 1 (within 60 m, at most 3 m to the side of its path, not crashing) is crashed (its own StartRaceCarCrashing) and
+    // stopped where it is, a wreck for player 1 to drive into
+    void test_wreck_ahead(std::uint64_t vblank);
+    // wreckcontact: whether TRAFFIC CHECK answers this touch (the pair's car and wreck: a check under way, the car's own
+    // checked wreck or its chain's; Extreme: any wreck it may check): then the wreck is pushed and the car keeps its speed
+    void set_checked_touch(std::function<bool(b3host::gaddr pair)> f) { checked_touch_ = std::move(f); }
 
 private:
     using Entry = void (*)(const b3host::CallArgs&, b3host::CallResult&);
@@ -100,12 +122,14 @@ private:
     static void steering(const b3host::CallArgs& a, b3host::CallResult& r);
     static void start_crashing(const b3host::CallArgs& a, b3host::CallResult& r);
     static void crashing_controls(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void records(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void profile_counts(const b3host::CallArgs& a, b3host::CallResult& r);
     static void blast(const b3host::CallArgs& a, b3host::CallResult& r);   // gamemods1: Full
     static bool& full_blast_flag() { return game_options_full_blast_flag(); }
     static void prepare_crash_hud(const b3host::CallArgs& a, b3host::CallResult& r);   // gamemods1: the prompt
     static void crash_style(const b3host::CallArgs& a, b3host::CallResult& r);
+    static void body_body(const b3host::CallArgs& a, b3host::CallResult& r);        // wreckcontact
+    static void race_car_crash(const b3host::CallArgs& a, b3host::CallResult& r);   // wreckcontact
+    b3host::gaddr spare_car_ = 0;   // wreckcontact: this car's crash start is not made (BodyBodyResponse with a wreck)
+    bool spared_ = false;
     b3host::gaddr prompt_[2] = {0, 0};   // the crash style components prepared for a race (by player), 0 none
     bool prompt_shown_[2] = {false, false};
     bool breaker_on();   // the Crashbreaker added in this race now (the latch, and not Crash mode: a guest call)
@@ -115,9 +139,10 @@ private:
     void arm(b3host::gaddr self, int vehicles);
     std::array<Crash, 4> crashes_{};
 
-    Entry steering_ = nullptr, start_crashing_ = nullptr, crashing_controls_ = nullptr, records_ = nullptr, profile_counts_ = nullptr,
-          blast_ = nullptr, prepare_crash_hud_ = nullptr, crash_style_ = nullptr;
+    Entry steering_ = nullptr, start_crashing_ = nullptr, crashing_controls_ = nullptr,
+          blast_ = nullptr, prepare_crash_hud_ = nullptr, crash_style_ = nullptr, body_body_ = nullptr, race_car_crash_ = nullptr;
     std::function<unsigned()> query_;
+    std::function<bool(b3host::gaddr)> checked_touch_;   // wreckcontact (set_checked_touch)
     GameOptionLatch latch_;
     Counts counts_;
 };
@@ -144,7 +169,7 @@ constexpr std::uint32_t kComboCar = 0x13F4u, kVehiclesInCrash = 0x27A0u;
 constexpr std::uint32_t kDoCrashBreakerSlot = 0x28u;      // [C] the vtable's DoCrashBreaker (0x1BAAF0)
 // gamemods1, Full [C the blast's draft, src/nonmatching/func_001B2BA0.cpp; the race car's fields: L, checked in runs]
 constexpr b3host::gaddr kBlast = 0x001B2BA0u, kStartRaceCarCrashing = 0x001AF450u, kCrashDirector = 0x0055E948u;
-constexpr b3host::gaddr kBlastRadius = 0x003EAD60u, kBlastRadiusP3 = 0x004E166Cu;
+constexpr b3host::gaddr kBlastRadius = 0x003EAD60u, kBlastRadiusP3 = 0x004E166Cu, kBlastRadiusP2 = 0x004E1670u;
 constexpr b3host::gaddr kWorld = 0x00522660u;
 // (MORE RIVALS: up to 8 race cars, the list's 7th and 8th in the split arrays' shadow, b3host/split_array.h; the physics
 // table +0x3C98C is the head of the active-body list, read flat for every car)
@@ -160,9 +185,74 @@ constexpr b3host::gaddr kPrepareCrashHud = 0x001A09A0u, kCrashStylePrepare = 0x0
                         kSetLayersVisible = 0x0019F420u;
 constexpr b3host::gaddr kCrashStyleP1 = 0x0066AFE0u, kCrashStyleP2 = 0x0066C0A0u, kPlayerPhysics = 0x0055EFECu;
 constexpr std::uint32_t kHudViews = 0x170u, kStyleShown = 0x44u, kStyleScore = 0x30u, kScoreCar = 0xC8u, kPhysicsStride = 0x30u;
+// wreckcontact [C BodyBodyResponse 0x1B4BF0; the pair: +0x10 the normal, +0x20 the impulse, +0x24 / +0x28 the bodies (+0 the
+// type, a byte, as traffic_check.h body_type reads it; +0xC the physics); the physics: +0x110 the impulse accumulator (traffic_check.h kLinear), +0x210 crashing]
+constexpr b3host::gaddr kBodyBody = 0x001B4BF0u;
+constexpr std::uint32_t kPairNormal = 0x10u, kPairImpulse = 0x20u, kPairA = 0x24u, kPairB = 0x28u, kBodyObject = 0xCu;
+constexpr std::uint32_t kPhysLinear = 0x110u, kPhysCrashing = 0x210u, kPhysSpeed = 0xBCu, kPhysMass = 0x1F0u;   // (+0xBC m/s, +0x1F0 kg)
+constexpr int kBodyPlayer = 2, kBodyWreck = 4;
 }  // namespace game_options_detail
 
 inline GameOptions*& GameOptions::instance() { static GameOptions* p = nullptr; return p; }
+
+inline void GameOptions::test_wreck_ahead(std::uint64_t vblank) {
+    using namespace game_options_detail;
+    using b3host::load;
+    static std::vector<std::uint64_t> at = [] {
+        std::vector<std::uint64_t> v;
+        if (const char* e = std::getenv("B3_WRECK_CONTACT_TEST"))
+            for (const char* q = e; *q;) {
+                char* end = nullptr;
+                const unsigned long long n = std::strtoull(q, &end, 10);
+                if (end == q) break;
+                v.push_back(n);
+                q = *end == ',' ? end + 1 : end;
+            }
+        return v;
+    }();
+    if (at.empty() || vblank < at.front() || !latch_.in_stage()) return;
+    at.erase(at.begin());
+    const int n = std::min(load<std::int32_t>(kWorld + kRaceCarCount), 8);
+    auto car_at = [](int i) { return b3host::gaddr(load<std::uint32_t>(b3host::split::shadow_or_flat(kWorld + kRaceCarList, 4, 6, std::size_t(i))) & 0x01FFFFFFu); };
+    auto phys_of = [](b3host::gaddr car) {
+        return b3host::gaddr(load<std::uint32_t>(kWorld + kRaceCarPhysics + kRaceCarPhysicsStride * load<std::uint8_t>(car + kCarIndex)) & 0x01FFFFFFu);
+    };
+    b3host::gaddr me = 0;
+    for (int i = 0; i < n && !me; ++i)
+        if (const b3host::gaddr c = car_at(i); c && load<std::int32_t>(c + 0x1914u) == 0) me = c;
+    const b3host::gaddr mp = me ? phys_of(me) : 0u, mb = mp ? load<std::uint32_t>(mp + kPhysBody) & 0x01FFFFFFu : 0u;
+    if (!mb) return;
+    const float fx = load<float>(mb + 0x20u), fz = load<float>(mb + 0x28u);
+    b3host::gaddr best = 0;
+    float best_d = 3.0f;   // (m to the side: in the player's path)
+    std::string seen;
+    for (int i = 0; i < n; ++i) {
+        const b3host::gaddr c = car_at(i);
+        if (!c || c == me || load<std::uint8_t>(c + kCarCrashing) != 0) continue;
+        const float dx = load<float>(c + kCarPos) - load<float>(me + kCarPos), dz = load<float>(c + kCarPos + 8u) - load<float>(me + kCarPos + 8u);
+        const float d = std::sqrt(dx * dx + dz * dz), ahead = d > 0 ? (dx * fx + dz * fz) / d : 0.0f;
+        char b[48];
+        std::snprintf(b, sizeof b, " %.0f m (%.2f)", double(d), double(ahead));
+        seen += b;
+        const float side = std::fabs(dx * fz - dz * fx);   // (the one most in line: the least sideways offset)
+        if (ahead > 0.5f && d < 60.0f && side < best_d) { best = c; best_d = side; }
+    }
+    if (!best) {
+        std::printf("game_options: wreck test at VBlank %llu: no rival ahead (the rivals at%s)\n", static_cast<unsigned long long>(vblank), seen.c_str());
+        return;
+    }
+    const b3host::gaddr bp = phys_of(best);
+    if (!bp) return;
+    b3host::call_guest<void>(kStartRaceCarCrashing, kCrashDirector, bp, int(load<std::uint8_t>(best + kCarIndex)), 0u, 0u);
+    for (std::uint32_t k = 0; k < 3; ++k) {   // stopped where it is: a wreck in the player's path (the physics' velocity, spin)
+        b3host::store<float>(bp + 0xB0u + 4u * k, 0.0f);
+        b3host::store<float>(bp + 0xD0u + 4u * k, 0.0f);
+    }
+    std::printf("game_options: wreck test at VBlank %llu: rival %u crashed in line ahead of player 1 (%.1f m to the side; player at %.0f mph)\n",
+                static_cast<unsigned long long>(vblank), unsigned(load<std::uint8_t>(best + kCarIndex)), double(best_d),
+                double(load<float>(mp + kPhysSpeed) * 2.2369363f));
+    std::fflush(stdout);
+}
 
 inline unsigned GameOptions::env_override() {
     const char* e = std::getenv("B3NATIVE_GAME_OPTIONS");
@@ -170,10 +260,16 @@ inline unsigned GameOptions::env_override() {
     return game_options_entry(e);   // (the word: 2 the Crashbreaker at once, 6 after one vehicle, ...)
 }
 
-inline bool GameOptions::refresh() {
+// a race's stage is current (the one- or two-player stage with a race's logic): what the options' latch follows, from
+// the race's first sight to its end (the results included); also gameplay mods' (mods_apart.h)
+inline bool game_race_stage_now() {
     const std::uint32_t cur = b3host::load<std::uint32_t>(kGoCurrentMode) & 0x01FFFFFFu;
-    const bool stage = (cur == kGoOnePlayerStage || cur == kGoTwoPlayerStage) &&
-                       game_options_stage(cur, b3host::load<std::uint32_t>(cur + 0x1B8u) & 0x01FFFFFFu);
+    return (cur == kGoOnePlayerStage || cur == kGoTwoPlayerStage) &&
+           game_options_stage(cur, b3host::load<std::uint32_t>(cur + 0x1B8u) & 0x01FFFFFFu);
+}
+
+inline bool GameOptions::refresh() {
+    const bool stage = game_race_stage_now();
     // (the query only when it is read: a race's first sight)
     const unsigned wanted = stage && !latch_.in_stage() && query_ ? query_() : 0u;
     return latch_.step(stage, wanted);
@@ -188,11 +284,11 @@ inline bool GameOptions::install(HookTable& hooks) {
     const std::vector<Hook> set = {{kGetSteering, HookLayer::kPort, &steering, &steering_},
                                    {kStartCrashing, HookLayer::kPort, &start_crashing, &start_crashing_},
                                    {kCrashingControls, HookLayer::kPort, &crashing_controls, &crashing_controls_},
-                                   {kRecords, HookLayer::kPort, &records, &records_},
-                                   {kProfileCounts, HookLayer::kPort, &profile_counts, &profile_counts_},
                                    {kBlast, HookLayer::kPort, &blast, &blast_},
                                    {kPrepareCrashHud, HookLayer::kPort, &prepare_crash_hud, &prepare_crash_hud_},
-                                   {kCrashStyleUpdate, HookLayer::kPort, &crash_style, &crash_style_}};
+                                   {kCrashStyleUpdate, HookLayer::kPort, &crash_style, &crash_style_},
+                                   {kBodyBody, HookLayer::kPort, &body_body, &body_body_},                    // wreckcontact
+                                   {kStartRaceCarCrashing, HookLayer::kPort, &race_car_crash, &race_car_crash_}};
     for (const Hook& h : set)
         if (!hooks.has_row(h.address)) {
             std::fprintf(stderr, "game_options: %08X is not native: MIRROR MODE / CRASHBREAKER IN EVERY MODE off\n", h.address);
@@ -204,6 +300,35 @@ inline bool GameOptions::install(HookTable& hooks) {
         return false;
     }
     instance() = this;
+    // records1 (records_router.h): a race with the GAMEPLAY options (game_options_record_bits) keeps its records apart
+    // (extrascount: counted); PARTY MODES (record bit kGameOptParty) also keep it from counting for the profile
+    // (records_rules.h party_modes_count_progress: PARTY MODES PROGRESS)
+    RecordsRule rule;
+    rule.name = "game_options";
+    rule.apart = [this] { refresh(); return record_bits() != 0 && !extras_count(); };
+    rule.kept = [this](std::uint64_t kinds, const b3host::CallResult& r) {
+        ++counts_.records_skipped;
+        std::printf("game_options: a race with %s: the record kinds %llu not written (no records kept; a new record %u)\n",
+                    game_options_name(record_bits()).c_str(), static_cast<unsigned long long>(kinds), r.v0.w[0] & 0xFFu);
+        std::fflush(stdout);
+    };
+    rule.passed = [](const b3host::CallArgs& a, const b3host::CallResult& r) {
+        static const bool trace = std::getenv("B3_GAMEOPT_RECORDS_TRACE") != nullptr;   // tests: every update, its result
+        if (trace)
+            std::printf("game_options: records update: kinds %llu, a new record %u (type %u)\n",
+                        static_cast<unsigned long long>(a.gpr[1].w[0] | (std::uint64_t(a.gpr[1].w[1]) << 32)), r.v0.w[0] & 0xFFu,
+                        b3host::load<std::uint32_t>(kRecordsLastType));
+    };
+    rule.held_old = rule.apart;
+    rule.held_log = [this] {
+        if (counts_.profile_skipped++ == 0) {
+            std::printf("game_options: a race with %s: the profile's totals and unlocks left as they were\n",
+                        game_options_name(record_bits()).c_str());
+            std::fflush(stdout);
+        }
+    };
+    rule.party = [this] { refresh(); return (record_bits() & kGameOptParty) != 0 && !extras_count(); };
+    RecordsRouter::get().add(std::move(rule));
     return true;
 }
 
@@ -212,6 +337,99 @@ inline bool GameOptions::breaker_on() {
     refresh();
     if (!(latch_.latched() & kGameOptCrashbreaker)) return false;
     return (b3host::call_guest<int>(kIsCrashMode, kGame) & 0xFF) == 0;   // Crash mode: the game's own breaker
+}
+
+// wreckcontact: BodyBodyResponse(manager, pair). WRECK CONTACT Revenge: a human player's car (body type 2) not crashing,
+// against a crashing race car or crashed traffic, is not crashed by it, and takes the response's impulse back
+inline void GameOptions::body_body(const b3host::CallArgs& a, b3host::CallResult& r) {
+    using namespace game_options_detail;
+    using b3host::load;
+    GameOptions* p = instance();
+    const b3host::gaddr pair = a.gpr[1].w[0] & 0x01FFFFFFu;
+    p->refresh();
+    static const bool trace = std::getenv("B3_WRECK_CONTACT_TRACE") != nullptr;
+    const bool on = (p->latch_.latched() & kGameOptWreck) != 0;
+    if ((!on && !trace) || !pair) {
+        p->body_body_(a, r);
+        return;
+    }
+    const b3host::gaddr ba = load<std::uint32_t>(pair + kPairA) & 0x01FFFFFFu, bb = load<std::uint32_t>(pair + kPairB) & 0x01FFFFFFu;
+    const b3host::gaddr car = ba ? load<std::uint32_t>(ba + kBodyObject) & 0x01FFFFFFu : 0u;
+    const b3host::gaddr wreck = bb ? load<std::uint32_t>(bb + kBodyObject) & 0x01FFFFFFu : 0u;
+    const int ta = ba ? load<std::int8_t>(ba) : -1, tb = bb ? load<std::int8_t>(bb) : -1;   // (the body's type: its first byte)
+    const bool wreck_body = tb == kBodyWreck || (tb >= 0 && tb < 3 && wreck && load<std::uint8_t>(wreck + kPhysCrashing) != 0);
+    if (ta != kBodyPlayer || !car || load<std::uint8_t>(car + kPhysCrashing) != 0 || !wreck_body) {
+        p->body_body_(a, r);
+        return;
+    }
+    if (!on) {   // (the trace with Original: the game's own crash on a wreck, logged)
+        p->body_body_(a, r);
+        if (load<std::uint8_t>(car + kPhysCrashing) != 0)
+            std::printf("game_options: WRECK CONTACT Original: a player's car (%08X) crashed on a wreck (%s %08X, impulse %.0f)\n", car,
+                        tb == kBodyWreck ? "crashed traffic" : "a crashing race car", wreck, double(load<float>(pair + kPairImpulse)));
+        return;
+    }
+    const bool checked = p->checked_touch_ && p->checked_touch_(pair);   // (asked before: the response may change the wreck's owner)
+    p->spare_car_ = car;
+    p->spared_ = false;
+    p->body_body_(a, r);
+    p->spare_car_ = 0;
+    // TRAFFIC CHECK's touch: no push back. Each touch of a heavy checked wreck (a bus, 15 t and more) gave the car its whole
+    // closing speed back, so the checker stopped dead on the traffic it had just checked and could not push it again
+    if (checked) {
+        ++p->counts_.wreck_checked;
+        if (trace) {
+            std::printf("game_options: WRECK CONTACT Revenge: a player's car (%08X, %.0f mph) on a wreck TRAFFIC CHECK answers (%08X, impulse %.0f): not slowed\n",
+                        car, double(load<float>(car + kPhysSpeed) * 2.2369363f), wreck, double(load<float>(pair + kPairImpulse)));
+            std::fflush(stdout);
+        }
+        return;
+    }
+    const float j = load<float>(pair + kPairImpulse);
+    if (!(j > 0.0f)) return;   // (no contact, or none pushing)
+    ++p->counts_.wreck_touches;
+    // the car's share of the response's impulse (as when both bodies move; the wreck got its own), level: its speed goes
+    // into the wreck
+    const float nx = load<float>(pair + kPairNormal), nz = load<float>(pair + kPairNormal + 8u);
+    b3host::store<float>(car + kPhysLinear, load<float>(car + kPhysLinear) - nx * j);
+    b3host::store<float>(car + kPhysLinear + 8u, load<float>(car + kPhysLinear + 8u) - nz * j);
+    if (p->spared_) {
+        ++p->counts_.wreck_spared;
+        if (trace || p->counts_.wreck_spared == 1) {
+            std::printf("game_options: WRECK CONTACT Revenge: a player's car (%08X, %.0f mph) touched a wreck (%s %08X, impulse %.0f): "
+                        "no crash, slowed by %.1f mph\n", car, double(load<float>(car + kPhysSpeed) * 2.2369363f),
+                        tb == kBodyWreck ? "crashed traffic" : "a crashing race car", wreck, double(j),
+                        double(j * std::sqrt(nx * nx + nz * nz) / std::max(1.0f, load<float>(car + kPhysMass)) * 2.2369363f));
+            std::fflush(stdout);
+        }
+    } else if (trace) {
+        std::printf("game_options: WRECK CONTACT Revenge: a player's car (%08X, %.0f mph) pushed a wreck (%08X, impulse %.0f): slowed by %.1f mph\n",
+                    car, double(load<float>(car + kPhysSpeed) * 2.2369363f), wreck, double(j),
+                    double(j * std::sqrt(nx * nx + nz * nz) / std::max(1.0f, load<float>(car + kPhysMass)) * 2.2369363f));
+        std::fflush(stdout);
+    }
+}
+
+// wreckcontact: StartRaceCarCrashing(director, physics, cause, pair, info): not made for the car BodyBodyResponse spares
+inline void GameOptions::race_car_crash(const b3host::CallArgs& a, b3host::CallResult& r) {
+    using namespace game_options_detail;
+    using b3host::load;
+    GameOptions* p = instance();
+    const b3host::gaddr phys = a.gpr[1].w[0] & 0x01FFFFFFu;
+    if (p->spare_car_ && phys == p->spare_car_) {
+        p->spared_ = true;
+        return;
+    }
+    static const bool trace = std::getenv("B3_WRECK_CONTACT_TRACE") != nullptr;
+    if (trace && phys && load<std::uint8_t>(phys + kPhysCrashing) == 0) {   // (the trace: every race car's crash start, its pair)
+        const b3host::gaddr pair = a.gpr[3].w[0] & 0x01FFFFFFu;
+        const b3host::gaddr ba = pair ? load<std::uint32_t>(pair + kPairA) & 0x01FFFFFFu : 0u, bb = pair ? load<std::uint32_t>(pair + kPairB) & 0x01FFFFFFu : 0u;
+        const b3host::gaddr ob = bb ? load<std::uint32_t>(bb + kBodyObject) & 0x01FFFFFFu : 0u;
+        std::printf("game_options: WRECK CONTACT trace: crash start of physics %08X (body types %d / %d, the other crashing %d, impulse %.0f)\n",
+                    phys, ba ? int(load<std::int8_t>(ba)) : -1, bb ? int(load<std::int8_t>(bb)) : -1, ob ? int(load<std::uint8_t>(ob + kPhysCrashing)) : -1,
+                    pair ? double(load<float>(pair + kPairImpulse)) : 0.0);
+    }
+    p->race_car_crash_(a, r);
 }
 
 // GetSteering: negated in a mirrored race (the picture is the world reversed: the screen's left is the world's right)
@@ -301,7 +519,12 @@ inline void GameOptions::blast(const b3host::CallArgs& a, b3host::CallResult& r)
     const unsigned w = p->latch_.latched();
     const b3host::gaddr pm = a.gpr[0].w[0], veh = a.gpr[1].w[0];
     const int p2 = int(a.gpr[2].w[0]), p3 = int(a.gpr[3].w[0]);
-    if (!(w & kGameOptCrashbreaker) || !(w & kGameOptCrashFull) || p2 != 0 || !p->breaker_on()) { p->blast_(a, r); return; }
+    // (trafficboom: never a traffic explosion's blast; a CRASHBREAKER TIERS tier's p2 / p3 taken as the radius)
+    if (!(w & kGameOptCrashbreaker) || !(w & kGameOptCrashFull) || (p2 != 0 && !traffic_boom_tier_flag()) || traffic_boom_blast_flag() ||
+        !p->breaker_on()) {
+        p->blast_(a, r);
+        return;
+    }
     auto f32 = [](b3host::gaddr x) { return b3host::load<float>(x); };
     const b3host::gaddr own = b3host::load<std::uint32_t>(veh + kComboCar);   // the exploding car (CB3RaceCar)
     const b3host::gaddr body = b3host::load<std::uint32_t>(veh + kPhysBody);
@@ -309,8 +532,10 @@ inline void GameOptions::blast(const b3host::CallArgs& a, b3host::CallResult& r)
     // blast (CRAZY AI PHYSICS Mayhem's) stays the game's, the traffic only
     if (own == 0 || body == 0 || b3host::load<std::int8_t>(veh + kPhysKind) == kPhysKindAi) { p->blast_(a, r); return; }
     const float bx = f32(body + kBodyPos), by = f32(body + kBodyPos + 4u), bz = f32(body + kBodyPos + 8u);
-    float radius = p3 != 0 ? f32(kBlastRadiusP3) : b3host::call_guest<float>(kBlastRadius, b3host::load<std::uint64_t>(own + kCarBlastId));
+    float radius = p2 != 0 ? f32(kBlastRadiusP2) : p3 != 0 ? f32(kBlastRadiusP3)
+                                                          : b3host::call_guest<float>(kBlastRadius, b3host::load<std::uint64_t>(own + kCarBlastId));
     static const float test_radius = [] { const char* e = std::getenv("B3NATIVE_CB_RADIUS"); return e && *e ? float(std::atof(e)) : 0.0f; }();
+    const float game_radius = radius;   // (the traffic's reach: readfix N8's count of what the blast can wreck)
     if (test_radius > 0) radius = test_radius;   // tests only: the race cars' reach (the traffic's stays the game's)
     // the race cars: the game's six, eight with MORE RIVALS (cars 7-8 in the list's shadow, split_array.h)
     const int n = std::min(b3host::load<std::int32_t>(kWorld + kRaceCarCount), 8);
@@ -347,23 +572,40 @@ inline void GameOptions::blast(const b3host::CallArgs& a, b3host::CallResult& r)
     // 2: the crashing race cars' physics after the traffic in the manager's list, for the game's own air ram (then out)
     const std::int32_t count = b3host::load<std::int32_t>(pm + kListedCount);
     std::int32_t added = 0;
-    std::uint32_t saved[8] = {};   // the race cars but the exploding one: 7 at most (MORE RIVALS' 8 cars)
-    for (int i = 0; i < n && added < 8 && count + added < std::int32_t(kListedMax); ++i) {
+    std::uint32_t saved[8] = {}, cars[8] = {};   // the race cars but the exploding one: 7 at most (MORE RIVALS' 8 cars)
+    // (readfix N8: as many as the list has room for beside the blast's own new wrecks, the nearest first:
+    // traffic_explosion_rules.h wreck_list_pick -- all of them in an ordinary blast)
+    std::vector<std::uint32_t> phys_of;
+    std::vector<float> dist;
+    for (int i = 0; i < n; ++i) {
         const b3host::gaddr car = b3host::load<std::uint32_t>(b3host::split::shadow_or_flat(kWorld + kRaceCarList, 4, 6, std::size_t(i)));
         if (car == 0 || car == own || b3host::load<std::uint8_t>(car + kCarCrashing) == 0) continue;
         const std::uint32_t idx = b3host::load<std::uint8_t>(car + kCarIndex);
         const b3host::gaddr phys = b3host::load<std::uint32_t>(kWorld + kRaceCarPhysics + kRaceCarPhysicsStride * idx);
         if (phys == 0) continue;
+        const float dx = f32(car + kCarPos) - bx, dy = f32(car + kCarPos + 4u) - by, dz = f32(car + kCarPos + 8u) - bz;
+        phys_of.push_back(std::uint32_t(phys));
+        dist.push_back(dx * dx + dy * dy + dz * dz);
+    }
+    const std::vector<int> pick = wreck_list_pick(
+        count, wreck_slots_detail::free_slots(pm), wreck_slots_detail::traffic_in_reach(bx, by, bz, std::max(radius, game_radius)), dist);
+    const int left_out = int(dist.size()) - int(pick.size());
+    for (const int k : pick) {
         const b3host::gaddr slot = pm + kListed + 4u * std::uint32_t(count + added);
         saved[added] = b3host::load<std::uint32_t>(slot);
-        b3host::store<std::uint32_t>(slot, phys);
+        cars[added] = phys_of[std::size_t(k)];
+        b3host::store<std::uint32_t>(slot, cars[added]);
         ++added;
     }
     if (added) b3host::store<std::int32_t>(pm + kListedCount, count + added);
+    if (left_out)
+        std::printf("game_options: Crashbreaker (Full): %d crashing race car%s not thrown (the wreck list's room with the blast's own wrecks)\n",
+                    left_out, left_out == 1 ? "" : "s");
     p->blast_(a, r);
     if (added) {
-        b3host::store<std::int32_t>(pm + kListedCount, count);
-        for (std::int32_t k = 0; k < added; ++k) b3host::store<std::uint32_t>(pm + kListed + 4u * std::uint32_t(count + k), saved[k]);
+        // readfix (R16): the race cars out of the list again wherever they are -- the blast's traffic crashes are listed
+        // after them (CrashTrafficBody), so putting the old count back had cut those new wrecks off the list
+        wreck_slots_detail::wreck_list_take_out(pm, cars, saved, added);
         p->counts_.cars_thrown += std::uint64_t(added);
         std::printf("game_options: Crashbreaker (Full): %d crashing race car%s thrown by the blast\n", int(added), added == 1 ? "" : "s");
     }
@@ -413,41 +655,7 @@ inline void GameOptions::crash_style(const b3host::CallArgs& a, b3host::CallResu
     if (show) p->crash_style_(a, r);   // (its pulse; hidden, its update would take the objects down)
 }
 
-// CB3Records::Update 0x3D1090: in a race with the options no record kinds, the results page's RECORD tags pointed at this
-// race's own tables (records_guard.h records_without_kinds, shared with raceopts / elim1 / heavyseries)
-inline void GameOptions::records(const b3host::CallArgs& a, b3host::CallResult& r) {
-    GameOptions* p = instance();
-    p->refresh();
-    static const bool trace = std::getenv("B3_GAMEOPT_RECORDS_TRACE") != nullptr;   // tests: every update, its result
-    if (p->record_bits() == 0 || extras_count()) {   // (extrascount: counted)
-        p->records_(a, r);
-        if (trace)
-            std::printf("game_options: records update: kinds %llu, a new record %u (type %u)\n",
-                        static_cast<unsigned long long>(a.gpr[1].w[0] | (std::uint64_t(a.gpr[1].w[1]) << 32)), r.v0.w[0] & 0xFFu,
-                        b3host::load<std::uint32_t>(kRecordsLastType));
-        return;
-    }
-    const std::uint64_t kinds = records_without_kinds(p->records_, a, r);
-    ++p->counts_.records_skipped;
-    std::printf("game_options: a race with %s: the record kinds %llu not written (no records kept; a new record %u)\n",
-                game_options_name(p->record_bits()).c_str(), static_cast<unsigned long long>(kinds), r.v0.w[0] & 0xFFu);
-    std::fflush(stdout);
-}
 
-// 0x136F30 (whether the race counts for the profile): not with the options
-inline void GameOptions::profile_counts(const b3host::CallArgs& a, b3host::CallResult& r) {
-    GameOptions* p = instance();
-    p->profile_counts_(a, r);
-    if ((r.v0.w[0] & 0xFFu) == 0) return;
-    p->refresh();
-    if (p->record_bits() == 0 || extras_count()) return;   // (extrascount: counted)
-    if (p->counts_.profile_skipped++ == 0) {
-        std::printf("game_options: a race with %s: the profile's totals and unlocks left as they were\n",
-                    game_options_name(p->record_bits()).c_str());
-        std::fflush(stdout);
-    }
-    r.v0 = u_long128{};
-}
 
 }  // namespace b3native
 

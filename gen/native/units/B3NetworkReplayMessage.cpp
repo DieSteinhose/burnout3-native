@@ -65,15 +65,19 @@ int CB3NetworkReplayHeaderMessage::Retrieve(CB3ReplayFileHeader* p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003754B0(b3host::gp<void> a0) { func_003754B0(a0.cast<CB3NetworkMessage>()); }
 static const bool b3reg_0_003754B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3NetworkMessage *) -> decltype(func_003754B0(std::declval<CB3NetworkMessage *>()))>(&func_003754B0)), 0x003754B0u);   // native2: callback address
+void b3direct_003754B0(const void* a0_d) { b3host::hp a0{a0_d}; func_003754B0(a0.cast<CB3NetworkMessage>()); }
 int b3gen_003753F0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3NetworkReplayBodyMessage>()->Retrieve(a0.cast<unsigned char>()); }
+std::uint64_t b3direct_003753F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3NetworkReplayBodyMessage>()->Retrieve(a0.cast<unsigned char>()))); }
 void b3gen_00375450(b3host::gp<void> self, b3host::gp<void> a0, int a1, int a2) { self.cast<CB3NetworkReplayBodyMessage>()->Prepare(a0.cast<const unsigned char>(), a1, a2); }
+void b3direct_00375450(const void* self_d, const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3NetworkReplayBodyMessage>()->Prepare(a0.cast<const unsigned char>(), a1, a2); }
 int b3gen_003754C0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3NetworkReplayHeaderMessage>()->Retrieve(a0.cast<CB3ReplayFileHeader>()); }
+std::uint64_t b3direct_003754C0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3NetworkReplayHeaderMessage>()->Retrieve(a0.cast<CB3ReplayFileHeader>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkReplayMessage[] = {
-    B3_NATIVE_ROW("func_003754B0", 0x003754B0u, 8u, b3gen_003754B0, matched),
-    B3_NATIVE_ROW("Retrieve__27CB3NetworkReplayBodyMessageFPUc", 0x003753F0u, 92u, b3gen_003753F0, matched),
-    B3_NATIVE_ROW("Prepare__27CB3NetworkReplayBodyMessageFPCUcii", 0x00375450u, 92u, b3gen_00375450, matched),
-    B3_NATIVE_ROW("Retrieve__29CB3NetworkReplayHeaderMessageFP19CB3ReplayFileHeader", 0x003754C0u, 92u, b3gen_003754C0, matched),
+    B3_NATIVE_ROW_D("func_003754B0", 0x003754B0u, 8u, b3gen_003754B0, matched, b3direct_003754B0, "P:V"),
+    B3_NATIVE_ROW_D("Retrieve__27CB3NetworkReplayBodyMessageFPUc", 0x003753F0u, 92u, b3gen_003753F0, matched, b3direct_003753F0, "GP:I"),
+    B3_NATIVE_ROW_D("Prepare__27CB3NetworkReplayBodyMessageFPCUcii", 0x00375450u, 92u, b3gen_00375450, matched, b3direct_00375450, "GPII:V"),
+    B3_NATIVE_ROW_D("Retrieve__29CB3NetworkReplayHeaderMessageFP19CB3ReplayFileHeader", 0x003754C0u, 92u, b3gen_003754C0, matched, b3direct_003754C0, "GP:I"),
 };

@@ -251,7 +251,7 @@ void CB3VehicleDeform::ImpactBody()
     if (field_18->field_AC0 != 0) {
         if (field_17C > 0.0f) {
             if (func_003DC730_inl12(this)) {
-                func_003E5CC0(this, func_003DC730_inl13(field_150.Y()) * field_17C, func_003DC730_inl13(field_150.Y()) * 80.0f * field_180);
+                b3host::Seq{func_003DC730_inl13(field_150.Y()) * 80.0f * field_180, func_003DC730_inl13(field_150.Y()) * field_17C, this}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003E5CC0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
                 UpdateFlyingBits();
             } else {
                 field_14->field_101B = 1;
@@ -271,14 +271,14 @@ void CB3VehicleDeform::ImpactBody()
                 if (a != 8) {
                     CGtV3d w = GetWindscreenPos(side, true);
                     ps2f al0, re0, al1, re1;
-                    func_003DC730_inl7(w, field_18->field_70[bone].mPos, field_18->field_70[a].mPos, &al0, &re0);
-                    func_003DC730_inl7(w, field_18->field_70[kaeOtherMainBone[bone]].mPos, field_18->field_70[a].mPos, &al1, &re1);
+                    b3host::Seq{&re0, &al0, field_18->field_70[a].mPos, field_18->field_70[bone].mPos, w}([&](auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003DC730_inl7(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4)); });
+                    b3host::Seq{&re1, &al1, field_18->field_70[a].mPos, field_18->field_70[kaeOtherMainBone[bone]].mPos, w}([&](auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003DC730_inl7(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4)); });
                     along = 0.5f * (al0 + al1);
                     rest = 0.5f * (re0 + re1);
                 }
                 SidewaysDeformation();
                 if (field_46 && a != 8) {
-                    CGtV3d mid = func_003DC730_inl1(field_14->field_700[bone].mPos, field_14->field_700[kaeOtherMainBone[bone]].mPos) * 0.5f;
+                    CGtV3d mid = b3host::Seq{field_14->field_700[kaeOtherMainBone[bone]].mPos, field_14->field_700[bone].mPos}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_003DC730_inl1(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }) * 0.5f;
                     CGtV3d d = func_003DC730_inl2(field_14->field_700[a].mPos, mid);
                     d.SetX(0.0f);
                     ps2f len = d.NormaliseGetLength();
@@ -292,9 +292,9 @@ void CB3VehicleDeform::ImpactBody()
                     ps2f t0, t1;
                     if (GetIKAngles(along, rest, len, 0, 0, &t0, &t1)) {
                         CGtV3d perp;
-                        perp.Set(0.0f, func_003DC730_inl3(d.Z()), d.Y());
-                        CGtV3d mid2 = func_003DC730_inl1(field_14->field_700[bone].mPos, field_14->field_700[kaeOtherMainBone[bone]].mPos) * 0.5f;
-                        CGtV3d np = func_003DC730_inl1(mid2, func_003DC730_inl1(d * t0, perp * t1));
+                        b3host::Seq{perp, d.Y(), func_003DC730_inl3(d.Z())}([&](auto&& b3o4_o, auto&& b3o4_2, auto&& b3o4_1) -> decltype(auto) { return b3o4_o.Set(0.0f, static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2)); });
+                        CGtV3d mid2 = b3host::Seq{field_14->field_700[kaeOtherMainBone[bone]].mPos, field_14->field_700[bone].mPos}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_003DC730_inl1(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); }) * 0.5f;
+                        CGtV3d np = func_003DC730_inl1(mid2, b3host::Seq{perp * t1, d * t0}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_003DC730_inl1(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); }));
                         CGtMatrix3x4 rot = CreateRotationMatrix3x4(axis, 0.017453292f * ang);
                         CGtV3d at = TransformVector(rot, func_003DC730_inl2(np, field_14->field_700[a].mPos));
                         at.Normalise();
@@ -330,10 +330,10 @@ void CB3VehicleDeform::ImpactBody()
             }
             if (field_10->field_40->field_1060.field_14 & 2) {
                 field_45 = 1;
-                field_10->field_40->field_1060.DeformHullVerts(D_01EB5B40, field_14->field_500);
+                b3host::Seq{field_10->field_40->field_1060, field_14->field_500, D_01EB5B40}([&](auto&& b3o7_o, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return b3o7_o.DeformHullVerts(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); });
                 (CB3ConvexHull &)field_1C->field_220 = field_10->field_40->field_1060;
                 field_1C->field_220.Initialise();
-                CreateDeformedHull(&field_1C->field_220, D_01EB5B40);
+                b3host::Seq{D_01EB5B40, &field_1C->field_220}([&](auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return CreateDeformedHull(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); });
             }
         }
         UnkStruct_003DC730_40 *p = field_10->field_40;
@@ -369,24 +369,25 @@ using namespace b3gen_ImpactBody__16CB3VehicleDeformFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003DC730(b3host::gp<void> self) { self.cast<b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform>()->ImpactBody(); }
+void b3direct_003DC730(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform>()->ImpactBody(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::GetIKAngles(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2, b3host::ps2f* p3, b3host::ps2f* p4, b3host::ps2f* p5, b3host::ps2f* p6) -> decltype(GetIKAngles(p0, p1, p2, p3, p4, p5, p6)) { return b3host::call_guest<decltype(GetIKAngles(p0, p1, p2, p3, p4, p5, p6))>(0x003E4AA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5), b3host::stub_arg<decltype(p6)>(p6)); }   // GetIKAngles__16CB3VehicleDeformFfffPfPfPfPf
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::GetWindscreenPos(bool p0, bool p1) -> decltype(GetWindscreenPos(p0, p1)) { return b3host::call_guest<decltype(GetWindscreenPos(p0, p1))>(0x003E6FD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetWindscreenPos__16CB3VehicleDeformFbb
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::UpdateFlyingBits() -> decltype(UpdateFlyingBits()) { return b3host::call_guest<decltype(UpdateFlyingBits())>(0x003E1F80u, b3host::ptr_arg(this)); }   // UpdateFlyingBits__16CB3VehicleDeformFv
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::UpdateAttachState() -> decltype(UpdateAttachState()) { return b3host::call_guest<decltype(UpdateAttachState())>(0x003E0FE0u, b3host::ptr_arg(this)); }   // UpdateAttachState__16CB3VehicleDeformFv
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::CreateDeformedHull(b3gen_ImpactBody__16CB3VehicleDeformFv::CB3ConvexHull* p0, GtMathPs2::CGtV3d* p1) -> decltype(CreateDeformedHull(p0, p1)) { return b3host::call_guest<decltype(CreateDeformedHull(p0, p1))>(0x003D9C50u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // CreateDeformedHull__16CB3VehicleDeformFP13CB3ConvexHullPQ29GtMathPs26CGtV3d
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::SidewaysDeformation() -> decltype(SidewaysDeformation()) { return b3host::call_guest<decltype(SidewaysDeformation())>(0x003DE1F0u, b3host::ptr_arg(this)); }   // SidewaysDeformation__16CB3VehicleDeformFv
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::GetClosestBitToPoint(GtMathPs2::CGtV3d const* p0) -> decltype(GetClosestBitToPoint(p0)) { return b3host::call_guest<decltype(GetClosestBitToPoint(p0))>(0x003E18E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetClosestBitToPoint__16CB3VehicleDeformFPCQ29GtMathPs26CGtV3d
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::UpdateFlyingBitsBones(b3host::ps2f p0, b3host::ps2f p1) -> decltype(UpdateFlyingBitsBones(p0, p1)) { return b3host::call_guest<decltype(UpdateFlyingBitsBones(p0, p1))>(0x003E19C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // UpdateFlyingBitsBones__16CB3VehicleDeformFff
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::RotateAndScaleCornerBonesToPointToRestOfCar(bool p0) -> decltype(RotateAndScaleCornerBonesToPointToRestOfCar(p0)) { return b3host::call_guest<decltype(RotateAndScaleCornerBonesToPointToRestOfCar(p0))>(0x003E0B10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RotateAndScaleCornerBonesToPointToRestOfCar__16CB3VehicleDeformFb
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3ConvexHullVehicle::Initialise() -> decltype(Initialise()) { return b3host::call_guest<decltype(Initialise())>(0x002B96A0u, b3host::ptr_arg(this)); }   // Initialise__20CB3ConvexHullVehicleFv
-inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3ConvexHull::DeformHullVerts(GtMathPs2::CGtV3d* p0, GtMathPs2::CGtMatrix3x4* p1) const -> decltype(DeformHullVerts(p0, p1)) { return b3host::call_guest<decltype(DeformHullVerts(p0, p1))>(0x002BA0F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // DeformHullVerts__13CB3ConvexHullCFPQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::GetIKAngles(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2, b3host::ps2f* p3, b3host::ps2f* p4, b3host::ps2f* p5, b3host::ps2f* p6) -> decltype(GetIKAngles(p0, p1, p2, p3, p4, p5, p6)) { return b3host::guest_fn<decltype(GetIKAngles(p0, p1, p2, p3, p4, p5, p6))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5), decltype(p6)), 0x003E4AA0u>::call(this, p0, p1, p2, p3, p4, p5, p6); }   // GetIKAngles__16CB3VehicleDeformFfffPfPfPfPf
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::GetWindscreenPos(bool p0, bool p1) -> decltype(GetWindscreenPos(p0, p1)) { return b3host::guest_fn<decltype(GetWindscreenPos(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003E6FD0u>::call(this, p0, p1); }   // GetWindscreenPos__16CB3VehicleDeformFbb
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::UpdateFlyingBits() -> decltype(UpdateFlyingBits()) { return b3host::guest_fn<decltype(UpdateFlyingBits())(decltype(this)), 0x003E1F80u>::call(this); }   // UpdateFlyingBits__16CB3VehicleDeformFv
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::UpdateAttachState() -> decltype(UpdateAttachState()) { return b3host::guest_fn<decltype(UpdateAttachState())(decltype(this)), 0x003E0FE0u>::call(this); }   // UpdateAttachState__16CB3VehicleDeformFv
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::CreateDeformedHull(b3gen_ImpactBody__16CB3VehicleDeformFv::CB3ConvexHull* p0, GtMathPs2::CGtV3d* p1) -> decltype(CreateDeformedHull(p0, p1)) { return b3host::guest_fn<decltype(CreateDeformedHull(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003D9C50u>::call(this, p0, p1); }   // CreateDeformedHull__16CB3VehicleDeformFP13CB3ConvexHullPQ29GtMathPs26CGtV3d
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::SidewaysDeformation() -> decltype(SidewaysDeformation()) { return b3host::guest_fn<decltype(SidewaysDeformation())(decltype(this)), 0x003DE1F0u>::call(this); }   // SidewaysDeformation__16CB3VehicleDeformFv
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::GetClosestBitToPoint(GtMathPs2::CGtV3d const* p0) -> decltype(GetClosestBitToPoint(p0)) { return b3host::guest_fn<decltype(GetClosestBitToPoint(p0))(decltype(this), decltype(p0)), 0x003E18E0u>::call(this, p0); }   // GetClosestBitToPoint__16CB3VehicleDeformFPCQ29GtMathPs26CGtV3d
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::UpdateFlyingBitsBones(b3host::ps2f p0, b3host::ps2f p1) -> decltype(UpdateFlyingBitsBones(p0, p1)) { return b3host::guest_fn<decltype(UpdateFlyingBitsBones(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003E19C0u>::call(this, p0, p1); }   // UpdateFlyingBitsBones__16CB3VehicleDeformFff
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3VehicleDeform::RotateAndScaleCornerBonesToPointToRestOfCar(bool p0) -> decltype(RotateAndScaleCornerBonesToPointToRestOfCar(p0)) { return b3host::guest_fn<decltype(RotateAndScaleCornerBonesToPointToRestOfCar(p0))(decltype(this), decltype(p0)), 0x003E0B10u>::call(this, p0); }   // RotateAndScaleCornerBonesToPointToRestOfCar__16CB3VehicleDeformFb
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3ConvexHullVehicle::Initialise() -> decltype(Initialise()) { return b3host::guest_fn<decltype(Initialise())(decltype(this)), 0x002B96A0u>::call(this); }   // Initialise__20CB3ConvexHullVehicleFv
+inline auto b3gen_ImpactBody__16CB3VehicleDeformFv::CB3ConvexHull::DeformHullVerts(GtMathPs2::CGtV3d* p0, GtMathPs2::CGtMatrix3x4* p1) const -> decltype(DeformHullVerts(p0, p1)) { return b3host::guest_fn<decltype(DeformHullVerts(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002BA0F0u>::call(this, p0, p1); }   // DeformHullVerts__13CB3ConvexHullCFPQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ImpactBody__16CB3VehicleDeformFv[] = {
-    B3_NATIVE_ROW("ImpactBody__16CB3VehicleDeformFv", 0x003DC730u, 6836u, b3gen_003DC730, nonmatching),
+    B3_NATIVE_ROW_D("ImpactBody__16CB3VehicleDeformFv", 0x003DC730u, 6836u, b3gen_003DC730, nonmatching, b3direct_003DC730, "G:V"),
 };

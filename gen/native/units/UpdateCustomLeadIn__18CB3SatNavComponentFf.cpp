@@ -303,16 +303,17 @@ using namespace b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A9B70(b3host::gp<void> self, float a0) { self.cast<b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::CB3SatNavComponent>()->UpdateCustomLeadIn(ps2f(a0)); }
+void b3direct_003A9B70(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::CB3SatNavComponent>()->UpdateCustomLeadIn(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::CB3SatNavComponent::ReleaseExtraLeadIn() -> decltype(ReleaseExtraLeadIn()) { return b3host::call_guest<decltype(ReleaseExtraLeadIn())>(0x003A99E0u, b3host::ptr_arg(this)); }   // ReleaseExtraLeadIn__18CB3SatNavComponentFv
-inline auto b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::CB3HardCodedTrackRegionList::GetZoomImage(b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::EB3TrackRegion p0, int p1) -> decltype(GetZoomImage(p0, p1)) { return b3host::call_guest<decltype(GetZoomImage(p0, p1))>(0x003F5AE0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetZoomImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni
+inline auto b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::CB3SatNavComponent::ReleaseExtraLeadIn() -> decltype(ReleaseExtraLeadIn()) { return b3host::guest_fn<decltype(ReleaseExtraLeadIn())(decltype(this)), 0x003A99E0u>::call(this); }   // ReleaseExtraLeadIn__18CB3SatNavComponentFv
+inline auto b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::CB3HardCodedTrackRegionList::GetZoomImage(b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::EB3TrackRegion p0, int p1) -> decltype(GetZoomImage(p0, p1)) { return b3host::guest_fn<decltype(GetZoomImage(p0, p1))(decltype(p0), decltype(p1)), 0x003F5AE0u>::call(p0, p1); }   // GetZoomImage__27CB3HardCodedTrackRegionListF14EB3TrackRegioni
 static const bool b3reg_2_003F5AE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::EB3TrackRegion, int) -> decltype(b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::CB3HardCodedTrackRegionList::GetZoomImage(std::declval<b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::EB3TrackRegion>(), std::declval<int>()))>(&b3gen_UpdateCustomLeadIn__18CB3SatNavComponentFf::CB3HardCodedTrackRegionList::GetZoomImage)), 0x003F5AE0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateCustomLeadIn__18CB3SatNavComponentFf[] = {
-    B3_NATIVE_ROW("UpdateCustomLeadIn__18CB3SatNavComponentFf", 0x003A9B70u, 4796u, b3gen_003A9B70, nonmatching),
+    B3_NATIVE_ROW_D("UpdateCustomLeadIn__18CB3SatNavComponentFf", 0x003A9B70u, 4796u, b3gen_003A9B70, nonmatching, b3direct_003A9B70, "GF:V"),
 };

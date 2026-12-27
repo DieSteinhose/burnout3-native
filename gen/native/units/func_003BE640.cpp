@@ -33,9 +33,10 @@ using namespace b3gen_func_003BE640;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003BE640(int a0, b3host::gp<void> a1, b3host::gp<void> a2) { return UseTakedownCamera__21CB3Offline2PRaceLogicFP10CB3RaceCarP10CB3RaceCar(a0, a1.cast<UnkStruct_003BE640_a1>(), a2.cast<UnkStruct_003BE640_a2>()); }
 static const bool b3reg_0_003BE640 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, UnkStruct_003BE640_a1 *, UnkStruct_003BE640_a2 *) -> decltype(UseTakedownCamera__21CB3Offline2PRaceLogicFP10CB3RaceCarP10CB3RaceCar(std::declval<int>(), std::declval<UnkStruct_003BE640_a1 *>(), std::declval<UnkStruct_003BE640_a2 *>()))>(&UseTakedownCamera__21CB3Offline2PRaceLogicFP10CB3RaceCarP10CB3RaceCar)), 0x003BE640u);   // native2: callback address
+std::uint64_t b3direct_003BE640(std::uint64_t a0_d, const void* a1_d, const void* a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<bool>(static_cast<bool>(UseTakedownCamera__21CB3Offline2PRaceLogicFP10CB3RaceCarP10CB3RaceCar(a0, a1.cast<UnkStruct_003BE640_a1>(), a2.cast<UnkStruct_003BE640_a2>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003BE640[] = {
-    B3_NATIVE_ROW("UseTakedownCamera__21CB3Offline2PRaceLogicFP10CB3RaceCarP10CB3RaceCar", 0x003BE640u, 40u, b3gen_003BE640, matched),
+    B3_NATIVE_ROW_D("UseTakedownCamera__21CB3Offline2PRaceLogicFP10CB3RaceCarP10CB3RaceCar", 0x003BE640u, 40u, b3gen_003BE640, matched, b3direct_003BE640, "IPP:I"),
 };

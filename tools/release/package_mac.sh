@@ -1,5 +1,5 @@
 #!/bin/bash
-# package_mac.sh -- the Mac test build for testers, as one disk image (macOS on Apple Silicon):
+# package_mac.sh -- the Mac package, as one disk image (macOS on Apple Silicon):
 #   build/release/burnout3-native-<version>-macos-arm64.dmg ($REL, default build/release): a compressed (UDZO) image
 #   whose window holds the standard drag-to-install pair:
 #     Burnout 3 Native.app
@@ -10,7 +10,7 @@
 #                            from its own; SDL3 is found beside them through @rpath = @executable_path / @loader_path)
 #       Contents/Resources/  b3.icns  b3-icon.png  mod-catalogue.ini
 #                            Blender add-on/ (b3_car_tools.zip, tools/blender/make_addon_zip.py, and README.txt)
-#                            README-TESTERS.txt  KNOWN-ISSUES.txt  VERSION.txt  WHATS-NEW.md (docs/release/notes-<version>.md)  WHATS-NEW/ (the earlier ones)
+#                            README.txt  KNOWN-ISSUES.txt  VERSION.txt  WHATS-NEW.md (docs/release/notes-<version>.md)  WHATS-NEW/ (the earlier ones)
 #                            LICENSES/ (THIRD-PARTY-NOTICES.txt and the license texts: SDL3, stb_truetype, dr_libs,
 #                                       minimp3, stb_vorbis, Lua, libchdr with LZMA SDK / miniz / zstd)
 #       Contents/_CodeSignature/ (ad-hoc: codesign -s -, so Apple Silicon runs it; not notarized)
@@ -20,7 +20,10 @@
 #   tools/release/package_mac.sh          builds first (Apple clang, Homebrew SDL3, GNU make 4 as gmake: brew install
 #                                         sdl3 pkg-config make) from the committed native bundle (NATIVE_FROM=bundle,
 #                                         as tools/mac/native.sh): native_play, libb3render.so, b3launcher, b3modtool
-#                                         into build/mac-release (BUILD_DIR; JOBS, default all cores)
+#                                         into build/mac-release (BUILD_DIR; JOBS, default all cores). native_play needs
+#                                         the PGO profile (docs/pgo.md): PGO_TRAIN=1 with B3_GAME_DIR and SAVES makes it,
+#                                         PGO_DIR=<folder with b3.profdata> reuses one, NO_PGO=1 builds without (ThinLTO
+#                                         only: a check build, as the release-mac workflow's, which has no game data)
 #   OUT=<build dir> tools/release/package_mac.sh
 #                                         packages a finished build of those four (the same SDL3 it linked: SDL3_DIR)
 #   SMOKE=1                               then opens the image, copies the app out of it as a player would, and runs it
@@ -41,7 +44,7 @@
 # The version is the one compiled into the programs (tools/release/version_info.sh's string; all three must carry the
 # same); a "-dirty" build (uncommitted changes) is refused (ALLOW_DIRTY=1: a test package, it says so).
 # The copies are stripped (strip -S -x: no debug map, no object paths); the symbols go to $REL/debug/<name>/*.dSYM (a
-# crash report's "#k +0x..." offsets: keep them, or rebuild that commit, while testers use the build).
+# crash report's "#k +0x..." offsets: keep them, or rebuild that commit, while players use the build).
 # macOS ships bash 3.2 as /bin/bash: this script keeps to it (no associative arrays, no ${x,,}, empty arrays as
 # ${a[@]+"${a[@]}"}), and to the BSD tools (no GNU sed -i, realpath, timeout or sha256sum).
 set -euo pipefail
@@ -120,7 +123,25 @@ elif [ -z "${OUT:-}" ]; then
     MK=("$MAKE" -C "$PORT" --no-print-directory -j"${JOBS:-$(sysctl -n hw.ncpu)}" BUILD="$B" CXX=clang++ CXXFLAGS="$FLAGS" NATIVE_FROM=bundle
         SDL3_CFLAGS="-I$SDL3_DIR/include" SDL3_LIBS="-L$SDL3_DIR/lib -lSDL3")
     T0=$(date +%s)
-    "${MK[@]}" "$B/native_play" "$B/libb3render.so" "$B/b3launcher" "$B/b3modtool" > "$OUT/release-build.log" 2>&1 \
+    # r7 (docs/pgo.md): native_play with ThinLTO and the profile (PGO). PGO_TRAIN=1 makes the profile first on this Mac:
+    # the instrumented game built as the package is, the training scenarios played offscreen (tools/native/pgo_train.sh;
+    # needs B3_GAME_DIR = the disc folder and SAVES = a copy of the test card), b3.profdata kept in PGO_DIR (default
+    # $OUT/pgo: send that one file back). PGO_DIR=<folder with b3.profdata> uses a profile made before; NO_PGO=1: none.
+    PLAY=(LTO=1)
+    if [ "${NO_PGO:-0}" != 1 ]; then
+        PGODIR=${PGO_DIR:-$OUT/pgo}
+        if [ "${PGO_TRAIN:-0}" = 1 ]; then
+            say "training the profile into $PGODIR (an instrumented build, then three scripted sessions offscreen) ..."
+            "${MK[@]}" LTO=1 PGO=gen PGO_DIR="$PGODIR" "$B/native_play" "$B/libb3render.so" > "$OUT/release-pgo-build.log" 2>&1 \
+                || { grep -E -m 20 'error|Error|undefined|ld:' "$OUT/release-pgo-build.log" >&2 || true; die "the instrumented build failed ($OUT/release-pgo-build.log)"; }
+            "$PORT/tools/native/pgo_train.sh" "$OUT/native_play" "$PGODIR" "$OUT/pgo_train" > "$OUT/release-pgo-train.log" 2>&1 \
+                || { tail -5 "$OUT/release-pgo-train.log" >&2; die "the training failed ($OUT/release-pgo-train.log)"; }
+            say "profile: $PGODIR/b3.profdata (send it back with the package)"
+        fi
+        [ -f "$PGODIR/b3.profdata" ] || die "no $PGODIR/b3.profdata (PGO_TRAIN=1 makes it; NO_PGO=1: a package without one)"
+        PLAY+=(PGO=use PGO_DIR="$PGODIR")
+    fi
+    "${MK[@]}" "${PLAY[@]}" "$B/native_play" "$B/libb3render.so" "$B/b3launcher" "$B/b3modtool" > "$OUT/release-build.log" 2>&1 \
         || { grep -E -m 20 'error|Error|undefined|ld:' "$OUT/release-build.log" >&2 || true; die "the build failed ($OUT/release-build.log)"; }
     say "built in $(( $(date +%s) - T0 )) s"
 fi
@@ -171,6 +192,12 @@ for f in $PROGS; do
     if [ "$DRY" = 1 ]; then printf 'placeholder for %s (dry run)\n' "$f" > "$M/$f"; continue; fi
     # (from the repo: the programs name their objects relative to it)
     if [ "${DSYM:-1}" = 1 ]; then (cd "$PORT" && dsymutil "$OUT/$f" -o "$DBG/$f.dSYM" > /dev/null 2>&1) || echo "package_mac: WARNING: dsymutil failed on $f (no symbols kept)" >&2; fi
+    # lto-dsym: a dSYM without a line table gives a crash report's functions at best, not its files and lines (an LTO
+    # link whose objects were not kept: the Makefile's LTO_OBJ_DIR); said, not fatal
+    if [ "${DSYM:-1}" = 1 ] && [ -d "$DBG/$f.dSYM" ] && command -v dwarfdump > /dev/null; then
+        dwarfdump --debug-line "$DBG/$f.dSYM" 2> /dev/null | grep -q 'file_names\|include_directories' \
+            || echo "package_mac: WARNING: $f.dSYM has no line table (crash reports give no files and lines)" >&2
+    fi
     cp "$OUT/$f" "$M/$f"
     strip -S -x "$M/$f"
 done
@@ -255,6 +282,7 @@ cat > "$C/Info.plist" <<EOF
 	<key>NSHighResolutionCapable</key>	<true/>
 	<key>NSSupportsAutomaticGraphicsSwitching</key>	<true/>
 	<key>GCSupportsControllerUserInteraction</key>	<true/>
+	<key>NSLocalNetworkUsageDescription</key>	<string>Online play finds games on your own network (NEARBY) and asks your router to open the game's ports when you host.</string>
 	<key>GCSupportedGameControllers</key>
 	<array>
 		<dict><key>ProfileName</key>	<string>ExtendedGamepad</string></dict>
@@ -275,15 +303,17 @@ python3 -I "$PORT/tools/release/make_icons.py" --check > /dev/null || die "the i
 install -m 644 "$PORT/assets/icon/b3-icon.icns" "$R/b3.icns"
 [ -s "$R/b3.icns" ] || die "no assets/icon/b3-icon.icns"
 install -m 644 "$PORT/assets/b3-icon.png" "$R/b3-icon.png"   # the launcher's header (Contents/Resources: main.cpp's icon list)
+mkdir -p "$R/fonts" && install -m 644 "$PORT/assets/fonts/NotoSansJP-JIS0208.otf" "$PORT/assets/fonts/OFL.txt" "$R/fonts/"   # jpdisc: the launcher's Japanese face (Noto Sans JP subset, OFL)
 install -m 644 "$PORT/mods/catalogue.ini" "$R/mod-catalogue.ini"   # getmods: the GET MODS list shipped with the release
 mkdir -p "$R/Blender add-on"   # (in a folder with its README: players unzipped the zip)
 python3 -I "$PORT/tools/blender/make_addon_zip.py" "$R/Blender add-on/b3_car_tools.zip" > /dev/null || die "make_addon_zip failed"
-cp -r "$PORT/lights" "$R/lights"   # nightlights2: the port's night lights files (Contents/Resources/lights: the renderer looks there)
+# lightsbake: no lights folder in the package -- the port's night lights are built into the renderer (src/b3replay/lights_baked.h);
+# a lights folder beside the program replaces them (the lights editor's way to try its files in the game)
 chmod 644 "$R/Blender add-on/b3_car_tools.zip"
 
 # ---- the texts: @VERSION@ / @SDL_VERSION@ / @MACOS_MIN@ filled in ----
 text() { sed -e "s/@VERSION@/$VER/g" -e "s/@SDL_VERSION@/${SDLV:-3}/g" -e "s/@MACOS_MIN@/$MIN/g" "$1" > "$2"; }
-text "$HERE/README-TESTERS-mac.txt" "$R/README-TESTERS.txt"
+text "$HERE/README-mac.txt" "$R/README.txt"
 text "$HERE/KNOWN-ISSUES.txt" "$R/KNOWN-ISSUES.txt.in"
 text "$HERE/README-blender-addon.txt" "$R/Blender add-on/README.txt"
 # whatsnew: this version's release notes, read by the launcher's WHAT'S NEW page (none: it links GitHub's releases)
@@ -297,22 +327,22 @@ for n in "$PORT"/docs/release/notes-*.md; do
     [ "$v" != "$BASE" ] && [ "$(printf '%s\n%s\n' "$v" "$BASE" | sort -V | head -1)" = "$v" ] || continue
     cp "$n" "$R/WHATS-NEW/"; chmod 644 "$R/WHATS-NEW/$(basename "$n")"
 done
-PLAT='- Mac and Linux builds (Windows only for now).'
-grep -qxF -- "$PLAT" "$R/KNOWN-ISSUES.txt.in" || die "KNOWN-ISSUES.txt: its 'Not in this build' platform line changed: update package_mac.sh"
-# this package: the platform line goes (a Mac build is what it is); the Mac's own notes before "Not in this build"
-awk -v plat="$PLAT" '
-    $0 == "Not in this build" {
+ANCHOR='Not in the game yet'
+grep -qxF -- "$ANCHOR" "$R/KNOWN-ISSUES.txt.in" || die "KNOWN-ISSUES.txt: its '$ANCHOR' heading changed: update package_mac.sh"
+# this package: the Mac's own notes before the last section ("Not in the game yet")
+awk -v anchor="$ANCHOR" '
+    $0 == anchor {
         print "Mac"
         print "- The Mac build has been played less than the Windows one, and photo mode'"'"'s depth of field has not run on a Mac"
         print "  yet (if it fails, it turns itself off)."
         print "- If the frame rate in the game is low, try SETTINGS > DISPLAY > FRAMES IN FLIGHT 2 (it applies at the next start)."
-        print "- The app is not notarized by Apple: its first start needs Open Anyway (README-TESTERS.txt, HOW TO START)."
+        print "- The app is not notarized by Apple: its first start needs Open Anyway (README.txt, HOW TO START)."
         print ""
     }
-    $0 != plat {print}' "$R/KNOWN-ISSUES.txt.in" > "$R/KNOWN-ISSUES.txt"
+    {print}' "$R/KNOWN-ISSUES.txt.in" > "$R/KNOWN-ISSUES.txt"
 rm -f "$R/KNOWN-ISSUES.txt.in"
 text "$HERE/THIRD-PARTY-NOTICES-mac.txt" "$R/LICENSES/THIRD-PARTY-NOTICES.txt"
-printf 'Burnout 3 native port %s\ntest build for macOS (Apple Silicon, macOS %s or newer), packaged %s\n' "$VER" "$MIN" "$(date -u +%Y-%m-%d)" > "$R/VERSION.txt"
+printf 'Burnout 3 native port %s\nfor macOS (Apple Silicon, macOS %s or newer), packaged %s\n' "$VER" "$MIN" "$(date -u +%Y-%m-%d)" > "$R/VERSION.txt"
 lic() { [ -f "$1" ] || die "no license file $1"; install -m 644 "$1" "$R/LICENSES/$2"; }
 SDLLIC=""
 for c in "$SDL3_DIR/LICENSE.txt" "$SDL3_DIR/share/licenses/SDL3/LICENSE.txt" "$SDL3_DIR/share/doc/SDL3/LICENSE.txt"; do
@@ -327,11 +357,13 @@ lic "$PORT/src/native/third_party/LICENSE-dr_libs.txt" dr_libs-LICENSE.txt
 lic "$PORT/src/native/third_party/LICENSE-minimp3.txt" minimp3-LICENSE.txt
 lic "$PORT/src/native/third_party/LICENSE-stb_vorbis.txt" stb_vorbis-LICENSE.txt
 lic "$PORT/src/third_party/lua-5.4.9/LICENSE.txt" Lua-LICENSE.txt   # lua6: script mods (src/native/script_mods.h)
+lic "$PORT/src/third_party/monocypher-4.0.3/LICENCE.md" Monocypher-LICENSE.txt   # netstack: online's encryption, the signatures
 # chd1: .chd disc images (src/native/third_party/libchdr: libchdr and the LZMA SDK, miniz and zstd decoders in it)
 lic "$PORT/src/native/third_party/libchdr/LICENSE-libchdr.txt" libchdr-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-lzma.txt" lzma-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-miniz.txt" miniz-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-zstd.txt" zstd-LICENSE.txt
+lic "$PORT/assets/fonts/OFL.txt" NotoSansJP-OFL.txt   # jpdisc
 chmod 644 "$R"/*.txt "$R/b3-icon.png" "$R/b3.icns"
 
 # ---- signing: ad-hoc (Apple Silicon runs only signed code; install_name_tool / strip voided the linker's signature).

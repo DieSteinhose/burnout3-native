@@ -144,16 +144,17 @@ using namespace b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003739C0(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::CB3BehaviourInterpolate>()->Update(a0.cast<CGtCamera>(), ps2f(a1)); }
+void b3direct_003739C0(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::CB3BehaviourInterpolate>()->Update(a0.cast<CGtCamera>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::UnkStruct_003739C0_b::vfunc_18(b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::UnkStruct_003739C0_k* p0, b3host::ps2f p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::UnkStruct_003739C0_b, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::CB3PlayerCameraManager::DeactivateBehaviour(int p0) -> decltype(DeactivateBehaviour(p0)) { return b3host::call_guest<decltype(DeactivateBehaviour(p0))>(0x002E7250u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // DeactivateBehaviour__22CB3PlayerCameraManagerFi
-inline auto b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::CB3BehaviourInterpolate::CatmullRom(GtMathPs2::CGtV3d* p0, b3host::ps2f p1, b3host::ps2f p2) -> decltype(CatmullRom(p0, p1, p2)) { return b3host::call_guest<decltype(CatmullRom(p0, p1, p2))>(0x003736D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff
+inline auto b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::UnkStruct_003739C0_b::vfunc_18(b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::UnkStruct_003739C0_k* p0, b3host::ps2f p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::UnkStruct_003739C0_b, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::CB3PlayerCameraManager::DeactivateBehaviour(int p0) -> decltype(DeactivateBehaviour(p0)) { return b3host::guest_fn<decltype(DeactivateBehaviour(p0))(decltype(this), decltype(p0)), 0x002E7250u>::call(this, p0); }   // DeactivateBehaviour__22CB3PlayerCameraManagerFi
+inline auto b3gen_Update__23CB3BehaviourInterpolateFP9CGtCameraf::CB3BehaviourInterpolate::CatmullRom(GtMathPs2::CGtV3d* p0, b3host::ps2f p1, b3host::ps2f p2) -> decltype(CatmullRom(p0, p1, p2)) { return b3host::guest_fn<decltype(CatmullRom(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x003736D0u>::call(this, p0, p1, p2); }   // CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__23CB3BehaviourInterpolateFP9CGtCameraf[] = {
-    B3_NATIVE_ROW("Update__23CB3BehaviourInterpolateFP9CGtCameraf", 0x003739C0u, 1440u, b3gen_003739C0, nonmatching),
+    B3_NATIVE_ROW_D("Update__23CB3BehaviourInterpolateFP9CGtCameraf", 0x003739C0u, 1440u, b3gen_003739C0, nonmatching, b3direct_003739C0, "GGF:V"),
 };

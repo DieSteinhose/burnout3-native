@@ -50,10 +50,11 @@ using namespace b3gen_func_00130D00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00130D00(b3host::gp<void> a0) { func_00130D00(a0.cast<UnkStruct_00130D00>()); }
 static const bool b3reg_0_00130D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00130D00 *) -> decltype(func_00130D00(std::declval<UnkStruct_00130D00 *>()))>(&func_00130D00)), 0x00130D00u);   // native2: callback address
+void b3direct_00130D00(const void* a0_d) { b3host::hp a0{a0_d}; func_00130D00(a0.cast<UnkStruct_00130D00>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00130D00::CGtSoundStream::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00386240u, b3host::ptr_arg(this)); }   // Stop__14CGtSoundStreamFv
-inline auto b3gen_func_00130D00::CGtSoundStream::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x003863C0u, b3host::ptr_arg(this)); }   // Release__14CGtSoundStreamFv
-inline auto b3gen_func_00130D00::CGtSoundStreamManager::FreeStream(b3gen_func_00130D00::CGtSoundStream* p0) -> decltype(FreeStream(p0)) { return b3host::call_guest<decltype(FreeStream(p0))>(0x00386A60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream
+inline auto b3gen_func_00130D00::CGtSoundStream::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00386240u>::call(this); }   // Stop__14CGtSoundStreamFv
+inline auto b3gen_func_00130D00::CGtSoundStream::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x003863C0u>::call(this); }   // Release__14CGtSoundStreamFv
+inline auto b3gen_func_00130D00::CGtSoundStreamManager::FreeStream(b3gen_func_00130D00::CGtSoundStream* p0) -> decltype(FreeStream(p0)) { return b3host::guest_fn<decltype(FreeStream(p0))(decltype(this), decltype(p0)), 0x00386A60u>::call(this, p0); }   // FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream

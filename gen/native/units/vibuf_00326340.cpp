@@ -100,9 +100,10 @@ using namespace b3gen_vibuf_00326340;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00326340(b3host::gp<void> a0) { return viBufAddDMA(a0.cast<UnkStruct_r0>()); }
 static const bool b3reg_0_00326340 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_r0 *) -> decltype(viBufAddDMA(std::declval<UnkStruct_r0 *>()))>(&viBufAddDMA)), 0x00326340u);   // native2: callback address
+std::uint64_t b3direct_00326340(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(viBufAddDMA(a0.cast<UnkStruct_r0>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_vibuf_00326340[] = {
-    B3_NATIVE_ROW("viBufAddDMA", 0x00326340u, 708u, b3gen_00326340, matched),
+    B3_NATIVE_ROW_D("viBufAddDMA", 0x00326340u, 708u, b3gen_00326340, matched, b3direct_00326340, "G:I"),
 };

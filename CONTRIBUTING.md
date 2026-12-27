@@ -63,6 +63,13 @@ profile (`SAVES` in `local.env`):
   (.iso / .bin / .chd), not a folder: run `race` and `SCENARIO=trafficseries` once more with `B3_GAME_DIR` set to your
   image, since a file read that only works in a folder passes every folder run. Each run ends with `race_check: PASS ...`. `STRICT=1` halts if any game function
   would run as the original PS2 code.
+- **The player's path**: `SCENARIO=playerpath STRICT=1 tools/native/race_check.sh build/native_play build/rc_playerpath`.
+  The other scenarios run the game as fast as the machine allows, with the game's 2004 clock, every EXTRAS row on and
+  the renderer's offscreen shortcuts; this one runs an Eliminator race and its save the way a player's window does:
+  paced in real time, today's date on the console clock, a new player's settings file, a music folder, and the
+  window's workers (sparks, paint maps, routes, the save worker, the music scan), its shots drawn as the window draws
+  them. `PLAYERPATH_RTC=<unix seconds>,<UTC offset>` runs it on another date (run one past 2038 when the clock or the
+  save code changes). `tools/native/save_check.sh` covers the save worker too, including a failing write.
 - **Diagnostic builds with the fallback**: the default build, like every release, has no way to run original PS2 code:
   a call to a function with no native version stops the game (`native_play: STOPPED: the game called <address>
   <name>, ...`; `fallback: none (compiled out)` at the end of the log). To investigate one, build with the EE (R5900)

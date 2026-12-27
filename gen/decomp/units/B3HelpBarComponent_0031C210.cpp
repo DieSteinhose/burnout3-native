@@ -62,11 +62,13 @@ bool CB3HelpBarComponent::Prepare(const unsigned short *text, bool b, ps2f f)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0031C470(b3host::gp<void> self) { return self.cast<CB3HelpBarComponent>()->Prepare(); }
+std::uint64_t b3direct_0031C470(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3HelpBarComponent>()->Prepare())); }
 bool b3gen_0031C520(b3host::gp<void> self, b3host::gp<void> a0, bool a1, float a2) { return self.cast<CB3HelpBarComponent>()->Prepare(a0.cast<const unsigned short>(), a1, ps2f(a2)); }
+std::uint64_t b3direct_0031C520(const void* self_d, const void* a0_d, std::uint64_t a1_d, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3HelpBarComponent>()->Prepare(a0.cast<const unsigned short>(), a1, ps2f(a2)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::call_guest<decltype(ConstructChild())>(0x001D5D60u, b3host::ptr_arg(this)); }   // ConstructChild__10CGt2dFrameFv
-inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::call_guest<decltype(SetIdentity())>(0x001D5DC0u, b3host::ptr_arg(this)); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
-inline auto CB3HelpBarComponent::Prepare(CB3MenuComponentSelectionData const* p0, CB3ScrollingTextData const* p1, bool p2, b3host::ps2f p3) -> decltype(Prepare(p0, p1, p2, p3)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3))>(0x0031C350u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // Prepare__19CB3HelpBarComponentFPC29CB3MenuComponentSelectionDataPC20CB3ScrollingTextDatabf
+inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::guest_fn<decltype(ConstructChild())(decltype(this)), 0x001D5D60u>::call(this); }   // ConstructChild__10CGt2dFrameFv
+inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::guest_fn<decltype(SetIdentity())(decltype(this)), 0x001D5DC0u>::call(this); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
+inline auto CB3HelpBarComponent::Prepare(CB3MenuComponentSelectionData const* p0, CB3ScrollingTextData const* p1, bool p2, b3host::ps2f p3) -> decltype(Prepare(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x0031C350u>::call(this, p0, p1, p2, p3); }   // Prepare__19CB3HelpBarComponentFPC29CB3MenuComponentSelectionDataPC20CB3ScrollingTextDatabf

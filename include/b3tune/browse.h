@@ -872,7 +872,8 @@ public:
         return true;
     }
     // to an element's place in its tab
-    bool jump(const Item& it) {
+    bool jump(const Item& item) {
+        const Item it = item;   // (tsan1: a copy -- enter() passes a row's own item, and rows() below rebuilds the rows)
         const auto [node, row] = tree_.where(it.var, it.element);
         if (node < 0) return false;
         if (searching_) search_close();

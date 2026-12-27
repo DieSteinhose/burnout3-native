@@ -18,9 +18,10 @@ void CB3SoundTrafficPass::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00278800(b3host::gp<void> self) { self.cast<CB3SoundTrafficPass>()->Construct(); }
+void b3direct_00278800(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundTrafficPass>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTrafficPass[] = {
-    B3_NATIVE_ROW("Construct__19CB3SoundTrafficPassFv", 0x00278800u, 8u, b3gen_00278800, matched),
+    B3_NATIVE_ROW_D("Construct__19CB3SoundTrafficPassFv", 0x00278800u, 8u, b3gen_00278800, matched, b3direct_00278800, "P:V"),
 };

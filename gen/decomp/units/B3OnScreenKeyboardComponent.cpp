@@ -49,4 +49,6 @@ void CB3OnScreenKeyboardComponent::RegisterKeyboardCallbacks()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034D8A0(b3host::gp<void> self) { self.cast<CB3OnScreenKeyboardComponent>()->UnRegisterKeyboardCallbacks(); }
+void b3direct_0034D8A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3OnScreenKeyboardComponent>()->UnRegisterKeyboardCallbacks(); }
 void b3gen_0034D8D0(b3host::gp<void> self) { self.cast<CB3OnScreenKeyboardComponent>()->RegisterKeyboardCallbacks(); }
+void b3direct_0034D8D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3OnScreenKeyboardComponent>()->RegisterKeyboardCallbacks(); }

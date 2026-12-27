@@ -33,9 +33,10 @@ using namespace b3gen_func_0013B520;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013B520(b3host::gp<void> a0, b3host::ps2_ulong a1) { IncrementVehicleUsage__10CB3ProfileFUl(a0.cast<UnkStruct_0013B520>(), a1); }
 static const bool b3reg_0_0013B520 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0013B520 *, b3host::ps2_ulong) -> decltype(IncrementVehicleUsage__10CB3ProfileFUl(std::declval<UnkStruct_0013B520 *>(), std::declval<b3host::ps2_ulong>()))>(&IncrementVehicleUsage__10CB3ProfileFUl)), 0x0013B520u);   // native2: callback address
+void b3direct_0013B520(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); IncrementVehicleUsage__10CB3ProfileFUl(a0.cast<UnkStruct_0013B520>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0013B520[] = {
-    B3_NATIVE_ROW("IncrementVehicleUsage__10CB3ProfileFUl", 0x0013B520u, 80u, b3gen_0013B520, matched),
+    B3_NATIVE_ROW_D("IncrementVehicleUsage__10CB3ProfileFUl", 0x0013B520u, 80u, b3gen_0013B520, matched, b3direct_0013B520, "PI:V"),
 };

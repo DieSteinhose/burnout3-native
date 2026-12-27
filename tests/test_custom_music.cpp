@@ -2,6 +2,8 @@
 // fallback, the popup text, and a synthetic WAV tone through the folder scan, the decoder, the resampler and the
 // player (no music files: everything is made here).
 #include "test.h"
+#include <chrono>
+#include <thread>
 
 #include "custom_music.h"
 
@@ -10,6 +12,7 @@
 #include <limits>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -222,6 +225,7 @@ void write_wav(const std::string& path, unsigned rate, unsigned channels, double
 }  // namespace
 
 TEST(wav_folder_decode_resample_play) {
+    b3music::set_decode_wait(true);   // (musicring: as the checks run: the mixer waits for the decode-ahead worker)
     namespace fs = std::filesystem;
     const fs::path dir = fs::path("build") / "test_custom_music.d";
     std::error_code ec;
@@ -315,6 +319,7 @@ TEST(wav_folder_decode_resample_play) {
 
 // robust2: a float WAV with NaN / Inf samples: silence there, never a full-scale click (a NaN passed the limiter)
 TEST(float_wav_nan_inf_are_silence) {
+    b3music::set_decode_wait(true);   // (musicring: as the checks run: the mixer waits for the decode-ahead worker)
     namespace fs = std::filesystem;
     const fs::path dir = fs::path("build") / "test_custom_music_nan.d";
     std::error_code ec;
@@ -528,6 +533,54 @@ TEST(loudness_gain_rule) {
     CHECK(b3music::loudness_gain(-HUGE_VAL, 0.0) == 1.0f);   // nothing measured: as is
 }
 
+TEST(tag_cache) {
+    // tagcache: the scan's results by relative path, size and time; escapes; a changed file not taken; bad lines and
+    // another version ignored; keep_only drops gone files; save writes only when changed
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path dir = fs::path("build") / "test_custom_music_tags.d";
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    const std::string file = (dir / "music_tags.txt").string();
+    b3music::TagCache c;
+    CHECK(!c.load(file) && c.size() == 0);
+    b3music::TagCache::Entry a;
+    a.playable = true;
+    a.tags.title = "Tab\there \\ back";
+    a.tags.artist = "Line\nbreak";
+    a.tags.album = "Caf\xC3\xA9";
+    b3music::TagCache::Entry bad;
+    bad.why = "not an audio file";
+    c.put("Album/01 Song.mp3", 1234, 5678, a);
+    c.put("Album/02 Broken.mp3", 10, 20, bad);
+    CHECK(c.save());
+    CHECK(fs::exists(file) && !fs::exists(file + ".tmp"));
+    b3music::TagCache d;
+    CHECK(d.load(file) && d.size() == 2);
+    b3music::TagCache::Entry e;
+    CHECK(d.get("Album/01 Song.mp3", 1234, 5678, e) && e.playable && e.tags.title == a.tags.title && e.tags.artist == a.tags.artist &&
+          e.tags.album == a.tags.album);
+    CHECK(d.get("Album/02 Broken.mp3", 10, 20, e) && !e.playable && e.why == "not an audio file");
+    CHECK(!d.get("Album/01 Song.mp3", 1235, 5678, e) && !d.get("Album/01 Song.mp3", 1234, 5679, e) && !d.get("Other.mp3", 1, 1, e));
+    // a bad line, a short line and a non-number are ignored; the good line still read
+    {
+        std::ofstream o(file, std::ios::binary);
+        o << b3music::TagCache::kHeader << "\n1\t1\t2\tgood.mp3\tT\tA\tL\t\nrubbish\n1\tx\t2\tp\tT\tA\tL\t\n1\t1\t2\tshort\n";
+    }
+    b3music::TagCache f;
+    CHECK(f.load(file) && f.size() == 1 && f.get("good.mp3", 1, 2, e) && e.tags.title == "T");
+    // another version: nothing taken
+    { std::ofstream o(file, std::ios::binary); o << "# b3 music tags 0\n1\t1\t2\tgood.mp3\tT\tA\tL\t\n"; }
+    b3music::TagCache g;
+    CHECK(!g.load(file) && g.size() == 0);
+    // keep_only: the files the scan saw
+    c.keep_only({"Album/01 Song.mp3"});
+    CHECK(c.size() == 1 && c.save());
+    b3music::TagCache h;
+    CHECK(h.load(file) && h.size() == 1 && h.get("Album/01 Song.mp3", 1234, 5678, e));
+    fs::remove_all(dir, ec);
+}
+
 TEST(loudness_cache_and_service) {
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -553,12 +606,32 @@ TEST(loudness_cache_and_service) {
         float g = 0.0f;
         CHECK(!svc.lookup(quiet, g));
         svc.start({quiet, loud, (dir / "none.wav").string()});
+        b3music::set_decode_wait(true);   // (the checks: a small song measured now if the worker has not)
         CHECK(svc.need(quiet, g1));   // measured now or by the worker: the same value
+        b3music::set_decode_wait(false);
         svc.finish();
         CHECK(svc.lookup(loud, g2));
         CHECK(svc.measured() >= 2);
     }
     CHECK(fs::exists(file) && !fs::exists(file + ".tmp"));
+    {   // R3: a song that is there but does not read now is not kept as unreadable (measured again at a later start)
+        const std::string junk = (dir / "junk.wav").string();
+        {
+            std::FILE* f = std::fopen(junk.c_str(), "wb");
+            if (f) { std::fputs("not a wave file at all", f); std::fclose(f); }
+        }
+        b3music::LoudnessService svc;
+        svc.set_cache_file(file);
+        svc.start({junk});
+        svc.finish();
+        float g = 0.0f;
+        CHECK(svc.lookup(junk, g) && g == 1.0f);   // (this session: gain 1)
+        b3music::LoudnessCache c;
+        c.load(file);
+        b3music::LoudnessCache::Entry e;
+        CHECK(!c.get(junk, e));
+        fs::remove(junk, ec);
+    }
     {   // a new run: from the file, nothing measured, the same gains
         b3music::LoudnessService svc;
         svc.set_cache_file(file);
@@ -593,6 +666,49 @@ TEST(loudness_cache_and_service) {
         CHECK(!b3music::measure_loudness(big, l, pk, nullptr, &stop, &stopped) && stopped);
         fs::remove(big, ec);
     }
+    {   // the service's load leaves the gone songs to its worker (no file system call per song on the caller's thread)
+        b3music::LoudnessService svc;
+        svc.set_cache_file(file);
+        CHECK(svc.cache().text().find("big.wav") != std::string::npos);   // (big.wav removed above: still listed)
+        svc.start({});
+        svc.finish();
+        CHECK(svc.cache().text().find("big.wav") == std::string::npos);
+    }
+    {   // review (musicring): a live run measures nothing on the caller's thread -- even a small song is the worker's
+        b3music::set_decode_wait(false);
+        const std::string small = (dir / "small.wav").string();
+        write_wav(small, 48000, 2, 1000.0, 0.5, 0.05);
+        b3music::LoudnessService svc;
+        svc.set_cache_file(file);
+        float g = 0.0f;
+        CHECK(!svc.need(small, g) && g == 1.0f && svc.measured() == 0);
+        svc.finish();
+        CHECK(svc.lookup(small, g) && g > 1.0f && svc.measured() == 1);
+        fs::remove(small, ec);
+    }
+    {   // audit27: a live run's lookup looks at no file (the game thread): the worker's checked gain, else the kept entry;
+        // the checks' (set_decode_wait) still compare the file's size and time
+        const std::string moved = (dir / "moved.wav").string();
+        write_wav(moved, 48000, 2, 1000.0, 0.5, 0.05);
+        float g = 0.0f;
+        {
+            b3music::LoudnessService svc;
+            svc.set_cache_file(file);
+            svc.start({moved});
+            svc.finish();
+            b3music::set_decode_wait(false);
+            CHECK(svc.lookup(moved, g) && g > 1.0f);   // (checked by the worker)
+        }
+        fs::remove(moved, ec);
+        b3music::LoudnessService svc;
+        svc.set_cache_file(file);   // (no worker: the kept entry only)
+        float h = 0.0f;
+        b3music::set_decode_wait(false);
+        CHECK(svc.lookup(moved, h) && h == g);   // the file gone and not looked at: the kept gain
+        b3music::set_decode_wait(true);
+        CHECK(!svc.lookup(moved, h));            // the checks' lookup: the file is looked at (gone: none)
+        b3music::set_decode_wait(false);
+    }
     {   // a song no longer there is dropped at the load
         b3music::LoudnessCache c;
         c.load(file);
@@ -606,6 +722,130 @@ TEST(loudness_cache_and_service) {
     CHECK(t.find("-12.50\t0.50000\t10\t20\t/a b/c.mp3\n") != std::string::npos);
     CHECK(t.find("-inf\t0.00000\t1\t2\t/s.wav\n") != std::string::npos);
     fs::remove_all(dir, ec);
+}
+
+// musicring: live play (no wait). The mixer never waits for the worker: before the first decode it adds silence and the
+// song holds at its start; with the worker allowed ahead the sound is the same samples as the checks' (wait) mode; a
+// looped segment goes round without a gap; a file that does not decode ends the song
+TEST(decode_ahead_live) {
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::path("build") / "test_custom_music_ring.d";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    const std::string wav = (dir / "Ring - Tone.wav").string();
+    write_wav(wav, 44100, 2, 440.0, 2.0, 0.4);
+    b3music::Track t;
+    t.path = wav;
+    auto run = [&](bool wait, bool loop, int blocks, bool let_ahead) {
+        b3music::set_decode_wait(wait);
+        b3music::Player p;
+        std::string why;
+        CHECK(p.start(t, 0, &why));
+        p.set_gain(1.0f);
+        p.play(loop);
+        std::vector<std::int16_t> out;
+        std::int16_t block[2 * 800];
+        for (int k = 0; k < blocks; ++k) {
+            // (the worker let ahead: each block waits until its frames are decoded -- by the worker, not the clock: a
+            // loaded machine slows the worker, never the comparison. musicflake: was a 50 ms / 2 ms sleep)
+            for (int w = 0; let_ahead && w < 5000 && !p.decoded_ahead(800); ++w) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            std::fill(std::begin(block), std::end(block), std::int16_t(0));
+            p.mix(block, 800);
+            out.insert(out.end(), block, block + 2 * 800);
+        }
+        return std::make_pair(out, p.position_ms());
+    };
+    const auto ref = run(true, false, 100, false);    // the checks' way
+    const auto live = run(false, false, 100, true);   // live, the worker let ahead: the same samples
+    CHECK(ref.first == live.first && ref.second == live.second);
+    // live at once: the first block may come before the worker opened the file -- silence then, the song held, never lost
+    b3music::set_decode_wait(false);
+    {
+        b3music::Player p;
+        CHECK(p.start(t, 0));
+        p.play(false);
+        std::int16_t block[2 * 800] = {};
+        p.mix(block, 800);   // (whatever the worker managed: nothing yet, or the song's first frames)
+        const std::uint64_t first = p.frames_mixed();
+        CHECK(first == 0 || first == 800);
+        std::uint64_t total = first;
+        // (the worker paced by its own decoding, not the clock: up to 20 s for 2 s of song on a loaded machine. Before: 400
+        // tries of 1 ms, which a busy machine's scheduler could outlast -- the one unexplained failure; the thread
+        // sanitiser found no race here)
+        for (int k = 0; k < 20000 && !p.finished(); ++k) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            std::fill(std::begin(block), std::end(block), std::int16_t(0));
+            p.mix(block, 800);
+        }
+        total = p.frames_mixed();
+        CHECK(p.finished() && total >= 95990 && total <= 96010);   // (2 s at 48 kHz: all of it, nothing skipped)
+    }
+    // a looped segment: round and round, no end, no gap (the checks' and live sound the same over two rounds)
+    const auto ref_loop = run(true, true, 260, false);
+    const auto live_loop = run(false, true, 260, true);
+    CHECK(ref_loop.first == live_loop.first);
+    // musicflake: the loop asked for after the worker found the song's end (Player::start starts the worker, play(loop)
+    // comes after; a 2 s song is decoded to its end at once): the same two rounds, no gap where it wraps (before: the
+    // first wrap re-sought the file and part of a block was silent -- under load, the comparison above failed)
+    {
+        b3music::set_decode_wait(false);
+        b3music::Player p;
+        CHECK(p.start(t, 0));
+        p.set_gain(1.0f);
+        for (int w = 0; w < 5000 && !p.decoded_ahead(std::size_t(1) << 40); ++w)   // (true only once the song's end is found)
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        CHECK(p.decoded_ahead(std::size_t(1) << 40));
+        p.play(true);
+        std::vector<std::int16_t> out;
+        std::int16_t block[2 * 800];
+        for (int k = 0; k < 260; ++k) {
+            for (int w = 0; w < 5000 && !p.decoded_ahead(800); ++w) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            std::fill(std::begin(block), std::end(block), std::int16_t(0));
+            p.mix(block, 800);
+            out.insert(out.end(), block, block + 2 * 800);
+        }
+        CHECK(out == ref_loop.first);
+    }
+    std::size_t silent = 0;   // (no block of silence where it wraps)
+    for (std::size_t k = 2 * 800 * 10; k + 1600 <= ref_loop.first.size(); k += 1600) {
+        bool all0 = true;
+        for (std::size_t j = 0; j < 1600; ++j) all0 = all0 && ref_loop.first[k + j] == 0;
+        silent += all0;
+    }
+    CHECK(silent == 0);
+    // a file that does not decode: the song ends (live: once the worker found it out)
+    const std::string bad = (dir / "Broken.mp3").string();
+    { std::FILE* f = std::fopen(bad.c_str(), "wb"); if (f) { std::fputs("not a song at all", f); std::fclose(f); } }
+    b3music::Track tb;
+    tb.path = bad;
+    b3music::set_decode_wait(true);
+    { b3music::Player p; CHECK(!p.start(tb, 0)); }   // (checks: refused at the start, as before)
+    b3music::set_decode_wait(false);
+    {
+        b3music::Player p;
+        CHECK(p.start(tb, 0));
+        p.play(false);
+        std::int16_t block[2 * 800] = {};
+        for (int k = 0; k < 200 && !p.finished(); ++k) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); p.mix(block, 800); }
+        CHECK(p.finished() && p.frames_mixed() == 0);
+    }
+    // review: a looped song that decodes nothing (an empty WAV) ends -- its worker once restarted at once on every
+    // 0-frame read (a thread at full speed, its restart marks growing without end); live and the checks' way
+    const std::string empty = (dir / "Empty.wav").string();
+    write_wav(empty, 44100, 2, 440.0, 0.0, 0.4);
+    b3music::Track te;
+    te.path = empty;
+    for (const bool wait : {true, false}) {
+        b3music::set_decode_wait(wait);
+        b3music::Player p;
+        if (!p.start(te, 0)) continue;   // (a decoder that refuses an empty file: nothing to loop)
+        p.play(true);
+        std::int16_t block[2 * 800] = {};
+        for (int k = 0; k < 200 && !p.finished(); ++k) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); p.mix(block, 800); }
+        CHECK(p.finished() && p.frames_mixed() == 0);
+    }
+    b3music::set_decode_wait(false);
 }
 
 TEST_MAIN("custom_music (remaster-features §6: tags, folder, decoders, player)")
@@ -703,3 +943,69 @@ TEST(mp3_seek_index) {
     b3music::mp3_index_request("not an mp3.flac");   // other formats: nothing asked of the worker
     CHECK(b3music::mp3_index_points("not an mp3.flac") == 0);
 }
+
+// robust (M1): a scan given up on ends at its next file; (M3) songs that will not open take the folder off for a while
+TEST(scan_stop_and_song_backoff) {
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::path("build") / "test_custom_music_stop.d";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    for (int k = 0; k < 3; ++k) {
+        std::FILE* f = std::fopen((dir / ("song" + std::to_string(k) + ".mp3")).string().c_str(), "wb");
+        if (f) std::fclose(f);
+    }
+    CHECK(b3music::list_audio_files_info(dir.string()).size() == 3);
+    std::atomic<bool> stop{true};
+    CHECK(b3music::list_audio_files_info(dir.string(), nullptr, &stop).empty());
+    fs::remove_all(dir, ec);
+
+    b3music::SongBackoff b;
+    CHECK(!b.off(0));
+    CHECK(!b.failed(10) && !b.failed(11));
+    b.played();   // a song that plays starts it over
+    CHECK(!b.failed(12) && !b.failed(13) && !b.off(13));
+    CHECK(b.failed(14) && b.lost && b.wait == 3600);   // the third in a row: off, said once
+    CHECK(!b.failed(15) && !b.failed(16));
+    CHECK(b.off(14 + 3599) && !b.off(14 + 3600) && !b.lost);   // its wait over: read again
+    CHECK(!b.failed(4000) && !b.failed(4001) && b.failed(4002) && b.wait == 7200);   // again: twice the wait
+    for (int k = 0; k < 10; ++k) {
+        b.off(b.until);
+        b.failed(b.until), b.failed(b.until), b.failed(b.until);
+    }
+    CHECK(b.wait == 16 * 3600);   // at most 16 minutes
+    b.off(b.until);
+    b.played();
+    CHECK(!b.failed(1) && !b.failed(2) && b.failed(3) && b.wait == 3600);   // songs played: from one minute again
+}
+
+#ifndef _WIN32
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+// review: the loudness worker stuck opening a song (a FIFO here: its open waits for a writer, as a file on a network
+// share that went away waits) never holds stop() -- the game thread -- past kStopWaitMs
+TEST(loudness_stop_does_not_wait_for_a_stuck_open) {
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::path("build") / "test_custom_music_fifo.d";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    const std::string fifo = (dir / "stuck.wav").string();
+    CHECK(::mkfifo(fifo.c_str(), 0600) == 0);
+    const auto t0 = std::chrono::steady_clock::now();
+    {
+        b3music::LoudnessService svc;
+        svc.start({fifo});
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));   // (the worker is in the open now)
+        svc.stop();
+    }   // (and the destructor's stop)
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    CHECK(ms < b3music::LoudnessService::kStopWaitMs + 1500);
+    // let the left worker's open return (a writer comes and goes), so it ends before the test does
+    const int w = ::open(fifo.c_str(), O_WRONLY | O_NONBLOCK);
+    if (w >= 0) ::close(w);
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    fs::remove_all(dir, ec);
+}
+#endif

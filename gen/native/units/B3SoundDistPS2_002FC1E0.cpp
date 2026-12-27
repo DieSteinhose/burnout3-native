@@ -93,9 +93,10 @@ using namespace b3gen_B3SoundDistPS2_002FC1E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FC1E0(b3host::gp<void> self, float a0, float a1, bool a2, b3host::gp<void> a3, b3host::gp<void> a4) { self.cast<b3gen_B3SoundDistPS2_002FC1E0::CB3SoundDistortion>()->CalculateGainPair(ps2f(a0), ps2f(a1), a2, a3.cast<ps2f>(), a4.cast<ps2f>()); }
+void b3direct_002FC1E0(const void* self_d, float a0, float a1, std::uint64_t a2_d, const void* a3_d, const void* a4_d) { b3host::hp self{self_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; self.cast<b3gen_B3SoundDistPS2_002FC1E0::CB3SoundDistortion>()->CalculateGainPair(ps2f(a0), ps2f(a1), a2, a3.cast<ps2f>(), a4.cast<ps2f>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDistPS2_002FC1E0[] = {
-    B3_NATIVE_ROW("CalculateGainPair__18CB3SoundDistortionFffbPfPf", 0x002FC1E0u, 840u, b3gen_002FC1E0, matched),
+    B3_NATIVE_ROW_D("CalculateGainPair__18CB3SoundDistortionFffbPfPf", 0x002FC1E0u, 840u, b3gen_002FC1E0, matched, b3direct_002FC1E0, "PFFIPP:V"),
 };

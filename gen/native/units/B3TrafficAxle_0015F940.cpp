@@ -102,14 +102,15 @@ using namespace b3gen_B3TrafficAxle_0015F940;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015F940(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3TrafficAxle_0015F940::CB3TrafficAxle>()->InitalisePosition(a0.cast<CB3TrafficVehicle>()); }
+void b3direct_0015F940(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3TrafficAxle_0015F940::CB3TrafficAxle>()->InitalisePosition(a0.cast<CB3TrafficVehicle>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TrafficAxle_0015F940::CB3TrafficAxle::AdjustAxleHeight(b3gen_B3TrafficAxle_0015F940::CB3TrafficLane* p0, int p1) -> decltype(AdjustAxleHeight(p0, p1)) { return b3host::call_guest<decltype(AdjustAxleHeight(p0, p1))>(0x0015F650u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // AdjustAxleHeight__14CB3TrafficAxleFP14CB3TrafficLanei
+inline auto b3gen_B3TrafficAxle_0015F940::CB3TrafficAxle::AdjustAxleHeight(b3gen_B3TrafficAxle_0015F940::CB3TrafficLane* p0, int p1) -> decltype(AdjustAxleHeight(p0, p1)) { return b3host::guest_fn<decltype(AdjustAxleHeight(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0015F650u>::call(this, p0, p1); }   // AdjustAxleHeight__14CB3TrafficAxleFP14CB3TrafficLanei
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficAxle_0015F940[] = {
-    B3_NATIVE_ROW("InitalisePosition__14CB3TrafficAxleFP17CB3TrafficVehicle", 0x0015F940u, 184u, b3gen_0015F940, matched),
+    B3_NATIVE_ROW_D("InitalisePosition__14CB3TrafficAxleFP17CB3TrafficVehicle", 0x0015F940u, 184u, b3gen_0015F940, matched, b3direct_0015F940, "PP:V"),
 };

@@ -37,3 +37,4 @@ void CB3BuddyDisplayComponent::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00367E40(b3host::gp<void> self) { self.cast<CB3BuddyDisplayComponent>()->Construct(); }
+void b3direct_00367E40(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BuddyDisplayComponent>()->Construct(); }

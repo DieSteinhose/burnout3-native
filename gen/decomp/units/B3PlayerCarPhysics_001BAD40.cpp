@@ -108,3 +108,4 @@ using namespace b3gen_B3PlayerCarPhysics_001BAD40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BAD40(b3host::gp<void> a0) { StopCrashing__19CB3PlayerCarPhysicsFv(a0.cast<UnkStruct_001BAD40_self>()); }
 static const bool b3reg_0_001BAD40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001BAD40_self *) -> decltype(StopCrashing__19CB3PlayerCarPhysicsFv(std::declval<UnkStruct_001BAD40_self *>()))>(&StopCrashing__19CB3PlayerCarPhysicsFv)), 0x001BAD40u);   // native2: callback address
+void b3direct_001BAD40(const void* a0_d) { b3host::hp a0{a0_d}; StopCrashing__19CB3PlayerCarPhysicsFv(a0.cast<UnkStruct_001BAD40_self>()); }

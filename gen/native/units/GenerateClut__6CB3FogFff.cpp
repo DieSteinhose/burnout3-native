@@ -87,9 +87,10 @@ using namespace b3gen_GenerateClut__6CB3FogFff;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002413E0(b3host::gp<void> self, float a0, float a1) { self.cast<b3gen_GenerateClut__6CB3FogFff::CB3Fog>()->GenerateClut(ps2f(a0), ps2f(a1)); }
+void b3direct_002413E0(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; self.cast<b3gen_GenerateClut__6CB3FogFff::CB3Fog>()->GenerateClut(ps2f(a0), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GenerateClut__6CB3FogFff[] = {
-    B3_NATIVE_ROW("GenerateClut__6CB3FogFff", 0x002413E0u, 768u, b3gen_002413E0, nonmatching),
+    B3_NATIVE_ROW_D("GenerateClut__6CB3FogFff", 0x002413E0u, 768u, b3gen_002413E0, nonmatching, b3direct_002413E0, "PFF:V"),
 };

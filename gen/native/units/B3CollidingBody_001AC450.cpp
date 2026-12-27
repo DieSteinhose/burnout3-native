@@ -19,11 +19,13 @@ void CB3CollidingBody::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AC450(b3host::gp<void> self) { self.cast<CB3CollidingBody>()->Destruct(); }
+void b3direct_001AC450(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CollidingBody>()->Destruct(); }
 void b3gen_001AC460(b3host::gp<void> self) { self.cast<CB3CollidingBody>()->Release(); }
+void b3direct_001AC460(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CollidingBody>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CollidingBody_001AC450[] = {
-    B3_NATIVE_ROW("Destruct__16CB3CollidingBodyFv", 0x001AC450u, 16u, b3gen_001AC450, matched),
-    B3_NATIVE_ROW("Release__16CB3CollidingBodyFv", 0x001AC460u, 8u, b3gen_001AC460, matched),
+    B3_NATIVE_ROW_D("Destruct__16CB3CollidingBodyFv", 0x001AC450u, 16u, b3gen_001AC450, matched, b3direct_001AC450, "P:V"),
+    B3_NATIVE_ROW_D("Release__16CB3CollidingBodyFv", 0x001AC460u, 8u, b3gen_001AC460, matched, b3direct_001AC460, "P:V"),
 };

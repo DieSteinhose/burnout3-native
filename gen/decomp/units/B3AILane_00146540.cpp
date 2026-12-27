@@ -134,8 +134,9 @@ using namespace b3gen_B3AILane_00146540;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00146540(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(self.cast<b3gen_B3AILane_00146540::CB3AILane>()->WalkLanesToFindPosition(a0.cast<unsigned short>(), *a1.cast<::GtMathPs2::CGtV3d>())); }
+const void* b3direct_00146540(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(self.cast<b3gen_B3AILane_00146540::CB3AILane>()->WalkLanesToFindPosition(a0.cast<unsigned short>(), *a1.cast<::GtMathPs2::CGtV3d>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AILane_00146540::CB3AILane::UpdateSegmentIndex(unsigned short* p0, signed char p1) -> decltype(UpdateSegmentIndex(p0, p1)) { return b3host::call_guest<decltype(UpdateSegmentIndex(p0, p1))>(0x00147180u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // UpdateSegmentIndex__9CB3AILaneFPUsSc
+inline auto b3gen_B3AILane_00146540::CB3AILane::UpdateSegmentIndex(unsigned short* p0, signed char p1) -> decltype(UpdateSegmentIndex(p0, p1)) { return b3host::guest_fn<decltype(UpdateSegmentIndex(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00147180u>::call(this, p0, p1); }   // UpdateSegmentIndex__9CB3AILaneFPUsSc

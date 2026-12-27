@@ -153,15 +153,16 @@ using namespace b3gen_Prepare__18CB3BehaviourRotateFPv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002E6700(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_Prepare__18CB3BehaviourRotateFPv::CB3BehaviourRotate>()->Prepare(a0.cast<void>()); }
+std::uint64_t b3direct_002E6700(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Prepare__18CB3BehaviourRotateFPv::CB3BehaviourRotate>()->Prepare(a0.cast<void>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__18CB3BehaviourRotateFPv::CB3CameraUtils::GetTrackMatrix(GtMathPs2::CGtMatrix3x4* p0, b3gen_Prepare__18CB3BehaviourRotateFPv::CB3RaceCarPhysics* p1) -> decltype(GetTrackMatrix(p0, p1)) { return b3host::call_guest<decltype(GetTrackMatrix(p0, p1))>(0x002F6210u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetTrackMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P17CB3RaceCarPhysics
+inline auto b3gen_Prepare__18CB3BehaviourRotateFPv::CB3CameraUtils::GetTrackMatrix(GtMathPs2::CGtMatrix3x4* p0, b3gen_Prepare__18CB3BehaviourRotateFPv::CB3RaceCarPhysics* p1) -> decltype(GetTrackMatrix(p0, p1)) { return b3host::guest_fn<decltype(GetTrackMatrix(p0, p1))(decltype(p0), decltype(p1)), 0x002F6210u>::call(p0, p1); }   // GetTrackMatrix__14CB3CameraUtilsFPQ29GtMathPs212CGtMatrix3x4P17CB3RaceCarPhysics
 static const bool b3reg_1_002F6210 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtMatrix3x4*, b3gen_Prepare__18CB3BehaviourRotateFPv::CB3RaceCarPhysics*) -> decltype(b3gen_Prepare__18CB3BehaviourRotateFPv::CB3CameraUtils::GetTrackMatrix(std::declval<GtMathPs2::CGtMatrix3x4*>(), std::declval<b3gen_Prepare__18CB3BehaviourRotateFPv::CB3RaceCarPhysics*>()))>(&b3gen_Prepare__18CB3BehaviourRotateFPv::CB3CameraUtils::GetTrackMatrix)), 0x002F6210u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__18CB3BehaviourRotateFPv[] = {
-    B3_NATIVE_ROW("Prepare__18CB3BehaviourRotateFPv", 0x002E6700u, 1460u, b3gen_002E6700, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__18CB3BehaviourRotateFPv", 0x002E6700u, 1460u, b3gen_002E6700, nonmatching, b3direct_002E6700, "GG:I"),
 };

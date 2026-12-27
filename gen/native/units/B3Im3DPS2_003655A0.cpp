@@ -74,9 +74,10 @@ using namespace b3gen_B3Im3DPS2_003655A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003655A0(b3host::gp<void> self) { self.cast<b3gen_B3Im3DPS2_003655A0::B3Im3d>()->EndRendering(); }
+void b3direct_003655A0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Im3DPS2_003655A0::B3Im3d>()->EndRendering(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Im3DPS2_003655A0[] = {
-    B3_NATIVE_ROW("EndRendering__6B3Im3dFv", 0x003655A0u, 148u, b3gen_003655A0, matched),
+    B3_NATIVE_ROW_D("EndRendering__6B3Im3dFv", 0x003655A0u, 148u, b3gen_003655A0, matched, b3direct_003655A0, "P:V"),
 };

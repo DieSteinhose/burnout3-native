@@ -675,6 +675,11 @@ bool TuneConsole::mouse(const SDL_Event& e) {
     float mx = 0, my = 0;
     if (e.type == SDL_EVENT_MOUSE_WHEEL) { mx = e.wheel.mouse_x; my = e.wheel.mouse_y; }
     else { mx = e.button.x; my = e.button.y; }
+    {   // readfix (R50): the event in window points, the box in pixels (a Retina or scaled display: 2 or more to a point)
+        SDL_Window* w = SDL_GetWindowFromID(e.type == SDL_EVENT_MOUSE_WHEEL ? e.wheel.windowID : e.button.windowID);
+        const float density = w ? SDL_GetWindowPixelDensity(w) : 1.0f;
+        if (density > 0.0f) { mx *= density; my *= density; }
+    }
     if (mx < geo_.x || mx >= geo_.x + geo_.w || my < geo_.y || my >= geo_.y + geo_.h) return false;
     car_ns_ = 0;
     sync();
@@ -712,6 +717,7 @@ bool TuneConsole::handle(const SDL_Event& e) {
                             : (NativePad::instance().port_mask(std::uint16_t(e.key.scancode), e.key.mod) >> int(b3native::input::PortAction::TuneOverlay) & 1) != 0;
     if (toggle && !e.key.repeat) {
         if (!enabled_ || !hooks_) return false;
+        if (locked_ && !open_) { std::printf("[b3tune] F9: not while online or in a two-player session\n"); std::fflush(stdout); return true; }
         if (open_) close();
         else open_ = true;
         pad_seen_ = false;
@@ -856,6 +862,11 @@ void TuneConsole::pad(const std::array<std::uint8_t, 32>& report) {
 bool TuneConsole::scripted() const {
     std::lock_guard<std::mutex> l(mu_);
     return !script_.empty() || std::getenv("B3TUNE_OVERLAY_SCRIPT");
+}
+std::uint32_t TuneConsole::script_due() {
+    std::lock_guard<std::mutex> l(mu_);
+    if (!script_read_) return std::getenv("B3TUNE_OVERLAY_SCRIPT") ? 0u : 0xFFFFFFFFu;   // (read at the renderer's first step)
+    return script_i_ < script_.size() ? script_[script_i_].poll : 0xFFFFFFFFu;
 }
 bool TuneConsole::script_step(std::uint32_t poll) {
     std::unique_lock<std::mutex> l(mu_);

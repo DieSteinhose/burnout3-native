@@ -69,3 +69,4 @@ using namespace b3gen_GetSignedForwardDistBetweenParams__9CB3AILaneFff;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00147410(b3host::gp<void> self, float a0, float a1) { return static_cast<float>(self.cast<b3gen_GetSignedForwardDistBetweenParams__9CB3AILaneFff::CB3AILane>()->GetSignedForwardDistBetweenParams(ps2f(a0), ps2f(a1))); }
+float b3direct_00147410(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_GetSignedForwardDistBetweenParams__9CB3AILaneFff::CB3AILane>()->GetSignedForwardDistBetweenParams(ps2f(a0), ps2f(a1))); }

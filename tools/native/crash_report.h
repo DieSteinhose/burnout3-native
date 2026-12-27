@@ -46,6 +46,11 @@ inline std::uintptr_t crash_module_of(const void* addr, char* name, std::size_t 
 // Called last, right before the process ends (native_play: run_log.h's crash_flush, so the report reaches the run log)
 inline void (*g_crash_flush)() = nullptr;
 
+// tidy160: whose stack overflowed -- a guest thread's fiber (src/native/fiber.h guard_label: its number when the fault at
+// `addr` is in its stack's guard page, or on Windows the running fiber's; -1 none). Set by the program that runs the
+// fibers (native_play); the renderer's copy of this header leaves it unset. Signal-safe.
+inline int (*g_stack_guard_owner)(const void* addr) = nullptr;
+
 // hostfix: a fault inside the no-access guards around guest RAM / the scratchpad (b3host::GuardedRegion) is host code
 // that ran past a window: say so first, with how far
 inline void crash_overrun_line(const void* fault_address) {
@@ -133,6 +138,11 @@ inline LONG WINAPI crash_seh(EXCEPTION_POINTERS* e) {
     const std::uintptr_t off = crash_module_of(e->ExceptionRecord->ExceptionAddress, mod, sizeof mod);
     std::snprintf(what, sizeof what, "exception %08lX at %p (%s+0x%llx)", e->ExceptionRecord->ExceptionCode, e->ExceptionRecord->ExceptionAddress,
                   mod, static_cast<unsigned long long>(off));
+    if (e->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW && g_stack_guard_owner) {   // (tidy160: a guest thread's fiber)
+        const int g = g_stack_guard_owner(nullptr);
+        const std::size_t used = std::strlen(what);
+        if (g >= 0) std::snprintf(what + used, sizeof what - used, ", a stack overflow of guest thread %d (its fiber)", g);
+    }
     if (e->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && e->ExceptionRecord->NumberParameters >= 2) {
         const std::size_t used = std::strlen(what);
         std::snprintf(what + used, sizeof what - used, ", %s %p", e->ExceptionRecord->ExceptionInformation[0] == 1 ? "writing" :
@@ -154,8 +164,11 @@ inline void install_crash_report() {
 }
 #else
 inline void crash_signal(int sig, siginfo_t* info, void*) {
-    char what[32];
-    std::snprintf(what, sizeof what, "signal %d", sig);
+    char what[96];
+    // (tidy160: a fault in a guest thread's fiber's guard page is that thread's stack overflow)
+    const int g = (sig == SIGSEGV || sig == SIGBUS) && info && g_stack_guard_owner ? g_stack_guard_owner(info->si_addr) : -1;
+    if (g >= 0) std::snprintf(what, sizeof what, "signal %d: a stack overflow of guest thread %d (its fiber's guard page)", sig, g);
+    else std::snprintf(what, sizeof what, "signal %d", sig);
     if ((sig == SIGSEGV || sig == SIGBUS) && info) crash_overrun_line(info->si_addr);
     crash_report(what);
 }
@@ -167,6 +180,11 @@ inline void install_crash_stack() {
     sigaltstack(&ss, nullptr);
 }
 inline void install_crash_report() {
+    {   // (tsan1: glibc's first backtrace() loads libgcc_s, which allocates -- not safe inside the signal handler, where the
+        // allocator's lock may be held by the crashed code; one call here loads it before any crash)
+        void* warm[1];
+        (void)backtrace(warm, 1);
+    }
     struct sigaction sa {};
     sa.sa_sigaction = crash_signal;
     sa.sa_flags = SA_ONSTACK | SA_SIGINFO;

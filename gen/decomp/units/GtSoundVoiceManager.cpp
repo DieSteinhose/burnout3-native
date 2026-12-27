@@ -62,4 +62,6 @@ void CGtSoundVoiceManager::FreeRealVoice(CGtSoundRealVoice* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00388EA0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtSoundVoiceManager>()->FreeVirtualVoice(a0.cast<CGtSoundVirtualVoice>()); }
+void b3direct_00388EA0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtSoundVoiceManager>()->FreeVirtualVoice(a0.cast<CGtSoundVirtualVoice>()); }
 void b3gen_00388EE0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtSoundVoiceManager>()->FreeRealVoice(a0.cast<CGtSoundRealVoice>()); }
+void b3direct_00388EE0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtSoundVoiceManager>()->FreeRealVoice(a0.cast<CGtSoundRealVoice>()); }

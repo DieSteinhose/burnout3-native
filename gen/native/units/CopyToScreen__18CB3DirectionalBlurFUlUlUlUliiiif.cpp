@@ -55,9 +55,10 @@ using namespace b3gen_CopyToScreen__18CB3DirectionalBlurFUlUlUlUliiiif;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00426110(b3host::ps2_ulong a0, b3host::ps2_ulong a1, b3host::ps2_ulong a2, b3host::ps2_ulong a3, int a4, int a5, int a6, int a7, float a8) { CB3DirectionalBlur::CopyToScreen(a0, a1, a2, a3, a4, a5, a6, a7, ps2f(a8)); }
 static const bool b3reg_0_00426110 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong, b3host::ps2_ulong, b3host::ps2_ulong, b3host::ps2_ulong, int, int, int, int, ps2f) -> decltype(CB3DirectionalBlur::CopyToScreen(std::declval<b3host::ps2_ulong>(), std::declval<b3host::ps2_ulong>(), std::declval<b3host::ps2_ulong>(), std::declval<b3host::ps2_ulong>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<ps2f>()))>(&CB3DirectionalBlur::CopyToScreen)), 0x00426110u);   // native2: callback address
+void b3direct_00426110(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d, float a8) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); const b3host::ps2_ulong a2 = b3host::detail::from_image<b3host::ps2_ulong>(a2_d); const b3host::ps2_ulong a3 = b3host::detail::from_image<b3host::ps2_ulong>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); const int a6 = b3host::detail::from_image<int>(a6_d); const int a7 = b3host::detail::from_image<int>(a7_d); CB3DirectionalBlur::CopyToScreen(a0, a1, a2, a3, a4, a5, a6, a7, ps2f(a8)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CopyToScreen__18CB3DirectionalBlurFUlUlUlUliiiif[] = {
-    B3_NATIVE_ROW("CopyToScreen__18CB3DirectionalBlurFUlUlUlUliiiif", 0x00426110u, 372u, b3gen_00426110, nonmatching),
+    B3_NATIVE_ROW_D("CopyToScreen__18CB3DirectionalBlurFUlUlUlUliiiif", 0x00426110u, 372u, b3gen_00426110, nonmatching, b3direct_00426110, "IIIIIIIIF:V"),
 };

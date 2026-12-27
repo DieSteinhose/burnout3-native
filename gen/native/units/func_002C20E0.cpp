@@ -34,9 +34,10 @@ using namespace b3gen_func_002C20E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002C20E0() { return GetNumAttachedHeadsets__18CGtLogitechHeadsetFv(); }
 static const bool b3reg_0_002C20E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(GetNumAttachedHeadsets__18CGtLogitechHeadsetFv())>(&GetNumAttachedHeadsets__18CGtLogitechHeadsetFv)), 0x002C20E0u);   // native2: callback address
+std::uint64_t b3direct_002C20E0() { return b3host::detail::image_of<int>(static_cast<int>(GetNumAttachedHeadsets__18CGtLogitechHeadsetFv())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002C20E0[] = {
-    B3_NATIVE_ROW("GetNumAttachedHeadsets__18CGtLogitechHeadsetFv", 0x002C20E0u, 68u, b3gen_002C20E0, matched),
+    B3_NATIVE_ROW_D("GetNumAttachedHeadsets__18CGtLogitechHeadsetFv", 0x002C20E0u, 68u, b3gen_002C20E0, matched, b3direct_002C20E0, ":I"),
 };

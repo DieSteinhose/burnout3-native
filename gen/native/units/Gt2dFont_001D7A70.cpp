@@ -34,9 +34,10 @@ void CGt2dFont::MakeNumberCharactersFixedWidth()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D7A70(b3host::gp<void> self) { self.cast<CGt2dFont>()->MakeNumberCharactersFixedWidth(); }
+void b3direct_001D7A70(const void* self_d) { b3host::hp self{self_d}; self.cast<CGt2dFont>()->MakeNumberCharactersFixedWidth(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dFont_001D7A70[] = {
-    B3_NATIVE_ROW("MakeNumberCharactersFixedWidth__9CGt2dFontFv", 0x001D7A70u, 276u, b3gen_001D7A70, matched),
+    B3_NATIVE_ROW_D("MakeNumberCharactersFixedWidth__9CGt2dFontFv", 0x001D7A70u, 276u, b3gen_001D7A70, matched, b3direct_001D7A70, "P:V"),
 };

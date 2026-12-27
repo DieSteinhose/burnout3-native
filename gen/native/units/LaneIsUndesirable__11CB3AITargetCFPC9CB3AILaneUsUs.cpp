@@ -164,9 +164,10 @@ using namespace b3gen_LaneIsUndesirable__11CB3AITargetCFPC9CB3AILaneUsUs;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0014A560(b3host::gp<void> self, b3host::gp<void> a0, unsigned short a1, unsigned short a2) { return self.cast<const b3gen_LaneIsUndesirable__11CB3AITargetCFPC9CB3AILaneUsUs::CB3AITarget>()->LaneIsUndesirable(a0.cast<const CB3AILane>(), a1, a2); }
+std::uint64_t b3direct_0014A560(const void* self_d, const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); const unsigned short a2 = b3host::detail::from_image<unsigned short>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<const b3gen_LaneIsUndesirable__11CB3AITargetCFPC9CB3AILaneUsUs::CB3AITarget>()->LaneIsUndesirable(a0.cast<const CB3AILane>(), a1, a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_LaneIsUndesirable__11CB3AITargetCFPC9CB3AILaneUsUs[] = {
-    B3_NATIVE_ROW("LaneIsUndesirable__11CB3AITargetCFPC9CB3AILaneUsUs", 0x0014A560u, 980u, b3gen_0014A560, nonmatching),
+    B3_NATIVE_ROW_D("LaneIsUndesirable__11CB3AITargetCFPC9CB3AILaneUsUs", 0x0014A560u, 980u, b3gen_0014A560, nonmatching, b3direct_0014A560, "GGII:I"),
 };

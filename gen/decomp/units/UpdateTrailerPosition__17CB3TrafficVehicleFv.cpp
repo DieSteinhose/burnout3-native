@@ -206,9 +206,10 @@ using namespace b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00172070(b3host::gp<void> self) { self.cast<b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv::CB3TrafficVehicle>()->UpdateTrailerPosition(); }
+void b3direct_00172070(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv::CB3TrafficVehicle>()->UpdateTrailerPosition(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv::CB3TrafficAxle::AdjustAxleHeight(b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv::CB3TrafficLane* p0, int p1) -> decltype(AdjustAxleHeight(p0, p1)) { return b3host::call_guest<decltype(AdjustAxleHeight(p0, p1))>(0x0015F650u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // AdjustAxleHeight__14CB3TrafficAxleFP14CB3TrafficLanei
-inline auto b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv::CB3TrafficAxle::MoveToSegmentCentre(GtMathPs2::CGtV3d p0) -> decltype(MoveToSegmentCentre(p0)) { return b3host::call_guest<decltype(MoveToSegmentCentre(p0))>(0x0015F270u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // MoveToSegmentCentre__14CB3TrafficAxleFQ29GtMathPs26CGtV3d
+inline auto b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv::CB3TrafficAxle::AdjustAxleHeight(b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv::CB3TrafficLane* p0, int p1) -> decltype(AdjustAxleHeight(p0, p1)) { return b3host::guest_fn<decltype(AdjustAxleHeight(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0015F650u>::call(this, p0, p1); }   // AdjustAxleHeight__14CB3TrafficAxleFP14CB3TrafficLanei
+inline auto b3gen_UpdateTrailerPosition__17CB3TrafficVehicleFv::CB3TrafficAxle::MoveToSegmentCentre(GtMathPs2::CGtV3d p0) -> decltype(MoveToSegmentCentre(p0)) { return b3host::guest_fn<decltype(MoveToSegmentCentre(p0))(decltype(this), decltype(p0)), 0x0015F270u>::call(this, p0); }   // MoveToSegmentCentre__14CB3TrafficAxleFQ29GtMathPs26CGtV3d

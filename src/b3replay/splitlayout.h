@@ -22,8 +22,14 @@ namespace b3replay {
 
 // The SPLIT SCREEN setting (b3settings::Settings::split_layout): 0 the game's own top / bottom (the renderer's path
 // before splitlayout1, byte for byte), 1 side by side.
-enum class SplitLayout : int { kGame = 0, kSideBySide = 1 };
+enum class SplitLayout : int { kGame = 0, kSideBySide = 1, kSolo1 = 2, kSolo2 = 3 };
 SplitLayout split_layout_of(int setting);
+// twoplayer (tools/native/two_player.h): a copy in a two-player session over the network draws only its own player's
+// view, over the whole output (kSolo1 / kSolo2: player 1's / 2's), its projection the game's one-player view window
+// (Hor+), its HUD band placed as the side-by-side layout places each. $B3NATIVE_SPLIT_SOLO=1|2 (native_play sets it for
+// the session) wins over the setting. The view of a solo layout (0 / 1), -1 for the others.
+int solo_view(SplitLayout layout);
+int split_layout_setting(int setting);   // the setting with $B3NATIVE_SPLIT_SOLO applied
 
 // The game's (aspect, scale) of a viewport of `layout` (SetViewportsSplitScreen's constants), for its 16:9 flag.
 struct GameViewport { float aspect = 4.0f / 3.0f, scale = 1.0f; };

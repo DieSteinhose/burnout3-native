@@ -352,7 +352,7 @@ Result import_cars(const std::filesystem::path& image, const std::filesystem::pa
     return r;
 }
 
-// ---- car files and folders (the owner, 2026-11-22): a prototype car file however the player has it ----
+// ---- car files and folders (2026-11-22): a prototype car file however the player has it ----
 
 namespace {
 

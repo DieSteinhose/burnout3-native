@@ -49,9 +49,10 @@ using namespace b3gen_B3BehaviourTrackSide_002F5BD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F5BD0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3, float a4) { StepForward__21CB3BehaviourTrackSideFf(a0.cast<ps2f>(), a1.cast<b3host::gp<UnkStruct_sf_lane>>(), a2.cast<unsigned short>(), a3, ps2f(a4)); }
 static const bool b3reg_0_002F5BD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f *, b3host::gp<UnkStruct_sf_lane> *, unsigned short *, int, ps2f) -> decltype(StepForward__21CB3BehaviourTrackSideFf(std::declval<ps2f *>(), std::declval<b3host::gp<UnkStruct_sf_lane> *>(), std::declval<unsigned short *>(), std::declval<int>(), std::declval<ps2f>()))>(&StepForward__21CB3BehaviourTrackSideFf)), 0x002F5BD0u);   // native2: callback address
+void b3direct_002F5BD0(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, float a4) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); StepForward__21CB3BehaviourTrackSideFf(a0.cast<ps2f>(), a1.cast<b3host::gp<UnkStruct_sf_lane>>(), a2.cast<unsigned short>(), a3, ps2f(a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourTrackSide_002F5BD0[] = {
-    B3_NATIVE_ROW("StepForward__21CB3BehaviourTrackSideFf", 0x002F5BD0u, 352u, b3gen_002F5BD0, matched),
+    B3_NATIVE_ROW_D("StepForward__21CB3BehaviourTrackSideFf", 0x002F5BD0u, 352u, b3gen_002F5BD0, matched, b3direct_002F5BD0, "GPPIF:V"),
 };

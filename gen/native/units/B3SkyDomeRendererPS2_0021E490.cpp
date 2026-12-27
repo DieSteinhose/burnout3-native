@@ -124,9 +124,10 @@ using namespace b3gen_B3SkyDomeRendererPS2_0021E490;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021E490(b3host::gp<void> self, int a0) { self.cast<b3gen_B3SkyDomeRendererPS2_0021E490::CB3SkyDomeRenderer::CB3SkyDomeHemisphereParams>()->Construct(static_cast<CB3SkyDomeRendererBase::ESkyComponent>(a0)); }
+void b3direct_0021E490(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3SkyDomeRendererPS2_0021E490::CB3SkyDomeRenderer::CB3SkyDomeHemisphereParams>()->Construct(static_cast<CB3SkyDomeRendererBase::ESkyComponent>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SkyDomeRendererPS2_0021E490[] = {
-    B3_NATIVE_ROW("Construct__Q218CB3SkyDomeRenderer26CB3SkyDomeHemisphereParamsFQ222CB3SkyDomeRendererBase13ESkyComponent", 0x0021E490u, 604u, b3gen_0021E490, matched),
+    B3_NATIVE_ROW_D("Construct__Q218CB3SkyDomeRenderer26CB3SkyDomeHemisphereParamsFQ222CB3SkyDomeRendererBase13ESkyComponent", 0x0021E490u, 604u, b3gen_0021E490, matched, b3direct_0021E490, "GI:V"),
 };

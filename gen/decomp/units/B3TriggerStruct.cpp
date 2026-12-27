@@ -59,3 +59,4 @@ void CB3TriggerStruct::Fixup(unsigned int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00269D20(b3host::gp<void> self, unsigned int a0) { self.cast<CB3TriggerStruct>()->Fixup(a0); }
+void b3direct_00269D20(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<CB3TriggerStruct>()->Fixup(a0); }

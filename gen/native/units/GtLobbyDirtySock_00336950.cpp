@@ -33,9 +33,10 @@ using namespace b3gen_GtLobbyDirtySock_00336950;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00336950(b3host::gp<void> self, int a0, int a1, b3host::gp<void> a2, int a3) { return self.cast<b3gen_GtLobbyDirtySock_00336950::CGtLobbyPS2DirtySock>()->GetRankingData(a0, a1, a2.cast<char>(), a3); }
+std::uint64_t b3direct_00336950(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtLobbyDirtySock_00336950::CGtLobbyPS2DirtySock>()->GetRankingData(a0, a1, a2.cast<char>(), a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_00336950[] = {
-    B3_NATIVE_ROW("GetRankingData__20CGtLobbyPS2DirtySockFiiPci", 0x00336950u, 152u, b3gen_00336950, matched),
+    B3_NATIVE_ROW_D("GetRankingData__20CGtLobbyPS2DirtySockFiiPci", 0x00336950u, 152u, b3gen_00336950, matched, b3direct_00336950, "PIIPI:I"),
 };

@@ -67,3 +67,4 @@ using namespace b3gen_B3AILane_00147C10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00147C10(b3host::gp<void> self, unsigned short a0) { return static_cast<float>(self.cast<const b3gen_B3AILane_00147C10::CB3AILane>()->GetWidth(a0)); }
+float b3direct_00147C10(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); return static_cast<float>(self.cast<const b3gen_B3AILane_00147C10::CB3AILane>()->GetWidth(a0)); }

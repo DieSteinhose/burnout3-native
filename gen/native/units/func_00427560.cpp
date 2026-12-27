@@ -98,9 +98,10 @@ using namespace b3gen_func_00427560;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00427560(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, int a5, int a6, int a7) { func_00427560(a0.cast<UnkStruct_00427560>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>(), *a4.cast<::GtMathPs2::CGtV4d>(), a5, a6, a7); }
 static const bool b3reg_0_00427560 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00427560 *, const CGtV2d &, const CGtV2d &, const CGtV2d &, const CGtV4d, int, int, int) -> decltype(func_00427560(std::declval<UnkStruct_00427560 *>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<const CGtV4d>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_00427560)), 0x00427560u);   // native2: callback address
+void b3direct_00427560(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; const int a5 = b3host::detail::from_image<int>(a5_d); const int a6 = b3host::detail::from_image<int>(a6_d); const int a7 = b3host::detail::from_image<int>(a7_d); func_00427560(a0.cast<UnkStruct_00427560>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>(), *a4.cast<::GtMathPs2::CGtV4d>(), a5, a6, a7); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00427560[] = {
-    B3_NATIVE_ROW("func_00427560", 0x00427560u, 448u, b3gen_00427560, matched),
+    B3_NATIVE_ROW_D("func_00427560", 0x00427560u, 448u, b3gen_00427560, matched, b3direct_00427560, "PGPGPIII:V"),
 };

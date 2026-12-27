@@ -73,3 +73,4 @@ using namespace b3gen_func_003E9580;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E9580() { Prepare__26CB3HardCodedCrashStageListFv(); }
 static const bool b3reg_0_003E9580 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Prepare__26CB3HardCodedCrashStageListFv())>(&Prepare__26CB3HardCodedCrashStageListFv)), 0x003E9580u);   // native2: callback address
+void b3direct_003E9580() { Prepare__26CB3HardCodedCrashStageListFv(); }

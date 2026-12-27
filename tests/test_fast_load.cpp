@@ -119,6 +119,24 @@ TEST(pacer_paces_to_real_time) {
     for (int v = 1; v < 600; ++v) CHECK(r.at[std::size_t(v)] - r.at[std::size_t(v - 1)] == kPeriod);
 }
 
+// stalldrop: a stall past 250 ms resyncs and records the time dropped; a hold records the time held
+TEST(pacer_records_the_dropped_time) {
+    Pacer p;
+    FastLoad::Step paced{};
+    std::int64_t now = 1000000000;
+    p.vblank(now, false, true, paced);
+    for (int v = 0; v < 10; ++v) { now += kPeriod; p.vblank(now, false, false, paced); }
+    CHECK(p.dropped_stall_ns == 0 && p.dropped_hold_ns == 0);
+    now += kPeriod + 1400000000;   // a 1.4 s stall
+    p.vblank(now, false, false, paced);
+    CHECK(p.resyncs == 1);
+    CHECK_NEAR(double(p.dropped_stall_ns), 1400000000.0, double(kPeriod));
+    CHECK(int((p.dropped_stall_ns + kPeriod / 2) / kPeriod) == 84);   // (the frames native_play moves the race base by)
+    now += 3000000000;   // a 3 s hold (the window lost its focus)
+    p.hold_ended(now);
+    CHECK_NEAR(double(p.dropped_hold_ns), 3000000000.0, double(kPeriod));
+}
+
 TEST(fast_load_saves_its_wall_time) {
     const Run off = run(false, 600, 100, 400, 2000000, 2000000);
     const Run on = run(true, 600, 100, 400, 2000000, 2000000);
@@ -202,7 +220,7 @@ TEST(stamps_are_the_schedule) {
     CHECK(p.stamp_ns() == after + kPeriod);
 }
 
-// trafmem (Fable): a wait for the shot runner's full hold that ran out is not started again for that hold (a stalled
+// trafmem (review): a wait for the shot runner's full hold that ran out is not started again for that hold (a stalled
 // renderer would hold the game 2 minutes a VBlank); waiting again once the hold moves
 TEST(feed_wait_not_again_after_running_out) {
     b3native::FeedWait w;
@@ -277,7 +295,7 @@ TEST(autosave_page_span) {
     CHECK(unpaced == 50 && fl.spans() == 1);
 }
 
-// slowcpu (issue #15, Fable): the behind state: on only for sustained lateness (3 VBlanks more than two VBlanks late
+// slowcpu (issue #15, review): the behind state: on only for sustained lateness (3 VBlanks more than two VBlanks late
 // within 1 s, or 2 resyncs within 5 s), never one hitch; off after the hold on time (3 s), longer when it comes back
 // within 10 s of a release (10 s, 30 s, then the rest of the race); reset() at a new race; the renderer's limit meanwhile
 TEST(behind_real_time) {
@@ -313,7 +331,7 @@ TEST(behind_real_time) {
     CHECK(!r.step(v++, 0, 9) && !r.behind);                // 401 VBlanks later: not within 5 s
     for (int k = 0; k < 100; ++k) r.step(v++, 0, 9);
     CHECK(r.step(v++, 0, 10) && r.behind);                 // the third, 101 after the second: on
-    // (Fable) one stall of 100 ms: the catch-up VBlanks after it are each less late (100, 83, 67, 50 ...): one delay,
+    // (review) one stall of 100 ms: the catch-up VBlanks after it are each less late (100, 83, 67, 50 ...): one delay,
     // no hold; lateness that grows (a game slower than real time) holds within 3
     BehindWatch st;
     v = 70000;
@@ -323,7 +341,7 @@ TEST(behind_real_time) {
     BehindWatch gr;
     v = 80000;
     CHECK(!gr.step(v++, 35000000, 0) && !gr.step(v++, 40000000, 0) && gr.step(v++, 45000000, 0) && gr.behind);
-    // (Fable) two minutes without a trigger: one step back (a 30 s hold early in a race does not stay)
+    // (review) two minutes without a trigger: one step back (a 30 s hold early in a race does not stay)
     BehindWatch dk;
     v = 90000;
     auto trigger = [&](BehindWatch& b) { b.step(v++, 40000000, 0); b.step(v++, 45000000, 0); return b.step(v++, 50000000, 0); };
