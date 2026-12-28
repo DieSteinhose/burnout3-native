@@ -51,13 +51,16 @@ void CB3EnvironmentManager::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BBF50(b3host::gp<void> self) { self.cast<CB3EnvironmentManager>()->RenderSunCorona(); }
+void b3direct_002BBF50(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3EnvironmentManager>()->RenderSunCorona(); }
 void b3gen_002BC450(b3host::gp<void> self, int a0) { self.cast<CB3EnvironmentManager>()->BeginRender(a0); }
+void b3direct_002BC450(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3EnvironmentManager>()->BeginRender(a0); }
 void b3gen_002BCE90(b3host::gp<void> self) { self.cast<CB3EnvironmentManager>()->Destruct(); }
+void b3direct_002BCE90(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3EnvironmentManager>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EnvironmentManager[] = {
-    B3_NATIVE_ROW("RenderSunCorona__21CB3EnvironmentManagerFv", 0x002BBF50u, 68u, b3gen_002BBF50, matched),
-    B3_NATIVE_ROW("BeginRender__21CB3EnvironmentManagerFi", 0x002BC450u, 8u, b3gen_002BC450, matched),
-    B3_NATIVE_ROW("Destruct__21CB3EnvironmentManagerFv", 0x002BCE90u, 40u, b3gen_002BCE90, matched),
+    B3_NATIVE_ROW_D("RenderSunCorona__21CB3EnvironmentManagerFv", 0x002BBF50u, 68u, b3gen_002BBF50, matched, b3direct_002BBF50, "P:V"),
+    B3_NATIVE_ROW_D("BeginRender__21CB3EnvironmentManagerFi", 0x002BC450u, 8u, b3gen_002BC450, matched, b3direct_002BC450, "PI:V"),
+    B3_NATIVE_ROW_D("Destruct__21CB3EnvironmentManagerFv", 0x002BCE90u, 40u, b3gen_002BCE90, matched, b3direct_002BCE90, "P:V"),
 };

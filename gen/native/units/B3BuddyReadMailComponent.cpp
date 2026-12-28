@@ -24,9 +24,10 @@ void CB3BuddyReadMailComponent::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00372AF0(b3host::gp<void> self) { self.cast<CB3BuddyReadMailComponent>()->Construct(); }
+void b3direct_00372AF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BuddyReadMailComponent>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BuddyReadMailComponent[] = {
-    B3_NATIVE_ROW("Construct__25CB3BuddyReadMailComponentFv", 0x00372AF0u, 44u, b3gen_00372AF0, matched),
+    B3_NATIVE_ROW_D("Construct__25CB3BuddyReadMailComponentFv", 0x00372AF0u, 44u, b3gen_00372AF0, matched, b3direct_00372AF0, "P:V"),
 };

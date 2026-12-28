@@ -220,15 +220,16 @@ using namespace b3gen_Draw__15CB3RacePositionFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00154350(b3host::gp<void> self, int a0) { self.cast<b3gen_Draw__15CB3RacePositionFi::CB3RacePosition>()->Draw(a0); }
+void b3direct_00154350(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_Draw__15CB3RacePositionFi::CB3RacePosition>()->Draw(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Draw__15CB3RacePositionFi::UnkStruct_00154350_net::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_this<decltype(vfunc_B8())>(this, offsetof(b3gen_Draw__15CB3RacePositionFi::UnkStruct_00154350_net, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8
-inline auto b3gen_Draw__15CB3RacePositionFi::CB3Score::IsAheadOf(b3gen_Draw__15CB3RacePositionFi::CB3Score* p0) -> decltype(IsAheadOf(p0)) { return b3host::call_guest<decltype(IsAheadOf(p0))>(0x0015AE40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsAheadOf__8CB3ScoreFP8CB3Score
+inline auto b3gen_Draw__15CB3RacePositionFi::UnkStruct_00154350_net::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_direct<decltype(vfunc_B8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Draw__15CB3RacePositionFi::UnkStruct_00154350_net, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8
+inline auto b3gen_Draw__15CB3RacePositionFi::CB3Score::IsAheadOf(b3gen_Draw__15CB3RacePositionFi::CB3Score* p0) -> decltype(IsAheadOf(p0)) { return b3host::guest_fn<decltype(IsAheadOf(p0))(decltype(this), decltype(p0)), 0x0015AE40u>::call(this, p0); }   // IsAheadOf__8CB3ScoreFP8CB3Score
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Draw__15CB3RacePositionFi[] = {
-    B3_NATIVE_ROW("Draw__15CB3RacePositionFi", 0x00154350u, 1024u, b3gen_00154350, nonmatching),
+    B3_NATIVE_ROW_D("Draw__15CB3RacePositionFi", 0x00154350u, 1024u, b3gen_00154350, nonmatching, b3direct_00154350, "GI:V"),
 };

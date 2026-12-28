@@ -182,14 +182,15 @@ using namespace b3gen_func_0038CA60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0038CA60(b3host::gp<void> a0, b3host::gp<void> a1) { OnPreCrashReset__23CB3OfflineRoadRageLogicFP17CB3RaceCarPhysics(a0.cast<UnkStruct_0038CA60>(), a1.cast<UnkStruct_0038CA60_a1>()); }
 static const bool b3reg_0_0038CA60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0038CA60 *, UnkStruct_0038CA60_a1 *) -> decltype(OnPreCrashReset__23CB3OfflineRoadRageLogicFP17CB3RaceCarPhysics(std::declval<UnkStruct_0038CA60 *>(), std::declval<UnkStruct_0038CA60_a1 *>()))>(&OnPreCrashReset__23CB3OfflineRoadRageLogicFP17CB3RaceCarPhysics)), 0x0038CA60u);   // native2: callback address
+void b3direct_0038CA60(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; OnPreCrashReset__23CB3OfflineRoadRageLogicFP17CB3RaceCarPhysics(a0.cast<UnkStruct_0038CA60>(), a1.cast<UnkStruct_0038CA60_a1>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0038CA60::UnkStruct_0038CA60::vfunc_108(b3gen_func_0038CA60::UnkStruct_0038CA60_1* p0, int p1, int p2) -> decltype(vfunc_108(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_108(p0, p1, p2))>(this, offsetof(b3gen_func_0038CA60::UnkStruct_0038CA60, b3_vptr), 0x108u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0x108
+inline auto b3gen_func_0038CA60::UnkStruct_0038CA60::vfunc_108(b3gen_func_0038CA60::UnkStruct_0038CA60_1* p0, int p1, int p2) -> decltype(vfunc_108(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_108(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(b3gen_func_0038CA60::UnkStruct_0038CA60, b3_vptr), 0x108u, p0, p1, p2); }   // T13 virtual, slot 0x108
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0038CA60[] = {
-    B3_NATIVE_ROW("OnPreCrashReset__23CB3OfflineRoadRageLogicFP17CB3RaceCarPhysics", 0x0038CA60u, 324u, b3gen_0038CA60, matched),
+    B3_NATIVE_ROW_D("OnPreCrashReset__23CB3OfflineRoadRageLogicFP17CB3RaceCarPhysics", 0x0038CA60u, 324u, b3gen_0038CA60, matched, b3direct_0038CA60, "PP:V"),
 };

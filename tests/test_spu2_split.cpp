@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -35,6 +36,7 @@ struct Workload {
     uint64_t ring_voice = 0;    // > 0: at this sample a voice keyed on in core 1's voice output ring (a trip)
     uint64_t reverb_voice = 0;  // > 0: ... in core 0's reverb work area
     uint64_t end = 4 * 48000;
+    uint64_t enhanced_on = 0, enhanced_off = 0;   // soundc C6a: SOUND OUTPUT Enhanced from / to (the times taken: Result)
 };
 
 // Everything the mixer gives out, hashed (FNV-1a 64), and the whole output
@@ -42,18 +44,27 @@ struct Result {
     uint64_t hash = 0;
     std::vector<int16_t> out;
     std::string reason;   // the split mixer's trip ("" none)
+    uint64_t on_at = 0, off_at = 0;   // soundc C6a: the samples the Enhanced switches took effect at
 };
 
+// sndthread: a read point taken by the thread's own push instead of a read (true: posted)
+using PostFn = bool (*)(void* m, uint64_t read_no);
+using SinkFn = void (*)(const int16_t* lr, size_t frames);   // (where the read frames go instead of the result)
+
 template <class M>
-Result run_workload(M& m, const Workload& w) {
+Result run_workload(M& m, const Workload& w, PostFn post = nullptr, SinkFn sink = nullptr) {
     uint64_t h = 1469598103934665603ull;
     auto mix = [&](uint64_t v) { for (int k = 0; k < 8; ++k) { h ^= (v >> (8 * k)) & 0xFF; h *= 1099511628211ull; } };
     uint32_t r = 12345;
     auto rnd = [&]() { r = r * 1664525u + 1013904223u; return r >> 8; };
     Result res;
+    uint64_t reads_ = 0;
     auto drain = [&]() {
         std::vector<int16_t> b(2 * 4096);
-        for (size_t n; (n = m.read_output(b.data(), 4096)) > 0;) res.out.insert(res.out.end(), b.begin(), b.begin() + 2 * n);
+        for (size_t n; (n = m.read_output(b.data(), 4096)) > 0;) {
+            if (sink) sink(b.data(), n);
+            else res.out.insert(res.out.end(), b.begin(), b.begin() + 2 * n);
+        }
     };
     // libsd's graph
     for (uint16_t c = 0; c < 2; ++c) {
@@ -112,8 +123,19 @@ Result run_workload(M& m, const Workload& w) {
     uint64_t next_key = 0, next_read = 0, next_irq = 0, next_mask = 0, next_xfer = 7000;
     bool ring_done = false, reverb_done = false;
     uint32_t c = 0;
+    bool enh_done_on = false, enh_done_off = false;
     while (m.time() < w.end) {
         const uint64_t t = m.time();
+        if (w.enhanced_on && !enh_done_on && t >= w.enhanced_on) {   // soundc C6a
+            m.set_enhanced(true);
+            res.on_at = t;
+            enh_done_on = true;
+        }
+        if (w.enhanced_off && !enh_done_off && t >= w.enhanced_off) {
+            m.set_enhanced(false);
+            res.off_at = t;
+            enh_done_off = true;
+        }
         if (t >= next_key) {
             for (int n = 0; n < 4; ++n) {
                 const int hw = static_cast<int>(rnd() % 40);
@@ -191,7 +213,7 @@ Result run_workload(M& m, const Workload& w) {
             mix(m.get_switch(m.time(), sd::S_ENDX | 0));
             mix(m.get_switch(m.time(), sd::S_ENDX | 1));
             next_read = m.time() + 997;
-            drain();   // (as the host reads, now and then)
+            if (!post || !post(&m, ++reads_)) drain();   // (as the host reads, now and then; sndthread: or the thread pushes)
         }
     }
     m.set_output_current(true);   // (the lag's last VBlank too)
@@ -232,6 +254,7 @@ void same(const char* what, const Workload& w, bool expect_trip) {
 }
 
 TEST(split_equals_inline) {
+    Spu2MixerImpl::set_lazy_default(0);   // (the per-sample control mode, B3_SOUND_MODEL=full; the lazy one: split_lazy_*)
     const bool rev = presets();
     std::printf("  (%s)\n", rev ? "with libsd's reverb presets" : "without them: the reverb's address walk alone");
     Workload w;
@@ -241,6 +264,7 @@ TEST(split_equals_inline) {
 }
 
 TEST(split_trips_take_the_full_mixer_over) {
+    Spu2MixerImpl::set_lazy_default(0);   // (the per-sample control mode, B3_SOUND_MODEL=full; the lazy one: split_lazy_*)
     presets();
     Workload w;
     w.pmon = true;
@@ -254,6 +278,7 @@ TEST(split_trips_take_the_full_mixer_over) {
 }
 
 TEST(split_with_the_output_lag) {   // the frames a VBlank late (each read: up to the previous read's time), the same frames
+    Spu2MixerImpl::set_lazy_default(0);   // (the per-sample control mode, B3_SOUND_MODEL=full; the lazy one: split_lazy_*)
     presets();
     Workload w;
     const Result a = inline_result(w);
@@ -278,7 +303,64 @@ TEST(split_with_the_output_lag) {   // the frames a VBlank late (each read: up t
     CHECK(m.read_output(x.data(), 4096) == 1600);
 }
 
+// sndthread (audit §2.1): the thread delivering the frames itself (set_push, post_out at the read points; every fifth
+// read point a waiting read as a VBlank that must be current; a trip and back) -- the same frames, in the same order,
+// as the mixer on one thread
+namespace direct {
+std::mutex mu;
+std::vector<int16_t> frames;   // what the device would get, in arrival order (the thread's pushes and the reads)
+uint64_t pushed = 0, posts = 0;
+void add(const int16_t* lr, size_t n) {
+    std::lock_guard<std::mutex> l(mu);
+    frames.insert(frames.end(), lr, lr + 2 * n);
+}
+bool post(void* pm, uint64_t read_no) {
+    auto& m = *static_cast<Spu2SplitMixer*>(pm);
+    if (read_no % 5 == 0 || !m.can_post()) return false;   // (every fifth: a VBlank that must be current)
+    m.post_out(Spu2SplitMixer::Out{});
+    ++posts;
+    return true;
+}
+Result run(const Workload& w) {
+    frames.clear();
+    pushed = posts = 0;
+    Result r;
+    {
+        Spu2SplitMixer m(Spu2SplitMixer::Kind::Thread, 1u << 20);
+        m.set_push([](int16_t* lr, size_t n, uint64_t, const Spu2SplitMixer::Out&) {
+            add(lr, n);
+            std::lock_guard<std::mutex> l(mu);
+            pushed += n;
+        });
+        r = run_workload(m, w, &post, &add);
+        r.reason = m.trip_reason();
+    }
+    std::lock_guard<std::mutex> l(mu);
+    r.out = frames;
+    return r;
+}
+}  // namespace direct
+
+TEST(split_thread_pushes_the_frames) {
+    Spu2MixerImpl::set_lazy_default(0);   // (the per-sample control mode, B3_SOUND_MODEL=full; the lazy one: split_lazy_*)
+    presets();
+    for (const bool trip : {false, true}) {
+        Workload w;
+        if (trip) w.ring_voice = 70000;   // (a trip and back: the waiting reads while inline)
+        const Result a = inline_result(w);
+        const Result b = direct::run(w);
+        std::printf("  thread pushes%s: hash %016llx / %016llx, %zu / %zu frames (%llu pushed by the thread, %llu posts)\n", trip ? " (a trip)" : "",
+                    static_cast<unsigned long long>(a.hash), static_cast<unsigned long long>(b.hash), b.out.size() / 2, a.out.size() / 2,
+                    static_cast<unsigned long long>(direct::pushed), static_cast<unsigned long long>(direct::posts));
+        CHECK(a.hash == b.hash);
+        CHECK(a.out == b.out);
+        CHECK(direct::pushed > 0 && direct::posts > 0);
+        if (trip) CHECK(!b.reason.empty());
+    }
+}
+
 TEST(split_short_and_idle) {   // nothing happening, and a time that ends mid-batch
+    Spu2MixerImpl::set_lazy_default(0);   // (the per-sample control mode, B3_SOUND_MODEL=full; the lazy one: split_lazy_*)
     Workload w;
     w.end = 1000;
     same("short", w, false);
@@ -290,6 +372,82 @@ TEST(split_short_and_idle) {   // nothing happening, and a time that ends mid-ba
     std::vector<int16_t> x(2 * 50000), y(2 * 50000);
     CHECK(a.read_output(x.data(), 50000) == 48000 && b.read_output(y.data(), 50000) == 48000 && x == y);
     CHECK(b.split() && b.batches() > 0);
+}
+
+// soundc C6a: SOUND OUTPUT Enhanced switched on and off: what the guest gets the same as the exact mixer's (it is the
+// played frames' alone); the frames before the switch on and after the switch off the exact ones, those between different
+TEST(split_enhanced_output) {
+    presets();
+    for (int lazy : {0, 1}) {
+        Spu2MixerImpl::set_lazy_default(lazy);
+        Workload w;
+        w.enhanced_on = 60000;
+        w.enhanced_off = 150000;
+        const Result a = inline_result(Workload{});
+        for (auto kind : {Spu2SplitMixer::Kind::Thread, Spu2SplitMixer::Kind::Check}) {
+            const Result b = split_result(w, kind);
+            const size_t on = 2 * b.on_at, off = 2 * b.off_at;
+            const bool before = b.out.size() == a.out.size() && std::equal(a.out.begin(), a.out.begin() + std::ptrdiff_t(on), b.out.begin());
+            const bool after = before && std::equal(a.out.begin() + std::ptrdiff_t(off), a.out.end(), b.out.begin() + std::ptrdiff_t(off));
+            size_t differ = 0;
+            for (size_t k = on; before && k < off; ++k) differ += a.out[k] != b.out[k];
+            std::printf("  Enhanced %llu..%llu (%s, %s): guest %s, frames before %s, after %s, %zu of %zu samples between differ\n",
+                        (unsigned long long)b.on_at, (unsigned long long)b.off_at, kind == Spu2SplitMixer::Kind::Thread ? "thread" : "check",
+                        lazy ? "lazy" : "per sample", a.hash == b.hash ? "same" : "DIFFERS", before ? "same" : "DIFFER", after ? "same" : "DIFFER",
+                        differ, off - on);
+            CHECK(a.hash == b.hash && before && after);
+            CHECK(b.on_at >= w.enhanced_on && b.off_at >= w.enhanced_off && differ > (off - on) / 4);
+        }
+    }
+    Spu2MixerImpl::set_lazy_default(-1);
+}
+
+// soundc (the exit drain): the frames the lag held back at the last read, up to that read's point -- not the samples the
+// IOP rendered after it (no VBlank's, as with the mixer on one thread) -- and nothing more after them
+TEST(split_drain_at_exit) {
+    Spu2SplitMixer m(Spu2SplitMixer::Kind::Thread, 1u << 16);
+    m.set_lag(true);
+    uint32_t irq = 0;
+    std::vector<int16_t> x(2 * 4096);
+    m.run(800, &irq);
+    CHECK(m.read_output(x.data(), 4096) == 0);
+    m.run(1600, &irq);
+    CHECK(m.read_output(x.data(), 4096) == 800 && m.read_output(x.data(), 4096) == 0);
+    m.run(2000, &irq);   // (after the last VBlank's read)
+    CHECK(m.drain_at_exit(x.data(), 4096) == 800);
+    CHECK(m.drain_at_exit(x.data(), 4096) == 0);
+    Spu2SplitMixer c(Spu2SplitMixer::Kind::Check, 1u << 16);   // (no lag: nothing held back)
+    c.run(1600, &irq);
+    CHECK(c.read_output(x.data(), 4096) == 1600 && c.drain_at_exit(x.data(), 4096) == 0);
+}
+
+// soundc (batch C, step C3): the same with the control mode evaluated lazily (src/audio/spu2_lazy.cpp): the random
+// workload's voice-fetch IRQs, random envelopes and sweeps, noise and wet-bus masks, and each trip -- equal to the mixer
+// on one thread, the thread's output and check mode's state comparison at every run() included
+TEST(split_lazy_equals_inline) {
+    const bool rev = presets();
+    std::printf("  (lazy control mode; %s)\n", rev ? "with libsd's reverb presets" : "without them");
+    Spu2MixerImpl::set_lazy_default(1);
+    Workload w;
+    same("lazy: busy workload, masks switched", w, false);
+    w.masks = false;
+    same("lazy: busy workload, every voice wet", w, false);
+    w = Workload{};
+    w.pmon = true;
+    same("lazy: PMON", w, true);
+    w = Workload{};
+    w.ring_voice = 70000;
+    same("lazy: a voice in an output ring", w, true);
+    w = Workload{};
+    w.reverb_voice = 90000;
+    same("lazy: a voice in a reverb work area", w, true);
+    w = Workload{};
+    w.end = 1000;
+    same("lazy: short", w, false);
+    const Result a = inline_result(Workload{});
+    const Result b = direct::run(Workload{});
+    CHECK(a.hash == b.hash && a.out == b.out);
+    Spu2MixerImpl::set_lazy_default(-1);
 }
 
 }  // namespace

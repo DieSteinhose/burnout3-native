@@ -119,9 +119,10 @@ using namespace b3gen_func_0028D1A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028D1A0(b3host::gp<void> a0, b3host::gp<void> a1) { func_0028D1A0(a0.cast<UnkStruct_BV_S>(), a1.cast<UnkStruct_BV_a1>()); }
 static const bool b3reg_0_0028D1A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_BV_S *, UnkStruct_BV_a1 *) -> decltype(func_0028D1A0(std::declval<UnkStruct_BV_S *>(), std::declval<UnkStruct_BV_a1 *>()))>(&func_0028D1A0)), 0x0028D1A0u);   // native2: callback address
+void b3direct_0028D1A0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_0028D1A0(a0.cast<UnkStruct_BV_S>(), a1.cast<UnkStruct_BV_a1>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0028D1A0::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::call_guest<decltype(ForgetMe(p0))>(0x003872E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ForgetMe__20CGtSoundVirtualVoiceFf
-inline auto b3gen_func_0028D1A0::CGtSoundVoiceManager::TriggerVoice(b3gen_func_0028D1A0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_func_0028D1A0::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::guest_fn<decltype(ForgetMe(p0))(decltype(this), decltype(p0)), 0x003872E0u>::call(this, p0); }   // ForgetMe__20CGtSoundVirtualVoiceFf
+inline auto b3gen_func_0028D1A0::CGtSoundVoiceManager::TriggerVoice(b3gen_func_0028D1A0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams

@@ -119,11 +119,18 @@ struct Pacer {
         const std::int64_t due = base + period * std::int64_t(paced);
         if (now < due) return due;
         behind = now - due;
-        if (behind > 250000000) { base = now - period * std::int64_t(paced); ++resyncs; }
+        if (behind > 250000000) { base = now - period * std::int64_t(paced); ++resyncs; dropped_stall_ns += behind; }
         return kNow;
     }
     // A hold (the window lost the focus): the game goes on as if no time had passed.
-    void hold_ended(std::int64_t now) { base = now - period * std::int64_t(paced); }
+    void hold_ended(std::int64_t now) {
+        const std::int64_t held = now - (base + period * std::int64_t(paced));
+        if (held > 0) dropped_hold_ns += held;
+        base = now - period * std::int64_t(paced);
+    }
+    // stalldrop (2026-12-16): the real time a resync (a stall past 250 ms) and a hold dropped from the schedule since the
+    // last take -- the game's frames that never ran (online: native_play moves the race's network base by them)
+    std::int64_t dropped_stall_ns = 0, dropped_hold_ns = 0;
     // stutter: this VBlank's place on the schedule (its due time; 0: not paced: a fast load, before --pace-from). The
     // polls' latch stamps (gameview_native stamp): the renderer's schedule clock (src/b3replay/clock.h step_sched) shows
     // the game time by them, so they must be the schedule's steady 1/59.94 s grid, not the moment the game thread got to
@@ -161,7 +168,7 @@ struct FeedWait {
 // VBlank; the pacer then lets it fall behind (and resyncs past 250 ms: slow motion). While it is behind, the renderer
 // holds its frame rate to the game's (b3r_game_behind, src/b3replay/game_behind.h), so the CPU it and its driver use go
 // to the game.
-// On only for sustained lateness, never one hitch (Fable): kLateCount new delays within kLateWindow VBlanks -- a VBlank
+// On only for sustained lateness, never one hitch (review): kLateCount new delays within kLateWindow VBlanks -- a VBlank
 // more than kLate late and later than the one before it (the catch-up VBlanks after one stall are each less late:
 // one delay), or two resyncs within kResyncWindow. Off after a run of VBlanks on time (late under half a VBlank) as long
 // as the hold: 3 s, and when it comes back within kRetrigger of a release, longer each time (10 s, 30 s, then the rest

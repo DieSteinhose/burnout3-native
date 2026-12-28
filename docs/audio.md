@@ -256,7 +256,7 @@ Every reply pairs with its command as the RWA.IRX spec says [C].
 - **The executor's defaults follow RWA.IRX** (our rule: PS2-identical): the 5.8 ms key-off-to-key-on gap, the
   spurious 0x0D after channel-1 transfers, 0x1A arg0 and 0x31 arg1 = 0 [C 0x93C4; neither is read by the EE].
   `RwaIopOptions` switches the gap and the spurious 0x0D off as a test mode, like the frozen COP0 Count.
-- Choices where the spec is open (the helper's list, recorded in rwa_iop.cpp):
+- Choices where the spec is open (the list recorded in rwa_iop.cpp):
   - module base 0x65130, as PCSX2 loads it;
   - QueryMaxFreeMemSize 0x96200;
   - delays rounded up to whole samples;
@@ -289,7 +289,7 @@ SetEffectAttr / VoiceTrans), each stamped with its virtual sample time. `Spu2Mix
 back NAX and ENVX from the mixer at the write-back step, which keeps the two halves in step without host timing.
 
 **The mixing thread (spu2thread; src/audio/spu2_split.h).** On a PC with 4 or fewer hardware threads (the process's
-affinity counted), where the mixer's ~8 % of the game thread shows and the output queue's adaptive cushion already holds
+affinity counted), where the mixer's ~8 % of the game thread shows and the output queue's cushion holds
 up to 60 ms, native_play's mixer is split in two; elsewhere it runs on the game thread as before. On the game thread
 a mixer in *control mode* (`Spu2MixerImpl::Mode::Control`) keeps, sample by sample, everything the guest can observe:
 each voice's envelope (ENVX), volume sweeps (VOLX), pitch counter and ADPCM block walk (NAX, ENDX, LSAX, loops), the
@@ -323,12 +323,58 @@ on the frames as they come: at a fast load's end the fade-in spans the load's la
 first one after it. Measured on a paced load with a custom song (tools/native/audio_sim with AUDIO_SIM_PUSHES, the
 pushes native_play logged): no hard cut, no inserted silence, the output queue late as often as inline.
 
+**SOUND OUTPUT Enhanced (soundc C6a).** A third SOUND OUTPUT value (ini `sound_output = 2`; `B3_SOUND_ENHANCED=1`
+forces it): the frames played come from a copy of the mixing thread's full mixer (spu2_split.h set_enhanced) that
+interpolates each voice by a 16-tap Kaiser-windowed sinc (`Spu2MixerImpl::sinc_interp`: the counter's full 12-bit
+fraction, the cutoff lowered for a voice pitched above 1) instead of the SPU2's 4-tap Gaussian, with Clean's limiter.
+Everything else is the same mixer: ADPCM, envelopes, sweeps, routing, the reverb, B3ROUTE's frames. The full mixer goes on
+beside it, its frames dropped: its state is what a trip takes over and a read transfer reads, so the guest sees the
+same either way. Mixing inline (a trip, or `B3_SPU2_SPLIT=0`) the frames are the exact mixer's. Measured: THD+N of a
+tone played from 22-44 kHz sources -79 to -88 dB (the Gaussian -29 to -71; test_spu2_mixer voice_resampling_quality);
+on recorded races against Clean, up to 2 kHz within +-0.45 dB and brighter above (+0.5 dB at 3 kHz, +3 at 8, +7 at 12.8:
+the Gaussian's droop gone). `build/pcm_tolerance <reference.raw> <candidate.raw> [--report]` (tools/golden/
+pcm_tolerance.cpp) checks such a pair: alignment, the level below 2 kHz, the spectrum (to 2 kHz +-1 dB, 2-12.5 kHz no
+darker than -1.5 dB nor brighter than +9 dB), silence. Checks: test_spu2_split split_enhanced_output (switched on and
+off: the guest's answers and the frames outside the switch exact), test_sound_contract `--enhanced --raw`, the golden
+with `B3_SOUND_ENHANCED=1` (every item but the audio's).
+
+**One mixer path everywhere (soundc).** Every native_play run -- a window with its device, an offscreen run, the
+golden's recording -- mixes on the mixing thread, which pushes its frames itself (the recording, B3NATIVE_AUDIO_RAW, is
+written as they are pushed: the mixer's output in sample order), with the lazy control mode on the game thread. The
+checks therefore run what players run. `B3_SPU2_SPLIT=0` keeps the mixer on the game thread (the old offscreen default);
+B3NATIVE_AUDIO_PUSH_LOG keeps the VBlank hook's reads it logs. The PCM and every golden item are the same either way.
+
 `B3_SPU2_SPLIT`: `0` the mixer on the game thread as before, `1` the mixing thread on any PC (`B3_AUTO_CAP_THREADS=<n>`
 stands in for the thread count); `check` both mixers on the game thread, the control state
 compared with the full mixer's at every `run()` and sound RAM at every VBlank (a difference ends the run, exit 3).
 `B3_SPU2_STATS=1` prints each trip and the thread's batches and waits at the end. Checks: test_spu2_split (a busy
 random workload and every trip kind, inline against the thread, check mode and the lag); B3NATIVE_AUDIO_RAW
 bit-identical over races; the golden.
+
+**The engine's contract (soundc C1; src/audio/sound_contract.h).** Everything the game can observe of its sound engine
+passes one boundary: the clock advances, RW Audio's command packets and B3ROUTE's lists and DMAs go in; the replies with
+their EE data, B3ROUTE's command 6, the disc requests and the time the engine next wants to run (which becomes an EE time
+check: a delivery and pre-emption point) come out. `B3NATIVE_SOUND_CONTRACT=<file>` records that sequence in order (a
+race: ~90 MB of text), and `make test_sound_contract CONTRACT=<file> [CONTRACT_ARGS=...]` replays its inputs into a
+fresh engine whose own contract must equal the recording line for line (`--mixer impl|split|split-check`, `--lazy`,
+`--pcm` for the output's hash). A replacement of anything below the boundary is proven there first, in seconds, before
+any game run. The recordings hold the game's packet bytes: they stay out of the repository.
+
+**The lazy control mode (soundc C3; src/audio/spu2_lazy.cpp).** The control mode's state, advanced by events instead of
+every voice every sample: a voice jumps from one ADPCM fetch, block end or envelope / sweep update to the next (the
+pitch counter, the decode-ahead rule and the envelope steps in closed form, exactly as the per-sample steps make them);
+the ring IRQs come at their fixed phase; a block entry that hits an armed IRQA or sound RAM only the full mixer writes
+ends the span at that sample (the voices taken back and run again to there). Only core 0's wet-bus voices whose
+envelope is on are rendered per sample (B3ROUTE reads that bus; libsd's start puts every voice in it, but in a race
+about one is sounding on average). An armed IRQA inside an enabled reverb area, or a reverb area not yet written, runs
+sample by sample. It is the split's control mode by default (soundc C4: every player's mixing thread, and
+`B3_SPU2_SPLIT=1`); `B3_SOUND_MODEL=full` keeps the per-sample control mode (the fall-back, for one release);
+`B3_SOUND_MODEL=check` runs it in the split's check mode (its state against the full mixer's at every `run()`).
+At the end of a run the frames the mixing thread still holds of the last VBlank (its one-VBlank lag offscreen) go to the
+sink before it closes (`platform::drain_sound_at_exit`), and its own pushes are waited for: a split run records every
+frame up to its last VBlank, as the mixer on one thread does. Measured on the race (B3_SAMPLE, the driving): the control mode 7.2 % of the game thread, the lazy one 4.5 %
+(the rest is mostly the sounding wet-bus voices). Checks: test_spu2_lazy (the whole-update steps against the per-tick
+ones), test_spu2_split's split_lazy_equals_inline, test_sound_contract on recorded races, the golden with it on.
 
 **Build order:**
 1. **The protocol layer with a stub mixer**: NAX advanced by pitch * elapsed samples, ENVX by a reduced ADSR. Tested
@@ -379,6 +425,15 @@ bit-identical over races; the golden.
   tone's own; `queue_pull_at_the_edge`: pulls at n + 1 and n + 127 queued, nothing written past the block, also clean
   under ASan / UBSan; `queue_large_device_blocks`). The device's callback fills a buffer sized at the open, in pieces
   (no allocation on the device's thread).
+  winpace (2026-12-16): perf15's adaptive cushion is a last resort. Raised to 120 ms (the game late twice within
+  10 s) it made the sound late against the picture -- aftertouch's slow motion heard after it -- so it now takes
+  kAdaptStarves (4) late starves within 10 s, and goes back after 20 s without the game late (not a minute); while
+  raised, a dip the 60 ms cushion would not have held counts as late, so hitches it absorbs keep it up (not 20 s on,
+  10 s of hitches heard). Every starve, raise and drop back is logged ("audio: the game's sound was late ...", "audio:
+  late 4 times within 10 s: the cushion raised ...", "audio: 20 s on time: the cushion back ..."), and the hitches'
+  causes are fixed instead (custom songs decoded ahead, the game's disc streams read ahead, Windows' power throttling
+  off and MMCSS: winpower in native_play, the mixing thread's "Audio" in src/native/win_sched.h, logged as
+  "spu2: winpace: ..."). Tests: `queue_cushion_adapts_to_a_late_game`, `queue_cushion_raise_is_a_last_resort`.
 - **The output's clipping (audioq).** The SPU2 clamps every sum to 16 bits (the mixer does as the hardware): a race's
   loud moments (a crash over the engines and the music) sum far past full scale and the clamp holds the wave at 32767
   for up to a millisecond (a captured race: 341 runs in 38 s, 0.05 % of the samples at full scale, RMS -11.8 dBFS),

@@ -179,7 +179,7 @@ void CB3BehaviourFlyAround::Update(CGtCamera * pcam, ps2f dt)
             field_50 = r.mPos.GetLength();
             field_5C = GtMath::ASinDeg(b3host::ee_div((ps2f)r.mPos.Y(), field_50));
             b3host::GuestLocal<CGtV3d> b3_esc_n(b3host::copy_init, -r.mPos); CGtV3d &n = *b3_esc_n; /* decomp2host T31: escapes into guest memory */
-            field_54 = 57.29578f * func_0011E358(n.X(), n.Z());
+            field_54 = 57.29578f * b3host::Seq{n.Z(), n.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         }
     }
     if (func_0012FC30(pad, 0xF, 1) != 0.0f) {
@@ -221,7 +221,7 @@ void CB3BehaviourFlyAround::Update(CGtCamera * pcam, ps2f dt)
             m.mPos = m.mAt * -field_50;
             m = m * CreateRotationMatrix3x4(t->mUp, 0.017453292f * field_54);
             m = m * CreateRotationMatrix3x4(m.mRight, 0.017453292f * field_5C);
-            m = m * CreateRotationMatrix3x4(kAxisY, 0.017453292f * field_58);
+            m = m * b3host::Seq{0.017453292f * field_58, kAxisY}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CreateRotationMatrix3x4(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
             m.mPos = m.mPos + t->mPos;
         }
     } else {
@@ -275,9 +275,10 @@ using namespace b3gen_Update__21CB3BehaviourFlyAroundFP9CGtCameraf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E90F0(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_Update__21CB3BehaviourFlyAroundFP9CGtCameraf::CB3BehaviourFlyAround>()->Update(a0.cast<CGtCamera>(), ps2f(a1)); }
+void b3direct_002E90F0(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Update__21CB3BehaviourFlyAroundFP9CGtCameraf::CB3BehaviourFlyAround>()->Update(a0.cast<CGtCamera>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__21CB3BehaviourFlyAroundFP9CGtCameraf[] = {
-    B3_NATIVE_ROW("Update__21CB3BehaviourFlyAroundFP9CGtCameraf", 0x002E90F0u, 14280u, b3gen_002E90F0, nonmatching),
+    B3_NATIVE_ROW_D("Update__21CB3BehaviourFlyAroundFP9CGtCameraf", 0x002E90F0u, 14280u, b3gen_002E90F0, nonmatching, b3direct_002E90F0, "GGF:V"),
 };

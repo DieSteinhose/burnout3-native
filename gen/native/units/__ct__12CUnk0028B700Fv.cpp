@@ -23,9 +23,10 @@ using namespace b3gen___ct__12CUnk0028B700Fv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0028B700(b3host::gp<void> self) { ::new (static_cast<void*>(self.cast<b3gen___ct__12CUnk0028B700Fv::CUnk0028B700>().get())) b3gen___ct__12CUnk0028B700Fv::CUnk0028B700(); return self; }
+const void* b3direct_0028B700(const void* self_d) { b3host::hp self{self_d}; ::new (static_cast<void*>(self.cast<b3gen___ct__12CUnk0028B700Fv::CUnk0028B700>().get())) b3gen___ct__12CUnk0028B700Fv::CUnk0028B700(); return self; }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows___ct__12CUnk0028B700Fv[] = {
-    B3_NATIVE_ROW("__ct__12CUnk0028B700Fv", 0x0028B700u, 20u, b3gen_0028B700, matched),
+    B3_NATIVE_ROW_D("__ct__12CUnk0028B700Fv", 0x0028B700u, 20u, b3gen_0028B700, matched, b3direct_0028B700, "P:P"),
 };

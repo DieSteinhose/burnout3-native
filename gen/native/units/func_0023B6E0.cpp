@@ -128,15 +128,16 @@ using namespace b3gen_func_0023B6E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0023B6E0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return func_0023B6E0(a0.cast<UnkStruct_0023B6E0>(), a1.cast<UnkStruct_0023B6E0_a1>(), a2.cast<UnkStruct_0023B6E0_e0>()); }
 static const bool b3reg_0_0023B6E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0023B6E0 *, UnkStruct_0023B6E0_a1 *, UnkStruct_0023B6E0_e0 *) -> decltype(func_0023B6E0(std::declval<UnkStruct_0023B6E0 *>(), std::declval<UnkStruct_0023B6E0_a1 *>(), std::declval<UnkStruct_0023B6E0_e0 *>()))>(&func_0023B6E0)), 0x0023B6E0u);   // native2: callback address
+std::uint64_t b3direct_0023B6E0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0023B6E0(a0.cast<UnkStruct_0023B6E0>(), a1.cast<UnkStruct_0023B6E0_a1>(), a2.cast<UnkStruct_0023B6E0_e0>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0023B6E0::CB3NetworkReplayBodyMessage::Prepare(unsigned char const* p0, int p1, int p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2))>(0x00375450u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Prepare__27CB3NetworkReplayBodyMessageFPCUcii
-inline auto b3gen_func_0023B6E0::CB3NetworkReplayHeaderMessage::Prepare(b3gen_func_0023B6E0::CB3ReplayFileHeader const* p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x00375520u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__29CB3NetworkReplayHeaderMessageFPC19CB3ReplayFileHeader
+inline auto b3gen_func_0023B6E0::CB3NetworkReplayBodyMessage::Prepare(unsigned char const* p0, int p1, int p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00375450u>::call(this, p0, p1, p2); }   // Prepare__27CB3NetworkReplayBodyMessageFPCUcii
+inline auto b3gen_func_0023B6E0::CB3NetworkReplayHeaderMessage::Prepare(b3gen_func_0023B6E0::CB3ReplayFileHeader const* p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x00375520u>::call(this, p0); }   // Prepare__29CB3NetworkReplayHeaderMessageFPC19CB3ReplayFileHeader
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0023B6E0[] = {
-    B3_NATIVE_ROW("func_0023B6E0", 0x0023B6E0u, 392u, b3gen_0023B6E0, matched),
+    B3_NATIVE_ROW_D("func_0023B6E0", 0x0023B6E0u, 392u, b3gen_0023B6E0, matched, b3direct_0023B6E0, "PPG:I"),
 };

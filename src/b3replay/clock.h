@@ -33,6 +33,13 @@ struct DisplayClockT {
     std::uint64_t last_ns = 0;
     double rate = 60.0;   // ticks per second, measured
     bool old_rule = false;
+    // onlinelag (live test 2026-12-13: a Mac joiner's ticks reached the renderer later than the margin covered, the shown
+    // game time held and stepped back): how many VBlanks of hand-over lag the margin may take on (1: as always; online
+    // play: 3, set by the window from the ticks' HFD1 record), and the ticks handed over later than the margin in use
+    double lag_cap = 1.0;
+    std::uint64_t handed = 0, late_past_margin = 0;
+    double late_worst_ms = 0;
+    std::uint64_t lag_hist[6] = {};   // (hand-over lag ms: <4, <8, <17, <33, <50, 50+)
     // group tracking (live2)
     std::size_t seen = 0;                                            // last tick index processed
     std::deque<std::pair<std::size_t, std::uint64_t>> starts;        // group start tick, its arrival
@@ -130,7 +137,14 @@ struct DisplayClockT {
                 // stutter: a stall must not raise the delay for the 2 s the lags are kept: a tick whose VBlank started
                 // a period late (catching up, b3live::sched_late) is left out, and a lag counts at most one VBlank (the tick the
                 // stall itself held up)
-                const double lag = std::min((double(f.arrival_ns(k)) - double(vstamp(f, k))) * 1e-6, kVblankNs * 1e-6);
+                // onlinelag (live test 2026-12-13): every tick against the margin in use (the race summary's count)
+                const double raw_lag = (double(f.arrival_ns(k)) - double(vstamp(f, k))) * 1e-6;
+                if (sched_on && !b3live::sched_late(f.sched_ns(k))) {
+                    ++handed;
+                    if (raw_lag > margin_ms) { ++late_past_margin; late_worst_ms = std::max(late_worst_ms, raw_lag - margin_ms); }
+                    ++lag_hist[raw_lag < 4 ? 0 : raw_lag < 8 ? 1 : raw_lag < 17 ? 2 : raw_lag < 33 ? 3 : raw_lag < 50 ? 4 : 5];
+                }
+                const double lag = std::min(raw_lag, kVblankNs * 1e-6 * lag_cap);
                 if (!b3live::sched_late(f.sched_ns(k)) && (lag >= 0 || vstamp(f, k) == f.sched_ns(k))) {
                     lags.push_back(lag);
                     if (lags.size() > 120) lags.pop_front();
@@ -146,15 +160,26 @@ struct DisplayClockT {
             const std::size_t q = v.empty() ? 0 : std::min(v.size() - 1, std::size_t(double(v.size()) * pq));
             if (!v.empty()) std::nth_element(v.begin(), v.begin() + std::ptrdiff_t(q), v.end());
             // stutter: at most a VBlank over the floor (belt and braces with the clamp above)
-            const double want = std::min(std::max(floor_ms, (v.empty() ? 16.7 : v[q]) + 1.0), floor_ms + kVblankNs * 1e-6);
+            const double want = std::min(std::max(floor_ms, (v.empty() ? 16.7 : v[q]) + 1.0), floor_ms + kVblankNs * 1e-6 * lag_cap);
             margin_ms = !sched_on || margin_ms <= 0 ? want : margin_ms + 0.05 * (want - margin_ms);
         }
-        // the tick rate from the stamps (they advance one tick of game time per tick, crash frames included)
-        std::size_t k = latest;
-        while (k > f.first() && latest - k < 30 && f.sched_ns(k - 1) != 0) --k;
-        if (latest > k) {
-            const double span = (double(vstamp(f, latest)) - double(vstamp(f, k))) * 1e-9;
-            if (span > 0) rate = std::clamp(double(latest - k) / span, 15.0, 120.0);
+        // the tick rate: the last whole game frame's ticks over its stamps' span (frame starts: a stamp more than half a
+        // VBlank after the one before; split2p's vstamp). crashrate (a 60 fps cap's crash runs: 1 % of the frames ~40 % off):
+        // the stamps are the pacer's due times, exact multiples of a VBlank even for a late one, so one frame gives the rate
+        // exactly -- 60 for frames of a tick per VBlank (pairs included), 30 for crash mode's stretches of one tick per two
+        // VBlanks. The 30 ticks' average before it took a second to follow such a switch, the shown game time running a tick
+        // ahead and holding meanwhile (every other frame at a 60 cap); now one held VBlank at the switch.
+        {
+            const auto frame_start = [&](std::size_t i) {
+                while (i > f.first() && f.sched_ns(i - 1) != 0 && double(f.sched_ns(i)) - double(f.sched_ns(i - 1)) < 0.5 * kVblankNs) --i;
+                return i;
+            };
+            const std::size_t s1 = frame_start(latest);
+            if (s1 > f.first() && f.sched_ns(s1 - 1) != 0) {
+                const std::size_t s0 = frame_start(s1 - 1);
+                const double span = (double(f.sched_ns(s1)) - double(f.sched_ns(s0))) * 1e-9;
+                if (span > 0) rate = std::clamp(double(s1 - s0) / span, 15.0, 120.0);
+            }
         }
         // the stamps are steady (the pacer's deadlines), so the clock is the target itself, clamped to the ticks there are
         x = double(latest) - 1.0 + lead + ((double(now) - double(vstamp(f, latest))) * 1e-9 - margin_ms * 1e-3) * rate;

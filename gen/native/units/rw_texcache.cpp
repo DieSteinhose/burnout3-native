@@ -1136,102 +1136,134 @@ using namespace b3gen_rw_texcache;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0020CD08() { skyTexCacheCloseCache(); }
 static const bool b3reg_0_0020CD08 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(skyTexCacheCloseCache())>(&skyTexCacheCloseCache)), 0x0020CD08u);   // native2: callback address
+void b3direct_0020CD08() { skyTexCacheCloseCache(); }
 int b3gen_0020CC08(unsigned int a0, unsigned int a1) { return skyTexCacheOpenCache(a0, a1); }
 static const bool b3reg_0_0020CC08 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int) -> decltype(skyTexCacheOpenCache(std::declval<unsigned int>(), std::declval<unsigned int>()))>(&skyTexCacheOpenCache)), 0x0020CC08u);   // native2: callback address
+std::uint64_t b3direct_0020CC08(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(skyTexCacheOpenCache(a0, a1))); }
 void b3gen_0020D5E8(b3host::gp<void> a0) { RpSkyTexCacheReleaseRaster(a0.cast<void>()); }
 static const bool b3reg_0_0020D5E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(RpSkyTexCacheReleaseRaster(std::declval<void *>()))>(&RpSkyTexCacheReleaseRaster)), 0x0020D5E8u);   // native2: callback address
+void b3direct_0020D5E8(const void* a0_d) { b3host::hp a0{a0_d}; RpSkyTexCacheReleaseRaster(a0.cast<void>()); }
 int b3gen_0020DD08(unsigned int a0) { return RpSkyTexCacheSetStartAddress(a0); }
 static const bool b3reg_0_0020DD08 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(RpSkyTexCacheSetStartAddress(std::declval<unsigned int>()))>(&RpSkyTexCacheSetStartAddress)), 0x0020DD08u);   // native2: callback address
+std::uint64_t b3direct_0020DD08(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkyTexCacheSetStartAddress(a0))); }
 void b3gen_0020DE40(b3host::gp<void> a0) { RpSkyTexCacheAccessSpeculate(a0.cast<void>()); }
 static const bool b3reg_0_0020DE40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(RpSkyTexCacheAccessSpeculate(std::declval<void *>()))>(&RpSkyTexCacheAccessSpeculate)), 0x0020DE40u);   // native2: callback address
+void b3direct_0020DE40(const void* a0_d) { b3host::hp a0{a0_d}; RpSkyTexCacheAccessSpeculate(a0.cast<void>()); }
 void b3gen_0020DF10() { RpSkyTexCacheRasterUnlockAll(); }
 static const bool b3reg_0_0020DF10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RpSkyTexCacheRasterUnlockAll())>(&RpSkyTexCacheRasterUnlockAll)), 0x0020DF10u);   // native2: callback address
+void b3direct_0020DF10() { RpSkyTexCacheRasterUnlockAll(); }
 void b3gen_0020DFB0() { RpSkyTexCacheFlush(); }
 static const bool b3reg_0_0020DFB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RpSkyTexCacheFlush())>(&RpSkyTexCacheFlush)), 0x0020DFB0u);   // native2: callback address
+void b3direct_0020DFB0() { RpSkyTexCacheFlush(); }
 int b3gen_0020E050(int a0) { return RpSkyTexCacheDisable(a0); }
 static const bool b3reg_0_0020E050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(RpSkyTexCacheDisable(std::declval<int>()))>(&RpSkyTexCacheDisable)), 0x0020E050u);   // native2: callback address
+std::uint64_t b3direct_0020E050(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkyTexCacheDisable(a0))); }
 int b3gen_0020E080() { return func_0020E080(); }
 static const bool b3reg_0_0020E080 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0020E080())>(&func_0020E080)), 0x0020E080u);   // native2: callback address
+std::uint64_t b3direct_0020E080() { return b3host::detail::image_of<int>(static_cast<int>(func_0020E080())); }
 int b3gen_0020E090() { return func_0020E090(); }
 static const bool b3reg_0_0020E090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0020E090())>(&func_0020E090)), 0x0020E090u);   // native2: callback address
+std::uint64_t b3direct_0020E090() { return b3host::detail::image_of<int>(static_cast<int>(func_0020E090())); }
 int b3gen_0020E0A0(unsigned int a0) { return RpSkyTexCacheSetCallBack(a0); }
 static const bool b3reg_0_0020E0A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(RpSkyTexCacheSetCallBack(std::declval<unsigned int>()))>(&RpSkyTexCacheSetCallBack)), 0x0020E0A0u);   // native2: callback address
+std::uint64_t b3direct_0020E0A0(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkyTexCacheSetCallBack(a0))); }
 int b3gen_0020E0B0() { return func_0020E0B0(); }
 static const bool b3reg_0_0020E0B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0020E0B0())>(&func_0020E0B0)), 0x0020E0B0u);   // native2: callback address
+std::uint64_t b3direct_0020E0B0() { return b3host::detail::image_of<int>(static_cast<int>(func_0020E0B0())); }
 int b3gen_0020E0C0(unsigned int a0) { return RpSkyTexCacheSetReleaseCallBack(a0); }
 static const bool b3reg_0_0020E0C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(RpSkyTexCacheSetReleaseCallBack(std::declval<unsigned int>()))>(&RpSkyTexCacheSetReleaseCallBack)), 0x0020E0C0u);   // native2: callback address
+std::uint64_t b3direct_0020E0C0(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkyTexCacheSetReleaseCallBack(a0))); }
 int b3gen_0020E0D0() { return func_0020E0D0(); }
 static const bool b3reg_0_0020E0D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0020E0D0())>(&func_0020E0D0)), 0x0020E0D0u);   // native2: callback address
+std::uint64_t b3direct_0020E0D0() { return b3host::detail::image_of<int>(static_cast<int>(func_0020E0D0())); }
 unsigned int b3gen_0020E0E0(b3host::gp<void> a0) { return func_0020E0E0(a0.cast<void>()); }
 static const bool b3reg_0_0020E0E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_0020E0E0(std::declval<void *>()))>(&func_0020E0E0)), 0x0020E0E0u);   // native2: callback address
+std::uint64_t b3direct_0020E0E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_0020E0E0(a0.cast<void>()))); }
 b3host::gp<void> b3gen_0020E0F8(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return b3host::gp<void>(func_0020E0F8(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_0020E0F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int, unsigned int) -> decltype(func_0020E0F8(std::declval<void *>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&func_0020E0F8)), 0x0020E0F8u);   // native2: callback address
+const void* b3direct_0020E0F8(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::hptr(func_0020E0F8(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_0020E110(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(func_0020E110(a0.cast<void>(), a1.cast<unsigned int>(), a2.cast<unsigned int>())); }
 static const bool b3reg_0_0020E110 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int *, unsigned int *) -> decltype(func_0020E110(std::declval<void *>(), std::declval<unsigned int *>(), std::declval<unsigned int *>()))>(&func_0020E110)), 0x0020E110u);   // native2: callback address
+const void* b3direct_0020E110(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::hptr(func_0020E110(a0.cast<void>(), a1.cast<unsigned int>(), a2.cast<unsigned int>())); }
 b3host::gp<void> b3gen_0020E130(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { return b3host::gp<void>(func_0020E130(a0.cast<void>(), a1.cast<unsigned long long>(), a2)); }
 static const bool b3reg_0_0020E130 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned long long *, int) -> decltype(func_0020E130(std::declval<void *>(), std::declval<unsigned long long *>(), std::declval<int>()))>(&func_0020E130)), 0x0020E130u);   // native2: callback address
+const void* b3direct_0020E130(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(func_0020E130(a0.cast<void>(), a1.cast<unsigned long long>(), a2)); }
 b3host::gp<void> b3gen_0020E1A8(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return b3host::gp<void>(func_0020E1A8(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_0020E1A8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int, unsigned int) -> decltype(func_0020E1A8(std::declval<void *>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&func_0020E1A8)), 0x0020E1A8u);   // native2: callback address
+const void* b3direct_0020E1A8(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::hptr(func_0020E1A8(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_0020E1C0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(func_0020E1C0(a0.cast<void>(), a1.cast<unsigned int>(), a2.cast<unsigned int>())); }
 static const bool b3reg_0_0020E1C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int *, unsigned int *) -> decltype(func_0020E1C0(std::declval<void *>(), std::declval<unsigned int *>(), std::declval<unsigned int *>()))>(&func_0020E1C0)), 0x0020E1C0u);   // native2: callback address
+const void* b3direct_0020E1C0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::hptr(func_0020E1C0(a0.cast<void>(), a1.cast<unsigned int>(), a2.cast<unsigned int>())); }
 b3host::gp<void> b3gen_0020E1E0(b3host::gp<void> a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4) { return b3host::gp<void>(func_0020E1E0(a0.cast<void>(), a1, a2, a3, a4)); }
 static const bool b3reg_0_0020E1E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int, unsigned int, unsigned int, unsigned int) -> decltype(func_0020E1E0(std::declval<void *>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&func_0020E1E0)), 0x0020E1E0u);   // native2: callback address
+const void* b3direct_0020E1E0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); return b3host::hptr(func_0020E1E0(a0.cast<void>(), a1, a2, a3, a4)); }
 b3host::gp<void> b3gen_0020E200(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { return b3host::gp<void>(func_0020E200(a0.cast<void>(), a1.cast<unsigned int>(), a2.cast<unsigned int>(), a3.cast<unsigned int>(), a4.cast<unsigned int>())); }
 static const bool b3reg_0_0020E200 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int *, unsigned int *, unsigned int *, unsigned int *) -> decltype(func_0020E200(std::declval<void *>(), std::declval<unsigned int *>(), std::declval<unsigned int *>(), std::declval<unsigned int *>(), std::declval<unsigned int *>()))>(&func_0020E200)), 0x0020E200u);   // native2: callback address
+const void* b3direct_0020E200(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::hptr(func_0020E200(a0.cast<void>(), a1.cast<unsigned int>(), a2.cast<unsigned int>(), a3.cast<unsigned int>(), a4.cast<unsigned int>())); }
 b3host::gp<void> b3gen_0020E230(b3host::gp<void> a0, int a1) { return b3host::gp<void>(func_0020E230(a0.cast<void>(), a1)); }
 static const bool b3reg_0_0020E230 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int) -> decltype(func_0020E230(std::declval<void *>(), std::declval<int>()))>(&func_0020E230)), 0x0020E230u);   // native2: callback address
+const void* b3direct_0020E230(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(func_0020E230(a0.cast<void>(), a1)); }
 int b3gen_0020E260(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, unsigned int a6, unsigned int a7) { return RpSkyUploadPixelData(a0, a1, a2, a3, a4, a5, a6, a7); }
 static const bool b3reg_0_0020E260 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) -> decltype(RpSkyUploadPixelData(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&RpSkyUploadPixelData)), 0x0020E260u);   // native2: callback address
+std::uint64_t b3direct_0020E260(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); const unsigned int a6 = b3host::detail::from_image<unsigned int>(a6_d); const unsigned int a7 = b3host::detail::from_image<unsigned int>(a7_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkyUploadPixelData(a0, a1, a2, a3, a4, a5, a6, a7))); }
 b3host::gp<void> b3gen_0020E288(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(RpSkyTexCacheUploadRaster(a0.cast<void>(), a1)); }
 static const bool b3reg_0_0020E288 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int) -> decltype(RpSkyTexCacheUploadRaster(std::declval<void *>(), std::declval<unsigned int>()))>(&RpSkyTexCacheUploadRaster)), 0x0020E288u);   // native2: callback address
+const void* b3direct_0020E288(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(RpSkyTexCacheUploadRaster(a0.cast<void>(), a1)); }
 int b3gen_0020E310() { return RpSkyTexCacheGetStartAddress(); }
 static const bool b3reg_0_0020E310 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RpSkyTexCacheGetStartAddress())>(&RpSkyTexCacheGetStartAddress)), 0x0020E310u);   // native2: callback address
+std::uint64_t b3direct_0020E310() { return b3host::detail::image_of<int>(static_cast<int>(RpSkyTexCacheGetStartAddress())); }
 void b3gen_0020E320() { skyTexCacheEndFrame(); }
 static const bool b3reg_0_0020E320 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(skyTexCacheEndFrame())>(&skyTexCacheEndFrame)), 0x0020E320u);   // native2: callback address
+void b3direct_0020E320() { skyTexCacheEndFrame(); }
 void b3gen_0020E4E0() { func_0020E4E0(); }
 static const bool b3reg_0_0020E4E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0020E4E0())>(&func_0020E4E0)), 0x0020E4E0u);   // native2: callback address
+void b3direct_0020E4E0() { func_0020E4E0(); }
 void b3gen_0020DAC0() { RpSkyTexCacheRestore(); }
 static const bool b3reg_0_0020DAC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RpSkyTexCacheRestore())>(&RpSkyTexCacheRestore)), 0x0020DAC0u);   // native2: callback address
+void b3direct_0020DAC0() { RpSkyTexCacheRestore(); }
 int b3gen_0020D1E8(b3host::gp<void> a0, int a1) { return RpSkyTexCacheAccessRaster(a0.cast<void>(), a1); }
 static const bool b3reg_0_0020D1E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int) -> decltype(RpSkyTexCacheAccessRaster(std::declval<void *>(), std::declval<int>()))>(&RpSkyTexCacheAccessRaster)), 0x0020D1E8u);   // native2: callback address
+std::uint64_t b3direct_0020D1E8(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkyTexCacheAccessRaster(a0.cast<void>(), a1))); }
 int b3gen_0020D7E8(b3host::gp<void> a0, int a1) { return RpSkyTexCacheRasterLock(a0.cast<void>(), a1); }
 static const bool b3reg_0_0020D7E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int) -> decltype(RpSkyTexCacheRasterLock(std::declval<void *>(), std::declval<int>()))>(&RpSkyTexCacheRasterLock)), 0x0020D7E8u);   // native2: callback address
+std::uint64_t b3direct_0020D7E8(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkyTexCacheRasterLock(a0.cast<void>(), a1))); }
 b3host::gp<void> b3gen_0020E328(b3host::gp<void> a0, unsigned int a1, int a2, int a3) { return b3host::gp<void>(func_0020E328(a0.cast<void>(), a1, a2, a3)); }
 static const bool b3reg_0_0020E328 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, unsigned int, int, int) -> decltype(func_0020E328(std::declval<void *>(), std::declval<unsigned int>(), std::declval<int>(), std::declval<int>()))>(&func_0020E328)), 0x0020E328u);   // native2: callback address
+const void* b3direct_0020E328(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::hptr(func_0020E328(a0.cast<void>(), a1, a2, a3)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_texcache[] = {
-    B3_NATIVE_ROW("skyTexCacheCloseCache", 0x0020CD08u, 304u, b3gen_0020CD08, rw),
-    B3_NATIVE_ROW("skyTexCacheOpenCache", 0x0020CC08u, 256u, b3gen_0020CC08, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheReleaseRaster", 0x0020D5E8u, 508u, b3gen_0020D5E8, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheSetStartAddress", 0x0020DD08u, 308u, b3gen_0020DD08, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheAccessSpeculate", 0x0020DE40u, 208u, b3gen_0020DE40, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheRasterUnlockAll", 0x0020DF10u, 156u, b3gen_0020DF10, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheFlush", 0x0020DFB0u, 160u, b3gen_0020DFB0, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheDisable", 0x0020E050u, 48u, b3gen_0020E050, rw),
-    B3_NATIVE_ROW("func_0020E080", 0x0020E080u, 12u, b3gen_0020E080, rw),
-    B3_NATIVE_ROW("func_0020E090", 0x0020E090u, 12u, b3gen_0020E090, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheSetCallBack", 0x0020E0A0u, 16u, b3gen_0020E0A0, rw),
-    B3_NATIVE_ROW("func_0020E0B0", 0x0020E0B0u, 12u, b3gen_0020E0B0, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheSetReleaseCallBack", 0x0020E0C0u, 16u, b3gen_0020E0C0, rw),
-    B3_NATIVE_ROW("func_0020E0D0", 0x0020E0D0u, 12u, b3gen_0020E0D0, rw),
-    B3_NATIVE_ROW("func_0020E0E0", 0x0020E0E0u, 20u, b3gen_0020E0E0, rw),
-    B3_NATIVE_ROW("func_0020E0F8", 0x0020E0F8u, 24u, b3gen_0020E0F8, rw),
-    B3_NATIVE_ROW("func_0020E110", 0x0020E110u, 32u, b3gen_0020E110, rw),
-    B3_NATIVE_ROW("func_0020E130", 0x0020E130u, 116u, b3gen_0020E130, rw),
-    B3_NATIVE_ROW("func_0020E1A8", 0x0020E1A8u, 24u, b3gen_0020E1A8, rw),
-    B3_NATIVE_ROW("func_0020E1C0", 0x0020E1C0u, 32u, b3gen_0020E1C0, rw),
-    B3_NATIVE_ROW("func_0020E1E0", 0x0020E1E0u, 32u, b3gen_0020E1E0, rw),
-    B3_NATIVE_ROW("func_0020E200", 0x0020E200u, 48u, b3gen_0020E200, rw),
-    B3_NATIVE_ROW("func_0020E230", 0x0020E230u, 48u, b3gen_0020E230, rw),
-    B3_NATIVE_ROW("RpSkyUploadPixelData", 0x0020E260u, 40u, b3gen_0020E260, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheUploadRaster", 0x0020E288u, 132u, b3gen_0020E288, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheGetStartAddress", 0x0020E310u, 12u, b3gen_0020E310, rw),
-    B3_NATIVE_ROW("skyTexCacheEndFrame", 0x0020E320u, 8u, b3gen_0020E320, rw),
-    B3_NATIVE_ROW("func_0020E4E0", 0x0020E4E0u, 8u, b3gen_0020E4E0, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheRestore", 0x0020DAC0u, 580u, b3gen_0020DAC0, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheAccessRaster", 0x0020D1E8u, 1020u, b3gen_0020D1E8, rw),
-    B3_NATIVE_ROW("RpSkyTexCacheRasterLock", 0x0020D7E8u, 724u, b3gen_0020D7E8, rw),
-    B3_NATIVE_ROW("func_0020E328", 0x0020E328u, 436u, b3gen_0020E328, rw),
+    B3_NATIVE_ROW_D("skyTexCacheCloseCache", 0x0020CD08u, 304u, b3gen_0020CD08, rw, b3direct_0020CD08, ":V"),
+    B3_NATIVE_ROW_D("skyTexCacheOpenCache", 0x0020CC08u, 256u, b3gen_0020CC08, rw, b3direct_0020CC08, "II:I"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheReleaseRaster", 0x0020D5E8u, 508u, b3gen_0020D5E8, rw, b3direct_0020D5E8, "G:V"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheSetStartAddress", 0x0020DD08u, 308u, b3gen_0020DD08, rw, b3direct_0020DD08, "I:I"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheAccessSpeculate", 0x0020DE40u, 208u, b3gen_0020DE40, rw, b3direct_0020DE40, "G:V"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheRasterUnlockAll", 0x0020DF10u, 156u, b3gen_0020DF10, rw, b3direct_0020DF10, ":V"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheFlush", 0x0020DFB0u, 160u, b3gen_0020DFB0, rw, b3direct_0020DFB0, ":V"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheDisable", 0x0020E050u, 48u, b3gen_0020E050, rw, b3direct_0020E050, "I:I"),
+    B3_NATIVE_ROW_D("func_0020E080", 0x0020E080u, 12u, b3gen_0020E080, rw, b3direct_0020E080, ":I"),
+    B3_NATIVE_ROW_D("func_0020E090", 0x0020E090u, 12u, b3gen_0020E090, rw, b3direct_0020E090, ":I"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheSetCallBack", 0x0020E0A0u, 16u, b3gen_0020E0A0, rw, b3direct_0020E0A0, "I:I"),
+    B3_NATIVE_ROW_D("func_0020E0B0", 0x0020E0B0u, 12u, b3gen_0020E0B0, rw, b3direct_0020E0B0, ":I"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheSetReleaseCallBack", 0x0020E0C0u, 16u, b3gen_0020E0C0, rw, b3direct_0020E0C0, "I:I"),
+    B3_NATIVE_ROW_D("func_0020E0D0", 0x0020E0D0u, 12u, b3gen_0020E0D0, rw, b3direct_0020E0D0, ":I"),
+    B3_NATIVE_ROW_D("func_0020E0E0", 0x0020E0E0u, 20u, b3gen_0020E0E0, rw, b3direct_0020E0E0, "G:I"),
+    B3_NATIVE_ROW_D("func_0020E0F8", 0x0020E0F8u, 24u, b3gen_0020E0F8, rw, b3direct_0020E0F8, "GII:P"),
+    B3_NATIVE_ROW_D("func_0020E110", 0x0020E110u, 32u, b3gen_0020E110, rw, b3direct_0020E110, "GPP:P"),
+    B3_NATIVE_ROW_D("func_0020E130", 0x0020E130u, 116u, b3gen_0020E130, rw, b3direct_0020E130, "GPI:P"),
+    B3_NATIVE_ROW_D("func_0020E1A8", 0x0020E1A8u, 24u, b3gen_0020E1A8, rw, b3direct_0020E1A8, "GII:P"),
+    B3_NATIVE_ROW_D("func_0020E1C0", 0x0020E1C0u, 32u, b3gen_0020E1C0, rw, b3direct_0020E1C0, "GPP:P"),
+    B3_NATIVE_ROW_D("func_0020E1E0", 0x0020E1E0u, 32u, b3gen_0020E1E0, rw, b3direct_0020E1E0, "GIIII:P"),
+    B3_NATIVE_ROW_D("func_0020E200", 0x0020E200u, 48u, b3gen_0020E200, rw, b3direct_0020E200, "GPPPP:P"),
+    B3_NATIVE_ROW_D("func_0020E230", 0x0020E230u, 48u, b3gen_0020E230, rw, b3direct_0020E230, "GI:P"),
+    B3_NATIVE_ROW_D("RpSkyUploadPixelData", 0x0020E260u, 40u, b3gen_0020E260, rw, b3direct_0020E260, "IIIIIIII:I"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheUploadRaster", 0x0020E288u, 132u, b3gen_0020E288, rw, b3direct_0020E288, "GI:P"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheGetStartAddress", 0x0020E310u, 12u, b3gen_0020E310, rw, b3direct_0020E310, ":I"),
+    B3_NATIVE_ROW_D("skyTexCacheEndFrame", 0x0020E320u, 8u, b3gen_0020E320, rw, b3direct_0020E320, ":V"),
+    B3_NATIVE_ROW_D("func_0020E4E0", 0x0020E4E0u, 8u, b3gen_0020E4E0, rw, b3direct_0020E4E0, ":V"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheRestore", 0x0020DAC0u, 580u, b3gen_0020DAC0, rw, b3direct_0020DAC0, ":V"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheAccessRaster", 0x0020D1E8u, 1020u, b3gen_0020D1E8, rw, b3direct_0020D1E8, "GI:I"),
+    B3_NATIVE_ROW_D("RpSkyTexCacheRasterLock", 0x0020D7E8u, 724u, b3gen_0020D7E8, rw, b3direct_0020D7E8, "GI:I"),
+    B3_NATIVE_ROW_D("func_0020E328", 0x0020E328u, 436u, b3gen_0020E328, rw, b3direct_0020E328, "GIII:P"),
 };

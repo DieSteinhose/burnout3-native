@@ -63,9 +63,10 @@ using namespace b3gen_func_00137F20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00137F20(b3host::gp<void> a0) { func_00137F20(a0.cast<void>()); }
 static const bool b3reg_0_00137F20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00137F20(std::declval<void *>()))>(&func_00137F20)), 0x00137F20u);   // native2: callback address
+void b3direct_00137F20(const void* a0_d) { b3host::hp a0{a0_d}; func_00137F20(a0.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00137F20::CB3HardCodedRaceStageList::GetStageGtID(int p0, int p1) -> decltype(GetStageGtID(p0, p1)) { return b3host::call_guest<decltype(GetStageGtID(p0, p1))>(0x003EA090u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetStageGtID__25CB3HardCodedRaceStageListFii
+inline auto b3gen_func_00137F20::CB3HardCodedRaceStageList::GetStageGtID(int p0, int p1) -> decltype(GetStageGtID(p0, p1)) { return b3host::guest_fn<decltype(GetStageGtID(p0, p1))(decltype(p0), decltype(p1)), 0x003EA090u>::call(p0, p1); }   // GetStageGtID__25CB3HardCodedRaceStageListFii
 static const bool b3reg_1_003EA090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(b3gen_func_00137F20::CB3HardCodedRaceStageList::GetStageGtID(std::declval<int>(), std::declval<int>()))>(&b3gen_func_00137F20::CB3HardCodedRaceStageList::GetStageGtID)), 0x003EA090u);   // native2: callback address

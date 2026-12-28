@@ -258,33 +258,42 @@ using namespace b3gen_rw_badevice;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001E34D8() { return _rwGetNumEngineInstances(); }
 static const bool b3reg_0_001E34D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwGetNumEngineInstances())>(&_rwGetNumEngineInstances)), 0x001E34D8u);   // native2: callback address
+std::uint64_t b3direct_001E34D8() { return b3host::detail::image_of<int>(static_cast<int>(_rwGetNumEngineInstances())); }
 b3host::gp<void> b3gen_001E34E0(b3host::gp<void> a0) { return b3host::gp<void>(MallocWrapper(a0.cast<unsigned int>())); }
 static const bool b3reg_0_001E34E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int *) -> decltype(MallocWrapper(std::declval<unsigned int *>()))>(&MallocWrapper)), 0x001E34E0u);   // native2: callback address
+const void* b3direct_001E34E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(MallocWrapper(a0.cast<unsigned int>())); }
 b3host::gp<void> b3gen_001E3508(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(FreeWrapper(a0.cast<void>(), a1.cast<void>())); }
 static const bool b3reg_0_001E3508 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *) -> decltype(FreeWrapper(std::declval<void *>(), std::declval<void *>()))>(&FreeWrapper)), 0x001E3508u);   // native2: callback address
+const void* b3direct_001E3508(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(FreeWrapper(a0.cast<void>(), a1.cast<void>())); }
 int b3gen_001E3150(int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3) { return RwEngineRegisterPlugin(a0, a1, a2.cast<void>(), a3.cast<void>()); }
 static const bool b3reg_0_001E3150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int, void *, void *) -> decltype(RwEngineRegisterPlugin(std::declval<int>(), std::declval<unsigned int>(), std::declval<void *>(), std::declval<void *>()))>(&RwEngineRegisterPlugin)), 0x001E3150u);   // native2: callback address
+std::uint64_t b3direct_001E3150(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(RwEngineRegisterPlugin(a0, a1, a2.cast<void>(), a3.cast<void>()))); }
 int b3gen_001E2FF8(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return RwEngineInit(a0.cast<const void>(), a1, a2); }
 static const bool b3reg_0_001E2FF8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const void *, unsigned int, unsigned int) -> decltype(RwEngineInit(std::declval<const void *>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&RwEngineInit)), 0x001E2FF8u);   // native2: callback address
+std::uint64_t b3direct_001E2FF8(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(RwEngineInit(a0.cast<const void>(), a1, a2))); }
 int b3gen_001E2A98(int a0) { return RwEngineSetVideoMode(a0); }
 static const bool b3reg_0_001E2A98 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(RwEngineSetVideoMode(std::declval<int>()))>(&RwEngineSetVideoMode)), 0x001E2A98u);   // native2: callback address
+std::uint64_t b3direct_001E2A98(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(RwEngineSetVideoMode(a0))); }
 int b3gen_001E2D10() { return RwEngineStart(); }
 static const bool b3reg_0_001E2D10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwEngineStart())>(&RwEngineStart)), 0x001E2D10u);   // native2: callback address
+std::uint64_t b3direct_001E2D10() { return b3host::detail::image_of<int>(static_cast<int>(RwEngineStart())); }
 int b3gen_001E2E20() { return RwEngineClose(); }
 static const bool b3reg_0_001E2E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwEngineClose())>(&RwEngineClose)), 0x001E2E20u);   // native2: callback address
+std::uint64_t b3direct_001E2E20() { return b3host::detail::image_of<int>(static_cast<int>(RwEngineClose())); }
 int b3gen_001E31B8() { return RwEngineTerm(); }
 static const bool b3reg_0_001E31B8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwEngineTerm())>(&RwEngineTerm)), 0x001E31B8u);   // native2: callback address
+std::uint64_t b3direct_001E31B8() { return b3host::detail::image_of<int>(static_cast<int>(RwEngineTerm())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_badevice[] = {
-    B3_NATIVE_ROW("_rwGetNumEngineInstances", 0x001E34D8u, 8u, b3gen_001E34D8, rw),
-    B3_NATIVE_ROW("MallocWrapper", 0x001E34E0u, 36u, b3gen_001E34E0, rw),
-    B3_NATIVE_ROW("FreeWrapper", 0x001E3508u, 52u, b3gen_001E3508, rw),
-    B3_NATIVE_ROW("RwEngineRegisterPlugin", 0x001E3150u, 60u, b3gen_001E3150, rw),
-    B3_NATIVE_ROW("RwEngineInit", 0x001E2FF8u, 340u, b3gen_001E2FF8, rw),
-    B3_NATIVE_ROW("RwEngineSetVideoMode", 0x001E2A98u, 104u, b3gen_001E2A98, rw),
-    B3_NATIVE_ROW("RwEngineStart", 0x001E2D10u, 268u, b3gen_001E2D10, rw),
-    B3_NATIVE_ROW("RwEngineClose", 0x001E2E20u, 136u, b3gen_001E2E20, rw),
-    B3_NATIVE_ROW("RwEngineTerm", 0x001E31B8u, 76u, b3gen_001E31B8, rw),
+    B3_NATIVE_ROW_D("_rwGetNumEngineInstances", 0x001E34D8u, 8u, b3gen_001E34D8, rw, b3direct_001E34D8, ":I"),
+    B3_NATIVE_ROW_D("MallocWrapper", 0x001E34E0u, 36u, b3gen_001E34E0, rw, b3direct_001E34E0, "P:P"),
+    B3_NATIVE_ROW_D("FreeWrapper", 0x001E3508u, 52u, b3gen_001E3508, rw, b3direct_001E3508, "GP:P"),
+    B3_NATIVE_ROW_D("RwEngineRegisterPlugin", 0x001E3150u, 60u, b3gen_001E3150, rw, b3direct_001E3150, "IIPP:I"),
+    B3_NATIVE_ROW_D("RwEngineInit", 0x001E2FF8u, 340u, b3gen_001E2FF8, rw, b3direct_001E2FF8, "PII:I"),
+    B3_NATIVE_ROW_D("RwEngineSetVideoMode", 0x001E2A98u, 104u, b3gen_001E2A98, rw, b3direct_001E2A98, "I:I"),
+    B3_NATIVE_ROW_D("RwEngineStart", 0x001E2D10u, 268u, b3gen_001E2D10, rw, b3direct_001E2D10, ":I"),
+    B3_NATIVE_ROW_D("RwEngineClose", 0x001E2E20u, 136u, b3gen_001E2E20, rw, b3direct_001E2E20, ":I"),
+    B3_NATIVE_ROW_D("RwEngineTerm", 0x001E31B8u, 76u, b3gen_001E31B8, rw, b3direct_001E31B8, ":I"),
 };

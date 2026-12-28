@@ -130,14 +130,15 @@ using namespace b3gen_GenerateProfile__11CB3AIDriverFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00144970(b3host::gp<void> self) { self.cast<b3gen_GenerateProfile__11CB3AIDriverFv::CB3AIDriver>()->GenerateProfile(); }
+void b3direct_00144970(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GenerateProfile__11CB3AIDriverFv::CB3AIDriver>()->GenerateProfile(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GenerateProfile__11CB3AIDriverFv::UnkStruct_GP_o::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(b3gen_GenerateProfile__11CB3AIDriverFv::UnkStruct_GP_o, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto b3gen_GenerateProfile__11CB3AIDriverFv::UnkStruct_GP_o::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GenerateProfile__11CB3AIDriverFv::UnkStruct_GP_o, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GenerateProfile__11CB3AIDriverFv[] = {
-    B3_NATIVE_ROW("GenerateProfile__11CB3AIDriverFv", 0x00144970u, 908u, b3gen_00144970, nonmatching),
+    B3_NATIVE_ROW_D("GenerateProfile__11CB3AIDriverFv", 0x00144970u, 908u, b3gen_00144970, nonmatching, b3direct_00144970, "G:V"),
 };

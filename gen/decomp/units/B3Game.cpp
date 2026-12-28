@@ -295,21 +295,31 @@ using namespace b3gen_B3Game;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00131CE0(b3host::gp<void> a0) { return func_00131CE0(a0.cast<UnkStruct_00131CE0>()); }
 static const bool b3reg_0_00131CE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131CE0 *) -> decltype(func_00131CE0(std::declval<UnkStruct_00131CE0 *>()))>(&func_00131CE0)), 0x00131CE0u);   // native2: callback address
+std::uint64_t b3direct_00131CE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00131CE0(a0.cast<UnkStruct_00131CE0>()))); }
 int b3gen_00131D20(b3host::gp<void> a0) { return func_00131D20(a0.cast<UnkStruct_00131D20>()); }
 static const bool b3reg_0_00131D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131D20 *) -> decltype(func_00131D20(std::declval<UnkStruct_00131D20 *>()))>(&func_00131D20)), 0x00131D20u);   // native2: callback address
+std::uint64_t b3direct_00131D20(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00131D20(a0.cast<UnkStruct_00131D20>()))); }
 void b3gen_00131F10(b3host::gp<void> a0, int a1) { func_00131F10(a0.cast<UnkStruct_00131F10>(), a1); }
 static const bool b3reg_0_00131F10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131F10 *, int) -> decltype(func_00131F10(std::declval<UnkStruct_00131F10 *>(), std::declval<int>()))>(&func_00131F10)), 0x00131F10u);   // native2: callback address
+void b3direct_00131F10(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00131F10(a0.cast<UnkStruct_00131F10>(), a1); }
 void b3gen_00133180() { func_00133180(); }
 static const bool b3reg_0_00133180 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00133180())>(&func_00133180)), 0x00133180u);   // native2: callback address
+void b3direct_00133180() { func_00133180(); }
 int b3gen_001343D0() { return func_001343D0(); }
 static const bool b3reg_0_001343D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001343D0())>(&func_001343D0)), 0x001343D0u);   // native2: callback address
+std::uint64_t b3direct_001343D0() { return b3host::detail::image_of<int>(static_cast<int>(func_001343D0())); }
 int b3gen_001343F0() { return func_001343F0(); }
 static const bool b3reg_0_001343F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001343F0())>(&func_001343F0)), 0x001343F0u);   // native2: callback address
+std::uint64_t b3direct_001343F0() { return b3host::detail::image_of<int>(static_cast<int>(func_001343F0())); }
 int b3gen_00134400() { return func_00134400(); }
 static const bool b3reg_0_00134400 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134400())>(&func_00134400)), 0x00134400u);   // native2: callback address
+std::uint64_t b3direct_00134400() { return b3host::detail::image_of<int>(static_cast<int>(func_00134400())); }
 int b3gen_00134410() { return func_00134410(); }
 static const bool b3reg_0_00134410 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134410())>(&func_00134410)), 0x00134410u);   // native2: callback address
+std::uint64_t b3direct_00134410() { return b3host::detail::image_of<int>(static_cast<int>(func_00134410())); }
 int b3gen_00131DF0() { return func_00131DF0(); }
 static const bool b3reg_0_00131DF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00131DF0())>(&func_00131DF0)), 0x00131DF0u);   // native2: callback address
+std::uint64_t b3direct_00131DF0() { return b3host::detail::image_of<int>(static_cast<int>(func_00131DF0())); }
 void b3gen_00134380() { func_00134380(); }
 static const bool b3reg_0_00134380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134380())>(&func_00134380)), 0x00134380u);   // native2: callback address
+void b3direct_00134380() { func_00134380(); }

@@ -508,7 +508,7 @@ extern "C" void func_0045D0B0(UnkStruct_0045D0B0 * self)
             case 8: {
                 if (self->field_4[8].field_E != 0)
                     break;
-                b3host::GuestLocal<UnkStruct_0045D0B0_now> b3_esc_now; UnkStruct_0045D0B0_now &now = *b3_esc_now; /* decomp2host T31: escapes into guest memory */
+                b3host::GuestLocal<UnkStruct_0045D0B0_now, 16> b3_esc_now; UnkStruct_0045D0B0_now &now = *b3_esc_now; /* decomp2host T31: escapes into guest memory */
                 func_00436460(&now);
                 b3host::GuestLocal<UnkStruct_0045D0B0_date> b3_esc_epoch; UnkStruct_0045D0B0_date &epoch = *b3_esc_epoch; /* decomp2host T31: escapes into guest memory */ b3host::GuestLocal<UnkStruct_0045D0B0_date> b3_esc_today; UnkStruct_0045D0B0_date &today = *b3_esc_today; /* decomp2host T31: escapes into guest memory */ b3host::GuestLocal<UnkStruct_0045D0B0_date> b3_esc_birth; UnkStruct_0045D0B0_date &birth = *b3_esc_birth; /* decomp2host T31: escapes into guest memory */
                 func_0045C890(&epoch, 0, 0, 0);
@@ -795,9 +795,10 @@ using namespace b3gen_func_0045D0B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0045D0B0(b3host::gp<void> a0) { func_0045D0B0(a0.cast<UnkStruct_0045D0B0>()); }
 static const bool b3reg_0_0045D0B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0045D0B0 *) -> decltype(func_0045D0B0(std::declval<UnkStruct_0045D0B0 *>()))>(&func_0045D0B0)), 0x0045D0B0u);   // native2: callback address
+void b3direct_0045D0B0(const void* a0_d) { b3host::hp a0{a0_d}; func_0045D0B0(a0.cast<UnkStruct_0045D0B0>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0045D0B0[] = {
-    B3_NATIVE_ROW("func_0045D0B0", 0x0045D0B0u, 9600u, b3gen_0045D0B0, nonmatching),
+    B3_NATIVE_ROW_D("func_0045D0B0", 0x0045D0B0u, 9600u, b3gen_0045D0B0, nonmatching, b3direct_0045D0B0, "G:V"),
 };

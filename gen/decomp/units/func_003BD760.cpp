@@ -247,8 +247,9 @@ using namespace b3gen_func_003BD760;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003BD760(b3host::gp<void> a0, int a1, int a2, float a3) { func_003BD760(a0.cast<UnkStruct_003BD760>(), a1, a2, ps2f(a3)); }
 static const bool b3reg_0_003BD760 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003BD760 *, int, int, ps2f) -> decltype(func_003BD760(std::declval<UnkStruct_003BD760 *>(), std::declval<int>(), std::declval<int>(), std::declval<ps2f>()))>(&func_003BD760)), 0x003BD760u);   // native2: callback address
+void b3direct_003BD760(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, float a3) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); func_003BD760(a0.cast<UnkStruct_003BD760>(), a1, a2, ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFont::GetStringWidth(unsigned short const* p0) const -> decltype(GetStringWidth(p0)) { return b3host::call_guest<decltype(GetStringWidth(p0))>(0x001D8150u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetStringWidth__9CGt2dFontCFPCUs
+inline auto CGt2dFont::GetStringWidth(unsigned short const* p0) const -> decltype(GetStringWidth(p0)) { return b3host::guest_fn<decltype(GetStringWidth(p0))(decltype(this), decltype(p0)), 0x001D8150u>::call(this, p0); }   // GetStringWidth__9CGt2dFontCFPCUs

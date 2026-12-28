@@ -37,9 +37,10 @@ using namespace b3gen_GtSoundUtils_00386F40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00386F40(char a0, b3host::gp<void> a1) { return CGtSoundUtils::AsciiVariantToInt(a0, *a1.cast<unsigned char>()); }
 static const bool b3reg_0_00386F40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char, unsigned char&) -> decltype(CGtSoundUtils::AsciiVariantToInt(std::declval<char>(), std::declval<unsigned char&>()))>(&CGtSoundUtils::AsciiVariantToInt)), 0x00386F40u);   // native2: callback address
+std::uint64_t b3direct_00386F40(std::uint64_t a0_d, const void* a1_d) { const char a0 = b3host::detail::from_image<char>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(CGtSoundUtils::AsciiVariantToInt(a0, *a1.cast<unsigned char>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundUtils_00386F40[] = {
-    B3_NATIVE_ROW("AsciiVariantToInt__13CGtSoundUtilsFcRUc", 0x00386F40u, 140u, b3gen_00386F40, matched),
+    B3_NATIVE_ROW_D("AsciiVariantToInt__13CGtSoundUtilsFcRUc", 0x00386F40u, 140u, b3gen_00386F40, matched, b3direct_00386F40, "IG:I"),
 };

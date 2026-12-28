@@ -259,28 +259,42 @@ void CB3ScoreBonus::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003684A0(b3host::gp<void> self) { self.cast<CB3ScoreBonus>()->OnCrashReset(); }
+void b3direct_003684A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ScoreBonus>()->OnCrashReset(); }
 int b3gen_00368E90(b3host::gp<void> self, int a0, int a1, b3host::gp<void> a2) { return self.cast<CB3ScoreBonus>()->OnAward(static_cast<EScoreBonusEvent>(a0), a1, a2.cast<const CB3ScoreCategory>()); }
+std::uint64_t b3direct_00368E90(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3ScoreBonus>()->OnAward(static_cast<EScoreBonusEvent>(a0), a1, a2.cast<const CB3ScoreCategory>()))); }
 void b3gen_00369450(b3host::gp<void> a0, b3host::gp<void> a1) { func_00369450(a0.cast<UnkStruct_00369450>(), a1.cast<void>()); }
 static const bool b3reg_0_00369450 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00369450 *, void *) -> decltype(func_00369450(std::declval<UnkStruct_00369450 *>(), std::declval<void *>()))>(&func_00369450)), 0x00369450u);   // native2: callback address
+void b3direct_00369450(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_00369450(a0.cast<UnkStruct_00369450>(), a1.cast<void>()); }
 void b3gen_003684B0(b3host::gp<void> self) { self.cast<CB3ScoreBonus>()->OnCrashStart(); }
+void b3direct_003684B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ScoreBonus>()->OnCrashStart(); }
 void b3gen_00368D20(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { func_00368D20(a0.cast<UnkStruct_00368D20>(), a1.cast<void>(), a2); }
 static const bool b3reg_0_00368D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00368D20 *, void *, int) -> decltype(func_00368D20(std::declval<UnkStruct_00368D20 *>(), std::declval<void *>(), std::declval<int>()))>(&func_00368D20)), 0x00368D20u);   // native2: callback address
+void b3direct_00368D20(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); func_00368D20(a0.cast<UnkStruct_00368D20>(), a1.cast<void>(), a2); }
 void b3gen_00369080(b3host::gp<void> a0, int a1) { func_00369080(a0.cast<UnkStruct_00369080>(), a1); }
 static const bool b3reg_0_00369080 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00369080 *, int) -> decltype(func_00369080(std::declval<UnkStruct_00369080 *>(), std::declval<int>()))>(&func_00369080)), 0x00369080u);   // native2: callback address
+void b3direct_00369080(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00369080(a0.cast<UnkStruct_00369080>(), a1); }
 bool b3gen_00369200(b3host::gp<void> a0) { return func_00369200(a0.cast<UnkStruct_00369200>()); }
 static const bool b3reg_0_00369200 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00369200 *) -> decltype(func_00369200(std::declval<UnkStruct_00369200 *>()))>(&func_00369200)), 0x00369200u);   // native2: callback address
+std::uint64_t b3direct_00369200(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00369200(a0.cast<UnkStruct_00369200>()))); }
 bool b3gen_00369210(b3host::gp<void> a0) { return func_00369210(a0.cast<UnkStruct_00369210>()); }
 static const bool b3reg_0_00369210 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00369210 *) -> decltype(func_00369210(std::declval<UnkStruct_00369210 *>()))>(&func_00369210)), 0x00369210u);   // native2: callback address
+std::uint64_t b3direct_00369210(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00369210(a0.cast<UnkStruct_00369210>()))); }
 bool b3gen_00369240(b3host::gp<void> a0) { return func_00369240(a0.cast<UnkStruct_00369240>()); }
 static const bool b3reg_0_00369240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00369240 *) -> decltype(func_00369240(std::declval<UnkStruct_00369240 *>()))>(&func_00369240)), 0x00369240u);   // native2: callback address
+std::uint64_t b3direct_00369240(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00369240(a0.cast<UnkStruct_00369240>()))); }
 void b3gen_003694B0(b3host::gp<void> self) { self.cast<CB3ScoreBonus>()->Construct(); }
+void b3direct_003694B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ScoreBonus>()->Construct(); }
 void b3gen_00368330(b3host::gp<void> self, int a0) { self.cast<CB3ScoreBonus>()->SetGamebreakerEvent(static_cast<EScoreBonusEvent>(a0)); }
+void b3direct_00368330(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3ScoreBonus>()->SetGamebreakerEvent(static_cast<EScoreBonusEvent>(a0)); }
 void b3gen_003684F0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3ScoreBonus>()->OnYouWereLucky(a0.cast<CB3RaceCar>()); }
+void b3direct_003684F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3ScoreBonus>()->OnYouWereLucky(a0.cast<CB3RaceCar>()); }
 void b3gen_00368510(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3ScoreBonus>()->OnDenied(a0.cast<CB3RaceCar>()); }
+void b3direct_00368510(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3ScoreBonus>()->OnDenied(a0.cast<CB3RaceCar>()); }
 void b3gen_00369440(b3host::gp<void> self) { self.cast<CB3ScoreBonus>()->Release(); }
+void b3direct_00369440(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ScoreBonus>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3ScoreBonus::ClearAttackData() -> decltype(ClearAttackData()) { return b3host::call_guest<decltype(ClearAttackData())>(0x00369120u, b3host::ptr_arg(this)); }   // ClearAttackData__13CB3ScoreBonusFv
-inline auto CB3ScoreBonus::OnEvent(EScoreBonusEvent p0, int p1, int p2, bool p3) -> decltype(OnEvent(p0, p1, p2, p3)) { return b3host::call_guest<decltype(OnEvent(p0, p1, p2, p3))>(0x00368EF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib
+inline auto CB3ScoreBonus::ClearAttackData() -> decltype(ClearAttackData()) { return b3host::guest_fn<decltype(ClearAttackData())(decltype(this)), 0x00369120u>::call(this); }   // ClearAttackData__13CB3ScoreBonusFv
+inline auto CB3ScoreBonus::OnEvent(EScoreBonusEvent p0, int p1, int p2, bool p3) -> decltype(OnEvent(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(OnEvent(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00368EF0u>::call(this, p0, p1, p2, p3); }   // OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib

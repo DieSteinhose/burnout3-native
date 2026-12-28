@@ -45,21 +45,26 @@ using namespace b3gen_gtmath_instances;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_001D4E80(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(b3gtm_001D4E80(a0.cast<GtMathPs2::CGtV4d>(), *a1.cast<const GtMathPs2::CGtV4d>())); }
 static const bool b3reg_0_001D4E80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d *, const GtMathPs2::CGtV4d &) -> decltype(b3gtm_001D4E80(std::declval<GtMathPs2::CGtV4d *>(), std::declval<const GtMathPs2::CGtV4d &>()))>(&b3gtm_001D4E80)), 0x001D4E80u);   // native2: callback address
+const void* b3direct_001D4E80(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(b3gtm_001D4E80(a0.cast<GtMathPs2::CGtV4d>(), *a1.cast<const GtMathPs2::CGtV4d>())); }
 b3host::gp<void> b3gen_001D4E90(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(b3gtm_001D4E90(a0.cast<GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>())); }
 static const bool b3reg_0_001D4E90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV2d *, const GtMathPs2::CGtV2d &) -> decltype(b3gtm_001D4E90(std::declval<GtMathPs2::CGtV2d *>(), std::declval<const GtMathPs2::CGtV2d &>()))>(&b3gtm_001D4E90)), 0x001D4E90u);   // native2: callback address
+const void* b3direct_001D4E90(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(b3gtm_001D4E90(a0.cast<GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>())); }
 b3host::gp<void> b3gen_0031A570(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(b3gtm_0031A570(a0.cast<GtMathPs2::CGtMatrix2x3>(), *a1.cast<const GtMathPs2::CGtMatrix2x3>())); }
 static const bool b3reg_0_0031A570 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtMatrix2x3 *, const GtMathPs2::CGtMatrix2x3 &) -> decltype(b3gtm_0031A570(std::declval<GtMathPs2::CGtMatrix2x3 *>(), std::declval<const GtMathPs2::CGtMatrix2x3 &>()))>(&b3gtm_0031A570)), 0x0031A570u);   // native2: callback address
+const void* b3direct_0031A570(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(b3gtm_0031A570(a0.cast<GtMathPs2::CGtMatrix2x3>(), *a1.cast<const GtMathPs2::CGtMatrix2x3>())); }
 b3host::gp<void> b3gen_0031A590(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(b3gtm_0031A590(a0.cast<GtMathPs2::CGtMatrix2x3>(), *a1.cast<const GtMathPs2::CGtMatrix2x3>())); }
 static const bool b3reg_0_0031A590 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtMatrix2x3 *, const GtMathPs2::CGtMatrix2x3 &) -> decltype(b3gtm_0031A590(std::declval<GtMathPs2::CGtMatrix2x3 *>(), std::declval<const GtMathPs2::CGtMatrix2x3 &>()))>(&b3gtm_0031A590)), 0x0031A590u);   // native2: callback address
+const void* b3direct_0031A590(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(b3gtm_0031A590(a0.cast<GtMathPs2::CGtMatrix2x3>(), *a1.cast<const GtMathPs2::CGtMatrix2x3>())); }
 void b3gen_002ED2C0(b3host::gp<void> a0, b3host::gp<void> a1) { b3gtm_002ED2C0(a0.cast<decltype(std::declval<const GtMathPs2::CGtV3d &>().GetSquaredLength())>(), a1.cast<const GtMathPs2::CGtV3d>()); }
 static const bool b3reg_0_002ED2C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(decltype(std::declval<const GtMathPs2::CGtV3d &>().GetSquaredLength()) *, const GtMathPs2::CGtV3d *) -> decltype(b3gtm_002ED2C0(std::declval<decltype(std::declval<const GtMathPs2::CGtV3d &>().GetSquaredLength()) *>(), std::declval<const GtMathPs2::CGtV3d *>()))>(&b3gtm_002ED2C0)), 0x002ED2C0u);   // native2: callback address
+void b3direct_002ED2C0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3gtm_002ED2C0(a0.cast<decltype(std::declval<const GtMathPs2::CGtV3d &>().GetSquaredLength())>(), a1.cast<const GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_gtmath_instances[] = {
-    B3_NATIVE_ROW("__as__Q29GtMathPs26CGtV4dFRCQ29GtMathPs26CGtV4d", 0x001D4E80u, 16u, b3gen_001D4E80, matched),
-    B3_NATIVE_ROW("__as__Q29GtMathPs26CGtV2dFRCQ29GtMathPs26CGtV2d", 0x001D4E90u, 24u, b3gen_001D4E90, matched),
-    B3_NATIVE_ROW("__as__Q29GtMathPs212CGtMatrix2x3FRCQ29GtMathPs212CGtMatrix2x3", 0x0031A570u, 32u, b3gen_0031A570, matched),
-    B3_NATIVE_ROW("__ct__Q29GtMathPs212CGtMatrix2x3FRCQ29GtMathPs212CGtMatrix2x3", 0x0031A590u, 56u, b3gen_0031A590, matched),
-    B3_NATIVE_ROW("GetSquaredLength__Q29GtMathPs26CGtV3dCFv", 0x002ED2C0u, 48u, b3gen_002ED2C0, matched),
+    B3_NATIVE_ROW_D("__as__Q29GtMathPs26CGtV4dFRCQ29GtMathPs26CGtV4d", 0x001D4E80u, 16u, b3gen_001D4E80, matched, b3direct_001D4E80, "GG:P"),
+    B3_NATIVE_ROW_D("__as__Q29GtMathPs26CGtV2dFRCQ29GtMathPs26CGtV2d", 0x001D4E90u, 24u, b3gen_001D4E90, matched, b3direct_001D4E90, "GG:P"),
+    B3_NATIVE_ROW_D("__as__Q29GtMathPs212CGtMatrix2x3FRCQ29GtMathPs212CGtMatrix2x3", 0x0031A570u, 32u, b3gen_0031A570, matched, b3direct_0031A570, "GG:P"),
+    B3_NATIVE_ROW_D("__ct__Q29GtMathPs212CGtMatrix2x3FRCQ29GtMathPs212CGtMatrix2x3", 0x0031A590u, 56u, b3gen_0031A590, matched, b3direct_0031A590, "GP:P"),
+    B3_NATIVE_ROW_D("GetSquaredLength__Q29GtMathPs26CGtV3dCFv", 0x002ED2C0u, 48u, b3gen_002ED2C0, matched, b3direct_002ED2C0, "GP:V"),
 };

@@ -78,9 +78,10 @@ using namespace b3gen_SetPos__16CGtSoundListenerFQ29GtMathPs26CGtV3df;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003847B0(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_SetPos__16CGtSoundListenerFQ29GtMathPs26CGtV3df::CGtSoundListener>()->SetPos(*a0.cast<::GtMathPs2::CGtV3d>(), ps2f(a1)); }
+void b3direct_003847B0(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_SetPos__16CGtSoundListenerFQ29GtMathPs26CGtV3df::CGtSoundListener>()->SetPos(*a0.cast<::GtMathPs2::CGtV3d>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetPos__16CGtSoundListenerFQ29GtMathPs26CGtV3df[] = {
-    B3_NATIVE_ROW("SetPos__16CGtSoundListenerFQ29GtMathPs26CGtV3df", 0x003847B0u, 368u, b3gen_003847B0, nonmatching),
+    B3_NATIVE_ROW_D("SetPos__16CGtSoundListenerFQ29GtMathPs26CGtV3df", 0x003847B0u, 368u, b3gen_003847B0, nonmatching, b3direct_003847B0, "GPF:V"),
 };

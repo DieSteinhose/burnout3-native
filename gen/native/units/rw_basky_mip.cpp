@@ -275,9 +275,10 @@ using namespace b3gen_rw_basky_mip;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001FEC50(b3host::gp<void> a0) { SkyGSMipGenerate(a0.cast<UnkStruct_mipRaster>()); }
 static const bool b3reg_0_001FEC50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_mipRaster *) -> decltype(SkyGSMipGenerate(std::declval<UnkStruct_mipRaster *>()))>(&SkyGSMipGenerate)), 0x001FEC50u);   // native2: callback address
+void b3direct_001FEC50(const void* a0_d) { b3host::hp a0{a0_d}; SkyGSMipGenerate(a0.cast<UnkStruct_mipRaster>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_basky_mip[] = {
-    B3_NATIVE_ROW("SkyGSMipGenerate", 0x001FEC50u, 1808u, b3gen_001FEC50, rw),
+    B3_NATIVE_ROW_D("SkyGSMipGenerate", 0x001FEC50u, 1808u, b3gen_001FEC50, rw, b3direct_001FEC50, "G:V"),
 };

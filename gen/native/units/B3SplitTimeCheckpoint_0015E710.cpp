@@ -32,9 +32,10 @@ using namespace b3gen_B3SplitTimeCheckpoint_0015E710;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015E710(b3host::gp<void> self) { self.cast<b3gen_B3SplitTimeCheckpoint_0015E710::CB3SplitTimeCheckpoint>()->Construct(); }
+void b3direct_0015E710(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SplitTimeCheckpoint_0015E710::CB3SplitTimeCheckpoint>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SplitTimeCheckpoint_0015E710[] = {
-    B3_NATIVE_ROW("Construct__22CB3SplitTimeCheckpointFv", 0x0015E710u, 8u, b3gen_0015E710, matched),
+    B3_NATIVE_ROW_D("Construct__22CB3SplitTimeCheckpointFv", 0x0015E710u, 8u, b3gen_0015E710, matched, b3direct_0015E710, "P:V"),
 };

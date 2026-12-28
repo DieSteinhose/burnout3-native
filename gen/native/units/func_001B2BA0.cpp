@@ -309,16 +309,17 @@ using namespace b3gen_func_001B2BA0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B2BA0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3) { func_001B2BA0(a0.cast<CB3PhysicsManager>(), a1.cast<CB3VehiclePhysics>(), a2, a3); }
 static const bool b3reg_0_001B2BA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3PhysicsManager *, CB3VehiclePhysics *, int, int) -> decltype(func_001B2BA0(std::declval<CB3PhysicsManager *>(), std::declval<CB3VehiclePhysics *>(), std::declval<int>(), std::declval<int>()))>(&func_001B2BA0)), 0x001B2BA0u);   // native2: callback address
+void b3direct_001B2BA0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); func_001B2BA0(a0.cast<CB3PhysicsManager>(), a1.cast<CB3VehiclePhysics>(), a2, a3); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_001B2BA0::CB3PhysicsManager::InduceTrafficVehicleCrash(b3gen_func_001B2BA0::CB3TrafficVehicle* p0, b3gen_func_001B2BA0::CB3VehiclePhysics* p1, bool p2) -> decltype(InduceTrafficVehicleCrash(p0, p1, p2)) { return b3host::call_guest<decltype(InduceTrafficVehicleCrash(p0, p1, p2))>(0x001B82F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // InduceTrafficVehicleCrash__17CB3PhysicsManagerFP17CB3TrafficVehicleP17CB3VehiclePhysicsb
-inline auto b3gen_func_001B2BA0::CB3VehiclePhysics::FireAirRamWithDirection(unsigned int p0, b3host::ps2f p1, GtMathPs2::CGtV3d p2, bool p3) -> decltype(FireAirRamWithDirection(p0, p1, p2, p3)) { return b3host::call_guest<decltype(FireAirRamWithDirection(p0, p1, p2, p3))>(0x001CC580u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // FireAirRamWithDirection__17CB3VehiclePhysicsFUifQ29GtMathPs26CGtV3db
-inline auto b3gen_func_001B2BA0::CB3VehiclePhysics::DetachAll(bool p0) -> decltype(DetachAll(p0)) { return b3host::call_guest<decltype(DetachAll(p0))>(0x001CC3B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // DetachAll__17CB3VehiclePhysicsFb
+inline auto b3gen_func_001B2BA0::CB3PhysicsManager::InduceTrafficVehicleCrash(b3gen_func_001B2BA0::CB3TrafficVehicle* p0, b3gen_func_001B2BA0::CB3VehiclePhysics* p1, bool p2) -> decltype(InduceTrafficVehicleCrash(p0, p1, p2)) { return b3host::guest_fn<decltype(InduceTrafficVehicleCrash(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x001B82F0u>::call(this, p0, p1, p2); }   // InduceTrafficVehicleCrash__17CB3PhysicsManagerFP17CB3TrafficVehicleP17CB3VehiclePhysicsb
+inline auto b3gen_func_001B2BA0::CB3VehiclePhysics::FireAirRamWithDirection(unsigned int p0, b3host::ps2f p1, GtMathPs2::CGtV3d p2, bool p3) -> decltype(FireAirRamWithDirection(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(FireAirRamWithDirection(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x001CC580u>::call(this, p0, p1, p2, p3); }   // FireAirRamWithDirection__17CB3VehiclePhysicsFUifQ29GtMathPs26CGtV3db
+inline auto b3gen_func_001B2BA0::CB3VehiclePhysics::DetachAll(bool p0) -> decltype(DetachAll(p0)) { return b3host::guest_fn<decltype(DetachAll(p0))(decltype(this), decltype(p0)), 0x001CC3B0u>::call(this, p0); }   // DetachAll__17CB3VehiclePhysicsFb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001B2BA0[] = {
-    B3_NATIVE_ROW("func_001B2BA0", 0x001B2BA0u, 3988u, b3gen_001B2BA0, nonmatching),
+    B3_NATIVE_ROW_D("func_001B2BA0", 0x001B2BA0u, 3988u, b3gen_001B2BA0, nonmatching, b3direct_001B2BA0, "GPII:V"),
 };

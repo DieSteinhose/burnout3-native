@@ -45,14 +45,15 @@ using namespace b3gen_B3SFIOCallbacksPS2_00361510;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00361510(b3host::gp<void> a0, int a1) { CB3SFIOCallbacks::SFIOFindCallback(a0.cast<const char>(), static_cast<SFIODeviceE>(a1)); }
 static const bool b3reg_0_00361510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *, SFIODeviceE) -> decltype(CB3SFIOCallbacks::SFIOFindCallback(std::declval<const char *>(), std::declval<SFIODeviceE>()))>(&CB3SFIOCallbacks::SFIOFindCallback)), 0x00361510u);   // native2: callback address
+void b3direct_00361510(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); CB3SFIOCallbacks::SFIOFindCallback(a0.cast<const char>(), static_cast<SFIODeviceE>(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SFIOCallbacksPS2_00361510::CMemoryDevicePS2::FileExists(char const* p0) -> decltype(FileExists(p0)) { return b3host::call_guest<decltype(FileExists(p0))>(0x0030A850u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // FileExists__16CMemoryDevicePS2FPCc
+inline auto b3gen_B3SFIOCallbacksPS2_00361510::CMemoryDevicePS2::FileExists(char const* p0) -> decltype(FileExists(p0)) { return b3host::guest_fn<decltype(FileExists(p0))(decltype(this), decltype(p0)), 0x0030A850u>::call(this, p0); }   // FileExists__16CMemoryDevicePS2FPCc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SFIOCallbacksPS2_00361510[] = {
-    B3_NATIVE_ROW("SFIOFindCallback__16CB3SFIOCallbacksFPCc11SFIODeviceE", 0x00361510u, 116u, b3gen_00361510, matched),
+    B3_NATIVE_ROW_D("SFIOFindCallback__16CB3SFIOCallbacksFPCc11SFIODeviceE", 0x00361510u, 116u, b3gen_00361510, matched, b3direct_00361510, "PI:V"),
 };

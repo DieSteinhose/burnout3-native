@@ -43,8 +43,9 @@ void CB3ConvexHullMaker::MakeConvexHull(CB3ConvexHull* p0, ps2f* p1, CB3ConvexHu
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D8D60(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<CB3ConvexHullMaker>()->MakeConvexHull(a0.cast<CB3ConvexHull>(), a1.cast<ps2f>(), a2.cast<CB3ConvexHullVertex>()); }
+void b3direct_003D8D60(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<CB3ConvexHullMaker>()->MakeConvexHull(a0.cast<CB3ConvexHull>(), a1.cast<ps2f>(), a2.cast<CB3ConvexHullVertex>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3ConvexHullMaker::GetBasePoints(GtMathPs2::CGtV3d* p0, b3host::ps2f* p1) -> decltype(GetBasePoints(p0, p1)) { return b3host::call_guest<decltype(GetBasePoints(p0, p1))>(0x003D9740u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetBasePoints__18CB3ConvexHullMakerFPQ29GtMathPs26CGtV3dPf
+inline auto CB3ConvexHullMaker::GetBasePoints(GtMathPs2::CGtV3d* p0, b3host::ps2f* p1) -> decltype(GetBasePoints(p0, p1)) { return b3host::guest_fn<decltype(GetBasePoints(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003D9740u>::call(this, p0, p1); }   // GetBasePoints__18CB3ConvexHullMakerFPQ29GtMathPs26CGtV3dPf

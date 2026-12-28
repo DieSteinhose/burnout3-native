@@ -206,9 +206,10 @@ using namespace b3gen_DoCrazySparksWithWorld__17CB3EffectsManagerFP16CB3Collidin
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00255EE0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { DoCrazySparksWithWorld__17CB3EffectsManagerFP16CB3CollidingBodyPC19CB3SparkSpawnParams(a0.cast<UnkStruct_00255EE0_f>(), a1.cast<UnkStruct_00255EE0_b>(), a2.cast<const UnkStruct_00255EE0_sp>()); }
 static const bool b3reg_0_00255EE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00255EE0_f *, UnkStruct_00255EE0_b *, const UnkStruct_00255EE0_sp *) -> decltype(DoCrazySparksWithWorld__17CB3EffectsManagerFP16CB3CollidingBodyPC19CB3SparkSpawnParams(std::declval<UnkStruct_00255EE0_f *>(), std::declval<UnkStruct_00255EE0_b *>(), std::declval<const UnkStruct_00255EE0_sp *>()))>(&DoCrazySparksWithWorld__17CB3EffectsManagerFP16CB3CollidingBodyPC19CB3SparkSpawnParams)), 0x00255EE0u);   // native2: callback address
+void b3direct_00255EE0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; DoCrazySparksWithWorld__17CB3EffectsManagerFP16CB3CollidingBodyPC19CB3SparkSpawnParams(a0.cast<UnkStruct_00255EE0_f>(), a1.cast<UnkStruct_00255EE0_b>(), a2.cast<const UnkStruct_00255EE0_sp>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DoCrazySparksWithWorld__17CB3EffectsManagerFP16CB3CollidingBodyPC19CB3_bd89e1eb[] = {
-    B3_NATIVE_ROW("DoCrazySparksWithWorld__17CB3EffectsManagerFP16CB3CollidingBodyPC19CB3SparkSpawnParams", 0x00255EE0u, 1956u, b3gen_00255EE0, nonmatching),
+    B3_NATIVE_ROW_D("DoCrazySparksWithWorld__17CB3EffectsManagerFP16CB3CollidingBodyPC19CB3SparkSpawnParams", 0x00255EE0u, 1956u, b3gen_00255EE0, nonmatching, b3direct_00255EE0, "GPP:V"),
 };

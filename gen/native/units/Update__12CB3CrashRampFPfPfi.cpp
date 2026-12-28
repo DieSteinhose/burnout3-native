@@ -74,14 +74,15 @@ using namespace b3gen_Update__12CB3CrashRampFPfPfi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A1D10(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, int a2) { self.cast<b3gen_Update__12CB3CrashRampFPfPfi::CB3CrashRamp>()->Update(a0.cast<ps2f>(), a1.cast<ps2f>(), a2); }
+void b3direct_003A1D10(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<b3gen_Update__12CB3CrashRampFPfPfi::CB3CrashRamp>()->Update(a0.cast<ps2f>(), a1.cast<ps2f>(), a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__12CB3CrashRampFPfPfi::CB3VehiclePhysics::ApplyCrashRamp(GtMathPs2::CGtMatrix3x4* p0, GtMathPs2::CGtV3d* p1, bool p2) -> decltype(ApplyCrashRamp(p0, p1, p2)) { return b3host::call_guest<decltype(ApplyCrashRamp(p0, p1, p2))>(0x001CBE90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // ApplyCrashRamp__17CB3VehiclePhysicsFPQ29GtMathPs212CGtMatrix3x4PQ29GtMathPs26CGtV3db
+inline auto b3gen_Update__12CB3CrashRampFPfPfi::CB3VehiclePhysics::ApplyCrashRamp(GtMathPs2::CGtMatrix3x4* p0, GtMathPs2::CGtV3d* p1, bool p2) -> decltype(ApplyCrashRamp(p0, p1, p2)) { return b3host::guest_fn<decltype(ApplyCrashRamp(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x001CBE90u>::call(this, p0, p1, p2); }   // ApplyCrashRamp__17CB3VehiclePhysicsFPQ29GtMathPs212CGtMatrix3x4PQ29GtMathPs26CGtV3db
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__12CB3CrashRampFPfPfi[] = {
-    B3_NATIVE_ROW("Update__12CB3CrashRampFPfPfi", 0x003A1D10u, 416u, b3gen_003A1D10, nonmatching),
+    B3_NATIVE_ROW_D("Update__12CB3CrashRampFPfPfi", 0x003A1D10u, 416u, b3gen_003A1D10, nonmatching, b3direct_003A1D10, "GGGI:V"),
 };

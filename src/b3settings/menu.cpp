@@ -2,14 +2,30 @@
 // docs/specs/settings-page.md: one poll of input -> edits (§2), the page as UI items in the game's
 // 640 x 448 menu picture (§3). Time comes only from Input::seconds, so a replay draws the same page.
 #include "b3settings/page.h"
+#include "b3settings/frame.h"
+#include "b3settings/line_break.h"
+#include "b3settings/title_lines.h"   // onlscreens: a card title in two lines (menu_screens_a.h)   // jpui
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <mutex>
+#include <set>
 
 namespace b3settings {
 
 namespace {
+// §8 stage 2: the code keypad in style C -- its keys' places (640 x 448), shared by the drawing and the mouse: full rows
+// of `cols` keys from x 120 to 520, the last row's keys wider
+void keypad_c_cell(std::size_t i, std::size_t n, std::size_t cols, float* x, float* y, float* w, float* h) {
+    const float KX0 = 120, KX1 = 520, top = 156, kh = 28, gap = 4;
+    const std::size_t full = n / cols, tail = n % cols, r = i / cols, c = i % cols, w_n = r < full ? cols : tail;
+    *w = (KX1 - KX0 - gap * float(w_n - 1)) / float(w_n);
+    *x = KX0 + float(c) * (*w + gap);
+    *y = top + float(r) * (kh + gap);
+    *h = kh;
+}
 
 // ---- the hold repeat (§2.3)
 constexpr float kRepeatDelay = 0.35f, kRepeatInterval = 0.07f;
@@ -109,11 +125,34 @@ bool Menu::Repeat::step(bool now, float seconds, bool block, bool fast) {
     return true;
 }
 
+// promptstyle: a prompt's word in sentence case ("CLOSE AND SAVE" -> "Close and save"; UTF-8: the Latin-1 capitals
+// lowered too, "DÉPLACER" -> "Déplacer"), as the game's prompt bar writes its words
+std::string sentence_case(const std::string& s) {
+    std::string o = s;
+    bool first = true;
+    for (std::size_t i = 0; i < o.size(); ++i) {
+        unsigned char ch = static_cast<unsigned char>(o[i]);
+        if (ch == 0xC3 && i + 1 < o.size()) {   // a Latin-1 letter (U+00C0..U+00DE capitals, not the multiplication sign)
+            unsigned char& n = reinterpret_cast<unsigned char&>(o[i + 1]);
+            if (!first && n >= 0x80 && n <= 0x9E && n != 0x97) n = static_cast<unsigned char>(n + 0x20);
+            first = false;
+            ++i;
+            continue;
+        }
+        if (std::isalpha(ch)) {
+            if (!first) o[i] = static_cast<char>(std::tolower(ch));
+            first = false;
+        }
+    }
+    return o;
+}
+
 float fallback_measure(std::string_view text, float height, std::uint8_t flags) {
     if (flags & kGlyph) {   // settingsui: a button glyph: the shoulders and Start / Select wider than a face button
         if (text == "l1" || text == "r1" || text == "l2" || text == "r2") return height * 1.6f;
         if (text == "start" || text == "select") return height * 1.5f;
         if (text == "dpad-ud" || text == "dpad-lr" || text == "dpad-l" || text == "dpad-r") return height;
+        if (text == "mouse-l" || text == "mouse-r" || text == "mouse-wheel") return height * 0.62f;
         return height;
     }
     float em = 0;
@@ -130,10 +169,27 @@ float fallback_measure(std::string_view text, float height, std::uint8_t flags) 
     return (flags & kTextSizeMask) == kItalic ? w * kItalicWidth : w;
 }
 
+void Menu::set_view(float aspect, bool wide, bool song, float sx0, float sy0, float sx1, float sy1, bool song_text) {
+    song_text_ = song_text;
+    view_aspect_ = aspect > 0 ? aspect : 4.0f / 3.0f;
+    view_wide_ = wide;
+    if (!song) { song_shown_ = false; return; }
+    song_drawn_[0] = sx0; song_drawn_[1] = sy0; song_drawn_[2] = sx1; song_drawn_[3] = sy1;
+    const frame::Corner c = frame::song_corner(view_aspect_, view_wide_);
+    const float b[4] = {std::min(c.x0, sx0), std::min(c.y0, sy0), std::max(c.x1, sx1), std::max(c.y1, sy1)};
+    if (!song_shown_) std::copy(std::begin(b), std::end(b), song_box_);
+    else {   // (held as the widest seen while it stays up)
+        song_box_[0] = std::min(song_box_[0], b[0]); song_box_[1] = std::min(song_box_[1], b[1]);
+        song_box_[2] = std::max(song_box_[2], b[2]); song_box_[3] = std::max(song_box_[3], b[3]);
+    }
+    song_shown_ = true;
+}
+
 void Menu::set_clock(float seconds) { clock_ = std::fmod(std::max(seconds, 0.0f), 3600.0f); }
 
 void Menu::hold_until_released() {
     was_confirm_ = was_back_ = was_previous_ = was_next_ = was_reset_ = true;
+    was_options_ = was_extra_ = was_tab_prev_ = was_tab_next_ = true;
     for (Repeat* r : {&up_, &down_, &left_, &right_, &section_up_, &section_down_}) r->blocked = true;
     dragging_ = false;
 }
@@ -148,6 +204,7 @@ void Menu::open(std::size_t tab) {
     tab_labels_.clear();
     // a button held as the page opens (the press that opened it) acts only after it is released
     was_confirm_ = was_back_ = was_previous_ = was_next_ = was_reset_ = true;
+    was_options_ = was_extra_ = was_tab_prev_ = was_tab_next_ = true;
     up_ = down_ = left_ = right_ = section_up_ = section_down_ = Repeat{};
     dragging_ = false;
     drag_id_ = 0;
@@ -306,6 +363,19 @@ void Menu::change(int direction, Frame& out) {
     if (out.edits.size() > before) out.edits.back().direction = direction;
 }
 
+// CREATE GAME's form: a choice row's pitch in a card of height `card_h` -- 28 while the rows and the button fit under each
+// other, else as much as fits (panel_items draws with it, handle_pointer finds the row under the mouse with it)
+static float form_pitch(const std::vector<Row>& rows, float card_h) {
+    std::size_t nv = 0;
+    bool action = false;
+    for (std::size_t i = 0; i < rows.size() && i < 10; ++i) {
+        if (rows[i].kind == RowKind::kAction) action = true;
+        else ++nv;
+    }
+    const float room = card_h - 30 - 4 - (action ? 24 + 6 + 6 + 4 : 0);
+    return nv ? std::min(28.0f, room / float(nv)) : 28.0f;
+}
+
 void Menu::activate(Frame& out) {
     if (tab_ >= content_.tabs.size() || focus_ >= content_.tabs[tab_].rows.size()) return;
     const Row& r = content_.tabs[tab_].rows[focus_];
@@ -323,6 +393,154 @@ void Menu::handle_pointer(const Input& in, Frame& out) {
     const float px = (*in.pointer)[0], py = (*in.pointer)[1];
     const std::vector<Row>* rows = tab_rows();
     const std::size_t n = rows ? rows->size() : 0;
+    if (panel_pointer_ && content_.screen && rows) {   // online redesign: a screen's rows (panel_items' geometry): hover focuses, a click acts
+        if (!click && !in.pointer_moved) return;
+        const float LX0 = 18, LX1 = 318, Y0 = 84, rh = 40, gap = 4;
+        if (click && py >= 400 && py < 436) {   // (the key strip: a key's glyph does what its button does)
+            for (const KeyHit& k : key_hits_) {
+                if (px < k.x0 || px >= k.x1) continue;
+                if (k.glyph == "cross") activate(out);
+                else if (k.glyph == "triangle") out.close = true;
+                else if (k.glyph == "circle") out.options = true;
+                else if (k.glyph == "square") out.extra = true;
+                else if (k.glyph == "r1") out.tab_next = true;
+                else if (k.glyph == "l1") out.tab_prev = true;
+                return;
+            }
+            return;
+        }
+        if (content_.wide && content_.style == 'C') {   // (FIND GAMES in C, as panel_items lays it: its tabs, its eight rows)
+            if (click && py >= 78 && py < 102)
+                for (std::size_t k = 0; k < c_tabs_.size(); ++k) {
+                    if (px < c_tabs_[k].first - 6 || px >= c_tabs_[k].second + 6) continue;
+                    if (k > content_.screen_tab) out.tab_next = true;
+                    else if (k < content_.screen_tab) out.tab_prev = true;
+                    return;
+                }
+            const std::size_t shown = std::min<std::size_t>(n, 8);
+            const std::size_t first = focus_ >= shown && shown ? focus_ - shown + 1 : 0;
+            for (std::size_t k = 0; k < shown && first + k < n; ++k) {
+                const float y = 128 + float(k) * 24;
+                if (px < 52 || px >= 588 || py < y || py >= y + 22) continue;
+                if (first + k != focus_) focus_row(first + k, false);
+                if (click) activate(out);
+                return;
+            }
+            return;
+        }
+        if (content_.wide) {   // (FIND GAMES, as panel_items lays it: its tabs, its rows -- hover focuses, a click acts)
+            const float WX0 = 18, WX1 = 622;
+            if (click && py >= Y0 + 30 && py < Y0 + 48) {
+                for (std::size_t k = 0; k < content_.screen_tabs.size(); ++k) {
+                    const float tx0 = WX0 + 12 + 128.0f * float(k);
+                    if (px < tx0 || px >= tx0 + 122) continue;
+                    if (k > content_.screen_tab) out.tab_next = true;
+                    else if (k < content_.screen_tab) out.tab_prev = true;
+                    return;
+                }
+            }
+            const std::size_t shown = std::min<std::size_t>(n, 8);
+            const std::size_t first = focus_ >= shown ? focus_ - shown + 1 : 0;
+            for (std::size_t k = 0; k < shown && first + k < n; ++k) {
+                const float y = Y0 + 70 + float(k) * 24;
+                if (px < WX0 + 4 || px >= WX1 - 4 || py < y || py >= y + 22) continue;
+                if (first + k != focus_) focus_row(first + k, false);
+                if (click) activate(out);
+                return;
+            }
+            return;
+        }
+        if (content_.form) {   // (CREATE GAME's form, as panel_items lays it: a value's arrows step it, the button acts)
+            const float FX0 = 18, FX1 = 352, rh2 = 24, gap2 = 4, rowh = rows ? form_pitch(*rows, 300) - gap2 : rh2;
+            float y = Y0 + 30;
+            for (std::size_t i = 0; i < n && i < 10; ++i) {
+                const bool act = (*rows)[i].kind == RowKind::kAction;
+                if (act) y += 6;
+                const float h = act ? rh2 + 6 : rowh;
+                if (px >= FX0 + 4 && px < FX1 - 4 && py >= y && py < y + h) {
+                    if (i != focus_) focus_row(i, false);
+                    if (click) {
+                        const float cx0 = FX0 + 150;   // (the value's arrows: panel_items' cx0 / cx1; the label only focuses)
+                        if (act) activate(out);
+                        else if (px >= cx0 - 4 && px < cx0 + 16) change(-1, out);
+                        else if (px >= cx0 + 16) change(+1, out);
+                    }
+                    return;
+                }
+                y += h + gap2;
+            }
+            return;
+        }
+        if (content_.style == 'C' && !content_.room) {   // (the hub in style C, as panel_items lays it: a row every 30 from 117, x 88 to the globe)
+            for (std::size_t i = 0; i < n; ++i) {
+                const float y = 117.0f + 30.0f * float(i);
+                if (px < 70 || px >= 320 || py < y || py >= y + 30) continue;
+                if (i != focus_) focus_row(i, false);
+                if (click) activate(out);
+                return;
+            }
+            return;
+        }
+        for (std::size_t i = 0; i < n && i < 6; ++i) {
+            const float y = Y0 + 28 + float(i) * (rh + gap);
+            if (px < LX0 + 4 || px >= LX1 - 4 || py < y || py >= y + rh) continue;
+            if (i != focus_) focus_row(i, false);
+            if (click) activate(out);
+            return;
+        }
+        float cy = Y0;   // (the card holding the rows past six: its place as panel_items lays the cards)
+        for (const Content::ScreenCard& c : content_.cards) {
+            float h = 26 + 8;
+            for (const Content::ScreenLine& l : c.lines) h += l.kind == 'd' ? 26 : l.kind == 'n' ? 14 : 20;
+            const std::size_t card_rows = c.rows && n > 6 ? std::min<std::size_t>(n - 6, 6) : 0;
+            h += 26.0f * float(card_rows);
+            for (std::size_t k = 0; k < card_rows; ++k) {
+                const float y = cy + 30 - 4 + 26.0f * float(k);
+                if (px < 344 || px >= 618 || py < y || py >= y + 22) continue;
+                if (6 + k != focus_) focus_row(6 + k, false);
+                if (click) activate(out);
+                return;
+            }
+            cy += h + 14;
+        }
+        return;
+    }
+    if (panel_pointer_ && content_.grid_cols && rows) {   // a keypad: the key under the pointer focused, a click types it
+        if (!click && !in.pointer_moved) return;
+        if (content_.style == 'C') {   // (§8 stage 2: the keypad in C, as panel_items lays it)
+            if (click && py >= 400 && py < 436) {   // (its key strip: Done, Delete, Back)
+                for (const KeyHit& k : key_hits_) {
+                    if (px < k.x0 || px >= k.x1) continue;
+                    if (k.glyph == "start") out.edits.push_back(Edit{kGridDone, 0, 0, true});
+                    else if (k.glyph == "square") out.edits.push_back(Edit{kGridDelete, 0, 0, true});
+                    else if (k.glyph == "triangle") out.close = true;
+                    return;
+                }
+                return;
+            }
+            for (std::size_t i = 0; i < n; ++i) {
+                float x, y, kw, kh;
+                keypad_c_cell(i, n, content_.grid_cols, &x, &y, &kw, &kh);
+                if (px < x || px >= x + kw || py < y || py >= y + kh) continue;
+                if (i != focus_) focus_row(i, false);
+                if (click) activate(out);
+                return;
+            }
+            return;
+        }
+        const std::size_t cols = content_.grid_cols, full = n / cols, tail = n % cols;
+        const float KX0 = 150, KX1 = 490, keys_y = 84 + 26 + 40, kh = 22, gap = 3;
+        for (std::size_t i = 0; i < n; ++i) {
+            const std::size_t r = i / cols, c = i % cols, w_n = r < full ? cols : tail;
+            const float kw = (KX1 - KX0 - 20 - gap * float(w_n - 1)) / float(w_n);
+            const float x = KX0 + 10 + float(c) * (kw + gap), y = keys_y + float(r) * (kh + gap);
+            if (px < x || px >= x + kw || py < y || py >= y + kh) continue;
+            if (i != focus_) focus_row(i, false);
+            if (click) activate(out);
+            return;
+        }
+        return;
+    }
     if (panel_pointer_) {   // nextstart: the rows of panel_items (focus under the pointer, a click on an action row acts)
         const float list_y = kPanelY0 + 32;
         if (!rows || (!click && !in.pointer_moved) || py < list_y || px < kPanelX0 || px >= kPanelX1) return;
@@ -332,6 +550,13 @@ void Menu::handle_pointer(const Input& in, Frame& out) {
         if (r.kind == RowKind::kSection || r.disabled) return;
         if (index != focus_) focus_row(index, false);
         if (click && r.kind == RowKind::kAction) activate(out);
+        // (online popups: a choice row's arrows take a click: the value before or after)
+        if (click && (r.kind == RowKind::kChoice || r.kind == RowKind::kToggle)) {
+            const float cx0 = kPanelX0 + kPanelValueX, cx1 = kPanelX1 - 8;
+            if (px < cx0 + 18) change(-1, out);
+            else if (px >= cx1 - 18) change(1, out);
+            else if (r.kind == RowKind::kToggle) change(1, out);
+        }
         return;
     }
     const auto slider_level = [&](const Row& r) {
@@ -436,6 +661,9 @@ Frame Menu::update(const Content& content, const Input& in) {
     {
         const std::vector<Row>* rows = tab_rows();
         std::size_t index = first_selectable();
+        if (rows && !focus_known_ && content_.focus_first)   // (the screen's own first focus: the hub's row the player came back from)
+            for (std::size_t i = 0; i < rows->size(); ++i)
+                if ((*rows)[i].id == content_.focus_first && (*rows)[i].kind != RowKind::kSection) index = i;
         if (rows && focus_known_)
             for (std::size_t i = 0; i < rows->size(); ++i)
                 if ((*rows)[i].id == focus_id_ && (*rows)[i].kind != RowKind::kSection) {
@@ -473,6 +701,33 @@ Frame Menu::update(const Content& content, const Input& in) {
         dragging_ = false;
         return out;
     }
+    if (content_.screen) {   // online redesign: a screen's OPTIONS, extra and tabs (edges)
+        out.options = in.options && !was_options_;
+        out.extra = in.extra && !was_extra_;
+        out.tab_prev = in.tab_prev && !was_tab_prev_;
+        out.tab_next = in.tab_next && !was_tab_next_;
+    }
+    was_options_ = in.options;
+    was_extra_ = in.extra;
+    was_tab_prev_ = in.tab_prev;
+    was_tab_next_ = in.tab_next;
+    if (content_.grid_cols) {   // a keypad: keys, not rows
+        const bool start = in.start && !was_start_;
+        was_start_ = in.start;
+        const std::vector<Row>* rows = tab_rows();
+        if (rows && !rows->empty()) {
+            if (!focus_known_) focus_row(0, true);
+            if (up) grid_step(0, -1);
+            if (down) grid_step(0, 1);
+            if (left) grid_step(-1, 0);
+            if (right) grid_step(1, 0);
+            if (confirm) activate(out);
+        }
+        if (reset) out.edits.push_back(Edit{kGridDelete, 0, 0, true});
+        if (start) out.edits.push_back(Edit{kGridDone, 0, 0, true});
+        handle_pointer(in, out);   // (the mouse on its keys)
+        return out;
+    }
     if (previous || next) {
         if (previous && !next && tab_ > 0) switch_tab(tab_ - 1);
         if (next && !previous) switch_tab(tab_ + 1);
@@ -497,7 +752,10 @@ Frame Menu::update(const Content& content, const Input& in) {
         const bool action_row = focus_ < rows->size() && (*rows)[focus_].kind == RowKind::kAction;
         if (left && (!action_row || left_.fresh)) change(-1, out);
         if (right && (!action_row || right_.fresh)) change(1, out);
-        if (confirm) activate(out);
+        if (confirm && content_.form && !action_row) {   // CREATE GAME's form: the press on a choice goes to the button (a second one makes the game)
+            for (std::size_t i = 0; i < rows->size(); ++i)
+                if ((*rows)[i].kind == RowKind::kAction && !(*rows)[i].disabled) { focus_row(i, true); break; }
+        } else if (confirm) activate(out);
         if (reset && focus_ < (*rows).size() && (*rows)[focus_].kind == RowKind::kAction && !(*rows)[focus_].disabled &&
             is_ctl_action((*rows)[focus_].id))
             out.edits.push_back(Edit{(*rows)[focus_].id, 0, 2, true});
@@ -545,6 +803,7 @@ struct Builder {
     const Measure& measure;
     std::string art;
     float alpha = 1.0f;
+    bool sharp = false;   // sharptext: the screen's Content::text is kSharp (its texts drawn sharp)
 
     void rect(float x, float y, float w, float h, std::uint32_t c, std::uint8_t flags = 0) {
         if (w <= 0 || h <= 0) return;
@@ -571,6 +830,17 @@ struct Builder {
     }
     float width(std::string_view s, float h, std::uint8_t flags) const { return measure(s, h, flags); }
     // A text in its box (the renderer clips it there), shrunk to fit when it is wider (down to 75 %).
+    // [menus hook] checks only (B3NATIVE_HOST_TEXT_AUDIT=1, the text-fit pass): a text the box made smaller than asked (down
+    // to 75 %, then cut by its overflow) logged once as "[hostfit-squeeze] <percent> ..." -- fitting, but not at its size
+    static void squeeze_note(std::string_view s, float ratio, float w) {
+        static const bool audit = [] { const char* e = std::getenv("B3NATIVE_HOST_TEXT_AUDIT"); return e && *e == '1'; }();
+        if (!audit) return;
+        static std::mutex m;
+        static std::set<std::string> said;
+        std::lock_guard<std::mutex> l(m);
+        if (!said.insert(std::string(s)).second) return;
+        std::printf("[hostfit-squeeze] %d%% in a box %.0f wide: %.*s\n", int(ratio * 100.0f + 0.5f), double(w), int(s.size()), s.data());
+    }
     void text(std::string_view s, float x, float y, float w, float h, std::uint32_t c, std::uint8_t flags) {
         if (s.empty() || w <= 0) return;
         if (s.size() > 1024) {   // settingsui: cut at a character's start (UTF-8)
@@ -582,6 +852,7 @@ struct Builder {
         const float slant = (flags & kTextSizeMask) == kItalic ? kItalicSlant * h : 0.0f;
         const float tw = width(s, h, flags) + slant;
         if (tw > w) size = std::max(h * 0.75f, h * w / tw);
+        if (size < h * 0.97f) squeeze_note(s, size / h, w);   // [menus hook] (checks: a text shrunk to fit its box)
         Item i;
         i.kind = ItemKind::kText;
         i.flags = flags;
@@ -591,10 +862,19 @@ struct Builder {
         i.h = size;
         i.colour = faded(c, alpha);
         i.text = std::string(s);
+        i.sharp = sharp;
         out.push_back(std::move(i));
+    }
+    // sharptext: a text kept on the game's bitmap as it is, on a sharp screen too
+    void text_bitmap(std::string_view s, float x, float y, float w, float h, std::uint32_t c, std::uint8_t flags) {
+        const std::size_t n = out.size();
+        text(s, x, y, w, h, c, flags);
+        if (out.size() > n) out.back().sharp = false;
     }
     // The words of `s` over at most `lines` lines of width `w` (the last line takes the rest; clipped if longer)
     std::vector<std::string> wrap(std::string_view s, float w, float h, std::uint8_t flags, std::size_t lines) const {
+        if (line_break::has_cjk(s))   // jpui: Japanese also breaks between its characters
+            return line_break::wrap(s, [&](const std::string& t) { return width(t, h, flags) <= w; }, lines);
         std::vector<std::string> o;
         std::string line;
         std::size_t k = 0;
@@ -617,6 +897,7 @@ struct Builder {
         return o;
     }
 };
+#include "menu_screens_a.h"   // [menus hook] the online screens in style A (ROOM, RESULTS): draw_screen_a
 
 }  // namespace
 
@@ -632,6 +913,7 @@ std::vector<Item> Menu::items(const std::string& fonts, const std::string& art, 
     const Measure measure = measure_in ? measure_in : Measure(fallback_measure);
     const float open = smooth(open_time_ / 0.22f);
     Builder b{out, measure, art, open};
+    b.sharp = content_.text == UiText::kSharp;   // sharptext
 
     // the backdrop over the whole picture (the menu behind it hidden): deep blue, a faint grid, a lighter wash at the top
     b.rect(0, 0, kPictureW, kPictureH, kBackdrop);
@@ -819,9 +1101,9 @@ std::vector<Item> Menu::items(const std::string& fonts, const std::string& art, 
         std::vector<Prompt> left;
         Prompt right;
         const Row* row = rows && focus_known_ && focus_ < n ? &(*rows)[focus_] : nullptr;
-        if (content_.prompt_device == Content::PromptDevice::kMouse) {
-            left = {{{}, w.click, w.choose, kKeep}, {{}, w.wheel, w.scroll, 1}};
-            right = {{}, w.right_click, w.close_short};
+        if (content_.prompt_device == Content::PromptDevice::kMouse) {   // (promptstyle: the mouse drawn, its button lit)
+            left = {{{"mouse-l"}, {}, w.choose, kKeep}, {{"mouse-wheel"}, {}, w.scroll, 1}};
+            right = {{"mouse-r"}, {}, w.close_short};
         } else {
             const bool binding = row && row->kind == RowKind::kAction && !row->disabled && is_ctl_action(row->id);
             std::size_t sections = 0;
@@ -842,13 +1124,18 @@ std::vector<Item> Menu::items(const std::string& fonts, const std::string& art, 
         }
         // laid out at one scale: smaller (down to 75 %) when the words are long, then the least needed prompts left out
         // (the section jump, then MOVE, ...; a binding row keeps REMOVE and DEFAULT), the rest in their order
-        const float gh0 = 14, th0 = 12, x0 = kFrameX0 + 12, x1 = kFrameX1 - 12;
+        // promptstyle (2026-12-16): one prompt style -- the words as the game's prompt bar has them (in sentence
+        // case, its size), the glyphs and the words in its prompt blue
+        const float gh0 = 15, th0 = 14, x0 = kFrameX0 + 12, x1 = kFrameX1 - 12;
+        const std::uint32_t prompt_c = rgba(111, 176, 218, 255);
+        for (Prompt* p : {&right}) p->word = sentence_case(p->word);
+        for (Prompt& p : left) p.word = sentence_case(p.word);
         const auto prompt_w = [&](const Prompt& p, float k) {
             float pw = 0;
             for (const char* g : p.glyphs) pw += b.width(g, gh0 * k, kGlyph) + 2 * k;
-            if (!p.key.empty()) pw += b.width(p.key, th0 * k, kTextSmall) + 5 * k;
-            if (!p.glyphs.empty()) pw += 3 * k;
-            return pw + b.width(p.word, th0 * k, kTextSmall);
+            if (!p.key.empty()) pw += b.width(p.key, th0 * k, kTextRegular) + 5 * k;
+            if (!p.glyphs.empty()) pw += 4 * k;
+            return pw + b.width(p.word, th0 * k, kTextRegular);
         };
         const auto total_w = [&](float k) {
             float t = prompt_w(right, k) + 24 * k;
@@ -868,24 +1155,24 @@ std::vector<Item> Menu::items(const std::string& fonts, const std::string& art, 
             const float gh = gh0 * k, th = th0 * k;
             for (const char* g : p.glyphs) {
                 const float gw = b.width(g, gh, kGlyph);
-                b.image((std::string(kGlyphPrefix) + g).c_str(), x, y + (kFooterH - gh) * 0.5f, gw, gh, kText);
+                b.image((std::string(kGlyphPrefix) + g).c_str(), x, y + (kFooterH - gh) * 0.5f, gw, gh, prompt_c);
                 x += gw + 2 * k;
             }
-            if (!p.glyphs.empty()) x += 3 * k;
+            if (!p.glyphs.empty()) x += 4 * k;
             if (!p.key.empty()) {
-                const float kw = b.width(p.key, th, kTextSmall);
-                b.text(p.key, x, y + (kFooterH - th) * 0.5f, kw + 1, th, kText, kTextSmall);
+                const float kw = b.width(p.key, th, kTextRegular);
+                b.text(p.key, x, y + (kFooterH - th) * 0.5f, kw + 1, th, prompt_c, kTextRegular);
                 x += kw + 5 * k;
             }
-            const float ww = b.width(p.word, th, kTextSmall);
-            b.text(p.word, x, y + (kFooterH - th) * 0.5f, ww + 1, th, word_c, kTextSmall);
+            const float ww = b.width(p.word, th, kTextRegular);
+            b.text(p.word, x, y + (kFooterH - th) * 0.5f, ww + 1, th, word_c, kTextRegular);
         };
         float x = x0;
         for (const Prompt& p : left) {
-            draw(p, x, kTextSoft);
+            draw(p, x, prompt_c);
             x += prompt_w(p, k) + 14 * k;
         }
-        draw(right, x1 - prompt_w(right, k), kAccent);
+        draw(right, x1 - prompt_w(right, k), prompt_c);
     }
 
     // a popup over the page
@@ -910,6 +1197,27 @@ Menu::PickerBoxes Menu::picker_boxes(float y) {   // paint2: the square 150 x 56
 
 // paintsel: the car paint panel over SELECT CAR (page.h panel_items): the page's look in a box at the picture's left,
 // where the car select's carousel is (the car itself stays in view at the right)
+// a keypad's key at (row, column): its full rows of grid_cols keys, then the last row's (n % cols) keys
+void Menu::grid_step(int dx, int dy) {
+    const std::vector<Row>* rows = tab_rows();
+    if (!rows || rows->empty()) return;
+    const int n = int(rows->size()), cols = int(content_.grid_cols);
+    const int full = n / cols, tail = n % cols, nrows = full + (tail ? 1 : 0);
+    const auto width_of = [&](int r) { return r < full ? cols : tail; };
+    int f = int(focus_), r = f / cols, c = f % cols;
+    if (dx) {
+        c = (c + dx + width_of(r)) % width_of(r);
+    } else {
+        const int to = std::clamp(r + dy, 0, nrows - 1);
+        if (to != r) {   // (the same place across: the tail's wider keys taken in proportion)
+            const float at = (float(c) + 0.5f) / float(width_of(r));
+            c = std::clamp(int(at * float(width_of(to))), 0, width_of(to) - 1);
+            r = to;
+        }
+    }
+    focus_row(std::size_t(std::min(n - 1, r * cols + c)), true);
+}
+
 std::vector<Item> Menu::panel_items(const std::string& fonts, const std::string& art, const Measure& measure_in) const {
     std::vector<Item> out;
     out.reserve(160);
@@ -922,14 +1230,640 @@ std::vector<Item> Menu::panel_items(const std::string& fonts, const std::string&
     const Measure measure = measure_in ? measure_in : Measure(fallback_measure);
     const float open = smooth(open_time_ / 0.22f);
     Builder b{out, measure, art, open};
+    b.sharp = content_.text == UiText::kSharp;   // sharptext
+    if (content_.screen || (content_.grid_cols && content_.style == 'C')) {   // online redesign (2026-12-15): a full screen -- the rows' card left, the side cards right, a key strip
+        const std::vector<Row>* rows = tab_rows();
+        const std::size_t n = rows ? rows->size() : 0;
+        const float LX0 = 18, LX1 = 318, Y0 = 84, rh = 40, gap = 4, card_h = 300;
+        const float pulse = 0.5f + 0.5f * std::sin(clock_ * 4.0f);
+        const auto card = [&](float x0, float y0, float x1, float h, const std::string& title) {
+            b.rect(x0 - 2, y0 - 2, x1 - x0 + 4, h + 4, rgba(10, 22, 50, 255));
+            b.rect(x0, y0, x1 - x0 - 14, 22, kTitleBar, kRectSlant | kRectShade);
+            b.rect(x1 - 12, y0, 6, 22, kAccent, kRectSlant);
+            b.text(title, x0 + 12, y0 + 4, x1 - x0 - 30, 14, kText, kItalic);
+            b.rect(x0 + 2, y0 + 24, x1 - x0 - 4, h - 26, rgba(12, 26, 58, 245));
+        };
+        // the redesign (§8, stage 1): the hub in style C -- the original ONLINE page's list at its own place and measures (640 x
+        // 448: caps 16, the focused row's 21, a row every 30, the first caps at 127, x 88), the game's brackets and lines round
+        // the focused row, FRIENDS ONLINE at the globe's second bracket, the player in one line under the list, the focused
+        // row's words in the original ticker's place; the game's framing and the globe drawn under it (fullframe)
+        const bool keypad_c = content_.style == 'C' && content_.grid_cols;
+        const bool hub_c = content_.style == 'C' && !content_.wide && !content_.room && !keypad_c;
+        const bool find_c = content_.style == 'C' && content_.wide;
+        // (the original ticker's place, right-aligned so it never moves; while EA TRAX shows, a line too long for the room
+        // right of the popup waits until it has gone)
+        // (EA TRAX's popup while it shows: its box as it lands at this output's aspect -- the strip, the hints and the band
+        //  leave exactly that corner free)
+        const frame::Corner song_box{song_box_[0], song_box_[2], song_box_[1], song_box_[3]};
+        const frame::Corner* song = song_shown_ ? &song_box : nullptr;
+        // (the text-fit pass, 2026-12-19: a line too long for the place at its size takes two lines, the second in the
+        //  ticker's place, the first above it -- never shrunk: FIND GAMES' game lines, the keypad's in French / Spanish)
+        const auto c_hint = [&](const std::string& said) {
+            if (said.empty()) return;
+            const std::uint32_t col = rgba(176, 196, 228, 255);
+            const float slant = kItalicSlant * 20.0f;
+            std::vector<std::string> lines{said};
+            if (b.width(said, 20, kItalic) + slant > 596.0f) lines = b.wrap(said, 596.0f - slant, 20, kItalic, 2);
+            const float last_sx = std::max(22.0f, 614.0f - b.width(lines.back(), 20, kItalic));
+            if (song && last_sx < song->x1 + 6) return;   // (the line in EA TRAX's row waits until its popup has gone)
+            for (std::size_t k = 0; k < lines.size(); ++k) {
+                const float sx = std::max(22.0f, 614.0f - b.width(lines[k], 20, kItalic));
+                b.text(lines[k], sx, 366.0f - 19.0f * float(lines.size() - 1 - k), 618 - sx, 20, col, kItalic);
+            }
+        };
+        if (content_.style == 'P' && content_.room) {   // [menus hook] §8 stage 5: the pre-race band (menu_screens_a.h), its own Esc
+            float x0 = 0, x1 = 0;
+            draw_band(b, content_, clock_, &x0, &x1, song);
+            key_hits_.clear();
+            key_hits_.push_back({x0, x1, "triangle"});
+            return out;
+        }
+        if (content_.style == 'A' && content_.room) {   // [menus hook] §8 stages 4 / 6: the ROOM and RESULTS in A (menu_screens_a.h)
+            const frame::Corner panel{song_drawn_[0], song_drawn_[2], song_drawn_[1], song_drawn_[3]};   // (EA TRAX's panel as drawn: RESULTS' wash leaves it)
+            draw_screen_a(b, content_, clock_, nullptr, song, song_shown_ ? &panel : nullptr);
+        } else
+        if (keypad_c) {   // §8 stage 2: the code keypad -- the entry large, the keys in the game's glass cells, the focused one amber
+            const std::uint32_t white = rgba(240, 244, 250, 255), edge = rgba(150, 196, 236, 230), amber = rgba(254, 175, 32, 255);
+            // [menus hook] (the chat keyboard over RESULTS -- the race's scene behind, no framing: RESULTS' own wash under it)
+            if (content_.wash) b.rect(-2000, 66, 4640, 402, rgba(2, 8, 20, 200));
+            b.text(content_.entry, 120, 98, 400, 30, white, kTextLarge | kAlignCentre);
+            b.rect(170, 136, 300, 2, amber);
+            for (std::size_t i = 0; i < n; ++i) {
+                float x, y, kw, kh;
+                keypad_c_cell(i, n, content_.grid_cols, &x, &y, &kw, &kh);
+                const bool on = focus_known_ && i == focus_;
+                const Row& row = (*rows)[i];
+                b.rect(x, y, kw, kh, on ? faded(amber, 0.86f + 0.14f * pulse) : rgba(6, 14, 32, 170));
+                if (!on) { b.rect(x, y, kw, 1, edge); b.rect(x, y + kh - 1, kw, 1, edge); b.rect(x, y, 1, kh, edge); b.rect(x + kw - 1, y, 1, kh, edge); }
+                b.text(row.label, x, y + 5, kw, 16, on ? rgba(16, 24, 40, 255) : row.disabled ? kTextDim : white, kTextRegular | kAlignCentre);
+            }
+            c_hint(rows && focus_known_ && focus_ < n ? (*rows)[focus_].description : std::string());
+        } else if (find_c) {   // §8 stage 2: FIND GAMES -- the original ACTIVE RACES list (its box, columns), our tabs, row states and MAX PING
+            const std::uint32_t white = rgba(240, 244, 250, 255), soft = rgba(176, 196, 228, 255), dim = rgba(140, 160, 195, 255);
+            const std::uint32_t edge = rgba(150, 196, 236, 230), amber = rgba(254, 175, 32, 255), offc = rgba(105, 120, 148, 255);
+            c_tabs_.clear();
+            float tx0 = 52;
+            for (std::size_t k = 0; k < content_.screen_tabs.size(); ++k) {
+                const bool on = k == content_.screen_tab;
+                const float w = b.width(content_.screen_tabs[k], 14, kItalic);
+                b.text(content_.screen_tabs[k], tx0, 82, w + 4, 14, on ? white : dim, kItalic);
+                if (on) b.rect(tx0, 99, w, 2, amber);
+                c_tabs_.push_back({tx0, tx0 + w});
+                tx0 += w + 24;
+            }
+            if (!content_.tabs_right.empty()) b.text(content_.tabs_right, 380, 84, 212, 11, soft, kItalic | kAlignRight);
+            // the game's table box: a dark glass panel, its outline, a scroll strip at its right
+            const float X0 = 48, Y0t = 106, X1 = 592, Y1 = 344;
+            b.rect(X0, Y0t, X1 - X0, Y1 - Y0t, rgba(6, 14, 32, 150));
+            b.rect(X0, Y0t, X1 - X0, 1, edge); b.rect(X0, Y1 - 1, X1 - X0, 1, edge); b.rect(X0, Y0t, 1, Y1 - Y0t, edge); b.rect(X1 - 1, Y0t, 1, Y1 - Y0t, edge);
+            const std::size_t shown = std::min<std::size_t>(n, 8);
+            const std::size_t first = focus_ >= shown && shown ? focus_ - shown + 1 : 0;
+            b.rect(X1 + 3, Y0t + 2, 9, Y1 - Y0t - 4, rgba(30, 60, 110, 160));
+            {   // (the strip's thumb: where the shown rows are in the list)
+                const float span = Y1 - Y0t - 8, th = n > shown && n ? span * float(shown) / float(n) : span;
+                const float ty = n > shown ? span * float(first) / float(n) : 0.0f;
+                b.rect(X1 + 4, Y0t + 4 + ty, 7, std::max(12.0f, th), rgba(110, 160, 220, 220));
+            }
+            float cx[5] = {70, 236, 352, 520, 586};   // (FIND GAMES'; "ccols" gives a screen's own value columns)
+            bool right[5] = {false, false, false, true, true};
+            for (std::size_t c = 0; c < content_.c_cols.size() && c < 4; ++c) { cx[c + 1] = content_.c_cols[c]; right[c + 1] = cx[c + 1] > 440; }
+            for (std::size_t c = 0; c < content_.columns_head.size() && c < 5; ++c)
+                b.text(content_.columns_head[c], right[c] ? cx[c] - 90 : cx[c], 110, 90, 15, white, kTextRegular | (right[c] ? kAlignRight : 0));
+            std::string tick;
+            if (n == 0) {   // looking / none / no answer: the card's lines in the table's middle
+                float ny = 196;
+                for (const Content::ScreenCard& c : content_.cards)
+                    for (const Content::ScreenLine& l : c.lines) {
+                        b.text(l.a, 60, ny, 520, ny == 196 ? 16 : 12, ny == 196 ? white : soft, (ny == 196 ? kItalic : kTextRegular) | kAlignCentre);
+                        ny += ny == 196 ? 26 : 18;
+                    }
+                tick = content_.hint;
+            }
+            for (std::size_t k = 0; k < shown && first + k < n; ++k) {
+                const std::size_t i = first + k;
+                const Row& r = (*rows)[i];
+                const float y = 128 + float(k) * 24;
+                if (focus_known_ && i == focus_) {   // the game's outline round the focused row (no bracket or line out past the list's
+                                                     //  edge: 2026-12-17, as menus' and fedesign's screens)
+                    b.rect(52, y, 536, 1, white); b.rect(52, y + 21, 536, 1, white); b.rect(52, y, 1, 22, white); b.rect(587, y, 1, 22, white);
+                    tick = r.description;
+                }
+                std::string name = r.label, tag;   // (a row's state after its host -- FULL, FRIENDS ONLY, OTHER MODS: the row dimmed, its tag amber)
+                if (const std::size_t t0 = name.find(" ["); t0 != std::string::npos && !name.empty() && name.back() == ']') {
+                    tag = name.substr(t0 + 2, name.size() - t0 - 3);
+                    name = name.substr(0, t0);
+                }
+                const bool off = !tag.empty();
+                b.text(name, cx[0], y + 3, 160, 16, off ? offc : white, kTextRegular);
+                if (off) b.text(tag, cx[0] + b.width(name, 16, kTextRegular) + 10, y + 6, 120, 11, amber, kTextRegular);
+                for (std::size_t c = 0; c < r.values.size() && c < 4; ++c) {
+                    std::string v = r.values[c];
+                    std::uint32_t col = off ? offc : white;
+                    if (v.size() > 8 && v[0] == '#' && v[7] == ':') {
+                        const std::uint32_t h = std::uint32_t(std::strtoul(v.substr(1, 6).c_str(), nullptr, 16));
+                        if (!off) col = rgba(int(h >> 16 & 0xFF), int(h >> 8 & 0xFF), int(h & 0xFF), 255);
+                        v = v.substr(8);
+                    }
+                    // (a left column -- TRACK: its room up to the next column, the text smaller to fit it, not cut: "Lakeside
+                    //  Getaway Southbound" in 1080p test shots)
+                    float box = 110, th = 16;
+                    if (!right[c + 1]) {
+                        const float next = c + 2 < 5 ? (right[c + 2] ? cx[c + 2] - 40 : cx[c + 2] - 8) : 588;
+                        box = std::max(110.0f, next - cx[c + 1]);
+                        const float w = b.width(v, 16, kTextRegular);
+                        if (w > box) th = std::max(11.0f, 16.0f * box / w);
+                    }
+                    b.text(v, right[c + 1] ? cx[c + 1] - 110 : cx[c + 1], y + 3 + (16 - th) * 0.5f, box, th, col, kTextRegular | (right[c + 1] ? kAlignRight : 0));
+                }
+            }
+            c_hint(tick);
+        } else if (hub_c) {
+            const std::uint32_t white = rgba(240, 244, 250, 255), pale = rgba(196, 212, 240, 255), dim = rgba(140, 160, 195, 255);
+            const std::uint32_t amber = rgba(254, 175, 32, 255);
+            // (a row every 30 as the original page; eight rows -- TWO-PLAYER MODES below RECORDS -- every 27, so the player's line
+            //  stays above the ticker's place)
+            const float RX = 88, step = n > 7 ? 27.0f : 30.0f;
+            std::string tick;
+            for (std::size_t i = 0; i < n; ++i) {
+                const Row& r = (*rows)[i];
+                const bool on = focus_known_ && i == focus_;
+                const float th = on ? 34 : 26, y = on ? 117.7f + step * float(i) : 121.4f + step * float(i);
+                const float tw = b.width(r.label, th, kItalic);
+                b.text(r.label, RX, y, tw + 6, th, on ? kText : pale, kItalic);
+                if (on) {   // (the game's brackets round it, a line in from the left and out to the globe)
+                    const float my = y + th * 0.55f;
+                    b.rect(40, my, RX - 18 - 40, 1, faded(white, 0.45f + 0.4f * pulse));
+                    b.rect(RX - 16, my - 5, 2, 11, white); b.rect(RX - 16, my, 8, 2, white);
+                    b.rect(RX + tw + 16, my - 5, 2, 11, white); b.rect(RX + tw + 10, my, 8, 2, white);
+                    b.rect(RX + tw + 20, my, std::max(0.0f, 316 - RX - tw - 20), 1, faded(white, 0.45f + 0.4f * pulse));
+                    tick = r.description;
+                }
+            }
+            if (!content_.cards.empty()) {   // the player: one line under the list -- its name, then its first two facts
+                const Content::ScreenCard& me = content_.cards[0];
+                const float iy = 127 + float(n) * step - 2;
+                b.text(me.title, RX, iy, 120, 12, amber, kItalic);
+                float ix = RX + b.width(me.title, 12, kItalic) + 16;
+                int shown = 0;
+                for (const Content::ScreenLine& l : me.lines) {
+                    if (l.kind != 'i' || shown++ >= 2) continue;
+                    const float aw = b.width(l.a, 11, kTextRegular), bw = b.width(l.b, 11, kTextRegular);
+                    b.text(l.a, ix, iy, aw + 2, 11, dim, kTextRegular);
+                    const std::uint32_t col = l.colour ? rgba(int(l.colour >> 16 & 0xFF), int(l.colour >> 8 & 0xFF), int(l.colour & 0xFF), 255) : white;   // (the spec's RRGGBB)
+                    b.text(l.b, ix + aw + 6, iy, bw + 2, 11, col, kTextRegular);
+                    ix += aw + bw + 22;
+                }
+            }
+            // twoplayer: a second card without rows (TWO-PLAYER MODES' HOW IT WORKS, the host's wait): a block on the left under the
+            // player's line, clear of the globe -- its title in the menu face, its lines (an 'i' line: a label and its value in
+            // the spec's colour)
+            if (content_.cards.size() >= 2 && !content_.cards[1].rows) {
+                const Content::ScreenCard& c = content_.cards[1];
+                float by = 127 + float(n) * step + 26;
+                b.text(c.title, RX, by, 300, 13, white, kItalic);
+                by += 22;
+                for (const Content::ScreenLine& l : c.lines) {
+                    if (by > 350) break;
+                    if (l.kind == 'i') {
+                        const float aw = b.width(l.a, 12, kTextRegular);
+                        b.text(l.a, RX, by, aw + 2, 12, dim, kTextRegular);
+                        const std::uint32_t col = l.colour ? rgba(int(l.colour >> 16 & 0xFF), int(l.colour >> 8 & 0xFF), int(l.colour & 0xFF), 255) : white;
+                        b.text(l.b, RX + aw + 8, by, 300 - aw - 8, 12, col, kTextRegular);
+                    } else {
+                        b.text(l.a, RX, by, 300, 12, pale, kTextRegular);
+                    }
+                    by += 17;
+                }
+            } else if (content_.cards.size() >= 2) {   // the friends online: beside the globe, at the game's second bracket
+                const Content::ScreenCard& fr = content_.cards[1];
+                b.rect(548, 158, 2, 11, white);   // (stage 1 polish: the text inside the 640 page, its right edge at 616 -- 4:3 kept it at the screen's edge)
+                b.rect(550, 163, 90, 1, faded(white, 0.6f));
+                b.text(fr.title, 480, 145, 136, 12, white, kItalic | kAlignRight);   // (above the line: the globe is narrower there)
+                float fy = 172;
+                for (const Content::ScreenLine& l : fr.lines) {
+                    if (fy > 300) break;
+                    b.text(l.a.empty() ? l.b : l.a, 480, fy, 136, 11, l.kind == 'n' ? dim : white, kTextRegular | kAlignRight);
+                    fy += 15;
+                }
+            }
+            c_hint(content_.hint.empty() ? tick : content_.hint);   // (the original ticker's place: never over EA TRAX's corner)
+        } else if (content_.wide) {   // a list screen (FIND GAMES): one card across, its tabs, the columns' names, the rows, the focused row's line
+            const float WX0 = 18, WX1 = 622;
+            card(WX0, Y0, WX1, card_h, content_.title);
+            float tx0 = WX0 + 12;
+            for (std::size_t k = 0; k < content_.screen_tabs.size(); ++k) {
+                const bool on = k == content_.screen_tab;
+                b.rect(tx0, Y0 + 30, 122, 18, on ? kFocusBar : rgba(20, 38, 79, 240));
+                b.rect(tx0, Y0 + 46, 122, 2, on ? kAccent : rgba(42, 58, 102, 255));
+                b.text(content_.screen_tabs[k], tx0, Y0 + 32, 122, 11, on ? kText : kTextSoft, kItalic | kAlignCentre);
+                tx0 += 128;
+            }
+            if (!content_.tabs_right.empty()) b.text(content_.tabs_right, WX1 - 216, Y0 + 32, 200, 11, kTextSoft, kItalic | kAlignRight);
+            for (std::size_t c = 0; c < content_.columns_head.size(); ++c) {
+                const bool first = c == 0;
+                const float cx = first ? WX0 + 16 : (c - 1 < content_.columns.size() ? content_.columns[c - 1] : WX1 - 16);
+                const bool left = first || cx < 0;   // (a column at a negative x: left-aligned there)
+                const float x = std::fabs(cx);
+                b.text(content_.columns_head[c], left ? x : x - 120, Y0 + 56, 120, 9, rgba(142, 166, 211, 255), kTextSmall | (left ? 0 : kAlignRight));
+            }
+            const std::size_t shown = std::min<std::size_t>(n, 8);
+            const std::size_t first = focus_ >= shown ? focus_ - shown + 1 : 0;
+            for (std::size_t k = 0; k < shown && first + k < n; ++k) {
+                const std::size_t i = first + k;
+                const Row& r = (*rows)[i];
+                const float y = Y0 + 70 + float(k) * 24;
+                const bool on = focus_known_ && i == focus_;
+                b.rect(WX0 + 4, y, WX1 - WX0 - 8, 22, on ? faded(kFocusBar, 0.86f + 0.14f * pulse) : (k % 2 ? rgba(23, 42, 87, 240) : rgba(20, 38, 79, 240)));
+                if (on) b.rect(WX0 + 4, y, 4, 22, kAccent);
+                b.text(r.label, WX0 + 16, y + 4, 150, 12, r.disabled ? kTextDim : kText, kTextRegular);
+                for (std::size_t c = 0; c < r.values.size() && c < content_.columns.size(); ++c) {
+                    std::string v = r.values[c];
+                    std::uint32_t col = on ? kText : kTextSoft;
+                    if (v.size() > 8 && v[0] == '#' && v[7] == ':') {
+                        const std::uint32_t h = std::uint32_t(std::strtoul(v.substr(1, 6).c_str(), nullptr, 16));
+                        col = rgba(int(h >> 16 & 0xFF), int(h >> 8 & 0xFF), int(h & 0xFF), 255);
+                        v = v.substr(8);
+                    }
+                    const float cx = content_.columns[c];
+                    if (cx < 0) b.text(v, -cx, y + 5, 190, 11, col, kTextRegular);
+                    else b.text(v, cx - 200, y + 5, 200, 11, col, kTextRegular | kAlignRight);
+                }
+            }
+            if (n && focus_known_ && focus_ < n) {   // the focused row's line under the list
+                const float dy = Y0 + card_h - 42;
+                b.rect(WX0 + 4, dy, WX1 - WX0 - 8, 36, rgba(10, 24, 60, 240));
+                b.rect(WX0 + 4, dy, 3, 36, kAccent);
+                const std::vector<std::string> lines = b.wrap((*rows)[focus_].description, WX1 - WX0 - 30, 10, kTextSmall, 2);
+                for (std::size_t k = 0; k < lines.size(); ++k) b.text(lines[k], WX0 + 16, dy + 5 + 13.0f * float(k), WX1 - WX0 - 30, 10, kTextSoft, kTextSmall);
+            }
+            for (const Content::ScreenCard& c : content_.cards)   // (a list screen's cards: notes in the list's place, e.g. none found)
+                for (std::size_t k = 0; k < c.lines.size() && !n; ++k)
+                    b.text(c.lines[k].a, WX0 + 16, Y0 + 74 + 16.0f * float(k), WX1 - WX0 - 32, 11, kTextSoft, kTextRegular);
+        } else if (content_.form) {   // CREATE GAME / GAME SETTINGS: the rows as a form (label, its value between arrows; an action a
+                                      // button with the focused row's line beside it), the first card on the right
+            const float FX0 = 18, FX1 = 352, rh2 = 24, gap2 = 4;
+            b.rect(8, 76, 624, 318, rgba(8, 16, 36, 255));
+            card(FX0, Y0, FX1, card_h, content_.title);
+            float y = Y0 + 30;
+            // (the rows and the button inside the card: a row's pitch 28 while they fit, else as much as fits -- ONLINE CUPS'
+            //  row made nine; the focused row's line sits in the right card's foot, never over a row or the button)
+            const float pitch = form_pitch(*rows, card_h), rowh = pitch - gap2, ty = (rowh - 12.0f) / 2.0f;
+            for (std::size_t i = 0; i < n && i < 10; ++i) {
+                const Row& r = (*rows)[i];
+                const bool on = focus_known_ && i == focus_;
+                if (r.kind == RowKind::kAction) {   // (the button: its line left, the label in the accent box)
+                    y += 6;
+                    b.rect(FX0 + 4, y, FX1 - FX0 - 8, rh2 + 6, rgba(20, 38, 79, 240));
+                    if (on && focus_known_) {   // (the focused row's line: two lines where one is too short -- never shrunk; text-fit pass)
+                        const std::vector<std::string> dl = b.wrap(r.description, 170, 10, kTextSmall, 2);
+                        for (std::size_t k = 0; k < dl.size(); ++k)
+                            b.text(dl[k], FX0 + 14, dl.size() > 1 ? y + 3 + 12.0f * float(k) : y + 9, 170, 10, kTextSoft, kTextSmall);
+                    }
+                    b.rect(FX1 - 128, y + 4, 116, rh2 - 2, on ? faded(kAccent, 0.85f + 0.15f * pulse) : rgba(150, 112, 30, 255));
+                    b.text(r.label, FX1 - 128, y + 9, 116, 12, rgba(14, 20, 32, 255), kItalic | kAlignCentre);
+                    y += rh2 + 6 + gap2;
+                    continue;
+                }
+                b.rect(FX0 + 4, y, FX1 - FX0 - 8, rowh, on ? faded(kFocusBar, 0.86f + 0.14f * pulse) : (i % 2 ? rgba(23, 42, 87, 240) : rgba(20, 38, 79, 240)));
+                if (on) b.rect(FX0 + 4, y, 4, rowh, kAccent);
+                b.text(r.label, FX0 + 14, y + ty, 120, 12, r.disabled ? kTextDim : on ? kText : kTextSoft, kItalic);
+                const std::string v = r.value < r.values.size() ? r.values[r.value] : std::string();
+                const float cx0 = FX0 + 150, cx1 = FX1 - 10;
+                const bool many = r.values.size() > 1 && !r.disabled;
+                if (many) {
+                    b.image(kImageArrowLeft, cx0, y + ty + 1, 7, 10, on ? kAccent : faded(kTextSoft, 0.6f));
+                    b.image(kImageArrowRight, cx1 - 7, y + ty + 1, 7, 10, on ? kAccent : faded(kTextSoft, 0.6f));
+                }
+                b.text(v, cx0 + 10, y + ty, cx1 - cx0 - 20, 12, r.disabled ? kTextDim : kText, kTextRegular | kAlignCentre);
+                y += pitch;
+            }
+            const bool form_line = n && focus_known_ && focus_ < n && (*rows)[focus_].kind != RowKind::kAction;
+            if (!content_.cards.empty()) {   // (the game's card: its title -- the track -- and its lines)
+                const Content::ScreenCard& c = content_.cards[0];
+                const float RX0 = 366, RX1 = 622;
+                card(RX0, Y0, RX1, card_h, c.title);
+                float ly = Y0 + 34;
+                for (const Content::ScreenLine& l : c.lines) {
+                    if (ly > Y0 + card_h - (form_line ? 58.0f : 14.0f)) break;   // (above the focused row's line)
+                    if (l.kind == 'i') {
+                        b.text(l.a, RX0 + 12, ly, 110, 11, kTextSoft, kTextRegular);
+                        b.text(l.b, RX0 + 120, ly, RX1 - RX0 - 132, 11, kText, kTextRegular | kAlignRight);
+                        ly += 20;
+                    } else {
+                        const std::vector<std::string> lines = b.wrap(l.a, RX1 - RX0 - 24, 10, kTextSmall, 4);
+                        for (const std::string& t : lines) { b.text(t, RX0 + 12, ly, RX1 - RX0 - 24, 10, kTextSoft, kTextSmall); ly += 13; }
+                        ly += 6;
+                    }
+                }
+            }
+            if (form_line) {   // (the focused row's line: the right card's foot, over nothing of the rows or the button)
+                const float RX0 = 366, RX1 = 622, dy = Y0 + card_h - 42;
+                if (content_.cards.empty()) card(RX0, Y0, RX1, card_h, std::string());
+                b.rect(RX0 + 4, dy, RX1 - RX0 - 8, 36, rgba(10, 24, 60, 240));
+                b.rect(RX0 + 4, dy, 3, 36, kAccent);
+                const std::vector<std::string> lines = b.wrap((*rows)[focus_].description, RX1 - RX0 - 30, 10, kTextSmall, 2);
+                for (std::size_t k = 0; k < lines.size(); ++k) b.text(lines[k], RX0 + 16, dy + 5 + 13.0f * float(k), RX1 - RX0 - 30, 10, kTextSoft, kTextSmall);
+            }
+        } else if (content_.room && !content_.cards.empty()) {   // the ROOM: its players' card left (a car picture, the name, the car, the
+                                                                 // ping), the game's cards right
+            const Content::ScreenCard& pc = content_.cards[0];
+            b.rect(8, 66, 624, 328, rgba(8, 16, 36, 255));   // (the game's own room table and its status line under it never read through)
+            card(LX0, Y0, LX1, card_h, pc.title);
+            float y = Y0 + 28;
+            for (const Content::ScreenLine& l : pc.lines) {
+                if (y + rh > Y0 + card_h - 4) break;
+                if (l.kind != 'p') {   // (a note: waiting for players)
+                    b.text(l.a, LX0 + 16, y + 6, LX1 - LX0 - 32, 10, kTextSoft, kTextSmall);
+                    y += 22;
+                    continue;
+                }
+                b.rect(LX0 + 4, y, LX1 - LX0 - 8, rh, rgba(20, 38, 79, 240));
+                if (!l.pic.empty()) b.image(l.pic.c_str(), LX0 + 10, y + 4, 64, 32, rgba(255, 255, 255, 255));
+                const float tx = l.pic.empty() ? LX0 + 16 : LX0 + 82;
+                b.text(l.a, tx, y + 4, LX1 - tx - 70, 15, kText, kItalic);
+                b.text(l.b, tx, y + 23, LX1 - tx - 70, 10, kTextSoft, kTextSmall);
+                std::string v = l.c;
+                std::uint32_t col = kTextSoft;
+                if (v.size() > 8 && v[0] == '#' && v[7] == ':') {
+                    const std::uint32_t h = std::uint32_t(std::strtoul(v.substr(1, 6).c_str(), nullptr, 16));
+                    col = rgba(int(h >> 16 & 0xFF), int(h >> 8 & 0xFF), int(h & 0xFF), 255);
+                    v = v.substr(8);
+                }
+                b.text(v, LX1 - 76, y + 13, 64, 11, col, kTextRegular | kAlignRight);
+                y += rh + gap;
+            }
+            float cy = Y0;
+            for (std::size_t ci = 1; ci < content_.cards.size(); ++ci) {   // the game's cards right, stacked
+                const Content::ScreenCard& c = content_.cards[ci];
+                const float RX0 = 340, RX1 = 622;
+                bool chat = false;
+                for (const Content::ScreenLine& l : c.lines) chat = chat || l.kind == 'm' || l.kind == 'e';
+                if (chat || (c.lines.empty() && ci + 1 == content_.cards.size())) {   // (the chat: to the bottom, its newest lines)
+                    const float h = Y0 + card_h - cy;
+                    if (h < 60) break;
+                    card(RX0, cy, RX1, h, c.title);
+                    float by = cy + h - 8;
+                    for (auto it = c.lines.rbegin(); it != c.lines.rend(); ++it) {
+                        const Content::ScreenLine& l = *it;
+                        if (l.kind == 'e') {   // (the typed line, in its box at the bottom)
+                            by -= 18;
+                            b.rect(RX0 + 8, by - 2, RX1 - RX0 - 16, 17, rgba(28, 44, 82, 255));
+                            b.rect(RX0 + 8, by - 2, 3, 17, kAccent);
+                            b.text(l.a, RX0 + 16, by + 1, RX1 - RX0 - 30, 11, kText, kTextRegular);
+                            by -= 4;
+                            continue;
+                        }
+                        if (l.kind != 'm') continue;
+                        by -= 15;
+                        if (by < cy + 28) break;
+                        const float nw = std::min(90.0f, b.width(l.a + ":", 11, kTextRegular) + 6);
+                        b.text(l.a + ":", RX0 + 12, by, nw, 11, kAccent, kTextRegular);
+                        b.text(l.b, RX0 + 12 + nw, by, RX1 - RX0 - 24 - nw, 11, kText, kTextRegular);
+                    }
+                    break;
+                }
+                float h = 26 + 8;
+                for (const Content::ScreenLine& l : c.lines) h += l.kind == 'n' ? 14 : 20;
+                if (cy + h > Y0 + card_h) h = Y0 + card_h - cy;
+                if (h < 40) break;
+                card(RX0, cy, RX1, h, c.title);
+                float ly = cy + 30;
+                for (const Content::ScreenLine& l : c.lines) {
+                    if (ly > cy + h - 12) break;
+                    const std::uint32_t col = l.colour ? rgba(int(l.colour >> 16 & 0xFF), int(l.colour >> 8 & 0xFF), int(l.colour & 0xFF), 255) : kText;
+                    if (l.kind == 'i') {
+                        b.text(l.a, RX0 + 12, ly, 120, 11, kTextSoft, kTextRegular);
+                        b.text(l.b, RX0 + 130, ly, RX1 - RX0 - 142, 11, col, kTextRegular | kAlignRight);
+                        ly += 20;
+                    } else {
+                        b.text(l.a, RX0 + 12, ly, RX1 - RX0 - 24, 9, kTextSoft, kTextSmall);
+                        ly += 14;
+                    }
+                }
+                cy += h + 14;
+            }
+        } else {
+            card(LX0, Y0, LX1, card_h, content_.title);
+            for (std::size_t i = 0; i < n && i < 6; ++i) {
+                const Row& r = (*rows)[i];
+                const float y = Y0 + 28 + float(i) * (rh + gap);
+                const bool on = focus_known_ && i == focus_;
+                b.rect(LX0 + 4, y, LX1 - LX0 - 8, rh, on ? faded(kFocusBar, 0.86f + 0.14f * pulse) : (i % 2 ? rgba(23, 42, 87, 240) : rgba(20, 38, 79, 240)));
+                if (on) b.rect(LX0 + 4, y, 4, rh, kAccent);
+                b.text(r.label, LX0 + 16, y + 4, LX1 - LX0 - 32, 15, r.disabled ? kTextDim : on ? kText : kTextSoft, kItalic);
+                b.text(r.description, LX0 + 16, y + 23, LX1 - LX0 - 32, 10, r.disabled ? kTextDim : kTextSoft, kTextSmall);
+            }
+            float cy = Y0;
+            for (const Content::ScreenCard& c : content_.cards) {   // the side cards, stacked
+                const float RX0 = 340, RX1 = 622;
+                float h = 26 + 8;
+                for (const Content::ScreenLine& l : c.lines) h += l.kind == 'd' ? 26 : l.kind == 'n' ? 14 : 20;
+                const std::size_t card_rows = c.rows && n > 6 ? std::min<std::size_t>(n - 6, 6) : 0;
+                h += 26.0f * float(card_rows);
+                if (cy + h > Y0 + card_h) h = Y0 + card_h - cy;
+                if (h < 40) break;
+                card(RX0, cy, RX1, h, c.title);
+                float ly = cy + 30;
+                for (std::size_t k = 0; k < card_rows; ++k) {   // (the screen's rows past six: a friend each -- a dot of its colour, its status)
+                    const std::size_t i = 6 + k;
+                    const Row& r = (*rows)[i];
+                    const bool on = focus_known_ && i == focus_;
+                    b.rect(RX0 + 4, ly - 4, RX1 - RX0 - 8, 22, on ? faded(kFocusBar, 0.86f + 0.14f * pulse) : rgba(20, 38, 79, 240));
+                    if (on) b.rect(RX0 + 4, ly - 4, 4, 22, kAccent);
+                    const std::uint32_t dc = r.values.empty() ? 0u : std::uint32_t(std::strtoul(r.values[0].c_str(), nullptr, 16));
+                    b.rect(RX0 + 14, ly + 3, 7, 7, rgba(int(dc >> 16 & 0xFF), int(dc >> 8 & 0xFF), int(dc & 0xFF), 255));
+                    b.text(r.label, RX0 + 28, ly, 110, 12, kText, kTextRegular);
+                    b.text(r.description, RX0 + 140, ly + 1, RX1 - RX0 - 152, 10, on ? kText : kTextSoft, kTextSmall | kAlignRight);
+                    ly += 26;
+                }
+                for (const Content::ScreenLine& l : c.lines) {
+                    if (ly > cy + h - 12) break;
+                    const std::uint32_t col = l.colour ? rgba(int(l.colour >> 16 & 0xFF), int(l.colour >> 8 & 0xFF), int(l.colour & 0xFF), 255) : kText;
+                    if (l.kind == 'i') {
+                        b.text(l.a, RX0 + 12, ly, 120, 11, kTextSoft, kTextRegular);
+                        b.text(l.b, RX0 + 130, ly, RX1 - RX0 - 142, 11, col, kTextRegular | kAlignRight);
+                        ly += 20;
+                    } else if (l.kind == 'd') {
+                        b.rect(RX0 + 4, ly - 4, RX1 - RX0 - 8, 22, rgba(20, 38, 79, 240));
+                        b.rect(RX0 + 12, ly + 3, 7, 7, col);
+                        b.text(l.a, RX0 + 26, ly, 110, 12, kText, kTextRegular);
+                        b.text(l.b, RX0 + 140, ly + 1, RX1 - RX0 - 152, 10, kTextSoft, kTextSmall | kAlignRight);
+                        ly += 26;
+                    } else {
+                        b.text(l.a, RX0 + 12, ly, RX1 - RX0 - 24, 9, kTextSoft, kTextSmall);
+                        ly += 14;
+                    }
+                }
+                cy += h + 14;
+            }
+        }
+        // [menus hook] EA TRAX's popup drawn without its words (RESULTS over a race frame): the song's words drawn in the panel
+        // as the game lays them -- the artist, the title, the album, black on its light face, left of its TRAX tab; sizes,
+        // widths and lines measured from the game's own (the front end's popup at 1080p: the artist's capitals 28 px from
+        // y 923, the title's from 964, the album's from 997, each from x 211 -- 67 units into the panel; the artist 1.47 x
+        // our regular face's size and 1.25 its width, the title and album 1.5 x and 1.15)
+        if (song_shown_ && !song_text_ && content_.song_words.size() == 3 && song_drawn_[2] > song_drawn_[0]) {
+            const float px = song_drawn_[0] + 67, pw = song_drawn_[2] - 30 - px, py = song_drawn_[1];
+            const std::uint32_t ink = rgba(0, 0, 0, 255);
+            if (pw > 20) {
+                const std::size_t first = out.size();   // (no outline -- the game's words have none; past the 4:3 box as its panel)
+                b.text(content_.song_words[0], px, py + 4.2f, pw, 22.0f, ink, kTextRegular | kNoOutline);
+                b.text(content_.song_words[1], px, py + 21.7f, pw, 19.5f, ink, kTextRegular | kNoOutline);
+                b.text(content_.song_words[2], px, py + 35.4f, pw, 19.5f, ink, kTextRegular | kNoOutline);
+                for (std::size_t k = first; k < out.size(); ++k) {
+                    out[k].wide = true;
+                    out[k].stretch = k == first ? 1.25f : 1.15f;
+                }
+            }
+        }
+        // the key strip: the device's own glyphs (promptstyle, 2026-12-16: the port's outlined glyphs on every
+        // device -- a keyboard's the keys bound to the button, the Enter key's icon, a key's name in its outlined cap; no
+        // filled caps); "l1+r1": two glyphs side by side; a key without a glyph: its name in a thin outlined box
+        // (the song popup's corner left free: the strip starts past its box as it lands at this aspect -- every prompt kept
+        //  beside it, lay_keys leaving out the least important only when they cannot all fit; owner 2026-12-18)
+        const float kx = song ? std::clamp(song->x1, 0.0f, 420.0f) : 0.0f;
+        if (!content_.fullframe) b.rect(kx, 396, 640 - kx, 52, rgba(21, 25, 31, 255));   // (opaque: the game's own prompt bar under it never reads through; fullframe: the game's bar shows, its words withheld)
+        // (the shared frame's layout, b3settings/frame.h: the same places as before; a word "~..." dimmed -- an action not
+        //  available now, its reason after it)
+        key_hits_.clear();
+        std::vector<frame::KeyIn> lay;
+        const auto parts = [](const std::string& g) {
+            std::vector<std::string> o;
+            for (std::size_t a = 0; a <= g.size();) {
+                const std::size_t z = std::min(g.find('+', a), g.size());
+                if (z > a) o.push_back(g.substr(a, z - a));
+                a = z + 1;
+            }
+            return o;
+        };
+        // (the code keypad on a keyboard: its keys are the typed ones -- Esc, Backspace, Enter -- not the keys bound to the
+        //  pad's buttons: the spec's key names in the name box; the shots, 2026-12-18)
+        const bool named_keys = content_.grid_cols != 0 && content_.prompt_device == Content::PromptDevice::kKeyboard;
+        const auto glyphs_w = [&](const Content::ScreenKey& k) {   // (0: no glyph -- the name box's width instead)
+            if (named_keys && !k.key.empty()) return b.width(k.key, 11, kTextSmall) + 10;
+            float w = 0;
+            for (const std::string& p : parts(k.glyph)) {
+                const float pw = b.width(p, 15, kGlyph);
+                if (pw <= 0) return b.width(k.key, 11, kTextSmall) + 10;
+                w += (w > 0 ? 3.0f : 0.0f) + pw;
+            }
+            return w > 0 ? w : b.width(k.key, 11, kTextSmall) + 10;
+        };
+        for (const Content::ScreenKey& k : content_.keys)
+            lay.push_back({glyphs_w(k), b.width(frame::shown_word(k.word), 13, kTextRegular), k.right,
+                           frame::short_word(k.word).empty() ? 0.0f : b.width(frame::short_word(k.word), 13, kTextRegular)});
+        const std::vector<frame::KeyAt> at = frame::lay_keys(lay, song ? std::max(34.0f, song->x1 + 14) : 34, 612);
+        for (std::size_t i = 0; i < content_.keys.size(); ++i) {
+            const Content::ScreenKey& k = content_.keys[i];
+            if (!at[i].shown) continue;   // (no room beside EA TRAX's popup: the least important key left out while it shows)
+            const float x = at[i].x, tx = at[i].word_x, kw = lay[i].key_w, ww = at[i].word ? (at[i].short_word ? lay[i].short_w : lay[i].word_w) : 0.0f;   // (no room: the cap alone)
+            const std::string word = at[i].short_word ? frame::short_word(k.word) : frame::shown_word(k.word);
+            const bool dim = frame::dimmed(k.word);
+            const std::uint32_t col = dim ? rgba(90, 112, 140, 255) : rgba(111, 176, 218, 255);
+            bool drawn = false;
+            {
+                float gx = x;
+                const std::vector<std::string> ps = parts(k.glyph);
+                bool all = !ps.empty() && !(named_keys && !k.key.empty());
+                for (const std::string& p : ps) all = all && b.width(p, 15, kGlyph) > 0;
+                if (all) {
+                    for (const std::string& p : ps) {
+                        const float gw = b.width(p, 15, kGlyph);
+                        b.image((std::string(kGlyphPrefix) + p).c_str(), gx, 410, gw, 15, col);
+                        gx += gw + 3;
+                    }
+                    drawn = true;
+                }
+            }
+            if (!drawn) {   // (no glyph: the key's name in a thin outlined box, as the glyphs' caps)
+                b.rect(x, 409, kw, 1, col); b.rect(x, 426, kw, 1, col); b.rect(x, 409, 1, 18, col); b.rect(x + kw - 1, 409, 1, 18, col);
+                b.text(k.key, x, 411, kw, 11, col, kTextSmall | kAlignCentre);
+            }
+            if (at[i].word) b.text(word, tx, 410, ww + 2, 13, col, kTextRegular);
+            key_hits_.push_back({std::min(x, tx) - 4, std::max(x + kw, tx + ww) + 4, k.glyph});
+        }
+        // our own heading (semodern; shared: any full screen with "logo" / "heading" lines) -- drawn as the game's heading
+        // draws them (kGameHeading: its fonts, sizes, slants, outline, shadow and gradients; placed where it places them:
+        // the word's glyphs from x 30 at y 26.75, the title's ending at x 607 at y 33.8); the game's heading texts are
+        // withheld under such a screen (pcpage own_heading)
+        if (!content_.logo.empty()) b.text(content_.logo, 30, 26.75f, 320, 36.4f, rgba(255, 255, 255, 255), kGameHeading | kHeadingFont);
+        if (!content_.heading.empty()) b.text(content_.heading, 300, 33.8f, 297.4f, 22.8f, rgba(255, 255, 255, 255), kGameHeading | kAlignRight);   // (its glyphs' tops end at 604.7: 597.4 + the lean)
+        return out;
+    }
+    if (content_.grid_cols) {   // a keypad: wider, centred; the entry, the keys, the focused key's description, the prompts
+        const std::vector<Row>* rows = tab_rows();
+        const std::size_t n = rows ? rows->size() : 0, cols = content_.grid_cols;
+        const float KX0 = 150, KX1 = 490, KY0 = 84, kh = 22, gap = 3;
+        const std::size_t full = n / cols, tail = n % cols, nrows = full + (tail ? 1 : 0);
+        const float keys_y = KY0 + 26 + 40, desc_y = keys_y + float(nrows) * (kh + gap) + 6, desc_h = 34, bar_y = desc_y + desc_h + 4;
+        b.rect(KX0 - 2, KY0 - 2, KX1 - KX0 + 4, bar_y + 18 + 4 - KY0, rgba(10, 22, 50, 255));
+        b.rect(KX0, KY0, KX1 - KX0 - 26, 24, kTitleBar, kRectSlant | kRectShade);
+        b.rect(KX1 - 24, KY0, 9, 24, kAccent, kRectSlant);
+        b.rect(KX1 - 12, KY0, 6, 24, rgba(255, 176, 32, 150), kRectSlant);
+        b.text(content_.title, KX0 + 12, KY0 + 5, KX1 - KX0 - 48, 15, kText, kItalic);
+        b.rect(KX0 + 10, KY0 + 30, KX1 - KX0 - 20, 30, rgba(6, 14, 34, 255));
+        b.rect(KX0 + 10, KY0 + 58, KX1 - KX0 - 20, 2, kAccent);
+        b.text(content_.entry, KX0 + 10, KY0 + 34, KX1 - KX0 - 20, 22, kText, kTextLarge | kAlignCentre);
+        const float pulse = 0.5f + 0.5f * std::sin(clock_ * 4.0f);
+        for (std::size_t i = 0; i < n; ++i) {
+            const std::size_t r = i / cols, c = i % cols, w_n = r < full ? cols : tail;
+            const float kw = (KX1 - KX0 - 20 - gap * float(w_n - 1)) / float(w_n);
+            const float x = KX0 + 10 + float(c) * (kw + gap), y = keys_y + float(r) * (kh + gap);
+            const bool on = focus_known_ && i == focus_;
+            const Row& row = (*rows)[i];
+            b.rect(x, y, kw, kh, on ? faded(kAccent, 0.86f + 0.14f * pulse) : row.disabled ? rgba(20, 34, 70, 230) : rgba(28, 52, 104, 240));
+            b.text(row.label, x, y + 3, kw, 15, on ? rgba(16, 24, 40, 255) : row.disabled ? kTextDim : kText, kTextRegular | kAlignCentre);
+        }
+        b.rect(KX0 + 2, desc_y, KX1 - KX0 - 4, desc_h, rgba(10, 24, 60, 240));
+        b.rect(KX0 + 2, desc_y, 3, desc_h, kAccent);
+        if (rows && focus_known_ && focus_ < n) {
+            const std::vector<std::string> lines = b.wrap((*rows)[focus_].description, KX1 - KX0 - 22, 10, kTextSmall, 2);
+            for (std::size_t k = 0; k < lines.size(); ++k) b.text(lines[k], KX0 + 12, desc_y + 5 + 12.5f * float(k), KX1 - KX0 - 22, 10, kTextSoft, kTextSmall);
+        }
+        b.rect(KX0, bar_y, KX1 - KX0, 18, rgba(8, 18, 46, 240));
+        struct P { const char* glyph; std::string word; };
+        const Content::Words& w = content_.words;
+        // (a keyboard types into it: its own keys, not the pad's buttons as mapped to keys (Square read as V): Enter DONE,
+        // Backspace DELETE, Esc closes; live test 2026-12-13)
+        const bool keys = content_.prompt_device == Content::PromptDevice::kKeyboard;
+        const P pad[] = {{"dpad-ud", w.move}, {"cross", content_.grid_words[0]}, {"square", content_.grid_words[1]}, {"start", content_.grid_words[2]}};
+        const P kb[] = {{"Enter", content_.grid_words[2]}, {"Backspace", content_.grid_words[1]}};
+        float x = KX0 + 8;
+        for (const P& p : keys ? std::vector<P>(std::begin(kb), std::end(kb)) : std::vector<P>(std::begin(pad), std::end(pad))) {
+            if (p.word.empty()) continue;
+            if (keys) {   // (the key's name, then its word)
+                const float kw = b.width(p.glyph, 10, kTextSmall);
+                b.text(p.glyph, x, bar_y + 4, kw + 1, 10, kText, kTextSmall);
+                x += kw + 5;
+            } else {
+                const float gw = b.width(p.glyph, 12, kGlyph);
+                b.image((std::string(kGlyphPrefix) + p.glyph).c_str(), x, bar_y + 3, gw, 12, kText);
+                x += gw + 4;
+            }
+            b.text(p.word, x, bar_y + 4, b.width(p.word, 10, kTextSmall) + 1, 10, kTextSoft, kTextSmall);
+            x += b.width(p.word, 10, kTextSmall) + 12;
+        }
+        const float tw = b.width(w.close, 10, kTextSmall);
+        if (keys) {
+            const float kw = b.width("Esc", 10, kTextSmall);
+            b.text("Esc", KX1 - 8 - tw - 5 - kw, bar_y + 4, kw + 1, 10, kText, kTextSmall);
+        } else {
+            const float gw = b.width("triangle", 12, kGlyph);
+            b.image((std::string(kGlyphPrefix) + "triangle").c_str(), KX1 - 8 - tw - 4 - gw, bar_y + 3, gw, 12, kText);
+        }
+        b.text(w.close, KX1 - 8 - tw, bar_y + 4, tw + 1, 10, kAccent, kTextSmall);
+        return out;
+    }
     constexpr float X0 = kPanelX0, X1 = kPanelX1, Y0 = kPanelY0;
-    constexpr float kRh = kPanelRowH, kLabelX = X0 + 14, kCx0 = X0 + 132, kCx1 = X1 - 8, kSw = 16.0f;
+    constexpr float kRh = kPanelRowH, kLabelX = X0 + 14, kCx0 = X0 + kPanelValueX, kCx1 = X1 - 8, kSw = 16.0f;
     const std::vector<Row>* rows = tab_rows();
     const std::size_t n = rows ? rows->size() : 0;
     const std::size_t end = std::min(n, scroll_ + kVisible);
     const float list_y = Y0 + 32;
     const float list_h = kRh * float(end - std::min(scroll_, end));
 
+    if (content_.note || content_.opaque)   // (opaque under it all: nothing of the page behind reads through)
+        b.rect(X0 - 2, Y0 - 2, X1 - X0 + 4, list_y + list_h + 8 + 4 + 56 + 4 + 18 + 4 - Y0, rgba(10, 22, 50, 255));
     // the title: a slanted blue bar with the title in the heading face, the warm stripes after it
     b.rect(X0, Y0, X1 - X0 - 26, 24, kTitleBar, kRectSlant | kRectShade);
     b.rect(X1 - X0 - 24 + X0, Y0, 9, 24, kAccent, kRectSlant);
@@ -1074,9 +2008,11 @@ std::vector<Item> Menu::panel_items(const std::string& fonts, const std::string&
     b.rect(X0, desc_y, 3, desc_h, kAccent);
     }
     if (!pk.on && rows && focus_known_ && focus_ < n) {
-        const float lh = 10, w = X1 - X0 - 18;
-        const std::vector<std::string> lines = b.wrap((*rows)[focus_].description, w, lh, kTextSmall, 4);
-        for (std::size_t k = 0; k < lines.size(); ++k) b.text(lines[k], X0 + 10, desc_y + 4 + 12.5f * float(k), w, lh, kTextSoft, kTextSmall);
+        const bool big = content_.big_description;
+        const float lh = big ? 13 : 10, w = X1 - X0 - 18;
+        const std::vector<std::string> lines = b.wrap((*rows)[focus_].description, w, lh, big ? kTextRegular : kTextSmall, big ? 3 : 4);
+        for (std::size_t k = 0; k < lines.size(); ++k)
+            b.text(lines[k], X0 + 10, desc_y + 4 + (big ? 16.5f : 12.5f) * float(k), w, lh, big ? kText : kTextSoft, big ? kTextRegular : kTextSmall);
     }
 
     // the prompt bar: MOVE, CHANGE or CHOOSE, and Back (CLOSE AND SAVE) at the right
@@ -1090,12 +2026,22 @@ std::vector<Item> Menu::panel_items(const std::string& fonts, const std::string&
         if (row && !row->disabled && (row->kind == RowKind::kChoice || row->kind == RowKind::kSlider)) left.push_back({"dpad-lr", w.change});
         if (row && !row->disabled && (row->kind == RowKind::kToggle || row->kind == RowKind::kAction)) left.push_back({"cross", w.choose});
         Prompt right{"triangle", w.close};
+        if (content_.note) { left.clear(); right = {"", ""}; }   // (a note: nothing to press)
+        if (content_.big_description && n == 1 && !content_.note) {   // (a message with one answer: CHOOSE only)
+            left.erase(std::remove_if(left.begin(), left.end(), [](const Prompt& p) { return std::string(p.glyph) == "dpad-ud"; }), left.end());
+            right = {"", ""};
+        }
         if (pk.on) {   // paint2: the picker's controls
             left = {{"l1", w.hue}, {"dpad-lr", w.shade}, {"square", w.fine}, {"cross", w.accept}};
             right = {"triangle", w.cancel};
         }
-        const float gh0 = 12, th0 = 10, x0 = X0 + 8, x1 = X1 - 8;
-        const auto pw = [&](const Prompt& p, float k) { return b.width(p.glyph, gh0 * k, kGlyph) + 4 * k + b.width(p.word, th0 * k, kTextSmall); };
+        // promptstyle (2026-12-16): the page's prompt style -- the words in sentence case and the game bar's
+        // face, glyphs and words in the prompt blue
+        for (Prompt& p : left) p.word = sentence_case(p.word);
+        right.word = sentence_case(right.word);
+        const std::uint32_t prompt_c = rgba(111, 176, 218, 255);
+        const float gh0 = 13, th0 = 12, x0 = X0 + 8, x1 = X1 - 8;
+        const auto pw = [&](const Prompt& p, float k) { return b.width(p.glyph, gh0 * k, kGlyph) + 4 * k + b.width(p.word, th0 * k, kTextRegular); };
         const auto total = [&](float k) {
             float t = pw(right, k) + 12 * k;
             for (const Prompt& p : left) t += pw(p, k) + 10 * k;
@@ -1106,16 +2052,16 @@ std::vector<Item> Menu::panel_items(const std::string& fonts, const std::string&
         while (left.size() > 1 && total(k) > x1 - x0) left.erase(left.begin());   // MOVE goes first
         const auto draw = [&](const Prompt& p, float x, std::uint32_t c) {
             const float gh = gh0 * k, th = th0 * k, gw = b.width(p.glyph, gh, kGlyph);
-            b.image((std::string(kGlyphPrefix) + p.glyph).c_str(), x, y + (h - gh) * 0.5f, gw, gh, kText);
+            b.image((std::string(kGlyphPrefix) + p.glyph).c_str(), x, y + (h - gh) * 0.5f, gw, gh, prompt_c);
             x += gw + 4 * k;
-            b.text(p.word, x, y + (h - th) * 0.5f, b.width(p.word, th, kTextSmall) + 1, th, c, kTextSmall);
+            b.text(p.word, x, y + (h - th) * 0.5f, b.width(p.word, th, kTextRegular) + 1, th, c, kTextRegular);
         };
         float x = x0;
         for (const Prompt& p : left) {
-            draw(p, x, kTextSoft);
+            draw(p, x, prompt_c);
             x += pw(p, k) + 10 * k;
         }
-        draw(right, x1 - pw(right, k), kAccent);
+        if (*right.glyph) draw(right, x1 - pw(right, k), prompt_c);
     }
     return out;
 }

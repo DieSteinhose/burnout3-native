@@ -37,11 +37,13 @@ void CB3Viewport::Construct(int p0, int p1, int p2)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00251800(b3host::gp<void> self) { self.cast<CB3Viewport>()->Update(); }
+void b3direct_00251800(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Viewport>()->Update(); }
 void b3gen_00251840(b3host::gp<void> self, int a0, int a1, int a2) { self.cast<CB3Viewport>()->Construct(a0, a1, a2); }
+void b3direct_00251840(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3Viewport>()->Construct(a0, a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Viewport[] = {
-    B3_NATIVE_ROW("Update__11CB3ViewportFv", 0x00251800u, 60u, b3gen_00251800, matched),
-    B3_NATIVE_ROW("Construct__11CB3ViewportFiii", 0x00251840u, 44u, b3gen_00251840, matched),
+    B3_NATIVE_ROW_D("Update__11CB3ViewportFv", 0x00251800u, 60u, b3gen_00251800, matched, b3direct_00251800, "P:V"),
+    B3_NATIVE_ROW_D("Construct__11CB3ViewportFiii", 0x00251840u, 44u, b3gen_00251840, matched, b3direct_00251840, "PIII:V"),
 };

@@ -56,8 +56,9 @@ using namespace b3gen_B3ScoreBonus_00368EF0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00368EF0(b3host::gp<void> a0, int a1, int a2, int a3, int a4) { return OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib(a0.cast<UnkStruct_8EF0>(), a1, a2, a3, a4); }
 static const bool b3reg_0_00368EF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_8EF0 *, int, int, int, int) -> decltype(OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib(std::declval<UnkStruct_8EF0 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib)), 0x00368EF0u);   // native2: callback address
+std::uint64_t b3direct_00368EF0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib(a0.cast<UnkStruct_8EF0>(), a1, a2, a3, a4))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ScoreBonus_00368EF0::UnkStruct_8EF0_ui::vfunc_48() -> decltype(vfunc_48()) { return b3host::vcall_this<decltype(vfunc_48())>(this, offsetof(b3gen_B3ScoreBonus_00368EF0::UnkStruct_8EF0_ui, b3_vptr), 0x48u); }   // T13 virtual, slot 0x48
+inline auto b3gen_B3ScoreBonus_00368EF0::UnkStruct_8EF0_ui::vfunc_48() -> decltype(vfunc_48()) { return b3host::vcall_direct<decltype(vfunc_48()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3ScoreBonus_00368EF0::UnkStruct_8EF0_ui, b3_vptr), 0x48u); }   // T13 virtual, slot 0x48

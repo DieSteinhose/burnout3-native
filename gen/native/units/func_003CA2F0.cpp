@@ -85,9 +85,7 @@ void func_003CA2F0(UnkStruct_003CA2F0 *self, unsigned char idx, signed char n)
     func_002F9690(self->field_18[idx], pos, size.marValues[0], CGtV2d(0.0f, 0.0f), CGtV4d(1.0f, 1.0f, 1.0f, 1.0f),
                   self->field_50[idx], s, 0x67, 2);
     CGt2dObject *o = self->field_18[idx];
-    Prepare__14CGt2dObjectBoxFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(
-        self->field_10[idx], o->Pos() - D_004CA460, CGtV2d(0.0f, 0.0f), o->Size() + D_004CA460 * 2.0f,
-        CGtV4d(0.0f, 0.0f, 0.0f, 1.0f));
+    b3host::Seq{CGtV4d(0.0f, 0.0f, 0.0f, 1.0f), o->Size() + D_004CA460 * 2.0f, CGtV2d(0.0f, 0.0f), o->Pos() - D_004CA460, self->field_10[idx]}([&](auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__14CGt2dObjectBoxFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4)); });
 }
 
 }  // namespace b3gen_func_003CA2F0
@@ -96,9 +94,10 @@ using namespace b3gen_func_003CA2F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003CA2F0(b3host::gp<void> a0, unsigned char a1, signed char a2) { func_003CA2F0(a0.cast<UnkStruct_003CA2F0>(), a1, a2); }
 static const bool b3reg_0_003CA2F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003CA2F0 *, unsigned char, signed char) -> decltype(func_003CA2F0(std::declval<UnkStruct_003CA2F0 *>(), std::declval<unsigned char>(), std::declval<signed char>()))>(&func_003CA2F0)), 0x003CA2F0u);   // native2: callback address
+void b3direct_003CA2F0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); const signed char a2 = b3host::detail::from_image<signed char>(a2_d); func_003CA2F0(a0.cast<UnkStruct_003CA2F0>(), a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003CA2F0[] = {
-    B3_NATIVE_ROW("func_003CA2F0", 0x003CA2F0u, 736u, b3gen_003CA2F0, nonmatching),
+    B3_NATIVE_ROW_D("func_003CA2F0", 0x003CA2F0u, 736u, b3gen_003CA2F0, nonmatching, b3direct_003CA2F0, "GII:V"),
 };

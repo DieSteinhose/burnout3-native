@@ -8,6 +8,7 @@
 
 #include "b3settings/page.h"   // translate_text / translate_format
 #include "glyphdraw.h"
+#include "hud_words.h"         // jpgame: the lead-in and the gear label in every language
 #include "pcpage.h"            // host_font_text
 
 namespace b3replay {
@@ -41,9 +42,10 @@ bool race_time_pad_glyph(b3native::input::PadInput in, PadButton& out) {
 std::shared_ptr<const HostUi> RaceTimeLabel::ui(const std::shared_ptr<const HostFonts>& fonts,
                                                 const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures, int choice,
                                                 std::uint8_t opacity, bool setting_night, PromptDevice d, std::uint16_t key,
-                                                b3native::input::PadInput pad, const std::string& language) {
+                                                b3native::input::PadInput pad, const std::string& language, const std::string& text,
+                                                float right, float mid, std::uint32_t rgb) {
     if (opacity == 0 || !fonts || fonts->fonts.empty()) return nullptr;
-    const Key k{fonts.get(), fonts->serial, choice, opacity, setting_night, d, key, pad, language};
+    const Key k{fonts.get(), fonts->serial, choice, opacity, setting_night, d, key, pad, language, text, right, mid, rgb};
     if (built_ && k == built_key_) return built_;
     // the button: the keyboard's key cap (the bound key, drawn as the L1 cell's), else the pad input's DualShock position
     const bool kb = d == PromptDevice::kKeyboard;
@@ -105,14 +107,14 @@ std::shared_ptr<const HostUi> RaceTimeLabel::ui(const std::shared_ptr<const Host
     const float a = float(opacity) / 255.0f;
     const auto alpha = [&](float base) { return std::uint32_t(std::lround(std::clamp(base * a, 0.0f, 1.0f) * 255.0f)) << 24; };
     // the text: the font's line kRaceTimeH units high (as the PC SETTINGS page sizes it), a soft drop shadow under it
-    const std::u16string s = host_font_text(*font, race_time_text(choice, setting_night, language));
+    const std::u16string s = host_font_text(*font, text.empty() ? race_time_text(choice, setting_night, language) : text);
     float line = 0;
     for (const HostFontGlyph& g : font->glyphs) line = std::max(line, g.oy + g.h);
     const float size = line > 0 && font->scale_y > 0 ? kRaceTimeH / (line * font->scale_y) : 0.0f;
     const float gw = has_glyph ? glyph_aspect_ * kRaceTimeGlyphH : 0.0f, gap = has_glyph ? 5.0f : 0.0f;
-    const float top = kRaceTimeMid - 0.5f * kRaceTimeH;
+    const float top = mid - 0.5f * kRaceTimeH;
     const float tw = font->width(s, size);
-    const float x_text = kRaceTimeRight - gw - gap - tw;
+    const float x_text = right - gw - gap - tw;
     const float sx = font->scale_x * size, sy = font->scale_y * size;
     const float nu = float(tex->tw) / float(tex->w), nv = float(tex->th) / float(tex->h);
     const auto run = [&](float x, float y, std::uint32_t c) {
@@ -131,23 +133,17 @@ std::shared_ptr<const HostUi> RaceTimeLabel::ui(const std::shared_ptr<const Host
     };
     const float d_shadow = std::max(0.75f, kRaceTimeH * 0.07f);
     run(x_text + d_shadow, top + d_shadow, alpha(0.7f));
-    run(x_text, top, alpha(1.0f) | kRaceTimeText);
+    run(x_text, top, alpha(1.0f) | rgb);
     if (has_glyph && glyph_) {   // the button, centred on the text's line
-        const float x0 = kRaceTimeRight - gw, y0 = kRaceTimeMid - 0.5f * kRaceTimeGlyphH;
-        add(x0, y0, kRaceTimeRight, y0 + kRaceTimeGlyphH, 0, 0, 1, 1, alpha(1.0f) | 0x00FFFFFFu, glyph_path);
+        const float x0 = right - gw, y0 = mid - 0.5f * kRaceTimeGlyphH;
+        add(x0, y0, right, y0 + kRaceTimeGlyphH, 0, 0, 1, 1, alpha(1.0f) | 0x00FFFFFFu, glyph_path);
     }
     built_ = std::move(ui);
     return built_;
 }
 
 std::string elim_countdown_text(int /*seconds*/, const std::string& language) {   // elim1: the lead-in
-    if (language == "FR") return "\xC3\x89LIMINATION DANS";
-    if (language == "GE") return "ELIMINIERUNG IN";
-    if (language == "IT") return "ELIMINAZIONE TRA";
-    if (language == "SP") return "ELIMINACI\xC3\x93N EN";
-    if (language == "DU") return "ELIMINATIE OVER";
-    if (language == "SW") return "ELIMINERING OM";
-    return "ELIMINATION IN";
+    return hud_word(HudWord::kElimIn, language);   // (hud_words.h)
 }
 
 std::shared_ptr<const HostUi> ElimCountdown::ui(const std::shared_ptr<const HostFonts>& fonts,
@@ -259,13 +255,7 @@ std::shared_ptr<const HostUi> ElimCountdown::ui(const std::shared_ptr<const Host
 }
 
 std::string gear_label(const std::string& language) {   // gearbox
-    if (language == "FR") return "RAPPORT";
-    if (language == "GE") return "GANG";
-    if (language == "IT") return "MARCIA";
-    if (language == "SP") return "MARCHA";
-    if (language == "DU") return "VERSNELLING";
-    if (language == "SW") return "V\xC3\x84XEL";
-    return "GEAR";
+    return hud_word(HudWord::kGear, language);   // (hud_words.h)
 }
 std::string gear_text(int gear) { return gear < 0 ? "R" : gear == 0 ? "N" : std::to_string(gear); }
 
@@ -356,8 +346,12 @@ std::shared_ptr<const HostUi> GearIndicator::ui(const std::shared_ptr<const Host
 // options3: DRIVER LABELS (racetime.h; the layout in driverlabels.h)
 std::shared_ptr<const HostUi> DriverLabels::ui(const std::shared_ptr<const HostFonts>& fonts,
                                                const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures,
-                                               const std::vector<DriverLabel>& labels, int mode, int speed_units) {
-    if (mode <= kDriverLabelsOff || mode > kDriverLabelsDistance || labels.empty() || !fonts || fonts->fonts.empty()) return nullptr;
+                                               const std::vector<DriverLabel>& labels, int mode, int speed_units,
+                                               const std::u16string& nemesis, const std::u16string& banner) {
+    // (nemesis: the nemesis's label and the banner come with the setting Off too)
+    const bool any_nemesis = std::any_of(labels.begin(), labels.end(), [](const DriverLabel& l) { return l.nemesis; });
+    if (mode < kDriverLabelsOff || mode > kDriverLabelsDistance || (labels.empty() && banner.empty()) || !fonts || fonts->fonts.empty()) return nullptr;
+    if (mode == kDriverLabelsOff && !any_nemesis && banner.empty()) return nullptr;
     // the font: the prompt bar's (GlobalFont), else the first captured one (as the DAY / NIGHT label)
     const HostFont* font = nullptr;
     const HudTexture* tex = nullptr;
@@ -372,20 +366,32 @@ std::shared_ptr<const HostUi> DriverLabels::ui(const std::shared_ptr<const HostF
             }
     }
     if (!font || !tex || tex->w <= 0 || tex->h <= 0) return nullptr;
+    // nemlabel: the NEMESIS word in the race HUD's font (the graphics manager's: the captured fonts' first, the position
+    // markers' and POS's), else the labels' own
+    const HostFont* big = &fonts->fonts[0];
+    const HudTexture* big_tex = nullptr;
+    for (const auto& [id, t] : textures)
+        if (t && t->ok && t->raster == big->raster && t->w > 0 && t->h > 0) { big_tex = t.get(); break; }
+    float big_line = 0;
+    for (const HostFontGlyph& g : big->glyphs) big_line = std::max(big_line, g.oy + g.h);
+    if (!big_tex || big->glyphs.empty() || !(big_line > 0) || !(big->scale_y > 0)) { big = font; big_tex = tex; big_line = 0; }
     auto ui = std::make_shared<HostUi>();
     ui->serial = ++serial_;
     ui->paths.push_back(std::string());
     char path[32];
     std::snprintf(path, sizeof path, "hudtex:%08x", font->raster);
     ui->paths.push_back(path);
+    std::snprintf(path, sizeof path, "hudtex:%08x", big->raster);
+    ui->paths.push_back(path);   // (path 2: the NEMESIS word's)
     float line = 0;
     for (const HostFontGlyph& g : font->glyphs) line = std::max(line, g.oy + g.h);
     const float size = line > 0 && font->scale_y > 0 ? kDriverLabelH / (line * font->scale_y) : 0.0f;
-    const float sx = font->scale_x * size, sy = font->scale_y * size;
     const float nu = float(tex->tw) / float(tex->w), nv = float(tex->th) / float(tex->h);
     const float shadow = std::max(0.75f, kDriverLabelH * 0.08f);
+    float zoom = 1.0f;   // (nemesis: the banner's size)
     const auto run = [&](const std::u16string& s, float x, float y, std::uint32_t c) {
         if (s.empty()) return;
+        const float sx = font->scale_x * size * zoom, sy = font->scale_y * size * zoom;
         const HostFontGlyph* g = font->find(s[0]);
         float pen = x - g->ox * sx;
         for (std::size_t i = 0; i < s.size(); ++i) {
@@ -405,22 +411,68 @@ std::shared_ptr<const HostUi> DriverLabels::ui(const std::shared_ptr<const HostF
             ui->quads.push_back(q);
         }
     };
+    // nemlabel: a word in the race HUD's font, `h` units high, centred on `cx`, its foot at `foot`: the four-way dark outline,
+    // then the red word (`alpha` the label's fade)
+    const auto word_width = [&](const std::u16string& s, float h) {
+        const float sz = big_line > 0 ? h / (big_line * big->scale_y) : size * h / kDriverLabelH;
+        float tw = 0;
+        for (const char16_t c : s) tw += big->find(c)->advance * big->scale_x * sz;
+        return tw;
+    };
+    const auto word_run = [&](const std::u16string& s, float cx, float foot, float h, std::uint32_t alpha) {
+        if (s.empty()) return;
+        const float bnu = float(big_tex->tw) / float(big_tex->w), bnv = float(big_tex->th) / float(big_tex->h);
+        const float sz = big_line > 0 ? h / (big_line * big->scale_y) : size * h / kDriverLabelH;
+        const float sx = big->scale_x * sz, sy = big->scale_y * sz;
+        float tw = 0;
+        for (const char16_t c : s) tw += big->find(c)->advance * sx;
+        const float x = cx - 0.5f * tw, y = foot - h;
+        const auto pass = [&](float dx, float dy, std::uint32_t c) {
+            float pen = x + dx;
+            for (const char16_t ch : s) {
+                const HostFontGlyph* g = big->find(ch);
+                if (g->u >= 0.0f && g->w > 0.0f) {
+                    const float x0 = pen + g->ox * sx, y0 = y + dy + g->oy * sy, x1 = x0 + g->w * sx, y1 = y0 + g->h * sy;
+                    const float u0 = g->u * bnu, v0 = g->v * bnv, u1 = (g->u + g->w) * bnu, v1 = (g->v + g->h) * bnv;
+                    HostUiQuad q;
+                    const float qx[4] = {x0, x1, x1, x0}, qy[4] = {y0, y0, y1, y1}, qu[4] = {u0, u1, u1, u0}, qv[4] = {v0, v0, v1, v1};
+                    for (int k = 0; k < 4; ++k) { q.x[k] = qx[k]; q.y[k] = qy[k]; q.u[k] = qu[k]; q.v[k] = qv[k]; }
+                    q.rgba = c;
+                    q.path = 2;
+                    q.cover = 4;
+                    ui->quads.push_back(q);
+                }
+                pen += g->advance * sx;
+            }
+        };
+        const float o = std::max(1.0f, h * 0.05f);
+        const std::uint32_t dark = (alpha >> 24) * 0xE0u / 0xFFu << 24 | 0x00080808u;
+        for (const auto& d : {std::pair{o, o}, std::pair{-o, -o}, std::pair{-o, o}, std::pair{o, -o}}) pass(d.first, d.second, dark);
+        pass(0, 0, alpha | 0x002828F0u);   // (ABGR: red)
+    };
     // the texts and their boxes; the nearest (the list's last) placed first, a label over a placed one left out
-    struct Placed { std::u16string s; float x, y, w; const DriverLabel* l; };
+    struct Placed { std::u16string s; float x, y, w; const DriverLabel* l; float h = kDriverLabelH; };
     std::vector<Placed> placed;
     for (auto it = labels.rbegin(); it != labels.rend(); ++it) {
         const DriverLabel& l = *it;
+        if (mode == kDriverLabelsOff && !l.nemesis) continue;
         std::u16string s;
-        if (mode != kDriverLabelsDistance) s = l.name;
-        if (mode != kDriverLabelsNames && l.metres >= 0) {
+        if (mode != kDriverLabelsDistance || l.nemesis) s = l.nemesis ? nemesis : l.name;
+        if (mode != kDriverLabelsNames && mode != kDriverLabelsOff && l.metres >= 0) {
             if (!s.empty()) s += u"  ";
             for (const char c : driver_distance_text(l.metres, speed_units)) s.push_back(char16_t(c));
         }
         if (s.empty()) continue;
+        if (l.nemesis) {   // nemlabel: drawn below as the markers' word, always (it is the one label that matters); its box
+            const float h = nemesis_word_height(l.depth) + (s.size() > nemesis.size() ? kDriverLabelH + 1.0f : 0.0f);
+            const float bw = std::max(word_width(nemesis, nemesis_word_height(l.depth)), font->width(s, size));
+            placed.push_back({std::move(s), l.x - 0.5f * bw, l.y - h, bw, &l, h});
+            continue;
+        }
         const float tw = font->width(s, size), x = l.x - 0.5f * tw, y = l.y - kDriverLabelH;
         bool covers = false;
         for (const Placed& p : placed)
-            if (x < p.x + p.w + 2.0f && p.x < x + tw + 2.0f && y < p.y + kDriverLabelH && p.y < y + kDriverLabelH) { covers = true; break; }
+            if (x < p.x + p.w + 2.0f && p.x < x + tw + 2.0f && y < p.y + p.h && p.y < y + kDriverLabelH) { covers = true; break; }
         if (!covers) placed.push_back({std::move(s), x, y, tw, &l});
     }
     for (auto it = placed.rbegin(); it != placed.rend(); ++it) {
@@ -428,31 +480,125 @@ std::shared_ptr<const HostUi> DriverLabels::ui(const std::shared_ptr<const HostF
         const std::u16string& s = it->s;
         const float x = it->x, y = it->y;
         const auto a = [&](float base) { return std::uint32_t(std::lround(std::clamp(base * l.alpha, 0.0f, 1.0f) * 255.0f)) << 24; };
+        if (l.nemesis) {   // nemlabel: NEMESIS as big as the game's rank marker there, red with a dark outline; the distance
+            const std::u16string word = nemesis;   // (DRIVER LABELS Both / Distance) small under it, as the other labels
+            std::u16string dist = s.size() > word.size() ? s.substr(std::min(s.size(), word.size() + 2)) : std::u16string();
+            float foot = l.y;   // (the label's own foot, not its box's)
+            if (!dist.empty()) {
+                const float dw = font->width(dist, size), dx = l.x - 0.5f * dw, dy = foot - kDriverLabelH;
+                run(dist, dx + shadow, dy + shadow, a(0.75f));
+                run(dist, dx, dy, a(1.0f) | 0x00FFFFFFu);
+                foot = dy - 1.0f;
+            }
+            word_run(word, l.x, foot, nemesis_word_height(l.depth), a(1.0f));
+            continue;
+        }
         run(s, x + shadow, y + shadow, a(0.75f));
         run(s, x, y, a(1.0f) | 0x00FFFFFFu);
+    }
+    if (!banner.empty()) {   // nemesis: YOUR NEMESIS IS HERE, centred under the HUD's top bar, larger than the labels
+        zoom = 2.6f;
+        const float bw = font->width(banner, size * zoom), bx = 320.0f - 0.5f * bw, by = 58.0f;
+        run(banner, bx + 2 * shadow, by + 2 * shadow, 0xC0000000u);
+        run(banner, bx, by, 0xFF3838FFu);
     }
     if (ui->quads.empty()) return nullptr;
     return ui;
 }
 
+// gameplay mods: the line (racetime.h GameplayModsLine), in the game's font as the REPLAY prompt's word
+std::shared_ptr<const HostUi> GameplayModsLine::ui(const std::shared_ptr<const HostFonts>& fonts,
+                                                   const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures,
+                                                   const std::string& language) {
+    if (!fonts || fonts->fonts.empty()) return nullptr;
+    if (built_ && fonts.get() == fonts_ && fonts->serial == font_serial_ && language == language_) return built_;
+    fonts_ = fonts.get(), font_serial_ = fonts->serial, language_ = language;
+    const HostFont* font = nullptr;
+    const HudTexture* tex = nullptr;
+    bool global = false;
+    for (const HostFont& f : fonts->fonts) {
+        if (f.glyphs.empty() || global) continue;
+        for (const auto& [id, t] : textures)
+            if (t && t->ok && t->raster == f.raster) {
+                global = t->name == "GlobalFont";
+                if (global || !font) { font = &f; tex = t.get(); }
+                break;
+            }
+    }
+    if (!font || !tex || tex->w <= 0 || tex->h <= 0) { built_ = nullptr; return nullptr; }
+    const std::string text = b3settings::translate_text("GAMEPLAY MODS ON: RACES KEEP THEIR OWN RECORDS", language);
+    std::vector<std::string> lines;
+    if (const std::size_t c = text.find(':'); c != std::string::npos) {
+        std::size_t b = c + 1;
+        while (b < text.size() && text[b] == ' ') ++b;
+        lines = {text.substr(0, c + 1), text.substr(b)};
+    } else {
+        lines = {text};
+    }
+    auto ui = std::make_shared<HostUi>();
+    ui->serial = ++serial_;
+    ui->paths.push_back(std::string());
+    char name[32];
+    std::snprintf(name, sizeof name, "hudtex:%08x", font->raster);
+    const std::uint32_t font_path = std::uint32_t(ui->paths.size());
+    ui->paths.push_back(name);
+    float line = 0;
+    for (const HostFontGlyph& g : font->glyphs) line = std::max(line, g.oy + g.h);
+    const float size = line > 0 && font->scale_y > 0 ? kModsLineH / (line * font->scale_y) : 0.0f;
+    const float sx = font->scale_x * size, sy = font->scale_y * size;
+    const float nu = float(tex->tw) / float(tex->w), nv = float(tex->th) / float(tex->h);
+    float top = kModsLineTop;
+    for (const std::string& l : lines) {
+        const std::u16string s = host_font_text(*font, l);
+        if (s.empty()) continue;
+        const float tw = font->width(s, size), x = kModsLineMid - 0.5f * tw;
+        // (find is never null here: the font chosen above has glyphs, and a character it lacks falls back to its last
+        // glyph as the game's lookup does -- host_font_text only spells accented letters the font lacks out plainly)
+        const auto pass = [&](float dx, float dy, std::uint32_t c) {
+            const HostFontGlyph* g = font->find(s[0]);
+            float pen = x + dx - g->ox * sx;
+            for (std::size_t i = 0; i < s.size(); ++i) {
+                if (i > 0) { pen += g->advance * sx; g = font->find(s[i]); }
+                if (g->u < 0.0f || g->w <= 0.0f) continue;
+                const float x0 = pen + g->ox * sx, y0 = top + dy + g->oy * sy, x1 = x0 + g->w * sx, y1 = y0 + g->h * sy;
+                HostUiQuad q;
+                const float qx[4] = {x0, x1, x1, x0}, qy[4] = {y0, y0, y1, y1};
+                const float qu[4] = {g->u * nu, (g->u + g->w) * nu, (g->u + g->w) * nu, g->u * nu}, qv[4] = {g->v * nv, g->v * nv, (g->v + g->h) * nv, (g->v + g->h) * nv};
+                for (int k = 0; k < 4; ++k) { q.x[k] = qx[k]; q.y[k] = qy[k]; q.u[k] = qu[k]; q.v[k] = qv[k]; }
+                q.rgba = c;
+                q.path = font_path;
+                ui->quads.push_back(q);
+            }
+        };
+        for (const auto& d : {std::pair{1.5f, 1.5f}, std::pair{-1.0f, -1.0f}, std::pair{-1.0f, 1.0f}, std::pair{1.0f, -1.0f}}) pass(d.first, d.second, 0xE0080808u);
+        pass(0, 0, 0xFFFFFFFFu);
+        top += kModsLineH + kModsLineGap;
+    }
+    if (ui->quads.empty()) { built_ = nullptr; return nullptr; }
+    built_ = ui;
+    return built_;
+}
+
 // replayview: the REPLAY prompt (racetime.h ReplayPrompt), built as the DAY / NIGHT label
 std::shared_ptr<const HostUi> ReplayPrompt::ui(const std::shared_ptr<const HostFonts>& fonts,
                                                const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures, bool shown,
-                                               PromptDevice d, std::uint16_t key, const std::string& language) {
+                                               PromptDevice d, std::uint16_t key, const std::string& language, int pad) {
     if (!shown || !fonts || fonts->fonts.empty()) return nullptr;
-    if (built_ && fonts.get() == fonts_ && fonts->serial == font_serial_ && d == device_ && key == key_ && language == language_)
-        return built_;
     const bool kb = d == PromptDevice::kKeyboard;
-    if (!glyph_ || d != device_ || key != key_) {
+    if (!kb && pad == -2) return nullptr;   // (readfix N20: nothing bound on a pad: no prompt that does nothing)
+    if (built_ && fonts.get() == fonts_ && fonts->serial == font_serial_ && d == device_ && key == key_ && pad == pad_ && language == language_)
+        return built_;
+    if (!glyph_ || d != device_ || key != key_ || pad != pad_) {
+        const PadButton shown_button = !kb && pad >= 0 ? PadButton(pad) : button_;   // (readfix N20: the bound button's glyph)
         PromptKeys keys;
-        if (kb) keys.scancode[std::size_t(PadButton::kSquare)] = key;
+        if (kb) keys.scancode[std::size_t(button_)] = key;
         constexpr float H = 64;
         glyph::Canvas probe(1, 1);
-        const float w = paint_prompt_glyph(probe, 0, 0, H, d, PadButton::kSquare, keys);
+        const float w = paint_prompt_glyph(probe, 0, 0, H, d, kb ? button_ : shown_button, keys);
         glyph::Canvas c(std::max(1, int(std::ceil(w))), int(H));
-        paint_prompt_glyph(c, 0, 0, H, d, PadButton::kSquare, keys);
+        paint_prompt_glyph(c, 0, 0, H, d, kb ? button_ : shown_button, keys);
         auto im = std::make_shared<HostUi::Image>();
-        im->name = "replayprompt-" + std::to_string(++serial_);
+        im->name = std::string(tag_) + "-" + std::to_string(++serial_);
         im->w = c.w;
         im->h = c.h;
         im->rgba.resize(std::size_t(c.w) * std::size_t(c.h) * 4);
@@ -460,7 +606,7 @@ std::shared_ptr<const HostUi> ReplayPrompt::ui(const std::shared_ptr<const HostF
         glyph_ = std::move(im);
         glyph_aspect_ = w / H;
     }
-    fonts_ = fonts.get(), font_serial_ = fonts->serial, device_ = d, key_ = key, language_ = language;
+    fonts_ = fonts.get(), font_serial_ = fonts->serial, device_ = d, key_ = key, pad_ = pad, language_ = language;
     const HostFont* font = nullptr;
     const HudTexture* tex = nullptr;
     bool global = false;
@@ -494,12 +640,12 @@ std::shared_ptr<const HostUi> ReplayPrompt::ui(const std::shared_ptr<const HostF
     };
     // the glyph first, then the text after it (as the bar's own prompts: "Continue" then its button sits the other way,
     // the game's order is text then glyph: "Replay" then the button, ending at kReplayPromptRight)
-    const std::u16string s = host_font_text(*font, b3settings::translate_text("Replay", language));
+    const std::u16string s = host_font_text(*font, b3settings::translate_text(word_, language));
     float line = 0;
     for (const HostFontGlyph& g : font->glyphs) line = std::max(line, g.oy + g.h);
     const float size = line > 0 && font->scale_y > 0 ? kReplayPromptH / (line * font->scale_y) : 0.0f;
     const float gw = glyph_aspect_ * kReplayPromptGlyphH, gap = 5.0f;
-    const float tw = font->width(s, size), x_text = kReplayPromptRight - gw - gap - tw, top = kReplayPromptMid - 0.5f * kReplayPromptH;
+    const float tw = font->width(s, size), x_text = right_ - gw - gap - tw, top = kReplayPromptMid - 0.5f * kReplayPromptH;
     const float sx = font->scale_x * size, sy = font->scale_y * size;
     const float nu = float(tex->tw) / float(tex->w), nv = float(tex->th) / float(tex->h);
     if (!s.empty()) {
@@ -513,8 +659,8 @@ std::shared_ptr<const HostUi> ReplayPrompt::ui(const std::shared_ptr<const HostF
                 0xFF000000u | kRaceTimeText, font_path);
         }
     }
-    const float x0 = kReplayPromptRight - gw, y0 = kReplayPromptMid - 0.5f * kReplayPromptGlyphH;
-    add(x0, y0, kReplayPromptRight, y0 + kReplayPromptGlyphH, 0, 0, 1, 1, 0xFFFFFFFFu, glyph_path);
+    const float x0 = right_ - gw, y0 = kReplayPromptMid - 0.5f * kReplayPromptGlyphH;
+    add(x0, y0, right_, y0 + kReplayPromptGlyphH, 0, 0, 1, 1, 0xFFFFFFFFu, glyph_path);
     built_ = std::move(ui);
     return built_;
 }

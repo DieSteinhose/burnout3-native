@@ -163,9 +163,10 @@ using namespace b3gen_B3TrafficParam_00161590;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00161590(b3host::gp<void> a0, b3host::gp<void> a1, float a2, float a3, int a4) { return Insert__15CB3TrafficParamFP14CB3TrafficLaneff18ETrafficParamState(a0.cast<UnkStruct_00161590>(), a1.cast<UnkStruct_00161590_lane>(), ps2f(a2), ps2f(a3), a4); }
 static const bool b3reg_0_00161590 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00161590 *, UnkStruct_00161590_lane *, ps2f, ps2f, int) -> decltype(Insert__15CB3TrafficParamFP14CB3TrafficLaneff18ETrafficParamState(std::declval<UnkStruct_00161590 *>(), std::declval<UnkStruct_00161590_lane *>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<int>()))>(&Insert__15CB3TrafficParamFP14CB3TrafficLaneff18ETrafficParamState)), 0x00161590u);   // native2: callback address
+std::uint64_t b3direct_00161590(const void* a0_d, const void* a1_d, float a2, float a3, std::uint64_t a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a4 = b3host::detail::from_image<int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(Insert__15CB3TrafficParamFP14CB3TrafficLaneff18ETrafficParamState(a0.cast<UnkStruct_00161590>(), a1.cast<UnkStruct_00161590_lane>(), ps2f(a2), ps2f(a3), a4))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficParam_00161590[] = {
-    B3_NATIVE_ROW("Insert__15CB3TrafficParamFP14CB3TrafficLaneff18ETrafficParamState", 0x00161590u, 804u, b3gen_00161590, matched),
+    B3_NATIVE_ROW_D("Insert__15CB3TrafficParamFP14CB3TrafficLaneff18ETrafficParamState", 0x00161590u, 804u, b3gen_00161590, matched, b3direct_00161590, "PPFFI:I"),
 };

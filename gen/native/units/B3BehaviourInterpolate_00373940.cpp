@@ -26,9 +26,10 @@ using namespace b3gen_B3BehaviourInterpolate_00373940;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00373940(b3host::gp<void> a0) { return static_cast<float>(GetTimeElapsed__23CB3BehaviourInterpolateFv(a0.cast<UnkStruct_a166_bi>())); }
 static const bool b3reg_0_00373940 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a166_bi *) -> decltype(GetTimeElapsed__23CB3BehaviourInterpolateFv(std::declval<UnkStruct_a166_bi *>()))>(&GetTimeElapsed__23CB3BehaviourInterpolateFv)), 0x00373940u);   // native2: callback address
+float b3direct_00373940(const void* a0_d) { b3host::hp a0{a0_d}; return static_cast<float>(GetTimeElapsed__23CB3BehaviourInterpolateFv(a0.cast<UnkStruct_a166_bi>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourInterpolate_00373940[] = {
-    B3_NATIVE_ROW("GetTimeElapsed__23CB3BehaviourInterpolateFv", 0x00373940u, 84u, b3gen_00373940, matched),
+    B3_NATIVE_ROW_D("GetTimeElapsed__23CB3BehaviourInterpolateFv", 0x00373940u, 84u, b3gen_00373940, matched, b3direct_00373940, "P:F"),
 };

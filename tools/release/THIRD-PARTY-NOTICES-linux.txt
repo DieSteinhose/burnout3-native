@@ -7,7 +7,12 @@ SDL 3 (Simple DirectMedia Layer) @SDL_VERSION@ -- zlib license                  
   Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
 
 stb_truetype (Sean Barrett) -- public domain / MIT, either                               stb_truetype-LICENSE.txt
-  Linked into b3launcher (its text, drawn from the system's fonts).
+  Linked into b3launcher (its text, drawn from the system's fonts and the Japanese face below).
+
+Noto Sans JP (Adobe, Google) -- SIL Open Font License 1.1                                NotoSansJP-OFL.txt
+  fonts/NotoSansJP-JIS0208.otf: the launcher's Japanese text (a subset: the characters of JIS X 0208); the licence is
+  beside it too. From github.com/notofonts/noto-cjk, release Sans2.004.
+  Copyright 2014-2021 Adobe (http://www.adobe.com/). Noto is a trademark of Google Inc.
 
 dr_mp3, dr_flac, dr_wav (David Reid) -- public domain / MIT-0, either             dr_libs-LICENSE.txt
   minimp3 (lieff) inside dr_mp3 -- CC0                                                    minimp3-LICENSE.txt
@@ -24,6 +29,10 @@ libchdr (Romain Tisserand; MAME's CHD code by Aaron Giles) -- BSD 3-clause      
 Lua 5.4.9 (Lua.org, PUC-Rio) -- MIT license                                              Lua-LICENSE.txt
   Linked into native_play: the scripting language of script mods.
   Copyright (C) 1994-2026 Lua.org, PUC-Rio
+
+Monocypher 4.0.3 (Loup Vaillant and contributors) -- CC0 / BSD 2-clause, either       Monocypher-LICENSE.txt
+  Linked into native_play and the launcher: online play's encryption and signatures, the update check.
+  Copyright (c) 2017-2023 Loup Vaillant, 2017-2019 Michael Savage, 2017-2023 Fabio Scotoni
 
 GCC runtime libraries (libstdc++, libgcc) -- GPL 3 with the GCC Runtime Library          GCC-RUNTIME-LIBRARY-EXCEPTION.txt
   Exception, which allows them in programs under any license. Linked into native_play, libb3render.so and b3launcher.

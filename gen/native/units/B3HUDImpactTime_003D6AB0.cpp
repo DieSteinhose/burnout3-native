@@ -134,9 +134,10 @@ using namespace b3gen_B3HUDImpactTime_003D6AB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003D6AB0(b3host::gp<void> self, int a0, int a1, int a2) { return self.cast<b3gen_B3HUDImpactTime_003D6AB0::CB3HUDImpactTime>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2); }
+std::uint64_t b3direct_003D6AB0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3HUDImpactTime_003D6AB0::CB3HUDImpactTime>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDImpactTime_003D6AB0[] = {
-    B3_NATIVE_ROW("Prepare__16CB3HUDImpactTimeFi9EHUDAligni", 0x003D6AB0u, 240u, b3gen_003D6AB0, matched),
+    B3_NATIVE_ROW_D("Prepare__16CB3HUDImpactTimeFi9EHUDAligni", 0x003D6AB0u, 240u, b3gen_003D6AB0, matched, b3direct_003D6AB0, "GIII:I"),
 };

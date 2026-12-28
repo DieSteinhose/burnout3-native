@@ -134,9 +134,10 @@ using namespace b3gen_SetupCameraData__18CB3VehicleRendererFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002208E0(b3host::gp<void> self) { self.cast<b3gen_SetupCameraData__18CB3VehicleRendererFv::CB3VehicleRenderer>()->SetupCameraData(); }
+void b3direct_002208E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_SetupCameraData__18CB3VehicleRendererFv::CB3VehicleRenderer>()->SetupCameraData(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetupCameraData__18CB3VehicleRendererFv[] = {
-    B3_NATIVE_ROW("SetupCameraData__18CB3VehicleRendererFv", 0x002208E0u, 592u, b3gen_002208E0, nonmatching),
+    B3_NATIVE_ROW_D("SetupCameraData__18CB3VehicleRendererFv", 0x002208E0u, 592u, b3gen_002208E0, nonmatching, b3direct_002208E0, "G:V"),
 };

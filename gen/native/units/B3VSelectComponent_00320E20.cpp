@@ -36,14 +36,15 @@ using namespace b3gen_B3VSelectComponent_00320E20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00320E20(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { func_00320E20(a0.cast<CB3VSelectComponent>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>()); }
 static const bool b3reg_0_00320E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3VSelectComponent *, const CGtV2d &, const CGtV2d &, const CGtV2d &) -> decltype(func_00320E20(std::declval<CB3VSelectComponent *>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>()))>(&func_00320E20)), 0x00320E20u);   // native2: callback address
+void b3direct_00320E20(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; func_00320E20(a0.cast<CB3VSelectComponent>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3VSelectComponent_00320E20::CB3RoundedPanel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, unsigned int p3, unsigned int p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4))>(0x003A3190u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi
+inline auto b3gen_B3VSelectComponent_00320E20::CB3RoundedPanel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, unsigned int p3, unsigned int p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x003A3190u>::call(this, p0, p1, p2, p3, p4); }   // Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VSelectComponent_00320E20[] = {
-    B3_NATIVE_ROW("func_00320E20", 0x00320E20u, 140u, b3gen_00320E20, matched),
+    B3_NATIVE_ROW_D("func_00320E20", 0x00320E20u, 140u, b3gen_00320E20, matched, b3direct_00320E20, "PPPP:V"),
 };

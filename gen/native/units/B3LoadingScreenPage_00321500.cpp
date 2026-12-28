@@ -89,14 +89,15 @@ using namespace b3gen_B3LoadingScreenPage_00321500;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00321500(b3host::gp<void> a0) { func_00321500(a0.cast<CB3LoadingScreenPage>()); }
 static const bool b3reg_0_00321500 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3LoadingScreenPage *) -> decltype(func_00321500(std::declval<CB3LoadingScreenPage *>()))>(&func_00321500)), 0x00321500u);   // native2: callback address
+void b3direct_00321500(const void* a0_d) { b3host::hp a0{a0_d}; func_00321500(a0.cast<CB3LoadingScreenPage>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3BackgroundComponent::Prepare(EB3BackgroundType p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x0031D930u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__22CB3BackgroundComponentF17EB3BackgroundType
+inline auto CB3BackgroundComponent::Prepare(EB3BackgroundType p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x0031D930u>::call(this, p0); }   // Prepare__22CB3BackgroundComponentF17EB3BackgroundType
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3LoadingScreenPage_00321500[] = {
-    B3_NATIVE_ROW("func_00321500", 0x00321500u, 372u, b3gen_00321500, matched),
+    B3_NATIVE_ROW_D("func_00321500", 0x00321500u, 372u, b3gen_00321500, matched, b3direct_00321500, "P:V"),
 };

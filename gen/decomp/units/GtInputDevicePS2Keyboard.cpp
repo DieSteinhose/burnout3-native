@@ -24,3 +24,4 @@ bool CGtInputDevicePS2Keyboard::IsControlPressed(EGtVirtualKeyCodes p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00303FC0(b3host::gp<void> self, int a0) { return self.cast<CGtInputDevicePS2Keyboard>()->IsControlPressed(static_cast<EGtVirtualKeyCodes>(a0)); }
+std::uint64_t b3direct_00303FC0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CGtInputDevicePS2Keyboard>()->IsControlPressed(static_cast<EGtVirtualKeyCodes>(a0)))); }

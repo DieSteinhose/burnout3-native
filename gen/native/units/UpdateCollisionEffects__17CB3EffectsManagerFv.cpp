@@ -170,12 +170,12 @@ b3host::GuestLocal<UnkStruct_UCE_v3> b3_esc_vec(b3host::copy_init, *b3host::pcas
                     }
                     case 7:
                         if (b->field_2BA == 0) {
-                            WheelImpact__20CB3SoundCrashManagerFbQ29GtMathPs26CGtV3df(&D_01E78510, true, b3host::pcast<char>(b->field_204) + 0x30, b->field_194);
+                            b3host::Seq{b->field_194, b3host::pcast<char>(b->field_204) + 0x30, &D_01E78510}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_0) -> decltype(auto) { return WheelImpact__20CB3SoundCrashManagerFbQ29GtMathPs26CGtV3df(static_cast<decltype(b3o0_0)&&>(b3o0_0), true, static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3)); });
                         } else {
                             if (b->field_2BA == 2) {
                                 PayLoadImpact__20CB3SoundCrashManagerFbP18CB3BodyPartPhysicsf(&D_01E78510, true, b, b->field_194);
                             } else {
-                                BodyPartImpact__20CB3SoundCrashManagerFb17EVehicleFlyingBitQ29GtMathPs26CGtV3df(&D_01E78510, true, b->field_2B8, b3host::pcast<char>(b->field_204) + 0x30, b->field_194);
+                                b3host::Seq{b->field_194, b3host::pcast<char>(b->field_204) + 0x30, b->field_2B8, &D_01E78510}([&](auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_0) -> decltype(auto) { return BodyPartImpact__20CB3SoundCrashManagerFb17EVehicleFlyingBitQ29GtMathPs26CGtV3df(static_cast<decltype(b3o1_0)&&>(b3o1_0), true, static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4)); });
                             }
                             UpdateBodyPartWorldCollisionEffects__17CB3EffectsManagerFP19CB3TrailEmitterDataP16CB3CollidingBody(this, b3host::pcast<char>(b) + 0x270, b);
                         }
@@ -205,9 +205,10 @@ using namespace b3gen_UpdateCollisionEffects__17CB3EffectsManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0025CA50(b3host::gp<void> self) { self.cast<b3gen_UpdateCollisionEffects__17CB3EffectsManagerFv::CB3EffectsManager>()->UpdateCollisionEffects(); }
+void b3direct_0025CA50(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateCollisionEffects__17CB3EffectsManagerFv::CB3EffectsManager>()->UpdateCollisionEffects(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateCollisionEffects__17CB3EffectsManagerFv[] = {
-    B3_NATIVE_ROW("UpdateCollisionEffects__17CB3EffectsManagerFv", 0x0025CA50u, 780u, b3gen_0025CA50, nonmatching),
+    B3_NATIVE_ROW_D("UpdateCollisionEffects__17CB3EffectsManagerFv", 0x0025CA50u, 780u, b3gen_0025CA50, nonmatching, b3direct_0025CA50, "G:V"),
 };

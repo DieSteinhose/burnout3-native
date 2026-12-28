@@ -40,3 +40,4 @@ using namespace b3gen_vibuf_00325E10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00325E10(b3host::gp<void> a0) { return viBufDelete(a0.cast<UnkStruct_c0>()); }
 static const bool b3reg_0_00325E10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_c0 *) -> decltype(viBufDelete(std::declval<UnkStruct_c0 *>()))>(&viBufDelete)), 0x00325E10u);   // native2: callback address
+std::uint64_t b3direct_00325E10(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(viBufDelete(a0.cast<UnkStruct_c0>()))); }

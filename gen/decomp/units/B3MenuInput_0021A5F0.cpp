@@ -119,3 +119,4 @@ using namespace b3gen_B3MenuInput_0021A5F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021A5F0(b3host::gp<void> a0, float a1, b3host::gp<void> a2) { Update__12CB3MenuInputFfP20CB3ControllerMapping(a0.cast<UnkStruct_0021A5F0>(), ps2f(a1), a2.cast<void>()); }
 static const bool b3reg_0_0021A5F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0021A5F0 *, ps2f, void *) -> decltype(Update__12CB3MenuInputFfP20CB3ControllerMapping(std::declval<UnkStruct_0021A5F0 *>(), std::declval<ps2f>(), std::declval<void *>()))>(&Update__12CB3MenuInputFfP20CB3ControllerMapping)), 0x0021A5F0u);   // native2: callback address
+void b3direct_0021A5F0(const void* a0_d, float a1, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a2{a2_d}; Update__12CB3MenuInputFfP20CB3ControllerMapping(a0.cast<UnkStruct_0021A5F0>(), ps2f(a1), a2.cast<void>()); }

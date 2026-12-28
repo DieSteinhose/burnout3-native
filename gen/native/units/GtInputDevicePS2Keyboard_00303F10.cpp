@@ -54,9 +54,10 @@ using namespace b3gen_GtInputDevicePS2Keyboard_00303F10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned char b3gen_00303F10(b3host::gp<void> self) { return self.cast<b3gen_GtInputDevicePS2Keyboard_00303F10::CGtInputDevicePS2Keyboard>()->GetLEDState(); }
+std::uint64_t b3direct_00303F10(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<b3gen_GtInputDevicePS2Keyboard_00303F10::CGtInputDevicePS2Keyboard>()->GetLEDState())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputDevicePS2Keyboard_00303F10[] = {
-    B3_NATIVE_ROW("GetLEDState__25CGtInputDevicePS2KeyboardFv", 0x00303F10u, 172u, b3gen_00303F10, matched),
+    B3_NATIVE_ROW_D("GetLEDState__25CGtInputDevicePS2KeyboardFv", 0x00303F10u, 172u, b3gen_00303F10, matched, b3direct_00303F10, "G:I"),
 };

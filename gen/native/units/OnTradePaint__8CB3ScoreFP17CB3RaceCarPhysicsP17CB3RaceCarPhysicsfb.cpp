@@ -125,14 +125,15 @@ using namespace b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarP
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00155910(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, float a2, bool a3) { return self.cast<b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb::CB3Score>()->OnTradePaint(a0.cast<CB3RaceCarPhysics>(), a1.cast<CB3RaceCarPhysics>(), ps2f(a2), a3); }
+std::uint64_t b3direct_00155910(const void* self_d, const void* a0_d, const void* a1_d, float a2, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const bool a3 = b3host::detail::from_image<bool>(a3_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb::CB3Score>()->OnTradePaint(a0.cast<CB3RaceCarPhysics>(), a1.cast<CB3RaceCarPhysics>(), ps2f(a2), a3))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb::CB3Score::CalculateSlamType(b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb::CB3RaceCarPhysics* p0, b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb::CB3RaceCarPhysics* p1, b3host::ps2f p2) -> decltype(CalculateSlamType(p0, p1, p2)) { return b3host::call_guest<decltype(CalculateSlamType(p0, p1, p2))>(0x00156320u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CalculateSlamType__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsf
+inline auto b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb::CB3Score::CalculateSlamType(b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb::CB3RaceCarPhysics* p0, b3gen_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb::CB3RaceCarPhysics* p1, b3host::ps2f p2) -> decltype(CalculateSlamType(p0, p1, p2)) { return b3host::guest_fn<decltype(CalculateSlamType(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00156320u>::call(this, p0, p1, p2); }   // CalculateSlamType__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb[] = {
-    B3_NATIVE_ROW("OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb", 0x00155910u, 300u, b3gen_00155910, nonmatching),
+    B3_NATIVE_ROW_D("OnTradePaint__8CB3ScoreFP17CB3RaceCarPhysicsP17CB3RaceCarPhysicsfb", 0x00155910u, 300u, b3gen_00155910, nonmatching, b3direct_00155910, "PPPFI:I"),
 };

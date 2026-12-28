@@ -148,15 +148,16 @@ using namespace b3gen_B3NetworkManager_00271730;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00271730(b3host::gp<void> self) { self.cast<b3gen_B3NetworkManager_00271730::CB3NetworkManager>()->Construct(); }
+void b3direct_00271730(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3NetworkManager_00271730::CB3NetworkManager>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3NetworkManager_00271730::UnkStruct_271730_obj::vfunc_8(int p0) -> decltype(vfunc_8(p0)) { return b3host::vcall_this<decltype(vfunc_8(p0))>(this, offsetof(b3gen_B3NetworkManager_00271730::UnkStruct_271730_obj, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x8
-inline auto b3gen_B3NetworkManager_00271730::UnkStruct_271730_obj::vfunc_90(void* p0, void* p1) -> decltype(vfunc_90(p0, p1)) { return b3host::vcall_this<decltype(vfunc_90(p0, p1))>(this, offsetof(b3gen_B3NetworkManager_00271730::UnkStruct_271730_obj, b3_vptr), 0x90u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x90
+inline auto b3gen_B3NetworkManager_00271730::UnkStruct_271730_obj::vfunc_8(int p0) -> decltype(vfunc_8(p0)) { return b3host::vcall_direct<decltype(vfunc_8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3NetworkManager_00271730::UnkStruct_271730_obj, b3_vptr), 0x8u, p0); }   // T13 virtual, slot 0x8
+inline auto b3gen_B3NetworkManager_00271730::UnkStruct_271730_obj::vfunc_90(void* p0, void* p1) -> decltype(vfunc_90(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_90(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3NetworkManager_00271730::UnkStruct_271730_obj, b3_vptr), 0x90u, p0, p1); }   // T13 virtual, slot 0x90
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager_00271730[] = {
-    B3_NATIVE_ROW("Construct__17CB3NetworkManagerFv", 0x00271730u, 468u, b3gen_00271730, matched),
+    B3_NATIVE_ROW_D("Construct__17CB3NetworkManagerFv", 0x00271730u, 468u, b3gen_00271730, matched, b3direct_00271730, "G:V"),
 };

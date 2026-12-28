@@ -30,14 +30,15 @@ using namespace b3gen_func_00392530;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00392530(b3host::gp<void> a0) { func_00392530(a0.cast<CB3StageLogic>()); }
 static const bool b3reg_0_00392530 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3StageLogic *) -> decltype(func_00392530(std::declval<CB3StageLogic *>()))>(&func_00392530)), 0x00392530u);   // native2: callback address
+void b3direct_00392530(const void* a0_d) { b3host::hp a0{a0_d}; func_00392530(a0.cast<CB3StageLogic>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3StageLogic::OnWorldPrepared() -> decltype(OnWorldPrepared()) { return b3host::call_guest<decltype(OnWorldPrepared())>(0x00395970u, b3host::ptr_arg(this)); }   // OnWorldPrepared__13CB3StageLogicFv
+inline auto CB3StageLogic::OnWorldPrepared() -> decltype(OnWorldPrepared()) { return b3host::guest_fn<decltype(OnWorldPrepared())(decltype(this)), 0x00395970u>::call(this); }   // OnWorldPrepared__13CB3StageLogicFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00392530[] = {
-    B3_NATIVE_ROW("func_00392530", 0x00392530u, 76u, b3gen_00392530, matched),
+    B3_NATIVE_ROW_D("func_00392530", 0x00392530u, 76u, b3gen_00392530, matched, b3direct_00392530, "P:V"),
 };

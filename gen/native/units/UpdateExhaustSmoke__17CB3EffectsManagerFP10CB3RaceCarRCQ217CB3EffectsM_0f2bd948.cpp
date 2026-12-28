@@ -98,9 +98,10 @@ using namespace b3gen_UpdateExhaustSmoke__17CB3EffectsManagerFP10CB3RaceCarRCQ21
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00260210(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_UpdateExhaustSmoke__17CB3EffectsManagerFP10CB3RaceCarRCQ217CB3EffectsM_0f2bd948::CB3EffectsManager>()->UpdateExhaustSmoke(a0.cast<CB3RaceCar>(), *a1.cast<const CB3EffectsManager::CLighting>()); }
+void b3direct_00260210(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_UpdateExhaustSmoke__17CB3EffectsManagerFP10CB3RaceCarRCQ217CB3EffectsM_0f2bd948::CB3EffectsManager>()->UpdateExhaustSmoke(a0.cast<CB3RaceCar>(), *a1.cast<const CB3EffectsManager::CLighting>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateExhaustSmoke__17CB3EffectsManagerFP10CB3RaceCarRCQ217CB3EffectsM_0f2bd948[] = {
-    B3_NATIVE_ROW("UpdateExhaustSmoke__17CB3EffectsManagerFP10CB3RaceCarRCQ217CB3EffectsManager9CLighting", 0x00260210u, 468u, b3gen_00260210, nonmatching),
+    B3_NATIVE_ROW_D("UpdateExhaustSmoke__17CB3EffectsManagerFP10CB3RaceCarRCQ217CB3EffectsManager9CLighting", 0x00260210u, 468u, b3gen_00260210, nonmatching, b3direct_00260210, "GPG:V"),
 };

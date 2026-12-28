@@ -43,4 +43,6 @@ void CGtSoundListener::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003849F0(b3host::gp<void> self) { self.cast<CGtSoundListener>()->Construct(); }
+void b3direct_003849F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundListener>()->Construct(); }
 void b3gen_00384970(b3host::gp<void> self) { self.cast<CGtSoundListener>()->Release(); }
+void b3direct_00384970(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundListener>()->Release(); }

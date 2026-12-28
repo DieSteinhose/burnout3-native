@@ -51,9 +51,10 @@ using namespace b3gen_GtSoundListener_00384650;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00384650(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_GtSoundListener_00384650::CGtSoundListener>()->SetUp(*a0.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_00384650(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_GtSoundListener_00384650::CGtSoundListener>()->SetUp(*a0.cast<::GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundListener_00384650[] = {
-    B3_NATIVE_ROW("SetUp__16CGtSoundListenerFQ29GtMathPs26CGtV3d", 0x00384650u, 172u, b3gen_00384650, matched),
+    B3_NATIVE_ROW_D("SetUp__16CGtSoundListenerFQ29GtMathPs26CGtV3d", 0x00384650u, 172u, b3gen_00384650, matched, b3direct_00384650, "GP:V"),
 };

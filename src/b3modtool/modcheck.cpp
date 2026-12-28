@@ -271,8 +271,9 @@ bool verify_mod(const std::string& mod, const std::string& game, VerifyReport& r
             b3asset::HdKey k;
             const std::size_t s = f.rel.rfind('/');
             const std::string name = f.rel.substr(s + 1);
-            if (u.size() > 4 && u.compare(u.size() - 4, 4, ".DDS") == 0 && b3asset::parse_hd_name(name, k)) ++rep.textures;
-            else rep.notes.push_back(f.rel + ": not a replacement texture (<hash>-<hash>-<bits>.dds): the renderer skips it");
+            // (R51: .dds or .png, as the renderer reads a pack: HdPack::add)
+            if (u.size() > 4 && (u.compare(u.size() - 4, 4, ".DDS") == 0 || u.compare(u.size() - 4, 4, ".PNG") == 0) && b3asset::parse_hd_name(name, k)) ++rep.textures;
+            else rep.notes.push_back(f.rel + ": not a replacement texture (<hash>-<hash>-<bits>.dds or .png): the renderer skips it");
             continue;
         }
         if (root.empty() || f.rel.size() <= root.size() + 1 || f.rel.compare(0, root.size(), root) != 0 || f.rel[root.size()] != '/') continue;

@@ -329,11 +329,12 @@ using namespace b3gen_B3World_0019A950;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0019A950(b3host::gp<void> a0) { return func_0019A950(a0.cast<UnkStruct_WP_self>()); }
 static const bool b3reg_0_0019A950 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_WP_self *) -> decltype(func_0019A950(std::declval<UnkStruct_WP_self *>()))>(&func_0019A950)), 0x0019A950u);   // native2: callback address
+std::uint64_t b3direct_0019A950(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0019A950(a0.cast<UnkStruct_WP_self>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3World_0019A950::UnkStruct_WP_vt::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3World_0019A950::UnkStruct_WP_vt, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3World_0019A950::UnkStruct_WP_vt::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_this<decltype(vfunc_10())>(this, offsetof(b3gen_B3World_0019A950::UnkStruct_WP_vt, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
-inline auto b3gen_B3World_0019A950::UnkStruct_WP_vt::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_B3World_0019A950::UnkStruct_WP_vt, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
-inline auto b3gen_B3World_0019A950::UnkStruct_WP_vcar::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_this<decltype(vfunc_8())>(this, offsetof(b3gen_B3World_0019A950::UnkStruct_WP_vcar, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
+inline auto b3gen_B3World_0019A950::UnkStruct_WP_vt::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3World_0019A950::UnkStruct_WP_vt, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3World_0019A950::UnkStruct_WP_vt::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_direct<decltype(vfunc_10()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3World_0019A950::UnkStruct_WP_vt, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
+inline auto b3gen_B3World_0019A950::UnkStruct_WP_vt::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3World_0019A950::UnkStruct_WP_vt, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3World_0019A950::UnkStruct_WP_vcar::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_direct<decltype(vfunc_8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3World_0019A950::UnkStruct_WP_vcar, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8

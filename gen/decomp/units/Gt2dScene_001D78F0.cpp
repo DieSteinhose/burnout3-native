@@ -27,8 +27,9 @@ void CGt2dScene::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D78F0(b3host::gp<void> self) { self.cast<CGt2dScene>()->Prepare(); }
+void b3direct_001D78F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGt2dScene>()->Prepare(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrameHierarchy::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x001D4F90u, b3host::ptr_arg(this)); }   // Prepare__19CGt2dFrameHierarchyFv
+inline auto CGt2dFrameHierarchy::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x001D4F90u>::call(this); }   // Prepare__19CGt2dFrameHierarchyFv

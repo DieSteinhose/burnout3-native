@@ -114,7 +114,8 @@ TEST(native_watch_path_to_records) {
                     const std::uint32_t kind = le32(p + q), len = le32(p + q + 4);
                     if (kind == 1) begin_event = true;
                     if (kind == 10 && len == 64) object_event = le32(p + q + 8) == 0x001D5FB0u && le32(p + q + 12) == 0x00320000u;
-                    if (kind == 3 && len == 16) tex_event = le32(p + q + 8) == 0x00300000u && le32(p + q + 12) == 7 && le32(p + q + 16) == 0x55u;
+                    // (perfhud: 24 bytes -- texture, palette, +0x8C, flush, then where its TEX0 lands: batch, quadword)
+                    if (kind == 3 && len == 24) tex_event = le32(p + q + 8) == 0x00300000u && le32(p + q + 12) == 7 && le32(p + q + 16) == 0x55u;
                     q += 8 + ((len + 3) & ~3u);
                 }
             }

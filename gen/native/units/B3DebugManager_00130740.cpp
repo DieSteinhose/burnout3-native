@@ -19,9 +19,10 @@ using namespace b3gen_B3DebugManager_00130740;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00130740(b3host::gp<void> a0, u_long128 a1) { return b3host::gp<void>(__ct__Q29GtMathPs26CGtV4dF1(a0.cast<CGtV4d>(), a1)); }
 static const bool b3reg_0_00130740 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV4d *, u_long128) -> decltype(__ct__Q29GtMathPs26CGtV4dF1(std::declval<CGtV4d *>(), std::declval<u_long128>()))>(&__ct__Q29GtMathPs26CGtV4dF1)), 0x00130740u);   // native2: callback address
+const void* b3direct_00130740(const void* a0_d, u_long128 a1) { b3host::hp a0{a0_d}; return b3host::hptr(__ct__Q29GtMathPs26CGtV4dF1(a0.cast<CGtV4d>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DebugManager_00130740[] = {
-    B3_NATIVE_ROW("__ct__Q29GtMathPs26CGtV4dF1", 0x00130740u, 12u, b3gen_00130740, matched),
+    B3_NATIVE_ROW_D("__ct__Q29GtMathPs26CGtV4dF1", 0x00130740u, 12u, b3gen_00130740, matched, b3direct_00130740, "GQ:P"),
 };

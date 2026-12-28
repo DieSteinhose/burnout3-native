@@ -65,9 +65,10 @@ using namespace b3gen_ClipEdgesByPlane__20CB3ConvexHullCollideFPQ29GtMathPs26CGt
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002B78A0(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, b3host::gp<void> a3) { return CB3ConvexHullCollide::ClipEdgesByPlane(a0.cast<CGtV3d>(), a1.cast<CGtV3d>(), a2, *a3.cast<::GtMathPs2::CGtPlane>()); }
 static const bool b3reg_0_002B78A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV3d *, CGtV3d *, unsigned int, CGtPlane) -> decltype(CB3ConvexHullCollide::ClipEdgesByPlane(std::declval<CGtV3d *>(), std::declval<CGtV3d *>(), std::declval<unsigned int>(), std::declval<CGtPlane>()))>(&CB3ConvexHullCollide::ClipEdgesByPlane)), 0x002B78A0u);   // native2: callback address
+std::uint64_t b3direct_002B78A0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(CB3ConvexHullCollide::ClipEdgesByPlane(a0.cast<CGtV3d>(), a1.cast<CGtV3d>(), a2, *a3.cast<::GtMathPs2::CGtPlane>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ClipEdgesByPlane__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV3dPQ29GtMat_160cffa8[] = {
-    B3_NATIVE_ROW("ClipEdgesByPlane__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dUiQ29GtMathPs28CGtPlane", 0x002B78A0u, 344u, b3gen_002B78A0, nonmatching),
+    B3_NATIVE_ROW_D("ClipEdgesByPlane__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dUiQ29GtMathPs28CGtPlane", 0x002B78A0u, 344u, b3gen_002B78A0, nonmatching, b3direct_002B78A0, "PPIP:I"),
 };

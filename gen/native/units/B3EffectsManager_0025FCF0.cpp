@@ -73,9 +73,10 @@ using namespace b3gen_B3EffectsManager_0025FCF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0025FCF0(b3host::gp<void> self, b3host::gp<void> a0, float a1, b3host::gp<void> a2) { self.cast<b3gen_B3EffectsManager_0025FCF0::CB3EffectsManager>()->DoVehicleSteam(a0.cast<CB3VehiclePhysics>(), ps2f(a1), *a2.cast<const CB3EffectsManager::CLighting>()); }
+void b3direct_0025FCF0(const void* self_d, const void* a0_d, float a1, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a2{a2_d}; self.cast<b3gen_B3EffectsManager_0025FCF0::CB3EffectsManager>()->DoVehicleSteam(a0.cast<CB3VehiclePhysics>(), ps2f(a1), *a2.cast<const CB3EffectsManager::CLighting>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EffectsManager_0025FCF0[] = {
-    B3_NATIVE_ROW("DoVehicleSteam__17CB3EffectsManagerFP17CB3VehiclePhysicsfRCQ217CB3EffectsManager9CLighting", 0x0025FCF0u, 372u, b3gen_0025FCF0, matched),
+    B3_NATIVE_ROW_D("DoVehicleSteam__17CB3EffectsManagerFP17CB3VehiclePhysicsfRCQ217CB3EffectsManager9CLighting", 0x0025FCF0u, 372u, b3gen_0025FCF0, matched, b3direct_0025FCF0, "GPFP:V"),
 };

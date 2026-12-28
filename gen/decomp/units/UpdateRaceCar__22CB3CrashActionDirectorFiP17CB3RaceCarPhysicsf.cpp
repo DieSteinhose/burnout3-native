@@ -167,8 +167,9 @@ using namespace b3gen_UpdateRaceCar__22CB3CrashActionDirectorFiP17CB3RaceCarPhys
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B20D0(b3host::gp<void> self, int a0, b3host::gp<void> a1, float a2) { self.cast<b3gen_UpdateRaceCar__22CB3CrashActionDirectorFiP17CB3RaceCarPhysicsf::CB3CrashActionDirector>()->UpdateRaceCar(a0, a1.cast<CB3RaceCarPhysics>(), ps2f(a2)); }
+void b3direct_001B20D0(const void* self_d, std::uint64_t a0_d, const void* a1_d, float a2) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<b3gen_UpdateRaceCar__22CB3CrashActionDirectorFiP17CB3RaceCarPhysicsf::CB3CrashActionDirector>()->UpdateRaceCar(a0, a1.cast<CB3RaceCarPhysics>(), ps2f(a2)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateRaceCar__22CB3CrashActionDirectorFiP17CB3RaceCarPhysicsf::CB3VehicleDeform::UpdateFlyingBits() -> decltype(UpdateFlyingBits()) { return b3host::call_guest<decltype(UpdateFlyingBits())>(0x003E1F80u, b3host::ptr_arg(this)); }   // UpdateFlyingBits__16CB3VehicleDeformFv
+inline auto b3gen_UpdateRaceCar__22CB3CrashActionDirectorFiP17CB3RaceCarPhysicsf::CB3VehicleDeform::UpdateFlyingBits() -> decltype(UpdateFlyingBits()) { return b3host::guest_fn<decltype(UpdateFlyingBits())(decltype(this)), 0x003E1F80u>::call(this); }   // UpdateFlyingBits__16CB3VehicleDeformFv

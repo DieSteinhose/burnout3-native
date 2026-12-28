@@ -66,3 +66,4 @@ using namespace b3gen_GetNearestListener__23CGtSoundListenerManagerCFQ29GtMathPs
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00384A60(b3host::gp<void> self, b3host::gp<void> a0) { return b3host::gp<void>(self.cast<const b3gen_GetNearestListener__23CGtSoundListenerManagerCFQ29GtMathPs26CGtV3d::CGtSoundListenerManager>()->GetNearestListener(*a0.cast<::GtMathPs2::CGtV3d>())); }
+const void* b3direct_00384A60(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::hptr(self.cast<const b3gen_GetNearestListener__23CGtSoundListenerManagerCFQ29GtMathPs26CGtV3d::CGtSoundListenerManager>()->GetNearestListener(*a0.cast<::GtMathPs2::CGtV3d>())); }

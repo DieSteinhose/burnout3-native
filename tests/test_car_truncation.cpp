@@ -90,7 +90,7 @@ TEST(older_vehicle_versions_read) {
         b3asset::Model m;
         why.clear();
         CHECK(b3asset::read_car(Bytes{f.data(), f.size()}, {}, gs, m, &why));
-        CHECK(m.vertices.size() == m17.vertices.size() && m.indices == m17.indices && m.stats["version"] == int(v));
+        CHECK(m.vertices.size() == m17.vertices.size() && m.indices == m17.indices && m.stats["version"] == static_cast<unsigned long>(v));
         CarFile car;
         CHECK(car_read(f, car, &why) && car.meshes.size() == 1);
         CHECK(!b3asset::car_atlas_triangles(Bytes{f.data(), f.size()}).empty());

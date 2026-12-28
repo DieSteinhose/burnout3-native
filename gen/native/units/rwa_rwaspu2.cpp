@@ -49,9 +49,10 @@ using namespace b3gen_rwa_rwaspu2;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002B0750() { return RwaSPU2RegisterUsingInterface(); }
 static const bool b3reg_0_002B0750 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSPU2RegisterUsingInterface())>(&RwaSPU2RegisterUsingInterface)), 0x002B0750u);   // native2: callback address
+std::uint64_t b3direct_002B0750() { return b3host::detail::image_of<int>(static_cast<int>(RwaSPU2RegisterUsingInterface())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaspu2[] = {
-    B3_NATIVE_ROW("RwaSPU2RegisterUsingInterface", 0x002B0750u, 172u, b3gen_002B0750, rwa),
+    B3_NATIVE_ROW_D("RwaSPU2RegisterUsingInterface", 0x002B0750u, 172u, b3gen_002B0750, rwa, b3direct_002B0750, ":I"),
 };

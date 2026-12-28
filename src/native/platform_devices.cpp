@@ -149,7 +149,8 @@ void cd_mmode(const CallArgs& a, CallResult& r) {
 // int sceCdDiskReady(int mode) 0x11F6F0: the disc is in and readable
 void cd_disk_ready(const CallArgs& a, CallResult& r) {
     const std::int32_t mode = s32(a, 0);
-    if (mode != 0) stub_unexpected("sceCdDiskReady", "mode " + std::to_string(mode));
+    // mode 1 (the non-blocking check: CB3NetworkManager's DNAS module load, func_0026C480, online 0b) answers as mode 0 does
+    if (mode != 0 && mode != 1) stub_unexpected("sceCdDiskReady", "mode " + std::to_string(mode));
     cd_sem_init();
     charge({kPollSema, kSifInitRpc});
     if (!g_cd.ready_bound) {

@@ -93,24 +93,30 @@ using namespace b3gen_rw_baerr;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_001D8A80(b3host::gp<void> a0) { return b3host::gp<void>(RwErrorSet(a0.cast<UnkStruct_RwErrorSet>())); }
 static const bool b3reg_0_001D8A80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwErrorSet *) -> decltype(RwErrorSet(std::declval<UnkStruct_RwErrorSet *>()))>(&RwErrorSet)), 0x001D8A80u);   // native2: callback address
+const void* b3direct_001D8A80(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(RwErrorSet(a0.cast<UnkStruct_RwErrorSet>())); }
 int b3gen_001D89B8(int a0) { return _rwerror(a0); }
 static const bool b3reg_0_001D89B8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(_rwerror(std::declval<int>()))>(&_rwerror)), 0x001D89B8u);   // native2: callback address
+std::uint64_t b3direct_001D89B8(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(_rwerror(a0))); }
 b3host::gp<void> b3gen_001D8988(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(func_001D8988(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001D8988 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(func_001D8988(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&func_001D8988)), 0x001D8988u);   // native2: callback address
+const void* b3direct_001D8988(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(func_001D8988(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001D89A0(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(func_001D89A0(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001D89A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(func_001D89A0(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&func_001D89A0)), 0x001D89A0u);   // native2: callback address
+const void* b3direct_001D89A0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(func_001D89A0(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001D89F8(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(func_001D89F8(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001D89F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(func_001D89F8(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&func_001D89F8)), 0x001D89F8u);   // native2: callback address
+const void* b3direct_001D89F8(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(func_001D89F8(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001D8A28(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(func_001D8A28(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001D8A28 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(func_001D8A28(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&func_001D8A28)), 0x001D8A28u);   // native2: callback address
+const void* b3direct_001D8A28(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(func_001D8A28(a0.cast<void>(), a1, a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_baerr[] = {
-    B3_NATIVE_ROW("RwErrorSet", 0x001D8A80u, 100u, b3gen_001D8A80, rw),
-    B3_NATIVE_ROW("_rwerror", 0x001D89B8u, 60u, b3gen_001D89B8, rw),
-    B3_NATIVE_ROW("func_001D8988", 0x001D8988u, 20u, b3gen_001D8988, rw),
-    B3_NATIVE_ROW("func_001D89A0", 0x001D89A0u, 20u, b3gen_001D89A0, rw),
-    B3_NATIVE_ROW("func_001D89F8", 0x001D89F8u, 48u, b3gen_001D89F8, rw),
-    B3_NATIVE_ROW("func_001D8A28", 0x001D8A28u, 20u, b3gen_001D8A28, rw),
+    B3_NATIVE_ROW_D("RwErrorSet", 0x001D8A80u, 100u, b3gen_001D8A80, rw, b3direct_001D8A80, "G:P"),
+    B3_NATIVE_ROW_D("_rwerror", 0x001D89B8u, 60u, b3gen_001D89B8, rw, b3direct_001D89B8, "I:I"),
+    B3_NATIVE_ROW_D("func_001D8988", 0x001D8988u, 20u, b3gen_001D8988, rw, b3direct_001D8988, "GII:P"),
+    B3_NATIVE_ROW_D("func_001D89A0", 0x001D89A0u, 20u, b3gen_001D89A0, rw, b3direct_001D89A0, "GII:P"),
+    B3_NATIVE_ROW_D("func_001D89F8", 0x001D89F8u, 48u, b3gen_001D89F8, rw, b3direct_001D89F8, "GII:P"),
+    B3_NATIVE_ROW_D("func_001D8A28", 0x001D8A28u, 20u, b3gen_001D8A28, rw, b3direct_001D8A28, "GII:P"),
 };

@@ -106,7 +106,7 @@ void CB3PhysicsManager::RemoveTrafficVehicle(CB3TrafficVehicle* p0)
                     UnkStruct_001B84A0_obj * t2 = (b3host::pcast<UnkStruct_001B84A0_ent>((b3host::pcast<char>(field_70) + idx * 48)))->field_C;
                     unsigned int t7 = 48 * idx;
                     unsigned char t3 = t2->field_2429;
-                    char * t9 = b3host::pcast<char>(field_70) - -(t7);
+                    char * t9 = b3host::pcast<char>(field_70) + t7;   /* decomp2host T47: retail's addu (0x1B85B8): field_70 + 48 * idx, not wrapped below it */
                     D_00539D7C.field_0[t3].field_0 = (b3host::pcast<UnkStruct_001B84A0_ent>(((t9))));
                 }
             }
@@ -122,14 +122,15 @@ using namespace b3gen_B3PhysicsManager_001B84A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B84A0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3PhysicsManager_001B84A0::CB3PhysicsManager>()->RemoveTrafficVehicle(a0.cast<CB3TrafficVehicle>()); }
+void b3direct_001B84A0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3PhysicsManager_001B84A0::CB3PhysicsManager>()->RemoveTrafficVehicle(a0.cast<CB3TrafficVehicle>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PhysicsManager_001B84A0::CB3PhysicsManager::ExtractActiveBody(int p0) -> decltype(ExtractActiveBody(p0)) { return b3host::call_guest<decltype(ExtractActiveBody(p0))>(0x001B7C00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ExtractActiveBody__17CB3PhysicsManagerFi
+inline auto b3gen_B3PhysicsManager_001B84A0::CB3PhysicsManager::ExtractActiveBody(int p0) -> decltype(ExtractActiveBody(p0)) { return b3host::guest_fn<decltype(ExtractActiveBody(p0))(decltype(this), decltype(p0)), 0x001B7C00u>::call(this, p0); }   // ExtractActiveBody__17CB3PhysicsManagerFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManager_001B84A0[] = {
-    B3_NATIVE_ROW("RemoveTrafficVehicle__17CB3PhysicsManagerFP17CB3TrafficVehicle", 0x001B84A0u, 324u, b3gen_001B84A0, matched),
+    B3_NATIVE_ROW_D("RemoveTrafficVehicle__17CB3PhysicsManagerFP17CB3TrafficVehicle", 0x001B84A0u, 324u, b3gen_001B84A0, matched, b3direct_001B84A0, "GG:V"),
 };

@@ -49,9 +49,10 @@ using namespace b3gen_B3TextureCollectionPS2_00378EA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00378EA0(b3host::gp<void> self) { self.cast<b3gen_B3TextureCollectionPS2_00378EA0::CB3TextureCollectionPS2>()->Upload(); }
+void b3direct_00378EA0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TextureCollectionPS2_00378EA0::CB3TextureCollectionPS2>()->Upload(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TextureCollectionPS2_00378EA0::CGtTextureCache::AccessTexture(b3gen_B3TextureCollectionPS2_00378EA0::CGtTexture* p0, b3host::ps2f p1, b3gen_B3TextureCollectionPS2_00378EA0::EGtTextureCachePS2_FilterMode p2, bool p3, bool p4) -> decltype(AccessTexture(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(AccessTexture(p0, p1, p2, p3, p4))>(0x00221A70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb
-inline auto b3gen_B3TextureCollectionPS2_00378EA0::CGtTextureCache::ForceBufferSwap() -> decltype(ForceBufferSwap()) { return b3host::call_guest<decltype(ForceBufferSwap())>(0x00221580u, b3host::ptr_arg(this)); }   // ForceBufferSwap__15CGtTextureCacheFv
+inline auto b3gen_B3TextureCollectionPS2_00378EA0::CGtTextureCache::AccessTexture(b3gen_B3TextureCollectionPS2_00378EA0::CGtTexture* p0, b3host::ps2f p1, b3gen_B3TextureCollectionPS2_00378EA0::EGtTextureCachePS2_FilterMode p2, bool p3, bool p4) -> decltype(AccessTexture(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(AccessTexture(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00221A70u>::call(this, p0, p1, p2, p3, p4); }   // AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb
+inline auto b3gen_B3TextureCollectionPS2_00378EA0::CGtTextureCache::ForceBufferSwap() -> decltype(ForceBufferSwap()) { return b3host::guest_fn<decltype(ForceBufferSwap())(decltype(this)), 0x00221580u>::call(this); }   // ForceBufferSwap__15CGtTextureCacheFv

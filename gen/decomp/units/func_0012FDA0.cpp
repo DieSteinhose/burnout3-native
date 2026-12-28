@@ -78,9 +78,10 @@ using namespace b3gen_func_0012FDA0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0012FDA0(b3host::gp<void> a0) { return func_0012FDA0(a0.cast<UnkStruct_0012FDA0>()); }
 static const bool b3reg_0_0012FDA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0012FDA0 *) -> decltype(func_0012FDA0(std::declval<UnkStruct_0012FDA0 *>()))>(&func_0012FDA0)), 0x0012FDA0u);   // native2: callback address
+std::uint64_t b3direct_0012FDA0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_0012FDA0(a0.cast<UnkStruct_0012FDA0>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0012FDA0::CGtInputDevicePS2DualShock::IsConnected() -> decltype(IsConnected()) { return b3host::call_guest<decltype(IsConnected())>(0x002173E0u, b3host::ptr_arg(this)); }   // IsConnected__26CGtInputDevicePS2DualShockFv
-inline auto b3gen_func_0012FDA0::CGtInputDevicePS2DualShock::GetControlValue(int p0) -> decltype(GetControlValue(p0)) { return b3host::call_guest<decltype(GetControlValue(p0))>(0x00217310u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetControlValue__26CGtInputDevicePS2DualShockFi
+inline auto b3gen_func_0012FDA0::CGtInputDevicePS2DualShock::IsConnected() -> decltype(IsConnected()) { return b3host::guest_fn<decltype(IsConnected())(decltype(this)), 0x002173E0u>::call(this); }   // IsConnected__26CGtInputDevicePS2DualShockFv
+inline auto b3gen_func_0012FDA0::CGtInputDevicePS2DualShock::GetControlValue(int p0) -> decltype(GetControlValue(p0)) { return b3host::guest_fn<decltype(GetControlValue(p0))(decltype(this), decltype(p0)), 0x00217310u>::call(this, p0); }   // GetControlValue__26CGtInputDevicePS2DualShockFi

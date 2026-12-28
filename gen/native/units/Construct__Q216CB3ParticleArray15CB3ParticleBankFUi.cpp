@@ -115,9 +115,10 @@ using namespace b3gen_Construct__Q216CB3ParticleArray15CB3ParticleBankFUi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002558A0(b3host::gp<void> self, unsigned int a0) { self.cast<b3gen_Construct__Q216CB3ParticleArray15CB3ParticleBankFUi::CB3ParticleArray::CB3ParticleBank>()->Construct(a0); }
+void b3direct_002558A0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<b3gen_Construct__Q216CB3ParticleArray15CB3ParticleBankFUi::CB3ParticleArray::CB3ParticleBank>()->Construct(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Construct__Q216CB3ParticleArray15CB3ParticleBankFUi[] = {
-    B3_NATIVE_ROW("Construct__Q216CB3ParticleArray15CB3ParticleBankFUi", 0x002558A0u, 932u, b3gen_002558A0, nonmatching),
+    B3_NATIVE_ROW_D("Construct__Q216CB3ParticleArray15CB3ParticleBankFUi", 0x002558A0u, 932u, b3gen_002558A0, nonmatching, b3direct_002558A0, "PI:V"),
 };

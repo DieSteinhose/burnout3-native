@@ -38,3 +38,4 @@ using namespace b3gen_func_002172C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002172C0(b3host::gp<void> a0, int a1) { return IsControlJustPressed__26CGtInputDevicePS2DualShockFi(a0.cast<UnkStruct_002172C0>(), a1); }
 static const bool b3reg_0_002172C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002172C0 *, int) -> decltype(IsControlJustPressed__26CGtInputDevicePS2DualShockFi(std::declval<UnkStruct_002172C0 *>(), std::declval<int>()))>(&IsControlJustPressed__26CGtInputDevicePS2DualShockFi)), 0x002172C0u);   // native2: callback address
+std::uint64_t b3direct_002172C0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(IsControlJustPressed__26CGtInputDevicePS2DualShockFi(a0.cast<UnkStruct_002172C0>(), a1))); }

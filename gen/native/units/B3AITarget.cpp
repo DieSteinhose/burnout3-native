@@ -16,14 +16,15 @@ void CB3AITarget::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014DD40(b3host::gp<void> self) { self.cast<CB3AITarget>()->Construct(); }
+void b3direct_0014DD40(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AITarget>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3AIAggressionBehaviour::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00331DA0u, b3host::ptr_arg(this)); }   // Construct__24CB3AIAggressionBehaviourFv
+inline auto CB3AIAggressionBehaviour::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00331DA0u>::call(this); }   // Construct__24CB3AIAggressionBehaviourFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AITarget[] = {
-    B3_NATIVE_ROW("Construct__11CB3AITargetFv", 0x0014DD40u, 56u, b3gen_0014DD40, matched),
+    B3_NATIVE_ROW_D("Construct__11CB3AITargetFv", 0x0014DD40u, 56u, b3gen_0014DD40, matched, b3direct_0014DD40, "P:V"),
 };

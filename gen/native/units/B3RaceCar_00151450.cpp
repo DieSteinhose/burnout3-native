@@ -112,9 +112,10 @@ using namespace b3gen_B3RaceCar_00151450;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00151450(b3host::gp<void> self, bool a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3, b3host::gp<void> a4) { return self.cast<b3gen_B3RaceCar_00151450::CB3RaceCar>()->FindResetPointInSlice(a0, a1.cast<CB3AILane>(), a2, a3.cast<b3host::gp<CB3AILane>>(), a4.cast<unsigned short>()); }
+std::uint64_t b3direct_00151450(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d, const void* a4_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3RaceCar_00151450::CB3RaceCar>()->FindResetPointInSlice(a0, a1.cast<CB3AILane>(), a2, a3.cast<b3host::gp<CB3AILane>>(), a4.cast<unsigned short>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCar_00151450[] = {
-    B3_NATIVE_ROW("FindResetPointInSlice__10CB3RaceCarFbP9CB3AILaneiPP9CB3AILanePUs", 0x00151450u, 400u, b3gen_00151450, matched),
+    B3_NATIVE_ROW_D("FindResetPointInSlice__10CB3RaceCarFbP9CB3AILaneiPP9CB3AILanePUs", 0x00151450u, 400u, b3gen_00151450, matched, b3direct_00151450, "GIPIPP:I"),
 };

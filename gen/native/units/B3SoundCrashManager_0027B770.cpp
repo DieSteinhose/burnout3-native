@@ -101,16 +101,17 @@ using namespace b3gen_B3SoundCrashManager_0027B770;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027B770(b3host::gp<void> self) { self.cast<b3gen_B3SoundCrashManager_0027B770::CB3SoundCrashManager>()->PlayerCarHasBeenOnRamp(); }
+void b3direct_0027B770(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundCrashManager_0027B770::CB3SoundCrashManager>()->PlayerCarHasBeenOnRamp(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundCrashManager_0027B770::CGtSoundVirtualVoice::SetPriority(b3host::ps2f p0) -> decltype(SetPriority(p0)) { return b3host::call_guest<decltype(SetPriority(p0))>(0x00387360u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetPriority__20CGtSoundVirtualVoiceFf
-inline auto b3gen_B3SoundCrashManager_0027B770::CGtSoundVirtualVoice::IgnoreGlobalPitch() -> decltype(IgnoreGlobalPitch()) { return b3host::call_guest<decltype(IgnoreGlobalPitch())>(0x003872D0u, b3host::ptr_arg(this)); }   // IgnoreGlobalPitch__20CGtSoundVirtualVoiceFv
-inline auto b3gen_B3SoundCrashManager_0027B770::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundCrashManager_0027B770::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundCrashManager_0027B770::CGtSoundVirtualVoice::SetPriority(b3host::ps2f p0) -> decltype(SetPriority(p0)) { return b3host::guest_fn<decltype(SetPriority(p0))(decltype(this), decltype(p0)), 0x00387360u>::call(this, p0); }   // SetPriority__20CGtSoundVirtualVoiceFf
+inline auto b3gen_B3SoundCrashManager_0027B770::CGtSoundVirtualVoice::IgnoreGlobalPitch() -> decltype(IgnoreGlobalPitch()) { return b3host::guest_fn<decltype(IgnoreGlobalPitch())(decltype(this)), 0x003872D0u>::call(this); }   // IgnoreGlobalPitch__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundCrashManager_0027B770::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundCrashManager_0027B770::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashManager_0027B770[] = {
-    B3_NATIVE_ROW("PlayerCarHasBeenOnRamp__20CB3SoundCrashManagerFv", 0x0027B770u, 172u, b3gen_0027B770, matched),
+    B3_NATIVE_ROW_D("PlayerCarHasBeenOnRamp__20CB3SoundCrashManagerFv", 0x0027B770u, 172u, b3gen_0027B770, matched, b3direct_0027B770, "G:V"),
 };

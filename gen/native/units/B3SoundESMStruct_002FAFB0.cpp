@@ -55,9 +55,10 @@ using namespace b3gen_B3SoundESMStruct_002FAFB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FAFB0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3SoundESMStruct_002FAFB0::CB3SoundESMGraphInputs>()->ApplyLag(*a0.cast<const CB3SoundESMGraphInputs>(), a1.cast<const CB3SoundESMInputLag>()); }
+void b3direct_002FAFB0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3SoundESMStruct_002FAFB0::CB3SoundESMGraphInputs>()->ApplyLag(*a0.cast<const CB3SoundESMGraphInputs>(), a1.cast<const CB3SoundESMInputLag>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESMStruct_002FAFB0[] = {
-    B3_NATIVE_ROW("ApplyLag__22CB3SoundESMGraphInputsFRC22CB3SoundESMGraphInputsPC19CB3SoundESMInputLag", 0x002FAFB0u, 364u, b3gen_002FAFB0, matched),
+    B3_NATIVE_ROW_D("ApplyLag__22CB3SoundESMGraphInputsFRC22CB3SoundESMGraphInputsPC19CB3SoundESMInputLag", 0x002FAFB0u, 364u, b3gen_002FAFB0, matched, b3direct_002FAFB0, "PPP:V"),
 };

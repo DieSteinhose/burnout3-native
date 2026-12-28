@@ -88,5 +88,8 @@ void CB3SoundDistortion::SetChannels(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FCF00(b3host::gp<void> self) { self.cast<CB3SoundDistortion>()->StopDistortion(); }
+void b3direct_002FCF00(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundDistortion>()->StopDistortion(); }
 void b3gen_002FCFC0(b3host::gp<void> self) { self.cast<CB3SoundDistortion>()->StartDistortion(); }
+void b3direct_002FCFC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundDistortion>()->StartDistortion(); }
 void b3gen_002FD090(b3host::gp<void> self, int a0) { self.cast<CB3SoundDistortion>()->SetChannels(a0); }
+void b3direct_002FD090(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3SoundDistortion>()->SetChannels(a0); }

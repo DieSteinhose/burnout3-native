@@ -122,10 +122,11 @@ using namespace b3gen_B3SoundRaceCar_0028CD60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028CD60(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3SoundRaceCar_0028CD60::CB3SoundRaceCar>()->UpdateHorn(a0.cast<CB3RaceCar>()); }
+void b3direct_0028CD60(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundRaceCar_0028CD60::CB3SoundRaceCar>()->UpdateHorn(a0.cast<CB3RaceCar>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundRaceCar_0028CD60::CGtSoundVirtualVoice::Update(b3gen_B3SoundRaceCar_0028CD60::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x003884D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
-inline auto b3gen_B3SoundRaceCar_0028CD60::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::call_guest<decltype(ForgetMe(p0))>(0x003872E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ForgetMe__20CGtSoundVirtualVoiceFf
-inline auto b3gen_B3SoundRaceCar_0028CD60::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundRaceCar_0028CD60::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundRaceCar_0028CD60::CGtSoundVirtualVoice::Update(b3gen_B3SoundRaceCar_0028CD60::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x003884D0u>::call(this, p0); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundRaceCar_0028CD60::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::guest_fn<decltype(ForgetMe(p0))(decltype(this), decltype(p0)), 0x003872E0u>::call(this, p0); }   // ForgetMe__20CGtSoundVirtualVoiceFf
+inline auto b3gen_B3SoundRaceCar_0028CD60::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundRaceCar_0028CD60::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams

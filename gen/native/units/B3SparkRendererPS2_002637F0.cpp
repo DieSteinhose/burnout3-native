@@ -75,9 +75,10 @@ using namespace b3gen_B3SparkRendererPS2_002637F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002637F0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3SparkRendererPS2_002637F0::CB3SparkRenderer>()->RenderSparkArray(a0.cast<CB3SparkArray>()); }
+void b3direct_002637F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SparkRendererPS2_002637F0::CB3SparkRenderer>()->RenderSparkArray(a0.cast<CB3SparkArray>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SparkRendererPS2_002637F0[] = {
-    B3_NATIVE_ROW("RenderSparkArray__16CB3SparkRendererFP13CB3SparkArray", 0x002637F0u, 196u, b3gen_002637F0, matched),
+    B3_NATIVE_ROW_D("RenderSparkArray__16CB3SparkRendererFP13CB3SparkArray", 0x002637F0u, 196u, b3gen_002637F0, matched, b3direct_002637F0, "GP:V"),
 };

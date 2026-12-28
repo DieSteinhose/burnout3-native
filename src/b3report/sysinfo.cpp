@@ -155,6 +155,23 @@ std::string gpu_description(SDL_GPUDevice* dev) {
     return out;
 }
 
+std::string probe_gpu_description() {
+    // the formats b3gfx ships shaders in (SPIR-V, DXIL, MSL), the drivers in the game's order (d3d12,
+    // include/b3gfx/driver_order.h: Auto = Vulkan, then D3D12 on Windows): the device the game would get by default.
+    // (Unnamed, SDL 3.4.2 takes D3D12 first on Windows: 1.3.0's reports named D3D12 while the game drew with Vulkan.)
+    SDL_GPUDevice* d = nullptr;
+    const std::vector<std::string> attempts = b3gfx::driver_attempts("", b3gfx::windows_build());   // (named: MinGW GCC 16's
+    for (const std::string& name : attempts) {                                                         // -Wfree-nonheap-object on the temporary)
+        d = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL | SDL_GPU_SHADERFORMAT_MSL, false,
+                                name.empty() ? nullptr : name.c_str());
+        if (d) break;
+    }
+    if (!d) return std::string("no GPU device: ") + SDL_GetError();
+    std::string g = gpu_description(d);
+    SDL_DestroyGPUDevice(d);
+    return g;
+}
+
 std::string system_info(const std::string& gpu, bool probe_gpu) {
     std::string s;
     auto line = [&](const std::string& k, const std::string& v) { s += k + ": " + v + "\n"; };
@@ -165,21 +182,7 @@ std::string system_info(const std::string& gpu, bool probe_gpu) {
     line("ram", std::to_string(SDL_GetSystemRAM()) + " MB");
     std::string g = gpu;
     if (g.empty() && probe_gpu) {
-        // the formats b3gfx ships shaders in (SPIR-V, DXIL, MSL), the drivers in the game's order (d3d12,
-        // include/b3gfx/driver_order.h: Auto = Vulkan, then D3D12 on Windows): the device the game would get by default.
-        // (Unnamed, SDL 3.4.2 takes D3D12 first on Windows: 1.3.0's reports named D3D12 while the game drew with Vulkan.)
-        SDL_GPUDevice* d = nullptr;
-        for (const std::string& name : b3gfx::driver_attempts("", b3gfx::windows_build())) {
-            d = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL | SDL_GPU_SHADERFORMAT_MSL, false,
-                                    name.empty() ? nullptr : name.c_str());
-            if (d) break;
-        }
-        if (d) {
-            g = gpu_description(d);
-            SDL_DestroyGPUDevice(d);
-        } else {
-            g = std::string("no GPU device: ") + SDL_GetError();
-        }
+        g = probe_gpu_description();
     }
     line("gpu", g.empty() ? std::string("(not asked)") : g);
     std::string drivers;

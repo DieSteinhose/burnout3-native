@@ -297,9 +297,10 @@ using namespace b3gen_B3Score_0015D0A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015D0A0() { RegisterStaticVariables__8CB3ScoreFv(); }
 static const bool b3reg_0_0015D0A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RegisterStaticVariables__8CB3ScoreFv())>(&RegisterStaticVariables__8CB3ScoreFv)), 0x0015D0A0u);   // native2: callback address
+void b3direct_0015D0A0() { RegisterStaticVariables__8CB3ScoreFv(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_0015D0A0[] = {
-    B3_NATIVE_ROW("RegisterStaticVariables__8CB3ScoreFv", 0x0015D0A0u, 4756u, b3gen_0015D0A0, matched),
+    B3_NATIVE_ROW_D("RegisterStaticVariables__8CB3ScoreFv", 0x0015D0A0u, 4756u, b3gen_0015D0A0, matched, b3direct_0015D0A0, ":V"),
 };

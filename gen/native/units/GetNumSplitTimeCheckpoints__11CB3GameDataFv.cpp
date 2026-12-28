@@ -14,9 +14,10 @@ using namespace b3gen_GetNumSplitTimeCheckpoints__11CB3GameDataFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0014E880(b3host::gp<void> self) { return self.cast<b3gen_GetNumSplitTimeCheckpoints__11CB3GameDataFv::CB3GameData>()->GetNumSplitTimeCheckpoints(); }
+std::uint64_t b3direct_0014E880(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GetNumSplitTimeCheckpoints__11CB3GameDataFv::CB3GameData>()->GetNumSplitTimeCheckpoints())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetNumSplitTimeCheckpoints__11CB3GameDataFv[] = {
-    B3_NATIVE_ROW("GetNumSplitTimeCheckpoints__11CB3GameDataFv", 0x0014E880u, 28u, b3gen_0014E880, matched),
+    B3_NATIVE_ROW_D("GetNumSplitTimeCheckpoints__11CB3GameDataFv", 0x0014E880u, 28u, b3gen_0014E880, matched, b3direct_0014E880, "P:I"),
 };

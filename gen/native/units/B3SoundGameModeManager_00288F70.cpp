@@ -98,15 +98,16 @@ using namespace b3gen_B3SoundGameModeManager_00288F70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00288F70(b3host::gp<void> a0) { return b3host::gp<void>(GetModeBankPath__23CB3SoundGameModeManagerCFv(a0.cast<void>())); }
 static const bool b3reg_0_00288F70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(GetModeBankPath__23CB3SoundGameModeManagerCFv(std::declval<void *>()))>(&GetModeBankPath__23CB3SoundGameModeManagerCFv)), 0x00288F70u);   // native2: callback address
+const void* b3direct_00288F70(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(GetModeBankPath__23CB3SoundGameModeManagerCFv(a0.cast<void>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundGameModeManager_00288F70::UnkStruct_GMBP_1::vfunc_98() -> decltype(vfunc_98()) { return b3host::vcall_this<decltype(vfunc_98())>(this, offsetof(b3gen_B3SoundGameModeManager_00288F70::UnkStruct_GMBP_1, b3_vptr), 0x98u); }   // T13 virtual, slot 0x98
-inline auto b3gen_B3SoundGameModeManager_00288F70::UnkStruct_GMBP_1::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_this<decltype(vfunc_9C())>(this, offsetof(b3gen_B3SoundGameModeManager_00288F70::UnkStruct_GMBP_1, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
+inline auto b3gen_B3SoundGameModeManager_00288F70::UnkStruct_GMBP_1::vfunc_98() -> decltype(vfunc_98()) { return b3host::vcall_direct<decltype(vfunc_98()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3SoundGameModeManager_00288F70::UnkStruct_GMBP_1, b3_vptr), 0x98u); }   // T13 virtual, slot 0x98
+inline auto b3gen_B3SoundGameModeManager_00288F70::UnkStruct_GMBP_1::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_direct<decltype(vfunc_9C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3SoundGameModeManager_00288F70::UnkStruct_GMBP_1, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundGameModeManager_00288F70[] = {
-    B3_NATIVE_ROW("GetModeBankPath__23CB3SoundGameModeManagerCFv", 0x00288F70u, 260u, b3gen_00288F70, matched),
+    B3_NATIVE_ROW_D("GetModeBankPath__23CB3SoundGameModeManagerCFv", 0x00288F70u, 260u, b3gen_00288F70, matched, b3direct_00288F70, "P:P"),
 };

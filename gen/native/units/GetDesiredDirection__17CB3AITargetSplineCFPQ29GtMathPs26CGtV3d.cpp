@@ -117,9 +117,10 @@ using namespace b3gen_GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CG
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00149EC0(b3host::gp<void> self, b3host::gp<void> a0) { return static_cast<float>(self.cast<const b3gen_GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d::CB3AITargetSpline>()->GetDesiredDirection(a0.cast<GtMathPs2::CGtV3d>())); }
+float b3direct_00149EC0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return static_cast<float>(self.cast<const b3gen_GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d::CB3AITargetSpline>()->GetDesiredDirection(a0.cast<GtMathPs2::CGtV3d>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d", 0x00149EC0u, 616u, b3gen_00149EC0, nonmatching),
+    B3_NATIVE_ROW_D("GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d", 0x00149EC0u, 616u, b3gen_00149EC0, nonmatching, b3direct_00149EC0, "GG:F"),
 };

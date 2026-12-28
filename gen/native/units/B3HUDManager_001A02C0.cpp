@@ -38,9 +38,10 @@ using namespace b3gen_B3HUDManager_001A02C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A02C0(b3host::gp<void> ret, b3host::gp<void> self, int a0) { *ret.cast<::GtMathPs2::CGtV2d>() = self.cast<b3gen_B3HUDManager_001A02C0::CB3HUD>()->GetAlignPos(static_cast<EHUDAlign>(a0)); }
+void b3direct_001A02C0(const void* ret_d, const void* self_d, std::uint64_t a0_d) { b3host::hp ret{ret_d}; b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); *ret.cast<::GtMathPs2::CGtV2d>() = self.cast<b3gen_B3HUDManager_001A02C0::CB3HUD>()->GetAlignPos(static_cast<EHUDAlign>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDManager_001A02C0[] = {
-    B3_NATIVE_ROW("GetAlignPos__6CB3HUDF9EHUDAlign", 0x001A02C0u, 164u, b3gen_001A02C0, matched),
+    B3_NATIVE_ROW_D("GetAlignPos__6CB3HUDF9EHUDAlign", 0x001A02C0u, 164u, b3gen_001A02C0, matched, b3direct_001A02C0, "PGI:V"),
 };

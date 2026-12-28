@@ -20,6 +20,8 @@
 #include "game_mods.h"
 #include "road_rage_parts.h"
 #include "traffic_check_rules.h"
+#include "unlock_all.h"
+#include "mods_apart_rules.h"
 #include "../src/b3replay/records.h"
 
 #include <cstdint>
@@ -67,9 +69,23 @@ const std::vector<WordOwner> kRecordWord = {
     {0x0000000700000000ull, "options3 DEFORMATION (game_mods.h)", false},
     {0x0000003800000000ull, "options3 RIVALS' CARS", false},
     {0x0000004000000000ull, "mixedrivals RIVALS' CARS Mixed", false},
+    {0x0000008000000000ull, "wreckcontact WRECK CONTACT Revenge (game_option_rules.h kWreckRecordBit)", false},
+    {0x0000010000000000ull, "nemesisagg NEMESIS AGGRESSION (game_option_rules.h kNemesisAggRecordBit)", false},
+    {0x0000020000000000ull, "trafficboom CRASHING MASS (game_option_rules.h kCrashMassRecordBit)", false},
+    {0x0000040000000000ull, "trafficboom TRAFFIC EXPLOSIONS (game_option_rules.h kBlastRecordBit)", false},
+    {0x0000080000000000ull, "trafficboom CRASHBREAKER TIERS (game_option_rules.h kTiersRecordBit)", false},
+    {0x0000100000000000ull, "customrivals RIVALS USE CUSTOM CARS (extra_series.h kCustomRivalsRecordBit)", false},
+    {0x0000200000000000ull, "chooserivals RIVALS' CARS Chosen (race_choice.h kRaceWordCarsChosen)", false},
+    {0x0000400000000000ull, "unlockall UNLOCK EVERYTHING (unlock_all.h kUnlockAllRecordBit)", false},
+    {0x0000800000000000ull, "mixedtraffic TRAFFIC IN MIXED (race_choice.h kMixedTrafficRecordBit)", false},
+    {0x0001000000000000ull, "aiopts CATCH-UP Off (game_option_rules.h kCatchupRecordBit)", false},
+    {0x0006000000000000ull, "aiopts RIVAL AGGRESSION's value (game_option_rules.h kAggrRecordShift)", false},
+    {0x0018000000000000ull, "aiopts RIVAL FIGHTS' value (game_option_rules.h kFightsRecordShift)", false},
+    {0x0060000000000000ull, "aiopts TRAFFIC MANNERS' value (game_option_rules.h kMannersRecordShift)", false},
+    {0x0080000000000000ull, "gameplay mods: a mod that changes gameplay, or the tuning console's values changed (mods_apart.h kGameplayModsRecordBit)", false},
     {0x8000000000000000ull, "extrascount EXTRAS COUNT FOR PROGRESS: counted (records_guard.h kRecordsCounted)", false},
 };
-// 'HTD1' (24 bytes: magic, serial, race word, label word, the records word's bits 32..63, 0)
+// 'HTD1' (24 bytes: magic, serial, race word, label word, the records word's bits 32..63, word 5: tcfix's TRAFFIC CHECK)
 const std::vector<BitOwner> kHtd1RaceWord = {
     {0x000000FFu, "todrace the race's time of day (0..2)"},
     {0x00000600u, "gameopts GAMEPLAY options (mirror, crashbreaker)"},
@@ -82,6 +98,12 @@ const std::vector<BitOwner> kHtd1LabelWord = {
 };
 const std::vector<BitOwner> kHtd1Word4 = {
     {0xFFFFFFFFu, "options3 the records word's bits 32..63"},
+};
+const std::vector<BitOwner> kHtd1Word5 = {
+    {0x00000003u, "tcfix the race's latched TRAFFIC CHECK (0 off, 1 Revenge, 2 Extreme: the hazard lights)"},
+    {0x0000003Cu, "nemesis the nemesis's race car slot + 1 (nemesis_rules.h nemesis_word)"},
+    {0x00000040u, "nemesis the race start's banner"},
+    {0x00FFFF00u, "wtcolours the race car slots whose paint the port chose (RIVAL n PAINT, RIVAL COLOURS IN WORLD TOUR)"},
 };
 
 // The host-only records native_play publishes for the renderer (src/b3replay/hud.h, include/b3live/menu_input.h): each
@@ -130,6 +152,10 @@ TEST(arena_regions_disjoint) {
         CHECK(owners.insert(r.what).second);
         at = r.address + r.size;
     }
+    for (const b3native::ArenaRegion& r : GuestArena::kPortTop) {   // songs2000: the top block
+        CHECK(r.address >= GuestArena::kModEnd && r.size > 0 && r.address + r.size <= GuestArena::kEnd);
+        CHECK(owners.insert(r.what).second);
+    }
     CHECK(b3native::arena_port_regions_ok());
 }
 
@@ -143,10 +169,14 @@ TEST(record_word_bits_disjoint) {
     std::uint64_t real = 0;
     for (const WordOwner& o : kRecordWord) if (!o.reserved) real |= o.mask;
     // every producer's own mask, as the code exports it
-    const std::uint64_t gameopts = b3native::game_options_record_word(0, b3native::kGameOptAll | b3native::kGameOptParty) & ~std::uint64_t(0x8002u);   // (party1: bit 24)
-    const std::uint64_t produced = b3native::kRaceWordMask | b3native::EliminatorRows::kRecordBit | b3native::kHeavyRecordBit | b3native::kTrafficRecordBit | b3native::kExtraRecordBit |
+    const std::uint64_t gameopts = b3native::game_options_record_word(0, b3native::kGameOptAll | b3native::kGameOptParty | b3native::kGameOptWreck |
+                                                                         b3native::kGameOptNemesisAgg | b3native::kGameOptCrashMass |
+                                                                         b3native::kGameOptBlastMask | b3native::kGameOptTiers | b3native::kGameOptAiAll) &
+                                   ~std::uint64_t(0x8002u);   // (party1: bit 24; wreckcontact: bit 39; nemesisagg: bit 40; trafficboom: 41-43)
+    const std::uint64_t produced = b3native::kRaceWordMask | b3native::EliminatorRows::kRecordBit | b3native::kHeavyRecordBit | b3native::kTrafficRecordBit | b3native::kExtraRecordBit | b3native::kCustomRivalsRecordBit |
                                    gameopts | b3native::GameMods::kRecordMask | b3native::RoadRageParts::kRecordBit | b3native::kTcRecordMask |
-                                   b3native::kRecordsCounted;
+                                   b3native::kRecordsCounted | b3native::kUnlockAllRecordBit | b3native::kMixedTrafficRecordBit |
+                                   b3native::kGameplayModsRecordBit;
     if (produced != real) std::printf("  records word: the producers' bits %016llX, the table's %016llX\n",
                                       static_cast<unsigned long long>(produced), static_cast<unsigned long long>(real));
     CHECK(produced == real);
@@ -155,6 +185,15 @@ TEST(record_word_bits_disjoint) {
     c.traffic = 5, c.laps = b3native::kRaceMaxLaps, c.rivals = b3native::kRoadRageMaxRivals, c.timed = 1, c.manual = 1, c.start = 1,
     c.style = 1, c.points = 1, c.limit = b3native::kRaceTimeLimits - 1, c.seed = 1, c.cars = b3native::kRaceRivalCars - 1;
     CHECK((c.record_word() & ~b3native::kRaceWordMask) == 0);
+    // chooserivals: RIVALS' CARS Chosen its own bit (45) and records folder, not Mixed's nor a class's
+    {
+        b3native::RaceChoice ch;
+        ch.cars = b3native::kRaceRivalCarsChosen;
+        CHECK(ch.record_word() == (b3native::kRaceWordFlag | b3native::kRaceWordCarsChosen | 2u /* TRAFFIC Normal */));
+        CHECK(b3replay::records::options_folder(ch.record_word()).find("-rival-cars-chosen") != std::string::npos);
+    CHECK(b3replay::records::options_folder(0x8002ull | b3native::kUnlockAllRecordBit).find("-unlock-everything") != std::string::npos);   // unlockall
+    CHECK(b3replay::records::options_folder(0x8002ull | b3native::kGameplayModsRecordBit) == "options-gameplay-mods");   // gameplay mods
+    }
     CHECK((b3native::GameMods::record_word(0, 4) & ~(b3native::GameMods::kRecordMask | 0x8002u)) == 0);
     CHECK((b3native::traffic_check_record_word(0, b3native::kTcExtreme) & ~(b3native::kTcRecordMask | 0x8002u)) == 0);
     // one field alone each: a folder of its own (no two owners name the same folder)
@@ -200,6 +239,7 @@ TEST(htd1_fields_disjoint) {
     CHECK(disjoint(kHtd1RaceWord, &clash));
     CHECK(disjoint(kHtd1LabelWord, &clash));
     CHECK(disjoint(kHtd1Word4, &clash));
+    CHECK(disjoint(kHtd1Word5, &clash));
     if (!clash.empty()) std::printf("  HTD1: %s\n", clash.c_str());
     // the records word's 64 bits travel in HTD1's three fields: 0..15 the label word's high half, 16..31 the race word's,
     // 32..63 word 4

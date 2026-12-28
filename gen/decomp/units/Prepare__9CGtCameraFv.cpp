@@ -65,8 +65,9 @@ using namespace b3gen_Prepare__9CGtCameraFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0021B080(b3host::gp<void> self) { return self.cast<b3gen_Prepare__9CGtCameraFv::CGtCamera>()->Prepare(); }
+std::uint64_t b3direct_0021B080(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__9CGtCameraFv::CGtCamera>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__9CGtCameraFv::CGtCameraBehaviour::Prepare(void* p0) -> decltype(Prepare(p0)) { return b3host::vcall_this<decltype(Prepare(p0))>(this, offsetof(b3gen_Prepare__9CGtCameraFv::CGtCameraBehaviour, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x10
+inline auto b3gen_Prepare__9CGtCameraFv::CGtCameraBehaviour::Prepare(void* p0) -> decltype(Prepare(p0)) { return b3host::vcall_direct<decltype(Prepare(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_Prepare__9CGtCameraFv::CGtCameraBehaviour, b3_vptr), 0x10u, p0); }   // T13 virtual, slot 0x10

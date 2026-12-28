@@ -297,3 +297,4 @@ using namespace b3gen_B3Score_0015D0A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015D0A0() { RegisterStaticVariables__8CB3ScoreFv(); }
 static const bool b3reg_0_0015D0A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RegisterStaticVariables__8CB3ScoreFv())>(&RegisterStaticVariables__8CB3ScoreFv)), 0x0015D0A0u);   // native2: callback address
+void b3direct_0015D0A0() { RegisterStaticVariables__8CB3ScoreFv(); }

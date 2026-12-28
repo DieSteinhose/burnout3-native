@@ -1,14 +1,14 @@
 # Release fact sheet
 
 The facts for the release announcement, each with where it was verified. Keep this current as features land:
-nothing goes into the post that is not on this page. Status: ✅ in the build · 🚧 built, being checked · 📋 planned.
+nothing goes into the post that is not on this page. Status: ✅ in the build · 🚧 built, being checked.
 The README's feature list uses the same marks and groups; keep the two in step.
 
 Last updated: 2026-11-18 (version 1.2.1).
 
 ## What it is
 
-- Burnout 3: Takedown (PS2, NTSC-U SLUS-21050) running natively on **Windows, Linux and macOS (Apple Silicon)**.
+- Burnout 3: Takedown (PS2: the US SLUS-21050, the European SLES-52584 / SLES-52585, the Japanese SLPM-65719 or the Korean SLKA-25206) running natively on **Windows, Linux and macOS (Apple Silicon)**.
 - Criterion's own game code, rebuilt from a matching decompilation and compiled to native C++: 5,652 game
   functions, 4,655 rebuilt byte for byte and 997 as complete C audited against retail; 6,915 functions in the native
   build (the README's badges and stat strip, `docs/status.json`).
@@ -21,7 +21,7 @@ Last updated: 2026-11-18 (version 1.2.1).
   the game's particle program (VU1 0x46D750: smoke, dust, glass, fire) on the game's particle data to draw those effects.
   It reads captured copies, never touches game memory, and cannot affect physics, AI or saves. A function missing from the native build stops
   the game with a message naming it and offers a bug report; it never runs the original code.
-- **Physics and gameplay identical to the PS2**: the PS2's float behaviour is reproduced; the 20 scenarios give the
+- **Physics and gameplay identical to the PS2**: the PS2's float behaviour is reproduced; the 22 scenarios give the
   same timeline, DMA / SIF / audio logs, guest RAM and screenshots on every run (`tools/golden/`), and every change
   is checked against that recording item by item.
 - **Ready to play**: compiled ahead of time; unzip, point the launcher at your disc, play. No runtime download, no
@@ -90,7 +90,6 @@ races ~760 fps. Other machines will differ; these are not quoted as a headline f
 - ✅ **Update check**: once a day the launcher asks GitHub Releases for the latest release and shows a newer one with a
   link (nothing downloaded or installed; Settings > Launcher > CHECK FOR UPDATES; update1, canned answers in the
   launcher check; not yet tried against a real release).
-- 📋 More than three profiles per save.
 
 ### Controls and accessibility
 - ✅ Keyboard, mouse in the menus, any SDL gamepad; typing on the profile-name screen.
@@ -179,11 +178,19 @@ races ~760 fps. Other machines will differ; these are not quoted as a headline f
   swaps; refusals with a message for what the format can't hold. Unedited, all 37 routes come back byte for byte
   (also shuffled; restripped decode-identical, 140,896 meshes); checked in a strict race with a recoloured route
   (track_import_check, track_edit_check; tutorial 10). Visual only: collision and AI keep the original track.
-- 📋 New car slots, events and crash junctions; sky (ENVIRO.DAT) import.
+- ✅ Gameplay mods keep their own records: a mod that changes how the game plays (any file but what is only drawn or
+  heard, a track by its collision; a tuning preset, code or a script) says so on its card, and its races (Single Event,
+  World Tour and Crash alike) keep their records on a board of their own and earn no achievements (modapart,
+  tools/native/mods_apart.h; tools/modding/tuning_check.sh, test_mods).
 
 ## Online
 
-- 🚧 Online play (EA's servers are gone): coming in a future release.
+- ✅ Online play between the players' PCs (EA's servers are gone; a small games list of the port's on Cloudflare helps find open games): QUICK MATCH, CREATE GAME,
+  FIND GAMES (internet, local network, friends), JOIN WITH CODE, friends and invites, chat, rematches; sealed games.
+- ✅ TWO-PLAYER MODES with a friend on another PC: the game's own two-player modes, each player on a full screen of their
+  own, on the host's save (a temporary copy); a US, European, Japanese or Korean disc play together; WAITING FOR A
+  FRIEND when one game waits, and a notice when the other PC keeps falling behind (twoplayer, tidy160;
+  test_net_lockstep, test_slow_notice, net_check's two-copy runs).
 
 ## Open source
 

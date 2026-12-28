@@ -65,8 +65,9 @@ using namespace b3gen_B3World;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00199DC0() { UpdateSound__8CB3WorldFv(); }
 static const bool b3reg_0_00199DC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(UpdateSound__8CB3WorldFv())>(&UpdateSound__8CB3WorldFv)), 0x00199DC0u);   // native2: callback address
+void b3direct_00199DC0() { UpdateSound__8CB3WorldFv(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3SoundGameModeManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00289BF0u, b3host::ptr_arg(this)); }   // Update__23CB3SoundGameModeManagerFv
+inline auto CB3SoundGameModeManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00289BF0u>::call(this); }   // Update__23CB3SoundGameModeManagerFv

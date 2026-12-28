@@ -147,11 +147,12 @@ using namespace b3gen_B3Profile_00139C00;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00139C00(b3host::gp<void> self) { self.cast<b3gen_B3Profile_00139C00::CB3Profile>()->Evaluate(); }
+void b3direct_00139C00(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Profile_00139C00::CB3Profile>()->Evaluate(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Profile_00139C00::CB3Profile::EvaluateFavourites() -> decltype(EvaluateFavourites()) { return b3host::call_guest<decltype(EvaluateFavourites())>(0x001371B0u, b3host::ptr_arg(this)); }   // EvaluateFavourites__10CB3ProfileFv
-inline auto b3gen_B3Profile_00139C00::CB3Profile::EvaluateGameCounts() -> decltype(EvaluateGameCounts()) { return b3host::call_guest<decltype(EvaluateGameCounts())>(0x00136FA0u, b3host::ptr_arg(this)); }   // EvaluateGameCounts__10CB3ProfileFv
-inline auto b3gen_B3Profile_00139C00::CB3Profile::WillPlayerCarUnlock(int p0) -> decltype(WillPlayerCarUnlock(p0)) { return b3host::call_guest<decltype(WillPlayerCarUnlock(p0))>(0x00137FE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // WillPlayerCarUnlock__10CB3ProfileFi
-inline auto b3gen_B3Profile_00139C00::CB3Profile::EvaluateTrackUnlocking() -> decltype(EvaluateTrackUnlocking()) { return b3host::call_guest<decltype(EvaluateTrackUnlocking())>(0x001383B0u, b3host::ptr_arg(this)); }   // EvaluateTrackUnlocking__10CB3ProfileFv
+inline auto b3gen_B3Profile_00139C00::CB3Profile::EvaluateFavourites() -> decltype(EvaluateFavourites()) { return b3host::guest_fn<decltype(EvaluateFavourites())(decltype(this)), 0x001371B0u>::call(this); }   // EvaluateFavourites__10CB3ProfileFv
+inline auto b3gen_B3Profile_00139C00::CB3Profile::EvaluateGameCounts() -> decltype(EvaluateGameCounts()) { return b3host::guest_fn<decltype(EvaluateGameCounts())(decltype(this)), 0x00136FA0u>::call(this); }   // EvaluateGameCounts__10CB3ProfileFv
+inline auto b3gen_B3Profile_00139C00::CB3Profile::WillPlayerCarUnlock(int p0) -> decltype(WillPlayerCarUnlock(p0)) { return b3host::guest_fn<decltype(WillPlayerCarUnlock(p0))(decltype(this), decltype(p0)), 0x00137FE0u>::call(this, p0); }   // WillPlayerCarUnlock__10CB3ProfileFi
+inline auto b3gen_B3Profile_00139C00::CB3Profile::EvaluateTrackUnlocking() -> decltype(EvaluateTrackUnlocking()) { return b3host::guest_fn<decltype(EvaluateTrackUnlocking())(decltype(this)), 0x001383B0u>::call(this); }   // EvaluateTrackUnlocking__10CB3ProfileFv

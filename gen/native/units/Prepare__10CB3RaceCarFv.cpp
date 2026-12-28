@@ -394,16 +394,17 @@ using namespace b3gen_Prepare__10CB3RaceCarFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00152AF0(b3host::gp<void> self) { return self.cast<b3gen_Prepare__10CB3RaceCarFv::CB3RaceCar>()->Prepare(); }
+std::uint64_t b3direct_00152AF0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Prepare__10CB3RaceCarFv::CB3RaceCar>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__10CB3RaceCarFv::CB3RaceCar::Register() -> decltype(Register()) { return b3host::call_guest<decltype(Register())>(0x00150F20u, b3host::ptr_arg(this)); }   // Register__10CB3RaceCarFv
-inline auto b3gen_Prepare__10CB3RaceCarFv::UnkStruct_00152AF0_game::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(b3gen_Prepare__10CB3RaceCarFv::UnkStruct_00152AF0_game, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
-inline auto b3gen_Prepare__10CB3RaceCarFv::UnkStruct_00152AF0_vobj::vfunc_F8(int p0) -> decltype(vfunc_F8(p0)) { return b3host::vcall_this<decltype(vfunc_F8(p0))>(this, offsetof(b3gen_Prepare__10CB3RaceCarFv::UnkStruct_00152AF0_vobj, b3_vptr), 0xF8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xF8
+inline auto b3gen_Prepare__10CB3RaceCarFv::CB3RaceCar::Register() -> decltype(Register()) { return b3host::guest_fn<decltype(Register())(decltype(this)), 0x00150F20u>::call(this); }   // Register__10CB3RaceCarFv
+inline auto b3gen_Prepare__10CB3RaceCarFv::UnkStruct_00152AF0_game::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Prepare__10CB3RaceCarFv::UnkStruct_00152AF0_game, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto b3gen_Prepare__10CB3RaceCarFv::UnkStruct_00152AF0_vobj::vfunc_F8(int p0) -> decltype(vfunc_F8(p0)) { return b3host::vcall_direct<decltype(vfunc_F8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_Prepare__10CB3RaceCarFv::UnkStruct_00152AF0_vobj, b3_vptr), 0xF8u, p0); }   // T13 virtual, slot 0xF8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__10CB3RaceCarFv[] = {
-    B3_NATIVE_ROW("Prepare__10CB3RaceCarFv", 0x00152AF0u, 1648u, b3gen_00152AF0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__10CB3RaceCarFv", 0x00152AF0u, 1648u, b3gen_00152AF0, nonmatching, b3direct_00152AF0, "G:I"),
 };

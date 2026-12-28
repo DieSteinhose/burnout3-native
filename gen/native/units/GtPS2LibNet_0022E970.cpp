@@ -47,9 +47,10 @@ using namespace b3gen_GtPS2LibNet_0022E970;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0022E970(b3host::gp<void> self) { return self.cast<b3gen_GtPS2LibNet_0022E970::CGtPS2LibNet>()->Disconnect(); }
+std::uint64_t b3direct_0022E970(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtPS2LibNet_0022E970::CGtPS2LibNet>()->Disconnect())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtPS2LibNet_0022E970[] = {
-    B3_NATIVE_ROW("Disconnect__12CGtPS2LibNetFv", 0x0022E970u, 92u, b3gen_0022E970, matched),
+    B3_NATIVE_ROW_D("Disconnect__12CGtPS2LibNetFv", 0x0022E970u, 92u, b3gen_0022E970, matched, b3direct_0022E970, "P:I"),
 };

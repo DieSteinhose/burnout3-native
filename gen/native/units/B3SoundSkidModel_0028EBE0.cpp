@@ -77,15 +77,16 @@ using namespace b3gen_B3SoundSkidModel_0028EBE0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0028EBE0(b3host::gp<void> self) { return self.cast<b3gen_B3SoundSkidModel_0028EBE0::CB3SoundSkidModel>()->Prepare(); }
+std::uint64_t b3direct_0028EBE0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3SoundSkidModel_0028EBE0::CB3SoundSkidModel>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundSkidModel_0028EBE0::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::call_guest<decltype(LoadBank(p0, p1, p2, p3))>(0x003840C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
-inline auto b3gen_B3SoundSkidModel_0028EBE0::CGtSoundVoiceManager::AllocVirtualVoice() -> decltype(AllocVirtualVoice()) { return b3host::call_guest<decltype(AllocVirtualVoice())>(0x00388F20u, b3host::ptr_arg(this)); }   // AllocVirtualVoice__20CGtSoundVoiceManagerFv
+inline auto b3gen_B3SoundSkidModel_0028EBE0::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(LoadBank(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003840C0u>::call(this, p0, p1, p2, p3); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
+inline auto b3gen_B3SoundSkidModel_0028EBE0::CGtSoundVoiceManager::AllocVirtualVoice() -> decltype(AllocVirtualVoice()) { return b3host::guest_fn<decltype(AllocVirtualVoice())(decltype(this)), 0x00388F20u>::call(this); }   // AllocVirtualVoice__20CGtSoundVoiceManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundSkidModel_0028EBE0[] = {
-    B3_NATIVE_ROW("Prepare__17CB3SoundSkidModelFv", 0x0028EBE0u, 328u, b3gen_0028EBE0, matched),
+    B3_NATIVE_ROW_D("Prepare__17CB3SoundSkidModelFv", 0x0028EBE0u, 328u, b3gen_0028EBE0, matched, b3direct_0028EBE0, "G:I"),
 };

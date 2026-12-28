@@ -75,3 +75,4 @@ using namespace b3gen_GtInputManagerPS2Pad2_00214B70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00214B70(b3host::gp<void> self, bool a0) { self.cast<b3gen_GtInputManagerPS2Pad2_00214B70::CGtInputManagerPS2Pad2>()->Construct(a0); }
+void b3direct_00214B70(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_GtInputManagerPS2Pad2_00214B70::CGtInputManagerPS2Pad2>()->Construct(a0); }

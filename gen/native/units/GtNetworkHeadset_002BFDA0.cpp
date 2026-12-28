@@ -65,15 +65,16 @@ using namespace b3gen_GtNetworkHeadset_002BFDA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BFDA0(b3host::gp<void> self, int a0, int a1, int a2, unsigned short a3) { self.cast<b3gen_GtNetworkHeadset_002BFDA0::CGtNetworkHeadset>()->ReceiveStatusMessageOtherPlayerRequestingTalk(a0, a1, static_cast<EHeadsetTalkControlStatus>(a2), a3); }
+void b3direct_002BFDA0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const unsigned short a3 = b3host::detail::from_image<unsigned short>(a3_d); self.cast<b3gen_GtNetworkHeadset_002BFDA0::CGtNetworkHeadset>()->ReceiveStatusMessageOtherPlayerRequestingTalk(a0, a1, static_cast<EHeadsetTalkControlStatus>(a2), a3); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtNetworkHeadset_002BFDA0::CGtNetworkHeadset::SetStatusToSend(b3gen_GtNetworkHeadset_002BFDA0::EHeadsetTalkControlStatus p0, int p1) -> decltype(SetStatusToSend(p0, p1)) { return b3host::call_guest<decltype(SetStatusToSend(p0, p1))>(0x002BF7F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // SetStatusToSend__17CGtNetworkHeadsetF25EHeadsetTalkControlStatusi
-inline auto b3gen_GtNetworkHeadset_002BFDA0::CGtNetworkHeadset::ChangeControlStateToOtherPlayerTalking(int p0, unsigned short p1) -> decltype(ChangeControlStateToOtherPlayerTalking(p0, p1)) { return b3host::call_guest<decltype(ChangeControlStateToOtherPlayerTalking(p0, p1))>(0x002BF9A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ChangeControlStateToOtherPlayerTalking__17CGtNetworkHeadsetFiUs
+inline auto b3gen_GtNetworkHeadset_002BFDA0::CGtNetworkHeadset::SetStatusToSend(b3gen_GtNetworkHeadset_002BFDA0::EHeadsetTalkControlStatus p0, int p1) -> decltype(SetStatusToSend(p0, p1)) { return b3host::guest_fn<decltype(SetStatusToSend(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002BF7F0u>::call(this, p0, p1); }   // SetStatusToSend__17CGtNetworkHeadsetF25EHeadsetTalkControlStatusi
+inline auto b3gen_GtNetworkHeadset_002BFDA0::CGtNetworkHeadset::ChangeControlStateToOtherPlayerTalking(int p0, unsigned short p1) -> decltype(ChangeControlStateToOtherPlayerTalking(p0, p1)) { return b3host::guest_fn<decltype(ChangeControlStateToOtherPlayerTalking(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002BF9A0u>::call(this, p0, p1); }   // ChangeControlStateToOtherPlayerTalking__17CGtNetworkHeadsetFiUs
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtNetworkHeadset_002BFDA0[] = {
-    B3_NATIVE_ROW("ReceiveStatusMessageOtherPlayerRequestingTalk__17CGtNetworkHeadsetFii25EHeadsetTalkControlStatusUs", 0x002BFDA0u, 196u, b3gen_002BFDA0, matched),
+    B3_NATIVE_ROW_D("ReceiveStatusMessageOtherPlayerRequestingTalk__17CGtNetworkHeadsetFii25EHeadsetTalkControlStatusUs", 0x002BFDA0u, 196u, b3gen_002BFDA0, matched, b3direct_002BFDA0, "PIIII:V"),
 };

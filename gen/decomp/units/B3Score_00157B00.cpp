@@ -181,10 +181,11 @@ using namespace b3gen_B3Score_00157B00;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00157B00(b3host::gp<void> self, float a0) { self.cast<b3gen_B3Score_00157B00::CB3Score>()->CalculateScoreForDrift(ps2f(a0)); }
+void b3direct_00157B00(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3Score_00157B00::CB3Score>()->CalculateScoreForDrift(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Score_00157B00::CB3ScoreBonus::OnAward(EScoreBonusEvent p0, int p1, b3gen_B3Score_00157B00::CB3ScoreCategory const* p2) -> decltype(OnAward(p0, p1, p2)) { return b3host::call_guest<decltype(OnAward(p0, p1, p2))>(0x00368E90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // OnAward__13CB3ScoreBonusF16EScoreBonusEventiPC16CB3ScoreCategory
-inline auto b3gen_B3Score_00157B00::UnkStruct_7B00_ls::vfunc_48() -> decltype(vfunc_48()) { return b3host::vcall_this<decltype(vfunc_48())>(this, offsetof(b3gen_B3Score_00157B00::UnkStruct_7B00_ls, b3_vptr), 0x48u); }   // T13 virtual, slot 0x48
-inline auto b3gen_B3Score_00157B00::CB3Burn::AddBurn(b3host::ps2f p0) -> decltype(AddBurn(p0)) { return b3host::call_guest<decltype(AddBurn(p0))>(0x0014E2D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddBurn__7CB3BurnFf
+inline auto b3gen_B3Score_00157B00::CB3ScoreBonus::OnAward(EScoreBonusEvent p0, int p1, b3gen_B3Score_00157B00::CB3ScoreCategory const* p2) -> decltype(OnAward(p0, p1, p2)) { return b3host::guest_fn<decltype(OnAward(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00368E90u>::call(this, p0, p1, p2); }   // OnAward__13CB3ScoreBonusF16EScoreBonusEventiPC16CB3ScoreCategory
+inline auto b3gen_B3Score_00157B00::UnkStruct_7B00_ls::vfunc_48() -> decltype(vfunc_48()) { return b3host::vcall_direct<decltype(vfunc_48()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3Score_00157B00::UnkStruct_7B00_ls, b3_vptr), 0x48u); }   // T13 virtual, slot 0x48
+inline auto b3gen_B3Score_00157B00::CB3Burn::AddBurn(b3host::ps2f p0) -> decltype(AddBurn(p0)) { return b3host::guest_fn<decltype(AddBurn(p0))(decltype(this), decltype(p0)), 0x0014E2D0u>::call(this, p0); }   // AddBurn__7CB3BurnFf

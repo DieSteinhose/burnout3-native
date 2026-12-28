@@ -91,8 +91,9 @@ using namespace b3gen_Init__13CGTFileSystemFUiPCc;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002129A0(b3host::gp<void> self, unsigned int a0, b3host::gp<void> a1) { return self.cast<b3gen_Init__13CGTFileSystemFUiPCc::CGTFileSystem>()->Init(a0, a1.cast<const char>()); }
+std::uint64_t b3direct_002129A0(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Init__13CGTFileSystemFUiPCc::CGTFileSystem>()->Init(a0, a1.cast<const char>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Init__13CGTFileSystemFUiPCc::CGTFileSystem::vfunc_10(unsigned int p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_this<decltype(vfunc_10(p0))>(this, offsetof(b3gen_Init__13CGTFileSystemFUiPCc::CGTFileSystem, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x10
+inline auto b3gen_Init__13CGTFileSystemFUiPCc::CGTFileSystem::vfunc_10(unsigned int p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_direct<decltype(vfunc_10(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_Init__13CGTFileSystemFUiPCc::CGTFileSystem, b3_vptr), 0x10u, p0); }   // T13 virtual, slot 0x10

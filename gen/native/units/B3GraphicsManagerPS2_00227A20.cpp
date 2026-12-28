@@ -114,9 +114,10 @@ using namespace b3gen_B3GraphicsManagerPS2_00227A20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00227A20(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3GraphicsManagerPS2_00227A20::CB3GraphicsManager>()->SetVideoModeParams(a0.cast<RwSkyVideoMode>()); }
+void b3direct_00227A20(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3GraphicsManagerPS2_00227A20::CB3GraphicsManager>()->SetVideoModeParams(a0.cast<RwSkyVideoMode>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GraphicsManagerPS2_00227A20[] = {
-    B3_NATIVE_ROW("SetVideoModeParams__18CB3GraphicsManagerFP14RwSkyVideoMode", 0x00227A20u, 348u, b3gen_00227A20, matched),
+    B3_NATIVE_ROW_D("SetVideoModeParams__18CB3GraphicsManagerFP14RwSkyVideoMode", 0x00227A20u, 348u, b3gen_00227A20, matched, b3direct_00227A20, "PP:V"),
 };

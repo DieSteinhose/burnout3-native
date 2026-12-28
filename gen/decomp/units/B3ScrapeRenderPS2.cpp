@@ -40,12 +40,14 @@ void CB3ScrapeRenderer::BeginRender()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00376230(b3host::gp<void> self) { self.cast<CB3ScrapeRenderer>()->EndRender(); }
+void b3direct_00376230(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ScrapeRenderer>()->EndRender(); }
 void b3gen_00376260(b3host::gp<void> self) { self.cast<CB3ScrapeRenderer>()->BeginRender(); }
+void b3direct_00376260(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ScrapeRenderer>()->BeginRender(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto B3Im3d::EndRendering() -> decltype(EndRendering()) { return b3host::call_guest<decltype(EndRendering())>(0x003655A0u); }   // EndRendering__6B3Im3dFv
+inline auto B3Im3d::EndRendering() -> decltype(EndRendering()) { return b3host::guest_fn<decltype(EndRendering())(), 0x003655A0u>::call(); }   // EndRendering__6B3Im3dFv
 static const bool b3reg_1_003655A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(B3Im3d::EndRendering())>(&B3Im3d::EndRendering)), 0x003655A0u);   // native2: callback address
-inline auto B3Im3d::SetZWrite(bool p0) -> decltype(SetZWrite(p0)) { return b3host::call_guest<decltype(SetZWrite(p0))>(0x00365460u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetZWrite__6B3Im3dFb
+inline auto B3Im3d::SetZWrite(bool p0) -> decltype(SetZWrite(p0)) { return b3host::guest_fn<decltype(SetZWrite(p0))(decltype(p0)), 0x00365460u>::call(p0); }   // SetZWrite__6B3Im3dFb
 static const bool b3reg_3_00365460 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool) -> decltype(B3Im3d::SetZWrite(std::declval<bool>()))>(&B3Im3d::SetZWrite)), 0x00365460u);   // native2: callback address

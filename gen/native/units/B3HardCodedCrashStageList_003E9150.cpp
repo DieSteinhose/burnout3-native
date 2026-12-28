@@ -63,9 +63,10 @@ using namespace b3gen_B3HardCodedCrashStageList_003E9150;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003E9150(int a0, int a1, int a2) { return CB3HardCodedCrashStageList::IsChallengeOnThisCircuit(static_cast<EB3TrackRegion>(a0), a1, a2); }
 static const bool b3reg_0_003E9150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(EB3TrackRegion, int, int) -> decltype(CB3HardCodedCrashStageList::IsChallengeOnThisCircuit(std::declval<EB3TrackRegion>(), std::declval<int>(), std::declval<int>()))>(&CB3HardCodedCrashStageList::IsChallengeOnThisCircuit)), 0x003E9150u);   // native2: callback address
+std::uint64_t b3direct_003E9150(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(CB3HardCodedCrashStageList::IsChallengeOnThisCircuit(static_cast<EB3TrackRegion>(a0), a1, a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HardCodedCrashStageList_003E9150[] = {
-    B3_NATIVE_ROW("IsChallengeOnThisCircuit__26CB3HardCodedCrashStageListF14EB3TrackRegionii", 0x003E9150u, 232u, b3gen_003E9150, matched),
+    B3_NATIVE_ROW_D("IsChallengeOnThisCircuit__26CB3HardCodedCrashStageListF14EB3TrackRegionii", 0x003E9150u, 232u, b3gen_003E9150, matched, b3direct_003E9150, "III:I"),
 };

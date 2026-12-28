@@ -29,9 +29,10 @@ void CB3AIDriver::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00145E30(b3host::gp<void> self) { self.cast<CB3AIDriver>()->Construct(); }
+void b3direct_00145E30(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIDriver>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIDriver[] = {
-    B3_NATIVE_ROW("Construct__11CB3AIDriverFv", 0x00145E30u, 56u, b3gen_00145E30, matched),
+    B3_NATIVE_ROW_D("Construct__11CB3AIDriverFv", 0x00145E30u, 56u, b3gen_00145E30, matched, b3direct_00145E30, "P:V"),
 };

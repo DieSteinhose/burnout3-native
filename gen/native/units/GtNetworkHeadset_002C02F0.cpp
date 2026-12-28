@@ -49,14 +49,15 @@ using namespace b3gen_GtNetworkHeadset_002C02F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002C02F0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_GtNetworkHeadset_002C02F0::CGtNetworkHeadset>()->GetIDOfTalkingNetworkPlayer(a0.cast<int>()); }
+std::uint64_t b3direct_002C02F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtNetworkHeadset_002C02F0::CGtNetworkHeadset>()->GetIDOfTalkingNetworkPlayer(a0.cast<int>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtNetworkHeadset_002C02F0::CGtNetworkPlayerManager::GetMyPlayerID() const -> decltype(GetMyPlayerID()) { return b3host::call_guest<decltype(GetMyPlayerID())>(0x00236790u, b3host::ptr_arg(this)); }   // GetMyPlayerID__23CGtNetworkPlayerManagerCFv
+inline auto b3gen_GtNetworkHeadset_002C02F0::CGtNetworkPlayerManager::GetMyPlayerID() const -> decltype(GetMyPlayerID()) { return b3host::guest_fn<decltype(GetMyPlayerID())(decltype(this)), 0x00236790u>::call(this); }   // GetMyPlayerID__23CGtNetworkPlayerManagerCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtNetworkHeadset_002C02F0[] = {
-    B3_NATIVE_ROW("GetIDOfTalkingNetworkPlayer__17CGtNetworkHeadsetFPi", 0x002C02F0u, 124u, b3gen_002C02F0, matched),
+    B3_NATIVE_ROW_D("GetIDOfTalkingNetworkPlayer__17CGtNetworkHeadsetFPi", 0x002C02F0u, 124u, b3gen_002C02F0, matched, b3direct_002C02F0, "PP:I"),
 };

@@ -110,15 +110,18 @@ using namespace b3gen_rwa_rwalistenerobj;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002988E0(b3host::gp<void> a0) { return b3host::gp<void>(_RwaListenerCreate(a0.cast<RwaListener>())); }
 static const bool b3reg_0_002988E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaListener *) -> decltype(_RwaListenerCreate(std::declval<RwaListener *>()))>(&_RwaListenerCreate)), 0x002988E0u);   // native2: callback address
+const void* b3direct_002988E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_RwaListenerCreate(a0.cast<RwaListener>())); }
 b3host::gp<void> b3gen_00298A20() { return b3host::gp<void>(RwaListenerRegisterUsingInterface()); }
 static const bool b3reg_0_00298A20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaListenerRegisterUsingInterface())>(&RwaListenerRegisterUsingInterface)), 0x00298A20u);   // native2: callback address
+const void* b3direct_00298A20() { return b3host::hptr(RwaListenerRegisterUsingInterface()); }
 b3host::gp<void> b3gen_00298D80(unsigned int a0, unsigned int a1, unsigned int a2) { return b3host::gp<void>(RwaListenerCreate(a0, a1, a2)); }
 static const bool b3reg_0_00298D80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32) -> decltype(RwaListenerCreate(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaListenerCreate)), 0x00298D80u);   // native2: callback address
+const void* b3direct_00298D80(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::hptr(RwaListenerCreate(a0, a1, a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwalistenerobj[] = {
-    B3_NATIVE_ROW("_RwaListenerCreate", 0x002988E0u, 308u, b3gen_002988E0, rwa),
-    B3_NATIVE_ROW("RwaListenerRegisterUsingInterface", 0x00298A20u, 856u, b3gen_00298A20, rwa),
-    B3_NATIVE_ROW("RwaListenerCreate", 0x00298D80u, 32u, b3gen_00298D80, rwa),
+    B3_NATIVE_ROW_D("_RwaListenerCreate", 0x002988E0u, 308u, b3gen_002988E0, rwa, b3direct_002988E0, "G:P"),
+    B3_NATIVE_ROW_D("RwaListenerRegisterUsingInterface", 0x00298A20u, 856u, b3gen_00298A20, rwa, b3direct_00298A20, ":P"),
+    B3_NATIVE_ROW_D("RwaListenerCreate", 0x00298D80u, 32u, b3gen_00298D80, rwa, b3direct_00298D80, "III:P"),
 };

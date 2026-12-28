@@ -187,17 +187,18 @@ using namespace b3gen_func_00325030;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00325030(b3host::gp<void> a0) { Update__15CGtVideoDecoderFv(a0.cast<UnkStruct_00325030>()); }
 static const bool b3reg_0_00325030 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00325030 *) -> decltype(Update__15CGtVideoDecoderFv(std::declval<UnkStruct_00325030 *>()))>(&Update__15CGtVideoDecoderFv)), 0x00325030u);   // native2: callback address
+void b3direct_00325030(const void* a0_d) { b3host::hp a0{a0_d}; Update__15CGtVideoDecoderFv(a0.cast<UnkStruct_00325030>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00325030::UnkStruct_00325030_file::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00325030::UnkStruct_00325030_file, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00325030::UnkStruct_00325030_file::vfunc_10(unsigned char* p0, unsigned int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_this<decltype(vfunc_10(p0, p1))>(this, offsetof(b3gen_func_00325030::UnkStruct_00325030_file, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x10
-inline auto b3gen_func_00325030::UnkStruct_00325030_file::vfunc_18(int p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_func_00325030::UnkStruct_00325030_file, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_func_00325030::UnkStruct_00325030_file::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_func_00325030::UnkStruct_00325030_file, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_func_00325030::UnkStruct_00325030_file::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00325030::UnkStruct_00325030_file, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00325030::UnkStruct_00325030_file::vfunc_10(unsigned char* p0, unsigned int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_10(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_00325030::UnkStruct_00325030_file, b3_vptr), 0x10u, p0, p1); }   // T13 virtual, slot 0x10
+inline auto b3gen_func_00325030::UnkStruct_00325030_file::vfunc_18(int p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_00325030::UnkStruct_00325030_file, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_func_00325030::UnkStruct_00325030_file::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00325030::UnkStruct_00325030_file, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00325030[] = {
-    B3_NATIVE_ROW("Update__15CGtVideoDecoderFv", 0x00325030u, 1208u, b3gen_00325030, nonmatching),
+    B3_NATIVE_ROW_D("Update__15CGtVideoDecoderFv", 0x00325030u, 1208u, b3gen_00325030, nonmatching, b3direct_00325030, "G:V"),
 };

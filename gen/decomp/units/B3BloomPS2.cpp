@@ -29,4 +29,6 @@ void CB3Bloom::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00265C30(b3host::gp<void> self) { return self.cast<CB3Bloom>()->Prepare(); }
+std::uint64_t b3direct_00265C30(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3Bloom>()->Prepare())); }
 void b3gen_00265C40(b3host::gp<void> self) { self.cast<CB3Bloom>()->Construct(); }
+void b3direct_00265C40(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Bloom>()->Construct(); }

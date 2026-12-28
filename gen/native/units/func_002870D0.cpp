@@ -137,14 +137,15 @@ using namespace b3gen_func_002870D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002870D0(b3host::gp<void> a0, int a1) { return func_002870D0(a0.cast<UnkStruct_002870D0>(), a1); }
 static const bool b3reg_0_002870D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002870D0 *, int) -> decltype(func_002870D0(std::declval<UnkStruct_002870D0 *>(), std::declval<int>()))>(&func_002870D0)), 0x002870D0u);   // native2: callback address
+std::uint64_t b3direct_002870D0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_002870D0(a0.cast<UnkStruct_002870D0>(), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_002870D0::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::call_guest<decltype(LoadBank(p0, p1, p2, p3))>(0x003840C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
+inline auto b3gen_func_002870D0::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(LoadBank(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003840C0u>::call(this, p0, p1, p2, p3); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002870D0[] = {
-    B3_NATIVE_ROW("func_002870D0", 0x002870D0u, 360u, b3gen_002870D0, matched),
+    B3_NATIVE_ROW_D("func_002870D0", 0x002870D0u, 360u, b3gen_002870D0, matched, b3direct_002870D0, "PI:I"),
 };

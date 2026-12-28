@@ -200,9 +200,10 @@ using namespace b3gen_B3HUDBoostBar_001A52D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001A52D0(b3host::gp<void> a0, int a1, int a2, int a3, bool a4, unsigned char a5, b3host::gp<void> a6) { return Prepare__14CB3HUDBoostBarFi9EHUDAlignibPC13CB3HUDHeading(a0.cast<CB3HUDBoostBar>(), a1, static_cast<EHUDAlign>(a2), a3, a4, a5, a6.cast<void>()); }
 static const bool b3reg_0_001A52D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3HUDBoostBar *, int, EHUDAlign, int, bool, unsigned char, void *) -> decltype(Prepare__14CB3HUDBoostBarFi9EHUDAlignibPC13CB3HUDHeading(std::declval<CB3HUDBoostBar *>(), std::declval<int>(), std::declval<EHUDAlign>(), std::declval<int>(), std::declval<bool>(), std::declval<unsigned char>(), std::declval<void *>()))>(&Prepare__14CB3HUDBoostBarFi9EHUDAlignibPC13CB3HUDHeading)), 0x001A52D0u);   // native2: callback address
+std::uint64_t b3direct_001A52D0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, const void* a6_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); const unsigned char a5 = b3host::detail::from_image<unsigned char>(a5_d); b3host::hp a6{a6_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__14CB3HUDBoostBarFi9EHUDAlignibPC13CB3HUDHeading(a0.cast<CB3HUDBoostBar>(), a1, static_cast<EHUDAlign>(a2), a3, a4, a5, a6.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDBoostBar_001A52D0[] = {
-    B3_NATIVE_ROW("Prepare__14CB3HUDBoostBarFi9EHUDAlignibPC13CB3HUDHeading", 0x001A52D0u, 1020u, b3gen_001A52D0, matched),
+    B3_NATIVE_ROW_D("Prepare__14CB3HUDBoostBarFi9EHUDAlignibPC13CB3HUDHeading", 0x001A52D0u, 1020u, b3gen_001A52D0, matched, b3direct_001A52D0, "GIIIIIG:I"),
 };

@@ -98,9 +98,10 @@ using namespace b3gen_func_003835C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003835C0(int a0, b3host::gp<void> a1, int a2, int a3, bool a4, b3host::gp<void> a5) { return ForEachLobby__24CB3OnlineLobbySelectPageFiPciibPv(a0, a1.cast<char>(), a2, a3, a4, a5.cast<UnkStruct_003835C0_t1>()); }
 static const bool b3reg_0_003835C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, char *, int, int, bool, UnkStruct_003835C0_t1 *) -> decltype(ForEachLobby__24CB3OnlineLobbySelectPageFiPciibPv(std::declval<int>(), std::declval<char *>(), std::declval<int>(), std::declval<int>(), std::declval<bool>(), std::declval<UnkStruct_003835C0_t1 *>()))>(&ForEachLobby__24CB3OnlineLobbySelectPageFiPciibPv)), 0x003835C0u);   // native2: callback address
+std::uint64_t b3direct_003835C0(std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, const void* a5_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); b3host::hp a5{a5_d}; return b3host::detail::image_of<int>(static_cast<int>(ForEachLobby__24CB3OnlineLobbySelectPageFiPciibPv(a0, a1.cast<char>(), a2, a3, a4, a5.cast<UnkStruct_003835C0_t1>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003835C0[] = {
-    B3_NATIVE_ROW("ForEachLobby__24CB3OnlineLobbySelectPageFiPciibPv", 0x003835C0u, 620u, b3gen_003835C0, matched),
+    B3_NATIVE_ROW_D("ForEachLobby__24CB3OnlineLobbySelectPageFiPciibPv", 0x003835C0u, 620u, b3gen_003835C0, matched, b3direct_003835C0, "IGIIIP:I"),
 };

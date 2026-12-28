@@ -194,9 +194,10 @@ using namespace b3gen_PayLoadImpact__20CB3SoundCrashManagerFbP18CB3BodyPartPhysi
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027F8D0(b3host::gp<void> self, bool a0, b3host::gp<void> a1, float a2) { self.cast<b3gen_PayLoadImpact__20CB3SoundCrashManagerFbP18CB3BodyPartPhysicsf::CB3SoundCrashManager>()->PayLoadImpact(a0, a1.cast<CB3BodyPartPhysics>(), ps2f(a2)); }
+void b3direct_0027F8D0(const void* self_d, std::uint64_t a0_d, const void* a1_d, float a2) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; self.cast<b3gen_PayLoadImpact__20CB3SoundCrashManagerFbP18CB3BodyPartPhysicsf::CB3SoundCrashManager>()->PayLoadImpact(a0, a1.cast<CB3BodyPartPhysics>(), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PayLoadImpact__20CB3SoundCrashManagerFbP18CB3BodyPartPhysicsf[] = {
-    B3_NATIVE_ROW("PayLoadImpact__20CB3SoundCrashManagerFbP18CB3BodyPartPhysicsf", 0x0027F8D0u, 1820u, b3gen_0027F8D0, nonmatching),
+    B3_NATIVE_ROW_D("PayLoadImpact__20CB3SoundCrashManagerFbP18CB3BodyPartPhysicsf", 0x0027F8D0u, 1820u, b3gen_0027F8D0, nonmatching, b3direct_0027F8D0, "GIPF:V"),
 };

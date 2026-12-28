@@ -183,9 +183,10 @@ using namespace b3gen_B3HUDBoostBar_001A45F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001A45F0(b3host::gp<void> self, int a0, b3host::gp<void> a1, float a2, float a3) { return self.cast<b3gen_B3HUDBoostBar_001A45F0::CB3HUDBoostBar>()->UpdateBoostMessage(static_cast<CB3HUDBoostBar::EMessageType>(a0), a1.cast<const CB3ScoreCategory>(), ps2f(a2), ps2f(a3)); }
+std::uint64_t b3direct_001A45F0(const void* self_d, std::uint64_t a0_d, const void* a1_d, float a2, float a3) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3HUDBoostBar_001A45F0::CB3HUDBoostBar>()->UpdateBoostMessage(static_cast<CB3HUDBoostBar::EMessageType>(a0), a1.cast<const CB3ScoreCategory>(), ps2f(a2), ps2f(a3)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDBoostBar_001A45F0[] = {
-    B3_NATIVE_ROW("UpdateBoostMessage__14CB3HUDBoostBarFQ214CB3HUDBoostBar12EMessageTypePC16CB3ScoreCategoryff", 0x001A45F0u, 772u, b3gen_001A45F0, matched),
+    B3_NATIVE_ROW_D("UpdateBoostMessage__14CB3HUDBoostBarFQ214CB3HUDBoostBar12EMessageTypePC16CB3ScoreCategoryff", 0x001A45F0u, 772u, b3gen_001A45F0, matched, b3direct_001A45F0, "GIPFF:I"),
 };

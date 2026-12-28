@@ -112,21 +112,25 @@ extern "C" void func_0028B220(UnkStruct_0028B220 * self, UnkStruct_0028B220_a1 *
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028AEB0(b3host::gp<void> a0) { func_0028AEB0(a0.cast<CGtSoundManager>()); }
 static const bool b3reg_0_0028AEB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtSoundManager *) -> decltype(func_0028AEB0(std::declval<CGtSoundManager *>()))>(&func_0028AEB0)), 0x0028AEB0u);   // native2: callback address
+void b3direct_0028AEB0(const void* a0_d) { b3host::hp a0{a0_d}; func_0028AEB0(a0.cast<CGtSoundManager>()); }
 void b3gen_0028B220(b3host::gp<void> a0, b3host::gp<void> a1) { func_0028B220(a0.cast<UnkStruct_0028B220>(), a1.cast<UnkStruct_0028B220_a1>()); }
 static const bool b3reg_0_0028B220 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0028B220 *, UnkStruct_0028B220_a1 *) -> decltype(func_0028B220(std::declval<UnkStruct_0028B220 *>(), std::declval<UnkStruct_0028B220_a1 *>()))>(&func_0028B220)), 0x0028B220u);   // native2: callback address
+void b3direct_0028B220(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_0028B220(a0.cast<UnkStruct_0028B220>(), a1.cast<UnkStruct_0028B220_a1>()); }
 void b3gen_0028AE30(b3host::gp<void> self, float a0) { self.cast<CB3SoundManager>()->SetMasterPitchScalar(ps2f(a0)); }
+void b3direct_0028AE30(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundManager>()->SetMasterPitchScalar(ps2f(a0)); }
 int b3gen_0028ADC0(b3host::gp<void> self) { return self.cast<CB3SoundManager>()->GetSpeakerConfig(); }
+std::uint64_t b3direct_0028ADC0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundManager>()->GetSpeakerConfig())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtSoundManager::StopAll() -> decltype(StopAll()) { return b3host::call_guest<decltype(StopAll())>(0x00384E70u, b3host::ptr_arg(this)); }   // StopAll__15CGtSoundManagerFv
+inline auto CGtSoundManager::StopAll() -> decltype(StopAll()) { return b3host::guest_fn<decltype(StopAll())(decltype(this)), 0x00384E70u>::call(this); }   // StopAll__15CGtSoundManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundManager[] = {
-    B3_NATIVE_ROW("func_0028AEB0", 0x0028AEB0u, 8u, b3gen_0028AEB0, matched),
-    B3_NATIVE_ROW("func_0028B220", 0x0028B220u, 340u, b3gen_0028B220, matched),
-    B3_NATIVE_ROW("SetMasterPitchScalar__15CB3SoundManagerFf", 0x0028AE30u, 8u, b3gen_0028AE30, matched),
-    B3_NATIVE_ROW("GetSpeakerConfig__15CB3SoundManagerFv", 0x0028ADC0u, 8u, b3gen_0028ADC0, matched),
+    B3_NATIVE_ROW_D("func_0028AEB0", 0x0028AEB0u, 8u, b3gen_0028AEB0, matched, b3direct_0028AEB0, "P:V"),
+    B3_NATIVE_ROW_D("func_0028B220", 0x0028B220u, 340u, b3gen_0028B220, matched, b3direct_0028B220, "PP:V"),
+    B3_NATIVE_ROW_D("SetMasterPitchScalar__15CB3SoundManagerFf", 0x0028AE30u, 8u, b3gen_0028AE30, matched, b3direct_0028AE30, "PF:V"),
+    B3_NATIVE_ROW_D("GetSpeakerConfig__15CB3SoundManagerFv", 0x0028ADC0u, 8u, b3gen_0028ADC0, matched, b3direct_0028ADC0, "P:I"),
 };

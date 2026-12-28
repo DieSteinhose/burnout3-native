@@ -163,3 +163,4 @@ using namespace b3gen_B3RaceCarPhysicsAttribs_00252800;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00252800(b3host::gp<void> self) { self.cast<b3gen_B3RaceCarPhysicsAttribs_00252800::CB3RaceCarPhysicsAttribs>()->Unregister(); }
+void b3direct_00252800(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3RaceCarPhysicsAttribs_00252800::CB3RaceCarPhysicsAttribs>()->Unregister(); }

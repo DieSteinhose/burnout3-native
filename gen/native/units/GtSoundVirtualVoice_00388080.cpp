@@ -243,14 +243,15 @@ using namespace b3gen_GtSoundVirtualVoice_00388080;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00388080(b3host::gp<void> self, float a0, float a1, float a2, float a3) { self.cast<b3gen_GtSoundVirtualVoice_00388080::CGtSoundVirtualVoice>()->Update(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3)); }
+void b3direct_00388080(const void* self_d, float a0, float a1, float a2, float a3) { b3host::hp self{self_d}; self.cast<b3gen_GtSoundVirtualVoice_00388080::CGtSoundVirtualVoice>()->Update(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundVirtualVoice_00388080::CGtSoundVirtualVoice::UpdatePause() -> decltype(UpdatePause()) { return b3host::call_guest<decltype(UpdatePause())>(0x003873C0u, b3host::ptr_arg(this)); }   // UpdatePause__20CGtSoundVirtualVoiceFv
+inline auto b3gen_GtSoundVirtualVoice_00388080::CGtSoundVirtualVoice::UpdatePause() -> decltype(UpdatePause()) { return b3host::guest_fn<decltype(UpdatePause())(decltype(this)), 0x003873C0u>::call(this); }   // UpdatePause__20CGtSoundVirtualVoiceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundVirtualVoice_00388080[] = {
-    B3_NATIVE_ROW("Update__20CGtSoundVirtualVoiceFffff", 0x00388080u, 1092u, b3gen_00388080, matched),
+    B3_NATIVE_ROW_D("Update__20CGtSoundVirtualVoiceFffff", 0x00388080u, 1092u, b3gen_00388080, matched, b3direct_00388080, "GFFFF:V"),
 };

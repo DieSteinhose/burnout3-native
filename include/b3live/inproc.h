@@ -61,10 +61,14 @@ public:
         while (!head_.compare_exchange_weak(r->next, r, std::memory_order_release, std::memory_order_relaxed)) {}
         records.fetch_add(1, std::memory_order_relaxed);
         if (kind == kKeyframe) { keyframes.fetch_add(1, std::memory_order_relaxed); sent_key_ = true; drop_pending_ = false; }
+        wake();   // feedthread: a consumer thread waiting in wait_more (never blocks the producer)
         return true;
     }
     // After the last record (session end).
-    void close() { closed_.store(1, std::memory_order_release); }
+    void close() {
+        closed_.store(1, std::memory_order_release);
+        wake();
+    }
 
     // ---- consumer (one thread) ----
     // Every record pushed so far, oldest first (a singly linked list through next; nullptr: none). Hand each one (or
@@ -83,6 +87,14 @@ public:
     // Read closed() before take(): closed and nothing taken means every record has been seen.
     bool closed() const { return closed_.load(std::memory_order_acquire) != 0; }
     void request_key() { key_request_.store(1, std::memory_order_release); }
+    // feedthread (the render side's decode thread, LiveFeed): seq() before take(); nothing taken -> wait_more(seq) returns
+    // once a record or the close came after it (or another wake()). wake() never blocks.
+    std::uint32_t seq() const { return seq_.load(std::memory_order_acquire); }
+    void wait_more(std::uint32_t seen) const { seq_.wait(seen, std::memory_order_acquire); }
+    void wake() {
+        seq_.fetch_add(1, std::memory_order_acq_rel);
+        seq_.notify_all();
+    }
     std::uint64_t queued_bytes() const { return queued_.load(std::memory_order_relaxed); }
 
     std::atomic<std::uint64_t> polls{0}, records{0}, keyframes{0}, dropped{0};
@@ -94,6 +106,7 @@ private:
     std::atomic<InprocRecord*> head_{nullptr};
     std::atomic<std::uint64_t> queued_{0};
     std::atomic<std::uint32_t> closed_{0}, key_request_{0};
+    std::atomic<std::uint32_t> seq_{0};   // feedthread: bumped at each push / close / wake
     bool sent_key_ = false, drop_pending_ = false;   // producer only
 };
 

@@ -25,11 +25,13 @@ void CB3BehaviourRotate::Release(void* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E5E20(b3host::gp<void> self) { self.cast<CB3BehaviourRotate>()->Destruct(); }
+void b3direct_002E5E20(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourRotate>()->Destruct(); }
 void b3gen_002E5E30(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourRotate>()->Release(a0.cast<void>()); }
+void b3direct_002E5E30(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourRotate>()->Release(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourRotate[] = {
-    B3_NATIVE_ROW("Destruct__18CB3BehaviourRotateFv", 0x002E5E20u, 8u, b3gen_002E5E20, matched),
-    B3_NATIVE_ROW("Release__18CB3BehaviourRotateFPv", 0x002E5E30u, 8u, b3gen_002E5E30, matched),
+    B3_NATIVE_ROW_D("Destruct__18CB3BehaviourRotateFv", 0x002E5E20u, 8u, b3gen_002E5E20, matched, b3direct_002E5E20, "P:V"),
+    B3_NATIVE_ROW_D("Release__18CB3BehaviourRotateFPv", 0x002E5E30u, 8u, b3gen_002E5E30, matched, b3direct_002E5E30, "PP:V"),
 };

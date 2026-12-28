@@ -108,18 +108,22 @@ unsigned char CB3HardCodedRaceStageList::DoesChallengeUnlockTracks(int p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::ps2_ulong b3gen_003E9A60(b3host::ps2_ulong a0) { return CB3HardCodedRaceStageList::GetStageTrackID(a0); }
 static const bool b3reg_0_003E9A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(CB3HardCodedRaceStageList::GetStageTrackID(std::declval<b3host::ps2_ulong>()))>(&CB3HardCodedRaceStageList::GetStageTrackID)), 0x003E9A60u);   // native2: callback address
+std::uint64_t b3direct_003E9A60(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(CB3HardCodedRaceStageList::GetStageTrackID(a0))); }
 unsigned char b3gen_003EA070(int a0) { return CB3HardCodedRaceStageList::DoesChallengeUnlockTracks(a0); }
 static const bool b3reg_0_003EA070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(CB3HardCodedRaceStageList::DoesChallengeUnlockTracks(std::declval<int>()))>(&CB3HardCodedRaceStageList::DoesChallengeUnlockTracks)), 0x003EA070u);   // native2: callback address
+std::uint64_t b3direct_003EA070(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(CB3HardCodedRaceStageList::DoesChallengeUnlockTracks(a0))); }
 int b3gen_003E9AD0(b3host::ps2_ulong a0) { return func_003E9AD0(a0); }
 static const bool b3reg_0_003E9AD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(func_003E9AD0(std::declval<b3host::ps2_ulong>()))>(&func_003E9AD0)), 0x003E9AD0u);   // native2: callback address
+std::uint64_t b3direct_003E9AD0(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(func_003E9AD0(a0))); }
 int b3gen_003E9C90(int a0, int a1) { return func_003E9C90(a0, a1); }
 static const bool b3reg_0_003E9C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_003E9C90(std::declval<int>(), std::declval<int>()))>(&func_003E9C90)), 0x003E9C90u);   // native2: callback address
+std::uint64_t b3direct_003E9C90(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_003E9C90(a0, a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HardCodedRaceStageList[] = {
-    B3_NATIVE_ROW("GetStageTrackID__25CB3HardCodedRaceStageListFUl", 0x003E9A60u, 112u, b3gen_003E9A60, matched),
-    B3_NATIVE_ROW("DoesChallengeUnlockTracks__25CB3HardCodedRaceStageListFi", 0x003EA070u, 20u, b3gen_003EA070, matched),
-    B3_NATIVE_ROW("func_003E9AD0", 0x003E9AD0u, 112u, b3gen_003E9AD0, matched),
-    B3_NATIVE_ROW("func_003E9C90", 0x003E9C90u, 32u, b3gen_003E9C90, matched),
+    B3_NATIVE_ROW_D("GetStageTrackID__25CB3HardCodedRaceStageListFUl", 0x003E9A60u, 112u, b3gen_003E9A60, matched, b3direct_003E9A60, "I:I"),
+    B3_NATIVE_ROW_D("DoesChallengeUnlockTracks__25CB3HardCodedRaceStageListFi", 0x003EA070u, 20u, b3gen_003EA070, matched, b3direct_003EA070, "I:I"),
+    B3_NATIVE_ROW_D("func_003E9AD0", 0x003E9AD0u, 112u, b3gen_003E9AD0, matched, b3direct_003E9AD0, "I:I"),
+    B3_NATIVE_ROW_D("func_003E9C90", 0x003E9C90u, 32u, b3gen_003E9C90, matched, b3direct_003E9C90, "II:I"),
 };

@@ -26,9 +26,10 @@ using namespace b3gen_func_0041EAB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0041EAB0(b3host::gp<void> a0) { return Prepare__21CB3NetworkVoIPManagerFv(a0.cast<UnkStruct_002C1D10>()); }
 static const bool b3reg_0_0041EAB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002C1D10 *) -> decltype(Prepare__21CB3NetworkVoIPManagerFv(std::declval<UnkStruct_002C1D10 *>()))>(&Prepare__21CB3NetworkVoIPManagerFv)), 0x0041EAB0u);   // native2: callback address
+std::uint64_t b3direct_0041EAB0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__21CB3NetworkVoIPManagerFv(a0.cast<UnkStruct_002C1D10>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0041EAB0[] = {
-    B3_NATIVE_ROW("Prepare__21CB3NetworkVoIPManagerFv", 0x0041EAB0u, 32u, b3gen_0041EAB0, matched),
+    B3_NATIVE_ROW_D("Prepare__21CB3NetworkVoIPManagerFv", 0x0041EAB0u, 32u, b3gen_0041EAB0, matched, b3direct_0041EAB0, "P:I"),
 };

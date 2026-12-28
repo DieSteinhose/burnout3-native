@@ -17,6 +17,7 @@
 #ifndef B3REPLAY_TRACKRAYS_H
 #define B3REPLAY_TRACKRAYS_H
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <future>
@@ -41,10 +42,14 @@ public:
     double ms[2] = {0, 0};   // the build's times (the triangles collected, the grid; the log)
     // The nearest hit on the segment a -> b: its fraction 0..1 of the way (true), or false when nothing is in the way.
     // One thread at a time (the render thread): a query stamps the triangles it has tested
-    bool segment(const float a[3], const float b[3], float* t) const;
+    // (takedowncam: `tri`, when given, the hit triangle's index)
+    bool segment(const float a[3], const float b[3], float* t, std::uint32_t* tri = nullptr) const;
+    const Tri& tri(std::uint32_t i) const { return tris_[i]; }
 
     // The near-vertical test of one triangle (the build's filter)
     static bool keep(const float v[9]);
+    // takedowncam: every non-degenerate triangle (the world grid: walls, road, kerbs, roofs)
+    static bool solid(const float v[9]);
     // Moller-Trumbore, both sides: the hit's fraction of the segment a + t (b - a), 0 <= t <= 1
     static bool hit(const Tri& tri, const float a[3], const float d[3], float* t);
 
@@ -65,6 +70,8 @@ public:
     void start(std::function<std::vector<TrackRays::Tri>()> collect);
     const TrackRays* get();   // null when none was started (waits for the build: some 30 ms of CPU after the load)
     std::shared_ptr<const TrackRays> shared() { get(); return rays_; }
+    // done (a get() would not wait), or none started
+    bool ready() const { return !job_.valid() || job_.wait_for(std::chrono::seconds(0)) == std::future_status::ready; }
     void reset();
     ~TrackRaysJob() { reset(); }
 

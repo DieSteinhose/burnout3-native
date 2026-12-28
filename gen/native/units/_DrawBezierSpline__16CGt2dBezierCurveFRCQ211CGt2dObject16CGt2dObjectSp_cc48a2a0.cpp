@@ -54,9 +54,9 @@ extern "C" void _DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16CGt2dOb
     a = sec->pt[1] - sec->pt[0];
     b = sec->pt[2] - sec->pt[3];
     func_0041DF90_inl1(dir);
-    ps2f da = func_0041DF90_inl2(CGtV2d(-dir.Y(), dir.X()), a);
-    ps2f db = func_0041DF90_inl2(CGtV2d(-dir.Y(), dir.X()), b);
-    if (GtMath::Max(GtMath::Abs(da), GtMath::Abs(db)) >= tol) {
+    ps2f da = func_0041DF90_inl2(b3host::Seq{dir.X(), -dir.Y()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }), a);
+    ps2f db = func_0041DF90_inl2(b3host::Seq{dir.X(), -dir.Y()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), b);
+    if (b3host::Seq{GtMath::Abs(db), GtMath::Abs(da)}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }) >= tol) {
         b3host::GuestLocal<CGtBezierSection> b3_esc_l; CGtBezierSection &l = *b3_esc_l; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtBezierSection> b3_esc_r; CGtBezierSection &r = *b3_esc_r; /* decomp2host T31: escapes into guest memory */
         _SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBezierSectionP16CGtBezierSection(sec, &l, &r);
@@ -74,9 +74,10 @@ using namespace b3gen__DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16C
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0041DF90(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, float a5, float a6) { _DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16CGt2dObjectSpacePCvP16CGtBezierSectionP10CGtTextureQ29GtMathPs26CGtV4dff(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>(), a2.cast<CGtBezierSection>(), a3.cast<CGtTexture>(), *a4.cast<::GtMathPs2::CGtV4d>(), ps2f(a5), ps2f(a6)); }
 static const bool b3reg_0_0041DF90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGt2dObject::CGt2dObjectSpace &, const void *, CGtBezierSection *, CGtTexture *, CGtV4d, ps2f, ps2f) -> decltype(_DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16CGt2dObjectSpacePCvP16CGtBezierSectionP10CGtTextureQ29GtMathPs26CGtV4dff(std::declval<const CGt2dObject::CGt2dObjectSpace &>(), std::declval<const void *>(), std::declval<CGtBezierSection *>(), std::declval<CGtTexture *>(), std::declval<CGtV4d>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&_DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16CGt2dObjectSpacePCvP16CGtBezierSectionP10CGtTextureQ29GtMathPs26CGtV4dff)), 0x0041DF90u);   // native2: callback address
+void b3direct_0041DF90(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, float a5, float a6) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; _DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16CGt2dObjectSpacePCvP16CGtBezierSectionP10CGtTextureQ29GtMathPs26CGtV4dff(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>(), a2.cast<CGtBezierSection>(), a3.cast<CGtTexture>(), *a4.cast<::GtMathPs2::CGtV4d>(), ps2f(a5), ps2f(a6)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16CGt2dObjectSp_cc48a2a0[] = {
-    B3_NATIVE_ROW("_DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16CGt2dObjectSpacePCvP16CGtBezierSectionP10CGtTextureQ29GtMathPs26CGtV4dff", 0x0041DF90u, 400u, b3gen_0041DF90, nonmatching),
+    B3_NATIVE_ROW_D("_DrawBezierSpline__16CGt2dBezierCurveFRCQ211CGt2dObject16CGt2dObjectSpacePCvP16CGtBezierSectionP10CGtTextureQ29GtMathPs26CGtV4dff", 0x0041DF90u, 400u, b3gen_0041DF90, nonmatching, b3direct_0041DF90, "GGPGPFF:V"),
 };

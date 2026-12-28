@@ -4,6 +4,7 @@
 #include "test.h"
 
 #include "extra_series.h"
+#include "../include/b3settings/i18n.h"   // jpgame: every language the port has (game_side_words)
 #include "../src/native/disc_alias.h"
 #include "../src/b3replay/records.h"
 
@@ -24,6 +25,13 @@ using namespace b3native;
 std::vector<std::uint8_t> bank_file(std::size_t size = 0x9000) {   // the header every bank on the disc has
     std::vector<std::uint8_t> b(size, 0);
     b[0] = 0x09, b[1] = 0x08, b[9] = 0x08, b[12] = 0x2C;
+    if (size >= 0x800) {   // (aicrash3) and a one-wave list: its node at 0xC0, its wave record at 0xE4
+        auto put = [&](std::size_t o, std::uint32_t v) { for (int k = 0; k < 4; ++k) b[o + std::size_t(k)] = std::uint8_t(v >> (8 * k)); };
+        put(0x2C + 0xC, 0xC0);
+        put(0x2C + 0x10, 0xC0);
+        put(0xC0 + 4, 0x38);
+        put(0xC0 + 8, 0xE4);
+    }
     return b;
 }
 std::vector<std::uint8_t> car_file(std::uint32_t version, std::uint32_t lods, std::size_t size, bool sound) {
@@ -32,6 +40,7 @@ std::vector<std::uint8_t> car_file(std::uint32_t version, std::uint32_t lods, st
     put(0, version);
     put(8, std::uint32_t(size));
     put(0x4C, lods);
+    put(lods, 0x48);   // (aicrash3) a body list: a LOD without one is refused (b3asset::car_parts_error)
     if (sound) put(0x16DC, std::uint32_t(size - 0x200)), put(0x16E0, std::uint32_t(size - 0x100));
     return b;
 }
@@ -268,7 +277,7 @@ TEST(the_folder_as_players_leave_it) {
     CHECK(s.refused.size() == 6);
     std::set<std::string> what;
     for (const auto& [w, why] : s.refused) what.insert(w + ": " + why.substr(0, 12));
-    CHECK(what.count("MSCL/CAR2.BGV: a prototype ") == 1);
+    CHECK(what.count("MSCL/CAR2.BGV: an old-layou") == 1);
     CHECK(what.count("MSCL/FAST.BGV: not named af") == 1);
     CHECK(what.count("CAR9.BGV: no car.ini s") == 1);
     CHECK(s.loose.size() == 1 && s.loose[0].what == "CAR9.BGV" && !s.loose[0].own_folder);
@@ -305,6 +314,26 @@ TEST(the_folder_as_players_leave_it) {
     CHECK(loose);
     fs::remove_all(d, ec);
     fs::remove_all(beta, ec);
+}
+
+// readfix (N4): extra_index read from the id gives what comparing every car's id() gave
+TEST(extra_index_from_the_id) {
+    std::vector<ExtraCar> cars;
+    for (int s = 1; s <= 2000; s += 7) { ExtraCar c; c.series = kCustomSeries; c.slot = s; cars.push_back(c); }
+    for (int s = 1; s <= 600; s += 3) { ExtraCar c; c.series = kBetaSeries; c.slot = s; cars.push_back(c); }
+    auto old_index = [&](std::uint64_t id) {
+        if (!id) return -1;
+        for (std::size_t i = 0; i < cars.size(); ++i) if (cars[i].id() == id) return int(i);
+        return -1;
+    };
+    bool same = true;
+    for (std::size_t k = 0; k < cars.size(); ++k) same = same && extra_index(cars, cars[k].id()) == int(k);
+    CHECK(same);
+    for (const char* n : {"COMPCAR7", "SUPRCAR10", "XCUSCAR2", "XCUSCAR0", "XCUSCAR01", "XBETCAR2", "XBETCAR4", "XCUSCAR99999", "TRAFCAR1", "XCUS", "XCUSCARX"})
+        same = same && extra_index(cars, gtid_compress(n)) == old_index(gtid_compress(n));
+    CHECK(same);
+    CHECK(extra_index(cars, gtid_compress("COMPCAR7")) == -1 && extra_index(cars, 0) == -1 && extra_index(cars, ~0ull) == -1);
+    CHECK(extra_index(cars, gtid_compress("XCUSCAR8")) == 1 && extra_index(cars, gtid_compress("XBETCAR4")) == old_index(gtid_compress("XBETCAR4")));
 }
 
 TEST(import_and_remove) {   // the launcher's Import from folder / Remove
@@ -513,9 +542,13 @@ TEST(vehicle_list_room) {
 
 TEST(words_in_the_games_languages) {
     CHECK(std::string(extra_words("").custom) == "CUSTOM" && std::string(extra_words("US").custom) == "CUSTOM");
+    CHECK(std::string(extra_words("").no_room) == " (NO ROOM)");
     for (const char* code : {"FR", "GE", "IT", "SP", "DU", "SW"}) {
         CHECK(std::string(extra_words(code).code) == code);
         CHECK(!extra_utf16(extra_words(code).custom).empty() && extra_utf16(extra_words(code).custom).size() <= 15);   // as TRAFFIC SPECIAL
+        // no_room (1.6.0): after a car's name on SELECT CAR, short, in brackets
+        const std::u16string nr = extra_utf16(extra_words(code).no_room);
+        CHECK(nr.size() >= 4 && nr.size() <= 15 && nr[0] == u' ' && nr[1] == u'(' && nr.back() == u')');
     }
     CHECK(extra_utf16("B\xC3\x8ATA") == u"B\u00CATA");
     CHECK(extra_utf16("a\xC3") == u"a");               // cut short
@@ -529,6 +562,207 @@ TEST(record_word_and_folder) {
     CHECK(extra_hash({}) == 0xCBF29CE484222325ull && extra_hash({1, 2}) != extra_hash({2, 1}));
 }
 
+// customrivals: RIVALS USE CUSTOM CARS' draw
+struct Lcg {
+    std::uint32_t x;
+    std::uint32_t operator()() { return x = x * 1664525u + 1013904223u; }
+};
+TEST(custom_rivals_draw_rules) {
+    // no slot with an extra car: nothing drawn, no random number taken
+    unsigned taken = 0;
+    const std::vector<CustomRivalSlot> none(5, CustomRivalSlot{{}, 4});
+    CHECK(custom_rivals_draw(none, [&] { ++taken; return 0u; }) == std::vector<int>(5, -1));
+    CHECK(taken == 0);
+    // the rule: at least one when any slot can take one (the draws all keeping the game's cars: 0 < game cars)
+    std::vector<CustomRivalSlot> mixed = {{{}, 3}, {{7}, 3}, {{}, 5}, {{8, 9}, 4}, {{}, 2}};
+    const std::vector<int> one = custom_rivals_draw(mixed, [] { return 0u; });
+    CHECK(std::count_if(one.begin(), one.end(), [](int k) { return k >= 0; }) == 1);
+    CHECK(one[0] == -1 && one[2] == -1 && one[4] == -1);   // (only a slot of the extra cars' class)
+    CHECK(one[1] == 7 || one[3] == 8 || one[3] == 9);
+    // each slot's extra car of its own class; at most kCustomRivalCap slots per car; deterministic
+    for (std::uint32_t seed = 1; seed < 400; ++seed) {
+        Lcg a{seed}, b{seed};
+        const std::vector<CustomRivalSlot> same(5, CustomRivalSlot{{4}, 1});
+        const std::vector<int> d = custom_rivals_draw(same, a);
+        CHECK(d == custom_rivals_draw(same, b));
+        CHECK(std::count(d.begin(), d.end(), 4) >= 1 && std::count(d.begin(), d.end(), 4) <= int(kCustomRivalCap));
+        Lcg c{seed};
+        const std::vector<int> m = custom_rivals_draw(mixed, c);
+        CHECK(m[0] == -1 && m[2] == -1 && m[4] == -1 && (m[1] == -1 || m[1] == 7) && (m[3] == -1 || m[3] == 8 || m[3] == 9));
+        CHECK(m[1] >= 0 || m[3] >= 0);
+    }
+    // `every`: each slot that can (the cap still holds)
+    Lcg e{5};
+    const std::vector<int> all = custom_rivals_draw(std::vector<CustomRivalSlot>(5, CustomRivalSlot{{1, 2, 3}, 6}), e, true);
+    CHECK(std::count(all.begin(), all.end(), -1) == 0);
+    for (int k : {1, 2, 3}) CHECK(std::count(all.begin(), all.end(), k) <= int(kCustomRivalCap));
+    // a race with one slot that can take an extra car: it always does (the rule), however many game cars its class has
+    unsigned with = 0, slots = 0;
+    for (std::uint32_t seed = 1; seed < 2000; ++seed) {
+        Lcg r{seed * 2654435761u};
+        const std::vector<int> d = custom_rivals_draw(std::vector<CustomRivalSlot>(1, CustomRivalSlot{{0, 1, 2, 3, 4}, 20}), r);
+        with += d[0] >= 0;
+        ++slots;
+    }
+    CHECK(with == slots);   // (one slot that can: it always takes one, the rule's)
+    CHECK(custom_rivals_record_word() == (0x8002ull | kCustomRivalsRecordBit));
+    CHECK(b3replay::records::options_folder(custom_rivals_record_word()) == "options-custom-rivals");
+    CHECK(b3replay::records::options_folder(custom_rivals_record_word(extra_record_word())) == "options-extracars-custom-rivals");
+}
+
+// custcars: CUSTOM CARS IN THEIR SERIES -- each CUSTOM car on its donor's class page after the game's cars, "<CLASS> SERIES
+// 2", 3, ... pages of 19 past the page's room, CUSTOM for the classes not shown, BETA as it is; the codes and the order
+ExtraClassSizes retail_sizes() {   // the disc's PVEH/VLIST.BIN: entries / driveable per class (COMP 19 / 10, HEVY 36 / 11)
+    ExtraClassSizes s;
+    const int e[kRaceClasses] = {19, 10, 10, 10, 10, 6, 36}, r[kRaceClasses] = {10, 10, 10, 10, 10, 6, 11};
+    for (int c = 0; c < kRaceClasses; ++c) s.entries[c] = e[c], s.rows[c] = r[c];
+    return s;
+}
+std::vector<ExtraCar> layout_cars(const std::vector<std::pair<const char*, int>>& per_class, int beta = 0) {
+    std::vector<ExtraCar> cars;
+    int n = 0;
+    for (const auto& [cls, count] : per_class)
+        for (int i = 0; i < count; ++i, ++n) {
+            ExtraCar c;
+            char src[32];
+            std::snprintf(src, sizeof src, "%04d/%s/car.ini", n, cls);   // (the folder order: as listed here)
+            c.source = src, c.donor_cls = cls, c.donor_car = "CAR1";
+            cars.push_back(c);
+        }
+    for (int i = 0; i < beta; ++i) {
+        ExtraCar c;
+        c.source = "b" + std::to_string(i), c.donor_cls = "SPRT", c.donor_car = "CAR1", c.series = kBetaSeries;
+        cars.push_back(c);
+    }
+    extra_assign_slots(cars, kExtraCarsMax, nullptr);
+    return cars;
+}
+TEST(custom_cars_in_their_series) {
+    const ExtraClassSizes s = retail_sizes();
+    // the room of each class page: 20 rows less the game's driveable cars (19 at most: a page and the remembered two)
+    CHECK(extra_class_room(s, 0, false) == 10 && extra_class_room(s, 5, false) == 14 && extra_class_room(s, 6, false) == 9);
+    ExtraClassSizes small = s;
+    small.entries[1] = 9, small.rows[1] = 9;   // (a pack's list: the class short of its entry 9 while it is skipped)
+    CHECK(extra_class_room(small, 1, true) == 0 && extra_class_room(small, 1, false) == 11);
+    small.rows[2] = 0;
+    CHECK(extra_class_room(small, 2, false) == kExtraPageCars && extra_class_room(s, 7, false) == 0);
+    // 25 Compacts (10 on COMPACT, 15 on COMPACT 2), 2 Muscles, 3 Specials, 2 Heavyweights, 2 BETA cars
+    const std::vector<ExtraCar> cars = layout_cars({{"COMP", 25}, {"MSCL", 2}, {"HSPC", 3}, {"HEVY", 2}}, 2);
+    const ExtraLayout all = extra_class_layout(cars, s, 6);   // every class shown (the heavyweights' bound)
+    CHECK(all.class_cars[0].size() == 10 && all.class_cars[1].size() == 2 && all.class_cars[5].size() == 3 && all.class_cars[6].size() == 2);
+    CHECK(all.class_cars[0].front() == 0 && all.class_cars[0].back() == 9 && all.series_of(0) == 0 && all.series_of(26) == 1);
+    CHECK(all.pages.size() == 2 && all.pages[0].kind == 0 && all.pages[0].number == 2 && all.pages[0].code == 10 &&
+          all.pages[0].cars.size() == 15 && all.pages[0].cars.front() == 10 && all.pages[1].kind == kBetaSeries && all.pages[1].code == 11);
+    CHECK(all.series_of(10) == 10 && all.series_of(24) == 10 && all.series_of(31) == 6 && all.series_of(33) == 11 && all.unlisted.empty());
+    CHECK(all.order({7, 8}) == std::vector<int>({0, 10, 1, 2, 3, 4, 5, 6, 7, 8, 11}));   // no CUSTOM: none left
+    CHECK(all.page(10) != nullptr && all.page(12) == nullptr && all.page(3) == nullptr);
+    // Super the last class (+0x265 0): Specials and Heavyweights on CUSTOM; the entry 9 skipped (the retail classes have 10+)
+    const ExtraLayout four = extra_class_layout(cars, s, 4);
+    CHECK(four.class_cars[0].size() == 10 && four.class_cars[5].empty() && four.class_cars[6].empty());
+    CHECK(four.pages.size() == 3 && four.pages[1].kind == kCustomSeries && four.pages[1].code == 12 && four.pages[1].number == 1 &&
+          four.pages[1].cars == std::vector<int>({27, 28, 29, 30, 31}));
+    CHECK(four.order({7}) == std::vector<int>({0, 10, 1, 2, 3, 4, 7, 12, 11}) && four.series_of(31) == 12);
+    // a donor not in the game's list: CUSTOM
+    std::vector<bool> listable(cars.size(), true);
+    listable[26] = false;
+    const ExtraLayout gone = extra_class_layout(cars, s, 6, listable);
+    CHECK(gone.class_cars[1].size() == 1 && gone.series_of(26) == 12 && gone.page(12)->kind == kCustomSeries);
+    // names: the game's class name and the page's number; CUSTOM / BETA as their words
+    const ExtraWords en = extra_words("");   // (a copy: the table entry outlives the call anyway)
+    CHECK(extra_layout_page_name(all.pages[0], "COMPACT SERIES", en) == "COMPACT SERIES 2");
+    CHECK(extra_layout_page_name(four.pages[1], "", en) == "CUSTOM" && extra_layout_page_name(all.pages[1], "", extra_words("FR")) == "B\xC3\x8ATA");
+    // 2000 CUSTOM cars of one class and BETA's 40: every page a code 10..127 of its own, BETA's 11 / 13 / 15 kept, none unlisted
+    for (const char* cls : {"COMP", "HSPC", "HEVY"}) {
+        const std::vector<ExtraCar> many = layout_cars({{cls, kCustomCarsMax}}, kBetaCarsMax);
+        for (int last : {4, 5, 6}) {
+            const ExtraLayout L = extra_class_layout(many, s, last);
+            CHECK(L.unlisted.empty());
+            std::set<int> codes;
+            std::size_t listed = 0;
+            for (int c = 0; c < kRaceClasses; ++c) listed += L.class_cars[c].size();
+            for (const ExtraLayoutPage& p : L.pages) {
+                CHECK(p.code >= 10 && p.code <= 127 && codes.insert(p.code).second && !p.cars.empty() && int(p.cars.size()) <= kExtraPageCars);
+                CHECK(p.kind != kBetaSeries || p.code == extra_page_series(kBetaSeries, p.number - 1));
+                listed += p.cars.size();
+            }
+            CHECK(listed == many.size());
+            const std::vector<int> o = L.order({7, 8});
+            CHECK(std::set<int>(o.begin(), o.end()).size() == o.size());
+        }
+    }
+    // the worst case for the codes: 2000 cars over every class, none fitting a class page (a pack's full classes), each class
+    // one car past a page: 6 x 16 + 15 pages and BETA's 3 of the 115 codes
+    ExtraClassSizes full = s;
+    for (int c = 0; c < kRaceClasses; ++c) full.rows[c] = kSelectCarRows;
+    std::vector<std::pair<const char*, int>> spread = {{"COMP", 286}, {"MSCL", 286}, {"CUPE", 286}, {"SPRT", 286}, {"SUPR", 286}, {"HSPC", 286}, {"HEVY", 284}};
+    const ExtraLayout worst = extra_class_layout(layout_cars(spread, kBetaCarsMax), full, 6);
+    CHECK(worst.unlisted.empty() && worst.pages.size() == 6 * 16 + 15 + 3);
+}
+
+// aicrash3: a sound bank whose wave list the game would follow into a null pointer, and a car file with a part list
+// missing, are refused (b3asset/soundbank.h, car_layout.h car_parts_error); good ones pass
+std::vector<std::uint8_t> wave_bank(int waves) {
+    std::vector<std::uint8_t> b(0x1000, 0);
+    auto put = [&](std::size_t o, std::uint32_t v) { for (int k = 0; k < 4; ++k) b[o + std::size_t(k)] = std::uint8_t(v >> (8 * k)); };
+    put(0, 0x809);
+    put(8, 0x800);
+    put(0xC, 0x2C);
+    if (waves > 0) {
+        const std::uint32_t first = 0xC0, last = 0xC0 + 0x84u * std::uint32_t(waves - 1);
+        put(0x2C + 0xC, last);
+        put(0x2C + 0x10, first);
+        for (int i = 0; i < waves; ++i) {
+            const std::uint32_t node = 0xC0 + 0x84u * std::uint32_t(i);
+            put(node + 4, i + 1 < waves ? node + 0x84 : 0x38);
+            put(node + 8, node + 0x24);   // its wave record right after it
+        }
+    }
+    return b;
+}
+
+TEST(sound_banks_the_game_can_load) {
+    CHECK(b3asset::sound_bank_error(wave_bank(3).data(), 0x1000).empty());
+    CHECK(b3asset::sound_bank_error(wave_bank(1).data(), 0x1000).empty());
+    CHECK(!b3asset::sound_bank_error(wave_bank(0).data(), 0x1000).empty());   // no waves
+    auto zeroed = wave_bank(3);
+    std::fill(zeroed.begin() + 0x30, zeroed.end(), 0);                         // right first bytes, zeros after
+    CHECK(!b3asset::sound_bank_error(zeroed.data(), zeroed.size()).empty());
+    auto broken = wave_bank(3);
+    broken[0xC0 + 0x84 + 8] = broken[0xC0 + 0x84 + 9] = 0;                     // a node with no wave
+    CHECK(!b3asset::sound_bank_error(broken.data(), broken.size()).empty());
+    auto big = wave_bank(3);
+    big[9] = 0x10;                                                             // a header over 0x800
+    CHECK(!b3asset::sound_bank_error(big.data(), big.size()).empty());
+    CHECK(!b3asset::sound_bank_error(wave_bank(3).data(), 0x100).empty());     // cut
+}
+
+TEST(car_files_with_a_part_list_missing) {
+    auto b = car_file(0x17, 0x16F0, 0x6E000, true);
+    b[0xC] = 6;   // six panels, four wheels
+    b[0xD] = 4;
+    auto put = [&](std::size_t o, std::uint32_t v) { for (int k = 0; k < 4; ++k) b[o + std::size_t(k)] = std::uint8_t(v >> (8 * k)); };
+    for (unsigned i = 0; i < 10; ++i) put(0x16F0 + 4 * i, 0x48 + 0x30 * i);
+    CHECK(extra_car_file_problem(b).empty());
+    put(0x16F0 + 4 * 3, 0);   // panel 2's list
+    CHECK(extra_car_file_problem(b) == "a part of the car is missing from its file");   // (the detail, panel 2, in the log)
+    put(0x16F0 + 4 * 3, 0x200);
+    put(0x16F0 + 4 * 7, 0);   // the first wheel list
+    CHECK(extra_car_file_problem(b) == "a part of the car is missing from its file");   // (the wheels)
+    b[0xD] = 0;               // a car without wheels needs none
+    CHECK(extra_car_file_problem(b).empty());
+    put(0x16F0, 0);           // the body
+    CHECK(extra_car_file_problem(b) == "a part of the car is missing from its file");   // (no body)
+}
+
 }  // namespace
+
+
+TEST(game_side_words_series) {   // jpgame: CUSTOM / BETA / MOD / NO ROOM in every language of the port's tables
+    for (const b3settings::i18n::Table& t : b3settings::i18n::kTables) {
+        const b3native::ExtraWords& w = b3native::extra_words(t.code);
+        CHECK(std::string(w.code) == t.code);
+        for (const char* s : {w.custom, w.beta, w.mod, w.no_room}) CHECK(s && *s);
+    }
+}
 
 TEST_MAIN("customseries: players' car mods as extra cars, the CUSTOM series (tools/native/extra_series.h)")

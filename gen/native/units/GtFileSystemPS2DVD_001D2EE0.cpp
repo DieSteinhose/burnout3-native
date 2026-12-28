@@ -47,9 +47,10 @@ using namespace b3gen_GtFileSystemPS2DVD_001D2EE0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D2EE0(b3host::gp<void> a0, b3host::gp<void> a1) { CGtFileSystemPS2DVD::CmdErrorHandler(a0.cast<void>(), a1.cast<void>()); }
 static const bool b3reg_0_001D2EE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *) -> decltype(CGtFileSystemPS2DVD::CmdErrorHandler(std::declval<void *>(), std::declval<void *>()))>(&CGtFileSystemPS2DVD::CmdErrorHandler)), 0x001D2EE0u);   // native2: callback address
+void b3direct_001D2EE0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; CGtFileSystemPS2DVD::CmdErrorHandler(a0.cast<void>(), a1.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystemPS2DVD_001D2EE0[] = {
-    B3_NATIVE_ROW("CmdErrorHandler__19CGtFileSystemPS2DVDFPvPv", 0x001D2EE0u, 104u, b3gen_001D2EE0, matched),
+    B3_NATIVE_ROW_D("CmdErrorHandler__19CGtFileSystemPS2DVDFPvPv", 0x001D2EE0u, 104u, b3gen_001D2EE0, matched, b3direct_001D2EE0, "GG:V"),
 };

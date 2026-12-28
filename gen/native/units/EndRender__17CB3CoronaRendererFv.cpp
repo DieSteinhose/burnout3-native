@@ -160,9 +160,10 @@ using namespace b3gen_EndRender__17CB3CoronaRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003070B0() { EndRender__17CB3CoronaRendererFv(); }
 static const bool b3reg_0_003070B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(EndRender__17CB3CoronaRendererFv())>(&EndRender__17CB3CoronaRendererFv)), 0x003070B0u);   // native2: callback address
+void b3direct_003070B0() { EndRender__17CB3CoronaRendererFv(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_EndRender__17CB3CoronaRendererFv[] = {
-    B3_NATIVE_ROW("EndRender__17CB3CoronaRendererFv", 0x003070B0u, 752u, b3gen_003070B0, nonmatching),
+    B3_NATIVE_ROW_D("EndRender__17CB3CoronaRendererFv", 0x003070B0u, 752u, b3gen_003070B0, nonmatching, b3direct_003070B0, ":V"),
 };

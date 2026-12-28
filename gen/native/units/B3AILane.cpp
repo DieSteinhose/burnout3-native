@@ -155,18 +155,23 @@ ret0:
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00148CA0(unsigned char a0, unsigned short a1, unsigned short a2) { return CB3AILane::LaneIsDriveable(a0, a1, a2); }
 static const bool b3reg_0_00148CA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char, unsigned short, unsigned short) -> decltype(CB3AILane::LaneIsDriveable(std::declval<unsigned char>(), std::declval<unsigned short>(), std::declval<unsigned short>()))>(&CB3AILane::LaneIsDriveable)), 0x00148CA0u);   // native2: callback address
+std::uint64_t b3direct_00148CA0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const unsigned char a0 = b3host::detail::from_image<unsigned char>(a0_d); const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); const unsigned short a2 = b3host::detail::from_image<unsigned short>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(CB3AILane::LaneIsDriveable(a0, a1, a2))); }
 float b3gen_00146180(b3host::gp<void> self, unsigned short a0) { return static_cast<float>(self.cast<const CB3AILane>()->GetSegmentLengthFast(a0)); }
+float b3direct_00146180(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); return static_cast<float>(self.cast<const CB3AILane>()->GetSegmentLengthFast(a0)); }
 int b3gen_001478C0(b3host::gp<void> self, unsigned short a0, unsigned short a1) { return self.cast<const CB3AILane>()->SegmentAIsInfrontOfSegmentB(a0, a1); }
+std::uint64_t b3direct_001478C0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<const CB3AILane>()->SegmentAIsInfrontOfSegmentB(a0, a1))); }
 bool b3gen_00148C20(b3host::gp<void> a0, unsigned short a1, unsigned short a2) { return CB3AILane::LaneIsDriveable(a0.cast<const CB3AILaneStruct>(), a1, a2); }
 static const bool b3reg_0_00148C20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CB3AILaneStruct *, unsigned short, unsigned short) -> decltype(CB3AILane::LaneIsDriveable(std::declval<const CB3AILaneStruct *>(), std::declval<unsigned short>(), std::declval<unsigned short>()))>(&CB3AILane::LaneIsDriveable)), 0x00148C20u);   // native2: callback address
+std::uint64_t b3direct_00148C20(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); const unsigned short a2 = b3host::detail::from_image<unsigned short>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(CB3AILane::LaneIsDriveable(a0.cast<const CB3AILaneStruct>(), a1, a2))); }
 bool b3gen_00148D60(b3host::gp<void> self, unsigned short a0, unsigned short a1) { return self.cast<CB3AILane>()->LaneIsDriveable(a0, a1); }
+std::uint64_t b3direct_00148D60(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3AILane>()->LaneIsDriveable(a0, a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AILane[] = {
-    B3_NATIVE_ROW("LaneIsDriveable__9CB3AILaneFUcUsUs", 0x00148CA0u, 184u, b3gen_00148CA0, matched),
-    B3_NATIVE_ROW("GetSegmentLengthFast__9CB3AILaneCFUs", 0x00146180u, 72u, b3gen_00146180, matched),
-    B3_NATIVE_ROW("SegmentAIsInfrontOfSegmentB__9CB3AILaneCFUsUs", 0x001478C0u, 144u, b3gen_001478C0, matched),
-    B3_NATIVE_ROW("LaneIsDriveable__9CB3AILaneFPC15CB3AILaneStructUsUs", 0x00148C20u, 124u, b3gen_00148C20, matched),
-    B3_NATIVE_ROW("LaneIsDriveable__9CB3AILaneFUsUs", 0x00148D60u, 144u, b3gen_00148D60, matched),
+    B3_NATIVE_ROW_D("LaneIsDriveable__9CB3AILaneFUcUsUs", 0x00148CA0u, 184u, b3gen_00148CA0, matched, b3direct_00148CA0, "III:I"),
+    B3_NATIVE_ROW_D("GetSegmentLengthFast__9CB3AILaneCFUs", 0x00146180u, 72u, b3gen_00146180, matched, b3direct_00146180, "PI:F"),
+    B3_NATIVE_ROW_D("SegmentAIsInfrontOfSegmentB__9CB3AILaneCFUsUs", 0x001478C0u, 144u, b3gen_001478C0, matched, b3direct_001478C0, "PII:I"),
+    B3_NATIVE_ROW_D("LaneIsDriveable__9CB3AILaneFPC15CB3AILaneStructUsUs", 0x00148C20u, 124u, b3gen_00148C20, matched, b3direct_00148C20, "PII:I"),
+    B3_NATIVE_ROW_D("LaneIsDriveable__9CB3AILaneFUsUs", 0x00148D60u, 144u, b3gen_00148D60, matched, b3direct_00148D60, "PII:I"),
 };

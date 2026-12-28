@@ -114,18 +114,22 @@ using namespace b3gen_rw_bafsys;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001D8B98(b3host::gp<void> a0) { return rwfexist(a0.cast<const char>()); }
 static const bool b3reg_0_001D8B98 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *) -> decltype(rwfexist(std::declval<const char *>()))>(&rwfexist)), 0x001D8B98u);   // native2: callback address
+std::uint64_t b3direct_001D8B98(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(rwfexist(a0.cast<const char>()))); }
 int b3gen_001D8AE8() { return _rwFileSystemOpen(); }
 static const bool b3reg_0_001D8AE8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwFileSystemOpen())>(&_rwFileSystemOpen)), 0x001D8AE8u);   // native2: callback address
+std::uint64_t b3direct_001D8AE8() { return b3host::detail::image_of<int>(static_cast<int>(_rwFileSystemOpen())); }
 void b3gen_001D8B80() { _rwFileSystemClose(); }
 static const bool b3reg_0_001D8B80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwFileSystemClose())>(&_rwFileSystemClose)), 0x001D8B80u);   // native2: callback address
+void b3direct_001D8B80() { _rwFileSystemClose(); }
 b3host::gp<void> b3gen_001D8B88() { return b3host::gp<void>(func_001D8B88()); }
 static const bool b3reg_0_001D8B88 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001D8B88())>(&func_001D8B88)), 0x001D8B88u);   // native2: callback address
+const void* b3direct_001D8B88() { return b3host::hptr(func_001D8B88()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_bafsys[] = {
-    B3_NATIVE_ROW("rwfexist", 0x001D8B98u, 88u, b3gen_001D8B98, rw),
-    B3_NATIVE_ROW("_rwFileSystemOpen", 0x001D8AE8u, 148u, b3gen_001D8AE8, rw),
-    B3_NATIVE_ROW("_rwFileSystemClose", 0x001D8B80u, 8u, b3gen_001D8B80, rw),
-    B3_NATIVE_ROW("func_001D8B88", 0x001D8B88u, 12u, b3gen_001D8B88, rw),
+    B3_NATIVE_ROW_D("rwfexist", 0x001D8B98u, 88u, b3gen_001D8B98, rw, b3direct_001D8B98, "P:I"),
+    B3_NATIVE_ROW_D("_rwFileSystemOpen", 0x001D8AE8u, 148u, b3gen_001D8AE8, rw, b3direct_001D8AE8, ":I"),
+    B3_NATIVE_ROW_D("_rwFileSystemClose", 0x001D8B80u, 8u, b3gen_001D8B80, rw, b3direct_001D8B80, ":V"),
+    B3_NATIVE_ROW_D("func_001D8B88", 0x001D8B88u, 12u, b3gen_001D8B88, rw, b3direct_001D8B88, ":P"),
 };

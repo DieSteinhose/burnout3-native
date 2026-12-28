@@ -156,9 +156,10 @@ using namespace b3gen_B3TrafficSystem_001632C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001632C0(b3host::gp<void> self) { self.cast<b3gen_B3TrafficSystem_001632C0::CB3TrafficSystem>()->ResetMemberVariables(); }
+void b3direct_001632C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TrafficSystem_001632C0::CB3TrafficSystem>()->ResetMemberVariables(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficSystem_001632C0[] = {
-    B3_NATIVE_ROW("ResetMemberVariables__16CB3TrafficSystemFv", 0x001632C0u, 1080u, b3gen_001632C0, matched),
+    B3_NATIVE_ROW_D("ResetMemberVariables__16CB3TrafficSystemFv", 0x001632C0u, 1080u, b3gen_001632C0, matched, b3direct_001632C0, "G:V"),
 };

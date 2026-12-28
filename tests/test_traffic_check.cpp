@@ -2,8 +2,10 @@
 // which races take it (stages, the latch), what counts as a check (the way the traffic goes, its category), the push, the
 // chain's scoring and its end, the star levels, the replay's entry and the records kept apart (src/b3replay/records.h).
 #include "test.h"
+#include <cmath>
 
 #include "traffic_check_rules.h"
+#include "../include/b3settings/i18n.h"   // jpgame: every language the port has (game_side_words)
 #include "../src/b3replay/records.h"
 
 #include <string>
@@ -42,37 +44,66 @@ TEST(latched_at_the_race_start) {
 
 TEST(revenge_and_every_car) {
     using b3native::traffic_checkable;
-    // Revenge: a car or van going your way only
+    // Revenge: a car, van or lorry going your way, or standing whatever its facing (tcfix: Revenge's parked cars)
     CHECK(traffic_checkable(b3native::kTcRevenge, 1, 1, 0, 0.9f, 0.1f));
     CHECK(traffic_checkable(b3native::kTcRevenge, 2, 1, 0, 1, 0));
     CHECK(!traffic_checkable(b3native::kTcRevenge, 1, 1, 0, -1, 0));   // oncoming
     CHECK(!traffic_checkable(b3native::kTcRevenge, 1, 1, 0, 0, 1));    // crossing
     CHECK(!traffic_checkable(b3native::kTcRevenge, 5, 1, 0, 1, 0));    // a bus
     CHECK(!traffic_checkable(b3native::kTcRevenge, 11, 1, 0, 1, 0));   // a trailer
+    CHECK(traffic_checkable(b3native::kTcRevenge, 1, 1, 0, -1, 0, 0.0f));   // standing, facing you: checked
+    CHECK(traffic_checkable(b3native::kTcRevenge, 3, 1, 0, 0, 1, 0.9f));    // standing across: checked
+    CHECK(!traffic_checkable(b3native::kTcRevenge, 1, 1, 0, -1, 0, 1.5f));  // moving towards you: oncoming
+    CHECK(!traffic_checkable(b3native::kTcRevenge, 4, 1, 0, 1, 0, 0.0f));   // a standing big rig: still not
+    CHECK(!traffic_checkable(b3native::kTcRevenge, 8, 1, 0, 1, 0, 0.0f));   // nor a tram
     // Extreme: any of them
     for (int c : {1, 3, 4, 5, 11}) CHECK(traffic_checkable(b3native::kTcExtreme, c, 1, 0, -1, 0) && traffic_checkable(b3native::kTcExtreme, c, 1, 0, 0, 1));
     CHECK(!traffic_checkable(b3native::kTcOff, 1, 1, 0, 1, 0));
 }
 
-TEST(extreme_has_no_speed_floor) {
+TEST(no_speed_floor) {
     using b3native::traffic_check_speed_ok;
-    // Revenge from 75 mph (its mrCheckingTrafficMinSpeed); Extreme any fatal hit: the game's own fatal test (closing speed
-    // above 75 mph times the car's factor, or a car pinned against a wall at any speed) is the only floor
-    CHECK(traffic_check_speed_ok(b3native::kTcRevenge, b3native::kTcMinSpeed));
-    CHECK(!traffic_check_speed_ok(b3native::kTcRevenge, b3native::kTcMinSpeed - 0.01f));
-    CHECK(!traffic_check_speed_ok(b3native::kTcRevenge, 12.0f));      // 27 mph into an oncoming car: Revenge crashes
-    for (float v : {0.0f, 0.8f, 12.0f, 33.0f, 60.0f}) CHECK(traffic_check_speed_ok(b3native::kTcExtreme, v));   // 2 mph pinned too
+    // tcfix: a fatal hit is a check at any speed in both modes (Revenge was from 75 mph: a slower fatal hit -- a boost
+    // lowers the game's threshold, a wall pins -- crashed the player on traffic going his way)
+    for (float v : {0.0f, 0.8f, 12.0f, 33.0f, 60.0f}) CHECK(traffic_check_speed_ok(b3native::kTcRevenge, v) && traffic_check_speed_ok(b3native::kTcExtreme, v));
     CHECK(!traffic_check_speed_ok(b3native::kTcOff, 60.0f));
 }
 
-TEST(shunts_check_from_75_mph) {
+TEST(shunts) {
     using b3native::traffic_check_shunt_ok;
-    // a hit the game only shunts (closing speed under its 75 mph) is a check from 75 mph of the car's own speed, both modes
-    CHECK(traffic_check_shunt_ok(b3native::kTcRevenge, b3native::kTcMinSpeed));
-    CHECK(traffic_check_shunt_ok(b3native::kTcExtreme, 50.0f));
-    CHECK(!traffic_check_shunt_ok(b3native::kTcRevenge, b3native::kTcMinSpeed - 0.01f));
-    CHECK(!traffic_check_shunt_ok(b3native::kTcExtreme, 20.0f));   // (a slow bump stays the game's shunt)
+    // a hit the game only shunts: Revenge from 10 mph (a walking-pace nudge stays the game's), Extreme from 75 mph
+    CHECK(traffic_check_shunt_ok(b3native::kTcRevenge, b3native::kTcShuntRevenge));
+    CHECK(traffic_check_shunt_ok(b3native::kTcRevenge, 20.0f));
+    CHECK(!traffic_check_shunt_ok(b3native::kTcRevenge, b3native::kTcShuntRevenge - 0.01f));
+    CHECK(!traffic_check_shunt_ok(b3native::kTcRevenge, 1.0f));
+    CHECK(traffic_check_shunt_ok(b3native::kTcExtreme, b3native::kTcMinSpeed));
+    CHECK(!traffic_check_shunt_ok(b3native::kTcExtreme, 20.0f));   // (Extreme unchanged: a slow bump stays the game's shunt)
     CHECK(!traffic_check_shunt_ok(b3native::kTcOff, 60.0f));
+}
+
+TEST(side_push_scales_with_speed) {
+    using b3native::traffic_side_push;
+    // Revenge: the launch's sideways part grows with the car's speed up to 75 mph; Extreme's whole
+    CHECK(traffic_side_push(b3native::kTcRevenge, 0.0f) == 0.0f);
+    CHECK(std::fabs(traffic_side_push(b3native::kTcRevenge, b3native::kTcMinSpeed / 2) - b3native::kSide / 2) < 1e-4f);
+    CHECK(traffic_side_push(b3native::kTcRevenge, b3native::kTcMinSpeed) == b3native::kSide);
+    CHECK(traffic_side_push(b3native::kTcRevenge, 80.0f) == b3native::kSide);
+    CHECK(traffic_side_push(b3native::kTcExtreme, 1.0f) == b3native::kSide);
+}
+
+TEST(hazard_lights) {
+    using b3native::traffic_hazard;
+    // Revenge: what it never checks blinks (big rig cab 4, bus 5, trailer 11, the specials 6..10 / flags 4 / 8)
+    for (int c : {4, 5, 6, 8, 10, 11}) CHECK(traffic_hazard(b3native::kTcRevenge, c, 1));
+    for (int c : {1, 2, 3}) CHECK(!traffic_hazard(b3native::kTcRevenge, c, 1));
+    CHECK(traffic_hazard(b3native::kTcRevenge, 1, 0x05) && traffic_hazard(b3native::kTcRevenge, 1, 0x09));
+    // never with the option off or in Extreme (everything checks there)
+    for (int c : {1, 4, 5, 11}) CHECK(!traffic_hazard(b3native::kTcOff, c, 1) && !traffic_hazard(b3native::kTcExtreme, c, 1));
+    // the blink: half on, kHazardPeriod
+    // (0.7 s, TURN SIGNALS' indicator rate: on 0..0.35 s, off 0.35..0.7 s)
+    CHECK(b3native::kHazardPeriod == 0.7f);
+    CHECK(b3native::traffic_hazard_on(0.0f, 0.0f) && b3native::traffic_hazard_on(0.3f, 0.0f) && !b3native::traffic_hazard_on(0.4f, 0.0f) &&
+          !b3native::traffic_hazard_on(0.65f, 0.0f) && b3native::traffic_hazard_on(0.72f, 0.0f));
 }
 
 TEST(wreck_touches) {
@@ -239,5 +270,15 @@ TEST(words_in_the_games_languages) {
 }
 
 }  // namespace
+
+
+TEST(game_side_words_traffic_check) {   // jpgame: the caption and the signs in every language of the port's tables
+    for (const b3settings::i18n::Table& t : b3settings::i18n::kTables) {
+        const b3native::TcWords& w = b3native::traffic_check_words(t.code);
+        CHECK(std::string(w.code) == t.code);
+        CHECK(w.caption && *w.caption);
+        for (const char* s : w.sign) CHECK(s && *s);
+    }
+}
 
 TEST_MAIN("TRAFFIC CHECKING (trafficcheck)")

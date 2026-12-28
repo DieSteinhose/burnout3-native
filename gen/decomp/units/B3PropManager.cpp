@@ -101,6 +101,9 @@ void CB3PropManager::Construct()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002B7230(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(DynamiseProp__14CB3PropManagerFP7CB3Prop(a0.cast<UnkStruct_002B7230>(), a1.cast<UnkStruct_002B7230_e0>())); }
 static const bool b3reg_0_002B7230 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002B7230 *, UnkStruct_002B7230_e0 *) -> decltype(DynamiseProp__14CB3PropManagerFP7CB3Prop(std::declval<UnkStruct_002B7230 *>(), std::declval<UnkStruct_002B7230_e0 *>()))>(&DynamiseProp__14CB3PropManagerFP7CB3Prop)), 0x002B7230u);   // native2: callback address
+const void* b3direct_002B7230(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(DynamiseProp__14CB3PropManagerFP7CB3Prop(a0.cast<UnkStruct_002B7230>(), a1.cast<UnkStruct_002B7230_e0>())); }
 void b3gen_002B7870(b3host::gp<void> self) { self.cast<CB3PropManager>()->Construct(); }
+void b3direct_002B7870(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PropManager>()->Construct(); }
 void b3gen_002B7290(b3host::gp<void> a0) { Release__14CB3PropManagerFv(a0.cast<UnkStruct_002B7290>()); }
 static const bool b3reg_0_002B7290 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002B7290 *) -> decltype(Release__14CB3PropManagerFv(std::declval<UnkStruct_002B7290 *>()))>(&Release__14CB3PropManagerFv)), 0x002B7290u);   // native2: callback address
+void b3direct_002B7290(const void* a0_d) { b3host::hp a0{a0_d}; Release__14CB3PropManagerFv(a0.cast<UnkStruct_002B7290>()); }

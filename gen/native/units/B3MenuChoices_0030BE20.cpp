@@ -192,17 +192,18 @@ using namespace b3gen_B3MenuChoices_0030BE20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0030BE20(b3host::gp<void> self) { return b3host::gp<void>(self.cast<b3gen_B3MenuChoices_0030BE20::CB3MenuChoices>()->RequestCrashPartyGameMode()); }
+const void* b3direct_0030BE20(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<b3gen_B3MenuChoices_0030BE20::CB3MenuChoices>()->RequestCrashPartyGameMode()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3MenuChoices_0030BE20::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::call_guest<decltype(GetTrackIndexFromID(p0))>(0x002518E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetTrackIndexFromID__12CB3TrackListFUl
-inline auto b3gen_B3MenuChoices_0030BE20::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::call_guest<decltype(CreateTrackPathFromIndex(p0, p1, p2))>(0x00251A30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
-inline auto b3gen_B3MenuChoices_0030BE20::CB3HardCodedCrashStageList::GetCrashStageTrackID(b3host::ps2_ulong p0) -> decltype(GetCrashStageTrackID(p0)) { return b3host::call_guest<decltype(GetCrashStageTrackID(p0))>(0x003E8FC0u, b3host::stub_arg<decltype(p0)>(p0)); }   // GetCrashStageTrackID__26CB3HardCodedCrashStageListFUl
+inline auto b3gen_B3MenuChoices_0030BE20::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::guest_fn<decltype(GetTrackIndexFromID(p0))(decltype(this), decltype(p0)), 0x002518E0u>::call(this, p0); }   // GetTrackIndexFromID__12CB3TrackListFUl
+inline auto b3gen_B3MenuChoices_0030BE20::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::guest_fn<decltype(CreateTrackPathFromIndex(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00251A30u>::call(this, p0, p1, p2); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
+inline auto b3gen_B3MenuChoices_0030BE20::CB3HardCodedCrashStageList::GetCrashStageTrackID(b3host::ps2_ulong p0) -> decltype(GetCrashStageTrackID(p0)) { return b3host::guest_fn<decltype(GetCrashStageTrackID(p0))(decltype(p0)), 0x003E8FC0u>::call(p0); }   // GetCrashStageTrackID__26CB3HardCodedCrashStageListFUl
 static const bool b3reg_3_003E8FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_B3MenuChoices_0030BE20::CB3HardCodedCrashStageList::GetCrashStageTrackID(std::declval<b3host::ps2_ulong>()))>(&b3gen_B3MenuChoices_0030BE20::CB3HardCodedCrashStageList::GetCrashStageTrackID)), 0x003E8FC0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuChoices_0030BE20[] = {
-    B3_NATIVE_ROW("RequestCrashPartyGameMode__14CB3MenuChoicesFv", 0x0030BE20u, 456u, b3gen_0030BE20, matched),
+    B3_NATIVE_ROW_D("RequestCrashPartyGameMode__14CB3MenuChoicesFv", 0x0030BE20u, 456u, b3gen_0030BE20, matched, b3direct_0030BE20, "G:P"),
 };

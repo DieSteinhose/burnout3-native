@@ -19,9 +19,10 @@ using namespace b3gen_rw_bapipcom;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0020F098() { return _rwPipeAttach(); }
 static const bool b3reg_0_0020F098 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwPipeAttach())>(&_rwPipeAttach)), 0x0020F098u);   // native2: callback address
+std::uint64_t b3direct_0020F098() { return b3host::detail::image_of<int>(static_cast<int>(_rwPipeAttach())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_bapipcom[] = {
-    B3_NATIVE_ROW("_rwPipeAttach", 0x0020F098u, 8u, b3gen_0020F098, rw),
+    B3_NATIVE_ROW_D("_rwPipeAttach", 0x0020F098u, 8u, b3gen_0020F098, rw, b3direct_0020F098, ":I"),
 };

@@ -14,9 +14,10 @@ using namespace b3gen_Update__20CB3PageTextComponentFf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00379670(b3host::gp<void> a0, float a1) { Update__20CB3PageTextComponentFf(a0.cast<void>(), ps2f(a1)); }
 static const bool b3reg_0_00379670 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, ps2f) -> decltype(Update__20CB3PageTextComponentFf(std::declval<void *>(), std::declval<ps2f>()))>(&Update__20CB3PageTextComponentFf)), 0x00379670u);   // native2: callback address
+void b3direct_00379670(const void* a0_d, float a1) { b3host::hp a0{a0_d}; Update__20CB3PageTextComponentFf(a0.cast<void>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__20CB3PageTextComponentFf[] = {
-    B3_NATIVE_ROW("Update__20CB3PageTextComponentFf", 0x00379670u, 20u, b3gen_00379670, matched),
+    B3_NATIVE_ROW_D("Update__20CB3PageTextComponentFf", 0x00379670u, 20u, b3gen_00379670, matched, b3direct_00379670, "PF:V"),
 };

@@ -23,14 +23,15 @@ using namespace b3gen_func_00393490;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00393490(b3host::gp<void> a0, b3host::gp<void> a1) { func_00393490(a0.cast<CB3StageLogic>(), a1.cast<CB3RaceCarPhysics>()); }
 static const bool b3reg_0_00393490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3StageLogic *, CB3RaceCarPhysics*) -> decltype(func_00393490(std::declval<CB3StageLogic *>(), std::declval<CB3RaceCarPhysics*>()))>(&func_00393490)), 0x00393490u);   // native2: callback address
+void b3direct_00393490(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_00393490(a0.cast<CB3StageLogic>(), a1.cast<CB3RaceCarPhysics>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3StageLogic::OnPostCrashReset(CB3RaceCarPhysics* p0) -> decltype(OnPostCrashReset(p0)) { return b3host::call_guest<decltype(OnPostCrashReset(p0))>(0x00395930u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // OnPostCrashReset__13CB3StageLogicFP17CB3RaceCarPhysics
+inline auto CB3StageLogic::OnPostCrashReset(CB3RaceCarPhysics* p0) -> decltype(OnPostCrashReset(p0)) { return b3host::guest_fn<decltype(OnPostCrashReset(p0))(decltype(this), decltype(p0)), 0x00395930u>::call(this, p0); }   // OnPostCrashReset__13CB3StageLogicFP17CB3RaceCarPhysics
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00393490[] = {
-    B3_NATIVE_ROW("func_00393490", 0x00393490u, 8u, b3gen_00393490, matched),
+    B3_NATIVE_ROW_D("func_00393490", 0x00393490u, 8u, b3gen_00393490, matched, b3direct_00393490, "PP:V"),
 };

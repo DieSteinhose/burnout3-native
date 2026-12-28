@@ -281,7 +281,7 @@ version and the one before. All strings UTF-8, all guest addresses 32-bit EE add
 | info | `version`, `port_version()`, `vblank()` (the virtual VBlank count: the clock to use), `mod_dir(self)` |
 | log | `log(self, level, text)`: into native_play's log, prefixed with the mod's id |
 | hooks | `replace(self, addr, fn, user)`, `wrap(self, addr, fn, user)`; inside a hook `next(ctx, regs, result)` runs what is below it (the generated function, or the next layer); `call(self, addr, regs, result)` calls any game function. `B3ModRegs` = a0-a3 / t0-t3 (64-bit, plus the high halves for 128-bit arguments), f12-f19 raw bits, sp; `B3ModResult` = v0 (128-bit), v1, f0 -- the EE ABI as `b3host::CallArgs` / `CallResult` (include/b3host/host.h), so no C++ type crosses the ABI |
-| memory | `read(self, addr, dst, n)`, `write(self, addr, src, n)` (bounds-checked: EE RAM, scratchpad; false otherwise), `alloc(self, bytes, align)` from the **mod arena**: guest RAM the loader reserves and hands out in load order and call order, so addresses are the same every run. Built in Phase 2a: `b3native::GuestArena` (src/native/hook_table.h), 0xC0000 up to the ELF (0x100000); the port's own regions in its first 32 KB at the addresses they always had (pc_menu.h 0xC0000, date_format.h 0xC0800, custom_soundtrack.h 0xC0C00, now_playing_popup.h 0xC0F00, online_message.h 0xC1200, compile-time constants), the mods' allocations from 0xC8000 ([hooks.md](hooks.md) "The mod arena") |
+| memory | `read(self, addr, dst, n)`, `write(self, addr, src, n)` (bounds-checked: EE RAM, scratchpad; false otherwise), `alloc(self, bytes, align)` from the **mod arena**: guest RAM the loader reserves and hands out in load order and call order, so addresses are the same every run. Built in Phase 2a: `b3native::GuestArena` (src/native/hook_table.h), 0xC0000 up to the ELF (0x100000); the port's own regions in its first 32 KB at the addresses they always had (pc_menu.h 0xC0000, date_format.h 0xC0800, custom_soundtrack.h 0xC0C00, now_playing_popup.h 0xC0F00, online_message.h 0xC1200, compile-time constants), the mods' allocations from 0xC8000 to 0xF4000, the port's song table above (1.6.0) ([hooks.md](hooks.md) "The mod arena") |
 | settings | `add_setting(self, const B3ModSetting*)`: a toggle, a choice or a slider with a key, label, values and default; `get_setting(self, key)`. Rows appear in PC SETTINGS under a MODS tab and on the launcher's Mods page; values in `<user data>/mod-settings/<id>.ini`. A change made while the game runs reaches the mod at a VBlank boundary and is written into the pad recording (`set <vblank> <id>.<key> <value>`), so a replay applies it at the same VBlank |
 | overlays | `texture(self, w, h, rgba)` -> id; `quad(self, x, y, w, h, rgba, texture)`, `text(self, x, y, size, rgba, utf8)` in the game's 640 x 448 screen (the widescreen layout anchors it like the HUD) or window fractions; queued per game frame on the game thread and handed to b3render beside the frame (the feed's side channel, as the PC SETTINGS page's own), drawn in the 2D stage after the HUD with glyphdraw.h's font or the game's fonts. Drawing never touches guest state |
 | events | `on_vblank(self, fn, user)` (game thread, after the platform's VBlank hooks), `on_frame` (each submitted frame), `on_shutdown` |
@@ -631,6 +631,26 @@ overlay), the `[tuning]` section in `include/b3mod/mods.h`; tests `tests/test_tu
   `ghosts/modded-<hash>/` and `speedrun/modded-<hash>/`, the hash over the gameplay-changing mods alone
   (`b3mod::gameplay_set_hash`: a texture mod added or moved keeps the folder); the plain game's folders list only their own files;
   leaderboards later). Purely visual or audio mods are not.
+- **Records kept apart (from 1.6.0).** A race with a gameplay-changing mod or with the tuning console's
+  values changed keeps its records apart: the records word's bit 55 (`-gameplay-mods`: its own board), no achievements,
+  the profile's totals as the GAMEPLAY options' races (`tools/native/mods_apart.h`: one records_router rule on
+  any one-player, two-player or online race stage, latched at the race's first sight and by an edit during it, held
+  until the next race's; FREEZE DAMAGE, INFINITE BOOST and a boost rate of the car page count while on). Gameplay-changing (`b3mod::gameplay_reasons`): a tuning preset,
+  `[code] gameplay = yes`, a `[script]` not `gameplay = no`, and every file but those only drawn or heard (sounds,
+  movies, the language text, textures, icons, loading pictures, Crash mode's cameras, a route's sky) and car files
+  (BGV, BTV and their sounds: normal whatever their hull and wheels: a car's handling is in
+  VDB.XML) -- unless its bytes are those of the disc being played (US, European, Japanese or Korean), or that disc has
+  no such file (the game never asks for it). With no disc to compare with (the launcher with no game folder) and in
+  an online race (its two copies share the mod set but may play discs of different regions, so both answer without
+  the disc, alike), such a file counts when it is of a kind the game's discs have (DAT, BIN, BGD, XML ...: not a readme
+  or a picture). A route's STATIC.DAT / STREAMED.DAT count only when what its race reads -- every unit's
+  CGtCollisionKDTree (box, nodes, polygons with their surfaces, vertices), the prop placements and the prop types'
+  boxes: `b3mod::track_collision_digest` -- differs from the played disc's, or cannot be read or compared (a cap on the
+  bytes hashed: four times the files'). A two-player race never adds to the profile's totals (the game skips the
+  profile for that stage). The launcher's
+  card says why. Replays carry `mods_apart 1`; one recorded before plays as it was. Every series' and track's
+  takedown total an unjudged race filled from 0 is marked until a judged race adds to it (achievement_rules.h:
+  FULL GARAGE BRAWLER and TOUR GUIDE need none marked).
 - **The golden checks run without mods** (`baseline.sh` / `race_check.sh` pass no `--mods`; an offscreen run ignores
   mods.ini). A mod's own checks run with `MODS=`.
 - **Failure behaviour.** A broken manifest, a newer api, a missing required mod: that mod is not loaded, the rest are,

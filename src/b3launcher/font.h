@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 
 #include <map>
+#include <set>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -26,6 +27,10 @@ inline bool is_verbatim(std::string_view s) { return !s.empty() && s.front() == 
 // The font files tried (regular, bold), the first that exists wins: $B3LAUNCHER_FONT / $B3LAUNCHER_FONT_BOLD, then the
 // system's (Segoe UI, Arial, Noto Sans, DejaVu Sans, Liberation Sans, ...).
 std::vector<std::pair<std::string, std::string>> font_candidates();
+// jpdisc: the faces tried for the characters the first face's atlas does not hold (Japanese: the Japanese disc's car,
+// track and menu names; a player's own names): $B3LAUNCHER_FONT_CJK, then the system's Japanese faces (Yu Gothic,
+// Meiryo, MS Gothic; Hiragino; Noto Sans CJK / JP, IPA, VL Gothic, Droid Sans Fallback)
+std::vector<std::string> cjk_font_candidates();
 
 class Text {
 public:
@@ -37,6 +42,8 @@ public:
     // The face (false: none found, the debug font draws). `scale`: pixels per logical unit (the atlases are rebuilt).
     bool load();
     void set_scale(float scale);
+    // R26: every glyph texture made again when next drawn (the renderer's device was reset: SDL dropped their pixels)
+    void drop_textures();
     bool have_face() const { return !regular_.empty(); }
     const std::string& face_path() const { return regular_path_; }
 
@@ -60,6 +67,21 @@ public:
 
     // settingsui: every text drawn from now on, as drawn (after its translation), appended to `into` (nullptr: off)
     void record_into(std::vector<std::string>* into) { record_ = into; }
+    // langfix (the language check): from now on, each part of a text looked up that the language's table lacks
+    // (`missing`), and each text drawn or wrapped as it is, never looked up (`raw`: verbatim, or drawn while the language
+    // is English); nullptr: off
+    void record_language_into(std::vector<std::string>* missing, std::vector<std::string>* raw) {
+        missing_ = missing;
+        raw_seen_ = raw;
+        made_.clear();
+    }
+    // langfix: text that is a document in its own language (the release notes on WHAT'S NEW, written in English) is
+    // left out of that record while `on`; returns the previous state
+    bool set_document(bool on) {
+        const bool was = document_;
+        document_ = on;
+        return was;
+    }
 
     float width(std::string_view s, float size, bool bold = false);
     float line_height(float size) const { return size * 1.32f; }
@@ -73,6 +95,11 @@ public:
 private:
     struct Baked;
     Baked* baked(float size, bool bold);
+    // jpdisc: the fallback face's atlas of the characters drawn so far that the first face's lacks (rebuilt when one is
+    // added); `want` the characters of a text about to be drawn or measured
+    void cjk_want(std::string_view s);
+    Baked* cjk_baked(float size);
+    bool cjk_has(int cp) const;
     bool game_usable(const GameFont* f, std::string_view s) const;
     float game_text(const GameFont& f, SDL_Texture* tex, std::string_view s, float x, float y, float size, SDL_FColor c, bool italic,
                     bool measure_only);
@@ -90,6 +117,10 @@ private:
     std::string tr(std::string_view s) const;
 
     std::vector<std::string>* record_ = nullptr;
+    std::vector<std::string>* missing_ = nullptr;    // langfix
+    std::vector<std::string>* raw_seen_ = nullptr;
+    bool document_ = false;
+    std::set<std::string> made_;   // langfix: lines wrap / elide made from a text already recorded (not recorded again)
 
     const GameFont* menu_ = nullptr;
     const GameFont* head_ = nullptr;
@@ -103,6 +134,11 @@ private:
     struct FaceInfo;
     std::unique_ptr<FaceInfo> face_regular_, face_bold_;
     std::map<std::pair<int, bool>, std::unique_ptr<Baked>> cache_;
+    std::vector<unsigned char> cjk_;               // jpdisc: the fallback face (loaded the first time one is needed)
+    std::unique_ptr<FaceInfo> face_cjk_;
+    bool cjk_tried_ = false;
+    std::vector<int> cjk_cps_;                     // its characters baked (sorted)
+    std::map<int, std::unique_ptr<Baked>> cjk_cache_;
 };
 
 }  // namespace b3launcher

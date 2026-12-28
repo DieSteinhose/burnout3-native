@@ -99,15 +99,16 @@ using namespace b3gen_B3OnlineLobbyPage_00314850;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00314850(b3host::gp<void> self) { self.cast<b3gen_B3OnlineLobbyPage_00314850::CB3OnlineLobbyPage>()->UpdateLatency(); }
+void b3direct_00314850(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineLobbyPage_00314850::CB3OnlineLobbyPage>()->UpdateLatency(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLobbyPage_00314850::CB3OnlineLobbyPage::SetPlayerLatency(int p0, int p1) -> decltype(SetPlayerLatency(p0, p1)) { return b3host::call_guest<decltype(SetPlayerLatency(p0, p1))>(0x00313450u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // SetPlayerLatency__18CB3OnlineLobbyPageFii
-inline auto b3gen_B3OnlineLobbyPage_00314850::CGtNetworkPlayerManager::GetMyPlayerIndex() const -> decltype(GetMyPlayerIndex()) { return b3host::call_guest<decltype(GetMyPlayerIndex())>(0x002367B0u, b3host::ptr_arg(this)); }   // GetMyPlayerIndex__23CGtNetworkPlayerManagerCFv
+inline auto b3gen_B3OnlineLobbyPage_00314850::CB3OnlineLobbyPage::SetPlayerLatency(int p0, int p1) -> decltype(SetPlayerLatency(p0, p1)) { return b3host::guest_fn<decltype(SetPlayerLatency(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00313450u>::call(this, p0, p1); }   // SetPlayerLatency__18CB3OnlineLobbyPageFii
+inline auto b3gen_B3OnlineLobbyPage_00314850::CGtNetworkPlayerManager::GetMyPlayerIndex() const -> decltype(GetMyPlayerIndex()) { return b3host::guest_fn<decltype(GetMyPlayerIndex())(decltype(this)), 0x002367B0u>::call(this); }   // GetMyPlayerIndex__23CGtNetworkPlayerManagerCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00314850[] = {
-    B3_NATIVE_ROW("UpdateLatency__18CB3OnlineLobbyPageFv", 0x00314850u, 476u, b3gen_00314850, matched),
+    B3_NATIVE_ROW_D("UpdateLatency__18CB3OnlineLobbyPageFv", 0x00314850u, 476u, b3gen_00314850, matched, b3direct_00314850, "G:V"),
 };

@@ -819,96 +819,126 @@ using namespace b3gen_lg_lgdev;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00443860(b3host::gp<void> a0) { func_00443860(a0.cast<UnkStruct_00443860>()); }
 static const bool b3reg_0_00443860 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00443860 *) -> decltype(func_00443860(std::declval<UnkStruct_00443860 *>()))>(&func_00443860)), 0x00443860u);   // native2: callback address
+void b3direct_00443860(const void* a0_d) { b3host::hp a0{a0_d}; func_00443860(a0.cast<UnkStruct_00443860>()); }
 void b3gen_00443888(int a0) { func_00443888(a0); }
 static const bool b3reg_0_00443888 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(func_00443888(std::declval<int>()))>(&func_00443888)), 0x00443888u);   // native2: callback address
+void b3direct_00443888(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); func_00443888(a0); }
 int b3gen_004438E0() { return func_004438E0(); }
 static const bool b3reg_0_004438E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_004438E0())>(&func_004438E0)), 0x004438E0u);   // native2: callback address
+std::uint64_t b3direct_004438E0() { return b3host::detail::image_of<int>(static_cast<int>(func_004438E0())); }
 int b3gen_00443C70(b3host::gp<void> a0) { return lgDevEnumHint(a0.cast<unsigned int>()); }
 static const bool b3reg_0_00443C70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int *) -> decltype(lgDevEnumHint(std::declval<unsigned int *>()))>(&lgDevEnumHint)), 0x00443C70u);   // native2: callback address
+std::uint64_t b3direct_00443C70(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevEnumHint(a0.cast<unsigned int>()))); }
 int b3gen_00443CC8(unsigned int a0, b3host::gp<void> a1) { return lgDevEnumerate(a0, a1.cast<unsigned char>()); }
 static const bool b3reg_0_00443CC8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned char *) -> decltype(lgDevEnumerate(std::declval<unsigned int>(), std::declval<unsigned char *>()))>(&lgDevEnumerate)), 0x00443CC8u);   // native2: callback address
+std::uint64_t b3direct_00443CC8(std::uint64_t a0_d, const void* a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevEnumerate(a0, a1.cast<unsigned char>()))); }
 int b3gen_00443DB0(unsigned int a0, b3host::gp<void> a1) { return lgDevOpen(a0, a1.cast<unsigned int>()); }
 static const bool b3reg_0_00443DB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int *) -> decltype(lgDevOpen(std::declval<unsigned int>(), std::declval<unsigned int *>()))>(&lgDevOpen)), 0x00443DB0u);   // native2: callback address
+std::uint64_t b3direct_00443DB0(std::uint64_t a0_d, const void* a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevOpen(a0, a1.cast<unsigned int>()))); }
 int b3gen_00443E70(unsigned int a0) { return lgDevClose(a0); }
 static const bool b3reg_0_00443E70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(lgDevClose(std::declval<unsigned int>()))>(&lgDevClose)), 0x00443E70u);   // native2: callback address
+std::uint64_t b3direct_00443E70(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(lgDevClose(a0))); }
 int b3gen_00443EF8(unsigned int a0, unsigned int a1, b3host::gp<void> a2) { return lgDevGetDeviceProperty(a0, a1, a2.cast<unsigned int>()); }
 static const bool b3reg_0_00443EF8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, unsigned int *) -> decltype(lgDevGetDeviceProperty(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int *>()))>(&lgDevGetDeviceProperty)), 0x00443EF8u);   // native2: callback address
+std::uint64_t b3direct_00443EF8(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevGetDeviceProperty(a0, a1, a2.cast<unsigned int>()))); }
 int b3gen_00443FC8(unsigned int a0, unsigned int a1, unsigned int a2) { return lgDevSetDeviceProperty(a0, a1, a2); }
 static const bool b3reg_0_00443FC8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, unsigned int) -> decltype(lgDevSetDeviceProperty(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&lgDevSetDeviceProperty)), 0x00443FC8u);   // native2: callback address
+std::uint64_t b3direct_00443FC8(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(lgDevSetDeviceProperty(a0, a1, a2))); }
 int b3gen_00444070(unsigned int a0, unsigned int a1, b3host::gp<void> a2) { return lgDevRead(a0, a1, a2.cast<unsigned char>()); }
 static const bool b3reg_0_00444070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, unsigned char *) -> decltype(lgDevRead(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned char *>()))>(&lgDevRead)), 0x00444070u);   // native2: callback address
+std::uint64_t b3direct_00444070(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevRead(a0, a1, a2.cast<unsigned char>()))); }
 int b3gen_00444168(int a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { return lgDevReadMulti(a0, a1.cast<unsigned int>(), a2.cast<unsigned int>(), a3.cast<unsigned char>()); }
 static const bool b3reg_0_00444168 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int *, unsigned int *, unsigned char *) -> decltype(lgDevReadMulti(std::declval<int>(), std::declval<unsigned int *>(), std::declval<unsigned int *>(), std::declval<unsigned char *>()))>(&lgDevReadMulti)), 0x00444168u);   // native2: callback address
+std::uint64_t b3direct_00444168(std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevReadMulti(a0, a1.cast<unsigned int>(), a2.cast<unsigned int>(), a3.cast<unsigned char>()))); }
 int b3gen_00444330(unsigned int a0, b3host::gp<void> a1, b3host::gp<void> a2) { return lgDevDownloadForceEffect(a0, a1.cast<int>(), a2.cast<unsigned char>()); }
 static const bool b3reg_0_00444330 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, int *, unsigned char *) -> decltype(lgDevDownloadForceEffect(std::declval<unsigned int>(), std::declval<int *>(), std::declval<unsigned char *>()))>(&lgDevDownloadForceEffect)), 0x00444330u);   // native2: callback address
+std::uint64_t b3direct_00444330(std::uint64_t a0_d, const void* a1_d, const void* a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevDownloadForceEffect(a0, a1.cast<int>(), a2.cast<unsigned char>()))); }
 int b3gen_00444490(int a0, b3host::gp<void> a1) { return lgDevUpdateForceEffect(a0, a1.cast<unsigned char>()); }
 static const bool b3reg_0_00444490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned char *) -> decltype(lgDevUpdateForceEffect(std::declval<int>(), std::declval<unsigned char *>()))>(&lgDevUpdateForceEffect)), 0x00444490u);   // native2: callback address
+std::uint64_t b3direct_00444490(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevUpdateForceEffect(a0, a1.cast<unsigned char>()))); }
 int b3gen_004445D8(int a0) { return lgDevStartForceEffect(a0); }
 static const bool b3reg_0_004445D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(lgDevStartForceEffect(std::declval<int>()))>(&lgDevStartForceEffect)), 0x004445D8u);   // native2: callback address
+std::uint64_t b3direct_004445D8(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(lgDevStartForceEffect(a0))); }
 int b3gen_00444660(int a0, b3host::gp<void> a1) { return lgDevStartForceEffectMulti(a0, a1.cast<int>()); }
 static const bool b3reg_0_00444660 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int *) -> decltype(lgDevStartForceEffectMulti(std::declval<int>(), std::declval<int *>()))>(&lgDevStartForceEffectMulti)), 0x00444660u);   // native2: callback address
+std::uint64_t b3direct_00444660(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevStartForceEffectMulti(a0, a1.cast<int>()))); }
 int b3gen_00444770(int a0) { return lgDevStopForceEffect(a0); }
 static const bool b3reg_0_00444770 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(lgDevStopForceEffect(std::declval<int>()))>(&lgDevStopForceEffect)), 0x00444770u);   // native2: callback address
+std::uint64_t b3direct_00444770(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(lgDevStopForceEffect(a0))); }
 int b3gen_004447F8(int a0, b3host::gp<void> a1) { return lgDevStopForceEffectMulti(a0, a1.cast<int>()); }
 static const bool b3reg_0_004447F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int *) -> decltype(lgDevStopForceEffectMulti(std::declval<int>(), std::declval<int *>()))>(&lgDevStopForceEffectMulti)), 0x004447F8u);   // native2: callback address
+std::uint64_t b3direct_004447F8(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevStopForceEffectMulti(a0, a1.cast<int>()))); }
 int b3gen_00444908(int a0) { return lgDevDestroyForceEffect(a0); }
 static const bool b3reg_0_00444908 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(lgDevDestroyForceEffect(std::declval<int>()))>(&lgDevDestroyForceEffect)), 0x00444908u);   // native2: callback address
+std::uint64_t b3direct_00444908(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(lgDevDestroyForceEffect(a0))); }
 int b3gen_00444990() { return lgDevPrepareForIOPReboot(); }
 static const bool b3reg_0_00444990 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(lgDevPrepareForIOPReboot())>(&lgDevPrepareForIOPReboot)), 0x00444990u);   // native2: callback address
+std::uint64_t b3direct_00444990() { return b3host::detail::image_of<int>(static_cast<int>(lgDevPrepareForIOPReboot())); }
 int b3gen_00444AD0(int a0, b3host::gp<void> a1) { return func_00444AD0(a0, a1.cast<unsigned int>()); }
 static const bool b3reg_0_00444AD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int *) -> decltype(func_00444AD0(std::declval<int>(), std::declval<unsigned int *>()))>(&func_00444AD0)), 0x00444AD0u);   // native2: callback address
+std::uint64_t b3direct_00444AD0(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00444AD0(a0, a1.cast<unsigned int>()))); }
 void b3gen_00444B58(b3host::gp<void> a0) { func_00444B58(a0.cast<void>()); }
 static const bool b3reg_0_00444B58 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00444B58(std::declval<void *>()))>(&func_00444B58)), 0x00444B58u);   // native2: callback address
+void b3direct_00444B58(const void* a0_d) { b3host::hp a0{a0_d}; func_00444B58(a0.cast<void>()); }
 void b3gen_00444B90(b3host::gp<void> a0) { func_00444B90(a0.cast<void>()); }
 static const bool b3reg_0_00444B90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00444B90(std::declval<void *>()))>(&func_00444B90)), 0x00444B90u);   // native2: callback address
+void b3direct_00444B90(const void* a0_d) { b3host::hp a0{a0_d}; func_00444B90(a0.cast<void>()); }
 void b3gen_00444C00(b3host::gp<void> a0) { func_00444C00(a0.cast<void>()); }
 static const bool b3reg_0_00444C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00444C00(std::declval<void *>()))>(&func_00444C00)), 0x00444C00u);   // native2: callback address
+void b3direct_00444C00(const void* a0_d) { b3host::hp a0{a0_d}; func_00444C00(a0.cast<void>()); }
 int b3gen_00444C08(unsigned int a0, unsigned int a1, b3host::gp<void> a2) { return lgDevARead(a0, a1, a2.cast<unsigned char>()); }
 static const bool b3reg_0_00444C08 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, unsigned char *) -> decltype(lgDevARead(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned char *>()))>(&lgDevARead)), 0x00444C08u);   // native2: callback address
+std::uint64_t b3direct_00444C08(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevARead(a0, a1, a2.cast<unsigned char>()))); }
 int b3gen_00444CD8(int a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { return lgDevAReadMulti(a0, a1.cast<unsigned int>(), a2.cast<unsigned int>(), a3.cast<unsigned char>()); }
 static const bool b3reg_0_00444CD8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int *, unsigned int *, unsigned char *) -> decltype(lgDevAReadMulti(std::declval<int>(), std::declval<unsigned int *>(), std::declval<unsigned int *>(), std::declval<unsigned char *>()))>(&lgDevAReadMulti)), 0x00444CD8u);   // native2: callback address
+std::uint64_t b3direct_00444CD8(std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevAReadMulti(a0, a1.cast<unsigned int>(), a2.cast<unsigned int>(), a3.cast<unsigned char>()))); }
 int b3gen_00444E48(int a0, b3host::gp<void> a1) { return lgDevAUpdateForceEffect(a0, a1.cast<unsigned char>()); }
 static const bool b3reg_0_00444E48 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned char *) -> decltype(lgDevAUpdateForceEffect(std::declval<int>(), std::declval<unsigned char *>()))>(&lgDevAUpdateForceEffect)), 0x00444E48u);   // native2: callback address
+std::uint64_t b3direct_00444E48(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevAUpdateForceEffect(a0, a1.cast<unsigned char>()))); }
 int b3gen_00444F98(int a0) { return lgDevAStartForceEffect(a0); }
 static const bool b3reg_0_00444F98 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(lgDevAStartForceEffect(std::declval<int>()))>(&lgDevAStartForceEffect)), 0x00444F98u);   // native2: callback address
+std::uint64_t b3direct_00444F98(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(lgDevAStartForceEffect(a0))); }
 int b3gen_00445028(int a0, b3host::gp<void> a1) { return lgDevAStartForceEffectMulti(a0, a1.cast<int>()); }
 static const bool b3reg_0_00445028 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int *) -> decltype(lgDevAStartForceEffectMulti(std::declval<int>(), std::declval<int *>()))>(&lgDevAStartForceEffectMulti)), 0x00445028u);   // native2: callback address
+std::uint64_t b3direct_00445028(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevAStartForceEffectMulti(a0, a1.cast<int>()))); }
 int b3gen_00445148(int a0) { return lgDevAStopForceEffect(a0); }
 static const bool b3reg_0_00445148 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(lgDevAStopForceEffect(std::declval<int>()))>(&lgDevAStopForceEffect)), 0x00445148u);   // native2: callback address
+std::uint64_t b3direct_00445148(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(lgDevAStopForceEffect(a0))); }
 int b3gen_004451D8(int a0, b3host::gp<void> a1) { return lgDevAStopForceEffectMulti(a0, a1.cast<int>()); }
 static const bool b3reg_0_004451D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int *) -> decltype(lgDevAStopForceEffectMulti(std::declval<int>(), std::declval<int *>()))>(&lgDevAStopForceEffectMulti)), 0x004451D8u);   // native2: callback address
+std::uint64_t b3direct_004451D8(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(lgDevAStopForceEffectMulti(a0, a1.cast<int>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_lg_lgdev[] = {
-    B3_NATIVE_ROW("func_00443860", 0x00443860u, 40u, b3gen_00443860, lg),
-    B3_NATIVE_ROW("func_00443888", 0x00443888u, 84u, b3gen_00443888, lg),
-    B3_NATIVE_ROW("func_004438E0", 0x004438E0u, 908u, b3gen_004438E0, lg),
-    B3_NATIVE_ROW("lgDevEnumHint", 0x00443C70u, 84u, b3gen_00443C70, lg),
-    B3_NATIVE_ROW("lgDevEnumerate", 0x00443CC8u, 228u, b3gen_00443CC8, lg),
-    B3_NATIVE_ROW("lgDevOpen", 0x00443DB0u, 188u, b3gen_00443DB0, lg),
-    B3_NATIVE_ROW("lgDevClose", 0x00443E70u, 136u, b3gen_00443E70, lg),
-    B3_NATIVE_ROW("lgDevGetDeviceProperty", 0x00443EF8u, 208u, b3gen_00443EF8, lg),
-    B3_NATIVE_ROW("lgDevSetDeviceProperty", 0x00443FC8u, 168u, b3gen_00443FC8, lg),
-    B3_NATIVE_ROW("lgDevRead", 0x00444070u, 248u, b3gen_00444070, lg),
-    B3_NATIVE_ROW("lgDevReadMulti", 0x00444168u, 452u, b3gen_00444168, lg),
-    B3_NATIVE_ROW("lgDevDownloadForceEffect", 0x00444330u, 352u, b3gen_00444330, lg),
-    B3_NATIVE_ROW("lgDevUpdateForceEffect", 0x00444490u, 324u, b3gen_00444490, lg),
-    B3_NATIVE_ROW("lgDevStartForceEffect", 0x004445D8u, 136u, b3gen_004445D8, lg),
-    B3_NATIVE_ROW("lgDevStartForceEffectMulti", 0x00444660u, 272u, b3gen_00444660, lg),
-    B3_NATIVE_ROW("lgDevStopForceEffect", 0x00444770u, 136u, b3gen_00444770, lg),
-    B3_NATIVE_ROW("lgDevStopForceEffectMulti", 0x004447F8u, 272u, b3gen_004447F8, lg),
-    B3_NATIVE_ROW("lgDevDestroyForceEffect", 0x00444908u, 136u, b3gen_00444908, lg),
-    B3_NATIVE_ROW("lgDevPrepareForIOPReboot", 0x00444990u, 320u, b3gen_00444990, lg),
-    B3_NATIVE_ROW("func_00444AD0", 0x00444AD0u, 136u, b3gen_00444AD0, lg),
-    B3_NATIVE_ROW("func_00444B58", 0x00444B58u, 56u, b3gen_00444B58, lg),
-    B3_NATIVE_ROW("func_00444B90", 0x00444B90u, 108u, b3gen_00444B90, lg),
-    B3_NATIVE_ROW("func_00444C00", 0x00444C00u, 8u, b3gen_00444C00, lg),
-    B3_NATIVE_ROW("lgDevARead", 0x00444C08u, 208u, b3gen_00444C08, lg),
-    B3_NATIVE_ROW("lgDevAReadMulti", 0x00444CD8u, 368u, b3gen_00444CD8, lg),
-    B3_NATIVE_ROW("lgDevAUpdateForceEffect", 0x00444E48u, 332u, b3gen_00444E48, lg),
-    B3_NATIVE_ROW("lgDevAStartForceEffect", 0x00444F98u, 144u, b3gen_00444F98, lg),
-    B3_NATIVE_ROW("lgDevAStartForceEffectMulti", 0x00445028u, 284u, b3gen_00445028, lg),
-    B3_NATIVE_ROW("lgDevAStopForceEffect", 0x00445148u, 144u, b3gen_00445148, lg),
-    B3_NATIVE_ROW("lgDevAStopForceEffectMulti", 0x004451D8u, 284u, b3gen_004451D8, lg),
+    B3_NATIVE_ROW_D("func_00443860", 0x00443860u, 40u, b3gen_00443860, lg, b3direct_00443860, "P:V"),
+    B3_NATIVE_ROW_D("func_00443888", 0x00443888u, 84u, b3gen_00443888, lg, b3direct_00443888, "I:V"),
+    B3_NATIVE_ROW_D("func_004438E0", 0x004438E0u, 908u, b3gen_004438E0, lg, b3direct_004438E0, ":I"),
+    B3_NATIVE_ROW_D("lgDevEnumHint", 0x00443C70u, 84u, b3gen_00443C70, lg, b3direct_00443C70, "P:I"),
+    B3_NATIVE_ROW_D("lgDevEnumerate", 0x00443CC8u, 228u, b3gen_00443CC8, lg, b3direct_00443CC8, "IG:I"),
+    B3_NATIVE_ROW_D("lgDevOpen", 0x00443DB0u, 188u, b3gen_00443DB0, lg, b3direct_00443DB0, "IP:I"),
+    B3_NATIVE_ROW_D("lgDevClose", 0x00443E70u, 136u, b3gen_00443E70, lg, b3direct_00443E70, "I:I"),
+    B3_NATIVE_ROW_D("lgDevGetDeviceProperty", 0x00443EF8u, 208u, b3gen_00443EF8, lg, b3direct_00443EF8, "IIP:I"),
+    B3_NATIVE_ROW_D("lgDevSetDeviceProperty", 0x00443FC8u, 168u, b3gen_00443FC8, lg, b3direct_00443FC8, "III:I"),
+    B3_NATIVE_ROW_D("lgDevRead", 0x00444070u, 248u, b3gen_00444070, lg, b3direct_00444070, "IIG:I"),
+    B3_NATIVE_ROW_D("lgDevReadMulti", 0x00444168u, 452u, b3gen_00444168, lg, b3direct_00444168, "IPPG:I"),
+    B3_NATIVE_ROW_D("lgDevDownloadForceEffect", 0x00444330u, 352u, b3gen_00444330, lg, b3direct_00444330, "IPG:I"),
+    B3_NATIVE_ROW_D("lgDevUpdateForceEffect", 0x00444490u, 324u, b3gen_00444490, lg, b3direct_00444490, "IG:I"),
+    B3_NATIVE_ROW_D("lgDevStartForceEffect", 0x004445D8u, 136u, b3gen_004445D8, lg, b3direct_004445D8, "I:I"),
+    B3_NATIVE_ROW_D("lgDevStartForceEffectMulti", 0x00444660u, 272u, b3gen_00444660, lg, b3direct_00444660, "IP:I"),
+    B3_NATIVE_ROW_D("lgDevStopForceEffect", 0x00444770u, 136u, b3gen_00444770, lg, b3direct_00444770, "I:I"),
+    B3_NATIVE_ROW_D("lgDevStopForceEffectMulti", 0x004447F8u, 272u, b3gen_004447F8, lg, b3direct_004447F8, "IP:I"),
+    B3_NATIVE_ROW_D("lgDevDestroyForceEffect", 0x00444908u, 136u, b3gen_00444908, lg, b3direct_00444908, "I:I"),
+    B3_NATIVE_ROW_D("lgDevPrepareForIOPReboot", 0x00444990u, 320u, b3gen_00444990, lg, b3direct_00444990, ":I"),
+    B3_NATIVE_ROW_D("func_00444AD0", 0x00444AD0u, 136u, b3gen_00444AD0, lg, b3direct_00444AD0, "IP:I"),
+    B3_NATIVE_ROW_D("func_00444B58", 0x00444B58u, 56u, b3gen_00444B58, lg, b3direct_00444B58, "G:V"),
+    B3_NATIVE_ROW_D("func_00444B90", 0x00444B90u, 108u, b3gen_00444B90, lg, b3direct_00444B90, "G:V"),
+    B3_NATIVE_ROW_D("func_00444C00", 0x00444C00u, 8u, b3gen_00444C00, lg, b3direct_00444C00, "P:V"),
+    B3_NATIVE_ROW_D("lgDevARead", 0x00444C08u, 208u, b3gen_00444C08, lg, b3direct_00444C08, "IIG:I"),
+    B3_NATIVE_ROW_D("lgDevAReadMulti", 0x00444CD8u, 368u, b3gen_00444CD8, lg, b3direct_00444CD8, "IPPG:I"),
+    B3_NATIVE_ROW_D("lgDevAUpdateForceEffect", 0x00444E48u, 332u, b3gen_00444E48, lg, b3direct_00444E48, "IG:I"),
+    B3_NATIVE_ROW_D("lgDevAStartForceEffect", 0x00444F98u, 144u, b3gen_00444F98, lg, b3direct_00444F98, "I:I"),
+    B3_NATIVE_ROW_D("lgDevAStartForceEffectMulti", 0x00445028u, 284u, b3gen_00445028, lg, b3direct_00445028, "IP:I"),
+    B3_NATIVE_ROW_D("lgDevAStopForceEffect", 0x00445148u, 144u, b3gen_00445148, lg, b3direct_00445148, "I:I"),
+    B3_NATIVE_ROW_D("lgDevAStopForceEffectMulti", 0x004451D8u, 284u, b3gen_004451D8, lg, b3direct_004451D8, "IP:I"),
 };

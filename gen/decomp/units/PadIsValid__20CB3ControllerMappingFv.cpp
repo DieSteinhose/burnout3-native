@@ -17,3 +17,4 @@ using namespace b3gen_PadIsValid__20CB3ControllerMappingFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0012EF50(b3host::gp<void> self) { return self.cast<b3gen_PadIsValid__20CB3ControllerMappingFv::CB3ControllerMapping>()->PadIsValid(); }
+std::uint64_t b3direct_0012EF50(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_PadIsValid__20CB3ControllerMappingFv::CB3ControllerMapping>()->PadIsValid())); }

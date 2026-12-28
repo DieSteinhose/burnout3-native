@@ -25,7 +25,7 @@
 //
 // Gameplay: a part let go is a physics body (func_001B86A0 on the physics manager: it can hit and be hit), so the race
 // is not the game's: its records are kept apart as raceopts' (records_guard.h: the post-race records call with no
-// record kinds, the profile's "this race counts" answered no) and the renderer's record word takes kRecordBit (bit 25,
+// record kinds; before records1 the profile's "this race counts" answered no) and the renderer's record word takes kRecordBit (bit 25,
 // "-loose-parts"; tests/test_bit_owners.cpp). Latched
 // per race: once a part came off this way in a Road Rage, that race keeps no records even if the row is turned off.
 // Replays: the row is a live setting ("road_rage_parts") latched per VBlank, so a playback makes the same calls.
@@ -38,7 +38,7 @@
 #include "b3host/ps2f.h"
 #include "hook_table.h"
 #include "game_option_rules.h"
-#include "records_guard.h"
+#include "records_router.h"   // records1
 
 #include <algorithm>
 #include <cmath>
@@ -90,12 +90,10 @@ private:
     static bool hangs_only(int kind) { return kind == 0 || kind == 1 || kind == 3 || kind == 5 || kind == 6; }
     static void damage_pass(const b3host::CallArgs& a, b3host::CallResult& r);
     static void stage_update(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void records(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void profile_counts(const b3host::CallArgs& a, b3host::CallResult& r);
     void pass();   // func_00395A40 without the let-go gate
 
     bool (*on_)() = nullptr;
-    Entry damage_ = nullptr, stage_ = nullptr, records_ = nullptr, profile_ = nullptr;
+    Entry damage_ = nullptr, stage_ = nullptr;
     bool used_ = false;
     std::uint64_t let_go_ = 0, kept_go_ = 0, records_skipped_ = 0;
     std::uint64_t race_let_go_ = 0;   // this race's
@@ -105,9 +103,7 @@ private:
 inline bool RoadRageParts::install(HookTable& hooks, bool (*on)()) {
     on_ = on;
     const std::vector<Hook> set = {{kDamagePass, HookLayer::kPort, &damage_pass, &damage_},
-                                   {kStageUpdate, HookLayer::kPort, &stage_update, &stage_},
-                                   {kRecords, HookLayer::kPort, &records, &records_},
-                                   {kProfileCounts, HookLayer::kPort, &profile_counts, &profile_}};
+                                   {kStageUpdate, HookLayer::kPort, &stage_update, &stage_}};
     for (const Hook& h : set)
         if (!hooks.has_row(h.address)) {
             std::fprintf(stderr, "road_rage_parts: %08X is not native: ROAD RAGE PARTS left as retail\n", h.address);
@@ -119,6 +115,17 @@ inline bool RoadRageParts::install(HookTable& hooks, bool (*on)()) {
         return false;
     }
     instance() = this;
+    // records1 (records_router.h): a Road Rage whose loose parts came off keeps its records apart (extrascount: counted)
+    RecordsRule rule;
+    rule.name = "road_rage_parts";
+    rule.apart = [this] { return used_ && !extras_count(); };
+    rule.kept = [this](std::uint64_t kinds, const b3host::CallResult&) {
+        ++records_skipped_;
+        std::printf("road_rage_parts: no records kept for this Road Rage (the kinds %llx not written)\n", static_cast<unsigned long long>(kinds));
+        std::fflush(stdout);
+    };
+    rule.held_old = rule.apart;
+    RecordsRouter::get().add(std::move(rule));
     return true;
 }
 
@@ -156,23 +163,7 @@ inline void RoadRageParts::refresh() {
     slots_most_ = 0;
 }
 
-inline void RoadRageParts::records(const b3host::CallArgs& a, b3host::CallResult& r) {
-    RoadRageParts* p = instance();
-    if (!p->used_ || extras_count()) {   // (extrascount: counted)
-        p->records_(a, r);
-        return;
-    }
-    const std::uint64_t kinds = records_without_kinds(p->records_, a, r);
-    ++p->records_skipped_;
-    std::printf("road_rage_parts: no records kept for this Road Rage (the kinds %llx not written)\n", static_cast<unsigned long long>(kinds));
-    std::fflush(stdout);
-}
 
-inline void RoadRageParts::profile_counts(const b3host::CallArgs& a, b3host::CallResult& r) {
-    RoadRageParts* p = instance();
-    p->profile_(a, r);
-    if ((r.v0.w[0] & 0xFFu) != 0 && p->used_ && !extras_count()) r.v0 = u_long128{};   // (extrascount: counted)
-}
 
 inline void RoadRageParts::pass() {
     using b3host::call_guest;

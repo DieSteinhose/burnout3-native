@@ -12,13 +12,21 @@ One file per place: `<region>/<place>.lights`, where the place is the route's fo
 file serves both; a line can be kept to one version with `only=`). The files are layered: every one found for the
 place is applied, each over the lights as the ones before it left them, in this order:
 
-1. the port's own: the `lights/` folder of the install (macOS: inside the app, `Contents/Resources/lights`);
+1. the port's own: built into the game (the repository's `lights/` folder, made into the renderer by
+   `tools/native/bake_lights.py`), so night mode has them wherever the game runs from. A `lights/` folder beside the
+   program (macOS: inside the app, `Contents/Resources/lights`) replaces them whole: the lights editor's way to try its
+   files in the game;
 2. the active mods' `[lights]` folders ([mod-format.md](mod-format.md) "[lights]"), the lowest priority first, so a
    mod higher in the load order goes over a lower one;
 3. the player's own: `lights/` in the user data folder (beside `pc_settings.ini`).
 
 So a player's or a mod's file can change or remove a light the port's file added, as well as the lights the port finds
 by itself.
+
+The places of a region also share their texture lines (a facade's windows drawn on one place are on every place of the
+region where that texture is): the other places' lines come first, the place's own file over them. The built-in files
+share in the order the lights editor saved them (`tools/native/lights_order.txt`); a folder's files by their file times,
+as the editor does.
 
 ## The format
 

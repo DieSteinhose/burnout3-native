@@ -113,6 +113,46 @@ TEST(queue_rate_follows_the_game) {
     CHECK(max_step(all) < 800);   // a continuous sine: no cut, no gap
 }
 
+// queuedrift (2026-12-17): a device clock off the game's -- the RTX's dummy device drained the queue ~0.3 % a second
+// and it starved every 10-15 s (the integral learned the drift only within 20 ms of the target). The game exactly
+// 48000 frames a second (800 at 60 Hz), the device 0.5 % faster or slower: the ratio learns it, the queue holds near
+// the target, never dry, never trimmed, and the sound stays continuous
+TEST(queue_rate_follows_a_device_clock_off) {
+    for (const double off : {+0.005, -0.005, +0.003, -0.003}) {
+        b3native::OutputQueue q(2880, 7200);
+        Tone tone;
+        std::vector<int16_t> out(1024 * 2), all;
+        double produce_at = 0, consume_at = 0, credit = 0;
+        const double block = 1024.0 / (48000.0 * (1.0 + off));   // the device's 1024-frame block on its own clock
+        size_t worst = 0, lowest = ~size_t(0);
+        for (double t = 0; t < 300.0; t += 0.001) {   // 5 minutes
+            while (produce_at <= t) { const auto v = tone.next(); q.push(v.data(), 800); produce_at += 1.0 / 60.0; }
+            while (consume_at <= t) {
+                credit += 1024.0 * q.ratio();
+                const size_t n = size_t(credit);
+                credit -= double(n);
+                out.resize(2 * n);
+                q.pull(out.data(), n);
+                if (t > 240.0) all.insert(all.end(), out.begin(), out.end());
+                consume_at += block;
+            }
+            if (t > 30.0) {
+                worst = std::max(worst, q.level() > 2880 ? q.level() - 2880 : 2880 - q.level());
+                lowest = std::min(lowest, q.level());
+            }
+        }
+        std::printf("  device %+.1f %%: ratio %.5f (1 / (1 %+.3f) = %.5f), underruns %llu, drops %llu, level off the target by up "
+                    "to %zu frames after 30 s (lowest %zu)\n", off * 100, q.ratio(), off, 1.0 / (1.0 + off),
+                    static_cast<unsigned long long>(q.underruns()), static_cast<unsigned long long>(q.drops()), worst, lowest);
+        CHECK(std::fabs(q.ratio() - 1.0 / (1.0 + off)) < 0.0005);
+        CHECK(q.underruns() == 0 && q.drops() == 0 && q.dropped() == 0);
+        // within the cap's reach (0.5 %) a +0.5 % device leaves the ratio almost no room to win back what the learning
+        // lost (the level low for a while, no starve); 0.3 % (the RTX's dummy device) stays above a device block
+        if (std::fabs(off) <= 0.003) CHECK(lowest > 1024);
+        CHECK(max_step(all) < 800);
+    }
+}
+
 // The game thread late (a 150 ms stall): the sound fades out over kFade frames, silence, then fades back in once the
 // cushion is there; no step anywhere larger than the tone's own
 TEST(queue_stall_fades_out_and_in) {
@@ -255,22 +295,24 @@ TEST(queue_late_block_end_fades) {
 // robust2: no device at the start (or lost) is tried again, not latched silent until a restart
 // perf15 (issue #15 / #17): a PC that runs just under real time -- the game a VBlank (800 frames) every 16.68 ms, but
 // every 2.5 s a 75 ms hitch (a few slow VBlanks in a row; the missed VBlanks then pushed at once) -- against a device pulling 480 frames every 10 ms.
-// The fixed 60 ms cushion runs dry at many of the hitches; the adaptive one is late twice, raises its cushion and then
-// absorbs them. A minute without a hitch lowers it again. The frames are the game's, in order: every frame played
+// The fixed 60 ms cushion runs dry at many of the hitches; the adaptive one (winpace: a last resort) is late
+// kAdaptStarves (4) times within 10 s, raises its cushion and then absorbs them; 20 s without a hitch lowers it again. A
+// game late less often (3 times in 10 s) keeps the usual cushion. The frames are the game's, in order: every frame played
 // unfaded is the next one pushed (none repeated, none reordered).
 namespace {
-struct LateRun { std::uint64_t underruns = 0, raises = 0, unfaded = 0, out_of_order = 0; bool raised_at_end = false; std::size_t target_at_end = 0; };
-LateRun late_game(bool adaptive, double seconds, double hitches_until) {
+struct LateRun { std::uint64_t underruns = 0, raises = 0, lowers = 0, unfaded = 0, out_of_order = 0; bool raised_at_end = false; std::size_t target_at_end = 0; };
+// adaptive: 0 off, 1 on, -1 the default; a 75 ms hitch every `period` s from `period` on, until hitches_until
+LateRun late_game(int adaptive, double seconds, double hitches_until, double period = 2.5) {
     b3native::OutputQueue q(2880, 7200);
-    q.set_adaptive(adaptive);
+    if (adaptive >= 0) q.set_adaptive(adaptive != 0);
     LateRun r;
     std::uint32_t next_index = 0;   // the frame's index, in the left channel (mod 30000); right: 20000 (a fade lowers it)
     std::int32_t last = -1;
     std::vector<std::int16_t> vb(800 * 2), out(480 * 2);
     double due = 0.0;   // the next VBlank's time on the game's own clock (59.94 Hz: the pacer catches up after a hitch)
-    auto pushed_at = [&](double t) {   // a VBlank due inside a hitch (2.5 s, 5 s, ... until hitches_until; 75 ms) comes at its end
-        const double h = std::floor(t / 2.5) * 2.5;
-        return h >= 2.5 && h < hitches_until && t < h + 0.075 ? h + 0.075 : t;
+    auto pushed_at = [&](double t) {   // a VBlank due inside a hitch (period, 2 x period, ... until hitches_until; 75 ms) comes at its end
+        const double h = std::floor(t / period) * period;
+        return h >= period && h < hitches_until && t < h + 0.075 ? h + 0.075 : t;
     };
     for (double dev = 0.0; dev < seconds; dev += 0.010) {
         while (pushed_at(due) <= dev) {   // the game's VBlanks pushed by now
@@ -293,6 +335,7 @@ LateRun late_game(bool adaptive, double seconds, double hitches_until) {
     }
     r.underruns = q.underruns();
     r.raises = q.raises();
+    r.lowers = q.lowers();
     r.raised_at_end = q.raised();
     r.target_at_end = q.target();
     return r;
@@ -300,18 +343,26 @@ LateRun late_game(bool adaptive, double seconds, double hitches_until) {
 }  // namespace
 
 TEST(queue_cushion_adapts_to_a_late_game) {
-    const LateRun fixed = late_game(false, 60.0, 1e9), adapt = late_game(true, 60.0, 1e9);
+    const LateRun fixed = late_game(0, 60.0, 1e9), adapt = late_game(1, 60.0, 1e9);
     std::printf("  60 s, a 75 ms hitch every 2.5 s: fixed cushion late %llu times; adaptive late %llu times (raised %llu)\n",
                 static_cast<unsigned long long>(fixed.underruns), static_cast<unsigned long long>(adapt.underruns),
                 static_cast<unsigned long long>(adapt.raises));
     CHECK(fixed.underruns >= 10);                                // the hitches are heard with the fixed cushion
-    CHECK(adapt.underruns <= 3 && adapt.raises == 1);            // twice, then absorbed
+    CHECK(adapt.underruns <= 5 && adapt.raises == 1);            // four times, then absorbed
     CHECK(adapt.raised_at_end && adapt.target_at_end == b3native::OutputQueue::kAdaptTarget);
     CHECK(fixed.out_of_order == 0 && adapt.out_of_order == 0);   // the game's frames, in order
     CHECK(adapt.unfaded > fixed.unfaded);                        // more of them heard
-    // hitches for 15 s, then 80 s on time: back to the usual cushion
-    const LateRun calm = late_game(true, 95.0, 15.0);
-    CHECK(calm.raises == 1 && !calm.raised_at_end && calm.target_at_end == 2880 && calm.out_of_order == 0);
+    // hitches for 15 s (the last at 12.5 s), then on time: back to the usual cushion by 40 s (winpace: 20 s calm)
+    const LateRun calm = late_game(1, 40.0, 15.0);
+    CHECK(calm.raises == 1 && calm.lowers == 1 && !calm.raised_at_end && calm.target_at_end == 2880 && calm.out_of_order == 0);
+}
+
+// winpace (the decision: the raise a last resort): a game late 3 times in any 10 s (a hitch every 4 s) is not given
+// the raised cushion -- its latency stays; each late spell is heard and logged instead
+TEST(queue_cushion_raise_is_a_last_resort) {
+    const LateRun sparse = late_game(1, 60.0, 1e9, 4.0);
+    CHECK(sparse.underruns >= 10 && sparse.raises == 0 && !sparse.raised_at_end && sparse.target_at_end == 2880);
+    CHECK(b3native::OutputQueue::kAdaptStarves == 4 && b3native::OutputQueue::kAdaptCalm == 48000ull * 20);
 }
 
 TEST(reopen_schedule) {

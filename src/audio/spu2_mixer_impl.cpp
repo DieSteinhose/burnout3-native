@@ -56,6 +56,15 @@
 namespace b3audio {
 
 namespace {
+std::atomic<int> g_mirror_applied{-1};
+std::atomic<uint64_t> g_mirror_applied_at{0};
+}  // namespace
+int mirror_applied(uint64_t* at) {   // oldbugs (MIRROR MODE, the log)
+    if (at) *at = g_mirror_applied_at.load(std::memory_order_relaxed);
+    return g_mirror_applied.load(std::memory_order_relaxed);
+}
+
+namespace {
 #include "spu2_tables.inc"
 namespace {
 // spu2opt: kReverbFir's non-zero taps (the even ones, and the centre: a half-band filter)
@@ -192,6 +201,60 @@ int32_t Spu2MixerImpl::gauss(uint32_t i, int32_t oldest, int32_t older, int32_t 
            ((kGauss[0x100 + i] * old) >> 15) + ((kGauss[i] * newest) >> 15);
 }
 
+// soundc C6a: the Enhanced output's interpolation (spu2_mixer_impl.h sinc_interp). Kernels for kSincCuts cutoffs (1 for
+// a voice at pitch 1 or below, lower as the pitch rises to 4), kSincPhases + 1 phases of the fraction (the counter's 12
+// bits: between two phases' rows linearly -- the SPU2's Gaussian takes 8 of them, a jitter of -65 dB on a 1 kHz tone),
+// 16 taps at -7..8 samples around the queue's 2nd oldest; Kaiser window (beta 8); each phase's taps summed to 1.
+namespace {
+constexpr int kSincTaps = 16, kSincPhases = 256, kSincCuts = 8;
+struct SincTables {
+    float k[kSincCuts][kSincPhases + 1][kSincTaps];
+    SincTables() {
+        const auto i0 = [](double x) {   // modified Bessel I0
+            double s = 1, t = 1;
+            for (int n = 1; n < 30; ++n) { t *= (x / (2 * n)) * (x / (2 * n)); s += t; }
+            return s;
+        };
+        const double beta = 8.0, half = 8.0, pi = 3.14159265358979323846;
+        for (int c = 0; c < kSincCuts; ++c) {
+            const double step = 1.0 + 3.0 * c / (kSincCuts - 1);   // the voice's pitch (samples consumed per output sample)
+            const double fc = 0.95 / step;                          // the cutoff, in the source's Nyquist
+            for (int p = 0; p <= kSincPhases; ++p) {
+                const double x = double(p) / kSincPhases;
+                double h[kSincTaps], sum = 0;
+                for (int j = 0; j < kSincTaps; ++j) {
+                    const double d = double(j - 7) - x;
+                    const double a = pi * fc * d;
+                    const double sinc = std::fabs(d) < 1e-12 ? 1.0 : std::sin(a) / a;
+                    const double r = d / half;
+                    const double w = std::fabs(r) >= 1 ? 0.0 : i0(beta * std::sqrt(1 - r * r)) / i0(beta);
+                    h[j] = fc * sinc * w;
+                    sum += h[j];
+                }
+                for (int j = 0; j < kSincTaps; ++j) k[c][p][j] = float(h[j] / sum);
+            }
+        }
+    }
+};
+const SincTables& sinc_tables() {
+    static const SincTables t;
+    return t;
+}
+}  // namespace
+
+int32_t Spu2MixerImpl::sinc_interp(const int16_t* q, uint32_t rd, uint32_t counter, uint32_t step) {
+    const SincTables& t = sinc_tables();
+    const int c = step <= 0x1000 ? 0 : static_cast<int>(std::min<uint32_t>(kSincCuts - 1, ((step - 0x1000) * (kSincCuts - 1) + 0x17FF) / 0x3000));
+    const uint32_t f = counter & 0xFFF;
+    const float* h0 = t.k[c][f >> 4];
+    const float* h1 = t.k[c][(f >> 4) + 1];
+    const float w = float(f & 15) / 16.0f;
+    float s = 0;
+    const uint32_t base = rd + 1 - 7;   // tap 0: 7 samples before the queue's 2nd oldest
+    for (int j = 0; j < kSincTaps; ++j) s += (h0[j] + w * (h1[j] - h0[j])) * float(q[(base + uint32_t(j)) & 31]);
+    return static_cast<int32_t>(std::lround(s));
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Construction, time, output
 
@@ -207,12 +270,15 @@ Spu2MixerImpl::Spu2MixerImpl(size_t output_frames)
 }
 
 void Spu2MixerImpl::advance(uint64_t t) {
+    if (lazy()) return advance_lazy(t, false);   // soundc (spu2_lazy.cpp)
     while (t_ < t && !trip_) render_one();
 }
 
 uint64_t Spu2MixerImpl::run(uint64_t t, uint32_t* irq_cores) {
     *irq_cores = 0;
-    while (pending_ == 0 && t_ < t && !trip_) render_one();
+    if (lazy()) advance_lazy(t, true);
+    else
+        while (pending_ == 0 && t_ < t && !trip_) render_one();
     if (pending_ != 0) {
         *irq_cores = pending_;
         pending_ = 0;
@@ -349,8 +415,9 @@ void Spu2MixerImpl::voice_sample(Core& k, int vi, int32_t prev_outx, int32_t mix
     v.outx = 0;
     if (v.env.phase != Adsr::Off) {
         const int32_t s = (k.non >> vi & 1) ? static_cast<int16_t>(k.noise_level)
-                                            : gauss((v.counter >> 4) & 0xFF, v.q[v.rd & 31], v.q[(v.rd + 1) & 31],
-                                                    v.q[(v.rd + 2) & 31], v.q[(v.rd + 3) & 31]);
+                          : sinc_ ? sinc_interp(v.q.data(), v.rd, v.counter, v.pitch)   // soundc C6a (Enhanced)
+                                  : gauss((v.counter >> 4) & 0xFF, v.q[v.rd & 31], v.q[(v.rd + 1) & 31],
+                                          v.q[(v.rd + 2) & 31], v.q[(v.rd + 3) & 31]);
         v.env.tick();
         v.outx = (s * v.env.level) >> 15;
     }
@@ -478,6 +545,10 @@ void Spu2MixerImpl::reverb_step(Core& k, int32_t in_l, int32_t in_r, int32_t& ou
 void Spu2MixerImpl::render_one() {
     if (mode_ == Mode::Control) return render_one_control();
     const uint32_t pos = static_cast<uint32_t>(t_ & 511), hi = static_cast<uint32_t>(t_ & 63);
+    // boostmusic (boost_music.h): the music voices' dry sum per core through the filter; the difference goes to the host's
+    // output only (the cores' sums, rings and outputs as the hardware's). Idle: nothing runs
+    const bool boost = !boost_.idle();
+    double mus[2][2] = {{0, 0}, {0, 0}};
     for (int c = 0; c < 2; ++c) {
         Core& k = core_[c];
         noise_tick(k);
@@ -490,6 +561,15 @@ void Spu2MixerImpl::render_one() {
             voice_sample(k, vi, prev, mix);
             prev = old;
         }
+        if (boost)
+            for (int vi = 0; vi < 24; ++vi)
+                if (music_voices_ >> (24 * c + vi) & 1u) {
+                    const Voice& v = k.v[vi];
+                    const uint32_t bit = 1u << vi;
+                    if (v.outx == 0) continue;
+                    if (k.vmix[0] & bit) mus[c][0] += double((v.outx * v.vol[0].level) >> 15);
+                    if (k.vmix[1] & bit) mus[c][1] += double((v.outx * v.vol[1].level) >> 15);
+                }
         const int32_t vdl = clamp16(mix[0]), vdr = clamp16(mix[1]), vwl = clamp16(mix[2]), vwr = clamp16(mix[3]);
         // Output rings [SPU2 2.3]: voice 1 / 3 OUTX, then the mixed voice buses (MEMOUT).
         const uint32_t vo = c ? 0xC00 : 0x400, mo = c ? 0x1800 : 0x1000, mi = c ? 0x2400 : 0x2000;
@@ -572,6 +652,43 @@ void Spu2MixerImpl::render_one() {
             k.host_r = k.mute ? 0 : ((hd_r + ((rev_r * k.evol[1]) >> 15)) * k.mvol[1].level) >> 15;
         }
     }
+    if (boost) {   // boostmusic: both cores' music through the one filter (one stereo stream), the differences to the output
+        double l = mus[0][0] + mus[1][0], r = mus[0][1] + mus[1][1];
+        const double in_l = l, in_r = r;
+        boost_.step(l, r);
+        const double dl = l - in_l, dr = r - in_r;
+        // shared out by each core's part of the music (a stream's voices are on one core in practice)
+        const double tl = std::fabs(mus[0][0]) + std::fabs(mus[1][0]), tr = std::fabs(mus[0][1]) + std::fabs(mus[1][1]);
+        int64_t d[2][2];
+        for (int c = 0; c < 2; ++c) {
+            d[c][0] = std::llround(dl * (tl > 0 ? std::fabs(mus[c][0]) / tl : 0.5));
+            d[c][1] = std::llround(dr * (tr > 0 ? std::fabs(mus[c][1]) / tr : 0.5));
+        }
+        // each core's dry buses (MSNDL / MSNDR) through its MVOL; core 0's reaches core 1 through AVOL (its SINL / SINR)
+        Core& k0 = core_[0];
+        Core& k1 = core_[1];
+        k0.boost_l = k0.mute || !(k0.mmix & 0x800) ? 0 : (d[0][0] * k0.mvol[0].level) >> 15;
+        k0.boost_r = k0.mute || !(k0.mmix & 0x400) ? 0 : (d[0][1] * k0.mvol[1].level) >> 15;
+        const int64_t in1_l = (k1.mmix & 0x800 ? d[1][0] : 0) + (k1.mmix & 0x8 ? (k0.boost_l * k1.avol[0]) >> 15 : 0);
+        const int64_t in1_r = (k1.mmix & 0x400 ? d[1][1] : 0) + (k1.mmix & 0x4 ? (k0.boost_r * k1.avol[1]) >> 15 : 0);
+        k1.boost_l = k1.mute ? 0 : (in1_l * k1.mvol[0].level) >> 15;
+        k1.boost_r = k1.mute ? 0 : (in1_r * k1.mvol[1].level) >> 15;
+    } else {
+        core_[1].boost_l = core_[1].boost_r = 0;
+    }
+    // oldbugs (MIRROR MODE): left and right swapped at the host output; a change asked for waits for kMirrorQuiet quiet
+    // frames (no click: the switch lands on silence, a race's loading screen)
+    const auto mirrored = [&](int64_t& l, int64_t& r) {
+        if (mirror_want_ != mirror_) {
+            quiet_run_ = std::llabs(l) <= kMirrorQuietLevel && std::llabs(r) <= kMirrorQuietLevel ? quiet_run_ + 1 : 0;
+            if (quiet_run_ >= kMirrorQuiet) {
+                mirror_ = mirror_want_;
+                g_mirror_applied_at.store(t_, std::memory_order_relaxed);
+                g_mirror_applied.store(mirror_ ? 1 : 0, std::memory_order_relaxed);
+            }
+        }
+        if (mirror_) std::swap(l, r);
+    };
     // The rings were accessed at `pos` this sample.
     for (int c = 0; c < 2; ++c) {
         Core& k = core_[c];
@@ -589,11 +706,15 @@ void Spu2MixerImpl::render_one() {
         ++out_size_;
     }
     // audioq: the host's output through the limiter (the hardware's clamped value with hard_clip_)
-    if (hard_clip_) {
-        out_[2 * i] = static_cast<int16_t>(core_[1].out_l);
-        out_[2 * i + 1] = static_cast<int16_t>(core_[1].out_r);
+    if (hard_clip_) {   // (boostmusic: the music's difference on the clamped output too, clamped again)
+        int64_t l = core_[1].out_l + core_[1].boost_l, r = core_[1].out_r + core_[1].boost_r;
+        mirrored(l, r);
+        out_[2 * i] = static_cast<int16_t>(clamp16(int32_t(std::clamp<int64_t>(l, -65536, 65535))));
+        out_[2 * i + 1] = static_cast<int16_t>(clamp16(int32_t(std::clamp<int64_t>(r, -65536, 65535))));
     } else {
-        limiter_.step(core_[1].host_l, core_[1].host_r, out_[2 * i], out_[2 * i + 1]);
+        int64_t l = core_[1].host_l + core_[1].boost_l, r = core_[1].host_r + core_[1].boost_r;
+        mirrored(l, r);
+        limiter_.step(l, r, out_[2 * i], out_[2 * i + 1]);
     }
     ++t_;
 }
@@ -603,6 +724,7 @@ void Spu2MixerImpl::render_one() {
 
 void Spu2MixerImpl::set_mode(Mode m) {
     mode_ = m;
+    lazy_ = m == Mode::Control && lazy_wanted();   // soundc (spu2_lazy.cpp)
     trip_ = nullptr;
     rev_dirty_.clear();   // (the RAM is the full mixer's from here: only its later reverb writes make an area its own)
     if (m == Mode::Control) {   // (the diagnostics are the full mixer's)

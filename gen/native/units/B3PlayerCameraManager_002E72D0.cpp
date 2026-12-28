@@ -47,14 +47,15 @@ using namespace b3gen_B3PlayerCameraManager_002E72D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E72D0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3PlayerCameraManager_002E72D0::CB3PlayerCameraManager>()->ActivateBehaviour(a0); }
+void b3direct_002E72D0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3PlayerCameraManager_002E72D0::CB3PlayerCameraManager>()->ActivateBehaviour(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PlayerCameraManager_002E72D0::UnkStruct_Behaviour::vfunc_10(void* p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_this<decltype(vfunc_10(p0))>(this, offsetof(b3gen_B3PlayerCameraManager_002E72D0::UnkStruct_Behaviour, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x10
+inline auto b3gen_B3PlayerCameraManager_002E72D0::UnkStruct_Behaviour::vfunc_10(void* p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_direct<decltype(vfunc_10(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3PlayerCameraManager_002E72D0::UnkStruct_Behaviour, b3_vptr), 0x10u, p0); }   // T13 virtual, slot 0x10
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCameraManager_002E72D0[] = {
-    B3_NATIVE_ROW("ActivateBehaviour__22CB3PlayerCameraManagerFi", 0x002E72D0u, 112u, b3gen_002E72D0, matched),
+    B3_NATIVE_ROW_D("ActivateBehaviour__22CB3PlayerCameraManagerFi", 0x002E72D0u, 112u, b3gen_002E72D0, matched, b3direct_002E72D0, "PI:V"),
 };

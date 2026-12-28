@@ -17,3 +17,4 @@ void CB3HelpBarComponent::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031C590(b3host::gp<void> self) { self.cast<CB3HelpBarComponent>()->Construct(); }
+void b3direct_0031C590(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HelpBarComponent>()->Construct(); }

@@ -74,6 +74,18 @@ struct ExplosionFlash {
     std::uint8_t r = 0, g = 0, b = 0, a = 0;   // GS bytes (alpha 0x80 = 1)
 };
 ExplosionFlash explosion_flash(float elapsed, bool reduce);
+// issue #17: the effects manager's own fade [C func_00255C90 matched; RenderPostFogEffects 0x261E00 calls it every frame
+// after the explosion's flash; func_00255EA0 / func_00255E60 start it (asm)]: CB3EffectsManager D_01D9D200 +0x0 the time
+// (advanced before the draw), +0x4 the duration, +0x8 the state. State 1 (func_00255EA0, 0.5 s: CB3OfflineSingleCrashLogic::
+// Update) white (1, 1, 1) at alpha 0.8 x a tent (0 -> 1 at half time -> 0); state 2 (func_00255E60, duration D_004E0A40:
+// the Signature Takedown camera's photo flashes, CB3PlayerCameraStateInGame's event 0xB, with its shutter sound) (1, 1.6,
+// 2) at alpha 1 for 0.125 s then ((duration - time) / duration)^3. Both through the full-screen fill 0x2276C0 mode 1
+// (additive, as the explosion's). `reduce`: SCREEN FLASHES Reduced (flash_cut). Other states, or the time past the
+// duration: nothing.
+ExplosionFlash effects_fade(int state, float time, float duration, bool reduce);
+// takedowncam: TAKEDOWN CAMERA Revenge's flashes (revengecam.h Output): an additive full-screen colour `rgb` (0..1 screen
+// units at alpha 1) at `alpha` (0..1), through the same fill (mode 1) and the same SCREEN FLASHES Reduced cap
+ExplosionFlash screen_flash(const float rgb[3], float alpha, bool reduce);
 // The TV static's frames 2..5 ("Camchange2" .. "Camchange5"): Reduced draws "Camchange" in their place.
 bool static_frame(std::string_view texture_name);
 constexpr const char* kStaticFirstFrame = "Camchange";

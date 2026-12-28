@@ -158,11 +158,12 @@ using namespace b3gen_B3SoundPlayerCar_0028CB60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0028CB60(b3host::gp<void> self, b3host::ps2_ulong a0, int a1) { return self.cast<b3gen_B3SoundPlayerCar_0028CB60::CB3SoundPlayerCar>()->Prepare(a0, a1); }
+std::uint64_t b3direct_0028CB60(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3SoundPlayerCar_0028CB60::CB3SoundPlayerCar>()->Prepare(a0, a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundPlayerCar_0028CB60::CB3SoundESMManager::RequestESM(bool p0) -> decltype(RequestESM(p0)) { return b3host::call_guest<decltype(RequestESM(p0))>(0x002FAE90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RequestESM__18CB3SoundESMManagerFb
-inline auto b3gen_B3SoundPlayerCar_0028CB60::CB3SoundTurboModel::Prepare(char const* p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x0028FE70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__18CB3SoundTurboModelFPCc
-inline auto b3gen_B3SoundPlayerCar_0028CB60::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
-inline auto b3gen_B3SoundPlayerCar_0028CB60::UnkStruct_0028CB60_4::vfunc_8(unsigned char p0, b3host::ps2_ulong p1, int p2) -> decltype(vfunc_8(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2))>(this, offsetof(b3gen_B3SoundPlayerCar_0028CB60::UnkStruct_0028CB60_4, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0x8
+inline auto b3gen_B3SoundPlayerCar_0028CB60::CB3SoundESMManager::RequestESM(bool p0) -> decltype(RequestESM(p0)) { return b3host::guest_fn<decltype(RequestESM(p0))(decltype(this), decltype(p0)), 0x002FAE90u>::call(this, p0); }   // RequestESM__18CB3SoundESMManagerFb
+inline auto b3gen_B3SoundPlayerCar_0028CB60::CB3SoundTurboModel::Prepare(char const* p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x0028FE70u>::call(this, p0); }   // Prepare__18CB3SoundTurboModelFPCc
+inline auto b3gen_B3SoundPlayerCar_0028CB60::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundPlayerCar_0028CB60::UnkStruct_0028CB60_4::vfunc_8(unsigned char p0, b3host::ps2_ulong p1, int p2) -> decltype(vfunc_8(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(b3gen_B3SoundPlayerCar_0028CB60::UnkStruct_0028CB60_4, b3_vptr), 0x8u, p0, p1, p2); }   // T13 virtual, slot 0x8

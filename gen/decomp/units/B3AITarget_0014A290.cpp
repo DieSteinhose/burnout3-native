@@ -106,9 +106,10 @@ using namespace b3gen_B3AITarget_0014A290;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0014A290(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, unsigned short a2, unsigned short a3) { return self.cast<const b3gen_B3AITarget_0014A290::CB3AITarget>()->LanesAreSideBySide(a0.cast<const CB3AILane>(), a1.cast<const CB3AILane>(), a2, a3); }
+std::uint64_t b3direct_0014A290(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned short a2 = b3host::detail::from_image<unsigned short>(a2_d); const unsigned short a3 = b3host::detail::from_image<unsigned short>(a3_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<const b3gen_B3AITarget_0014A290::CB3AITarget>()->LanesAreSideBySide(a0.cast<const CB3AILane>(), a1.cast<const CB3AILane>(), a2, a3))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AITarget_0014A290::CB3AILane::LaneIsDriveable(unsigned char p0, unsigned short p1, unsigned short p2) -> decltype(LaneIsDriveable(p0, p1, p2)) { return b3host::call_guest<decltype(LaneIsDriveable(p0, p1, p2))>(0x00148CA0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // LaneIsDriveable__9CB3AILaneFUcUsUs
+inline auto b3gen_B3AITarget_0014A290::CB3AILane::LaneIsDriveable(unsigned char p0, unsigned short p1, unsigned short p2) -> decltype(LaneIsDriveable(p0, p1, p2)) { return b3host::guest_fn<decltype(LaneIsDriveable(p0, p1, p2))(decltype(p0), decltype(p1), decltype(p2)), 0x00148CA0u>::call(p0, p1, p2); }   // LaneIsDriveable__9CB3AILaneFUcUsUs
 static const bool b3reg_1_00148CA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char, unsigned short, unsigned short) -> decltype(b3gen_B3AITarget_0014A290::CB3AILane::LaneIsDriveable(std::declval<unsigned char>(), std::declval<unsigned short>(), std::declval<unsigned short>()))>(&b3gen_B3AITarget_0014A290::CB3AILane::LaneIsDriveable)), 0x00148CA0u);   // native2: callback address

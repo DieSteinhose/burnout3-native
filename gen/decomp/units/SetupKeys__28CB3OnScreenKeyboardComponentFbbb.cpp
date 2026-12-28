@@ -115,3 +115,4 @@ using namespace b3gen_SetupKeys__28CB3OnScreenKeyboardComponentFbbb;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034F300(b3host::gp<void> self, bool a0, bool a1, bool a2) { self.cast<b3gen_SetupKeys__28CB3OnScreenKeyboardComponentFbbb::CB3OnScreenKeyboardComponent>()->SetupKeys(a0, a1, a2); }
+void b3direct_0034F300(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); const bool a2 = b3host::detail::from_image<bool>(a2_d); self.cast<b3gen_SetupKeys__28CB3OnScreenKeyboardComponentFbbb::CB3OnScreenKeyboardComponent>()->SetupKeys(a0, a1, a2); }

@@ -65,6 +65,11 @@ std::string file_name(const std::string& track, const std::string& car);
 std::string slug(const std::string& s, bool drop_extension);
 // The best (shortest) valid lap among <dir>/<track slug>-*.b3ghost; false if none
 bool best_for_track(const std::string& dir, const std::string& track, Lap& out, std::string* path = nullptr);
+// readfix (N17 / N18): the best over several folders (a shortened options folder and an earlier version's long-named
+// one: records.h old_folder), by the same rule; "" folders skipped
+bool best_for_track(const std::vector<std::string>& dirs, const std::string& track, Lap& out, std::string* path = nullptr);
+// the rule: `a` better than `b` (a real lap beats a test lap, then the shorter time)
+inline bool better_lap(const Lap& a, const Lap& b) { return (!a.test && b.test) || (a.test == b.test && a.time < b.time); }
 
 // Time sync: the samples around lap time t (samples[i] .. samples[i + 1], blend u in [0, 1]). False when the lap has no
 // samples or t is outside [0, the last sample's time].

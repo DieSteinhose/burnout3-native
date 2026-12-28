@@ -52,9 +52,10 @@ using namespace b3gen_ConvertTo__20CGtSimpleOrientedBoxCFP14CGtOrientedBox;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D7F70(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<const b3gen_ConvertTo__20CGtSimpleOrientedBoxCFP14CGtOrientedBox::CGtSimpleOrientedBox>()->ConvertTo(a0.cast<CGtOrientedBox>()); }
+void b3direct_003D7F70(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<const b3gen_ConvertTo__20CGtSimpleOrientedBoxCFP14CGtOrientedBox::CGtSimpleOrientedBox>()->ConvertTo(a0.cast<CGtOrientedBox>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ConvertTo__20CGtSimpleOrientedBoxCFP14CGtOrientedBox[] = {
-    B3_NATIVE_ROW("ConvertTo__20CGtSimpleOrientedBoxCFP14CGtOrientedBox", 0x003D7F70u, 256u, b3gen_003D7F70, nonmatching),
+    B3_NATIVE_ROW_D("ConvertTo__20CGtSimpleOrientedBoxCFP14CGtOrientedBox", 0x003D7F70u, 256u, b3gen_003D7F70, nonmatching, b3direct_003D7F70, "PP:V"),
 };

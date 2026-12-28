@@ -79,9 +79,10 @@ using namespace b3gen_B3TrafficParam_00160A60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00160A60(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<b3gen_B3TrafficParam_00160A60::CB3TrafficParam>()->GetParamInfoFromSplitter(a0.cast<CB3TrafficLane>(), a1); }
+void b3direct_00160A60(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_B3TrafficParam_00160A60::CB3TrafficParam>()->GetParamInfoFromSplitter(a0.cast<CB3TrafficLane>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficParam_00160A60[] = {
-    B3_NATIVE_ROW("GetParamInfoFromSplitter__15CB3TrafficParamFP14CB3TrafficLanei", 0x00160A60u, 220u, b3gen_00160A60, matched),
+    B3_NATIVE_ROW_D("GetParamInfoFromSplitter__15CB3TrafficParamFP14CB3TrafficLanei", 0x00160A60u, 220u, b3gen_00160A60, matched, b3direct_00160A60, "GPI:V"),
 };

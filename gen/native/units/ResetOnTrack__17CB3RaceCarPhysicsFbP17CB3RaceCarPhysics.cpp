@@ -282,14 +282,15 @@ using namespace b3gen_ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001BFE80(b3host::gp<void> self, bool a0, b3host::gp<void> a1) { return self.cast<b3gen_ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics::CB3RaceCarPhysics>()->ResetOnTrack(a0, a1.cast<CB3RaceCarPhysics>()); }
+std::uint64_t b3direct_001BFE80(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics::CB3RaceCarPhysics>()->ResetOnTrack(a0, a1.cast<CB3RaceCarPhysics>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics::CB3RaceCarPhysics::CacheWorldTriangles(int p0) -> decltype(CacheWorldTriangles(p0)) { return b3host::call_guest<decltype(CacheWorldTriangles(p0))>(0x001C5080u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CacheWorldTriangles__17CB3RaceCarPhysicsFi
+inline auto b3gen_ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics::CB3RaceCarPhysics::CacheWorldTriangles(int p0) -> decltype(CacheWorldTriangles(p0)) { return b3host::guest_fn<decltype(CacheWorldTriangles(p0))(decltype(this), decltype(p0)), 0x001C5080u>::call(this, p0); }   // CacheWorldTriangles__17CB3RaceCarPhysicsFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics[] = {
-    B3_NATIVE_ROW("ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics", 0x001BFE80u, 4068u, b3gen_001BFE80, nonmatching),
+    B3_NATIVE_ROW_D("ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics", 0x001BFE80u, 4068u, b3gen_001BFE80, nonmatching, b3direct_001BFE80, "GIG:I"),
 };

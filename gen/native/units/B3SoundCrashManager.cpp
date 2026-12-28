@@ -242,19 +242,23 @@ extern "C" void func_00281890(UnkStruct_00281890 * self)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027D240(b3host::gp<void> a0, b3host::gp<void> a1, float a2, int a3) { func_0027D240(a0.cast<void>(), *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2), a3); }
 static const bool b3reg_0_0027D240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, GtMathPs2::CGtV3d, ps2f, int) -> decltype(func_0027D240(std::declval<void *>(), std::declval<GtMathPs2::CGtV3d>(), std::declval<ps2f>(), std::declval<int>()))>(&func_0027D240)), 0x0027D240u);   // native2: callback address
+void b3direct_0027D240(const void* a0_d, const void* a1_d, float a2, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a3 = b3host::detail::from_image<int>(a3_d); func_0027D240(a0.cast<void>(), *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2), a3); }
 void b3gen_00281890(b3host::gp<void> a0) { func_00281890(a0.cast<UnkStruct_00281890>()); }
 static const bool b3reg_0_00281890 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00281890 *) -> decltype(func_00281890(std::declval<UnkStruct_00281890 *>()))>(&func_00281890)), 0x00281890u);   // native2: callback address
+void b3direct_00281890(const void* a0_d) { b3host::hp a0{a0_d}; func_00281890(a0.cast<UnkStruct_00281890>()); }
 void b3gen_0027BEF0(b3host::gp<void> self) { self.cast<CB3SoundCrashManager>()->FadeOutCrashStream(); }
+void b3direct_0027BEF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundCrashManager>()->FadeOutCrashStream(); }
 void b3gen_0027B760(b3host::gp<void> self, float a0) { self.cast<CB3SoundCrashManager>()->SetPlayerCarSpeed(ps2f(a0)); }
+void b3direct_0027B760(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundCrashManager>()->SetPlayerCarSpeed(ps2f(a0)); }
 void b3gen_0027E540(int a0) { func_0027E540(a0); }
 static const bool b3reg_0_0027E540 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, ...) -> decltype(func_0027E540(std::declval<int>()))>(&func_0027E540)), 0x0027E540u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashManager[] = {
-    B3_NATIVE_ROW("func_0027D240", 0x0027D240u, 308u, b3gen_0027D240, matched),
-    B3_NATIVE_ROW("func_00281890", 0x00281890u, 928u, b3gen_00281890, matched),
-    B3_NATIVE_ROW("FadeOutCrashStream__20CB3SoundCrashManagerFv", 0x0027BEF0u, 12u, b3gen_0027BEF0, matched),
-    B3_NATIVE_ROW("SetPlayerCarSpeed__20CB3SoundCrashManagerFf", 0x0027B760u, 8u, b3gen_0027B760, matched),
+    B3_NATIVE_ROW_D("func_0027D240", 0x0027D240u, 308u, b3gen_0027D240, matched, b3direct_0027D240, "PPFI:V"),
+    B3_NATIVE_ROW_D("func_00281890", 0x00281890u, 928u, b3gen_00281890, matched, b3direct_00281890, "P:V"),
+    B3_NATIVE_ROW_D("FadeOutCrashStream__20CB3SoundCrashManagerFv", 0x0027BEF0u, 12u, b3gen_0027BEF0, matched, b3direct_0027BEF0, "P:V"),
+    B3_NATIVE_ROW_D("SetPlayerCarSpeed__20CB3SoundCrashManagerFf", 0x0027B760u, 8u, b3gen_0027B760, matched, b3direct_0027B760, "PF:V"),
     B3_NATIVE_ROW("func_0027E540", 0x0027E540u, 40u, b3gen_0027E540, matched),
 };

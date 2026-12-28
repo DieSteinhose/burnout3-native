@@ -175,9 +175,10 @@ using namespace b3gen_Update__24CB3TakedownCameraManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00394C30(b3host::gp<void> self) { self.cast<b3gen_Update__24CB3TakedownCameraManagerFv::CB3TakedownCameraManager>()->Update(); }
+void b3direct_00394C30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__24CB3TakedownCameraManagerFv::CB3TakedownCameraManager>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__24CB3TakedownCameraManagerFv::UnkStruct_TC_row::vfunc_14(int p0, int* p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_Update__24CB3TakedownCameraManagerFv::UnkStruct_TC_row, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
-inline auto b3gen_Update__24CB3TakedownCameraManagerFv::CGtTimer::SetSlowMo(int p0) -> decltype(SetSlowMo(p0)) { return b3host::call_guest<decltype(SetSlowMo(p0))>(0x001D3A50u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetSlowMo__8CGtTimerFi
+inline auto b3gen_Update__24CB3TakedownCameraManagerFv::UnkStruct_TC_row::vfunc_14(int p0, int* p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_Update__24CB3TakedownCameraManagerFv::UnkStruct_TC_row, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
+inline auto b3gen_Update__24CB3TakedownCameraManagerFv::CGtTimer::SetSlowMo(int p0) -> decltype(SetSlowMo(p0)) { return b3host::guest_fn<decltype(SetSlowMo(p0))(decltype(this), decltype(p0)), 0x001D3A50u>::call(this, p0); }   // SetSlowMo__8CGtTimerFi

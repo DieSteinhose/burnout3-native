@@ -71,11 +71,11 @@ bool CB3OnScreenKeyboardComponent::PrepareObjects(bool top)
     Prepare__20CB3MenuComponentBaseFv(this);
     field_48 = scene->ConstructObject(field_8, root);
     if (top) y = 192.0f;
-    Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(field_48, CGtV2d(48.0f, y), CGtV2d(0.0f, 0.0f), CGtV2d(561.0f, 184.0f), 287, 0);
+    b3host::Seq{CGtV2d(561.0f, 184.0f), CGtV2d(0.0f, 0.0f), CGtV2d(48.0f, y), field_48}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), 287, 0); });
     field_4C = scene->ConstructObject(field_8 + 1, root);
     ps2f y2 = 207.0f;
     if (top) y2 = 199.0f;
-    Prepare__16CGt2dObjectTableFPC20CGt2dObjectTableDataRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(field_4C, b3host::pcast<const CGt2dObjectTableData>(&field_28), CGtV2d(52.0f, y2), CGtV2d(0.0f, 0.0f), CGtV2d(512.0f, 150.0f), CGtV4d(1.0f, 1.0f, 1.0f, 1.0f));
+    b3host::Seq{CGtV4d(1.0f, 1.0f, 1.0f, 1.0f), CGtV2d(512.0f, 150.0f), CGtV2d(0.0f, 0.0f), CGtV2d(52.0f, y2), b3host::pcast<const CGt2dObjectTableData>(&field_28), field_4C}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return Prepare__16CGt2dObjectTableFPC20CGt2dObjectTableDataRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5)); });
     field_1E = 1;
     field_20 = 0;
     field_18 = 0; field_19 = 0; field_1A = 0; field_1B = 0; field_1C = 0; field_1D = 0;
@@ -98,15 +98,16 @@ using namespace b3gen_B3OnScreenKeyboardComponent_003515D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003515D0(b3host::gp<void> self, bool a0) { return self.cast<b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent>()->PrepareObjects(a0); }
+std::uint64_t b3direct_003515D0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent>()->PrepareObjects(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent::SetupTable() -> decltype(SetupTable()) { return b3host::call_guest<decltype(SetupTable())>(0x0034F860u, b3host::ptr_arg(this)); }   // SetupTable__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent::SetupKeys(bool p0, bool p1, bool p2) -> decltype(SetupKeys(p0, p1, p2)) { return b3host::call_guest<decltype(SetupKeys(p0, p1, p2))>(0x0034F300u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // SetupKeys__28CB3OnScreenKeyboardComponentFbbb
+inline auto b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent::SetupTable() -> decltype(SetupTable()) { return b3host::guest_fn<decltype(SetupTable())(decltype(this)), 0x0034F860u>::call(this); }   // SetupTable__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent::SetupKeys(bool p0, bool p1, bool p2) -> decltype(SetupKeys(p0, p1, p2)) { return b3host::guest_fn<decltype(SetupKeys(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x0034F300u>::call(this, p0, p1, p2); }   // SetupKeys__28CB3OnScreenKeyboardComponentFbbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_003515D0[] = {
-    B3_NATIVE_ROW("PrepareObjects__28CB3OnScreenKeyboardComponentFb", 0x003515D0u, 532u, b3gen_003515D0, matched),
+    B3_NATIVE_ROW_D("PrepareObjects__28CB3OnScreenKeyboardComponentFb", 0x003515D0u, 532u, b3gen_003515D0, matched, b3direct_003515D0, "GI:I"),
 };

@@ -183,11 +183,12 @@ using namespace b3gen_B3GraphicsManager_0019EBF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0019EBF0(b3host::gp<void> self) { return self.cast<b3gen_B3GraphicsManager_0019EBF0::CB3GraphicsManagerBase>()->Prepare(); }
+std::uint64_t b3direct_0019EBF0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3GraphicsManager_0019EBF0::CB3GraphicsManagerBase>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3GraphicsManager_0019EBF0::CB3RadialBlur::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x002FAD90u, b3host::ptr_arg(this)); }   // Prepare__13CB3RadialBlurFv
-inline auto b3gen_B3GraphicsManager_0019EBF0::CB3VehicleRenderer::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00220FD0u, b3host::ptr_arg(this)); }   // Prepare__18CB3VehicleRendererFv
-inline auto b3gen_B3GraphicsManager_0019EBF0::CB3DirectionalBlurBase::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00426030u, b3host::ptr_arg(this)); }   // Prepare__22CB3DirectionalBlurBaseFv
-inline auto b3gen_B3GraphicsManager_0019EBF0::CB3Bloom::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00265C30u, b3host::ptr_arg(this)); }   // Prepare__8CB3BloomFv
+inline auto b3gen_B3GraphicsManager_0019EBF0::CB3RadialBlur::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x002FAD90u>::call(this); }   // Prepare__13CB3RadialBlurFv
+inline auto b3gen_B3GraphicsManager_0019EBF0::CB3VehicleRenderer::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00220FD0u>::call(this); }   // Prepare__18CB3VehicleRendererFv
+inline auto b3gen_B3GraphicsManager_0019EBF0::CB3DirectionalBlurBase::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00426030u>::call(this); }   // Prepare__22CB3DirectionalBlurBaseFv
+inline auto b3gen_B3GraphicsManager_0019EBF0::CB3Bloom::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00265C30u>::call(this); }   // Prepare__8CB3BloomFv

@@ -111,14 +111,15 @@ using namespace b3gen_GtTextureCachePS2_00221850;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00221850(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_GtTextureCachePS2_00221850::CGtTextureCache>()->AddRasterToCurrentDoubleBuffer(a0.cast<RwRaster>()); }
+void b3direct_00221850(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_GtTextureCachePS2_00221850::CGtTextureCache>()->AddRasterToCurrentDoubleBuffer(a0.cast<RwRaster>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtTextureCachePS2_00221850::CGtTextureCache::BuildPacketToSendRasterToGS(b3gen_GtTextureCachePS2_00221850::RwRaster* p0, unsigned int p1) -> decltype(BuildPacketToSendRasterToGS(p0, p1)) { return b3host::call_guest<decltype(BuildPacketToSendRasterToGS(p0, p1))>(0x00221E80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // BuildPacketToSendRasterToGS__15CGtTextureCacheFP8RwRasterUi
+inline auto b3gen_GtTextureCachePS2_00221850::CGtTextureCache::BuildPacketToSendRasterToGS(b3gen_GtTextureCachePS2_00221850::RwRaster* p0, unsigned int p1) -> decltype(BuildPacketToSendRasterToGS(p0, p1)) { return b3host::guest_fn<decltype(BuildPacketToSendRasterToGS(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00221E80u>::call(this, p0, p1); }   // BuildPacketToSendRasterToGS__15CGtTextureCacheFP8RwRasterUi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtTextureCachePS2_00221850[] = {
-    B3_NATIVE_ROW("AddRasterToCurrentDoubleBuffer__15CGtTextureCacheFP8RwRaster", 0x00221850u, 544u, b3gen_00221850, matched),
+    B3_NATIVE_ROW_D("AddRasterToCurrentDoubleBuffer__15CGtTextureCacheFP8RwRaster", 0x00221850u, 544u, b3gen_00221850, matched, b3direct_00221850, "GG:V"),
 };

@@ -123,15 +123,16 @@ using namespace b3gen_GTMemoryDevicePS2_MC2_0030A130;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0030A130(b3host::gp<void> self, int a0, b3host::gp<void> a1) { return self.cast<b3gen_GTMemoryDevicePS2_MC2_0030A130::CMemoryDevicePS2>()->Sync(static_cast<EMemDevPollOrWait>(a0), a1.cast<int>()); }
+std::uint64_t b3direct_0030A130(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GTMemoryDevicePS2_MC2_0030A130::CMemoryDevicePS2>()->Sync(static_cast<EMemDevPollOrWait>(a0), a1.cast<int>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GTMemoryDevicePS2_MC2_0030A130::CMemoryDevicePS2::GetRunStatus(int p0) -> decltype(GetRunStatus(p0)) { return b3host::call_guest<decltype(GetRunStatus(p0))>(0x0030A050u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRunStatus__16CMemoryDevicePS2Fi
-inline auto b3gen_GTMemoryDevicePS2_MC2_0030A130::CMemoryDevicePS2::GetFinishStatus(int p0, int p1, int* p2) -> decltype(GetFinishStatus(p0, p1, p2)) { return b3host::call_guest<decltype(GetFinishStatus(p0, p1, p2))>(0x003096E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // GetFinishStatus__16CMemoryDevicePS2FiiPi
+inline auto b3gen_GTMemoryDevicePS2_MC2_0030A130::CMemoryDevicePS2::GetRunStatus(int p0) -> decltype(GetRunStatus(p0)) { return b3host::guest_fn<decltype(GetRunStatus(p0))(decltype(this), decltype(p0)), 0x0030A050u>::call(this, p0); }   // GetRunStatus__16CMemoryDevicePS2Fi
+inline auto b3gen_GTMemoryDevicePS2_MC2_0030A130::CMemoryDevicePS2::GetFinishStatus(int p0, int p1, int* p2) -> decltype(GetFinishStatus(p0, p1, p2)) { return b3host::guest_fn<decltype(GetFinishStatus(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x003096E0u>::call(this, p0, p1, p2); }   // GetFinishStatus__16CMemoryDevicePS2FiiPi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GTMemoryDevicePS2_MC2_0030A130[] = {
-    B3_NATIVE_ROW("Sync__16CMemoryDevicePS2F17EMemDevPollOrWaitPi", 0x0030A130u, 472u, b3gen_0030A130, matched),
+    B3_NATIVE_ROW_D("Sync__16CMemoryDevicePS2F17EMemDevPollOrWaitPi", 0x0030A130u, 472u, b3gen_0030A130, matched, b3direct_0030A130, "GIP:I"),
 };

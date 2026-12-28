@@ -39,9 +39,10 @@ void CGtLobbyPS2DirtySock::LostAccountName(char* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00338A30(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtLobbyPS2DirtySock>()->LostAccountName(a0.cast<char>()); }
+void b3direct_00338A30(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtLobbyPS2DirtySock>()->LostAccountName(a0.cast<char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_00338A30[] = {
-    B3_NATIVE_ROW("LostAccountName__20CGtLobbyPS2DirtySockFPc", 0x00338A30u, 128u, b3gen_00338A30, matched),
+    B3_NATIVE_ROW_D("LostAccountName__20CGtLobbyPS2DirtySockFPc", 0x00338A30u, 128u, b3gen_00338A30, matched, b3direct_00338A30, "GP:V"),
 };

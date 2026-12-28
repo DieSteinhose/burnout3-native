@@ -295,24 +295,30 @@ using namespace b3gen_rw_basync;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_001E8600(b3host::gp<void> a0) { return FrameSyncHierarchy(a0.cast<UnkStruct_syncFrame>()); }
 static const bool b3reg_0_001E8600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_syncFrame *) -> decltype(FrameSyncHierarchy(std::declval<UnkStruct_syncFrame *>()))>(&FrameSyncHierarchy)), 0x001E8600u);   // native2: callback address
+std::uint64_t b3direct_001E8600(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(FrameSyncHierarchy(a0.cast<UnkStruct_syncFrame>()))); }
 unsigned int b3gen_001E87E0() { return _rwFrameSyncDirty(); }
 static const bool b3reg_0_001E87E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwFrameSyncDirty())>(&_rwFrameSyncDirty)), 0x001E87E0u);   // native2: callback address
+std::uint64_t b3direct_001E87E0() { return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwFrameSyncDirty())); }
 unsigned int b3gen_001E8848(b3host::gp<void> a0) { return _rwFrameSyncHierarchyLTM(a0.cast<UnkStruct_syncFrame>()); }
 static const bool b3reg_0_001E8848 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_syncFrame *) -> decltype(_rwFrameSyncHierarchyLTM(std::declval<UnkStruct_syncFrame *>()))>(&_rwFrameSyncHierarchyLTM)), 0x001E8848u);   // native2: callback address
+std::uint64_t b3direct_001E8848(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwFrameSyncHierarchyLTM(a0.cast<UnkStruct_syncFrame>()))); }
 void b3gen_001E8910(b3host::gp<void> a0, unsigned int a1) { FrameSyncHierarchyRecurse(a0.cast<UnkStruct_syncFrame>(), a1); }
 static const bool b3reg_0_001E8910 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_syncFrame *, unsigned int) -> decltype(FrameSyncHierarchyRecurse(std::declval<UnkStruct_syncFrame *>(), std::declval<unsigned int>()))>(&FrameSyncHierarchyRecurse)), 0x001E8910u);   // native2: callback address
+void b3direct_001E8910(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); FrameSyncHierarchyRecurse(a0.cast<UnkStruct_syncFrame>(), a1); }
 void b3gen_001E89D8(b3host::gp<void> a0) { FrameSyncHierarchyRecurseNoLTM(a0.cast<UnkStruct_syncFrame>()); }
 static const bool b3reg_0_001E89D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_syncFrame *) -> decltype(FrameSyncHierarchyRecurseNoLTM(std::declval<UnkStruct_syncFrame *>()))>(&FrameSyncHierarchyRecurseNoLTM)), 0x001E89D8u);   // native2: callback address
+void b3direct_001E89D8(const void* a0_d) { b3host::hp a0{a0_d}; FrameSyncHierarchyRecurseNoLTM(a0.cast<UnkStruct_syncFrame>()); }
 void b3gen_001E8A60(b3host::gp<void> a0, unsigned int a1) { FrameSyncHierarchyLTMRecurse(a0.cast<UnkStruct_syncFrame>(), a1); }
 static const bool b3reg_0_001E8A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_syncFrame *, unsigned int) -> decltype(FrameSyncHierarchyLTMRecurse(std::declval<UnkStruct_syncFrame *>(), std::declval<unsigned int>()))>(&FrameSyncHierarchyLTMRecurse)), 0x001E8A60u);   // native2: callback address
+void b3direct_001E8A60(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); FrameSyncHierarchyLTMRecurse(a0.cast<UnkStruct_syncFrame>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_basync[] = {
-    B3_NATIVE_ROW("FrameSyncHierarchy", 0x001E8600u, 480u, b3gen_001E8600, rw),
-    B3_NATIVE_ROW("_rwFrameSyncDirty", 0x001E87E0u, 100u, b3gen_001E87E0, rw),
-    B3_NATIVE_ROW("_rwFrameSyncHierarchyLTM", 0x001E8848u, 200u, b3gen_001E8848, rw),
-    B3_NATIVE_ROW("FrameSyncHierarchyRecurse", 0x001E8910u, 196u, b3gen_001E8910, rw),
-    B3_NATIVE_ROW("FrameSyncHierarchyRecurseNoLTM", 0x001E89D8u, 136u, b3gen_001E89D8, rw),
-    B3_NATIVE_ROW("FrameSyncHierarchyLTMRecurse", 0x001E8A60u, 132u, b3gen_001E8A60, rw),
+    B3_NATIVE_ROW_D("FrameSyncHierarchy", 0x001E8600u, 480u, b3gen_001E8600, rw, b3direct_001E8600, "G:I"),
+    B3_NATIVE_ROW_D("_rwFrameSyncDirty", 0x001E87E0u, 100u, b3gen_001E87E0, rw, b3direct_001E87E0, ":I"),
+    B3_NATIVE_ROW_D("_rwFrameSyncHierarchyLTM", 0x001E8848u, 200u, b3gen_001E8848, rw, b3direct_001E8848, "G:I"),
+    B3_NATIVE_ROW_D("FrameSyncHierarchyRecurse", 0x001E8910u, 196u, b3gen_001E8910, rw, b3direct_001E8910, "GI:V"),
+    B3_NATIVE_ROW_D("FrameSyncHierarchyRecurseNoLTM", 0x001E89D8u, 136u, b3gen_001E89D8, rw, b3direct_001E89D8, "G:V"),
+    B3_NATIVE_ROW_D("FrameSyncHierarchyLTMRecurse", 0x001E8A60u, 132u, b3gen_001E8A60, rw, b3direct_001E8A60, "GI:V"),
 };

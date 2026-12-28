@@ -78,9 +78,10 @@ using namespace b3gen_B3OnlineLobbyPage_00313580;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00313580(b3host::gp<void> self, int a0, b3host::ps2_ulong a1, int a2) { self.cast<b3gen_B3OnlineLobbyPage_00313580::CB3OnlineLobbyPage>()->SetPlayerCar(a0, a1, a2); }
+void b3direct_00313580(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<b3gen_B3OnlineLobbyPage_00313580::CB3OnlineLobbyPage>()->SetPlayerCar(a0, a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00313580[] = {
-    B3_NATIVE_ROW("SetPlayerCar__18CB3OnlineLobbyPageFiUli", 0x00313580u, 208u, b3gen_00313580, matched),
+    B3_NATIVE_ROW_D("SetPlayerCar__18CB3OnlineLobbyPageFiUli", 0x00313580u, 208u, b3gen_00313580, matched, b3direct_00313580, "GIII:V"),
 };

@@ -51,9 +51,10 @@ using namespace b3gen_B3Im3DPS2_00365230;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00365230(float a0) { B3Im3d::SetAlphaTestThreshold(ps2f(a0)); }
 static const bool b3reg_0_00365230 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f) -> decltype(B3Im3d::SetAlphaTestThreshold(std::declval<ps2f>()))>(&B3Im3d::SetAlphaTestThreshold)), 0x00365230u);   // native2: callback address
+void b3direct_00365230(float a0) { B3Im3d::SetAlphaTestThreshold(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Im3DPS2_00365230[] = {
-    B3_NATIVE_ROW("SetAlphaTestThreshold__6B3Im3dFf", 0x00365230u, 172u, b3gen_00365230, matched),
+    B3_NATIVE_ROW_D("SetAlphaTestThreshold__6B3Im3dFf", 0x00365230u, 172u, b3gen_00365230, matched, b3direct_00365230, "F:V"),
 };

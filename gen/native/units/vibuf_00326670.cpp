@@ -48,9 +48,10 @@ using namespace b3gen_vibuf_00326670;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00326670(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { viBufBeginPut(a0.cast<UnkStruct_c0>(), a1.cast<int>(), a2.cast<int>(), a3.cast<int>(), a4.cast<int>()); }
 static const bool b3reg_0_00326670 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_c0 *, int *, int *, int *, int *) -> decltype(viBufBeginPut(std::declval<UnkStruct_c0 *>(), std::declval<int *>(), std::declval<int *>(), std::declval<int *>(), std::declval<int *>()))>(&viBufBeginPut)), 0x00326670u);   // native2: callback address
+void b3direct_00326670(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; viBufBeginPut(a0.cast<UnkStruct_c0>(), a1.cast<int>(), a2.cast<int>(), a3.cast<int>(), a4.cast<int>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_vibuf_00326670[] = {
-    B3_NATIVE_ROW("viBufBeginPut", 0x00326670u, 244u, b3gen_00326670, matched),
+    B3_NATIVE_ROW_D("viBufBeginPut", 0x00326670u, 244u, b3gen_00326670, matched, b3direct_00326670, "PPPPP:V"),
 };

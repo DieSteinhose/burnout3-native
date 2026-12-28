@@ -40,10 +40,10 @@ OUT=${OUT:-$WIN/s0native}
 if [ -z "${NATIVE_FROM:-}" ]; then NATIVE_FROM=$([ -f "$PORT/build/native/functions.h" ] && echo decomp || echo bundle); fi
 case "$NATIVE_FROM" in
 bundle)
-    GEN_DIRS="gen/native"; UNITS=gen/native/units
+    GEN_DIRS="gen/native gen/usprogram"; UNITS=gen/native/units   # eudisc: gen/usprogram (b3asset/usprogram.h's recipes)
     [ -f "$PORT/gen/native/table/functions.h" ] && [ -f "$PORT/gen/native/manifest.tsv" ] || { echo "no committed gen/native (table/functions.h, manifest.tsv)" >&2; exit 2; } ;;
 decomp)
-    GEN_DIRS="build/native build/gen_native gen/native/vu0"; UNITS=build/gen_native/units
+    GEN_DIRS="build/native build/gen_native gen/native/vu0 gen/usprogram"; UNITS=build/gen_native/units
     [ -f "$PORT/build/native/functions.h" ] || { echo "run: make native (build/native/functions.h)" >&2; exit 2; }
     [ -f "$PORT/build/gen_native/manifest.tsv" ] || { echo "run: make native (build/gen_native)" >&2; exit 2; } ;;
 *) echo "NATIVE_FROM=$NATIVE_FROM: bundle or decomp" >&2; exit 2 ;;
@@ -56,10 +56,30 @@ mkvar() { make -s -C "$PORT" --no-print-directory NATIVE_FROM="$NATIVE_FROM" CXX
 # declared type), the PS2 / SysV ABI packs them: the game's DMA / GIF tag bitfields came out wrong (VIF1 streams the
 # DMA model misparsed from VBlank 93 on: the race-start hang)
 read -r -a FLAGS <<< "$(mkvar CPPFLAGS) $(mkvar NATIVE_FLAGS) $(mkvar REQFLAGS) -O2 $(mkvar NGENFLAGS) -DB3_PS2_FLOAT=1 -mno-ms-bitfields"
+# r7 (docs/pgo.md): LTO=1 and PGO=gen|use with PGO_DIR=<a Windows folder, e.g. C:/Users/<you>/b3-pgo> come from the
+# environment into the Makefile's NATIVE_FLAGS / NGENFLAGS above (the compiles); the link takes them too (LTO's own
+# jobs and its link-only warnings; -fprofile-generate links the profiler's runtime). A PGO=use build goes into the same
+# OUT as its PGO=gen build: the profile names the objects by their paths.
+# With LTO the code is generated at the link, so the link gets the compile's code-generation flags as the Linux link
+# does (REQFLAGS: -ffp-contract=off -fno-fast-math ...; NPORTFLAGS: the generated units' -ftrivial-auto-var-init=zero
+# -fno-strict-aliasing ...; -mno-ms-bitfields): without them the MinGW LTO build's behaviour differed from the reference
+# (tools/golden/cross_build.sh: every scenario's state from the same tick), with them it is the reference's.
+LINKX=()
+if [ "$(mkvar LTO)" = 1 ] || [ -n "$(mkvar PGO)" ]; then
+    read -r -a LINKX <<< "$(mkvar REQFLAGS) $(mkvar NPORTFLAGS) -mno-ms-bitfields $(mkvar LTO_LINK_WARN)"
+fi
 DEBUG_G=$(case "${DEBUG_INFO:-0}" in 1) echo -g1 ;; 2) echo -g ;; esac)   # debuginfo: on every compile (the header)
 [ -n "$DEBUG_G" ] && FLAGS+=("$DEBUG_G")
 read -r -a SRCS <<< "$(mkvar NATIVE_SRC) $(mkvar HOST_SRC) $(mkvar GAMEVIEW_SRC) tools/native/gameview_native.cpp"
 CHD_SRC=$(mkvar CHD_SRC)   # chd1: libchdr's C unit (b3asset/discfs.h's CHD images), compiled as C
+# winlibs: the programs' link libraries from the Makefile (print-win-lists' "<program>-libs:" lines: WIN_BOOT_LIBS,
+# WIN_PLAY_LIBS beside NATIVE_SRC), as tools/render/build_win.sh links its programs
+declare -A LIBS
+while IFS=: read -r k v; do case "$k" in *-libs) LIBS[${k%-libs}]=$v ;; esac; done \
+  <<< "$(make -s -C "$PORT" --no-print-directory print-win-lists)"
+for t in native_boot native_play; do
+  [ -v "LIBS[$t]" ] || { echo "make print-win-lists: no '$t-libs' line" >&2; exit 1; }
+done
 
 S=$OUT/stage
 mkdir -p "$S" "$OUT/obj"
@@ -99,8 +119,13 @@ n_common=${#units[@]}
 for s in "$S/$UNITS"/*.cpp; do n=${s##*/}; units+=("$UNITS/$n" "gen_${n%.cpp}.o"); done
 printf '%s\n' "${units[@]}" > "$OUT/obj/.units"
 declare -A stale=()
-while IFS= read -r o; do stale[$o]=1; done < <(python3 -I - "$S" "$OUT/obj" "$full" << 'EOF'
+# (the stale list through a file, the step's status checked: a crash here -- a /mnt/c call failing under load, say --
+# would otherwise list nothing, so nothing would be compiled and the old objects linked as if all were up to date.
+# B3_BUILDWIN_FAIL_STALE=1: this step fails at once, the check that the build then stops)
+python3 -I - "$S" "$OUT/obj" "$full" > "$OUT/obj/.stale" << 'EOF' || { echo "build_win: the stale check failed: stopped (nothing compiled or linked)" >&2; exit 1; }
 import os, sys
+if os.environ.get('B3_BUILDWIN_FAIL_STALE') == '1':
+    sys.exit('B3_BUILDWIN_FAIL_STALE: the stale check fails (a check of build_win.sh)')
 stage, obj, full = sys.argv[1], sys.argv[2], sys.argv[3] == '1'
 import json
 u = open(os.path.join(obj, '.units')).read().split('\n')
@@ -158,7 +183,7 @@ os.replace(cache_path + '.new', cache_path)
 with open(os.path.join(obj, '.newest'), 'w') as f:   # the newest object before this run's compiles (the links' check)
     f.write(str(newest))
 EOF
-)
+while IFS= read -r o; do stale[$o]=1; done < "$OUT/obj/.stale"
 running=0
 compiled=0
 done_list=()
@@ -215,10 +240,10 @@ for t in native_boot native_play; do
     # 1.3.1: the objects relative to the stage, the link's cwd. Relinked when anything compiled now, or unless <exe>.linked
     # (written after its last good link) is newer than every object (.newest, from the stale check) and the list is the
     # same: a run cut short after compiling, or a failed link of the other program, relinks it next time
-    { printf '%s\n' -static -O2 -Wl,--stack,16777216 $([ "${STRIP:-0}" = 1 ] && echo -s) -o "../$t.exe" "../obj/$t.o"
+    { printf '%s\n' -static -O2 ${LINKX[@]+"${LINKX[@]}"} -Wl,--stack,16777216 $([ "${STRIP:-0}" = 1 ] && echo -s) -o "../$t.exe" "../obj/$t.o"
       for ((i = 0; i < ${#units[@]}; i += 2)); do case "${units[i + 1]}" in native_boot.o|native_play.o) ;; *) echo "../obj/${units[i + 1]}" ;; esac; done
       [ "$t" = native_play ] && echo ../obj/b3icon.res.o   # the B3 icon
-      printf '%s\n' -lz -lwinmm -pthread   # zlib: was the retired snapshot restore's gzipped SIF log; unused now (harmless)
+      printf '%s\n' ${LIBS[$t]}   # the Makefile's WIN_BOOT_LIBS / WIN_PLAY_LIBS
     } > "$OUT/$t.link.rsp.new"
     if [ "$compiled" -gt 0 ] || [ ! -f "$OUT/$t.exe" ] || ! cmp -s "$OUT/$t.link.rsp.new" "$OUT/$t.link.rsp" ||
        ! python3 -I -c 'import os, sys; sys.exit(int(open(sys.argv[2]).read() or 0) >= os.stat(sys.argv[1]).st_mtime_ns)' \
@@ -227,6 +252,7 @@ for t in native_boot native_play; do
         rm -f "$OUT/$t.linked" "$OUT/$t.exe"
         mv "$OUT/$t.link.rsp.new" "$OUT/$t.link.rsp"
         tc g++.exe "../$t.link.rsp" > "$OUT/$t.link.log" 2>&1 || { cat "$OUT/$t.link.log" >&2; exit 1; }
+        [ -s "$OUT/$t.exe" ] || { cat "$OUT/$t.link.log" >&2; echo "build_win: $t.exe was not made" >&2; exit 1; }   # winlink (deleted above)
         touch "$OUT/$t.linked"
         echo "built $OUT/$t.exe" >&2
     else

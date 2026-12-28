@@ -54,3 +54,4 @@ using namespace b3gen_B3SoundManager_0028ADD0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028ADD0(b3host::gp<void> self, float a0) { self.cast<b3gen_B3SoundManager_0028ADD0::CB3SoundManager>()->SetMasterVolumeScalar(ps2f(a0)); }
+void b3direct_0028ADD0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundManager_0028ADD0::CB3SoundManager>()->SetMasterVolumeScalar(ps2f(a0)); }

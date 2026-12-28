@@ -76,9 +76,10 @@ using namespace b3gen_CalculatePitch__15CB3SoundDopplerFff;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_002F4BA0(b3host::gp<void> self, float a0, float a1) { return static_cast<float>(self.cast<b3gen_CalculatePitch__15CB3SoundDopplerFff::CB3SoundDoppler>()->CalculatePitch(ps2f(a0), ps2f(a1))); }
+float b3direct_002F4BA0(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_CalculatePitch__15CB3SoundDopplerFff::CB3SoundDoppler>()->CalculatePitch(ps2f(a0), ps2f(a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CalculatePitch__15CB3SoundDopplerFff[] = {
-    B3_NATIVE_ROW("CalculatePitch__15CB3SoundDopplerFff", 0x002F4BA0u, 536u, b3gen_002F4BA0, nonmatching),
+    B3_NATIVE_ROW_D("CalculatePitch__15CB3SoundDopplerFff", 0x002F4BA0u, 536u, b3gen_002F4BA0, nonmatching, b3direct_002F4BA0, "PFF:F"),
 };

@@ -58,9 +58,9 @@ static inline void func_001CF2B0_inl5(CGtV3d& d, ZAxisType a, ZAxisType b, ZAxis
 }
 static inline UnkStruct_001CF2B0_m33 func_001CF2B0_inl6(const UnkStruct_001CF2B0_m33& m) {
     UnkStruct_001CF2B0_m33 t;
-    func_001CF2B0_inl3(t.mRight, m.mRight.X(), m.mUp.X(), m.mAt.X());
-    func_001CF2B0_inl4(t.mUp, m.mRight.Y(), m.mUp.Y(), m.mAt.Y());
-    func_001CF2B0_inl5(t.mAt, m.mRight.Z(), m.mUp.Z(), m.mAt.Z());
+    b3host::Seq{m.mAt.X(), m.mUp.X(), m.mRight.X(), t.mRight}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001CF2B0_inl3(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3)); });
+    b3host::Seq{m.mAt.Y(), m.mUp.Y(), m.mRight.Y(), t.mUp}([&](auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001CF2B0_inl4(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3)); });
+    b3host::Seq{m.mAt.Z(), m.mUp.Z(), m.mRight.Z(), t.mAt}([&](auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_001CF2B0_inl5(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3)); });
     return t;
 }
 
@@ -258,7 +258,7 @@ bool CB3VehiclePhysics::Prepare(CB3VehicleEssentialParams * lpEssentialParams, C
     }
     for (; lnWheel < 6; lnWheel++)
         field_820[lnWheel].field_74 = 0;
-    Prepare__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams(field_CC4->field_300, field_CC0, field_CC4);
+    b3host::Seq{field_CC4, field_CC0, field_CC4->field_300}([&](auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return Prepare__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2)); });
     field_20C = 2;
     field_1C0.SetPosition(CGtV3d(0.0f, 0.0f, 0.0f));
     field_1C0.SetRadius(lpEssentialParams->field_40->field_14);
@@ -275,9 +275,9 @@ bool CB3VehiclePhysics::Prepare(CB3VehicleEssentialParams * lpEssentialParams, C
         bp.field_B8 = &lpVehicleParams->field_180[lnBodyPartIndex];
         bp.field_BC = 0;
         const UnkStruct_001CF2B0_box &b = field_CC0->field_40->field_EA0[lnBodyPartIndex];
-        ps2f x = GtMath::Max(b.field_0.X(), -b.field_10.X());
-        ps2f y = GtMath::Max(b.field_0.Y(), -b.field_10.Y());
-        ps2f z = GtMath::Max(b.field_0.Z(), func_001CF2B0_inl8(b.field_10.Z()));
+        ps2f x = b3host::Seq{-b.field_10.X(), b.field_0.X()}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
+        ps2f y = b3host::Seq{-b.field_10.Y(), b.field_0.Y()}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
+        ps2f z = b3host::Seq{func_001CF2B0_inl8(b.field_10.Z()), b.field_0.Z()}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
         ps2f x2 = x * x;
         ps2f y2 = y * y;
         ps2f z2 = z * z;
@@ -337,9 +337,10 @@ using namespace b3gen_Prepare__17CB3VehiclePhysicsFP25CB3VehicleEssentialParamsP
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001CF2B0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return self.cast<b3gen_Prepare__17CB3VehiclePhysicsFP25CB3VehicleEssentialParamsP16CB3VehicleParams::CB3VehiclePhysics>()->Prepare(a0.cast<CB3VehicleEssentialParams>(), a1.cast<CB3VehicleParams>()); }
+std::uint64_t b3direct_001CF2B0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__17CB3VehiclePhysicsFP25CB3VehicleEssentialParamsP16CB3VehicleParams::CB3VehiclePhysics>()->Prepare(a0.cast<CB3VehicleEssentialParams>(), a1.cast<CB3VehicleParams>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__17CB3VehiclePhysicsFP25CB3VehicleEssentialParamsP16CB3VehicleParams[] = {
-    B3_NATIVE_ROW("Prepare__17CB3VehiclePhysicsFP25CB3VehicleEssentialParamsP16CB3VehicleParams", 0x001CF2B0u, 2372u, b3gen_001CF2B0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__17CB3VehiclePhysicsFP25CB3VehicleEssentialParamsP16CB3VehicleParams", 0x001CF2B0u, 2372u, b3gen_001CF2B0, nonmatching, b3direct_001CF2B0, "GGG:I"),
 };

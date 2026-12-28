@@ -167,9 +167,10 @@ using namespace b3gen_CheckVehicle__17CB3AIAvoidanceMapFRCQ29GtMathPs212CGtMatri
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013F090(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, bool a2, bool a3, int a4, b3host::gp<void> a5) { self.cast<b3gen_CheckVehicle__17CB3AIAvoidanceMapFRCQ29GtMathPs212CGtMatrix3x4Q29GtMat_2d15da47::CB3AIAvoidanceMap>()->CheckVehicle(*a0.cast<const CGtMatrix3x4>(), *a1.cast<::GtMathPs2::CGtV3d>(), a2, a3, static_cast<EAIAvoidanceRisk>(a4), *a5.cast<const CGtAxisAlignedBox>()); }
+void b3direct_0013F090(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, const void* a5_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); const bool a3 = b3host::detail::from_image<bool>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); b3host::hp a5{a5_d}; self.cast<b3gen_CheckVehicle__17CB3AIAvoidanceMapFRCQ29GtMathPs212CGtMatrix3x4Q29GtMat_2d15da47::CB3AIAvoidanceMap>()->CheckVehicle(*a0.cast<const CGtMatrix3x4>(), *a1.cast<::GtMathPs2::CGtV3d>(), a2, a3, static_cast<EAIAvoidanceRisk>(a4), *a5.cast<const CGtAxisAlignedBox>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CheckVehicle__17CB3AIAvoidanceMapFRCQ29GtMathPs212CGtMatrix3x4Q29GtMat_2d15da47[] = {
-    B3_NATIVE_ROW("CheckVehicle__17CB3AIAvoidanceMapFRCQ29GtMathPs212CGtMatrix3x4Q29GtMathPs26CGtV3dbb16EAIAvoidanceRiskRC17CGtAxisAlignedBox", 0x0013F090u, 1212u, b3gen_0013F090, nonmatching),
+    B3_NATIVE_ROW_D("CheckVehicle__17CB3AIAvoidanceMapFRCQ29GtMathPs212CGtMatrix3x4Q29GtMathPs26CGtV3dbb16EAIAvoidanceRiskRC17CGtAxisAlignedBox", 0x0013F090u, 1212u, b3gen_0013F090, nonmatching, b3direct_0013F090, "PPPIIIP:V"),
 };

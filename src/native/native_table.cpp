@@ -11,10 +11,12 @@
 #include "b3port/libm_overrides.h"
 #include "functions.h"   // build/native (tools/native/gen_table.py)
 #include "platform.h"
+#include "port_rows.h"   // aicrash3: the port's own bodies of game functions, ahead of the generated rows
 
 #include <memory>
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <atomic>
 #include <vector>
@@ -70,6 +72,13 @@ const Raw kFirst[] = {
     B3NATIVE_MOVIE(B3N_MOVIE)
 #undef B3N_MOVIE
 };
+// aicrash3: the port's own bodies of game functions (port_rows.h): ahead of the generated rows at their addresses, with
+// the generated row's cost and plan and a direct entry
+const Raw kPort[] = {
+#define B3N_PORT(nm, addr, bytes, fn, dfn, plan) B3_NATIVE_ROW_D(nm, addr, bytes, fn, port, dfn, plan),
+    B3NATIVE_PORT_ROWS(B3N_PORT)
+#undef B3N_PORT
+};
 // sif-lane: the libraries whose IOP side the platform answers at their entry points (platform.h B3NATIVE_FIRST)
 const Raw kFirstDev[] = {
 #define B3N_FIRST(nm, addr, fn, ret) {addr, &b3host::traced_entry<addr, &fn>, 0u, nm, "platform", ret},
@@ -93,17 +102,28 @@ const std::vector<Raw>& raw() {
         if (!(ipu && *ipu && *ipu != '0'))
             for (const Raw& r : kFirst) g_raw.push_back(r);
         for (const Raw& r : kFirstDev) g_raw.push_back(r);
+        // aicrash3: a port row stands for a generated function: its address must have one (else it names nothing)
+        for (const Raw& r : kPort) {
+            bool found = false;
+            for (const Part& p : kGame)
+                for (std::size_t k = 0; k < p.n && !found; ++k) found = p.rows[k].address == r.address;
+            if (!found) {
+                std::fprintf(stderr, "native_table: port row %08X %s has no generated row at its address (port_rows.h)\n", r.address, r.name);
+                std::abort();
+            }
+            g_raw.push_back(r);
+        }
         for (const Part& p : kGame)
             for (std::size_t k = 0; k < p.n; ++k) g_raw.push_back(p.rows[k]);
         for (const Raw& r : kTail) g_raw.push_back(r);
     }
     return g_raw;
 }
-constexpr std::size_t kN = sizeof kFirst / sizeof kFirst[0] + sizeof kFirstDev / sizeof kFirstDev[0] + kNGame + sizeof kTail / sizeof kTail[0];
+constexpr std::size_t kN = sizeof kFirst / sizeof kFirst[0] + sizeof kFirstDev / sizeof kFirstDev[0] + sizeof kPort / sizeof kPort[0] +
+                           kNGame + sizeof kTail / sizeof kTail[0];
 
-std::atomic<bool> g_on{true};
 // native3 (S2, --retail): one enable flag per entry, so the platform's entries stay on while the rest are switched off
-std::unique_ptr<std::atomic<bool>[]> g_on_each;
+std::unique_ptr<b3host::RowFlag[]> g_on_each;   // (perf fast path: RowFlag -- a write changes the dispatch generation)
 std::vector<std::atomic<std::uint64_t>> g_nested(kN);
 std::vector<b3host::NativeOverride> g_table;
 std::vector<TableEntry> g_entries;
@@ -135,10 +155,11 @@ const TableEntry* install(std::size_t& count) {
                 if (f != std::end(kInfo) && f->address == kRaw[i].address) cost = f->size / 4u;
             }
             if (!g_on_each) {
-                g_on_each = std::make_unique<std::atomic<bool>[]>(kN);
+                g_on_each = std::make_unique<b3host::RowFlag[]>(kN);
                 for (std::size_t k = 0; k < kN; ++k) g_on_each[k].store(true);
             }
-            g_table.push_back({kRaw[i].address, kRaw[i].entry, cost, &g_on_each[i], &g_nested[i]});
+            g_table.push_back({kRaw[i].address, kRaw[i].entry, cost, &g_on_each[i], &g_nested[i],
+                               kRaw[i].direct, kRaw[i].plan, kRaw[i].gmask, kRaw[i].entry});   // perfA: direct entry
             g_entries.push_back({kRaw[i].address, kRaw[i].name, kRaw[i].source, kRaw[i].ret});
             g_entry_raw.push_back(i);
         }

@@ -115,17 +115,18 @@ using namespace b3gen_B3ShadowRendererPS2_00303C10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00303C10() { CB3ShadowRenderer::BeginShadowPlaneRendering(); }
 static const bool b3reg_0_00303C10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3ShadowRenderer::BeginShadowPlaneRendering())>(&CB3ShadowRenderer::BeginShadowPlaneRendering)), 0x00303C10u);   // native2: callback address
+void b3direct_00303C10() { CB3ShadowRenderer::BeginShadowPlaneRendering(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ShadowRendererPS2_00303C10::B3Im3d::SetTexture(b3gen_B3ShadowRendererPS2_00303C10::CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00365510u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__6B3Im3dFP10CGtTexture
+inline auto b3gen_B3ShadowRendererPS2_00303C10::B3Im3d::SetTexture(b3gen_B3ShadowRendererPS2_00303C10::CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(p0)), 0x00365510u>::call(p0); }   // SetTexture__6B3Im3dFP10CGtTexture
 static const bool b3reg_1_00365510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_B3ShadowRendererPS2_00303C10::CGtTexture*) -> decltype(b3gen_B3ShadowRendererPS2_00303C10::B3Im3d::SetTexture(std::declval<b3gen_B3ShadowRendererPS2_00303C10::CGtTexture*>()))>(&b3gen_B3ShadowRendererPS2_00303C10::B3Im3d::SetTexture)), 0x00365510u);   // native2: callback address
-inline auto b3gen_B3ShadowRendererPS2_00303C10::B3Im3d::BeginRendering() -> decltype(BeginRendering()) { return b3host::call_guest<decltype(BeginRendering())>(0x00365640u); }   // BeginRendering__6B3Im3dFv
+inline auto b3gen_B3ShadowRendererPS2_00303C10::B3Im3d::BeginRendering() -> decltype(BeginRendering()) { return b3host::guest_fn<decltype(BeginRendering())(), 0x00365640u>::call(); }   // BeginRendering__6B3Im3dFv
 static const bool b3reg_3_00365640 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_B3ShadowRendererPS2_00303C10::B3Im3d::BeginRendering())>(&b3gen_B3ShadowRendererPS2_00303C10::B3Im3d::BeginRendering)), 0x00365640u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ShadowRendererPS2_00303C10[] = {
-    B3_NATIVE_ROW("BeginShadowPlaneRendering__17CB3ShadowRendererFv", 0x00303C10u, 664u, b3gen_00303C10, matched),
+    B3_NATIVE_ROW_D("BeginShadowPlaneRendering__17CB3ShadowRendererFv", 0x00303C10u, 664u, b3gen_00303C10, matched, b3direct_00303C10, ":V"),
 };

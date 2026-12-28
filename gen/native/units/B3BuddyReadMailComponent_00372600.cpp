@@ -114,7 +114,7 @@ extern "C" bool Prepare__25CB3BuddyReadMailComponentFPcPcPc(UnkStruct_00372600 *
         zero.marValues[1] = 0.0f;
         pos.marValues[0] = 3.0f;
         pos.marValues[1] = 25.0f;
-        func_001D6AD0(self->field_34, pos, zero, 24.0f, mgr, D_00665ED0.field_0, txt, &shadow, 1);
+        b3host::Seq{&shadow, txt, D_00665ED0.field_0, mgr, zero, pos, self->field_34}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001D6AD0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), 24.0f, static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), 1); });
     }
     {
         b3host::GuestLocal<CGtV2d> b3_esc_pos; CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
@@ -127,12 +127,12 @@ extern "C" bool Prepare__25CB3BuddyReadMailComponentFPcPcPc(UnkStruct_00372600 *
         zero.marValues[1] = 0.0f;
         pos.marValues[0] = 3.0f;
         pos.marValues[1] = 0.0f;
-        func_001D6AD0(self->field_38, pos, zero, 24.0f, mgr, D_00665ED0.field_0, txt, &shadow, 1);
+        b3host::Seq{&shadow, txt, D_00665ED0.field_0, mgr, zero, pos, self->field_38}([&](auto&& b3o1_7, auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001D6AD0(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), 24.0f, static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6), static_cast<decltype(b3o1_7)&&>(b3o1_7), 1); });
     }
     if (p0[0] != 0) {
         ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(p0, self->field_C, 16);
     } else {
-        ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(b3host::pcast<const char>(&D_004C8F28), self->field_C, 16);
+        b3host::Seq{self->field_C, b3host::pcast<const char>(&D_004C8F28)}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), 16); });
     }
     {
         b3host::GuestLocal<CGtV2d> b3_esc_pos; CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
@@ -146,12 +146,12 @@ extern "C" bool Prepare__25CB3BuddyReadMailComponentFPcPcPc(UnkStruct_00372600 *
         ps2f yy = o->field_4;
         pos.marValues[0] = 5.0f + (o->field_0 + o->field_8);
         pos.marValues[1] = yy;
-        func_001D6AD0(self->field_3C, pos, zero, 24.0f, mgr->field_10, D_00665ED0.field_0, self->field_C, &shadow, 1);
+        b3host::Seq{&shadow, self->field_C, D_00665ED0.field_0, mgr->field_10, zero, pos, self->field_3C}([&](auto&& b3o3_7, auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_001D6AD0(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), 24.0f, static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), static_cast<decltype(b3o3_7)&&>(b3o3_7), 1); });
     }
     if (p1[0] != 0) {
         ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(p1, self->field_10, 11);
     } else {
-        ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(b3host::pcast<const char>(&D_004C8F28), self->field_10, 11);
+        b3host::Seq{self->field_10, b3host::pcast<const char>(&D_004C8F28)}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), 11); });
     }
     {
         b3host::GuestLocal<CGtV2d> b3_esc_pos; CGtV2d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
@@ -165,7 +165,7 @@ extern "C" bool Prepare__25CB3BuddyReadMailComponentFPcPcPc(UnkStruct_00372600 *
         ps2f yy = o->field_4;
         pos.marValues[0] = 5.0f + (o->field_0 + o->field_8);
         pos.marValues[1] = yy;
-        func_001D6AD0(self->field_40, pos, zero, 24.0f, mgr->field_10, D_00665ED0.field_0, self->field_10, &shadow, 1);
+        b3host::Seq{&shadow, self->field_10, D_00665ED0.field_0, mgr->field_10, zero, pos, self->field_40}([&](auto&& b3o5_7, auto&& b3o5_6, auto&& b3o5_5, auto&& b3o5_4, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_001D6AD0(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), 24.0f, static_cast<decltype(b3o5_4)&&>(b3o5_4), static_cast<decltype(b3o5_5)&&>(b3o5_5), static_cast<decltype(b3o5_6)&&>(b3o5_6), static_cast<decltype(b3o5_7)&&>(b3o5_7), 1); });
     }
     D_01EA48F0.field_0 = CGtV2d(0.0f, 0.0f);
     D_01EA48F0.field_10 = D_00665ED8.field_0;
@@ -176,10 +176,10 @@ extern "C" bool Prepare__25CB3BuddyReadMailComponentFPcPcPc(UnkStruct_00372600 *
     if (p2[0] != 0) {
         ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(p2, self->field_14, 200);
     } else {
-        ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(b3host::pcast<const char>(&D_004C8F30), self->field_14, 200);
+        b3host::Seq{self->field_14, b3host::pcast<const char>(&D_004C8F30)}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return ConvertUTF8toUTF16__10CGtUnicodeFPCUcPUsi(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1), 200); });
     }
-    func_002F9690(self->field_44, CGtV2d(16.0f, 1.0f + (24.0f + self->field_34->field_4)), CGtV2d(0.0f, 0.0f), mgr, self->field_14, &D_01EA48F0, 0x65, 0, 288.0f);
-    Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(self->field_30, CGtV2d(0.0f, self->field_44->field_4), self->field_20, CGtV2d(self->field_28.marValues[0], self->field_28.marValues[1] - self->field_44->field_4), 0x1F, 0);
+    b3host::Seq{&D_01EA48F0, self->field_14, mgr, CGtV2d(0.0f, 0.0f), CGtV2d(16.0f, 1.0f + (24.0f + self->field_34->field_4)), self->field_44}([&](auto&& b3o7_5, auto&& b3o7_4, auto&& b3o7_3, auto&& b3o7_2, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_002F9690(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), static_cast<decltype(b3o7_2)&&>(b3o7_2), static_cast<decltype(b3o7_3)&&>(b3o7_3), static_cast<decltype(b3o7_4)&&>(b3o7_4), static_cast<decltype(b3o7_5)&&>(b3o7_5), 0x65, 0, 288.0f); });
+    b3host::Seq{CGtV2d(self->field_28.marValues[0], self->field_28.marValues[1] - self->field_44->field_4), self->field_20, CGtV2d(0.0f, self->field_44->field_4), self->field_30}([&](auto&& b3o8_3, auto&& b3o8_2, auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1), static_cast<decltype(b3o8_2)&&>(b3o8_2), static_cast<decltype(b3o8_3)&&>(b3o8_3), 0x1F, 0); });
     return true;
 }
 
@@ -189,9 +189,10 @@ using namespace b3gen_B3BuddyReadMailComponent_00372600;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00372600(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { return Prepare__25CB3BuddyReadMailComponentFPcPcPc(a0.cast<UnkStruct_00372600>(), a1.cast<char>(), a2.cast<char>(), a3.cast<char>()); }
 static const bool b3reg_0_00372600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00372600 *, char *, char *, char *) -> decltype(Prepare__25CB3BuddyReadMailComponentFPcPcPc(std::declval<UnkStruct_00372600 *>(), std::declval<char *>(), std::declval<char *>(), std::declval<char *>()))>(&Prepare__25CB3BuddyReadMailComponentFPcPcPc)), 0x00372600u);   // native2: callback address
+std::uint64_t b3direct_00372600(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__25CB3BuddyReadMailComponentFPcPcPc(a0.cast<UnkStruct_00372600>(), a1.cast<char>(), a2.cast<char>(), a3.cast<char>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BuddyReadMailComponent_00372600[] = {
-    B3_NATIVE_ROW("Prepare__25CB3BuddyReadMailComponentFPcPcPc", 0x00372600u, 1252u, b3gen_00372600, matched),
+    B3_NATIVE_ROW_D("Prepare__25CB3BuddyReadMailComponentFPcPcPc", 0x00372600u, 1252u, b3gen_00372600, matched, b3direct_00372600, "PPPP:I"),
 };

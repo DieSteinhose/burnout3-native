@@ -79,16 +79,17 @@ using namespace b3gen_GtFileSystem_00212590;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00212590(b3host::gp<void> a0) { return CGTFileSystem::FExist(a0.cast<const char>()); }
 static const bool b3reg_0_00212590 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *) -> decltype(CGTFileSystem::FExist(std::declval<const char *>()))>(&CGTFileSystem::FExist)), 0x00212590u);   // native2: callback address
+std::uint64_t b3direct_00212590(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(CGTFileSystem::FExist(a0.cast<const char>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtFileSystem_00212590::CGTFileSystem::GetFileSystemFromFileName(char const* p0) -> decltype(GetFileSystemFromFileName(p0)) { return b3host::call_guest<decltype(GetFileSystemFromFileName(p0))>(0x00212BD0u, b3host::stub_arg<decltype(p0)>(p0)); }   // GetFileSystemFromFileName__13CGTFileSystemFPCc
+inline auto b3gen_GtFileSystem_00212590::CGTFileSystem::GetFileSystemFromFileName(char const* p0) -> decltype(GetFileSystemFromFileName(p0)) { return b3host::guest_fn<decltype(GetFileSystemFromFileName(p0))(decltype(p0)), 0x00212BD0u>::call(p0); }   // GetFileSystemFromFileName__13CGTFileSystemFPCc
 static const bool b3reg_1_00212BD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char const*) -> decltype(b3gen_GtFileSystem_00212590::CGTFileSystem::GetFileSystemFromFileName(std::declval<char const*>()))>(&b3gen_GtFileSystem_00212590::CGTFileSystem::GetFileSystemFromFileName)), 0x00212BD0u);   // native2: callback address
-inline auto b3gen_GtFileSystem_00212590::CGTFileSystem::vfunc_8(char const* p0) -> decltype(vfunc_8(p0)) { return b3host::vcall_this<decltype(vfunc_8(p0))>(this, offsetof(b3gen_GtFileSystem_00212590::CGTFileSystem, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x8
+inline auto b3gen_GtFileSystem_00212590::CGTFileSystem::vfunc_8(char const* p0) -> decltype(vfunc_8(p0)) { return b3host::vcall_direct<decltype(vfunc_8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_GtFileSystem_00212590::CGTFileSystem, b3_vptr), 0x8u, p0); }   // T13 virtual, slot 0x8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystem_00212590[] = {
-    B3_NATIVE_ROW("FExist__13CGTFileSystemFPCc", 0x00212590u, 72u, b3gen_00212590, matched),
+    B3_NATIVE_ROW_D("FExist__13CGTFileSystemFPCc", 0x00212590u, 72u, b3gen_00212590, matched, b3direct_00212590, "P:I"),
 };

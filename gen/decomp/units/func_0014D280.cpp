@@ -110,9 +110,10 @@ using namespace b3gen_func_0014D280;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014D280(b3host::gp<void> a0) { func_0014D280(a0.cast<UnkStruct_0014D280>()); }
 static const bool b3reg_0_0014D280 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0014D280 *) -> decltype(func_0014D280(std::declval<UnkStruct_0014D280 *>()))>(&func_0014D280)), 0x0014D280u);   // native2: callback address
+void b3direct_0014D280(const void* a0_d) { b3host::hp a0{a0_d}; func_0014D280(a0.cast<UnkStruct_0014D280>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0014D280::CB3AILane::GetDistFromStartOfSegment(GtMathPs2::CGtV3d p0, unsigned short p1) const -> decltype(GetDistFromStartOfSegment(p0, p1)) { return b3host::call_guest<decltype(GetDistFromStartOfSegment(p0, p1))>(0x00147670u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetDistFromStartOfSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUs
-inline auto b3gen_func_0014D280::CB3AILane::GetDistanceBetweenSegments(unsigned short p0, unsigned short p1) const -> decltype(GetDistanceBetweenSegments(p0, p1)) { return b3host::call_guest<decltype(GetDistanceBetweenSegments(p0, p1))>(0x00147810u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetDistanceBetweenSegments__9CB3AILaneCFUsUs
+inline auto b3gen_func_0014D280::CB3AILane::GetDistFromStartOfSegment(GtMathPs2::CGtV3d p0, unsigned short p1) const -> decltype(GetDistFromStartOfSegment(p0, p1)) { return b3host::guest_fn<decltype(GetDistFromStartOfSegment(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00147670u>::call(this, p0, p1); }   // GetDistFromStartOfSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUs
+inline auto b3gen_func_0014D280::CB3AILane::GetDistanceBetweenSegments(unsigned short p0, unsigned short p1) const -> decltype(GetDistanceBetweenSegments(p0, p1)) { return b3host::guest_fn<decltype(GetDistanceBetweenSegments(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00147810u>::call(this, p0, p1); }   // GetDistanceBetweenSegments__9CB3AILaneCFUsUs

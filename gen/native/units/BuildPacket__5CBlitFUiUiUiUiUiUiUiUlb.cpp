@@ -77,9 +77,10 @@ using namespace b3gen_BuildPacket__5CBlitFUiUiUiUiUiUiUiUlb;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_0022B540(b3host::gp<void> self, unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, unsigned int a6, b3host::ps2_ulong a7, bool a8) { return self.cast<b3gen_BuildPacket__5CBlitFUiUiUiUiUiUiUiUlb::CBlit>()->BuildPacket(a0, a1, a2, a3, a4, a5, a6, a7, a8); }
+std::uint64_t b3direct_0022B540(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d, std::uint64_t a8_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); const unsigned int a6 = b3host::detail::from_image<unsigned int>(a6_d); const b3host::ps2_ulong a7 = b3host::detail::from_image<b3host::ps2_ulong>(a7_d); const bool a8 = b3host::detail::from_image<bool>(a8_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(self.cast<b3gen_BuildPacket__5CBlitFUiUiUiUiUiUiUiUlb::CBlit>()->BuildPacket(a0, a1, a2, a3, a4, a5, a6, a7, a8))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_BuildPacket__5CBlitFUiUiUiUiUiUiUiUlb[] = {
-    B3_NATIVE_ROW("BuildPacket__5CBlitFUiUiUiUiUiUiUiUlb", 0x0022B540u, 748u, b3gen_0022B540, nonmatching),
+    B3_NATIVE_ROW_D("BuildPacket__5CBlitFUiUiUiUiUiUiUiUlb", 0x0022B540u, 748u, b3gen_0022B540, nonmatching, b3direct_0022B540, "PIIIIIIIII:I"),
 };

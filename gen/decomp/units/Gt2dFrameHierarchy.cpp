@@ -137,5 +137,7 @@ using namespace b3gen_Gt2dFrameHierarchy;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D4F90(b3host::gp<void> a0) { Prepare__19CGt2dFrameHierarchyFv(a0.cast<UnkStruct_Gt2dHier>()); }
 static const bool b3reg_0_001D4F90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dHier *) -> decltype(Prepare__19CGt2dFrameHierarchyFv(std::declval<UnkStruct_Gt2dHier *>()))>(&Prepare__19CGt2dFrameHierarchyFv)), 0x001D4F90u);   // native2: callback address
+void b3direct_001D4F90(const void* a0_d) { b3host::hp a0{a0_d}; Prepare__19CGt2dFrameHierarchyFv(a0.cast<UnkStruct_Gt2dHier>()); }
 void b3gen_001D5B10(b3host::gp<void> a0) { Destruct__10CGt2dFrameFv(a0.cast<UnkStruct_Gt2dFrame>()); }
 static const bool b3reg_0_001D5B10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dFrame *) -> decltype(Destruct__10CGt2dFrameFv(std::declval<UnkStruct_Gt2dFrame *>()))>(&Destruct__10CGt2dFrameFv)), 0x001D5B10u);   // native2: callback address
+void b3direct_001D5B10(const void* a0_d) { b3host::hp a0{a0_d}; Destruct__10CGt2dFrameFv(a0.cast<UnkStruct_Gt2dFrame>()); }

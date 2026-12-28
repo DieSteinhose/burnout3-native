@@ -111,3 +111,4 @@ using namespace b3gen_B3AIDriver_00143FA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00143FA0(b3host::gp<void> self, float a0) { return static_cast<float>(self.cast<b3gen_B3AIDriver_00143FA0::CB3AIDriver>()->CalcCatchupSpeed(ps2f(a0))); }
+float b3direct_00143FA0(const void* self_d, float a0) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3AIDriver_00143FA0::CB3AIDriver>()->CalcCatchupSpeed(ps2f(a0))); }

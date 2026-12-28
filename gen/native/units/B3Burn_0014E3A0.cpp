@@ -107,9 +107,10 @@ using namespace b3gen_B3Burn_0014E3A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014E3A0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3Burn_0014E3A0::CB3Burn>()->Update(a0.cast<CB3RaceCar>()); }
+void b3direct_0014E3A0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3Burn_0014E3A0::CB3Burn>()->Update(a0.cast<CB3RaceCar>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Burn_0014E3A0[] = {
-    B3_NATIVE_ROW("Update__7CB3BurnFP10CB3RaceCar", 0x0014E3A0u, 352u, b3gen_0014E3A0, matched),
+    B3_NATIVE_ROW_D("Update__7CB3BurnFP10CB3RaceCar", 0x0014E3A0u, 352u, b3gen_0014E3A0, matched, b3direct_0014E3A0, "PP:V"),
 };

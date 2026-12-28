@@ -18,9 +18,10 @@ using namespace b3gen_B3BuddyReadMailComponent_003725E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003725E0(b3host::gp<void> a0, float a1) { Update__25CB3BuddyReadMailComponentFf(a0.cast<void>(), ps2f(a1)); }
 static const bool b3reg_0_003725E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, ps2f) -> decltype(Update__25CB3BuddyReadMailComponentFf(std::declval<void *>(), std::declval<ps2f>()))>(&Update__25CB3BuddyReadMailComponentFf)), 0x003725E0u);   // native2: callback address
+void b3direct_003725E0(const void* a0_d, float a1) { b3host::hp a0{a0_d}; Update__25CB3BuddyReadMailComponentFf(a0.cast<void>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BuddyReadMailComponent_003725E0[] = {
-    B3_NATIVE_ROW("Update__25CB3BuddyReadMailComponentFf", 0x003725E0u, 20u, b3gen_003725E0, matched),
+    B3_NATIVE_ROW_D("Update__25CB3BuddyReadMailComponentFf", 0x003725E0u, 20u, b3gen_003725E0, matched, b3direct_003725E0, "PF:V"),
 };

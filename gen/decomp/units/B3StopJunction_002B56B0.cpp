@@ -122,8 +122,9 @@ using namespace b3gen_B3StopJunction_002B56B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B56B0(b3host::gp<void> self, int a0, bool a1) { self.cast<b3gen_B3StopJunction_002B56B0::CB3StopJunction>()->StopVehiclesIfTurning(static_cast<EStopJunctionLaneTypes>(a0), a1); }
+void b3direct_002B56B0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_B3StopJunction_002B56B0::CB3StopJunction>()->StopVehiclesIfTurning(static_cast<EStopJunctionLaneTypes>(a0), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3StopJunction_002B56B0::CB3StopJunction::FindFirstTurningParam(b3gen_B3StopJunction_002B56B0::EStopJunctionLaneTypes p0, bool p1) -> decltype(FindFirstTurningParam(p0, p1)) { return b3host::call_guest<decltype(FindFirstTurningParam(p0, p1))>(0x002B5970u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // FindFirstTurningParam__15CB3StopJunctionF22EStopJunctionLaneTypesb
+inline auto b3gen_B3StopJunction_002B56B0::CB3StopJunction::FindFirstTurningParam(b3gen_B3StopJunction_002B56B0::EStopJunctionLaneTypes p0, bool p1) -> decltype(FindFirstTurningParam(p0, p1)) { return b3host::guest_fn<decltype(FindFirstTurningParam(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002B5970u>::call(this, p0, p1); }   // FindFirstTurningParam__15CB3StopJunctionF22EStopJunctionLaneTypesb

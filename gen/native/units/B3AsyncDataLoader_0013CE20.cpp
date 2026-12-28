@@ -89,15 +89,16 @@ using namespace b3gen_B3AsyncDataLoader_0013CE20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0013CE20(b3host::gp<void> self, unsigned int a0) { return self.cast<b3gen_B3AsyncDataLoader_0013CE20::CAsyncLoadManager>()->Abort(a0); }
+std::uint64_t b3direct_0013CE20(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3AsyncDataLoader_0013CE20::CAsyncLoadManager>()->Abort(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AsyncDataLoader_0013CE20::UnkStruct_0013D410_1::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(b3gen_B3AsyncDataLoader_0013CE20::UnkStruct_0013D410_1, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
-inline auto b3gen_B3AsyncDataLoader_0013CE20::UnkStruct_0013D410_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_B3AsyncDataLoader_0013CE20::UnkStruct_0013D410_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_B3AsyncDataLoader_0013CE20::UnkStruct_0013D410_1::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3AsyncDataLoader_0013CE20::UnkStruct_0013D410_1, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto b3gen_B3AsyncDataLoader_0013CE20::UnkStruct_0013D410_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3AsyncDataLoader_0013CE20::UnkStruct_0013D410_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AsyncDataLoader_0013CE20[] = {
-    B3_NATIVE_ROW("Abort__17CAsyncLoadManagerFUi", 0x0013CE20u, 376u, b3gen_0013CE20, matched),
+    B3_NATIVE_ROW_D("Abort__17CAsyncLoadManagerFUi", 0x0013CE20u, 376u, b3gen_0013CE20, matched, b3direct_0013CE20, "GI:I"),
 };

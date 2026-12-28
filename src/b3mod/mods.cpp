@@ -1,13 +1,17 @@
 // mods.cpp -- see include/b3mod/mods.h
 #include "b3mod/mods.h"
+#include "b3settings/fill.h"   // langfix: the reasons the launcher's mod card shows, as the tables' patterns
 
 #include "b3asset/car_layout.h"   // carmods1: the overlay never serves a car file the game cannot take
+#include "b3asset/soundbank.h"    // aicrash3: nor a sound bank the game would load into a null pointer
+#include "b3port/fileio.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
@@ -28,11 +32,10 @@ std::string lower(std::string_view s) {
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     return o;
 }
-std::string utf8(const fs::path& p) {
-    const std::u8string u = p.u8string();
-    return std::string(u.begin(), u.end());
-}
-fs::path from_utf8(const std::string& s) { return fs::path(std::u8string(s.begin(), s.end())); }
+// robust: never throws (b3io: a mod.ini's text that is not UTF-8 would make fs::path throw on Windows, at every
+// start of the launcher; a name Windows holds with an unpaired surrogate the same the other way)
+std::string utf8(const fs::path& p) { return b3io::u8string(p); }
+fs::path from_utf8(const std::string& s) { return b3io::u8path(s); }
 
 bool parse_int(std::string_view v, int& out) {
     v = trim(v);
@@ -376,6 +379,7 @@ std::string disc_key(std::string_view p) {
 bool safe_relative(std::string_view rel) {
     rel = trim(rel);
     if (rel.empty() || rel.front() == '/' || rel.front() == '\\') return false;
+    if (!b3io::valid_utf8(rel)) return false;   // robust: a name that is not UTF-8 text names no file in the mod
     if (rel.find(':') != std::string_view::npos) return false;   // a drive or a device
     std::vector<std::string_view> comps;
     if (!components(rel, comps)) return false;
@@ -432,7 +436,8 @@ std::vector<Mod> discover(const fs::path& mods_root) {
             folder(m.manifest.lights, "[lights] folder");
             if (!m.manifest.lights.empty() && !fs::is_directory(d / from_utf8(m.manifest.lights), e3))
                 m.warnings.push_back("no " + m.manifest.lights + " folder ([lights] folder): the mod has no night lights");
-            if (!present && m.errors.empty())
+            // (only for a mod that then does nothing: a tuning preset, a script or code need no files of the game's)
+            if (!present && m.errors.empty() && m.manifest.tuning_preset.empty() && !m.manifest.script.present && !m.manifest.code.present)
                 m.warnings.push_back("no " + m.manifest.files_root + " folder: the mod replaces no game files");
             if (!m.manifest.tuning_preset.empty()) {   // tune4: the preset must be a file inside the mod
                 const fs::path p = d / from_utf8(m.manifest.tuning_preset);
@@ -493,20 +498,9 @@ bool load_order(const fs::path& path, Order& o) {
 bool save_order(const fs::path& path, const Order& o, std::string* why) {
     std::error_code ec;
     if (path.has_parent_path()) fs::create_directories(path.parent_path(), ec);
-    const fs::path tmp = path.string() + ".tmp";
-    {
-        std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
-        if (!f) { if (why) *why = "cannot write " + utf8(tmp); return false; }
-        f << order_to_ini(o);
-        if (!f) { if (why) *why = "cannot write " + utf8(tmp); return false; }
-    }
-    fs::rename(tmp, path, ec);
-    if (ec) {
-        if (why) *why = "cannot replace " + utf8(path) + ": " + ec.message();
-        fs::remove(tmp, ec);
-        return false;
-    }
-    return true;
+    // R41: written, flushed and checked before it takes the old file's place (b3io::replace_file): a full disk fails here
+    // and keeps the old mods.ini (an ofstream's own flush at its close failed unseen, and the empty file replaced it)
+    return b3io::replace_file(path, order_to_ini(o), why);
 }
 
 Order merged_order(const Order& saved, const std::vector<Mod>& found) {
@@ -669,15 +663,36 @@ bool get_varint(const std::vector<std::uint8_t>& b, std::size_t& at, std::uint64
 bool pfail(std::string* why, std::string what) { if (why) *why = std::move(what); return false; }
 
 // carmods1: a car file the overlay would serve (PVEH/.../*.BGV or *.BTV) that the game cannot take: a header with another
-// version or the prototype disc's old layout (b3asset/car_layout.h; the game would read its fields 16 bytes off). ""
-// when it is fine or not a car file. Reads the header alone.
+// version or the prototype disc's old layout (b3asset/car_layout.h; the game would read its fields 16 bytes off), or
+// (aicrash3) a LOD block without its body / panel / wheel lists. "" when it is fine or not a car file. Reads the header
+// and the LOD blocks.
+// aicrash3: also an engine sound bank (PVEH/.../*.HWD or *.LWD) the game would follow into a null pointer (a header
+// other than the 0x800 bytes of its bank slots, or a broken wave list: b3asset/soundbank.h).
 std::string car_overlay_error(const std::string& key, const fs::path& host) {
     const auto ends = [&](const char* x) { const std::size_t n = std::strlen(x); return key.size() >= n && key.compare(key.size() - n, n, x) == 0; };
+    if (key.rfind("PVEH/", 0) == 0 && (ends(".HWD") || ends(".LWD"))) {
+        std::ifstream f(host, std::ios::binary);
+        std::vector<std::uint8_t> b(b3asset::kSoundBankHeader);
+        f.read(reinterpret_cast<char*>(b.data()), std::streamsize(b.size()));
+        const std::string why = b3asset::sound_bank_error(b.data(), std::size_t(f.gcount()));
+        if (why.empty()) return "";
+        std::printf("mods: %s: sound bank refused: %s\n", key.c_str(), why.c_str());   // (the detail; the note is fixed)
+        return why.rfind("its header", 0) == 0 ? "its sound bank is the wrong size" : "its sound bank's wave list is broken";
+    }
     if (key.rfind("PVEH/", 0) != 0 || !(ends(".BGV") || ends(".BTV"))) return "";
     std::ifstream f(host, std::ios::binary);
     std::uint8_t h[b3asset::kCarHeaderBytes] = {};
     f.read(reinterpret_cast<char*>(h), sizeof h);
-    return b3asset::car_header_error(h, std::size_t(f.gcount()));
+    const std::size_t got = std::size_t(f.gcount());
+    if (std::string e = b3asset::car_header_error(h, got); !e.empty()) return e;
+    f.clear();   // aicrash3: and its part lists (a missing one is a null object the game draws)
+    const std::string why = b3asset::car_parts_error(h, got, [&](std::uint32_t off, std::uint8_t* out, std::size_t len) {
+        f.seekg(std::streamoff(off));
+        return f.read(reinterpret_cast<char*>(out), std::streamsize(len)) && std::size_t(f.gcount()) == len;
+    });
+    if (why.empty()) return "";
+    std::printf("mods: %s: car file refused: %s\n", key.c_str(), why.c_str());
+    return "a part of the car is missing from its file";
 }
 // the patch's header and ops; with src and out: the result (sizes and hashes checked)
 bool walk_patch(const std::vector<std::uint8_t>& patch, PatchInfo& info, const std::vector<std::uint8_t>* src, std::vector<std::uint8_t>* out,
@@ -691,6 +706,10 @@ bool walk_patch(const std::vector<std::uint8_t>& patch, PatchInfo& info, const s
     info.src_fnv = get64(&patch[24]);
     info.dst_size = get64(&patch[32]);
     info.dst_fnv = get64(&patch[40]);
+    // robust: a target far larger than its source and its own bytes could make is no edit of the file (COPY runs of the
+    // whole source over and over: gigabytes from a small patch, the memory gone before the hash says it is wrong)
+    if (info.dst_size > 2 * info.src_size + patch.size() + (std::uint64_t(1) << 20))
+        return pfail(why, "b3patch: a target size (" + std::to_string(info.dst_size) + " bytes) far larger than its source and patch");
     if (out) {
         out->clear();
         if (info.dst_size > (std::uint64_t(1) << 32)) return pfail(why, "target larger than 4 GB");
@@ -792,6 +811,197 @@ std::string set_hash_text(const std::vector<ActiveMod>& mods) {
     std::string t = "b3mods api 1\n";   // the hash text's version (sdk2b: api 2 did not change it)
     for (const ActiveMod& m : mods) t += "mod " + m.id + " " + m.version + " " + hex64(m.hash) + "\n";
     return t;
+}
+
+bool drawn_only_file(std::string_view key) {
+    std::string k(key);
+    for (char& c : k) {
+        if (c == '\\') c = '/';
+        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    }
+    while (!k.empty() && k[0] == '/') k.erase(0, 1);
+    auto ends = [&](const char* e) { const std::size_t n = std::strlen(e); return k.size() >= n && k.compare(k.size() - n, n, e) == 0; };
+    if (k.rfind("SOUND/", 0) == 0 || k.rfind("OVID/", 0) == 0) return true;
+    if (ends(".PSS") || ends(".HWD") || ends(".LWD") || ends(".RWS") || ends(".VAG")) return true;
+    return k.rfind("DATA/GLOBAL", 0) == 0 && k.size() == std::strlen("DATA/GLOBALUS.BIN") && ends(".BIN");
+}
+
+OnlineModSet online_mod_set(const std::vector<ActiveMod>& mods) {
+    OnlineModSet r;
+    std::string t = "b3mods online 1\n";
+    for (const ActiveMod& m : mods) {
+        bool counts = changes_gameplay_any(m);
+        for (const OverlayFile& f : m.files) counts = counts || !drawn_only_file(f.key);
+        if (!counts) continue;
+        t += "mod " + m.id + " " + m.version + " " + hex64(m.hash) + "\n";
+        r.names.push_back(m.name.empty() ? m.id : m.name);
+    }
+    if (!r.names.empty()) r.hash = fnv1a64(t.data(), t.size());
+    return r;
+}
+
+namespace {
+// gameplay mods: a file the game only draws or plays, or a car's (car files count as usual whatever their hull):
+// such a file never makes a mod's races keep their own records. Everything else does (an unknown file on the safe side),
+// unless it is the played disc's own bytes -- and a route's STATIC.DAT / STREAMED.DAT, which looks mods (a repaint, new
+// scenery) replace, only when the route's collision changes (track_collision_digest).
+bool looks_only_file(const std::string& k) {
+    auto ends = [&](const char* e) { const std::size_t n = std::strlen(e); return k.size() >= n && k.compare(k.size() - n, n, e) == 0; };
+    if (drawn_only_file(k)) return true;                                                           // sounds, movies, the language text
+    if (ends(".AWD") || ends(".M2V") || ends(".TXD") || ends(".ICN") || ends(".ICO")) return true;  // wave banks, videos, textures, icons
+    if (k.rfind("DATA/HEAD", 0) == 0 && ends(".BIN")) return true;                                 // the language text's heads
+    if (k == "DATA/LOADSCRN.BIN" || k == "DATA/INTRO.KFS" || k == "DATA/AFTER.KFS") return true;   // loading pictures, Crash mode's cameras
+    if (k.rfind("PVEH/", 0) == 0 && (ends(".BGV") || ends(".BTV"))) return true;                    // the cars (their sounds: .HWD / .LWD)
+    if (k.rfind("TRACKS/", 0) == 0 && ends("/ENVIRO.DAT")) return true;                             // a route's sky, sun and fog
+    return false;
+}
+// with no disc to compare with: a file whose kind no disc of the game has (a readme, a preview picture) is never read
+// (the kinds on the US, European, Japanese and Korean discs that are not looks_only_file's)
+bool disc_kind(const std::string& k) {
+    const std::size_t dot = k.rfind('.'), slash = k.rfind('/');
+    if (dot == std::string::npos || (slash != std::string::npos && dot < slash)) return false;
+    static const std::set<std::string> kinds = {"DAT", "BGD", "BIN", "XML", "IRX", "IMG", "RGB", "SYS", "ELF", "BUN", "PF", "HD", "BD", "CNF", "50"};
+    return kinds.count(k.substr(dot + 1)) != 0;
+}
+bool route_geometry(const std::string& k) {
+    auto ends = [&](const char* e) { const std::size_t n = std::strlen(e); return k.size() >= n && k.compare(k.size() - n, n, e) == 0; };
+    return k.rfind("TRACKS/", 0) == 0 && (ends("/STATIC.DAT") || ends("/STREAMED.DAT"));
+}
+std::vector<std::uint8_t> read_host(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::vector<std::uint8_t>(std::istreambuf_iterator<char>(in), {});
+}
+}  // namespace
+
+std::optional<std::uint64_t> track_collision_digest(const std::vector<std::uint8_t>& st, const std::vector<std::uint8_t>& sm) {
+    // What the race's simulation reads of a route, hashed; what is only drawn, left out.
+    //  - Hashed, STREAMED.DAT: each streamed unit's CGtCollisionKDTree at its LOD block +0x90 (rel. the block; the unit
+    //    table in STATIC.DAT: +0x54 s16 count, +0x58 offset, 16-byte rows with the LOD block's offset +4 and size +12):
+    //    its box (+0x00 max, +0x10 min), its nodes (+0x20 rel. the tree: 16 bytes each, one fewer than its soups, as on
+    //    every retail unit -- the line tests walk them), its polygon soups (+0x24, +0x28 u16 count, +0x2C non-zero:
+    //    CGtPolygonSoup16) with each soup's header, its polygons' bytes (vertex indices and surface) and its vertices.
+    //  - Hashed, STATIC.DAT: the prop placements (+0x40 u16 count, +0x48 0x40-byte matrices: the props the cars hit) and
+    //    each prop type's box (+0x3C, 0x50 each, +0x36 count: its first 0x20 bytes).
+    //  - Left out (drawn only): the meshes of both blocks, materials, textures, backdrops, water, instance models and their
+    //    placements, the per-vertex lighting, the props' meshes; and offsets (a block laid out anew with the same collision
+    //    gives the same digest).
+    // nullopt: not readable this way, or past the cap on bytes hashed (four times the two files: overlapping soups would
+    // otherwise be hashed over and over) -- the mod then counts as changing gameplay.
+    // (A second reader of the same trees, src/b3asset/trackcoll.cpp, is on the parked branch tdcamfix: to be made one with
+    // this when that branch comes back.)
+    auto rd = [](const std::vector<std::uint8_t>& v, std::size_t o, std::size_t n, void* out) {
+        if (o > v.size() || v.size() - o < n) return false;
+        std::memcpy(out, v.data() + o, n);
+        return true;
+    };
+    const std::size_t cap = 4 * (st.size() + sm.size());
+    std::size_t hashed = 0;
+    std::uint64_t h = fnv1a64("b3 collision 2", 14);
+    auto add = [&](const void* p, std::size_t n) { h = fnv1a64(p, n, h); hashed += n; return hashed <= cap; };
+    auto add_range = [&](const std::vector<std::uint8_t>& v, std::size_t o, std::size_t n) {
+        return o <= v.size() && v.size() - o >= n && add(v.data() + o, n);
+    };
+    std::int16_t count = 0;
+    std::uint32_t table = 0;
+    if (!rd(st, 0x54, 2, &count) || !rd(st, 0x58, 4, &table) || count < 0) return std::nullopt;
+    add(&count, 2);
+    // STATIC.DAT's props
+    std::int16_t prop_types = 0;
+    std::uint16_t placements = 0;
+    std::uint32_t types_at = 0, place_at = 0;
+    if (!rd(st, 0x36, 2, &prop_types) || !rd(st, 0x3C, 4, &types_at) || !rd(st, 0x40, 2, &placements) || !rd(st, 0x48, 4, &place_at) || prop_types < 0)
+        return std::nullopt;
+    add(&prop_types, 2), add(&placements, 2);
+    for (int k = 0; k < prop_types; ++k)
+        if (!add_range(st, std::size_t(types_at) + 0x50u * std::uint32_t(k), 0x20)) return std::nullopt;
+    if (placements && !add_range(st, place_at, 0x40u * placements)) return std::nullopt;
+    // STREAMED.DAT's collision trees
+    for (int k = 0; k < count; ++k) {
+        std::uint32_t row[4];
+        if (!rd(st, std::size_t(table) + 16u * std::uint32_t(k), 16, row)) return std::nullopt;
+        const std::size_t blk = row[1], n = row[3];
+        std::uint32_t tree = 0;
+        if (n != 0 && (blk > sm.size() || sm.size() - blk < n)) return std::nullopt;   // (a block past the file: not this route's)
+        if (n < 0x94 || !rd(sm, blk + 0x90, 4, &tree) || tree == 0 || tree >= n) {
+            add("-", 1);   // (a unit with no collision tree)
+            continue;
+        }
+        const std::size_t t = blk + tree, end = blk + n;
+        std::uint32_t nodes = 0, soups = 0;
+        std::uint16_t nsoup = 0;
+        std::int32_t is16 = 0;
+        if (t + 0x30 > end || !rd(sm, t + 0x20, 4, &nodes) || !rd(sm, t + 0x24, 4, &soups) || !rd(sm, t + 0x28, 2, &nsoup) || !rd(sm, t + 0x2C, 4, &is16))
+            return std::nullopt;
+        if (!add(sm.data() + t, 0x20)) return std::nullopt;   // the box
+        add(&nsoup, 2);
+        const std::uint8_t kind = is16 ? 1 : 0;
+        add(&kind, 1);
+        const std::size_t nn = nsoup ? std::size_t(nsoup) - 1 : 0;   // the nodes
+        if (t + nodes > end || end - (t + nodes) < 16 * nn || !add(sm.data() + t + nodes, 16 * nn)) return std::nullopt;
+        for (std::uint32_t s = 0; s < nsoup; ++s) {
+            const std::size_t so = t + soups + 16u * s;
+            std::uint32_t poff = 0, voff = 0;
+            std::uint8_t head[8] = {};
+            if (so + 16 > end || !rd(sm, so, 4, &poff) || !rd(sm, so + 4, 4, &voff) || !rd(sm, so + 8, 8, head)) return std::nullopt;
+            const std::uint8_t psize = is16 ? head[5] : head[4], pcount = is16 ? head[6] : head[5], vcount = is16 ? head[7] : head[6];
+            const std::size_t vstride = is16 ? 6 : 12, pb = std::size_t(psize) * pcount, vb = vstride * vcount;
+            if (is16) add(head + 2, 3);   // (the s8 x / y / z offsets)
+            add(&psize, 1), add(&pcount, 1), add(&vcount, 1);
+            if (so + poff > end || end - (so + poff) < pb || so + voff > end || end - (so + voff) < vb) return std::nullopt;
+            if (!add(sm.data() + so + poff, pb) || !add(sm.data() + so + voff, vb)) return std::nullopt;
+        }
+    }
+    return h;
+}
+
+std::vector<std::string> gameplay_reasons(const ActiveMod& m, const std::function<bool(const std::string&, std::vector<std::uint8_t>&)>& read_disc,
+                                          const std::function<bool(const std::string&)>& disc_lacks) {
+    std::vector<std::string> out;
+    // (each one sentence, `{}` the path: the launcher's card shows them translated, b3settings i18n)
+    if (m.changes_gameplay()) out.push_back(b3settings::fill("Its tuning preset ({}) changes gameplay.", {m.tuning_rel}));
+    if (m.code.present && m.code.gameplay) out.push_back("Its code changes gameplay.");
+    if (m.script.present && m.script.gameplay) out.push_back("Its script may change the game.");
+    auto disc_file = [&](const std::string& key, std::vector<std::uint8_t>& b) { return read_disc && read_disc(key, b); };
+    std::set<std::string> routes_seen;
+    for (const OverlayFile& f : m.files) {
+        const std::string& k = f.key;
+        if (looks_only_file(k)) continue;
+        if (!read_disc && !disc_kind(k)) continue;   // (with the disc, one it lacks is skipped below)
+        if (route_geometry(k)) {   // the route's collision, from its STATIC.DAT (the unit table) and STREAMED.DAT, either the mod's
+            const std::string route = k.substr(0, k.rfind('/') + 1);
+            if (!routes_seen.insert(route).second) continue;
+            auto pick = [&](const std::string& name, std::vector<std::uint8_t>& mine, std::vector<std::uint8_t>& disc) {
+                const bool have_disc = disc_file(route + name, disc);
+                for (const OverlayFile& g : m.files)
+                    if (g.key == route + name) { mine = read_host(g.host); return have_disc; }
+                mine = disc;
+                return have_disc;
+            };
+            std::vector<std::uint8_t> st, sm, dst, dsm;
+            const bool ok = pick("STATIC.DAT", st, dst) & pick("STREAMED.DAT", sm, dsm);
+            const std::optional<std::uint64_t> mine = track_collision_digest(st, sm), disc = ok ? track_collision_digest(dst, dsm) : std::nullopt;
+            if (!mine || !disc) out.push_back(b3settings::fill("Its {} cannot be compared with the played disc's, so it counts as changing gameplay.", {k}));
+            else if (*mine != *disc) out.push_back(b3settings::fill("Its {} changes a track's collision.", {k}));
+            continue;
+        }
+        // the same bytes as the played disc's (a mod that carries the file unchanged) change nothing; nor does a file the
+        // played disc surely does not have (a readme or a spare file in the mod's folder: the game never asks for it). One
+        // the disc may have but that did not read counts (it could not be compared).
+        std::vector<std::uint8_t> disc;
+        if (read_disc) {
+            if (!read_disc(k, disc)) {
+                if (disc_lacks && disc_lacks(k)) continue;
+                out.push_back(b3settings::fill("Its {} cannot be compared with the played disc's, so it counts as changing gameplay.", {k}));
+                continue;
+            }
+            if (!f.host.empty() && read_host(f.host) == disc) continue;
+        }
+        if (k == "DATA/VDB.XML") out.push_back(b3settings::fill("Its {} changes the game's tuning values (handling, AI, boost).", {k}));
+        else if (k.rfind("TRACKS/", 0) == 0 && k.size() > 13 && k.compare(k.size() - 13, 13, "/GAMEDATA.BGD") == 0)
+            out.push_back(b3settings::fill("Its {} changes a track's collision and AI lanes.", {k}));
+        else out.push_back(b3settings::fill("Its {} changes a file the game's rules read.", {k}));
+    }
+    return out;
 }
 
 std::string gameplay_set_hash(const std::vector<ActiveMod>& mods) {
@@ -919,7 +1129,13 @@ Overlay Overlay::build(const std::vector<const Mod*>& mods, bool hash_contents, 
                 std::uint64_t have_fnv = 0, have_size = 0;
                 if (!hash_file(out, have_fnv, have_size) || have_size != pi.dst_size || have_fnv != pi.dst_fnv) {
                     std::vector<std::uint8_t> result;
-                    if (!apply_patch(src, patch, result, &why) || !write_atomic(out, result, &why)) { refuse = rel + ": " + why; break; }
+                    bool applied = false;
+                    try {   // robust: no memory for the result leaves this mod out, never the program
+                        applied = apply_patch(src, patch, result, &why);
+                    } catch (const std::bad_alloc&) {
+                        why = "not enough memory to apply it";
+                    }
+                    if (!applied || !write_atomic(out, result, &why)) { refuse = rel + ": " + why; break; }
                 }
                 f.host = out;
                 if (const std::string ce = car_overlay_error(key, out); !ce.empty()) { refuse = rel + ": the result is " + ce; break; }

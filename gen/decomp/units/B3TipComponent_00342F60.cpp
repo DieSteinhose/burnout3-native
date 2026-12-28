@@ -18,3 +18,4 @@ using namespace b3gen_B3TipComponent_00342F60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00342F60(b3host::gp<void> a0, float a1) { Update__15CB3TipComponentFf(a0.cast<void>(), ps2f(a1)); }
 static const bool b3reg_0_00342F60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, ps2f) -> decltype(Update__15CB3TipComponentFf(std::declval<void *>(), std::declval<ps2f>()))>(&Update__15CB3TipComponentFf)), 0x00342F60u);   // native2: callback address
+void b3direct_00342F60(const void* a0_d, float a1) { b3host::hp a0{a0_d}; Update__15CB3TipComponentFf(a0.cast<void>(), ps2f(a1)); }

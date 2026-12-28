@@ -28,9 +28,10 @@ using namespace b3gen_Gt2dObjectImage_001D6070;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D6070(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2) { SetTexture__16CGt2dObjectImageFP10CGtTexture(a0.cast<CGt2dObjectImage>(), a1.cast<CGtTexture>(), a2); }
 static const bool b3reg_0_001D6070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGt2dObjectImage *, CGtTexture *, unsigned int) -> decltype(SetTexture__16CGt2dObjectImageFP10CGtTexture(std::declval<CGt2dObjectImage *>(), std::declval<CGtTexture *>(), std::declval<unsigned int>()))>(&SetTexture__16CGt2dObjectImageFP10CGtTexture)), 0x001D6070u);   // native2: callback address
+void b3direct_001D6070(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); SetTexture__16CGt2dObjectImageFP10CGtTexture(a0.cast<CGt2dObjectImage>(), a1.cast<CGtTexture>(), a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dObjectImage_001D6070[] = {
-    B3_NATIVE_ROW("SetTexture__16CGt2dObjectImageFP10CGtTexture", 0x001D6070u, 12u, b3gen_001D6070, matched),
+    B3_NATIVE_ROW_D("SetTexture__16CGt2dObjectImageFP10CGtTexture", 0x001D6070u, 12u, b3gen_001D6070, matched, b3direct_001D6070, "PGI:V"),
 };

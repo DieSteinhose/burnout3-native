@@ -83,8 +83,7 @@ extern "C" bool Prepare__25CB3EventFinishedComponentFv(UnkStruct_003B8C70 * self
         buf = AllocUTF16String__19CB3MenuStringBufferFi(&D_01E90438, n);
         func_003D0960(buf, n, t1, false);
         self->field_C = scene->ConstructObject(layer, self->field_14);
-        func_003D0710(self->field_C, CGtV2d(0.0f, 0.0f), CGtV2d(0.5f, 0.5f), mgr->field_110, D_01ECD9FC.value, 1, 0,
-                      D_00665ED0.pFont, 42.0f, 3.402823466e+38f, buf, 0);
+        b3host::Seq{buf, D_00665ED0.pFont, D_01ECD9FC.value, mgr->field_110, CGtV2d(0.5f, 0.5f), CGtV2d(0.0f, 0.0f), self->field_C}([&](auto&& b3o0_10, auto&& b3o0_7, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), 1, 0, static_cast<decltype(b3o0_7)&&>(b3o0_7), 42.0f, 3.402823466e+38f, static_cast<decltype(b3o0_10)&&>(b3o0_10), 0); });
     }
     const unsigned short * t2 = D_01ECD9F8.value;
     if (t2 != 0) {
@@ -93,8 +92,7 @@ extern "C" bool Prepare__25CB3EventFinishedComponentFv(UnkStruct_003B8C70 * self
         buf = AllocUTF16String__19CB3MenuStringBufferFi(&D_01E90438, n);
         func_003D0960(buf, n, t2, false);
         self->field_10 = scene->ConstructObject(layer, self->field_14);
-        func_003D0710(self->field_10, CGtV2d(0.0f, 22.0f), CGtV2d(0.5f, 0.0f), D_004CA250, D_01ECD9FC.value, 1, 0,
-                      D_00665ED0.pFont, 28.0f, 3.402823466e+38f, buf, 0);
+        b3host::Seq{buf, D_00665ED0.pFont, D_01ECD9FC.value, D_004CA250, CGtV2d(0.5f, 0.0f), CGtV2d(0.0f, 22.0f), self->field_10}([&](auto&& b3o1_10, auto&& b3o1_7, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), 1, 0, static_cast<decltype(b3o1_7)&&>(b3o1_7), 28.0f, 3.402823466e+38f, static_cast<decltype(b3o1_10)&&>(b3o1_10), 0); });
     }
     return true;
 }
@@ -105,15 +103,16 @@ using namespace b3gen_func_003B8C70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003B8C70(b3host::gp<void> a0) { return Prepare__25CB3EventFinishedComponentFv(a0.cast<UnkStruct_003B8C70>()); }
 static const bool b3reg_0_003B8C70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003B8C70 *) -> decltype(Prepare__25CB3EventFinishedComponentFv(std::declval<UnkStruct_003B8C70 *>()))>(&Prepare__25CB3EventFinishedComponentFv)), 0x003B8C70u);   // native2: callback address
+std::uint64_t b3direct_003B8C70(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__25CB3EventFinishedComponentFv(a0.cast<UnkStruct_003B8C70>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::call_guest<decltype(ConstructChild())>(0x001D5D60u, b3host::ptr_arg(this)); }   // ConstructChild__10CGt2dFrameFv
-inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::call_guest<decltype(SetIdentity())>(0x001D5DC0u, b3host::ptr_arg(this)); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
+inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::guest_fn<decltype(ConstructChild())(decltype(this)), 0x001D5D60u>::call(this); }   // ConstructChild__10CGt2dFrameFv
+inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::guest_fn<decltype(SetIdentity())(decltype(this)), 0x001D5DC0u>::call(this); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003B8C70[] = {
-    B3_NATIVE_ROW("Prepare__25CB3EventFinishedComponentFv", 0x003B8C70u, 524u, b3gen_003B8C70, matched),
+    B3_NATIVE_ROW_D("Prepare__25CB3EventFinishedComponentFv", 0x003B8C70u, 524u, b3gen_003B8C70, matched, b3direct_003B8C70, "P:I"),
 };

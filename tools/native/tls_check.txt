@@ -1,0 +1,53 @@
+# tls_check.txt -- every thread_local of the program and what it is when guest threads are fibers (fibersd; read by
+# tools/native/tls_check.sh in make test). One line: <file> <name> <kind> -- <why>
+#   guest      the running guest thread's state: a b3host/fiber_tls.h slot carries it across a switch
+#   switch     set by the switch itself (platform_threads.cpp)
+#   transient  set and used inside one call that never switches guest threads (a reentrancy guard, a single step)
+#   host       the host thread's own, never a guest thread's (renderer, loaders, workers, the game thread as a host thread)
+#   tool       a build or mode that has no guest threads (a fit, a test)
+# Generated code (gen/) may have none: guest code's state is guest memory or one of the above.
+include/b3host/call.h t_chain guest -- native call chain (fiber_tls.cpp native_chain)
+include/b3host/call.h t_depth guest -- native call chain (fiber_tls.cpp native_chain)
+include/b3host/call.h t_incoming guest -- incoming argument registers (fiber_tls.cpp incoming)
+include/b3host/call.h t_lazy guest -- incoming argument registers (fiber_tls.cpp incoming)
+include/b3host/call.h t_bounce guest -- open ptr_arg windows (fiber_tls.cpp bounce)
+include/b3host/call.h t_bounce_n guest -- open ptr_arg windows (fiber_tls.cpp bounce)
+include/b3host/call.h t_window_calls guest -- open ptr_arg windows (fiber_tls.cpp bounce)
+include/b3host/eeasm.h s guest -- b3asm::state(), the register file (fiber_tls.cpp b3asm_state)
+include/b3host/hook_route.h t_route_taken guest -- fiber_tls.cpp small
+include/b3host/host.h t_last_foreign guest -- crash report (fiber_tls.cpp small)
+include/b3host/host.h t_any_foreign guest -- crash report (fiber_tls.cpp small)
+include/b3libm/ps2_core.h cost guest -- b3libm's exact cost (fiber_tls.cpp small)
+include/b3libm/ps2_core.h block_hits tool -- B3LIBM_TRACE_BLOCKS: the cost fit only
+include/b3report/thread_name.h t_named guest -- the crash report's thread name, "guest N" (fiber_tls.cpp small)
+include/b3report/uncaught.h inside transient -- terminate handler reentrancy
+src/b3host/host.cpp r host -- thread_stack(): the host thread's own stack (a fiber's is t_fiber_stack)
+src/b3host/host.cpp known host -- thread_stack(): the host thread's own stack
+src/b3host/host.cpp t_fiber_stack guest -- a fiber's stack range (host.cpp stack_range)
+src/b3host/host.cpp t_arena guest -- the ptr_arg windows' arena (host.cpp bounce_arena)
+src/b3host/host.cpp t_wr_addr transient -- B3_WATCH_WRITE: one store's fault and single step
+src/b3host/host.cpp t_ww_rearm transient -- B3_WATCH_WRITE: one store's fault and single step
+src/b3host/host.cpp t_rw_rearm transient -- B3_WATCH_RW: the pages one access opened, closed after its single step
+src/b3host/host.cpp t_rw_nrearm transient -- B3_WATCH_RW: how many of them
+src/b3host/host.cpp t_ww_hit transient -- B3_WATCH_WRITE: one store's fault and single step
+src/b3host/vubind.cpp t_pending transient -- between enter() and leave()
+src/b3host/vubind.cpp t guest -- vubind::trace() (vubind.cpp vubind_trace)
+src/b3asset/hdpack.cpp t_compress host -- HD texture decoding scopes (renderer, loaders)
+src/b3asset/hdpack.cpp t_no_hook host -- HD prefetch threads
+src/b3asset/hdpack.cpp t_rows host -- HD decode threads
+src/b3asset/hdpack.cpp t_apply_depth host -- HdTextures::apply nesting on a renderer / loader / worker thread (loadcache)
+src/b3asset/xboxtex.cpp buf transient -- a name formatted and used at once
+src/b3gfx/b3gfx_sdl.cpp t_sd host -- renderer
+src/b3replay/trafficfade.cpp g_memo host -- renderer's traffic fade memo
+src/native/platform_threads.cpp t_ctx switch -- the running guest thread's context
+src/native/script_mods.cpp g_running guest -- the running script (script_mods.cpp script_running)
+src/native/script_mods.cpp g_thread guest -- the running guest thread as a number (script_mods.cpp script_thread)
+src/native/fiber.cpp t_main host -- the host thread's own context
+src/native/fiber.cpp t_prev transient -- ASan builds: the context a switch came from
+src/native/fiber.cpp t_running switch -- the running context (guard_label: the crash report names a guest thread's overflow), set by fiber::switch_to
+tools/native/crash_report.h inside transient -- terminate handler reentrancy
+tools/native/crash_report.h alt host -- the host thread's sigaltstack
+tools/native/native_fallback.h t guest -- the fallback's minis (native_fallback.h fallback_minis)
+tools/native/traffic_cars.h asking transient -- disc lookup reentrancy
+src/native/port_map.cpp t_abort host -- the HostMapping worker thread's stop flag (set and read on that host thread)
+tools/native/online_box_guard.h d guest -- PortBox: online_ui's own box / sound calls (online_box_guard.h portbox_depth slot)

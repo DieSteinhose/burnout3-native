@@ -59,5 +59,7 @@ extern "C" void func_003959E0()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00395920(b3host::gp<void> self, int a0) { return self.cast<CB3StageLogic>()->AssignStartPositionIndex(a0); }
+std::uint64_t b3direct_00395920(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3StageLogic>()->AssignStartPositionIndex(a0))); }
 void b3gen_003959E0() { func_003959E0(); }
 static const bool b3reg_0_003959E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003959E0())>(&func_003959E0)), 0x003959E0u);   // native2: callback address
+void b3direct_003959E0() { func_003959E0(); }

@@ -17,6 +17,7 @@
 #include "b3asset/coronashade.h"
 #include "hud.h"
 #include "b3mod/overlay_record.h"   // sdk2b: the code mods' overlay record (header only)
+#include "revengecam.h"   // takedowncam: the AI lanes' type (pure header)
 
 namespace b3replay {
 
@@ -69,6 +70,28 @@ struct CoronaTables {
     bool operator==(const CoronaTables&) const = default;
 };
 
+// allocs (P3, the render-thread profile): a vehicle's driver name, shared by its copies -- the window copies every
+// vehicle of the shown tick each displayed frame (frame_at), and a name of more than 7 UTF-16 units allocated at every
+// copy (2.5 % of the render thread in a race). Read as the std::u16string it holds; set from one.
+class SharedName {
+public:
+    SharedName() = default;
+    SharedName(std::u16string s) { set(std::move(s)); }   // (implicit: as the std::u16string it replaces)
+    SharedName& operator=(std::u16string s) { set(std::move(s)); return *this; }
+    const std::u16string& str() const {
+        static const std::u16string none;
+        return p_ ? *p_ : none;
+    }
+    operator const std::u16string&() const { return str(); }
+    bool empty() const { return !p_; }
+    std::u16string::const_iterator begin() const { return str().begin(); }
+    std::u16string::const_iterator end() const { return str().end(); }
+    bool operator==(const SharedName& o) const { return str() == o.str(); }
+private:
+    void set(std::u16string s) { p_ = s.empty() ? nullptr : std::make_shared<const std::u16string>(std::move(s)); }
+    std::shared_ptr<const std::u16string> p_;
+};
+
 struct Vehicle {
     std::uint32_t id = 0;        // guest address of the object: identity across ticks
     std::uint32_t data = 0;      // guest address of its CB3VehicleData (model identity, see Capture::models)
@@ -79,10 +102,15 @@ struct Vehicle {
     std::int8_t player = -1;     // carpaint: a local player's race car (CB3PlayerCar::Construct: +0x1914 = 0, +0x27C0 = the
                                  // player, 0 / 1), else -1 (AI, network cars, traffic)
     std::uint8_t lit = 0;        // +0x58 & 0xFC (light bits)
+    std::int8_t net_sim = -1;    // remotediag: a network car the game simulates (+0x1A90: 1, else 0); -1 not a network car / not captured
+    std::int8_t net_crash = -1;  // extrapcap: a network car's last record says its sender's car is crashing (+0x1A14: 1, else 0);
+                                 // -1 not a network car or not captured
+    bool network = false;        // rivalpaints: a network player's race car (its vtable +0x1910 CB3NetworkCar's, 0x004DDDF0;
+                                 // B3World's constructor func_004D45E0): its paint is its player's choice
     // options3 (DRIVER LABELS, driverlabels.h): a race car's driver name, +0x1974 (UTF-16, 16 units: the world's
     // Prepare copies the profile's, the AI's from the string table 0x311 + its index, a network player's [C B3World
     // 0x19A950]; the capture's race car grab [+0x18E0, +0x19A0) holds it); empty for others
-    std::u16string name;
+    SharedName name;             // (allocs: shared by the vehicle's copies)
     Mat34 main;                  // EssentialParams +0x00 (wheels and payload use it)
     Mat34 body;                  // the body / panels' matrix: tilt rotations (+0x44..+0x50) x main
     bool parts = false;          // VehicleParams captured (race cars, crashed vehicles)
@@ -199,6 +227,10 @@ struct Vehicle {
         float sort = 0;          // RenderRaceCars' sort key (descending: far cars draw first)
         bool submit2 = false;    // split2: the same decisions for view 2 (Draw(1), RenderRaceCars(1, 1))
         float sort2 = 0;
+        std::int8_t category = -1;   // tcfix: a traffic vehicle's +0x173 (ETrafficVehicleCategories), -1 others
+        std::uint8_t flags = 0;      // tcfix: its +0x174 (4 / 8: the special vehicles)
+        bool hazard = false;         // tcfix (drawn only, the view's copy): its hazard lights lit this frame (no indicator lamps:
+                                     // the tail and head lamps blink in the indicators' colour)
     } corona;
     std::shared_ptr<const CoronaTables> corona_tables;   // its vehicle data's tables (nullptr: not captured)
 };
@@ -365,6 +397,22 @@ struct Camera {
     // options3 (crashhold.h): the share of the player's own crash cameras (the camera manager's slots 6 / 7) this tick,
     // in step with the game's blends as `chase`; 0 when the camera manager is not captured
     float crash = 0.0f;
+    // rainwipe: the share of the game's bumper camera (the camera manager's offset behaviour kBumperSlot, capture.cpp) this
+    // tick, in step with its blends as `chase`; 0 when the camera manager is not captured (the bumper view)
+    float bumper = 0.0f;
+    // takedowncam (the blue marker): the share of the game's takedown camera (the camera manager's slot 1, a signature
+    // takedown's too) this tick, in step with its blends as `chase`; 0 when not captured. The world-anchored HUD markers
+    // fade out by it (decided: no marker in takedown mode); TAKEDOWN CAMERA Revenge's camera sets it 1
+    float takedown = 0.0f;
+};
+
+// seamless (seamstart.h): the attributes of the game's chase camera for the player's car (CB3BehaviourRaceCarFollow +0x8 ->
+// its CB3CameraAttribsCar block): the eye from the point it follows (camera axes), that point (car axes), the pitch's and
+// the yaw's spring, the downward tilt (radians). `on`: captured this tick
+struct ChaseSpec {
+    bool on = false;
+    float pos[3] = {}, target[3] = {}, spring[2] = {};
+    float tilt = 0.0f;
 };
 
 // A prop off its placement: an entry of the prop manager's dynamic list (0x64A854 +0x1C, CB3Prop {u16 placement, u8
@@ -491,6 +539,10 @@ struct PostIn {
     float now = 0;               // D_004F50A0
     float world_clock = 0;       // D_00522680 (gWorld + 0x20)
     bool split_crash = false;    // CB3World::Render skips the directional blur: Is2PlayerSplitScreen && IsCrashMode && !logic 0xAC
+    // issue #17: CB3EffectsManager D_01D9D200's own fade (a11y.h effects_fade): +0x0 time, +0x4 duration, +0x8 state
+    bool fade_valid = false;
+    float fade_time = 0, fade_duration = 0;
+    std::int32_t fade_state = 0;
     // what CB3World::Render draws this tick (decided from the above; -1 = not decidable: a capture before post1)
     int choice = -1;             // 0 neither, 1 directional, 2 radial
     int branch = -1;             // UpdateCamera's path: 0 returned 0, 1 crash pulse, 2 motion
@@ -501,6 +553,9 @@ struct PostIn {
 struct View2In {
     bool valid = false;
     Camera cam;
+    // takedowncam: player 2's chase share (Camera::chase's, from its camera manager; 1 not captured) -- read by the
+    // takedown camera only (cam.chase stays 1 for view 2, as the drawn-only chase offsets have always taken it)
+    float chase = 1.0f;
     // split1 (§29.5): streamed track 1 (gWorld+0x12A514), the units CB3World::Render(1) draws player 2's view from, as
     // Tick's track fields hold track 0's; track_valid only when the capture holds it (split1 captures)
     bool track_valid = false;
@@ -574,6 +629,7 @@ struct Tick {
     bool split = false;          // gsoff1: Is2PlayerSplitScreen (*0x51BA88 == 0x51AEC0): two views, view2 player 2's
     View2In view2;
     bool view1_snap = false;     // split2: the capture's copy of view 1's per-vehicle results is this poll's (Vehicle::v1_*)
+    ChaseSpec chase_spec;        // seamless (seamstart.h)
     SunCam sun;                  // water1 (§21): the sun corona's camera inputs
     RadialBlurIn blur;           // water1 (§21): the boost radial blur's parameters
     PostIn post;                 // post1 (§25): the bloom and the directional blur, the blur choice
@@ -646,12 +702,26 @@ struct Tick {
     bool host_hold = false;                              // autosave1: the display holds the previous tick's picture (hud.h kHostHoldBase)
     std::uint8_t skip_hint = 0;                          // mac5: the video skip hint's opacity (hud.h kHostSkipBase; 0 hidden)
     HostRaceTime race_time;                              // todrace: the race's DAY / NIGHT and the track page's label (hud.h)
+    HostRecordsBoard records_board;                      // records3: the RECORDS page's board label (hud.h)
+    HostAchievement achievement;                         // records5: the achievement popup (hud.h)
+    std::string fe_track;                                // trackroom: TRACK SHOWROOM's route for SELECT CAR ("" the garage)
+    std::uint64_t fe_track_stage = 0;                    // ... and the race's stage id in its GAMEDATA.BGD
+    bool fe_loading = false;                             // seamless: the game's loading screen up (with TRACK SHOWROOM on)
+    // perfprefetch: with TRACK SHOWROOM off, the chosen track's route for the race-start prefetch alone (fe_track stays "")
+    std::string fe_prefetch;
+    bool fe_prefetch_loading = false;
     HostPaintSel paint_sel;                              // paintsel: the PAINT prompt on SELECT CAR (hud.h)
     std::shared_ptr<const HostCarousel> carousel;        // paint3: the carousel slots whose model is not their picture's (hud.h)
     std::uint8_t replay = 0;                             // replayview: the race replay's state (hud.h host_replay_decode)
     HostElimTimer elim_timer;                            // elim1: TIMED ELIMINATION's countdown (hud.h)
     HostGear gear;                                       // gearbox: the manual gearbox's gear (hud.h)
     HostHealth health;                                   // gh37: the players' health (hud.h; HEADLIGHT DAMAGE)
+    HostTakedown takedown;                               // takedowncam: the players' takedown camera managers (hud.h)
+    // takedowncam: the route's AI lane network (native_play's 'HTN1' at kHostLanesBase, only with TAKEDOWN CAMERA Revenge;
+    // decoded once per record, shared by the ticks; null none)
+    std::shared_ptr<const revenge::Lanes> lanes;
+    HostFriendDots friend_dots;                          // online3: FRIENDS' status dots (hud.h)
+    std::string online_wait;                             // online waits: the corner indicator's text (hud.h 'HWT1'), "" none
     std::shared_ptr<const b3live::MenuRecord> menu;      // mac5: the game's menus on screen, for the mouse (null: none captured)
     std::shared_ptr<const b3mod::OverlayList> mod_overlay;   // sdk2b: the code mods' 2D (codemod.h 'HMO1'; null: none captured)
     // menu1 (§22): the front end's car (CB3World::RenderFrontEnd's, FECAR events): its guest address, 0 none; the
@@ -675,6 +745,19 @@ struct Tick {
     // the view jumps, a TV point placed again, another car or angle, so a frame never blends across it)
     // half_w / half_h: the view window to zoom from: the game's chase camera's last (not its crash camera's narrower one)
     struct ReplayCamTick { bool on = false; std::uint32_t cut = 0; float eye[3] = {}, look[3] = {}; float zoom = 1.0f, half_w = 0, half_h = 0; } replay_cam;
+    // takedowncam (takedowncam.h): each view's Revenge takedown camera at this tick. on: the view drawn from `m` (rows right,
+    // up, at, pos), `fov` degrees wide (horizontal, as Camera::fov); cut: changes where the view jumps (no blend across it);
+    // flash: the additive full-screen colour flash_rgb x flash (0..1); wash: the revenge wash's share; freeze_poll: Revenge's
+    // simulation pause -- the drawn frame held at that poll's tick (0 none). Renderer only: not compared, not captured
+    struct TakedownCamTick {
+        bool on = false;
+        std::uint32_t cut = 0;
+        float m[4][3] = {};
+        float fov = 0;
+        float flash = 0, flash_rgb[3] = {};
+        float wash = 0;
+        std::uint32_t freeze_poll = 0;
+    } takedown_cam[2];
     // camroll1 (orbitcam.h ChaseRoll): each view's chase camera roll at this tick (degrees, the chase share applied;
     // 0 with CAMERA ROLL off)
     float race_roll[2] = {0.0f, 0.0f};
@@ -754,6 +837,9 @@ struct Capture {
     // HUD (hud1): the decoder and its textures (guest rasters decoded from the image on first use)
     HudDecoder hud;
     std::shared_ptr<const HudFrame> hud_last;
+    std::uint32_t hud_route_size_ = 0;   // readfix (N16): the route the HUD textures were last kept for
+    int hud_route_units_ = 0;
+    bool hud_keep_all_ = false;   // (read2 note: Capture::load decodes the whole file before any tick is drawn: none let go)
     std::shared_ptr<const HostSettings> host_settings_last;   // settings1
     std::shared_ptr<const HostFonts> host_fonts_last;         // mac5
     std::shared_ptr<const b3live::MenuRecord> menu_last;      // mac5

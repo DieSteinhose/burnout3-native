@@ -3,7 +3,9 @@
 # "Burnout 3 Native.app" in a .dmg (SDL3 inside the app, ad-hoc signed, not notarized), then the package's smoke test
 # without game data: the image opened and the app copied out of it, its signature verified, the launcher's screenshot
 # checks (offscreen, every walk check PASS, SDL3 loaded from inside the app), otool (no Homebrew path), the privacy
-# scan. The strict race from the app's own native_play needs a disc and runs on a maintainer's Mac
+# scan. Without game data the job cannot train the PGO profile, so it builds with NO_PGO=1 (ThinLTO only); the release
+# .dmg is built on a Mac with the profile (PGO_TRAIN=1 or PGO_DIR, docs/pgo.md). The strict race from the app's own
+# native_play needs a disc and runs on a maintainer's Mac
 # (B3_GAME_DIR=<disc> SAVES=<card> SMOKE=1 tools/release/package_mac.sh; docs/mac.md section 10).
 # Not on every push (the build takes most of an hour): run it by hand (gh workflow run release-mac.yml) or push a v* tag.
 name: Release (macOS)
@@ -39,7 +41,7 @@ jobs:
           echo "SDL3 $(pkg-config --modversion sdl3)"
           tools/release/version_info.sh --print
       - name: Package and smoke test
-        run: SMOKE=1 JOBS="$(sysctl -n hw.ncpu)" tools/release/package_mac.sh
+        run: NO_PGO=1 SMOKE=1 JOBS="$(sysctl -n hw.ncpu)" tools/release/package_mac.sh
       - name: Upload the disk image
         uses: actions/upload-artifact@v4
         with:

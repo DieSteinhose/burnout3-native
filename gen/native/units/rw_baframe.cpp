@@ -299,30 +299,38 @@ using namespace b3gen_rw_baframe;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001E4330(int a0) { return RwFrameSetStaticPluginsSize(a0); }
 static const bool b3reg_0_001E4330 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(RwFrameSetStaticPluginsSize(std::declval<int>()))>(&RwFrameSetStaticPluginsSize)), 0x001E4330u);   // native2: callback address
+std::uint64_t b3direct_001E4330(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(RwFrameSetStaticPluginsSize(a0))); }
 b3host::gp<void> b3gen_001E4518(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwFrameOpen(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001E4518 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwFrameOpen(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwFrameOpen)), 0x001E4518u);   // native2: callback address
+const void* b3direct_001E4518(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwFrameOpen(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001E44B0(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwFrameClose(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001E44B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwFrameClose(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwFrameClose)), 0x001E44B0u);   // native2: callback address
+const void* b3direct_001E44B0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwFrameClose(a0.cast<void>(), a1, a2)); }
 void b3gen_001E3690(b3host::gp<void> a0) { _rwFrameInit(a0.cast<UnkStruct_RwFrameView>()); }
 static const bool b3reg_0_001E3690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwFrameView *) -> decltype(_rwFrameInit(std::declval<UnkStruct_RwFrameView *>()))>(&_rwFrameInit)), 0x001E3690u);   // native2: callback address
+void b3direct_001E3690(const void* a0_d) { b3host::hp a0{a0_d}; _rwFrameInit(a0.cast<UnkStruct_RwFrameView>()); }
 b3host::gp<void> b3gen_001E4040() { return b3host::gp<void>(RwFrameCreate()); }
 static const bool b3reg_0_001E4040 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwFrameCreate())>(&RwFrameCreate)), 0x001E4040u);   // native2: callback address
+const void* b3direct_001E4040() { return b3host::hptr(RwFrameCreate()); }
 b3host::gp<void> b3gen_001E3FD0(b3host::gp<void> a0) { return b3host::gp<void>(RwFrameUpdateObjects(a0.cast<UnkStruct_RwFrameView>())); }
 static const bool b3reg_0_001E3FD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwFrameView *) -> decltype(RwFrameUpdateObjects(std::declval<UnkStruct_RwFrameView *>()))>(&RwFrameUpdateObjects)), 0x001E3FD0u);   // native2: callback address
+const void* b3direct_001E3FD0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(RwFrameUpdateObjects(a0.cast<UnkStruct_RwFrameView>())); }
 b3host::gp<void> b3gen_001E3F90(b3host::gp<void> a0) { return b3host::gp<void>(RwFrameGetLTM(a0.cast<UnkStruct_RwFrameView>())); }
 static const bool b3reg_0_001E3F90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwFrameView *) -> decltype(RwFrameGetLTM(std::declval<UnkStruct_RwFrameView *>()))>(&RwFrameGetLTM)), 0x001E3F90u);   // native2: callback address
+const void* b3direct_001E3F90(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(RwFrameGetLTM(a0.cast<UnkStruct_RwFrameView>())); }
 int b3gen_001E4170(b3host::gp<void> a0) { return RwFrameDestroy(a0.cast<UnkStruct_RwFrameView>()); }
 static const bool b3reg_0_001E4170 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwFrameView *) -> decltype(RwFrameDestroy(std::declval<UnkStruct_RwFrameView *>()))>(&RwFrameDestroy)), 0x001E4170u);   // native2: callback address
+std::uint64_t b3direct_001E4170(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwFrameDestroy(a0.cast<UnkStruct_RwFrameView>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_baframe[] = {
-    B3_NATIVE_ROW("RwFrameSetStaticPluginsSize", 0x001E4330u, 48u, b3gen_001E4330, rw),
-    B3_NATIVE_ROW("_rwFrameOpen", 0x001E4518u, 136u, b3gen_001E4518, rw),
-    B3_NATIVE_ROW("_rwFrameClose", 0x001E44B0u, 104u, b3gen_001E44B0, rw),
-    B3_NATIVE_ROW("_rwFrameInit", 0x001E3690u, 216u, b3gen_001E3690, rw),
-    B3_NATIVE_ROW("RwFrameCreate", 0x001E4040u, 88u, b3gen_001E4040, rw),
-    B3_NATIVE_ROW("RwFrameUpdateObjects", 0x001E3FD0u, 92u, b3gen_001E3FD0, rw),
-    B3_NATIVE_ROW("RwFrameGetLTM", 0x001E3F90u, 64u, b3gen_001E3F90, rw),
-    B3_NATIVE_ROW("RwFrameDestroy", 0x001E4170u, 192u, b3gen_001E4170, rw),
+    B3_NATIVE_ROW_D("RwFrameSetStaticPluginsSize", 0x001E4330u, 48u, b3gen_001E4330, rw, b3direct_001E4330, "I:I"),
+    B3_NATIVE_ROW_D("_rwFrameOpen", 0x001E4518u, 136u, b3gen_001E4518, rw, b3direct_001E4518, "GII:P"),
+    B3_NATIVE_ROW_D("_rwFrameClose", 0x001E44B0u, 104u, b3gen_001E44B0, rw, b3direct_001E44B0, "GII:P"),
+    B3_NATIVE_ROW_D("_rwFrameInit", 0x001E3690u, 216u, b3gen_001E3690, rw, b3direct_001E3690, "G:V"),
+    B3_NATIVE_ROW_D("RwFrameCreate", 0x001E4040u, 88u, b3gen_001E4040, rw, b3direct_001E4040, ":P"),
+    B3_NATIVE_ROW_D("RwFrameUpdateObjects", 0x001E3FD0u, 92u, b3gen_001E3FD0, rw, b3direct_001E3FD0, "G:P"),
+    B3_NATIVE_ROW_D("RwFrameGetLTM", 0x001E3F90u, 64u, b3gen_001E3F90, rw, b3direct_001E3F90, "G:P"),
+    B3_NATIVE_ROW_D("RwFrameDestroy", 0x001E4170u, 192u, b3gen_001E4170, rw, b3direct_001E4170, "G:I"),
 };

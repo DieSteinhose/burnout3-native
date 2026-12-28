@@ -12,6 +12,11 @@
 #include "photohud.h"
 #include "skiphint.h"
 #include "speedrunpanel.h"
+#include "gameface.h"   // photolang
+#include "hud_words.h"   // photolang
+#include "nativepad.h"
+#include <SDL3/SDL.h>
+#include <cstdlib>
 #include "test.h"
 
 using namespace b3replay;
@@ -180,6 +185,95 @@ TEST(hd_texture_creation_failure_falls_back_to_the_original) {
     const b3gfx::TextureId ok = dev.create_texture_hd({{64, 64, px.data()}}, {{32, 32, px.data()}});
     CHECK(ok != b3gfx::kNone && dev.pairs == 1 && dev.made_w.size() == 3);
     CHECK(dev.create_texture_hd({{128, 128, px.data()}}, {}) == b3gfx::kNone);   // no original: none, as before
+}
+
+// online: a paste (Ctrl+V) into the game's keyboard types the clipboard's printable text (an invite code copied from a
+// chat), only while the keyboard is up
+TEST(paste_into_keyboard) {
+    CHECK(NativePad::paste_text("  82P1-Z1QX-Q1GB\r\n") == "82P1-Z1QX-Q1GB");
+    CHECK(NativePad::paste_text("a\tb\x01\xC3\xA9" "c") == "a bc");
+    CHECK(NativePad::paste_text("") == "");
+    setenv("SDL_VIDEODRIVER", "offscreen", 1);
+    if (!SDL_Init(SDL_INIT_VIDEO)) { t::skip("no SDL video (offscreen driver)"); return; }
+    if (!SDL_SetClipboardText("82P1-Z1QX-Q1GB-90VA\n")) { t::skip("no clipboard on this driver"); SDL_Quit(); return; }
+    NativePad& p = NativePad::instance();
+    p.enable();
+    SDL_Event e{};
+    e.type = SDL_EVENT_KEY_DOWN;
+    e.key.scancode = SDL_SCANCODE_V;
+    e.key.mod = SDL_KMOD_LCTRL;
+    char buf[64];
+    p.set_text_mode(false);
+    p.handle(e);
+    CHECK(p.take_text(buf, sizeof buf) == 0);   // (no keyboard up: nothing typed)
+    p.set_text_mode(true);
+    CHECK(p.handle(e));
+    const int n = p.take_text(buf, sizeof buf);
+    CHECK(std::string(buf, n > 0 ? n : 0) == "82P1-Z1QX-Q1GB-90VA");
+    e.key.scancode = SDL_SCANCODE_INSERT;
+    e.key.mod = SDL_KMOD_LSHIFT;
+    CHECK(p.handle(e));
+    CHECK(p.take_text(buf, sizeof buf) == 19);
+    p.set_text_mode(false);
+    // the waiting room's COPY CODE: the text set from the game's thread, put on the clipboard at the window's next frame
+    p.set_clipboard("GH8W-EZAW");
+    p.poll_gamepads();
+    char* got = SDL_GetClipboardText();
+    CHECK(got && std::string(got) == "GH8W-EZAW");
+    SDL_free(got);
+    SDL_Quit();
+}
+
+// photolang: the window's own words in a language -- the notice, the speedrun panel's labels, SKIP -- with Japanese in the
+// game's font (gameface.h): English as always when no language is asked; a European language with its accents in the
+// stroke font; Japanese drawn with the font when it has the letters, else in English (never an empty box)
+GameFace stand_in(const std::string& text) {
+    GameFace f;
+    f.img_w = f.img_h = 16;
+    f.rgba.assign(16 * 16 * 4, 255);
+    f.scale_x = f.scale_y = 1;
+    for (char16_t c : face_u16(text + "0123456789:+-/. ")) {
+        if (f.exact(c)) continue;
+        GameFace::Glyph g;
+        g.code = c;
+        g.u0 = 2, g.v0 = 2, g.u1 = 12, g.v1 = 12, g.w = 10, g.h = 12, g.advance = 11;
+        f.glyphs.push_back(g);
+    }
+    f.line = 12;
+    f.serial = 7;
+    return f;
+}
+
+TEST(window_words_in_every_language) {
+    // the notice: a Japanese line with the font drawn with it; without it, nothing is left of it (live.cpp notice_line
+    // gives the English line then), so the picture with the font has ink where the other has none
+    const std::string ja = "\xE3\x82\xBB\xE3\x83\xBC\xE3\x83\x95\xE3\x83\xA2\xE3\x83\xBC\xE3\x83\x89";   // セーフモード
+    const GameFace face = stand_in(ja + hud_word(HudWord::kBestLap, "JA") + hud_word(HudWord::kLap, "JA") + hud_word(HudWord::kTime, "JA") +
+                                   hud_word(HudWord::kFinish, "JA") + hud_word(HudWord::kNewBest, "JA") + hud_word(HudWord::kBest, "JA") +
+                                   hud_word(HudWord::kSkip, "JA"));
+    int w1 = 0, h1 = 0, w2 = 0, h2 = 0;
+    std::vector<std::uint8_t> a, b, en1, en2;
+    Notice::picture({ja}, 720, w1, h1, a, Notice::Style::kBanner, Notice::Tone::kNeutral, &face);
+    Notice::picture({ja}, 720, w2, h2, b);
+    CHECK(w1 > w2 && a != b);
+    Notice::picture({"SAFE MODE", "CHANGE THEM IN SETTINGS"}, 720, w1, h1, en1);   // English: the face changes nothing
+    Notice::picture({"SAFE MODE", "CHANGE THEM IN SETTINGS"}, 720, w2, h2, en2, Notice::Style::kBanner, Notice::Tone::kNeutral, &face);
+    CHECK(en1 == en2 && w1 == w2);
+    // the speedrun panel: English's box as always; German's wider (BESTE RUNDE); Japanese with the font, and without it English
+    const std::vector<speedrun::Row> rows{{"LAP 2", "0:41.20", speedrun::Row::kWhite}, {"BEST LAP", "0:40.02", speedrun::Row::kGold}};
+    const auto en = SpeedrunPanel::box(1280, 720, rows), en_lang = SpeedrunPanel::box(1280, 720, rows, "");
+    CHECK(en == en_lang);
+    CHECK(SpeedrunPanel::box(1280, 720, rows, "GE")[2] > en[2]);
+    CHECK(SpeedrunPanel::box(1280, 720, rows, "JA") == en);   // (no font: the English words)
+    CHECK(SpeedrunPanel::box(1280, 720, rows, "JA", &face) != en);
+    // SKIP: the same
+    SkipHint::picture(PromptDevice::kKeyboard, 720, w1, h1, en1);
+    SkipHint::picture(PromptDevice::kKeyboard, 720, w2, h2, en2, "JA");
+    CHECK(en1 == en2 && w1 == w2);
+    SkipHint::picture(PromptDevice::kKeyboard, 720, w2, h2, a, "JA", &face);
+    CHECK(a != en1);
+    SkipHint::picture(PromptDevice::kKeyboard, 720, w2, h2, b, "GE");
+    CHECK(w2 > w1);   // (ÜBERSPRINGEN)
 }
 
 TEST_MAIN("b3replay panels after a track load (Device::resource_epoch)")

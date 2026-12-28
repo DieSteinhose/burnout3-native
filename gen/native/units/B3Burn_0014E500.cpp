@@ -87,9 +87,10 @@ using namespace b3gen_B3Burn_0014E500;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0014E500(b3host::gp<void> self, int a0) { return self.cast<b3gen_B3Burn_0014E500::CB3Burn>()->Prepare(static_cast<EB3BoostBarSize>(a0)); }
+std::uint64_t b3direct_0014E500(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3Burn_0014E500::CB3Burn>()->Prepare(static_cast<EB3BoostBarSize>(a0)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Burn_0014E500[] = {
-    B3_NATIVE_ROW("Prepare__7CB3BurnF15EB3BoostBarSize", 0x0014E500u, 240u, b3gen_0014E500, matched),
+    B3_NATIVE_ROW_D("Prepare__7CB3BurnF15EB3BoostBarSize", 0x0014E500u, 240u, b3gen_0014E500, matched, b3direct_0014E500, "GI:I"),
 };

@@ -108,8 +108,9 @@ using namespace b3gen_vdbUnregister;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021B910(b3host::gp<void> a0, b3host::gp<void> a1) { RemoveEntry__Q27GtComms16CGtCommsDatabaseFPv(a0.cast<UnkStruct_vdb_db>(), a1.cast<void>()); }
 static const bool b3reg_0_0021B910 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_vdb_db *, void *) -> decltype(RemoveEntry__Q27GtComms16CGtCommsDatabaseFPv(std::declval<UnkStruct_vdb_db *>(), std::declval<void *>()))>(&RemoveEntry__Q27GtComms16CGtCommsDatabaseFPv)), 0x0021B910u);   // native2: callback address
+void b3direct_0021B910(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; RemoveEntry__Q27GtComms16CGtCommsDatabaseFPv(a0.cast<UnkStruct_vdb_db>(), a1.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_vdbUnregister::UnkStruct_vdb_db::vfunc_C(b3gen_vdbUnregister::UnkStruct_vdb_entry* p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_this<decltype(vfunc_C(p0))>(this, offsetof(b3gen_vdbUnregister::UnkStruct_vdb_db, b3_vptr), 0xCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xC
+inline auto b3gen_vdbUnregister::UnkStruct_vdb_db::vfunc_C(b3gen_vdbUnregister::UnkStruct_vdb_entry* p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_direct<decltype(vfunc_C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_vdbUnregister::UnkStruct_vdb_db, b3_vptr), 0xCu, p0); }   // T13 virtual, slot 0xC

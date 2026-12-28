@@ -180,7 +180,7 @@ void CB3PhysicsManager::BodyBodyResponse(CB3CollidingPair * p0)
         ps2f depth;
         b3host::GuestLocal<CGtV3d> b3_esc_point; CGtV3d &point = *b3_esc_point; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV3d> b3_esc_normal; CGtV3d &normal = *b3_esc_normal; /* decomp2host T31: escapes into guest memory */
-        p0->field_2C = func_002F0440(&boxA, a->field_204, &boxB, b->field_204, &b->field_70, &depth, &point, &normal);
+        p0->field_2C = b3host::Seq{&normal, &point, &depth, &b->field_70, b->field_204, &boxB, a->field_204, &boxA}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002F0440(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7)); });
         if (p0->field_2C) {
             prm.field_1E4 = 1;
             prm.field_0.field_30.mPos = a->field_204->mPos + normal * depth * 0.5f;
@@ -280,7 +280,7 @@ void CB3PhysicsManager::BodyBodyResponse(CB3CollidingPair * p0)
                     if (cb->field_15C6 != 0 && cb->field_15CC == ca) {
                         dt = ca->field_10CC - *b3host::pcast<ps2f>((b3host::pcast<char>(cb) + 0x13FC));
                     } else {
-                        ps2f t = *b3host::pcast<ps2f>(b3host::split::flat(b3host::guest_address(ca) + 0x1598u, 4, 6, std::size_t(*(b3host::pcast<signed char>(cb) + 0x19AC))));   /* split_arrays: sc.4D8 */
+                        ps2f t = *b3host::pcast<ps2f>(b3host::Seq{std::size_t(*(b3host::pcast<signed char>(cb) + 0x19AC)), b3host::guest_address(ca) + 0x1598u}([&](auto&& b3o1_3, auto&& b3o1_0) -> decltype(auto) { return b3host::split::flat(static_cast<decltype(b3o1_0)&&>(b3o1_0), 4, 6, static_cast<decltype(b3o1_3)&&>(b3o1_3)); }));   /* split_arrays: sc.4D8 */
                         if (t > 0.0f)
                             dt = ca->field_10CC - t;
                     }
@@ -293,8 +293,7 @@ void CB3PhysicsManager::BodyBodyResponse(CB3CollidingPair * p0)
             if (p0->field_28->field_0 == 4 && (p0->field_24->field_C->field_1353 & 0x10) == 0x10)
                 start = false;
             if (start == true)
-                StartRaceCarCrashing__22CB3CrashActionDirectorFP17CB3RaceCarPhysicsiP16CB3CollidingPairP17CB3CrashStartInfo(
-                    D_0055E948, p0->field_24->field_C, p0->field_28->field_C->field_218, p0, pinfo);
+                b3host::Seq{pinfo, p0, p0->field_28->field_C->field_218, p0->field_24->field_C, D_0055E948}([&](auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return StartRaceCarCrashing__22CB3CrashActionDirectorFP17CB3RaceCarPhysicsiP16CB3CollidingPairP17CB3CrashStartInfo(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4)); });
         }
     }
     if (p0->field_24->field_0 == 6) {
@@ -314,16 +313,17 @@ using namespace b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B4BF0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager>()->BodyBodyResponse(a0.cast<CB3CollidingPair>()); }
+void b3direct_001B4BF0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager>()->BodyBodyResponse(a0.cast<CB3CollidingPair>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager::WorldSafeBodyTranslations(b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3CollidingPair* p0, GtMathPs2::CGtV3d* p1, GtMathPs2::CGtV3d* p2) -> decltype(WorldSafeBodyTranslations(p0, p1, p2)) { return b3host::call_guest<decltype(WorldSafeBodyTranslations(p0, p1, p2))>(0x001B3B40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // WorldSafeBodyTranslations__17CB3PhysicsManagerFP16CB3CollidingPairPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d
-inline auto b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3ActiveBody::GetNetworkCollBodyType() const -> decltype(GetNetworkCollBodyType()) { return b3host::call_guest<decltype(GetNetworkCollBodyType())>(0x001BAA30u, b3host::ptr_arg(this)); }   // GetNetworkCollBodyType__13CB3ActiveBodyCFv
-inline auto b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3ActiveBody::GetInteractionTypeAgainst(b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3ActiveBody* p0) const -> decltype(GetInteractionTypeAgainst(p0)) { return b3host::call_guest<decltype(GetInteractionTypeAgainst(p0))>(0x001BA950u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetInteractionTypeAgainst__13CB3ActiveBodyCFP13CB3ActiveBody
+inline auto b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3PhysicsManager::WorldSafeBodyTranslations(b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3CollidingPair* p0, GtMathPs2::CGtV3d* p1, GtMathPs2::CGtV3d* p2) -> decltype(WorldSafeBodyTranslations(p0, p1, p2)) { return b3host::guest_fn<decltype(WorldSafeBodyTranslations(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x001B3B40u>::call(this, p0, p1, p2); }   // WorldSafeBodyTranslations__17CB3PhysicsManagerFP16CB3CollidingPairPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d
+inline auto b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3ActiveBody::GetNetworkCollBodyType() const -> decltype(GetNetworkCollBodyType()) { return b3host::guest_fn<decltype(GetNetworkCollBodyType())(decltype(this)), 0x001BAA30u>::call(this); }   // GetNetworkCollBodyType__13CB3ActiveBodyCFv
+inline auto b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3ActiveBody::GetInteractionTypeAgainst(b3gen_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair::CB3ActiveBody* p0) const -> decltype(GetInteractionTypeAgainst(p0)) { return b3host::guest_fn<decltype(GetInteractionTypeAgainst(p0))(decltype(this), decltype(p0)), 0x001BA950u>::call(this, p0); }   // GetInteractionTypeAgainst__13CB3ActiveBodyCFP13CB3ActiveBody
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair[] = {
-    B3_NATIVE_ROW("BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair", 0x001B4BF0u, 2868u, b3gen_001B4BF0, nonmatching),
+    B3_NATIVE_ROW_D("BodyBodyResponse__17CB3PhysicsManagerFP16CB3CollidingPair", 0x001B4BF0u, 2868u, b3gen_001B4BF0, nonmatching, b3direct_001B4BF0, "GP:V"),
 };

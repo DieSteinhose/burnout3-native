@@ -133,8 +133,9 @@ using namespace b3gen_Update__16CB3SoundListenerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028A450(b3host::gp<void> self) { self.cast<b3gen_Update__16CB3SoundListenerFv::CB3SoundListener>()->Update(); }
+void b3direct_0028A450(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__16CB3SoundListenerFv::CB3SoundListener>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__16CB3SoundListenerFv::UnkStruct_D_0051BA88_1B4::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_this<decltype(vfunc_B8())>(this, offsetof(b3gen_Update__16CB3SoundListenerFv::UnkStruct_D_0051BA88_1B4, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8
+inline auto b3gen_Update__16CB3SoundListenerFv::UnkStruct_D_0051BA88_1B4::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_direct<decltype(vfunc_B8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Update__16CB3SoundListenerFv::UnkStruct_D_0051BA88_1B4, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8

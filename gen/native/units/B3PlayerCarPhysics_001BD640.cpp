@@ -20,17 +20,19 @@ void CB3PlayerCarPhysics::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BD670(b3host::gp<void> self) { self.cast<CB3PlayerCarPhysics>()->Release(); }
+void b3direct_001BD670(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PlayerCarPhysics>()->Release(); }
 void b3gen_001BD640(b3host::gp<void> self) { self.cast<CB3PlayerCarPhysics>()->Destruct(); }
+void b3direct_001BD640(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PlayerCarPhysics>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3AICarPhysics::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x001D2950u, b3host::ptr_arg(this)); }   // Release__15CB3AICarPhysicsFv
-inline auto CB3AICarPhysics::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x001D2940u, b3host::ptr_arg(this)); }   // Destruct__15CB3AICarPhysicsFv
+inline auto CB3AICarPhysics::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x001D2950u>::call(this); }   // Release__15CB3AICarPhysicsFv
+inline auto CB3AICarPhysics::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x001D2940u>::call(this); }   // Destruct__15CB3AICarPhysicsFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCarPhysics_001BD640[] = {
-    B3_NATIVE_ROW("Release__19CB3PlayerCarPhysicsFv", 0x001BD670u, 44u, b3gen_001BD670, matched),
-    B3_NATIVE_ROW("Destruct__19CB3PlayerCarPhysicsFv", 0x001BD640u, 44u, b3gen_001BD640, matched),
+    B3_NATIVE_ROW_D("Release__19CB3PlayerCarPhysicsFv", 0x001BD670u, 44u, b3gen_001BD670, matched, b3direct_001BD670, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__19CB3PlayerCarPhysicsFv", 0x001BD640u, 44u, b3gen_001BD640, matched, b3direct_001BD640, "P:V"),
 };

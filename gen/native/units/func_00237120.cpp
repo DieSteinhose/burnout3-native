@@ -48,9 +48,10 @@ using namespace b3gen_func_00237120;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00237120() { SleepThreadTillVBlank__12CGtThreadMgrFv(); }
 static const bool b3reg_0_00237120 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SleepThreadTillVBlank__12CGtThreadMgrFv())>(&SleepThreadTillVBlank__12CGtThreadMgrFv)), 0x00237120u);   // native2: callback address
+void b3direct_00237120() { SleepThreadTillVBlank__12CGtThreadMgrFv(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00237120[] = {
-    B3_NATIVE_ROW("SleepThreadTillVBlank__12CGtThreadMgrFv", 0x00237120u, 212u, b3gen_00237120, matched),
+    B3_NATIVE_ROW_D("SleepThreadTillVBlank__12CGtThreadMgrFv", 0x00237120u, 212u, b3gen_00237120, matched, b3direct_00237120, ":V"),
 };

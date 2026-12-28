@@ -6,14 +6,16 @@
 #include <cstring>
 
 #include "glyphdraw.h"
+#include "gameface.h"   // photolang
 
 namespace b3replay {
 
 using glyph::Canvas;
 using glyph::Line;
 
-void Notice::show(std::vector<std::string> lines, float hold_s) {
+void Notice::show(std::vector<std::string> lines, float hold_s, const GameFace* face) {
     lines_ = std::move(lines);
+    face_ = face;
     hold_ = hold_s;
     age_ = 0.0f;
     dirty_ = true;
@@ -21,8 +23,8 @@ void Notice::show(std::vector<std::string> lines, float hold_s) {
     tone_ = Tone::kNeutral;
 }
 
-void Notice::show_bubble(std::vector<std::string> lines, Tone tone, float hold_s) {
-    show(std::move(lines), hold_s);
+void Notice::show_bubble(std::vector<std::string> lines, Tone tone, float hold_s, const GameFace* face) {
+    show(std::move(lines), hold_s, face);
     style_ = Style::kBubble;
     tone_ = tone;
 }
@@ -53,6 +55,18 @@ namespace {
 // the others 10.5. saveflow: a bubble is ONE row (it fits the free strip along the window's top edge, above the menus'
 // titles and the race HUD's boxes): after the tone's bar, the heading (a 7.5 cap) and the other parts (6.5) side by
 // side on one baseline, a dot between them.
+// photolang: a line the stroke font cannot draw (a letter past Latin-1: Japanese) drawn with the game's font, when it has
+// every letter of it; any other line in the stroke font, as before
+bool by_face(const GameFace* face, const std::string& line) {
+    if (!face) return false;
+    bool beyond = false;
+    for (char16_t c : face_u16(line)) beyond = beyond || c > 0xFF;
+    return beyond && face_draws(face, line);
+}
+float line_width(const GameFace* face, const std::string& line, float cap, float st) {
+    return by_face(face, line) ? face_width(*face, line, cap) : glyph::text_width(line, cap, st);
+}
+
 struct Layout {
     float s = 1, pad = 0, gap = 0, left = 0;
     bool bubble = false;
@@ -61,7 +75,7 @@ struct Layout {
     int w = 0, h = 0;
 };
 
-Layout layout(const std::vector<std::string>& lines, int window_h, Notice::Style style = Notice::Style::kBanner) {
+Layout layout(const std::vector<std::string>& lines, int window_h, Notice::Style style = Notice::Style::kBanner, const GameFace* face = nullptr) {
     Layout L;
     L.bubble = style == Notice::Style::kBubble;
     L.s = std::max(0.75f, float(window_h) / 720.0f);
@@ -79,7 +93,7 @@ Layout layout(const std::vector<std::string>& lines, int window_h, Notice::Style
             }
             L.caps.push_back(cap);
             L.strokes.push_back(st);
-            L.widths.push_back(glyph::text_width(lines[i], cap, st));
+            L.widths.push_back(line_width(face, lines[i], cap, st));
             L.lefts.push_back(x);
             L.tops.push_back(pad_y + head - cap);   // one baseline
             x += L.widths.back();
@@ -96,7 +110,7 @@ Layout layout(const std::vector<std::string>& lines, int window_h, Notice::Style
         const float st = L.bubble ? std::max(1.0f, (i == 0 ? 1.35f : 1.1f) * L.s) : std::max(1.3f, (i == 0 ? 2.2f : 1.7f) * L.s);
         L.caps.push_back(cap);
         L.strokes.push_back(st);
-        L.widths.push_back(glyph::text_width(lines[i], cap, st));
+        L.widths.push_back(line_width(face, lines[i], cap, st));
         tw = std::max(tw, L.widths.back());
         th += cap + (i ? L.gap : 0.0f);
     }
@@ -157,24 +171,48 @@ float bubble_margin(int window_h) { return std::round(6.0f * std::max(0.75f, flo
 }  // namespace
 
 void Notice::picture(const std::vector<std::string>& lines, int window_h, int& w, int& h, std::vector<std::uint8_t>& rgba, Style style,
-                     Tone tone) {
-    const Layout L = layout(lines, window_h, style);
+                     Tone tone, const GameFace* face) {
+    const Layout L = layout(lines, window_h, style, face);
     w = L.w;
     h = L.h;
     Canvas c(w, h);
     back(c, L, tone);
-    for (std::size_t i = 0; i < lines.size(); ++i) c.strokes(line_strokes(lines, L, i), L.strokes[i], line_colour(L, i, tone));
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        if (by_face(face, lines[i])) {   // photolang: in the game's font
+            const float x = L.bubble ? L.lefts[i] : 0.5f * (float(L.w) - L.widths[i]);
+            face_text(c, *face, lines[i], x, L.tops[i], L.caps[i], line_colour(L, i, tone));
+            continue;
+        }
+        c.strokes(line_strokes(lines, L, i), L.strokes[i], line_colour(L, i, tone));
+    }
     rgba.assign(std::size_t(w) * std::size_t(h) * 4, 0);
     c.store(rgba.data(), w, 0, 0);
 }
 
 const std::vector<std::uint8_t>& Notice::picture_kept(const std::vector<std::string>& lines, int window_h, int& w, int& h) {
     Kept& k = kept_;
+    for (const std::string& l : lines)
+        if (by_face(face_, l)) {   // photolang: a line in the game's font: the whole picture, kept while nothing changes
+            const int look = int(style_) * 8 + int(tone_);
+            if (k.face == face_->serial && k.window_h == window_h && k.look == look && k.lines == lines && !k.rgba.empty()) {
+                w = k.w;
+                h = k.h;
+                return k.rgba;
+            }
+            picture(lines, window_h, w, h, k.rgba, style_, tone_, face_);
+            k.lines = lines;
+            k.window_h = window_h;
+            k.look = look;
+            k.w = w;
+            k.h = h;
+            k.face = face_->serial;
+            return k.rgba;
+        }
     const Layout L = layout(lines, window_h, style_);
     const int look = int(style_) * 8 + int(tone_);
     w = L.w;
     h = L.h;
-    if (k.window_h == window_h && k.w == L.w && k.h == L.h && k.look == look && k.lines.size() == lines.size()) {
+    if (k.face == 0 && k.window_h == window_h && k.w == L.w && k.h == L.h && k.look == look && k.lines.size() == lines.size()) {
         std::size_t changed = lines.size(), n = 0;
         for (std::size_t i = 0; i < lines.size(); ++i)
             if (lines[i] != k.lines[i]) {
@@ -210,6 +248,7 @@ const std::vector<std::uint8_t>& Notice::picture_kept(const std::vector<std::str
         }
     }
     // the whole picture, kept
+    k.face = 0;
     k.lines = lines;
     k.window_h = window_h;
     k.w = L.w;
@@ -231,7 +270,7 @@ const std::vector<std::uint8_t>& Notice::picture_kept(const std::vector<std::str
 
 bool Notice::box(int w, int h, float (&xywh)[4]) const {
     if (!visible() || w <= 0 || h <= 0) return false;
-    const Layout L = layout(lines_, h, style_);
+    const Layout L = layout(lines_, h, style_, face_);
     if (style_ == Style::kBubble) {
         xywh[0] = float(w - L.w) - 1.5f * bubble_margin(h);
         xywh[1] = bubble_margin(h);

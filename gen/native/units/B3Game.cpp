@@ -371,97 +371,128 @@ CB3Game *__dt__7CB3GameFv(CB3Game *self0, short flag)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00131CE0(b3host::gp<void> a0) { return func_00131CE0(a0.cast<UnkStruct_00131CE0>()); }
 static const bool b3reg_0_00131CE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131CE0 *) -> decltype(func_00131CE0(std::declval<UnkStruct_00131CE0 *>()))>(&func_00131CE0)), 0x00131CE0u);   // native2: callback address
+std::uint64_t b3direct_00131CE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00131CE0(a0.cast<UnkStruct_00131CE0>()))); }
 int b3gen_00131D20(b3host::gp<void> a0) { return func_00131D20(a0.cast<UnkStruct_00131D20>()); }
 static const bool b3reg_0_00131D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131D20 *) -> decltype(func_00131D20(std::declval<UnkStruct_00131D20 *>()))>(&func_00131D20)), 0x00131D20u);   // native2: callback address
+std::uint64_t b3direct_00131D20(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00131D20(a0.cast<UnkStruct_00131D20>()))); }
 void b3gen_00131F10(b3host::gp<void> a0, int a1) { func_00131F10(a0.cast<UnkStruct_00131F10>(), a1); }
 static const bool b3reg_0_00131F10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131F10 *, int) -> decltype(func_00131F10(std::declval<UnkStruct_00131F10 *>(), std::declval<int>()))>(&func_00131F10)), 0x00131F10u);   // native2: callback address
+void b3direct_00131F10(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00131F10(a0.cast<UnkStruct_00131F10>(), a1); }
 void b3gen_00133180() { func_00133180(); }
 static const bool b3reg_0_00133180 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00133180())>(&func_00133180)), 0x00133180u);   // native2: callback address
+void b3direct_00133180() { func_00133180(); }
 int b3gen_001343D0() { return func_001343D0(); }
 static const bool b3reg_0_001343D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001343D0())>(&func_001343D0)), 0x001343D0u);   // native2: callback address
+std::uint64_t b3direct_001343D0() { return b3host::detail::image_of<int>(static_cast<int>(func_001343D0())); }
 int b3gen_001343F0() { return func_001343F0(); }
 static const bool b3reg_0_001343F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001343F0())>(&func_001343F0)), 0x001343F0u);   // native2: callback address
+std::uint64_t b3direct_001343F0() { return b3host::detail::image_of<int>(static_cast<int>(func_001343F0())); }
 int b3gen_00134400() { return func_00134400(); }
 static const bool b3reg_0_00134400 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134400())>(&func_00134400)), 0x00134400u);   // native2: callback address
+std::uint64_t b3direct_00134400() { return b3host::detail::image_of<int>(static_cast<int>(func_00134400())); }
 int b3gen_00134410() { return func_00134410(); }
 static const bool b3reg_0_00134410 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134410())>(&func_00134410)), 0x00134410u);   // native2: callback address
+std::uint64_t b3direct_00134410() { return b3host::detail::image_of<int>(static_cast<int>(func_00134410())); }
 int b3gen_00131DF0() { return func_00131DF0(); }
 static const bool b3reg_0_00131DF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00131DF0())>(&func_00131DF0)), 0x00131DF0u);   // native2: callback address
+std::uint64_t b3direct_00131DF0() { return b3host::detail::image_of<int>(static_cast<int>(func_00131DF0())); }
 void b3gen_00134380() { func_00134380(); }
 static const bool b3reg_0_00134380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134380())>(&func_00134380)), 0x00134380u);   // native2: callback address
+void b3direct_00134380() { func_00134380(); }
 int b3gen_00131CA0(b3host::gp<void> a0) { return func_00131CA0(a0.cast<UnkStruct_00131CA0>()); }
 static const bool b3reg_0_00131CA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131CA0 *) -> decltype(func_00131CA0(std::declval<UnkStruct_00131CA0 *>()))>(&func_00131CA0)), 0x00131CA0u);   // native2: callback address
+std::uint64_t b3direct_00131CA0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00131CA0(a0.cast<UnkStruct_00131CA0>()))); }
 int b3gen_00131E00(b3host::gp<void> a0) { return func_00131E00(a0.cast<UnkStruct_00131E00>()); }
 static const bool b3reg_0_00131E00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131E00 *) -> decltype(func_00131E00(std::declval<UnkStruct_00131E00 *>()))>(&func_00131E00)), 0x00131E00u);   // native2: callback address
+std::uint64_t b3direct_00131E00(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00131E00(a0.cast<UnkStruct_00131E00>()))); }
 bool b3gen_00131F60(b3host::gp<void> a0) { return func_00131F60(a0.cast<UnkStruct_00131F60>()); }
 static const bool b3reg_0_00131F60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131F60 *) -> decltype(func_00131F60(std::declval<UnkStruct_00131F60 *>()))>(&func_00131F60)), 0x00131F60u);   // native2: callback address
+std::uint64_t b3direct_00131F60(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00131F60(a0.cast<UnkStruct_00131F60>()))); }
 int b3gen_00134260() { return func_00134260(); }
 static const bool b3reg_0_00134260 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134260())>(&func_00134260)), 0x00134260u);   // native2: callback address
+std::uint64_t b3direct_00134260() { return b3host::detail::image_of<int>(static_cast<int>(func_00134260())); }
 int b3gen_00134290() { return func_00134290(); }
 static const bool b3reg_0_00134290 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134290())>(&func_00134290)), 0x00134290u);   // native2: callback address
+std::uint64_t b3direct_00134290() { return b3host::detail::image_of<int>(static_cast<int>(func_00134290())); }
 int b3gen_001342A0() { return func_001342A0(); }
 static const bool b3reg_0_001342A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001342A0())>(&func_001342A0)), 0x001342A0u);   // native2: callback address
+std::uint64_t b3direct_001342A0() { return b3host::detail::image_of<int>(static_cast<int>(func_001342A0())); }
 int b3gen_001342E0() { return func_001342E0(); }
 static const bool b3reg_0_001342E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001342E0())>(&func_001342E0)), 0x001342E0u);   // native2: callback address
+std::uint64_t b3direct_001342E0() { return b3host::detail::image_of<int>(static_cast<int>(func_001342E0())); }
 int b3gen_00134370() { return func_00134370(); }
 static const bool b3reg_0_00134370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134370())>(&func_00134370)), 0x00134370u);   // native2: callback address
+std::uint64_t b3direct_00134370() { return b3host::detail::image_of<int>(static_cast<int>(func_00134370())); }
 void b3gen_00134390() { func_00134390(); }
 static const bool b3reg_0_00134390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134390())>(&func_00134390)), 0x00134390u);   // native2: callback address
+void b3direct_00134390() { func_00134390(); }
 void b3gen_001343A0() { func_001343A0(); }
 static const bool b3reg_0_001343A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001343A0())>(&func_001343A0)), 0x001343A0u);   // native2: callback address
+void b3direct_001343A0() { func_001343A0(); }
 void b3gen_00134420() { func_00134420(); }
 static const bool b3reg_0_00134420 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134420())>(&func_00134420)), 0x00134420u);   // native2: callback address
+void b3direct_00134420() { func_00134420(); }
 void b3gen_00134430() { func_00134430(); }
 static const bool b3reg_0_00134430 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134430())>(&func_00134430)), 0x00134430u);   // native2: callback address
+void b3direct_00134430() { func_00134430(); }
 void b3gen_00134440() { func_00134440(); }
 static const bool b3reg_0_00134440 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134440())>(&func_00134440)), 0x00134440u);   // native2: callback address
+void b3direct_00134440() { func_00134440(); }
 int b3gen_00134450() { return func_00134450(); }
 static const bool b3reg_0_00134450 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134450())>(&func_00134450)), 0x00134450u);   // native2: callback address
+std::uint64_t b3direct_00134450() { return b3host::detail::image_of<int>(static_cast<int>(func_00134450())); }
 int b3gen_00134460() { return func_00134460(); }
 static const bool b3reg_0_00134460 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134460())>(&func_00134460)), 0x00134460u);   // native2: callback address
+std::uint64_t b3direct_00134460() { return b3host::detail::image_of<int>(static_cast<int>(func_00134460())); }
 void b3gen_00134470() { func_00134470(); }
 static const bool b3reg_0_00134470 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134470())>(&func_00134470)), 0x00134470u);   // native2: callback address
+void b3direct_00134470() { func_00134470(); }
 void b3gen_00134480() { func_00134480(); }
 static const bool b3reg_0_00134480 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134480())>(&func_00134480)), 0x00134480u);   // native2: callback address
+void b3direct_00134480() { func_00134480(); }
 int b3gen_00134490() { return func_00134490(); }
 static const bool b3reg_0_00134490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00134490())>(&func_00134490)), 0x00134490u);   // native2: callback address
+std::uint64_t b3direct_00134490() { return b3host::detail::image_of<int>(static_cast<int>(func_00134490())); }
 int b3gen_001344B0(b3host::gp<void> self) { return self.cast<CB3StageLogic>()->AllResultsAreIn(); }
+std::uint64_t b3direct_001344B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3StageLogic>()->AllResultsAreIn())); }
 int b3gen_001344C0(b3host::gp<void> self) { return self.cast<CB3StageLogic>()->GetNumRoundsPlayed(); }
+std::uint64_t b3direct_001344C0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3StageLogic>()->GetNumRoundsPlayed())); }
 b3host::gp<void> b3gen_001344D0(b3host::gp<void> a0, short a1) { return b3host::gp<void>(__dt__7CB3GameFv(a0.cast<CB3Game>(), a1)); }
 static const bool b3reg_0_001344D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3Game *, short) -> decltype(__dt__7CB3GameFv(std::declval<CB3Game *>(), std::declval<short>()))>(&__dt__7CB3GameFv)), 0x001344D0u);   // native2: callback address
+const void* b3direct_001344D0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const short a1 = b3host::detail::from_image<short>(a1_d); return b3host::hptr(__dt__7CB3GameFv(a0.cast<CB3Game>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Game[] = {
-    B3_NATIVE_ROW("func_00131CE0", 0x00131CE0u, 64u, b3gen_00131CE0, matched),
-    B3_NATIVE_ROW("func_00131D20", 0x00131D20u, 100u, b3gen_00131D20, matched),
-    B3_NATIVE_ROW("func_00131F10", 0x00131F10u, 72u, b3gen_00131F10, matched),
-    B3_NATIVE_ROW("func_00133180", 0x00133180u, 8u, b3gen_00133180, matched),
-    B3_NATIVE_ROW("func_001343D0", 0x001343D0u, 8u, b3gen_001343D0, matched),
-    B3_NATIVE_ROW("func_001343F0", 0x001343F0u, 8u, b3gen_001343F0, matched),
-    B3_NATIVE_ROW("func_00134400", 0x00134400u, 8u, b3gen_00134400, matched),
-    B3_NATIVE_ROW("func_00134410", 0x00134410u, 8u, b3gen_00134410, matched),
-    B3_NATIVE_ROW("func_00131DF0", 0x00131DF0u, 8u, b3gen_00131DF0, matched),
-    B3_NATIVE_ROW("func_00134380", 0x00134380u, 8u, b3gen_00134380, matched),
-    B3_NATIVE_ROW("func_00131CA0", 0x00131CA0u, 56u, b3gen_00131CA0, matched),
-    B3_NATIVE_ROW("func_00131E00", 0x00131E00u, 64u, b3gen_00131E00, matched),
-    B3_NATIVE_ROW("func_00131F60", 0x00131F60u, 44u, b3gen_00131F60, matched),
-    B3_NATIVE_ROW("func_00134260", 0x00134260u, 8u, b3gen_00134260, matched),
-    B3_NATIVE_ROW("func_00134290", 0x00134290u, 8u, b3gen_00134290, matched),
-    B3_NATIVE_ROW("func_001342A0", 0x001342A0u, 8u, b3gen_001342A0, matched),
-    B3_NATIVE_ROW("func_001342E0", 0x001342E0u, 8u, b3gen_001342E0, matched),
-    B3_NATIVE_ROW("func_00134370", 0x00134370u, 8u, b3gen_00134370, matched),
-    B3_NATIVE_ROW("func_00134390", 0x00134390u, 8u, b3gen_00134390, matched),
-    B3_NATIVE_ROW("func_001343A0", 0x001343A0u, 8u, b3gen_001343A0, matched),
-    B3_NATIVE_ROW("func_00134420", 0x00134420u, 8u, b3gen_00134420, matched),
-    B3_NATIVE_ROW("func_00134430", 0x00134430u, 8u, b3gen_00134430, matched),
-    B3_NATIVE_ROW("func_00134440", 0x00134440u, 8u, b3gen_00134440, matched),
-    B3_NATIVE_ROW("func_00134450", 0x00134450u, 8u, b3gen_00134450, matched),
-    B3_NATIVE_ROW("func_00134460", 0x00134460u, 8u, b3gen_00134460, matched),
-    B3_NATIVE_ROW("func_00134470", 0x00134470u, 8u, b3gen_00134470, matched),
-    B3_NATIVE_ROW("func_00134480", 0x00134480u, 8u, b3gen_00134480, matched),
-    B3_NATIVE_ROW("func_00134490", 0x00134490u, 8u, b3gen_00134490, matched),
-    B3_NATIVE_ROW("AllResultsAreIn__13CB3StageLogicFv", 0x001344B0u, 8u, b3gen_001344B0, matched),
-    B3_NATIVE_ROW("GetNumRoundsPlayed__13CB3StageLogicFv", 0x001344C0u, 8u, b3gen_001344C0, matched),
-    B3_NATIVE_ROW("__dt__7CB3GameFv", 0x001344D0u, 148u, b3gen_001344D0, matched),
+    B3_NATIVE_ROW_D("func_00131CE0", 0x00131CE0u, 64u, b3gen_00131CE0, matched, b3direct_00131CE0, "G:I"),
+    B3_NATIVE_ROW_D("func_00131D20", 0x00131D20u, 100u, b3gen_00131D20, matched, b3direct_00131D20, "P:I"),
+    B3_NATIVE_ROW_D("func_00131F10", 0x00131F10u, 72u, b3gen_00131F10, matched, b3direct_00131F10, "PI:V"),
+    B3_NATIVE_ROW_D("func_00133180", 0x00133180u, 8u, b3gen_00133180, matched, b3direct_00133180, ":V"),
+    B3_NATIVE_ROW_D("func_001343D0", 0x001343D0u, 8u, b3gen_001343D0, matched, b3direct_001343D0, ":I"),
+    B3_NATIVE_ROW_D("func_001343F0", 0x001343F0u, 8u, b3gen_001343F0, matched, b3direct_001343F0, ":I"),
+    B3_NATIVE_ROW_D("func_00134400", 0x00134400u, 8u, b3gen_00134400, matched, b3direct_00134400, ":I"),
+    B3_NATIVE_ROW_D("func_00134410", 0x00134410u, 8u, b3gen_00134410, matched, b3direct_00134410, ":I"),
+    B3_NATIVE_ROW_D("func_00131DF0", 0x00131DF0u, 8u, b3gen_00131DF0, matched, b3direct_00131DF0, ":I"),
+    B3_NATIVE_ROW_D("func_00134380", 0x00134380u, 8u, b3gen_00134380, matched, b3direct_00134380, ":V"),
+    B3_NATIVE_ROW_D("func_00131CA0", 0x00131CA0u, 56u, b3gen_00131CA0, matched, b3direct_00131CA0, "P:I"),
+    B3_NATIVE_ROW_D("func_00131E00", 0x00131E00u, 64u, b3gen_00131E00, matched, b3direct_00131E00, "G:I"),
+    B3_NATIVE_ROW_D("func_00131F60", 0x00131F60u, 44u, b3gen_00131F60, matched, b3direct_00131F60, "P:I"),
+    B3_NATIVE_ROW_D("func_00134260", 0x00134260u, 8u, b3gen_00134260, matched, b3direct_00134260, ":I"),
+    B3_NATIVE_ROW_D("func_00134290", 0x00134290u, 8u, b3gen_00134290, matched, b3direct_00134290, ":I"),
+    B3_NATIVE_ROW_D("func_001342A0", 0x001342A0u, 8u, b3gen_001342A0, matched, b3direct_001342A0, ":I"),
+    B3_NATIVE_ROW_D("func_001342E0", 0x001342E0u, 8u, b3gen_001342E0, matched, b3direct_001342E0, ":I"),
+    B3_NATIVE_ROW_D("func_00134370", 0x00134370u, 8u, b3gen_00134370, matched, b3direct_00134370, ":I"),
+    B3_NATIVE_ROW_D("func_00134390", 0x00134390u, 8u, b3gen_00134390, matched, b3direct_00134390, ":V"),
+    B3_NATIVE_ROW_D("func_001343A0", 0x001343A0u, 8u, b3gen_001343A0, matched, b3direct_001343A0, ":V"),
+    B3_NATIVE_ROW_D("func_00134420", 0x00134420u, 8u, b3gen_00134420, matched, b3direct_00134420, ":V"),
+    B3_NATIVE_ROW_D("func_00134430", 0x00134430u, 8u, b3gen_00134430, matched, b3direct_00134430, ":V"),
+    B3_NATIVE_ROW_D("func_00134440", 0x00134440u, 8u, b3gen_00134440, matched, b3direct_00134440, ":V"),
+    B3_NATIVE_ROW_D("func_00134450", 0x00134450u, 8u, b3gen_00134450, matched, b3direct_00134450, ":I"),
+    B3_NATIVE_ROW_D("func_00134460", 0x00134460u, 8u, b3gen_00134460, matched, b3direct_00134460, ":I"),
+    B3_NATIVE_ROW_D("func_00134470", 0x00134470u, 8u, b3gen_00134470, matched, b3direct_00134470, ":V"),
+    B3_NATIVE_ROW_D("func_00134480", 0x00134480u, 8u, b3gen_00134480, matched, b3direct_00134480, ":V"),
+    B3_NATIVE_ROW_D("func_00134490", 0x00134490u, 8u, b3gen_00134490, matched, b3direct_00134490, ":I"),
+    B3_NATIVE_ROW_D("AllResultsAreIn__13CB3StageLogicFv", 0x001344B0u, 8u, b3gen_001344B0, matched, b3direct_001344B0, "P:I"),
+    B3_NATIVE_ROW_D("GetNumRoundsPlayed__13CB3StageLogicFv", 0x001344C0u, 8u, b3gen_001344C0, matched, b3direct_001344C0, "P:I"),
+    B3_NATIVE_ROW_D("__dt__7CB3GameFv", 0x001344D0u, 148u, b3gen_001344D0, matched, b3direct_001344D0, "GI:P"),
 };

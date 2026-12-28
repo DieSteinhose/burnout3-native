@@ -48,8 +48,8 @@ extern "C" CGtMatrix3x4 func_003E7390(UnkStruct_003E7390_self * self, int idx)
     case 2: {
         m2.SetIdentity();
         CGtV3d pos = self->field_50;
-        ps2f d = v272_subxx(self->field_18->field_160.X(), pos.X());
-        ps2f x = v272_addxx(pos.X(), self->field_14->field_700[3].mPos.X());
+        ps2f d = b3host::Seq{pos.X(), self->field_18->field_160.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return v272_subxx(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+        ps2f x = b3host::Seq{self->field_14->field_700[3].mPos.X(), pos.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return v272_addxx(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
         ps2f k = v272_subfx(1.0f, v272_len(self->field_14->field_700[3].mRight)) * d;
         v272_setx(pos, x + k);
         m2.mPos = pos;
@@ -58,8 +58,8 @@ extern "C" CGtMatrix3x4 func_003E7390(UnkStruct_003E7390_self * self, int idx)
     case 3: {
         m3.SetIdentity();
         CGtV3d pos = self->field_60;
-        ps2f d = v272_subxx(self->field_18->field_160.X(), pos.X());
-        ps2f x = v272_addxx(pos.X(), self->field_14->field_700[3].mPos.X());
+        ps2f d = b3host::Seq{pos.X(), self->field_18->field_160.X()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return v272_subxx(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
+        ps2f x = b3host::Seq{self->field_14->field_700[3].mPos.X(), pos.X()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return v272_addxx(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
         ps2f k = v272_subfx(1.0f, v272_len(self->field_14->field_700[3].mRight)) * d;
         v272_setx(pos, x + k);
         m3.mPos = pos;
@@ -76,9 +76,10 @@ using namespace b3gen_func_003E7390;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E7390(b3host::gp<void> ret, b3host::gp<void> a0, int a1) { *ret.cast<::GtMathPs2::CGtMatrix3x4>() = func_003E7390(a0.cast<UnkStruct_003E7390_self>(), a1); }
 static const bool b3reg_0_003E7390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003E7390_self *, int) -> decltype(func_003E7390(std::declval<UnkStruct_003E7390_self *>(), std::declval<int>()))>(&func_003E7390)), 0x003E7390u);   // native2: callback address
+void b3direct_003E7390(const void* ret_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp ret{ret_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); *ret.cast<::GtMathPs2::CGtMatrix3x4>() = func_003E7390(a0.cast<UnkStruct_003E7390_self>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003E7390[] = {
-    B3_NATIVE_ROW("func_003E7390", 0x003E7390u, 616u, b3gen_003E7390, matched),
+    B3_NATIVE_ROW_D("func_003E7390", 0x003E7390u, 616u, b3gen_003E7390, matched, b3direct_003E7390, "PPI:V"),
 };

@@ -89,9 +89,10 @@ using namespace b3gen_BlurOut__18CB3DirectionalBlurFiiiiRCQ29GtMathPs26CGtV2d;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_004265D0(int a0, int a1, int a2, int a3, b3host::gp<void> a4) { CB3DirectionalBlur::BlurOut(a0, a1, a2, a3, *a4.cast<const GtMathPs2::CGtV2d>()); }
 static const bool b3reg_0_004265D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int, int, const GtMathPs2::CGtV2d &) -> decltype(CB3DirectionalBlur::BlurOut(std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<const GtMathPs2::CGtV2d &>()))>(&CB3DirectionalBlur::BlurOut)), 0x004265D0u);   // native2: callback address
+void b3direct_004265D0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); b3host::hp a4{a4_d}; CB3DirectionalBlur::BlurOut(a0, a1, a2, a3, *a4.cast<const GtMathPs2::CGtV2d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_BlurOut__18CB3DirectionalBlurFiiiiRCQ29GtMathPs26CGtV2d[] = {
-    B3_NATIVE_ROW("BlurOut__18CB3DirectionalBlurFiiiiRCQ29GtMathPs26CGtV2d", 0x004265D0u, 840u, b3gen_004265D0, nonmatching),
+    B3_NATIVE_ROW_D("BlurOut__18CB3DirectionalBlurFiiiiRCQ29GtMathPs26CGtV2d", 0x004265D0u, 840u, b3gen_004265D0, nonmatching, b3direct_004265D0, "IIIIP:V"),
 };

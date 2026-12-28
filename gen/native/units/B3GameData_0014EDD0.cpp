@@ -114,9 +114,10 @@ void CB3GameData::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014EDD0(b3host::gp<void> self) { self.cast<CB3GameData>()->Release(); }
+void b3direct_0014EDD0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3GameData>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GameData_0014EDD0[] = {
-    B3_NATIVE_ROW("Release__11CB3GameDataFv", 0x0014EDD0u, 400u, b3gen_0014EDD0, matched),
+    B3_NATIVE_ROW_D("Release__11CB3GameDataFv", 0x0014EDD0u, 400u, b3gen_0014EDD0, matched, b3direct_0014EDD0, "G:V"),
 };

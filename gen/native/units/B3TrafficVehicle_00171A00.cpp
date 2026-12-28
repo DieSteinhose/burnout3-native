@@ -130,17 +130,18 @@ using namespace b3gen_B3TrafficVehicle_00171A00;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00171A00(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_B3TrafficVehicle_00171A00::CB3TrafficVehicle>()->ChangeLane(a0.cast<CB3TrafficLane>(), ps2f(a1)); }
+void b3direct_00171A00(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3TrafficVehicle_00171A00::CB3TrafficVehicle>()->ChangeLane(a0.cast<CB3TrafficLane>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TrafficVehicle_00171A00::CB3TrafficParam::GetParamInfoFromValve(b3gen_B3TrafficVehicle_00171A00::CB3TrafficLane* p0, bool p1, bool p2) -> decltype(GetParamInfoFromValve(p0, p1, p2)) { return b3host::call_guest<decltype(GetParamInfoFromValve(p0, p1, p2))>(0x00160C30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // GetParamInfoFromValve__15CB3TrafficParamFP14CB3TrafficLanebb
-inline auto b3gen_B3TrafficVehicle_00171A00::CB3TrafficParam::CalculateTargetParamMatrix() -> decltype(CalculateTargetParamMatrix()) { return b3host::call_guest<decltype(CalculateTargetParamMatrix())>(0x00161B20u, b3host::ptr_arg(this)); }   // CalculateTargetParamMatrix__15CB3TrafficParamFv
-inline auto b3gen_B3TrafficVehicle_00171A00::CB3TrafficParam::Insert(b3gen_B3TrafficVehicle_00171A00::CB3TrafficLane* p0, b3host::ps2f p1, b3host::ps2f p2, b3gen_B3TrafficVehicle_00171A00::ETrafficParamState p3) -> decltype(Insert(p0, p1, p2, p3)) { return b3host::call_guest<decltype(Insert(p0, p1, p2, p3))>(0x00161590u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // Insert__15CB3TrafficParamFP14CB3TrafficLaneff18ETrafficParamState
-inline auto b3gen_B3TrafficVehicle_00171A00::CB3TrafficParam::Remove() -> decltype(Remove()) { return b3host::call_guest<decltype(Remove())>(0x001613B0u, b3host::ptr_arg(this)); }   // Remove__15CB3TrafficParamFv
+inline auto b3gen_B3TrafficVehicle_00171A00::CB3TrafficParam::GetParamInfoFromValve(b3gen_B3TrafficVehicle_00171A00::CB3TrafficLane* p0, bool p1, bool p2) -> decltype(GetParamInfoFromValve(p0, p1, p2)) { return b3host::guest_fn<decltype(GetParamInfoFromValve(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00160C30u>::call(this, p0, p1, p2); }   // GetParamInfoFromValve__15CB3TrafficParamFP14CB3TrafficLanebb
+inline auto b3gen_B3TrafficVehicle_00171A00::CB3TrafficParam::CalculateTargetParamMatrix() -> decltype(CalculateTargetParamMatrix()) { return b3host::guest_fn<decltype(CalculateTargetParamMatrix())(decltype(this)), 0x00161B20u>::call(this); }   // CalculateTargetParamMatrix__15CB3TrafficParamFv
+inline auto b3gen_B3TrafficVehicle_00171A00::CB3TrafficParam::Insert(b3gen_B3TrafficVehicle_00171A00::CB3TrafficLane* p0, b3host::ps2f p1, b3host::ps2f p2, b3gen_B3TrafficVehicle_00171A00::ETrafficParamState p3) -> decltype(Insert(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(Insert(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00161590u>::call(this, p0, p1, p2, p3); }   // Insert__15CB3TrafficParamFP14CB3TrafficLaneff18ETrafficParamState
+inline auto b3gen_B3TrafficVehicle_00171A00::CB3TrafficParam::Remove() -> decltype(Remove()) { return b3host::guest_fn<decltype(Remove())(decltype(this)), 0x001613B0u>::call(this); }   // Remove__15CB3TrafficParamFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficVehicle_00171A00[] = {
-    B3_NATIVE_ROW("ChangeLane__17CB3TrafficVehicleFP14CB3TrafficLanef", 0x00171A00u, 408u, b3gen_00171A00, matched),
+    B3_NATIVE_ROW_D("ChangeLane__17CB3TrafficVehicleFP14CB3TrafficLanef", 0x00171A00u, 408u, b3gen_00171A00, matched, b3direct_00171A00, "PPF:V"),
 };

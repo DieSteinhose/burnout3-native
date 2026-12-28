@@ -220,7 +220,7 @@ struct CodeMods::Impl {
         if (!s || !registration(s, what)) return 0;
         CodeMods& c = of(s);
         if (!fn) return refuse(s, std::string(what) + " " + hex(addr) + ": no function");
-        if (!c.table_.has_row(addr)) return refuse(s, std::string(what) + " " + hex(addr) + ": no native function there (not native, or inlined in the decomp)");
+        if (!c.table_.has_row_quiet(addr)) return refuse(s, std::string(what) + " " + hex(addr) + ": no native function there (not native, or inlined in the decomp)");
         for (const Hook& h : s->hooks)
             if (h.address == addr && h.layer == layer) return refuse(s, std::string(what) + " " + hex(addr) + " twice");
         s->recs.push_back(std::make_unique<B3ModSelf::HookRec>(B3ModSelf::HookRec{fn, user}));
@@ -241,7 +241,7 @@ struct CodeMods::Impl {
         if (result) to_result(r, *result);
     }
     static int call(B3ModSelf* s, std::uint32_t addr, const B3ModRegs* regs, B3ModResult* result) {
-        if (!s || !of(s).table_.has_row(addr)) return 0;
+        if (!s || !of(s).table_.has_row_quiet(addr)) return 0;
         b3host::CallArgs a;
         B3ModRegs in{};
         if (regs) in = *regs;
@@ -252,7 +252,7 @@ struct CodeMods::Impl {
         if (result) to_result(r, *result);
         return 1;
     }
-    static int has_function(B3ModSelf* s, std::uint32_t addr) { return s && of(s).table_.has_row(addr) ? 1 : 0; }
+    static int has_function(B3ModSelf* s, std::uint32_t addr) { return s && of(s).table_.has_row_quiet(addr) ? 1 : 0; }
     static int read(B3ModSelf* s, std::uint32_t addr, void* dst, std::uint32_t n) {
         if (!s || (!dst && n) || !guest_range(addr, n, false)) return 0;
         if (n) b3host::copy_from_guest(dst, addr, n);
@@ -397,7 +397,13 @@ struct CodeMods::Impl {
     static bool mod_file(B3ModSelf* s, const char* path, std::filesystem::path& out) {
         if (!path || !b3mod::safe_relative(path)) return false;
         out = s->dir / b3mod::path_from_utf8(path);
-        return true;
+        // robust: inside the mod's folder once links are followed (a symbolic link or a junction in the mod naming a
+        // file elsewhere is no file of the mod's)
+        std::error_code e1, e2;
+        const std::filesystem::path base = std::filesystem::weakly_canonical(s->dir, e1), full = std::filesystem::weakly_canonical(out, e2);
+        if (e1 || e2) return false;
+        const std::filesystem::path rel = full.lexically_relative(base);
+        return !rel.empty() && *rel.begin() != ".." && rel != ".";
     }
     static std::int64_t data_size(B3ModSelf* s, const char* path) {
         if (!s || !path) return -1;

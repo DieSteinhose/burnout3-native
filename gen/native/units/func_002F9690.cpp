@@ -67,9 +67,10 @@ using namespace b3gen_func_002F9690;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F9690(b3host::gp<void> a0, b3host::gp<void> a1, float a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6, unsigned int a7, int a8) { func_002F9690(a0.cast<CGt2dObjectParagraph>(), *a1.cast<const CGtV2d>(), ps2f(a2), *a3.cast<const CGtV2d>(), *a4.cast<::GtMathPs2::CGtV4d>(), a5.cast<const unsigned short>(), a6.cast<const UnkStruct_002F9690_style>(), a7, a8); }
 static const bool b3reg_0_002F9690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGt2dObjectParagraph *, const CGtV2d &, ps2f, const CGtV2d &, const CGtV4d, const unsigned short *, const UnkStruct_002F9690_style *, unsigned int, int) -> decltype(func_002F9690(std::declval<CGt2dObjectParagraph *>(), std::declval<const CGtV2d &>(), std::declval<ps2f>(), std::declval<const CGtV2d &>(), std::declval<const CGtV4d>(), std::declval<const unsigned short *>(), std::declval<const UnkStruct_002F9690_style *>(), std::declval<unsigned int>(), std::declval<int>()))>(&func_002F9690)), 0x002F9690u);   // native2: callback address
+void b3direct_002F9690(const void* a0_d, const void* a1_d, float a2, const void* a3_d, const void* a4_d, const void* a5_d, const void* a6_d, std::uint64_t a7_d, std::uint64_t a8_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; const unsigned int a7 = b3host::detail::from_image<unsigned int>(a7_d); const int a8 = b3host::detail::from_image<int>(a8_d); func_002F9690(a0.cast<CGt2dObjectParagraph>(), *a1.cast<const CGtV2d>(), ps2f(a2), *a3.cast<const CGtV2d>(), *a4.cast<::GtMathPs2::CGtV4d>(), a5.cast<const unsigned short>(), a6.cast<const UnkStruct_002F9690_style>(), a7, a8); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002F9690[] = {
-    B3_NATIVE_ROW("func_002F9690", 0x002F9690u, 476u, b3gen_002F9690, matched),
+    B3_NATIVE_ROW_D("func_002F9690", 0x002F9690u, 476u, b3gen_002F9690, matched, b3direct_002F9690, "PGFPPGGII:V"),
 };

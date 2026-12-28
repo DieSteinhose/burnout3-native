@@ -89,9 +89,10 @@ using namespace b3gen_TestLine__17CB3SpatialTriggerFRC7CGtLine;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00272A30(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_TestLine__17CB3SpatialTriggerFRC7CGtLine::CB3SpatialTrigger>()->TestLine(*a0.cast<const CGtLine>()); }
+std::uint64_t b3direct_00272A30(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_TestLine__17CB3SpatialTriggerFRC7CGtLine::CB3SpatialTrigger>()->TestLine(*a0.cast<const CGtLine>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_TestLine__17CB3SpatialTriggerFRC7CGtLine[] = {
-    B3_NATIVE_ROW("TestLine__17CB3SpatialTriggerFRC7CGtLine", 0x00272A30u, 336u, b3gen_00272A30, nonmatching),
+    B3_NATIVE_ROW_D("TestLine__17CB3SpatialTriggerFRC7CGtLine", 0x00272A30u, 336u, b3gen_00272A30, nonmatching, b3direct_00272A30, "GG:I"),
 };

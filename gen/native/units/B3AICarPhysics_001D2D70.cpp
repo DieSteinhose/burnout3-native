@@ -69,9 +69,10 @@ using namespace b3gen_B3AICarPhysics_001D2D70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D2D70(b3host::gp<void> self) { self.cast<b3gen_B3AICarPhysics_001D2D70::CB3AiCarPreRaceRpmSpike>()->Update(); }
+void b3direct_001D2D70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AICarPhysics_001D2D70::CB3AiCarPreRaceRpmSpike>()->Update(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AICarPhysics_001D2D70[] = {
-    B3_NATIVE_ROW("Update__23CB3AiCarPreRaceRpmSpikeFv", 0x001D2D70u, 356u, b3gen_001D2D70, matched),
+    B3_NATIVE_ROW_D("Update__23CB3AiCarPreRaceRpmSpikeFv", 0x001D2D70u, 356u, b3gen_001D2D70, matched, b3direct_001D2D70, "P:V"),
 };

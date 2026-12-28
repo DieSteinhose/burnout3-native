@@ -195,24 +195,31 @@ int CGtPS2LibNet::UpInterface(int p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0022E6C0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3) { return func_0022E6C0(a0.cast<void>(), a1.cast<UnkStruct_0022E6C0_a1>(), a2, a3); }
 static const bool b3reg_0_0022E6C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_0022E6C0_a1 *, int, int) -> decltype(func_0022E6C0(std::declval<void *>(), std::declval<UnkStruct_0022E6C0_a1 *>(), std::declval<int>(), std::declval<int>()))>(&func_0022E6C0)), 0x0022E6C0u);   // native2: callback address
+std::uint64_t b3direct_0022E6C0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(func_0022E6C0(a0.cast<void>(), a1.cast<UnkStruct_0022E6C0_a1>(), a2, a3))); }
 b3host::gp<void> b3gen_0022E6B0(b3host::gp<void> a0) { return b3host::gp<void>(func_0022E6B0(a0.cast<void>())); }
 static const bool b3reg_0_0022E6B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_0022E6B0(std::declval<void *>()))>(&func_0022E6B0)), 0x0022E6B0u);   // native2: callback address
+const void* b3direct_0022E6B0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_0022E6B0(a0.cast<void>())); }
 void b3gen_0022E790(b3host::gp<void> a0) { ClearSendBuffer__12CGtPS2LibNetFv(a0.cast<UnkStruct_0022E790>()); }
 static const bool b3reg_0_0022E790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0022E790 *) -> decltype(ClearSendBuffer__12CGtPS2LibNetFv(std::declval<UnkStruct_0022E790 *>()))>(&ClearSendBuffer__12CGtPS2LibNetFv)), 0x0022E790u);   // native2: callback address
+void b3direct_0022E790(const void* a0_d) { b3host::hp a0{a0_d}; ClearSendBuffer__12CGtPS2LibNetFv(a0.cast<UnkStruct_0022E790>()); }
 void b3gen_0022EB20(b3host::gp<void> a0) { TCPDestroy__12CGtPS2LibNetFv(a0.cast<UnkStruct_0022EB20>()); }
 static const bool b3reg_0_0022EB20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0022EB20 *) -> decltype(TCPDestroy__12CGtPS2LibNetFv(std::declval<UnkStruct_0022EB20 *>()))>(&TCPDestroy__12CGtPS2LibNetFv)), 0x0022EB20u);   // native2: callback address
+void b3direct_0022EB20(const void* a0_d) { b3host::hp a0{a0_d}; TCPDestroy__12CGtPS2LibNetFv(a0.cast<UnkStruct_0022EB20>()); }
 void b3gen_0022EB40(b3host::gp<void> self, int a0) { self.cast<CGtPS2LibNet>()->ResumeSocket(a0); }
+void b3direct_0022EB40(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CGtPS2LibNet>()->ResumeSocket(a0); }
 void b3gen_0022EC00(b3host::gp<void> self) { self.cast<CGtPS2LibNet>()->SuspendSocket(); }
+void b3direct_0022EC00(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtPS2LibNet>()->SuspendSocket(); }
 int b3gen_0022F000(b3host::gp<void> self, int a0) { return self.cast<CGtPS2LibNet>()->UpInterface(a0); }
+std::uint64_t b3direct_0022F000(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtPS2LibNet>()->UpInterface(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtPS2LibNet[] = {
-    B3_NATIVE_ROW("func_0022E6C0", 0x0022E6C0u, 200u, b3gen_0022E6C0, matched),
-    B3_NATIVE_ROW("func_0022E6B0", 0x0022E6B0u, 12u, b3gen_0022E6B0, matched),
-    B3_NATIVE_ROW("ClearSendBuffer__12CGtPS2LibNetFv", 0x0022E790u, 148u, b3gen_0022E790, matched),
-    B3_NATIVE_ROW("TCPDestroy__12CGtPS2LibNetFv", 0x0022EB20u, 12u, b3gen_0022EB20, matched),
-    B3_NATIVE_ROW("ResumeSocket__12CGtPS2LibNetFi", 0x0022EB40u, 184u, b3gen_0022EB40, matched),
-    B3_NATIVE_ROW("SuspendSocket__12CGtPS2LibNetFv", 0x0022EC00u, 96u, b3gen_0022EC00, matched),
-    B3_NATIVE_ROW("UpInterface__12CGtPS2LibNetFi", 0x0022F000u, 32u, b3gen_0022F000, matched),
+    B3_NATIVE_ROW_D("func_0022E6C0", 0x0022E6C0u, 200u, b3gen_0022E6C0, matched, b3direct_0022E6C0, "GPII:I"),
+    B3_NATIVE_ROW_D("func_0022E6B0", 0x0022E6B0u, 12u, b3gen_0022E6B0, matched, b3direct_0022E6B0, "P:P"),
+    B3_NATIVE_ROW_D("ClearSendBuffer__12CGtPS2LibNetFv", 0x0022E790u, 148u, b3gen_0022E790, matched, b3direct_0022E790, "P:V"),
+    B3_NATIVE_ROW_D("TCPDestroy__12CGtPS2LibNetFv", 0x0022EB20u, 12u, b3gen_0022EB20, matched, b3direct_0022EB20, "P:V"),
+    B3_NATIVE_ROW_D("ResumeSocket__12CGtPS2LibNetFi", 0x0022EB40u, 184u, b3gen_0022EB40, matched, b3direct_0022EB40, "GI:V"),
+    B3_NATIVE_ROW_D("SuspendSocket__12CGtPS2LibNetFv", 0x0022EC00u, 96u, b3gen_0022EC00, matched, b3direct_0022EC00, "P:V"),
+    B3_NATIVE_ROW_D("UpInterface__12CGtPS2LibNetFi", 0x0022F000u, 32u, b3gen_0022F000, matched, b3direct_0022F000, "PI:I"),
 };

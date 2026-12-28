@@ -31,9 +31,10 @@ using namespace b3gen_B3HUDManager_001A0240;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A0240(b3host::gp<void> ret, b3host::gp<void> self, b3host::gp<void> a0) { *ret.cast<::GtMathPs2::CGtV2d>() = self.cast<b3gen_B3HUDManager_001A0240::CB3HUD>()->GetHandlePosition(*a0.cast<const CGtV2d>()); }
+void b3direct_001A0240(const void* ret_d, const void* self_d, const void* a0_d) { b3host::hp ret{ret_d}; b3host::hp self{self_d}; b3host::hp a0{a0_d}; *ret.cast<::GtMathPs2::CGtV2d>() = self.cast<b3gen_B3HUDManager_001A0240::CB3HUD>()->GetHandlePosition(*a0.cast<const CGtV2d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDManager_001A0240[] = {
-    B3_NATIVE_ROW("GetHandlePosition__6CB3HUDFRCQ29GtMathPs26CGtV2d", 0x001A0240u, 124u, b3gen_001A0240, matched),
+    B3_NATIVE_ROW_D("GetHandlePosition__6CB3HUDFRCQ29GtMathPs26CGtV2d", 0x001A0240u, 124u, b3gen_001A0240, matched, b3direct_001A0240, "PPG:V"),
 };

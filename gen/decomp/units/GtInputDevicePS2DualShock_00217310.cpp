@@ -28,3 +28,4 @@ using namespace b3gen_GtInputDevicePS2DualShock_00217310;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00217310(b3host::gp<void> self, int a0) { return static_cast<float>(self.cast<b3gen_GtInputDevicePS2DualShock_00217310::CGtInputDevicePS2DualShock>()->GetControlValue(a0)); }
+float b3direct_00217310(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return static_cast<float>(self.cast<b3gen_GtInputDevicePS2DualShock_00217310::CGtInputDevicePS2DualShock>()->GetControlValue(a0)); }

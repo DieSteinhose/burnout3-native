@@ -40,7 +40,8 @@ struct Canvas {
 };
 
 // Text in the stroke font: the polylines of `s` (upper case, digits, + - / . : ( ) [ ] < > | * , ' = _ % & # ! ? and space) with its cap `cap` pixels
-// high from (x, top), strokes `t` wide; returns its width. Lower case letters draw as upper case.
+// high from (x, top), strokes `t` wide; returns its width. Lower case letters draw as upper case. (photolang: UTF-8:
+// Latin-1's accented letters with their marks; any other character a "?")
 float text(std::string_view s, float x, float top, float cap, float t, std::vector<Line>& out);
 float text_width(std::string_view s, float cap, float t);
 // promptround: where the strokes' weight sits across a text laid out by text() from x 0 (the strokes' length-weighted

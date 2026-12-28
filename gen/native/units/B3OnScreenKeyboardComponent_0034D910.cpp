@@ -92,15 +92,16 @@ using namespace b3gen_B3OnScreenKeyboardComponent_0034D910;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034D910(b3host::gp<void> self, unsigned short a0) { self.cast<b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent>()->AddCharToString(a0); }
+void b3direct_0034D910(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); self.cast<b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent>()->AddCharToString(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent::MoveCursorLeft() -> decltype(MoveCursorLeft()) { return b3host::call_guest<decltype(MoveCursorLeft())>(0x0034D1F0u, b3host::ptr_arg(this)); }   // MoveCursorLeft__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent::MoveCursorRight() -> decltype(MoveCursorRight()) { return b3host::call_guest<decltype(MoveCursorRight())>(0x0034D040u, b3host::ptr_arg(this)); }   // MoveCursorRight__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent::MoveCursorLeft() -> decltype(MoveCursorLeft()) { return b3host::guest_fn<decltype(MoveCursorLeft())(decltype(this)), 0x0034D1F0u>::call(this); }   // MoveCursorLeft__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent::MoveCursorRight() -> decltype(MoveCursorRight()) { return b3host::guest_fn<decltype(MoveCursorRight())(decltype(this)), 0x0034D040u>::call(this); }   // MoveCursorRight__28CB3OnScreenKeyboardComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_0034D910[] = {
-    B3_NATIVE_ROW("AddCharToString__28CB3OnScreenKeyboardComponentFUs", 0x0034D910u, 440u, b3gen_0034D910, matched),
+    B3_NATIVE_ROW_D("AddCharToString__28CB3OnScreenKeyboardComponentFUs", 0x0034D910u, 440u, b3gen_0034D910, matched, b3direct_0034D910, "GI:V"),
 };

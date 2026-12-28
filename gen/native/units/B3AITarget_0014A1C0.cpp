@@ -61,14 +61,15 @@ using namespace b3gen_B3AITarget_0014A1C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0014A1C0(b3host::gp<void> self, b3host::gp<void> b3_arg_a0) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ return static_cast<float>(self.cast<const b3gen_B3AITarget_0014A1C0::CB3AITarget>()->GetDesiredDirection(a0.cast<GtMathPs2::CGtV3d>())); }
+float b3direct_0014A1C0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return static_cast<float>(self.cast<const b3gen_B3AITarget_0014A1C0::CB3AITarget>()->GetDesiredDirection(a0.cast<GtMathPs2::CGtV3d>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AITarget_0014A1C0::CB3AITargetSpline::GetDesiredDirection(GtMathPs2::CGtV3d* p0) const -> decltype(GetDesiredDirection(p0)) { return b3host::call_guest<decltype(GetDesiredDirection(p0))>(0x00149EC0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d
+inline auto b3gen_B3AITarget_0014A1C0::CB3AITargetSpline::GetDesiredDirection(GtMathPs2::CGtV3d* p0) const -> decltype(GetDesiredDirection(p0)) { return b3host::guest_fn<decltype(GetDesiredDirection(p0))(decltype(this), decltype(p0)), 0x00149EC0u>::call(this, p0); }   // GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AITarget_0014A1C0[] = {
-    B3_NATIVE_ROW("GetDesiredDirection__11CB3AITargetCFPQ29GtMathPs26CGtV3d", 0x0014A1C0u, 204u, b3gen_0014A1C0, matched),
+    B3_NATIVE_ROW_D("GetDesiredDirection__11CB3AITargetCFPQ29GtMathPs26CGtV3d", 0x0014A1C0u, 204u, b3gen_0014A1C0, matched, b3direct_0014A1C0, "PG:F"),
 };

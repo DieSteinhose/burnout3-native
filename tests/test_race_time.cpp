@@ -4,6 +4,8 @@
 #include "test.h"
 
 #include "race_time.h"
+#include "../src/b3replay/hud_words.h"
+#include "../include/b3settings/i18n.h"   // jpgame: every language the port has (game_side_words)
 
 #include <cstdint>
 #include <string>
@@ -144,5 +146,14 @@ TEST(names) {
 }
 
 }  // namespace
+
+
+TEST(game_side_words_hud) {   // jpgame: TIMED ELIMINATION's lead-in and GEAR in every language of the port's tables
+    for (const b3settings::i18n::Table& t : b3settings::i18n::kTables) {
+        const b3replay::HudWords& w = b3replay::hud_words(t.code);
+        CHECK(std::string(w.code) == t.code);
+        for (const char* s : w.word) CHECK(s && *s);
+    }
+}
 
 TEST_MAIN("DAY / NIGHT per race on the track page (todrace)")

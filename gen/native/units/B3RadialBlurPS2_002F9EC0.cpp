@@ -108,9 +108,10 @@ using namespace b3gen_B3RadialBlurPS2_002F9EC0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F9EC0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3RadialBlurPS2_002F9EC0::CB3RadialBlur>()->RestoreRenderstates(a0.cast<const CB3CameraData>()); }
+void b3direct_002F9EC0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3RadialBlurPS2_002F9EC0::CB3RadialBlur>()->RestoreRenderstates(a0.cast<const CB3CameraData>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RadialBlurPS2_002F9EC0[] = {
-    B3_NATIVE_ROW("RestoreRenderstates__13CB3RadialBlurFPC13CB3CameraData", 0x002F9EC0u, 136u, b3gen_002F9EC0, matched),
+    B3_NATIVE_ROW_D("RestoreRenderstates__13CB3RadialBlurFPC13CB3CameraData", 0x002F9EC0u, 136u, b3gen_002F9EC0, matched, b3direct_002F9EC0, "PP:V"),
 };

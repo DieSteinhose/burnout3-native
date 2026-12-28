@@ -45,14 +45,15 @@ using namespace b3gen_func_0042F870;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0042F870(b3host::gp<void> a0, unsigned int a1, b3host::ps2_ulong a2) { func_0042F870(a0.cast<UnkStruct_0042F870>(), a1, a2); }
 static const bool b3reg_0_0042F870 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0042F870 *, unsigned int, b3host::ps2_ulong) -> decltype(func_0042F870(std::declval<UnkStruct_0042F870 *>(), std::declval<unsigned int>(), std::declval<b3host::ps2_ulong>()))>(&func_0042F870)), 0x0042F870u);   // native2: callback address
+void b3direct_0042F870(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const b3host::ps2_ulong a2 = b3host::detail::from_image<b3host::ps2_ulong>(a2_d); func_0042F870(a0.cast<UnkStruct_0042F870>(), a1, a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3Profile::Evaluate() -> decltype(Evaluate()) { return b3host::call_guest<decltype(Evaluate())>(0x00139C00u, b3host::ptr_arg(this)); }   // Evaluate__10CB3ProfileFv
+inline auto CB3Profile::Evaluate() -> decltype(Evaluate()) { return b3host::guest_fn<decltype(Evaluate())(decltype(this)), 0x00139C00u>::call(this); }   // Evaluate__10CB3ProfileFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0042F870[] = {
-    B3_NATIVE_ROW("func_0042F870", 0x0042F870u, 84u, b3gen_0042F870, matched),
+    B3_NATIVE_ROW_D("func_0042F870", 0x0042F870u, 84u, b3gen_0042F870, matched, b3direct_0042F870, "PII:V"),
 };

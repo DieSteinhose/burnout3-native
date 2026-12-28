@@ -49,7 +49,7 @@ void CB3ChatDisplayComponent::CheckTextLengths(int p0)
             continue;
         if (D_00665ED8.pFont->GetStringWidth(text) <= limit)
             continue;
-        unsigned short buf[0x40];
+        b3host::GuestLocalArray<unsigned short, (0x40)> b3_esc_buf; unsigned short (&buf)[0x40] = *b3_esc_buf; /* decomp2host T31: escapes into guest memory */
         b3host::gp<const unsigned short> cur;
         b3host::gp<const unsigned short> end;
         memcpy(buf, field_7EC[11 + i], 0x80);
@@ -78,9 +78,10 @@ using namespace b3gen_B3ChatDisplayComponent_00331DE0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00331DE0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3ChatDisplayComponent_00331DE0::CB3ChatDisplayComponent>()->CheckTextLengths(a0); }
+void b3direct_00331DE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3ChatDisplayComponent_00331DE0::CB3ChatDisplayComponent>()->CheckTextLengths(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ChatDisplayComponent_00331DE0[] = {
-    B3_NATIVE_ROW("CheckTextLengths__23CB3ChatDisplayComponentFi", 0x00331DE0u, 500u, b3gen_00331DE0, matched),
+    B3_NATIVE_ROW_D("CheckTextLengths__23CB3ChatDisplayComponentFi", 0x00331DE0u, 500u, b3gen_00331DE0, matched, b3direct_00331DE0, "GI:V"),
 };

@@ -52,9 +52,10 @@ using namespace b3gen_GtBuddiesPS2DirtySock_0035F700;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0035F700(b3host::gp<void> self) { return self.cast<b3gen_GtBuddiesPS2DirtySock_0035F700::CGtBuddiesPS2DirtySock>()->IsNewMailAvailable(); }
+std::uint64_t b3direct_0035F700(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtBuddiesPS2DirtySock_0035F700::CGtBuddiesPS2DirtySock>()->IsNewMailAvailable())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtBuddiesPS2DirtySock_0035F700[] = {
-    B3_NATIVE_ROW("IsNewMailAvailable__22CGtBuddiesPS2DirtySockFv", 0x0035F700u, 132u, b3gen_0035F700, matched),
+    B3_NATIVE_ROW_D("IsNewMailAvailable__22CGtBuddiesPS2DirtySockFv", 0x0035F700u, 132u, b3gen_0035F700, matched, b3direct_0035F700, "P:I"),
 };

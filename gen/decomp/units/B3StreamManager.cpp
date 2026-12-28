@@ -66,5 +66,8 @@ void CB3StreamManager::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003C30E0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3StreamManager>()->ReleaseLODUnit(a0.cast<CB3StreamedTrackLODAndCollisionData>()); }
+void b3direct_003C30E0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3StreamManager>()->ReleaseLODUnit(a0.cast<CB3StreamedTrackLODAndCollisionData>()); }
 void b3gen_003C31E0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3StreamManager>()->ReleaseHighDetailUnit(a0.cast<CB3StreamedTrackHighData>()); }
+void b3direct_003C31E0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3StreamManager>()->ReleaseHighDetailUnit(a0.cast<CB3StreamedTrackHighData>()); }
 void b3gen_003C3570(b3host::gp<void> self) { self.cast<CB3StreamManager>()->Construct(); }
+void b3direct_003C3570(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StreamManager>()->Construct(); }

@@ -39,9 +39,10 @@ void CGtLobbyPS2DirtySock::LostPassword(char* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003389B0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtLobbyPS2DirtySock>()->LostPassword(a0.cast<char>()); }
+void b3direct_003389B0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtLobbyPS2DirtySock>()->LostPassword(a0.cast<char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_003389B0[] = {
-    B3_NATIVE_ROW("LostPassword__20CGtLobbyPS2DirtySockFPc", 0x003389B0u, 128u, b3gen_003389B0, matched),
+    B3_NATIVE_ROW_D("LostPassword__20CGtLobbyPS2DirtySockFPc", 0x003389B0u, 128u, b3gen_003389B0, matched, b3direct_003389B0, "GP:V"),
 };

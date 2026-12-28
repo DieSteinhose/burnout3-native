@@ -24,9 +24,10 @@ using namespace b3gen_func_00360B10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00360B10() { SFIOGetFileCallback__16CB3SFIOCallbacksFPc(); }
 static const bool b3reg_0_00360B10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SFIOGetFileCallback__16CB3SFIOCallbacksFPc())>(&SFIOGetFileCallback__16CB3SFIOCallbacksFPc)), 0x00360B10u);   // native2: callback address
+void b3direct_00360B10() { SFIOGetFileCallback__16CB3SFIOCallbacksFPc(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00360B10[] = {
-    B3_NATIVE_ROW("SFIOGetFileCallback__16CB3SFIOCallbacksFPc", 0x00360B10u, 20u, b3gen_00360B10, matched),
+    B3_NATIVE_ROW_D("SFIOGetFileCallback__16CB3SFIOCallbacksFPc", 0x00360B10u, 20u, b3gen_00360B10, matched, b3direct_00360B10, ":V"),
 };

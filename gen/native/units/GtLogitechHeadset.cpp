@@ -49,15 +49,19 @@ void CGtLogitechHeadset::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002C2260(b3host::gp<void> self) { self.cast<CGtLogitechHeadset>()->BeginDecodeFrame(); }
+void b3direct_002C2260(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtLogitechHeadset>()->BeginDecodeFrame(); }
 int b3gen_002C25B0(b3host::gp<void> self) { return self.cast<CGtLogitechHeadset>()->GetNumCodecs(); }
+std::uint64_t b3direct_002C25B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLogitechHeadset>()->GetNumCodecs())); }
 int b3gen_002C26C0(b3host::gp<void> self) { return self.cast<CGtLogitechHeadset>()->GetStatus(); }
+std::uint64_t b3direct_002C26C0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtLogitechHeadset>()->GetStatus())); }
 void b3gen_002C2830(b3host::gp<void> self) { self.cast<CGtLogitechHeadset>()->Destruct(); }
+void b3direct_002C2830(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtLogitechHeadset>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLogitechHeadset[] = {
-    B3_NATIVE_ROW("BeginDecodeFrame__18CGtLogitechHeadsetFv", 0x002C2260u, 8u, b3gen_002C2260, matched),
-    B3_NATIVE_ROW("GetNumCodecs__18CGtLogitechHeadsetFv", 0x002C25B0u, 68u, b3gen_002C25B0, matched),
-    B3_NATIVE_ROW("GetStatus__18CGtLogitechHeadsetFv", 0x002C26C0u, 8u, b3gen_002C26C0, matched),
-    B3_NATIVE_ROW("Destruct__18CGtLogitechHeadsetFv", 0x002C2830u, 8u, b3gen_002C2830, matched),
+    B3_NATIVE_ROW_D("BeginDecodeFrame__18CGtLogitechHeadsetFv", 0x002C2260u, 8u, b3gen_002C2260, matched, b3direct_002C2260, "P:V"),
+    B3_NATIVE_ROW_D("GetNumCodecs__18CGtLogitechHeadsetFv", 0x002C25B0u, 68u, b3gen_002C25B0, matched, b3direct_002C25B0, "P:I"),
+    B3_NATIVE_ROW_D("GetStatus__18CGtLogitechHeadsetFv", 0x002C26C0u, 8u, b3gen_002C26C0, matched, b3direct_002C26C0, "P:I"),
+    B3_NATIVE_ROW_D("Destruct__18CGtLogitechHeadsetFv", 0x002C2830u, 8u, b3gen_002C2830, matched, b3direct_002C2830, "P:V"),
 };

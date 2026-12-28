@@ -87,13 +87,13 @@ extern "C" void func_003BE9B0(const UnkStruct_003BE9B0_t * self, const CGtSphere
     // [L] the inlined CGtCollisionKDTree::SphereBBoxTest(CGtSphere): squared distance from the centre to the box < r^2
     CGtV3d half = (self->field_0 - self->field_10) * 0.5f;
     CGtV3d centre = self->field_10 + half;
-    CGtV3d d = Max(Abs(ls.Position() - centre) - half, D_004CA310);
+    CGtV3d d = b3host::Seq{D_004CA310, Abs(ls.Position() - centre) - half}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Max(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     ps2f lrDistSq = (ps2f)d.GetSquaredLength();
-    if (!(lrDistSq < (ps2f)func_003BE9B0_inl1(ls.Radius(), ls.Radius())))
+    if (!(lrDistSq < (ps2f)b3host::Seq{ls.Radius(), ls.Radius()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003BE9B0_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); })))
         return;
     ps2f r = (ps2f)ls.Radius();
     CGtV3d lo = ls.Position() - ls.Radius();
-    CGtV3d hi = func_003BE9B0_inl2(ls.Position(), ls.Radius());
+    CGtV3d hi = b3host::Seq{ls.Radius(), ls.Position()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003BE9B0_inl2(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     // [C] 0.577 / r, not 0.577 x r (an inner box of the sphere would be r / sqrt 3): retail's own constant use, kept
     ps2f k = 0.577f * (b3host::ee_div(1.0f, r));
     CGtV3d lo2 = func_003BE9B0_inl3(ls.Position(), k);
@@ -182,9 +182,10 @@ using namespace b3gen_func_003BE9B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003BE9B0(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2, b3host::gp<void> a3) { func_003BE9B0(a0.cast<const UnkStruct_003BE9B0_t>(), *a1.cast<::GtMathPs2::CGtSphere>(), b3host::by_value<UnkFunc_003BE9B0_cb>(a2), a3.cast<void>()); }
 static const bool b3reg_0_003BE9B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const UnkStruct_003BE9B0_t *, const CGtSphere, UnkFunc_003BE9B0_cb, void *) -> decltype(func_003BE9B0(std::declval<const UnkStruct_003BE9B0_t *>(), std::declval<const CGtSphere>(), std::declval<UnkFunc_003BE9B0_cb>(), std::declval<void *>()))>(&func_003BE9B0)), 0x003BE9B0u);   // native2: callback address
+void b3direct_003BE9B0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const std::uint64_t a2 = b3host::detail::from_image<std::uint64_t>(a2_d); b3host::hp a3{a3_d}; func_003BE9B0(a0.cast<const UnkStruct_003BE9B0_t>(), *a1.cast<::GtMathPs2::CGtSphere>(), b3host::by_value<UnkFunc_003BE9B0_cb>(a2), a3.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003BE9B0[] = {
-    B3_NATIVE_ROW("func_003BE9B0", 0x003BE9B0u, 1448u, b3gen_003BE9B0, nonmatching),
+    B3_NATIVE_ROW_D("func_003BE9B0", 0x003BE9B0u, 1448u, b3gen_003BE9B0, nonmatching, b3direct_003BE9B0, "PPIP:V"),
 };

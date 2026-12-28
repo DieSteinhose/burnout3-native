@@ -129,16 +129,17 @@ using namespace b3gen_B3CameraEditor_00374550;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00374550(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return LoadMungedKeyFrames__15CB3CameraEditorFPv15EB3KeyFrameType(a0.cast<UnkStruct_4550>(), a1.cast<void>(), a2.cast<void>()); }
 static const bool b3reg_0_00374550 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_4550 *, void *, void *) -> decltype(LoadMungedKeyFrames__15CB3CameraEditorFPv15EB3KeyFrameType(std::declval<UnkStruct_4550 *>(), std::declval<void *>(), std::declval<void *>()))>(&LoadMungedKeyFrames__15CB3CameraEditorFPv15EB3KeyFrameType)), 0x00374550u);   // native2: callback address
+std::uint64_t b3direct_00374550(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(LoadMungedKeyFrames__15CB3CameraEditorFPv15EB3KeyFrameType(a0.cast<UnkStruct_4550>(), a1.cast<void>(), a2.cast<void>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3CameraEditor_00374550::UnkStruct_4550_file::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3CameraEditor_00374550::UnkStruct_4550_file, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3CameraEditor_00374550::UnkStruct_4550_file::vfunc_10(void* p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_this<decltype(vfunc_10(p0, p1))>(this, offsetof(b3gen_B3CameraEditor_00374550::UnkStruct_4550_file, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x10
-inline auto b3gen_B3CameraEditor_00374550::UnkStruct_4550_file::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_B3CameraEditor_00374550::UnkStruct_4550_file, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_B3CameraEditor_00374550::UnkStruct_4550_file::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3CameraEditor_00374550::UnkStruct_4550_file, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3CameraEditor_00374550::UnkStruct_4550_file::vfunc_10(void* p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_10(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3CameraEditor_00374550::UnkStruct_4550_file, b3_vptr), 0x10u, p0, p1); }   // T13 virtual, slot 0x10
+inline auto b3gen_B3CameraEditor_00374550::UnkStruct_4550_file::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3CameraEditor_00374550::UnkStruct_4550_file, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CameraEditor_00374550[] = {
-    B3_NATIVE_ROW("LoadMungedKeyFrames__15CB3CameraEditorFPv15EB3KeyFrameType", 0x00374550u, 740u, b3gen_00374550, matched),
+    B3_NATIVE_ROW_D("LoadMungedKeyFrames__15CB3CameraEditorFPv15EB3KeyFrameType", 0x00374550u, 740u, b3gen_00374550, matched, b3direct_00374550, "PGG:I"),
 };

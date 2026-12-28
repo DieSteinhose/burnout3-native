@@ -28,6 +28,11 @@ public:
     // give the same answer at once).
     bool ready(std::string* why);
     const char* driver() const;
+    // showroomaa: the game's ANTI-ALIASING (PC SETTINGS: 1 off, 2 / 4 / 8 samples), the device's sample count -- it was 8
+    // whatever the setting (a driver that draws the car wrong at MSAA showed it in the showroom with the game's AA off).
+    // True when it changes a device already made: that device is dropped and the next ready() makes one at the new
+    // count (load the car again); before the first ready(), only kept.
+    bool set_msaa(int samples);
     // showhd1: the HD texture packs the game would draw the car with (b3asset::hd_folders: the enabled mods' [textures]
     // packs in load order, then the player's own when HD TEXTURES is on; empty: none), indexed here when the list or
     // `generation` (the same folder scanned again) changes, not per car. The loads after it replace textures exactly as

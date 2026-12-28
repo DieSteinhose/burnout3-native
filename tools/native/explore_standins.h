@@ -157,7 +157,7 @@ public:
     }
 
 private:
-    std::atomic<bool> off_{false};
+    b3host::RowFlag off_{false};
     std::map<b3host::gaddr, std::uint64_t> ran_;
     std::function<void(b3host::gaddr, const b3host::CallArgs&, b3host::CallResult&)> inner_;
 };

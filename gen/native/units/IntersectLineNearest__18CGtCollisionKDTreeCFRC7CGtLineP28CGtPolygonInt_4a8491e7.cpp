@@ -77,9 +77,9 @@ extern "C" int IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28CGtPolyg
     ps2f tmin = 0.0f;
     ps2f tmax = 1.0f;
     bool hit = false;
-    if (func_003BF720_inl1(line->field_0.X(), line->field_10.X(), self->field_0.X(), self->field_10.X(), tmin, tmax)
-        && func_003BF720_inl1(line->field_0.Y(), line->field_10.Y(), self->field_0.Y(), self->field_10.Y(), tmin, tmax)
-        && func_003BF720_inl1(line->field_0.Z(), line->field_10.Z(), self->field_0.Z(), self->field_10.Z(), tmin, tmax))
+    if (b3host::Seq{tmax, tmin, self->field_10.X(), self->field_0.X(), line->field_10.X(), line->field_0.X()}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003BF720_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5)); })
+        && b3host::Seq{tmax, tmin, self->field_10.Y(), self->field_0.Y(), line->field_10.Y(), line->field_0.Y()}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003BF720_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5)); })
+        && b3host::Seq{tmax, tmin, self->field_10.Z(), self->field_0.Z(), line->field_10.Z(), line->field_0.Z()}([&](auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003BF720_inl1(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5)); }))
         hit = true;
 
     UnkStruct_003BF720_e stack[64];   // [C] sp+0x2C0..0x5C0; retail has no depth check
@@ -169,9 +169,10 @@ using namespace b3gen_IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28C
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003BF720(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28CGtPolygonIntersectionResult(a0.cast<UnkStruct_003BF720_t>(), a1.cast<const UnkStruct_003BF720_l>(), a2.cast<void>()); }
 static const bool b3reg_0_003BF720 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003BF720_t *, const UnkStruct_003BF720_l *, void *) -> decltype(IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28CGtPolygonIntersectionResult(std::declval<UnkStruct_003BF720_t *>(), std::declval<const UnkStruct_003BF720_l *>(), std::declval<void *>()))>(&IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28CGtPolygonIntersectionResult)), 0x003BF720u);   // native2: callback address
+std::uint64_t b3direct_003BF720(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28CGtPolygonIntersectionResult(a0.cast<UnkStruct_003BF720_t>(), a1.cast<const UnkStruct_003BF720_l>(), a2.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28CGtPolygonInt_4a8491e7[] = {
-    B3_NATIVE_ROW("IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28CGtPolygonIntersectionResult", 0x003BF720u, 1976u, b3gen_003BF720, nonmatching),
+    B3_NATIVE_ROW_D("IntersectLineNearest__18CGtCollisionKDTreeCFRC7CGtLineP28CGtPolygonIntersectionResult", 0x003BF720u, 1976u, b3gen_003BF720, nonmatching, b3direct_003BF720, "PPG:I"),
 };

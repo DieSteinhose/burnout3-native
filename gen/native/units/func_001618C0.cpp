@@ -125,8 +125,8 @@ extern "C" void func_001618C0(UnkStruct_001618C0 *self, UnkStruct_001618C0_m *ou
     ps2f f = t - (ps2f)i;
     func_001618C0_inl1(b, 1.0f);
     func_001618C0_inl2(b, f);
-    func_001618C0_inl4(b, func_001618C0_inl3(b.Z(), b.Z()));
-    func_001618C0_inl5(b, func_001618C0_inl6(b.Z(), b.Y()));
+    func_001618C0_inl4(b, b3host::Seq{b.Z(), b.Z()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001618C0_inl3(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }));
+    func_001618C0_inl5(b, b3host::Seq{b.Y(), b.Z()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001618C0_inl6(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }));
     UnkStruct_001618C0_s *sp = r->field_0;
     u_long128 *q = sp->field_C;
     UnkStruct_001618C0_e *ents = sp->field_0;
@@ -153,9 +153,10 @@ using namespace b3gen_func_001618C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001618C0(b3host::gp<void> a0, b3host::gp<void> a1, float a2) { func_001618C0(a0.cast<UnkStruct_001618C0>(), a1.cast<UnkStruct_001618C0_m>(), ps2f(a2)); }
 static const bool b3reg_0_001618C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001618C0 *, UnkStruct_001618C0_m *, ps2f) -> decltype(func_001618C0(std::declval<UnkStruct_001618C0 *>(), std::declval<UnkStruct_001618C0_m *>(), std::declval<ps2f>()))>(&func_001618C0)), 0x001618C0u);   // native2: callback address
+void b3direct_001618C0(const void* a0_d, const void* a1_d, float a2) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_001618C0(a0.cast<UnkStruct_001618C0>(), a1.cast<UnkStruct_001618C0_m>(), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001618C0[] = {
-    B3_NATIVE_ROW("func_001618C0", 0x001618C0u, 600u, b3gen_001618C0, nonmatching),
+    B3_NATIVE_ROW_D("func_001618C0", 0x001618C0u, 600u, b3gen_001618C0, nonmatching, b3direct_001618C0, "PPF:V"),
 };

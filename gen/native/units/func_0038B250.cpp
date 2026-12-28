@@ -24,14 +24,15 @@ using namespace b3gen_func_0038B250;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0038B250(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { func_0038B250(a0.cast<CB3OfflineStageLogic>(), a1.cast<CB3RaceCar>(), a2.cast<CB3RaceCar>()); }
 static const bool b3reg_0_0038B250 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3OfflineStageLogic *, CB3RaceCar*, CB3RaceCar*) -> decltype(func_0038B250(std::declval<CB3OfflineStageLogic *>(), std::declval<CB3RaceCar*>(), std::declval<CB3RaceCar*>()))>(&func_0038B250)), 0x0038B250u);   // native2: callback address
+void b3direct_0038B250(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; func_0038B250(a0.cast<CB3OfflineStageLogic>(), a1.cast<CB3RaceCar>(), a2.cast<CB3RaceCar>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3OfflineStageLogic::OnTakedown(CB3RaceCar* p0, CB3RaceCar* p1) -> decltype(OnTakedown(p0, p1)) { return b3host::call_guest<decltype(OnTakedown(p0, p1))>(0x003951A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // OnTakedown__20CB3OfflineStageLogicFP10CB3RaceCarP10CB3RaceCar
+inline auto CB3OfflineStageLogic::OnTakedown(CB3RaceCar* p0, CB3RaceCar* p1) -> decltype(OnTakedown(p0, p1)) { return b3host::guest_fn<decltype(OnTakedown(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003951A0u>::call(this, p0, p1); }   // OnTakedown__20CB3OfflineStageLogicFP10CB3RaceCarP10CB3RaceCar
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0038B250[] = {
-    B3_NATIVE_ROW("func_0038B250", 0x0038B250u, 8u, b3gen_0038B250, matched),
+    B3_NATIVE_ROW_D("func_0038B250", 0x0038B250u, 8u, b3gen_0038B250, matched, b3direct_0038B250, "PPP:V"),
 };

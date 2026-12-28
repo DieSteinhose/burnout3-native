@@ -173,15 +173,16 @@ using namespace b3gen_func_0045A850;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0045A850(b3host::gp<void> a0) { func_0045A850(a0.cast<UnkStruct_0045A850>()); }
 static const bool b3reg_0_0045A850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0045A850 *) -> decltype(func_0045A850(std::declval<UnkStruct_0045A850 *>()))>(&func_0045A850)), 0x0045A850u);   // native2: callback address
+void b3direct_0045A850(const void* a0_d) { b3host::hp a0{a0_d}; func_0045A850(a0.cast<UnkStruct_0045A850>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0045A850::CB3HUDSoundManager::FESelect() -> decltype(FESelect()) { return b3host::call_guest<decltype(FESelect())>(0x00285340u, b3host::ptr_arg(this)); }   // FESelect__18CB3HUDSoundManagerFv
-inline auto b3gen_func_0045A850::CB3TableSelectComponent::Prepare(int p0, b3gen_func_0045A850::CGt2dObjectTable* p1, b3gen_func_0045A850::CB3MenuComponentSelectionData const* p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2))>(0x00352430u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Prepare__23CB3TableSelectComponentFiP16CGt2dObjectTablePC29CB3MenuComponentSelectionData
+inline auto b3gen_func_0045A850::CB3HUDSoundManager::FESelect() -> decltype(FESelect()) { return b3host::guest_fn<decltype(FESelect())(decltype(this)), 0x00285340u>::call(this); }   // FESelect__18CB3HUDSoundManagerFv
+inline auto b3gen_func_0045A850::CB3TableSelectComponent::Prepare(int p0, b3gen_func_0045A850::CGt2dObjectTable* p1, b3gen_func_0045A850::CB3MenuComponentSelectionData const* p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00352430u>::call(this, p0, p1, p2); }   // Prepare__23CB3TableSelectComponentFiP16CGt2dObjectTablePC29CB3MenuComponentSelectionData
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0045A850[] = {
-    B3_NATIVE_ROW("func_0045A850", 0x0045A850u, 416u, b3gen_0045A850, matched),
+    B3_NATIVE_ROW_D("func_0045A850", 0x0045A850u, 416u, b3gen_0045A850, matched, b3direct_0045A850, "G:V"),
 };

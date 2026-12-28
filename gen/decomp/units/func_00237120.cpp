@@ -48,3 +48,4 @@ using namespace b3gen_func_00237120;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00237120() { SleepThreadTillVBlank__12CGtThreadMgrFv(); }
 static const bool b3reg_0_00237120 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SleepThreadTillVBlank__12CGtThreadMgrFv())>(&SleepThreadTillVBlank__12CGtThreadMgrFv)), 0x00237120u);   // native2: callback address
+void b3direct_00237120() { SleepThreadTillVBlank__12CGtThreadMgrFv(); }

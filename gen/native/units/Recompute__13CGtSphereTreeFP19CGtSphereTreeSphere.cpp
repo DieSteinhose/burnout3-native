@@ -91,7 +91,7 @@ void CGtSphereTree::Recompute(CGtSphereTreeSphere *s)
 body2:
     {
         CGtSphereTreeSphere *c __attribute__((uninitialized)); c = func_0035D960_inl0(n); /* decomp2host T8 */
-        ps2f r __attribute__((uninitialized)); r = func_0035D960_inl2(func_0035D960_inl1(c->field_0.Radius(), func_0035D960_inl4(centre, c->field_0.Position()).GetLength()), field_20); /* decomp2host T8 */
+        ps2f r __attribute__((uninitialized)); r = func_0035D960_inl2(b3host::Seq{func_0035D960_inl4(centre, c->field_0.Position()).GetLength(), c->field_0.Radius()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0035D960_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }), field_20); /* decomp2host T8 */
         if (r <= maxr) goto next2;
         maxr = r;
         if (r <= s->field_0.Radius()) goto next2;
@@ -105,7 +105,7 @@ join:
     s->field_0.SetRadius(maxr);
     for (n = s->field_28; n != b3host::pcast<UnkStruct_0035D960_n>(&s->field_28); n = n->field_0) {
         CGtSphereTreeSphere *c __attribute__((uninitialized)); c = func_0035D960_inl0(n); /* decomp2host T8 */
-        ps2f d __attribute__((uninitialized)); d = func_0035D960_inl3(c->field_10->field_0.Radius(), c->field_0.Radius()); /* decomp2host T8 */
+        ps2f d __attribute__((uninitialized)); d = b3host::Seq{c->field_0.Radius(), c->field_10->field_0.Radius()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0035D960_inl3(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }); /* decomp2host T8 */
         c->field_30 = d * d;
     }
     return;
@@ -135,15 +135,16 @@ using namespace b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035D960(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::CGtSphereTree>()->Recompute(a0.cast<CGtSphereTreeSphere>()); }
+void b3direct_0035D960(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::CGtSphereTree>()->Recompute(a0.cast<CGtSphereTreeSphere>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::GtIntersection::IntersectSphere(GtMathPs2::CGtSphere p0, GtMathPs2::CGtSphere p1) -> decltype(IntersectSphere(p0, p1)) { return b3host::call_guest<decltype(IntersectSphere(p0, p1))>(0x002BF530u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtMathPs29CGtSphere
+inline auto b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::GtIntersection::IntersectSphere(GtMathPs2::CGtSphere p0, GtMathPs2::CGtSphere p1) -> decltype(IntersectSphere(p0, p1)) { return b3host::guest_fn<decltype(IntersectSphere(p0, p1))(decltype(p0), decltype(p1)), 0x002BF530u>::call(p0, p1); }   // IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtMathPs29CGtSphere
 static const bool b3reg_1_002BF530 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtSphere, GtMathPs2::CGtSphere) -> decltype(b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::GtIntersection::IntersectSphere(std::declval<GtMathPs2::CGtSphere>(), std::declval<GtMathPs2::CGtSphere>()))>(&b3gen_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere::GtIntersection::IntersectSphere)), 0x002BF530u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere[] = {
-    B3_NATIVE_ROW("Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere", 0x0035D960u, 592u, b3gen_0035D960, nonmatching),
+    B3_NATIVE_ROW_D("Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere", 0x0035D960u, 592u, b3gen_0035D960, nonmatching, b3direct_0035D960, "GG:V"),
 };

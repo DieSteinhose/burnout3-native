@@ -205,8 +205,14 @@ loop0_end:
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002518E0(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3TrackList>()->GetTrackIndexFromID(a0); }
+std::uint64_t b3direct_002518E0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3TrackList>()->GetTrackIndexFromID(a0))); }
 bool b3gen_002519B0(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3TrackList>()->IsTrackPointToPoint(a0); }
+std::uint64_t b3direct_002519B0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3TrackList>()->IsTrackPointToPoint(a0))); }
 bool b3gen_00251A00(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3TrackList>()->IsTrackMarathon(a0); }
+std::uint64_t b3direct_00251A00(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3TrackList>()->IsTrackMarathon(a0))); }
 void b3gen_00251A30(b3host::gp<void> self, int a0, b3host::gp<void> a1, int a2) { self.cast<CB3TrackList>()->CreateTrackPathFromIndex(a0, a1.cast<char>(), a2); }
+void b3direct_00251A30(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3TrackList>()->CreateTrackPathFromIndex(a0, a1.cast<char>(), a2); }
 void b3gen_00251AE0(b3host::gp<void> self, b3host::ps2_ulong a0, b3host::gp<void> a1, int a2) { self.cast<CB3TrackList>()->CreateTrackPathFromID(a0, a1.cast<char>(), a2); }
+void b3direct_00251AE0(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3TrackList>()->CreateTrackPathFromID(a0, a1.cast<char>(), a2); }
 void b3gen_00251F40(b3host::gp<void> self, int a0, b3host::gp<void> a1, int a2) { self.cast<CB3VehicleList>()->CreateVehiclePathFromIndex(a0, a1.cast<char>(), a2); }
+void b3direct_00251F40(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3VehicleList>()->CreateVehiclePathFromIndex(a0, a1.cast<char>(), a2); }

@@ -110,9 +110,10 @@ using namespace b3gen_UpdateAggressiveReaction__10CB3RaceCarFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00151DC0(b3host::gp<void> self) { self.cast<b3gen_UpdateAggressiveReaction__10CB3RaceCarFv::CB3RaceCar>()->UpdateAggressiveReaction(); }
+void b3direct_00151DC0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateAggressiveReaction__10CB3RaceCarFv::CB3RaceCar>()->UpdateAggressiveReaction(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateAggressiveReaction__10CB3RaceCarFv::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::call_guest<decltype(WasSlammedWithinTime(p0))>(0x00156170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // WasSlammedWithinTime__8CB3ScoreFf
-inline auto b3gen_UpdateAggressiveReaction__10CB3RaceCarFv::CB3Score::SlammedSomeoneWithinTime(b3host::ps2f p0) -> decltype(SlammedSomeoneWithinTime(p0)) { return b3host::call_guest<decltype(SlammedSomeoneWithinTime(p0))>(0x00156120u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SlammedSomeoneWithinTime__8CB3ScoreFf
+inline auto b3gen_UpdateAggressiveReaction__10CB3RaceCarFv::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::guest_fn<decltype(WasSlammedWithinTime(p0))(decltype(this), decltype(p0)), 0x00156170u>::call(this, p0); }   // WasSlammedWithinTime__8CB3ScoreFf
+inline auto b3gen_UpdateAggressiveReaction__10CB3RaceCarFv::CB3Score::SlammedSomeoneWithinTime(b3host::ps2f p0) -> decltype(SlammedSomeoneWithinTime(p0)) { return b3host::guest_fn<decltype(SlammedSomeoneWithinTime(p0))(decltype(this), decltype(p0)), 0x00156120u>::call(this, p0); }   // SlammedSomeoneWithinTime__8CB3ScoreFf

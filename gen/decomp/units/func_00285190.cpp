@@ -18,3 +18,4 @@ using namespace b3gen_func_00285190;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00285190(b3host::gp<void> a0) { func_00285190(a0.cast<void>()); }
 static const bool b3reg_0_00285190 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00285190(std::declval<void *>()))>(&func_00285190)), 0x00285190u);   // native2: callback address
+void b3direct_00285190(const void* a0_d) { b3host::hp a0{a0_d}; func_00285190(a0.cast<void>()); }

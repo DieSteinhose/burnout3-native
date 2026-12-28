@@ -52,3 +52,4 @@ using namespace b3gen_B3CPUMonitors;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F03A0(b3host::gp<void> a0) { Construct__14CB3CPUMonitorsFv(a0.cast<UnkStruct_002F03A0>()); }
 static const bool b3reg_0_002F03A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002F03A0 *) -> decltype(Construct__14CB3CPUMonitorsFv(std::declval<UnkStruct_002F03A0 *>()))>(&Construct__14CB3CPUMonitorsFv)), 0x002F03A0u);   // native2: callback address
+void b3direct_002F03A0(const void* a0_d) { b3host::hp a0{a0_d}; Construct__14CB3CPUMonitorsFv(a0.cast<UnkStruct_002F03A0>()); }

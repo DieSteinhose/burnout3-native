@@ -156,15 +156,16 @@ using namespace b3gen_Prepare__17CB3EffectsManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00262770(b3host::gp<void> self) { return self.cast<b3gen_Prepare__17CB3EffectsManagerFv::CB3EffectsManager>()->Prepare(); }
+std::uint64_t b3direct_00262770(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Prepare__17CB3EffectsManagerFv::CB3EffectsManager>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3SparkArray::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00263F80u, b3host::ptr_arg(this)); }   // Prepare__13CB3SparkArrayFv
-inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3DebrisArray::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x002F4940u, b3host::ptr_arg(this)); }   // Prepare__14CB3DebrisArrayFv
-inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3PopcornArray::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00366050u, b3host::ptr_arg(this)); }   // Prepare__15CB3PopcornArrayFv
-inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3ScrapeSystem::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00375D90u, b3host::ptr_arg(this)); }   // Prepare__15CB3ScrapeSystemFv
-inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3ParticleArray::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00254F20u, b3host::ptr_arg(this)); }   // Prepare__16CB3ParticleArrayFv
-inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3SparkRenderer::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00263B80u); }   // Prepare__16CB3SparkRendererFv
+inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3SparkArray::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00263F80u>::call(this); }   // Prepare__13CB3SparkArrayFv
+inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3DebrisArray::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x002F4940u>::call(this); }   // Prepare__14CB3DebrisArrayFv
+inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3PopcornArray::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00366050u>::call(this); }   // Prepare__15CB3PopcornArrayFv
+inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3ScrapeSystem::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00375D90u>::call(this); }   // Prepare__15CB3ScrapeSystemFv
+inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3ParticleArray::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00254F20u>::call(this); }   // Prepare__16CB3ParticleArrayFv
+inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3SparkRenderer::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(), 0x00263B80u>::call(); }   // Prepare__16CB3SparkRendererFv
 static const bool b3reg_6_00263B80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_Prepare__17CB3EffectsManagerFv::CB3SparkRenderer::Prepare())>(&b3gen_Prepare__17CB3EffectsManagerFv::CB3SparkRenderer::Prepare)), 0x00263B80u);   // native2: callback address
-inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3CoronaDynamicArray::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x00307560u, b3host::ptr_arg(this)); }   // Prepare__21CB3CoronaDynamicArrayFv
+inline auto b3gen_Prepare__17CB3EffectsManagerFv::CB3CoronaDynamicArray::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x00307560u>::call(this); }   // Prepare__21CB3CoronaDynamicArrayFv

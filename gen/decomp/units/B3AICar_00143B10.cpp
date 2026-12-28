@@ -184,10 +184,11 @@ using namespace b3gen_B3AICar_00143B10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00143B10(b3host::gp<void> self) { self.cast<b3gen_B3AICar_00143B10::CB3AICar>()->Update(); }
+void b3direct_00143B10(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AICar_00143B10::CB3AICar>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AICar_00143B10::CB3AIDriver::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00145A10u, b3host::ptr_arg(this)); }   // Update__11CB3AIDriverFv
-inline auto b3gen_B3AICar_00143B10::CB3AICar::UpdateAICheckpoint() -> decltype(UpdateAICheckpoint()) { return b3host::call_guest<decltype(UpdateAICheckpoint())>(0x00142200u, b3host::ptr_arg(this)); }   // UpdateAICheckpoint__8CB3AICarFv
-inline auto b3gen_B3AICar_00143B10::CB3AICar::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_this<decltype(vfunc_2C())>(this, offsetof(b3gen_B3AICar_00143B10::CB3AICar, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
+inline auto b3gen_B3AICar_00143B10::CB3AIDriver::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00145A10u>::call(this); }   // Update__11CB3AIDriverFv
+inline auto b3gen_B3AICar_00143B10::CB3AICar::UpdateAICheckpoint() -> decltype(UpdateAICheckpoint()) { return b3host::guest_fn<decltype(UpdateAICheckpoint())(decltype(this)), 0x00142200u>::call(this); }   // UpdateAICheckpoint__8CB3AICarFv
+inline auto b3gen_B3AICar_00143B10::CB3AICar::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_direct<decltype(vfunc_2C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3AICar_00143B10::CB3AICar, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C

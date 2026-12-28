@@ -2,15 +2,22 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <string>
 
 #include "b3asset/vif.h"
 #include "b3asset/vu1.h"
+#include "vu1_aot_rt.h"           // perfparticles: the program as C++
+#include "../native/sha256.h"
 
 namespace b3asset {
 
 struct ParticleVu::Prog {
     VuMicroprogram mp;
+    std::vector<std::uint8_t> image;   // (perfparticles: the capture's program.bin)
+    const vu1aot::Program* aot = nullptr;   // perfparticles: the generated program for this image (null: none matches)
 };
 
 namespace {
@@ -68,10 +75,77 @@ bool particle_bank_dispatched(const std::uint8_t* head, int bank, bool crash, bo
     return bank == 0 || crash;
 }
 
+// perfparticles (dev): B3_PARTICLE_CAPTURE=<dir> writes each run's inputs as the program reads them -- <dir>/program.bin
+// (the image, once) and <dir>/NNNNNN.pcap: 'PCAP' 1, the time override, the camera record, then per array a present byte
+// and its head, per bank the dispatch byte, its capacity and its record bytes with keep()'s kills applied (spawn time
+// -9999). tools/render/b3vucheck_particles reads them. Runs with EXTRA PARTICLES' copies are not written.
+void ParticleVu::capture_inputs(const std::vector<std::uint8_t>& image, const std::uint8_t cam[kParticleCamBytes],
+                                const ParticleArrayIn arrays[kParticleArrays], KeepFn keep, void* user, float time_override) {
+    static const char* dir = std::getenv("B3_PARTICLE_CAPTURE");
+    static unsigned serial = 0;
+    if (!dir || !*dir) return;
+    const std::string d(dir);
+    if (serial == 0)
+        if (std::FILE* f = std::fopen((d + "/program.bin").c_str(), "wb")) { std::fwrite(image.data(), 1, image.size(), f); std::fclose(f); }
+    char name[32];
+    std::snprintf(name, sizeof name, "/%06u.pcap", serial++);
+    std::FILE* f = std::fopen((d + name).c_str(), "wb");
+    if (!f) return;
+    auto u32 = [&](std::uint32_t v) { std::fwrite(&v, 4, 1, f); };
+    auto u8 = [&](std::uint8_t v) { std::fwrite(&v, 1, 1, f); };
+    std::fwrite("PCAP", 1, 4, f);
+    u32(1);
+    u32(fbits(time_override));
+    std::fwrite(cam, 1, kParticleCamBytes, f);
+    for (int a = 0; a < kParticleArrays; ++a) {
+        const ParticleArrayIn& ar = arrays[a];
+        u8(ar.head ? 1 : 0);
+        if (!ar.head) continue;
+        std::fwrite(ar.head, 1, kParticleArrayBytes, f);
+        for (int b = 0; b < 2; ++b) {
+            const ParticleBankIn& bk = ar.bank[b];
+            const bool on = bk.dispatch && bk.rec && bk.capacity;
+            u8(on ? 1 : 0);
+            u32(on ? bk.capacity : 0);
+            if (!on) continue;
+            std::vector<std::uint8_t> r(bk.rec, bk.rec + particle_bank_bytes(bk.capacity));
+            if (keep)
+                for (std::uint32_t k = 0; k < bk.capacity; ++k) {
+                    std::uint32_t tw;
+                    std::memcpy(&tw, r.data() + 16 * k + 12, 4);
+                    if (bitsf(tw) > -9000.0f && !keep(user, a, b, int(k))) { const std::uint32_t dead = fbits(-9999.0f); std::memcpy(r.data() + 16 * k + 12, &dead, 4); }
+                }
+            std::fwrite(r.data(), 1, r.size(), f);
+        }
+    }
+    std::fclose(f);
+}
+
+bool ParticleVu::native() const { return native_ && prog_ && prog_->aot; }
+
 bool ParticleVu::load(const std::uint8_t* image, std::size_t bytes, std::string* why) {
     auto p = std::make_shared<Prog>();
     const std::vector<std::uint8_t> v(image, image + bytes);
     if (!p->mp.load_textbin(v, why)) return false;
+    p->image = v;
+    {   // perfparticles: the generated program whose image this is (the loaded pairs' SHA-256, as tools/render/vu1_aot.py's)
+        std::vector<std::uint8_t> words(std::size_t(p->mp.loaded) * 8);
+        for (std::uint32_t k = 0; k < p->mp.loaded && k < 2048; ++k) {
+            std::memcpy(&words[std::size_t(k) * 8], &p->mp.lower[k], 4);
+            std::memcpy(&words[std::size_t(k) * 8 + 4], &p->mp.upper[k], 4);
+        }
+        const std::string hex = b3native::sha256_hex(b3native::sha256(words.data(), words.size()));
+        unsigned n = 0;
+        const vu1aot::Program* list = vu1aot::programs(&n);
+        for (unsigned k = 0; k < n; ++k)
+            if (list[k].pairs == p->mp.loaded && hex == list[k].sha256) p->aot = &list[k];
+    }
+    {   // B3_PARTICLES_VU=interp: the interpreter (the reference) instead of the generated program
+        const char* e = std::getenv("B3_PARTICLES_VU");
+        native_ = !(e && std::strcmp(e, "interp") == 0);
+        const char* v = std::getenv("B3_PARTICLES_VIF");   // (the VIF stream and its model, the reference)
+        vif_stream_ = v && *v == '1';
+    }
     if (p->mp.loaded < 0x2F0) { if (why) *why = "particle program too short"; return false; }
     prog_ = std::move(p);
     loaded_ = true;
@@ -79,8 +153,9 @@ bool ParticleVu::load(const std::uint8_t* image, std::size_t bytes, std::string*
 }
 
 bool ParticleVu::run(const std::uint8_t cam[kParticleCamBytes], const ParticleArrayIn arrays[kParticleArrays], std::vector<ParticlePacket>& out,
-                     ParticleStats* stats, std::string* why, KeepFn keep, void* user, float time_override) {
+                     ParticleStats* stats, std::string* why, KeepFn keep, void* user, float time_override, int clones, CloneFn clone) {
     if (!loaded_) { if (why) *why = "program not loaded"; return false; }
+    if (clones <= 0) capture_inputs(prog_->image, cam, arrays, keep, user, time_override);   // B3_PARTICLE_CAPTURE (dev)
     const VuMicroprogram& prog = prog_->mp;
     VifInterpreter vif;
     Vu1 vu(vif.mem);
@@ -157,7 +232,31 @@ bool ParticleVu::run(const std::uint8_t cam[kParticleCamBytes], const ParticleAr
         if (!ok) return;
         if (stats) ++stats->batches;
         const std::uint32_t start = kind == VifInterpreter::kMscnt ? vu.tpc : pc;
-        if (!vu.run(prog, start, 0, itop, on_xgkick, &err)) ok = false;
+        static const bool check = [] { const char* e = std::getenv("B3_PARTICLES_VU"); return e && !std::strcmp(e, "check"); }();
+        if (check && prog_->aot) {   // (dev) the generated program on a copy, against the interpreter's run
+            static VuMemory m2;
+            m2 = vif.mem;
+            Vu1 v2(m2);
+            vu1aot::copy_state(v2, vu);
+            std::string e2;
+            static unsigned kicks = 0, reported = 0;
+            ++kicks;
+            const bool r2 = prog_->aot->run(v2, start, 0, itop, nullptr, &e2, 2000000);
+            const bool r1 = vu.run(prog, start, 0, itop, on_xgkick, &err);
+            const std::string d = r1 != r2 ? std::string("result") : vu1aot::compare_state(vu, v2, prog_->aot->reads_status);
+            if (!d.empty() && reported++ < 5)
+                std::fprintf(stderr, "particles check: kick %u (start %u, itop %u, pairs %llu): interpreter / generated differ: %s\n", kicks, start, itop,
+                             (unsigned long long)vu.stats.pairs, d.c_str());
+            if (!r1) ok = false;
+            return;
+        }
+        const bool ran = native_ && prog_->aot ? prog_->aot->run(vu, start, 0, itop, on_xgkick, &err, 2000000)
+                                              : vu.run(prog, start, 0, itop, on_xgkick, &err);
+        if (!ran) ok = false;
+    };
+    std::uint32_t itop = 0;   // (perfparticles2: the VIF model's ITOP, as its stream would set it)
+    auto v4_32 = [&](std::uint32_t addr, const std::uint8_t* src, std::uint32_t n, std::uint32_t stride) {   // UNPACK V4-32 (CL >= WL)
+        for (std::uint32_t k = 0; k < n; ++k) std::memcpy(&vif.mem.w[((addr + stride * k) & 1023) * 4], src + 16 * std::size_t(k), 16);
     };
     auto run_stream = [&](const std::vector<std::uint8_t>& s) {
         std::string e;
@@ -179,7 +278,13 @@ bool ParticleVu::run(const std::uint8_t cam[kParticleCamBytes], const ParticleAr
         put32(s, rd32(cd + 0x218)); put32(s, rd32(cd + 0x21C)); put32(s, rd32(cd + 0x200)); put32(s, rd32(cd + 0x204));
         put32(s, rd32(cd + 0x170)); put32(s, rd32(cd + 0x174)); put32(s, rd32(cd + 0x178)); put32(s, rd32(cd + 0x168));
         put32(s, 6); put32(s, 0x10000000); put32(s, 0xE); put32(s, 0);   // the A+D GIF tag row 1023
-        if (!run_stream(s)) { if (why) *why = err; return false; }
+        if (vif_stream_) {
+            if (!run_stream(s)) { if (why) *why = err; return false; }
+        } else {   // perfparticles2: what the VIF model does with it -- the set-up pass kicked first, then the 7 rows (V4-32)
+            on_kick(vif.mem, itop, VifInterpreter::kMscalf, 0);
+            if (!ok) { if (why) *why = err; return false; }
+            v4_32(0x3F9, s.data() + 20, 7, 1);
+        }
     }
     const float fov = rdf(cam + 0x208), minnear = rdf(cam + 0x19C);
     for (int a = 0; a < kParticleArrays && ok; ++a) {
@@ -230,6 +335,52 @@ bool ParticleVu::run(const std::uint8_t cam[kParticleCamBytes], const ParticleAr
             const std::uint8_t* rec8 = rec16 + std::size_t(cap) * 16;
             const std::uint8_t* rec4 = rec8 + std::size_t(cap) * 8;
             const std::size_t total = particle_bank_bytes(cap);
+            const int passes = clone ? 1 + std::max(0, clones) : 1;   // extraparticles: the bank again per clone
+            if (!vif_stream_) {   // perfparticles2: the rows (V4-32, CL 1 WL 1) as the first chunk's stream starts with them,
+                                  // then per chunk: the records (V4-32), +8 bytes (V4-16, signed) and +4 (V4-8, unsigned), each
+                                  // every third quadword (CL 3 WL 1) from 0 / 1 / 2, their padding entries included; ITOP; MSCNT
+                for (int pass = 0; pass < passes && ok; ++pass)
+                for (std::uint32_t i = 0; i < n && ok; ++i) {
+                    const std::uint32_t cnt = i + 1 < n ? 60 : cap - (n - 1) * 60;
+                    if (i == 0) v4_32(0x3E8, st.data() + 8, 17, 1);
+                    for (std::uint32_t k = 0; k < cnt; ++k) {
+                        std::uint32_t q[4];
+                        std::memcpy(q, rec16 + std::size_t(i) * 0x3C0 + 16 * k, 16);
+                        if (keep && bitsf(q[3]) > -9000.0f && !keep(user, a, b, int(i * 60 + k))) q[3] = fbits(-9999.0f);
+                        if (pass > 0 && !(bitsf(q[3]) <= -9000.0f)) {   // extraparticles: the pass's moved copy (dead records stay dead)
+                            float f[4];
+                            std::memcpy(f, q, 16);
+                            clone(user, a, b, int(i * 60 + k), pass, f);
+                            std::memcpy(q, f, 16);
+                        }
+                        std::memcpy(&vif.mem.w[((3 * k) & 1023) * 4], q, 16);
+                    }
+                    const std::uint32_t c1 = (cnt + 1) & ~1u, c2 = (cnt + 3) & ~3u;
+                    const std::size_t avail8 = total - std::size_t(cap) * 16 - std::size_t(i) * 0x1E0;
+                    const std::size_t avail4 = total - std::size_t(cap) * 24 - std::size_t(i) * 0xF0;
+                    const std::uint8_t* s8 = rec8 + std::size_t(i) * 0x1E0;
+                    const std::uint8_t* s4 = rec4 + std::size_t(i) * 0xF0;
+                    for (std::uint32_t k = 0; k < c1; ++k) {
+                        std::uint32_t* q = &vif.mem.w[((1 + 3 * k) & 1023) * 4];
+                        for (int l = 0; l < 4; ++l) {
+                            const std::size_t at = 8 * k + 2 * std::size_t(l);
+                            const std::uint16_t h16 = static_cast<std::uint16_t>((at < avail8 ? s8[at] : 0) | (at + 1 < avail8 ? s8[at + 1] : 0) << 8);
+                            q[l] = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(h16)));
+                        }
+                    }
+                    for (std::uint32_t k = 0; k < c2; ++k) {
+                        std::uint32_t* q = &vif.mem.w[((2 + 3 * k) & 1023) * 4];
+                        for (int l = 0; l < 4; ++l) {
+                            const std::size_t at = 4 * k + std::size_t(l);
+                            q[l] = at < avail4 ? s4[at] : 0u;
+                        }
+                    }
+                    itop = (cnt | (i + 1 == n ? 0x100u : 0u)) & 0x3FF;
+                    on_kick(vif.mem, itop, VifInterpreter::kMscnt, 0);
+                }
+                continue;
+            }
+            for (int pass = 0; pass < passes && ok; ++pass)
             for (std::uint32_t i = 0; i < n && ok; ++i) {
                 const std::uint32_t cnt = i + 1 < n ? 60 : cap - (n - 1) * 60;
                 std::vector<std::uint8_t> s;
@@ -244,6 +395,14 @@ bool ParticleVu::run(const std::uint8_t cam[kParticleCamBytes], const ParticleAr
                             std::uint32_t tw;
                             std::memcpy(&tw, r.data() + 16 * k + 12, 4);
                             if (bitsf(tw) > -9000.0f && !keep(user, a, b, int(i * 60 + k))) { const std::uint32_t dead = fbits(-9999.0f); std::memcpy(r.data() + 16 * k + 12, &dead, 4); }
+                        }
+                    if (pass > 0)   // extraparticles: the pass's moved copy (dead records stay dead)
+                        for (std::uint32_t k = 0; k < cnt; ++k) {
+                            float q[4];
+                            std::memcpy(q, r.data() + 16 * k, 16);
+                            if (q[3] <= -9000.0f) continue;
+                            clone(user, a, b, int(i * 60 + k), pass, q);
+                            std::memcpy(r.data() + 16 * k, q, 16);
                         }
                     s.insert(s.end(), r.begin(), r.end());
                 }

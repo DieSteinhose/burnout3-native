@@ -19,9 +19,10 @@ using namespace b3gen_B3Score_00156080;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00156080(b3host::gp<void> self, float a0) { return self.cast<b3gen_B3Score_00156080::CB3Score>()->WasResetWithinTime(ps2f(a0)); }
+std::uint64_t b3direct_00156080(const void* self_d, float a0) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3Score_00156080::CB3Score>()->WasResetWithinTime(ps2f(a0)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_00156080[] = {
-    B3_NATIVE_ROW("WasResetWithinTime__8CB3ScoreFf", 0x00156080u, 68u, b3gen_00156080, matched),
+    B3_NATIVE_ROW_D("WasResetWithinTime__8CB3ScoreFf", 0x00156080u, 68u, b3gen_00156080, matched, b3direct_00156080, "PF:I"),
 };

@@ -229,9 +229,10 @@ using namespace b3gen_func_002802B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002802B0(b3host::gp<void> a0, b3host::gp<void> a1, bool a2, float a3) { func_002802B0(a0.cast<UnkStruct_0027FFF0>(), a1.cast<const UnkStruct_0027FFF0_a1>(), a2, ps2f(a3)); }
 static const bool b3reg_0_002802B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0027FFF0 *, const UnkStruct_0027FFF0_a1 *, bool, ps2f) -> decltype(func_002802B0(std::declval<UnkStruct_0027FFF0 *>(), std::declval<const UnkStruct_0027FFF0_a1 *>(), std::declval<bool>(), std::declval<ps2f>()))>(&func_002802B0)), 0x002802B0u);   // native2: callback address
+void b3direct_002802B0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, float a3) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); func_002802B0(a0.cast<UnkStruct_0027FFF0>(), a1.cast<const UnkStruct_0027FFF0_a1>(), a2, ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_002802B0::CGtSoundVoiceManager::TriggerVoice(b3gen_func_002802B0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
-inline auto b3gen_func_002802B0::CGtSoundWave::CalcFrequency() const -> decltype(CalcFrequency()) { return b3host::call_guest<decltype(CalcFrequency())>(0x00389580u, b3host::ptr_arg(this)); }   // CalcFrequency__12CGtSoundWaveCFv
+inline auto b3gen_func_002802B0::CGtSoundVoiceManager::TriggerVoice(b3gen_func_002802B0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_func_002802B0::CGtSoundWave::CalcFrequency() const -> decltype(CalcFrequency()) { return b3host::guest_fn<decltype(CalcFrequency())(decltype(this)), 0x00389580u>::call(this); }   // CalcFrequency__12CGtSoundWaveCFv

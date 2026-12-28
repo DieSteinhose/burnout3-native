@@ -92,14 +92,15 @@ using namespace b3gen_B3TrailRenderPS2_002F3600;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F3600(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3) { CB3TrailRenderer::Render(a0.cast<b3host::gp<CB3TrailEmitter>>(), a1, a2.cast<CB3TrailParams>(), static_cast<EB3TrailType>(a3)); }
 static const bool b3reg_0_002F3600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::gp<CB3TrailEmitter> *, int, CB3TrailParams *, EB3TrailType) -> decltype(CB3TrailRenderer::Render(std::declval<b3host::gp<CB3TrailEmitter> *>(), std::declval<int>(), std::declval<CB3TrailParams *>(), std::declval<EB3TrailType>()))>(&CB3TrailRenderer::Render)), 0x002F3600u);   // native2: callback address
+void b3direct_002F3600(const void* a0_d, std::uint64_t a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); CB3TrailRenderer::Render(a0.cast<b3host::gp<CB3TrailEmitter>>(), a1, a2.cast<CB3TrailParams>(), static_cast<EB3TrailType>(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TrailRenderPS2_002F3600::CGtTextureCache::AccessTexture(b3gen_B3TrailRenderPS2_002F3600::CGtTexture* p0, b3host::ps2f p1, b3gen_B3TrailRenderPS2_002F3600::EGtTextureCachePS2_FilterMode p2, bool p3, bool p4) -> decltype(AccessTexture(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(AccessTexture(p0, p1, p2, p3, p4))>(0x00221A70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb
+inline auto b3gen_B3TrailRenderPS2_002F3600::CGtTextureCache::AccessTexture(b3gen_B3TrailRenderPS2_002F3600::CGtTexture* p0, b3host::ps2f p1, b3gen_B3TrailRenderPS2_002F3600::EGtTextureCachePS2_FilterMode p2, bool p3, bool p4) -> decltype(AccessTexture(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(AccessTexture(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00221A70u>::call(this, p0, p1, p2, p3, p4); }   // AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrailRenderPS2_002F3600[] = {
-    B3_NATIVE_ROW("Render__16CB3TrailRendererFPP15CB3TrailEmitteriP14CB3TrailParams12EB3TrailType", 0x002F3600u, 624u, b3gen_002F3600, matched),
+    B3_NATIVE_ROW_D("Render__16CB3TrailRendererFPP15CB3TrailEmitteriP14CB3TrailParams12EB3TrailType", 0x002F3600u, 624u, b3gen_002F3600, matched, b3direct_002F3600, "GIGI:V"),
 };

@@ -1,4 +1,4 @@
-// carpacks (src/b3launcher/carpack.h): "Import car pack..." -- a replacement-style car pack sorted by the owner's rules
+// carpacks (src/b3launcher/carpack.h): "Import car pack..." -- a replacement-style car pack sorted by its rules
 // (no duplicates across the game, BETA and CUSTOM) and written as extra cars. Synthetic cars only (tests/synthetic_car.h).
 #include "test.h"
 #include "synthetic_car.h"
@@ -26,10 +26,15 @@ synth::Buf game_car(std::uint8_t tint) {   // a synthetic car of the game's layo
 synth::Buf bank(std::uint8_t tint) {
     synth::Buf b(0x9000, 0);
     b[0] = 0x09, b[1] = 0x08, b[9] = 0x08, b[12] = 0x2C, b[0x100] = tint;
+    // (aicrash3) a one-wave list, as every real bank has (b3asset/soundbank.h): its node at 0xC0, its wave at 0xE4
+    synth::p32(b, 0x2C + 0xC, 0xC0);
+    synth::p32(b, 0x2C + 0x10, 0xC0);
+    synth::p32(b, 0xC0 + 4, 0x38);
+    synth::p32(b, 0xC0 + 8, 0xE4);
     return b;
 }
 struct Fixture {
-    fs::path root = fs::path("build") / "test_carpack";
+    fs::path root = fs::path("build") / "test_carpack.tmp";   // (not the test's own binary, build/test_carpack)
     fs::path custom = root / "custom", beta = root / "beta";
     std::map<std::string, synth::Buf> disc;
     Fixture() {
@@ -240,6 +245,164 @@ TEST(cars_in_folders_named_after_them) {   // importloose: "MISC/Black Elite Rac
     // no disc to guess from: left out with the reason, nothing imported
     const Plan none = plan(files, "MISC", nullptr, nullptr, f.custom, f.beta, {}, {});
     CHECK(none.left_out.size() == 4);
+}
+
+// R0 / R18: loose cars' folder names past the 48-byte cut: each its own name, the search for a free one ends; a name cut
+// on a character, never inside one (a long Cyrillic name), so the folder is written and the car found
+bool valid_utf8(const std::string& s) {
+    for (std::size_t i = 0; i < s.size();) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        const std::size_t n = c < 0x80 ? 1 : (c >> 5) == 6 ? 2 : (c >> 4) == 14 ? 3 : (c >> 3) == 30 ? 4 : 0;
+        if (n == 0 || i + n > s.size()) return false;
+        for (std::size_t k = 1; k < n; ++k)
+            if ((static_cast<unsigned char>(s[i + k]) & 0xC0) != 0x80) return false;
+        i += n;
+    }
+    return true;
+}
+
+TEST(long_loose_folder_names) {
+    Fixture f;
+    const std::string longf = "Burnout 3 Takedown Legends Cars Pack by SomeAuthor";   // (50 bytes)
+    std::vector<InFile> files = {{"MISC/" + longf + "/CAR1.BGV", game_car(61)}, {"MISC/" + longf + "/CAR2.BGV", game_car(62)}};
+    for (int k = 0; k < 30; ++k)   // 30 cars each in "<car>/BGV/": all named BGV first
+        files.push_back({"MISC/Car " + std::to_string(k) + "/BGV/X.BGV", game_car(100 + k)});
+    std::string cyr = "ab ";   // (3 bytes, then 2-byte letters: the 48th byte falls inside one)
+    for (int k = 0; k < 30; ++k) cyr += "\xD0\x96";
+    files.push_back({"MISC/" + cyr + "/CAR3.BGV", game_car(63)});
+    const Plan p = plan(files, "MISC", f.reader(), nullptr, f.custom, f.beta, {}, {});
+    std::set<std::string> folders;
+    int custom = 0;
+    for (const Item& i : p.items) {
+        if (i.dest != Dest::kCustom) continue;
+        ++custom;
+        CHECK(i.folder.size() <= 48 && valid_utf8(i.folder));
+        folders.insert(i.folder);
+    }
+    CHECK(custom == 33 && folders.size() == 33);
+    const Done d = write(p, f.custom, f.beta);
+    CHECK(d.imported.size() == 33);
+    CHECK(b3native::extra_scan(f.custom).cars.size() == 33);
+}
+
+// R19: a pack named after a car class (its class folder picked, or SUPR.zip): its folder in the custom cars folder is never
+// a class's name (the scan would read it as a class folder and find none of its cars)
+TEST(pack_named_after_a_class) {
+    Fixture f;
+    int k = 0;
+    for (const char* name : {"COMP", "supr"}) {   // (each pack its own cars: the same files twice are "already imported")
+        const std::vector<InFile> files = {{"PVEH/COMP/CAR1.BGV", game_car(71 + k)}, {"PVEH/COMP/CAR2.BGV", game_car(81 + k)}};
+        ++k;
+        const Plan p = plan(files, name, f.reader(), nullptr, f.custom, f.beta, {}, {});
+        CHECK(!b3native::extra_donor_class(b3native::traffic_upper_path(p.pack)));
+        const Done d = write(p, f.custom, f.beta);
+        CHECK(d.imported.size() == 2);
+    }
+    CHECK(b3native::extra_scan(f.custom).cars.size() == 4);
+}
+
+// R20: two versions of one car slot in a pack (each in its own folder, with its own engine banks): both imported, each
+// in a folder of its own, each with the banks beside it
+TEST(two_versions_of_one_slot) {
+    Fixture f;
+    const std::vector<InFile> files = {
+        {"Red/PVEH/COMP/CAR1.BGV", game_car(91)}, {"Red/PVEH/COMP/CAR1.HWD", bank(91)},
+        {"Blue/PVEH/COMP/CAR1.BGV", game_car(92)}, {"Blue/PVEH/COMP/CAR1.HWD", bank(92)},
+    };
+    const Plan p = plan(files, "Variants", f.reader(), nullptr, f.custom, f.beta, {}, {});
+    std::set<std::string> folders;
+    int custom = 0;
+    for (const Item& i : p.items) {
+        if (i.dest != Dest::kCustom) continue;
+        ++custom;
+        folders.insert(i.folder);
+        CHECK(i.hwd != SIZE_MAX);
+        if (i.hwd != SIZE_MAX) CHECK(files[i.hwd].rel.substr(0, 4) == files[i.file].rel.substr(0, 4));   // (its own folder's)
+    }
+    CHECK(custom == 2 && folders.size() == 2);
+    const Done d = write(p, f.custom, f.beta);
+    CHECK(d.imported.size() == 2);
+    CHECK(b3native::extra_scan(f.custom).cars.size() == 2);
+}
+
+// read2 [7]: the first version imported alone (1.5.x wrote only it; or its group was the only one ticked), then the
+// whole pack again: the second version is written beside it, not called "already imported" at the first one's folder
+TEST(the_second_version_after_the_first) {
+    Fixture f;
+    const std::vector<InFile> red = {{"Red/PVEH/COMP/CAR1.BGV", game_car(93)}, {"Red/PVEH/COMP/CAR1.HWD", bank(93)}};
+    const Done first = write(plan(red, "Variants", f.reader(), nullptr, f.custom, f.beta, {}, {}), f.custom, f.beta);
+    CHECK(first.imported.size() == 1 && b3native::extra_scan(f.custom).cars.size() == 1);
+    std::vector<InFile> both = red;
+    both.push_back({"Blue/PVEH/COMP/CAR1.BGV", game_car(94)});
+    both.push_back({"Blue/PVEH/COMP/CAR1.HWD", bank(94)});
+    const Plan p = plan(both, "Variants", f.reader(), nullptr, f.custom, f.beta, {}, {});
+    int custom = 0, already = 0;
+    for (const Item& i : p.items) {
+        if (i.dest == Dest::kCustom) { ++custom; CHECK(!i.folder.empty()); }   // (a folder of its own: the first one's is taken)
+        if (i.why == "already imported") ++already;
+    }
+    CHECK(custom == 1 && already == 1);
+    const Done d = write(p, f.custom, f.beta);
+    CHECK(d.imported.size() == 1 && b3native::extra_scan(f.custom).cars.size() == 2);
+    // and once more: both in, nothing new (the second's folder name taken too)
+    const Plan again = plan(both, "Variants", f.reader(), nullptr, f.custom, f.beta, {}, {});
+    int more = 0;
+    for (const Item& i : again.items) more += i.dest == Dest::kCustom;
+    CHECK(more == 0);
+}
+
+// R20 (review): one version of a slot takes the pack's banks wherever they are (the model in COMP/, its banks in
+// PVEH/COMP/); two versions take the nearest -- under the folder they share -- and a bank equally near both: neither,
+// said in the result
+TEST(banks_beside_or_apart) {
+    Fixture f;
+    {   // one version, its banks in another class folder
+        const std::vector<InFile> files = {{"Pack/COMP/CAR1.BGV", game_car(51)}, {"Pack/PVEH/COMP/CAR1.HWD", bank(51)}, {"Pack/PVEH/COMP/CAR1.LWD", bank(52)}};
+        const Plan p = plan(files, "One", f.reader(), nullptr, f.custom, f.beta, {}, {});
+        int n = 0;
+        for (const Item& i : p.items)
+            if (i.dest == Dest::kCustom) {
+                ++n;
+                CHECK(i.hwd == 1 && i.lwd == 2);
+            }
+        CHECK(n == 1 && p.left_out.empty());
+    }
+    {   // two versions, each its banks under its own top folder
+        const std::vector<InFile> files = {{"Red/COMP/CAR1.BGV", game_car(53)}, {"Red/PVEH/COMP/CAR1.HWD", bank(53)},
+                                           {"Blue/COMP/CAR1.BGV", game_car(54)}, {"Blue/PVEH/COMP/CAR1.HWD", bank(54)}};
+        const Plan p = plan(files, "Two", f.reader(), nullptr, f.custom, f.beta, {}, {});
+        int n = 0;
+        for (const Item& i : p.items)
+            if (i.dest == Dest::kCustom) {
+                ++n;
+                CHECK(i.hwd != SIZE_MAX && files[i.hwd].rel.substr(0, 3) == files[i.file].rel.substr(0, 3));
+            }
+        CHECK(n == 2 && p.left_out.empty());
+    }
+    {   // two versions, one bank shared by neither: left to the donor's sound, said once
+        const std::vector<InFile> files = {{"Red/COMP/CAR1.BGV", game_car(55)}, {"Blue/COMP/CAR1.BGV", game_car(56)}, {"PVEH/COMP/CAR1.HWD", bank(55)}};
+        const Plan p = plan(files, "Shared", f.reader(), nullptr, f.custom, f.beta, {}, {});
+        for (const Item& i : p.items)
+            if (i.dest == Dest::kCustom) CHECK(i.hwd == SIZE_MAX);
+        CHECK(p.left_out.size() == 1 && p.left_out[0].first == "PVEH/COMP/CAR1.HWD");
+    }
+}
+
+// (review) a folder name ending in a dot or a blank -- as given, or where the 48-byte cut falls -- would be dropped
+// by Windows, so the name written and the one on disk would differ: never one
+TEST(folder_names_without_trailing_dots_or_blanks) {
+    const auto clean = [](const std::string& n) { return !n.empty() && n.back() != '.' && n.back() != ' ' && n.front() != ' '; };
+    CHECK(pack_folder_name("Cars v1.") == "Cars v1" && pack_folder_name("Cars . .") == "Cars" && pack_folder_name(" .Cars") == "Cars");
+    CHECK(clean(pack_folder_name(std::string(46, 'a') + " .zzz")));    // (the cut after " .")
+    CHECK(clean(pack_folder_name(std::string(47, 'a') + ".zzz")));     // (the cut after ".")
+    CHECK(clean(pack_folder_name(std::string(40, 'a') + " .", 42)));   // (a smaller cut, as the numbering's)
+    Fixture f;
+    const std::vector<InFile> files = {{"MISC/Racer./CAR1.BGV", game_car(97)}, {"MISC/" + std::string(46, 'b') + " .x/CAR1.BGV", game_car(98)},
+                                       {"MISC/" + std::string(46, 'b') + " .x/CAR2.BGV", game_car(99)}};
+    const Plan p = plan(files, "Pack.", f.reader(), nullptr, f.custom, f.beta, {}, {});
+    CHECK(clean(p.pack));
+    for (const Item& i : p.items)
+        if (i.dest == Dest::kCustom) CHECK(clean(i.folder));
 }
 
 TEST_MAIN("carpacks: Import car pack (src/b3launcher/carpack.h)")

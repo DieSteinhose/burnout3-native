@@ -8,6 +8,8 @@
 #include <string_view>
 
 #include "glyphdraw.h"
+#include "gameface.h"    // photolang
+#include "hud_words.h"   // photolang: SKIP in the language
 
 namespace b3replay {
 
@@ -16,7 +18,17 @@ using glyph::Line;
 using glyph::text;
 using glyph::text_width;
 
-void SkipHint::picture(PromptDevice d, int window_h, int& w, int& h, std::vector<std::uint8_t>& rgba) {
+void SkipHint::picture(PromptDevice d, int window_h, int& w, int& h, std::vector<std::uint8_t>& rgba, const std::string& language,
+                       const GameFace* face, const PromptKeys& keys) {
+    // readfix (N19): the key the player's bindings give Cross (Start's when Cross has none), as the menus' prompts show it
+    const std::uint16_t cross = keys.scancode[std::size_t(PadButton::kCross)], start = keys.scancode[std::size_t(PadButton::kStart)];
+    const std::string key_name = cross ? key_cap_name(cross) : start ? key_cap_name(start) : std::string("ENTER");
+    // photolang: the word in the language; past Latin-1 (Japanese) only with the game's font drawing it, else English
+    std::string word = hud_word(HudWord::kSkip, language);
+    bool beyond = false;
+    for (char16_t c : face_u16(word)) beyond = beyond || c > 0xFF;
+    const bool by_face = beyond && face_draws(face, word);
+    if (beyond && !by_face) word = hud_word(HudWord::kSkip, "");
     // Sizes in pixels of a 720-line window, scaled with the height [G: the look]: a dark pill 34 high, the button 24
     // across (or a key cap 24 high), "SKIP" with an 11-pixel cap.
     const float s = std::max(0.75f, float(window_h) / 720.0f);
@@ -24,8 +36,8 @@ void SkipHint::picture(PromptDevice d, int window_h, int& w, int& h, std::vector
     const float cap = 11 * s, stroke = std::max(1.5f, 2.0f * s), gap = 9 * s, right = 14 * s;
     const float key_cap = 8.5f * s, key_stroke = std::max(1.2f, 1.6f * s), key_pad = 7 * s;
     const bool key = d == PromptDevice::kKeyboard;
-    const float bw = key ? text_width("ENTER", key_cap, key_stroke) + 2 * key_pad : ph - 2 * pad;   // the button's width
-    const float tw = text_width("SKIP", cap, stroke);
+    const float bw = key ? text_width(key_name, key_cap, key_stroke) + 2 * key_pad : ph - 2 * pad;   // the button's width
+    const float tw = by_face ? face_width(*face, word, cap) : text_width(word, cap, stroke);
     const float left = key ? pad + 5 * s : pad;   // a key cap clear of the pill's round end
     w = int(std::ceil(left + bw + gap + tw + right));
     h = int(ph);
@@ -39,16 +51,20 @@ void SkipHint::picture(PromptDevice d, int window_h, int& w, int& h, std::vector
         c.box(kx, by, bw * 0.5f, kh * 0.5f, 4.5f * s, fill);
         c.box_outline(kx, by, bw * 0.5f - 0.5f * key_stroke, kh * 0.5f - 0.5f * key_stroke, 4.0f * s, std::max(1.0f, 1.3f * s), edge);
         std::vector<Line> l;
-        text("ENTER", left + key_pad, by - key_cap * 0.5f, key_cap, key_stroke, l);
+        text(key_name, left + key_pad, by - key_cap * 0.5f, key_cap, key_stroke, l);
         c.strokes(l, key_stroke, white);
     } else {     // the bottom face button (the pad's Cross) as the menus' prompts draw it (prompts.h)
         const float fill[4] = {0.10f, 0.105f, 0.12f, 0.95f};
         c.disc(left + 0.5f * bw, by, 0.5f * bw, fill);
-        paint_prompt_glyph(c, left, pad, bw, d, PadButton::kCross);
+        paint_prompt_glyph(c, left, pad, bw, d, PadButton::kCross, keys);
     }
-    std::vector<Line> l;
-    text("SKIP", left + bw + gap, by - cap * 0.5f, cap, stroke, l);
-    c.strokes(l, stroke, white);
+    if (by_face) {
+        face_text(c, *face, word, left + bw + gap, by - cap * 0.5f, cap, white);
+    } else {
+        std::vector<Line> l;
+        text(word, left + bw + gap, by - cap * 0.5f, cap, stroke, l);
+        c.strokes(l, stroke, white);
+    }
     rgba.assign(std::size_t(w) * std::size_t(h) * 4, 0);
     c.store(rgba.data(), w, 0, 0);
 }
@@ -60,12 +76,17 @@ void SkipHint::place(int w, int h, int pw, int ph, int& x, int& y) {
     y = h - int(margin) - ph;
 }
 
-void SkipHint::draw_list(b3gfx::Device& dev, int w, int h, float opacity, PromptDevice d, std::vector<b3gfx::DrawItem>& out) {
+void SkipHint::draw_list(b3gfx::Device& dev, int w, int h, float opacity, PromptDevice d, std::vector<b3gfx::DrawItem>& out,
+                         const std::string& language, const GameFace* face, const PromptKeys& keys) {
     if (epoch_.changed(dev)) tex_ = vb_ = ib_ = b3gfx::kNone;   // a track load released every id (the game's own took them): make them again
     if (w <= 0 || h <= 0 || !(opacity > 0)) return;
-    if (built_h_ != h || built_d_ != d || tex_ == b3gfx::kNone) {
+    const std::uint32_t face_serial = face && face->ok() ? face->serial : 0;
+    if (built_h_ != h || built_d_ != d || tex_ == b3gfx::kNone || built_lang_ != language || built_face_ != face_serial || !(built_keys_ == keys)) {
+        built_lang_ = language;   // photolang
+        built_keys_ = keys;
+        built_face_ = face_serial;
         std::vector<std::uint8_t> px;
-        picture(d, h, tex_w_, tex_h_, px);
+        picture(d, h, tex_w_, tex_h_, px, language, face, keys);
         dev.update_texture(tex_, tex_w_, tex_h_, px.data());
         built_h_ = h;
         built_d_ = d;

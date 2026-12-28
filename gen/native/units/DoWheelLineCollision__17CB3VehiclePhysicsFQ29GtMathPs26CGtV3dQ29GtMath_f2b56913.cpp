@@ -96,9 +96,10 @@ using namespace b3gen_DoWheelLineCollision__17CB3VehiclePhysicsFQ29GtMathPs26CGt
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001CE1A0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { return self.cast<b3gen_DoWheelLineCollision__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMath_f2b56913::CB3VehiclePhysics>()->DoWheelLineCollision(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>(), a2.cast<int>(), a3.cast<ps2f>()); }
+std::uint64_t b3direct_001CE1A0(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_DoWheelLineCollision__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMath_f2b56913::CB3VehiclePhysics>()->DoWheelLineCollision(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>(), a2.cast<int>(), a3.cast<ps2f>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DoWheelLineCollision__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMath_f2b56913[] = {
-    B3_NATIVE_ROW("DoWheelLineCollision__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPiPf", 0x001CE1A0u, 676u, b3gen_001CE1A0, nonmatching),
+    B3_NATIVE_ROW_D("DoWheelLineCollision__17CB3VehiclePhysicsFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPiPf", 0x001CE1A0u, 676u, b3gen_001CE1A0, nonmatching, b3direct_001CE1A0, "GPPPP:I"),
 };

@@ -88,7 +88,7 @@ with wave.open(sys.argv[1] + '/01 Save Check - Long Tone.wav', 'wb') as w:
     w.writeframes(b''.join(struct.pack('<h', int(5000 * math.sin(2 * math.pi * 440 * k / 22050))) for k in range(22050 * 240)))
 PY
 ENVS=(B3HOST_FATAL_ABORT=1 B3NATIVE_SAVES_ROOT="$OUT/card3" B3NATIVE_CARD_PRESENT_VBLANK=0 B3NATIVE_MUSIC_DIR="$OUT/music"
-      B3NATIVE_MUSIC_MODE=1 B3NATIVE_MUSIC_MODES_FILE=- B3NATIVE_MUSIC_LOUDNESS_FILE=-)
+      B3NATIVE_MUSIC_MODE=1 B3NATIVE_MUSIC_MODES_FILE=- B3NATIVE_MUSIC_LOUDNESS_FILE=- B3NATIVE_MUSIC_TAGS_FILE=-)
 run run3 13000 "$K1" 6400
 grep -q '^crash:' "$OUT/run3/log.txt" && why="${why:+$why; }run 3 crashed"
 grep -q 'custom_music: VBlank [0-9]*: stream [0-9A-F]* plays' "$OUT/run3/log.txt" || why="${why:+$why; }run 3: no custom song played"
@@ -97,8 +97,40 @@ MS=$(build/save_tool music "$OUT/card3/profile-1.sav" 2>&1)
 echo "$MS" > "$OUT/run3/music.txt"
 echo "$MS" | awk '/^last song/ {n++; if ($3 >= 44 && $3 != 255) bad = 1} /^song bits/ {n++; if (NF != 46) bad = 1; for (i = 3; i <= NF; ++i) if ($i > 15) bad = 1}
                   END {exit !(n == 2 && !bad)}' || why="${why:+$why; }run 3: the save's song fields hold a custom index: $(echo "$MS" | head -c 200)"
+# runs 4-6 (playerpath, 2026-12-22): the save worker a window uses (B3NATIVE_CARD_ASYNC=1, which native_play sets in a
+# window run; the checks above run without it). Run 1's new profile each time, on a fresh card:
+#   4: the window's path as it is -- the host save service (B1) writes the game's save at once, the game waiting; the
+#      worker counted (since B1 it has nothing left to write on this path)
+#   5: the worker itself, on the card's old path (B3NATIVE_CARD_DEVICE=1: a settled save written on the worker)
+#   6: the worker failing (B3NATIVE_TEST_SAVE_WORKER_FAIL=2, --strict): the save kept, the notice, retried, then written
+worker_run() {   # worker_run <name> <vblanks> <extra env ...>
+  local n=$1 v=$2; shift 2
+  mkdir -p "$OUT/card_$n" "$OUT/$n"
+  ENVS=(B3HOST_FATAL_ABORT=1 B3NATIVE_SAVES_ROOT="$OUT/card_$n" B3NATIVE_CARD_PRESENT_VBLANK=0 B3NATIVE_CARD_ASYNC=1 "$@")
+  run "$n" "$v" "$K1" 6400
+  grep -q '^crash:' "$OUT/$n/log.txt" && why="${why:+$why; }$n crashed"
+  if build/save_tool info "$OUT/card_$n/profile-1.sav" > "$OUT/$n/sav.txt" 2>&1; then
+    grep -q "BASLUS-21050 .* 61772 bytes" "$OUT/$n/sav.txt" || why="${why:+$why; }$n: profile-1.sav lacks the game's save"
+  else
+    why="${why:+$why; }$n: no readable profile-1.sav"
+  fi
+}
+worker_run run4 13000
+W4=$(grep -c 'written on a worker' "$OUT/run4/log.txt")
+grep -q "card_service: VBlank [0-9]*: the save's .sav written" "$OUT/run4/log.txt" || why="${why:+$why; }run 4: the save service wrote no .sav"
+worker_run run5 13000 B3NATIVE_CARD_DEVICE=1
+grep -q '\[save\] profile 1 saved to .* (written on a worker' "$OUT/run5/log.txt" || why="${why:+$why; }run 5: no save written on the worker"
+STRICT_WAS=("${STRICTARG[@]}"); STRICTARG=(--strict)
+worker_run run6 15000 B3NATIVE_CARD_DEVICE=1 B3NATIVE_TEST_SAVE_WORKER_FAIL=2
+STRICTARG=("${STRICT_WAS[@]}")
+F6=$(grep -c 'B3NATIVE_TEST_SAVE_WORKER_FAIL (retrying' "$OUT/run6/log.txt")
+[ "$F6" = 2 ] || why="${why:+$why; }run 6: $F6 worker failures logged, not 2"
+grep -q 'SAVE FAILED.*RETRYING' "$OUT/run6/log.txt" || why="${why:+$why; }run 6: no notice of the failed save"
+grep -q '\[save\] profile 1 saved to .* (written on a worker' "$OUT/run6/log.txt" || why="${why:+$why; }run 6: the save not written after the failures"
+grep -q 'SAVED AGAIN TO PROFILE 1' "$OUT/run6/log.txt" || why="${why:+$why; }run 6: no notice that it saved again"
+echo "save_check: the save worker: run 4 (the window's path) $W4 worker writes; run 5 written on the worker; run 6 $F6 failures, then written"
 if [ -z "$why" ]; then
-  echo "save_check: PASS new profile saved silently to profile-1.sav, loaded on restart, exported from SETTINGS; saved with a custom song playing, its song fields hold the disc's songs only ($(head -1 "$OUT/run3/music.txt")) (logs $OUT/run1, $OUT/run2, $OUT/run3)"
+  echo "save_check: PASS new profile saved silently to profile-1.sav, loaded on restart, exported from SETTINGS; the save worker writes and retries after failures (runs 4-6); saved with a custom song playing, its song fields hold the disc's songs only ($(head -1 "$OUT/run3/music.txt")) (logs $OUT/run1, $OUT/run2, $OUT/run3)"
   exit 0
 fi
 echo "save_check: FAIL $why"

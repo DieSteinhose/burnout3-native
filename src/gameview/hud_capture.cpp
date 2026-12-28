@@ -199,6 +199,7 @@ struct Hud {
     std::uint32_t seen_pc = 0, seen_cur = 0, seen_a0 = 0, seen_a1 = 0, seen_a3 = 0, seen_t0 = 0;   // the last observation (a resolver called
                                                                          // twice for one call records it once)
     std::uint64_t frames = 0, events = 0, batches = 0, batch_bytes = 0, missed = 0, truncated = 0, max_bytes = 0;
+    std::uint32_t frame_batches = 0;   // perfhud: this frame's batches so far (a SetTexture's TEX0 position: batch, quadword)
     std::uint64_t texture_grabs = 0;
     std::uint64_t scenes = 0, hud_scenes = 0, objects = 0, unhooked_objects = 0, unseen_objects = 0, markers = 0;
     std::set<std::uint32_t> expected;       // this scene's objects with hooked callbacks, not seen yet
@@ -207,7 +208,15 @@ struct Hud {
     std::uint32_t movie_every = 0;          // B3PORT_SCENE_MOVIE: 0 off, N: grab on every Nth poll
     std::uint64_t polls = 0, videos = 0, movie_grabs = 0;
     std::vector<std::uint32_t> movie_src;   // per host slot: the picture address (this frame)
-    std::vector<std::vector<std::uint8_t>> movie;   // per host slot: its bytes
+    std::vector<std::vector<std::uint8_t>> movie;   // per host slot: its bytes (a copy read from guest memory)
+    // moviefeed (2026-12-19): per host slot, the decoder's shared strips instead of a copy (Host::movie_picture), and the
+    // serial last published to the slot -- a picture already there is not grabbed again (its blocks all equal the
+    // shadow: the record would be the same); B3PORT_SCENE_MOVIE_CHECK=1 (dev): the strips compared with guest memory
+    std::vector<std::shared_ptr<const std::vector<std::uint8_t>>> movie_ref;
+    std::vector<std::uint64_t> movie_serial;     // this frame's, per slot (0: a copy)
+    std::uint64_t movie_last[4] = {0, 0, 0, 0};  // published last, per slot (0: unknown)
+    bool movie_check = false;
+    std::uint64_t movie_refs = 0, movie_skips = 0;
     std::vector<std::uint32_t> fe_cars;     // menu1: cars RenderFrontEnd drew this frame (grabbed at the next poll)
     std::uint64_t fe_car_calls = 0, globes = 0;
 };
@@ -315,11 +324,32 @@ void observe_video(Hud& h, const b3gv::Memory& m, std::uint32_t data) {
         if (h.movie_every != 0 && h.polls % h.movie_every == 0 && idx < 2 && bytes != 0 && bytes <= kMovieSlot && ram(pic, bytes)) {
             std::uint32_t slot = 0;
             while (slot < h.movie_src.size() && h.movie_src[slot] != pic) ++slot;
-            if (slot == h.movie_src.size() && slot < kMovieSlots) { h.movie_src.push_back(pic); h.movie.emplace_back(); }
+            if (slot == h.movie_src.size() && slot < kMovieSlots) {
+                h.movie_src.push_back(pic);
+                h.movie.emplace_back();
+                h.movie_ref.emplace_back();
+                h.movie_serial.push_back(0);
+            }
             if (slot < h.movie_src.size()) {
                 const std::uint8_t* v = m.bytes(pic, bytes);
-                if (v != nullptr) h.movie[slot].assign(v, v + bytes);
-                else h.movie[slot].assign(bytes, 0);   // pic1: a backend without a view (never so far)
+                std::shared_ptr<const std::vector<std::uint8_t>> ref;
+                std::uint64_t serial = 0;
+                if (const b3gv::Host& host = b3gv::host();
+                    host.movie_picture && host.movie_picture(pic, bytes, &ref, &serial) && ref && ref->size() >= bytes) {
+                    if (h.movie_check && (v == nullptr || std::memcmp(v, ref->data(), bytes) != 0)) {
+                        std::fprintf(stderr, "B3PORT_SCENE_MOVIE_CHECK: the movie picture at %08X is not the decoder's strips\n", pic);
+                        std::abort();
+                    }
+                    h.movie[slot].clear();
+                    h.movie_ref[slot] = std::move(ref);
+                    h.movie_serial[slot] = serial;
+                    ++h.movie_refs;
+                } else {
+                    h.movie_ref[slot].reset();
+                    h.movie_serial[slot] = 0;
+                    if (v != nullptr) h.movie[slot].assign(v, v + bytes);
+                    else h.movie[slot].assign(bytes, 0);   // pic1: a backend without a view (never so far)
+                }
                 w[16] = slot;
                 ++h.movie_grabs;
             }
@@ -499,8 +529,24 @@ void observe(std::uint32_t pc, const std::uint32_t* arg, const b3gv::Memory& m) 
     case kSetTexture: {
         // SetTexture writes TEX0 unless both equal the current ones [C asm 0x219A38, 0x219C28]
         if (a0 == m.u32(kCurTexture) && a1 == m.u32(kCurPalette)) break;
-        const std::uint32_t w[4] = {a0, a1, ram(a0, 0x90) ? m.u32(a0 + 0x8C) : 0U, m.u32(0x004E28DCU) != 0U ? 1U : 0U};
-        event(h, kEvTexture, reinterpret_cast<const std::uint8_t*>(w), 16);
+        const std::uint32_t r8c = ram(a0, 0x90) ? m.u32(a0 + 0x8C) : 0U;
+        // perfhud (audit §2.3, 2026-12-17): where its TEX0 lands -- the batch (this frame's, from 0) and the quadword
+        // of its A+D, as SetTexture computes it [C SetTexture__12Gt2dRenderer 0x219A20, _Dispatch 0x21A4F0]: a texture
+        // with +0x8C set flushes first when fewer than 2 quadwords are left (511 - ((cur + 8 - buf) >> 4) < 2), a cache
+        // texture when a primitive is open (_gpuNLoops); a flush leaves cur at the buffer, the primitive type 11; a
+        // GIF tag (A+D) first unless the type is already 10 (cur rounded up to a quadword); a cache texture without a
+        // palette writes none (RenderWare sets TEX0 outside the buffer): 0xFFFFFFFF
+        std::uint32_t cur_b = m.u32(kCurrent), buf_b = m.u32(kBufferPtr), prim = m.u32(0x004E28E0U);
+        const std::uint32_t nloops = m.u32(0x004E28DCU);
+        bool flush = r8c != 0U ? 511 - int((cur_b + 8U - buf_b) >> 4) < 2 : nloops != 0U;
+        std::uint32_t batch = h.frame_batches, qw = 0xFFFFFFFFU;
+        if (flush) { cur_b = buf_b; prim = 11; ++batch; }
+        if (r8c != 0U || int(a1) > 0) {
+            if (prim != 10U) { if (cur_b & 0xFU) cur_b += 8U; cur_b += 16U; }
+            qw = (cur_b - buf_b) >> 4;
+        }
+        const std::uint32_t w[6] = {a0, a1, r8c, nloops != 0U ? 1U : 0U, batch, qw};
+        event(h, kEvTexture, reinterpret_cast<const std::uint8_t*>(w), 24);
         if (a0) h.textures.insert(a0);
         break;
     }
@@ -527,6 +573,7 @@ void observe(std::uint32_t pc, const std::uint32_t* arg, const b3gv::Memory& m) 
         std::memcpy(b.data(), &qwc, 4);
         event(h, kEvBatch, b.data(), std::uint32_t(b.size()));
         ++h.batches;
+        ++h.frame_batches;
         h.batch_bytes += qwc * 16U;
         h.last_cur = buf;   // _Dispatch resets the pointer to the buffer
         return;
@@ -598,6 +645,7 @@ std::uint32_t b3gv::hud_enable(std::size_t hooked, std::size_t wanted, const cha
     h.on = wanted != 0 && hooked == wanted;
     // menu1: movie pictures: B3PORT_SCENE_MOVIE=N grabs on every Nth poll, 0 never; default every poll with the live
     // feed or the in-process renderer, never for a capture file alone
+    if (const char* c = std::getenv("B3PORT_SCENE_MOVIE_CHECK"); c != nullptr && *c == '1') h.movie_check = true;   // moviefeed
     if (const char* mv = std::getenv("B3PORT_SCENE_MOVIE"); mv != nullptr && *mv) h.movie_every = std::uint32_t(std::strtoul(mv, nullptr, 10));
     else h.movie_every = env_set("B3PORT_SCENE_LIVE") || env_set("B3PORT_RENDER") ? 1U : 0U;
     points().who = who ? who : "";
@@ -635,10 +683,28 @@ void b3hud_publish() {
     if (const b3gv::Host& host = b3gv::host(); host.extra_publish) host.extra_publish();
     if (h.pending.empty()) return;
     // menu1: this frame's movie pictures to their host slots (only the 16-byte blocks that changed go out)
-    for (std::size_t k = 0; k < h.movie.size(); ++k)
-        if (!h.movie[k].empty()) b3scene_grab_host(kMovieBase + kMovieSlot * std::uint32_t(k), h.movie[k].data(), std::uint32_t(h.movie[k].size()) & ~15U);
+    for (std::size_t k = 0; k < h.movie.size(); ++k) {
+        const std::uint32_t at = kMovieBase + kMovieSlot * std::uint32_t(k);
+        if (h.movie_ref[k]) {   // moviefeed: the decoder's strips; a picture already published there is skipped
+            if (h.movie_serial[k] != h.movie_last[k]) {
+                b3scene_grab_host(at, h.movie_ref[k]->data(), std::uint32_t(h.movie_ref[k]->size()) & ~15U);
+                h.movie_last[k] = h.movie_serial[k];
+            } else {
+                ++h.movie_skips;
+                if (h.movie_check && !b3scene_shadow_equals(at, h.movie_ref[k]->data(), std::uint32_t(h.movie_ref[k]->size()) & ~15U)) {
+                    std::fprintf(stderr, "B3PORT_SCENE_MOVIE_CHECK: a skipped movie picture is not what slot %zu holds\n", k);
+                    std::abort();
+                }
+            }
+        } else if (!h.movie[k].empty()) {
+            b3scene_grab_host(at, h.movie[k].data(), std::uint32_t(h.movie[k].size()) & ~15U);
+            h.movie_last[k] = 0;
+        }
+    }
     h.movie_src.clear();
     h.movie.clear();
+    h.movie_ref.clear();
+    h.movie_serial.clear();
     // menu1: the front end's car(s), grabbed as the race cars are (its lighting at +0x5C is the real pass's here)
     for (const std::uint32_t car : h.fe_cars) {
         b3scene_grab_vehicle(car, car + 0x80U);
@@ -683,6 +749,7 @@ void b3hud_publish() {
     while (p.size() & 15U) p.push_back(0);
     b3scene_grab_host(kHudBase, p.data(), std::uint32_t(p.size()));
     h.pending.clear();
+    h.frame_batches = 0;
 }
 
 void b3hud_report() {
@@ -697,6 +764,9 @@ void b3hud_report() {
                  (unsigned long long)h.unhooked_objects, (unsigned long long)(h.unseen_objects + h.expected.size()),
                  (unsigned long long)h.markers, (unsigned long long)h.videos, (unsigned long long)h.movie_grabs,
                  (unsigned long long)h.fe_car_calls, (unsigned long long)h.globes);
+    if (h.movie_grabs)   // moviefeed
+        std::fprintf(stderr, "[B3HUD] movie pictures: %llu from the decoder's strips (no copy), %llu already published (not grabbed)%s\n",
+                     (unsigned long long)h.movie_refs, (unsigned long long)h.movie_skips, h.movie_check ? "; B3PORT_SCENE_MOVIE_CHECK on" : "");
     if (const b3gv::Host& host = b3gv::host(); host.extra_report) host.extra_report();
     std::fflush(stderr);
 }

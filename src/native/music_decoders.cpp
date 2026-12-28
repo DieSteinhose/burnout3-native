@@ -14,6 +14,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <system_error>
 #include <thread>
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -26,6 +27,7 @@
 #pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 #pragma GCC diagnostic ignored "-Wshadow"
+#pragma GCC diagnostic ignored "-Wtautological-compare"   // (stb_vorbis's pointer-overflow check; clang)
 #endif
 #if defined(_MSC_VER)
 #pragma warning(push, 0)
@@ -110,27 +112,24 @@ struct Mp3Index {
 
 class Mp3IndexService {
 public:
-    static Mp3IndexService& instance() { static Mp3IndexService s; return s; }
-    ~Mp3IndexService() {
-        {
-            std::lock_guard<std::mutex> l(m_);
-            stop_ = true;
-        }
-        cv_.notify_all();
-        if (worker_.joinable()) worker_.join();
-    }
+    // review (musicring): never destroyed -- the songs' decode-ahead workers (custom_music.cpp StreamDecoder) are
+    // detached and may still open an MP3 (get(), the seek counts) while the process exits; a static instance's
+    // destructor ran under them. Its worker ends with the process.
+    static Mp3IndexService& instance() { static Mp3IndexService* s = new Mp3IndexService; return *s; }
+    // review (musicring): the game thread only queues the path (Player::start); the file's size and time are read on
+    // the worker (a stat on a slow or sleeping disk held the song's start)
     void request(const std::string& path) {
-        const FileStamp st = file_stamp(path);   // (outside the lock: a file system call)
-        if (!st.ok || st.bytes == 0 || st.bytes > g_index_max_bytes.load()) return;   // no index: 1.4.0's seeks
         std::lock_guard<std::mutex> l(m_);
-        if (stop_ || std::find(todo_.begin(), todo_.end(), path) != todo_.end() || busy_ == path) return;
-        if (const auto f = done_.find(path); f != done_.end()) {
-            if (f->second->file_bytes == st.bytes && f->second->mtime == st.mtime) return;   // the file as indexed
-            done_.erase(f);   // changed since: made again
-            order_.erase(std::find(order_.begin(), order_.end(), path));
-        }
+        if (std::find(todo_.begin(), todo_.end(), path) != todo_.end() || busy_ == path) return;
         todo_.push_back(path);
-        if (!worker_.joinable()) worker_ = std::thread([this] { run(); });
+        if (!worker_.joinable()) {
+            try {   // spawnsafe: refused, no index (1.4.0's seeks); a later request tries again
+                worker_ = std::thread([this] { run(); });
+            } catch (const std::system_error&) {
+                todo_.clear();
+                return;
+            }
+        }
         cv_.notify_all();
     }
     std::shared_ptr<const Mp3Index> get(const std::string& path) {
@@ -140,7 +139,10 @@ public:
     }
     bool wait(const std::string& path, int ms) {
         std::unique_lock<std::mutex> l(m_);
-        return cv_.wait_for(l, std::chrono::milliseconds(ms), [&] { return done_.count(path) != 0; });
+        // (made as last asked: not only an older index while the request is still queued or being made)
+        return cv_.wait_for(l, std::chrono::milliseconds(ms), [&] {
+            return done_.count(path) != 0 && busy_ != path && std::find(todo_.begin(), todo_.end(), path) == todo_.end();
+        });
     }
     std::atomic<std::uint64_t> seeks_indexed{0}, seeks_scanned{0};
 
@@ -148,11 +150,26 @@ private:
     void run() {
         std::unique_lock<std::mutex> l(m_);
         for (;;) {
-            cv_.wait(l, [&] { return stop_ || !todo_.empty(); });
-            if (stop_) return;
+            cv_.wait(l, [&] { return !todo_.empty(); });
             busy_ = todo_.front();
             todo_.pop_front();
             const std::string path = busy_;
+            l.unlock();
+            const FileStamp st = file_stamp(path);
+            l.lock();
+            if (!st.ok || st.bytes == 0 || st.bytes > g_index_max_bytes.load()) {   // no index: 1.4.0's seeks
+                busy_.clear();
+                continue;
+            }
+            if (const auto f = done_.find(path); f != done_.end()) {
+                if (f->second->file_bytes == st.bytes && f->second->mtime == st.mtime) {   // the file as indexed
+                    busy_.clear();
+                    cv_.notify_all();   // (wait(): made as asked)
+                    continue;
+                }
+                done_.erase(f);   // changed since: made again
+                order_.erase(std::find(order_.begin(), order_.end(), path));
+            }
             l.unlock();
             auto ix = build(path);
             l.lock();
@@ -194,7 +211,6 @@ private:
     std::map<std::string, std::shared_ptr<const Mp3Index>> done_;
     std::deque<std::string> order_;
     std::thread worker_;
-    bool stop_ = false;
 };
 
 class Mp3 final : public Decoder {

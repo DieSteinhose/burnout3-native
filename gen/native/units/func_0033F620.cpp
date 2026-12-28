@@ -97,7 +97,7 @@ extern "C" void func_0033F620(const CGtV2d &pos, const CGtV2d &size, unsigned sh
     UnkStruct_0033F620_tex *tex = func_0033F620_inl1(name);
     if (tex == 0) tex = func_0033F620_inl1(D_004C5C10);
     unsigned int fr = b3host::ee_mod(d->field_8, b3host::icast<unsigned char>(func_0033F620_inl3(tex)));
-    CGt2dObjectImage_Prepare(&obj, q, d->field_10, d->field_18, D_01E90240.field_110, b3host::pcast<CGtTexture>(tex), CGtV2d(0.0f, 0.0f), CGtV2d(1.0f, 1.0f), fr);
+    b3host::Seq{fr, CGtV2d(1.0f, 1.0f), CGtV2d(0.0f, 0.0f), b3host::pcast<CGtTexture>(tex), D_01E90240.field_110, d->field_18, d->field_10, q, &obj}([&](auto&& b3o0_8, auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), static_cast<decltype(b3o0_8)&&>(b3o0_8)); });
     sp = obj.ObjectSpace();
     sp.mTopLeftPos = frame.WorldPos() + frame.WorldScale() * sp.mTopLeftPos;
     sp.mSize = sp.mSize * frame.WorldScale();
@@ -111,9 +111,10 @@ using namespace b3gen_func_0033F620;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033F620(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { func_0033F620(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<unsigned short>(), *a3.cast<const CGt2dFrame>(), a4.cast<const void>()); }
 static const bool b3reg_0_0033F620 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtV2d &, const CGtV2d &, unsigned short *, const CGt2dFrame &, const void *) -> decltype(func_0033F620(std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<unsigned short *>(), std::declval<const CGt2dFrame &>(), std::declval<const void *>()))>(&func_0033F620)), 0x0033F620u);   // native2: callback address
+void b3direct_0033F620(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; func_0033F620(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<unsigned short>(), *a3.cast<const CGt2dFrame>(), a4.cast<const void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0033F620[] = {
-    B3_NATIVE_ROW("func_0033F620", 0x0033F620u, 656u, b3gen_0033F620, matched),
+    B3_NATIVE_ROW_D("func_0033F620", 0x0033F620u, 656u, b3gen_0033F620, matched, b3direct_0033F620, "GGPPG:V"),
 };

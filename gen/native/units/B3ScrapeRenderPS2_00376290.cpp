@@ -60,9 +60,10 @@ using namespace b3gen_B3ScrapeRenderPS2_00376290;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00376290() { CB3ScrapeRenderer::Construct(); }
 static const bool b3reg_0_00376290 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3ScrapeRenderer::Construct())>(&CB3ScrapeRenderer::Construct)), 0x00376290u);   // native2: callback address
+void b3direct_00376290() { CB3ScrapeRenderer::Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ScrapeRenderPS2_00376290[] = {
-    B3_NATIVE_ROW("Construct__17CB3ScrapeRendererFv", 0x00376290u, 148u, b3gen_00376290, matched),
+    B3_NATIVE_ROW_D("Construct__17CB3ScrapeRendererFv", 0x00376290u, 148u, b3gen_00376290, matched, b3direct_00376290, ":V"),
 };

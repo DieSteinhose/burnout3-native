@@ -159,14 +159,15 @@ using namespace b3gen_RenderNearMissData__15CB3TrafficDebugFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002EFE00(b3host::gp<void> self) { self.cast<b3gen_RenderNearMissData__15CB3TrafficDebugFv::CB3TrafficDebug>()->RenderNearMissData(); }
+void b3direct_002EFE00(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_RenderNearMissData__15CB3TrafficDebugFv::CB3TrafficDebug>()->RenderNearMissData(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderNearMissData__15CB3TrafficDebugFv::CB3DebugManager::DrawLine(b3gen_RenderNearMissData__15CB3TrafficDebugFv::CGtLine const& p0, GtMathPs2::CGtV4d p1) -> decltype(DrawLine(p0, p1)) { return b3host::call_guest<decltype(DrawLine(p0, p1))>(0x00130750u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // DrawLine__15CB3DebugManagerFRC7CGtLineQ29GtMathPs26CGtV4d
+inline auto b3gen_RenderNearMissData__15CB3TrafficDebugFv::CB3DebugManager::DrawLine(b3gen_RenderNearMissData__15CB3TrafficDebugFv::CGtLine const& p0, GtMathPs2::CGtV4d p1) -> decltype(DrawLine(p0, p1)) { return b3host::guest_fn<decltype(DrawLine(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00130750u>::call(this, p0, p1); }   // DrawLine__15CB3DebugManagerFRC7CGtLineQ29GtMathPs26CGtV4d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderNearMissData__15CB3TrafficDebugFv[] = {
-    B3_NATIVE_ROW("RenderNearMissData__15CB3TrafficDebugFv", 0x002EFE00u, 1216u, b3gen_002EFE00, nonmatching),
+    B3_NATIVE_ROW_D("RenderNearMissData__15CB3TrafficDebugFv", 0x002EFE00u, 1216u, b3gen_002EFE00, nonmatching, b3direct_002EFE00, "G:V"),
 };

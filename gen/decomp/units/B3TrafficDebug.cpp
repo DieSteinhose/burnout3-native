@@ -59,10 +59,12 @@ void CB3TrafficDebug::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F02C0(b3host::gp<void> self) { self.cast<CB3TrafficDebug>()->RenderWorld(); }
+void b3direct_002F02C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficDebug>()->RenderWorld(); }
 void b3gen_002F0380(b3host::gp<void> self) { self.cast<CB3TrafficDebug>()->Construct(); }
+void b3direct_002F0380(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficDebug>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3TrafficDebug::RenderNearMissData() -> decltype(RenderNearMissData()) { return b3host::call_guest<decltype(RenderNearMissData())>(0x002EFE00u, b3host::ptr_arg(this)); }   // RenderNearMissData__15CB3TrafficDebugFv
-inline auto CB3TrafficDebug::RenderSpatialTriggers() -> decltype(RenderSpatialTriggers()) { return b3host::call_guest<decltype(RenderSpatialTriggers())>(0x002EF0F0u, b3host::ptr_arg(this)); }   // RenderSpatialTriggers__15CB3TrafficDebugFv
+inline auto CB3TrafficDebug::RenderNearMissData() -> decltype(RenderNearMissData()) { return b3host::guest_fn<decltype(RenderNearMissData())(decltype(this)), 0x002EFE00u>::call(this); }   // RenderNearMissData__15CB3TrafficDebugFv
+inline auto CB3TrafficDebug::RenderSpatialTriggers() -> decltype(RenderSpatialTriggers()) { return b3host::guest_fn<decltype(RenderSpatialTriggers())(decltype(this)), 0x002EF0F0u>::call(this); }   // RenderSpatialTriggers__15CB3TrafficDebugFv

@@ -30,11 +30,13 @@ using namespace b3gen_B3Globe2dObject_003B54D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003B54D0(b3host::gp<void> self, float a0) { self.cast<b3gen_B3Globe2dObject_003B54D0::CB3Globe2dObject>()->SetGlobeReveal(ps2f(a0)); }
+void b3direct_003B54D0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3Globe2dObject_003B54D0::CB3Globe2dObject>()->SetGlobeReveal(ps2f(a0)); }
 void b3gen_003B54F0(b3host::gp<void> self, float a0) { self.cast<b3gen_B3Globe2dObject_003B54D0::CB3Globe2dObject>()->SetGlobeAlpha(ps2f(a0)); }
+void b3direct_003B54F0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3Globe2dObject_003B54D0::CB3Globe2dObject>()->SetGlobeAlpha(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Globe2dObject_003B54D0[] = {
-    B3_NATIVE_ROW("SetGlobeReveal__16CB3Globe2dObjectFf", 0x003B54D0u, 32u, b3gen_003B54D0, matched),
-    B3_NATIVE_ROW("SetGlobeAlpha__16CB3Globe2dObjectFf", 0x003B54F0u, 32u, b3gen_003B54F0, matched),
+    B3_NATIVE_ROW_D("SetGlobeReveal__16CB3Globe2dObjectFf", 0x003B54D0u, 32u, b3gen_003B54D0, matched, b3direct_003B54D0, "PF:V"),
+    B3_NATIVE_ROW_D("SetGlobeAlpha__16CB3Globe2dObjectFf", 0x003B54F0u, 32u, b3gen_003B54F0, matched, b3direct_003B54F0, "PF:V"),
 };

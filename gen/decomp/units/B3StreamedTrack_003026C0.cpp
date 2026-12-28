@@ -191,10 +191,11 @@ using namespace b3gen_B3StreamedTrack_003026C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003026C0(b3host::gp<void> self) { self.cast<b3gen_B3StreamedTrack_003026C0::CB3StreamedTrack>()->UpdateStreamFSM(); }
+void b3direct_003026C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3StreamedTrack_003026C0::CB3StreamedTrack>()->UpdateStreamFSM(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3StreamedTrack_003026C0::CB3StreamManager::ReleaseLODUnit(b3gen_B3StreamedTrack_003026C0::CB3StreamedTrackLODAndCollisionData* p0) -> decltype(ReleaseLODUnit(p0)) { return b3host::call_guest<decltype(ReleaseLODUnit(p0))>(0x003C30E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ReleaseLODUnit__16CB3StreamManagerFP35CB3StreamedTrackLODAndCollisionData
-inline auto b3gen_B3StreamedTrack_003026C0::CB3StreamManager::ReleaseHighDetailUnit(b3gen_B3StreamedTrack_003026C0::CB3StreamedTrackHighData* p0) -> decltype(ReleaseHighDetailUnit(p0)) { return b3host::call_guest<decltype(ReleaseHighDetailUnit(p0))>(0x003C31E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ReleaseHighDetailUnit__16CB3StreamManagerFP24CB3StreamedTrackHighData
-inline auto b3gen_B3StreamedTrack_003026C0::UnkStruct_003026C0_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_B3StreamedTrack_003026C0::UnkStruct_003026C0_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_B3StreamedTrack_003026C0::CB3StreamManager::ReleaseLODUnit(b3gen_B3StreamedTrack_003026C0::CB3StreamedTrackLODAndCollisionData* p0) -> decltype(ReleaseLODUnit(p0)) { return b3host::guest_fn<decltype(ReleaseLODUnit(p0))(decltype(this), decltype(p0)), 0x003C30E0u>::call(this, p0); }   // ReleaseLODUnit__16CB3StreamManagerFP35CB3StreamedTrackLODAndCollisionData
+inline auto b3gen_B3StreamedTrack_003026C0::CB3StreamManager::ReleaseHighDetailUnit(b3gen_B3StreamedTrack_003026C0::CB3StreamedTrackHighData* p0) -> decltype(ReleaseHighDetailUnit(p0)) { return b3host::guest_fn<decltype(ReleaseHighDetailUnit(p0))(decltype(this), decltype(p0)), 0x003C31E0u>::call(this, p0); }   // ReleaseHighDetailUnit__16CB3StreamManagerFP24CB3StreamedTrackHighData
+inline auto b3gen_B3StreamedTrack_003026C0::UnkStruct_003026C0_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3StreamedTrack_003026C0::UnkStruct_003026C0_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24

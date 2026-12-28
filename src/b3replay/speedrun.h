@@ -61,6 +61,13 @@ std::vector<std::uint8_t> encode(const Best& b);
 bool decode(const std::uint8_t* p, std::size_t n, Best& out, std::string* why = nullptr);
 bool save(const std::string& path, const Best& b, std::string* why = nullptr);   // atomic (.tmp, then rename)
 bool load(const std::string& path, Best& out, std::string* why = nullptr);
+// readfix: `from`'s better marks taken into `into` (its event time with its splits, its best lap); true when any was
+inline bool merge_marks(Best& into, const Best& from) {
+    bool any = false;
+    if (from.time < into.time) { into.time = from.time; into.splits = from.splits; any = true; }
+    if (from.best_lap < into.best_lap) { into.best_lap = from.best_lap; any = true; }
+    return any;
+}
 // The event's key and file name: "<MODE> <track> <car> <laps>", "<MODE>-<TRACK>-<CAR>-<laps>L.b3split"
 std::string event_key(Mode m, const std::string& track, const std::string& car, int laps);
 std::string file_name(Mode m, const std::string& track, const std::string& car, int laps);

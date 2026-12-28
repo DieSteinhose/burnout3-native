@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "capture.h"
+#include "rivalpaint.h"   // nemesis: rival_slot
 
 namespace b3replay {
 
@@ -27,7 +28,17 @@ struct DriverLabel {
     float metres = -1;           // from the player's car (-1: none known)
     float alpha = 1;
     std::u16string name;
+    bool nemesis = false;        // nemesis: the race's nemesis (its label NEMESIS, in red, shown whatever DRIVER LABELS says)
+    float depth = 0;             // nemlabel: the point's depth (m along the view), the NEMESIS word's size
 };
+// nemlabel (2026-12-14): the NEMESIS word as the game's position markers are drawn (the race HUD's font, a four-way dark
+// outline), its height by their size rule (CB3RacePosition::DrawPositionMarker: (1 + (z - 1) / 74) / z, hud_marker_size_rule):
+// kNemesisWordK x the rule, ~22 units at 15 m as the game's "3rd" there, between kNemesisWordMin and kNemesisWordMax
+constexpr float kNemesisWordK = 275.0f, kNemesisWordMin = 11.0f, kNemesisWordMax = 40.0f;
+inline float nemesis_word_height(float depth) {
+    const float z = std::max(depth, 1.0f);
+    return std::clamp(kNemesisWordK * (1.0f + (z - 1.0f) / 74.0f) / z, kNemesisWordMin, kNemesisWordMax);
+}
 // A world point in the 640 x 448 units (the wide picture's sides beyond 0..640), as hud_project maps it for an output of
 // `aspect`; false behind the eye. `depth`: the clip w.
 inline bool driver_label_project(const float vp[16], float aspect, const float w[3], float* x, float* y, float* depth) {
@@ -48,8 +59,10 @@ inline std::string driver_distance_text(float metres, int speed_units) {
     return b;
 }
 
-// The frame's labels (view 0's player car: Vehicle::player 0, left out), farthest first
-inline std::vector<DriverLabel> driver_labels_place(const std::vector<Vehicle>& vehicles, const float view_proj[16], float aspect) {
+// The frame's labels (view 0's player car: Vehicle::player 0, left out), farthest first; `nemesis_slot` (nemesis: the race's
+// nemesis, -1 none) marks its label
+inline std::vector<DriverLabel> driver_labels_place(const std::vector<Vehicle>& vehicles, const float view_proj[16], float aspect,
+                                                    int nemesis_slot = -1) {
     std::vector<DriverLabel> out;
     const Vehicle* me = nullptr;
     for (const Vehicle& v : vehicles)
@@ -75,6 +88,8 @@ inline std::vector<DriverLabel> driver_labels_place(const std::vector<Vehicle>& 
         l.y = y;
         l.metres = metres;
         l.name = v.name;
+        l.nemesis = nemesis_slot >= 0 && rival_slot(v.id) == nemesis_slot;
+        l.depth = depth;
         const float far = metres >= 0 ? metres : depth;
         l.alpha = std::clamp((kDriverLabelFar - far) / kDriverLabelFade, 0.0f, 1.0f);
         at.emplace_back(depth, std::move(l));

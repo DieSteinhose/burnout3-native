@@ -64,9 +64,10 @@ using namespace b3gen_Construct__15CB3HUDComponentFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019FCF0() { CB3HUDComponent::Construct(); }
 static const bool b3reg_0_0019FCF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3HUDComponent::Construct())>(&CB3HUDComponent::Construct)), 0x0019FCF0u);   // native2: callback address
+void b3direct_0019FCF0() { CB3HUDComponent::Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Construct__15CB3HUDComponentFv[] = {
-    B3_NATIVE_ROW("Construct__15CB3HUDComponentFv", 0x0019FCF0u, 336u, b3gen_0019FCF0, nonmatching),
+    B3_NATIVE_ROW_D("Construct__15CB3HUDComponentFv", 0x0019FCF0u, 336u, b3gen_0019FCF0, nonmatching, b3direct_0019FCF0, ":V"),
 };

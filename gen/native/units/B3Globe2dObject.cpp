@@ -55,15 +55,19 @@ void CB3Globe2dObject::SetGlobeLocation(ps2f p0, ps2f p1)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003B5420(b3host::gp<void> a0) { Release__16CB3Globe2dObjectFv(a0.cast<void>()); }
 static const bool b3reg_0_003B5420 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(Release__16CB3Globe2dObjectFv(std::declval<void *>()))>(&Release__16CB3Globe2dObjectFv)), 0x003B5420u);   // native2: callback address
+void b3direct_003B5420(const void* a0_d) { b3host::hp a0{a0_d}; Release__16CB3Globe2dObjectFv(a0.cast<void>()); }
 void b3gen_003B5460(b3host::gp<void> self, float a0, float a1) { self.cast<CB3Globe2dObject>()->SetShape(ps2f(a0), ps2f(a1)); }
+void b3direct_003B5460(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; self.cast<CB3Globe2dObject>()->SetShape(ps2f(a0), ps2f(a1)); }
 void b3gen_003B54A0(b3host::gp<void> self, signed char a0, float a1) { self.cast<CB3Globe2dObject>()->SetHighlight(a0, ps2f(a1)); }
+void b3direct_003B54A0(const void* self_d, std::uint64_t a0_d, float a1) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); self.cast<CB3Globe2dObject>()->SetHighlight(a0, ps2f(a1)); }
 void b3gen_003B5510(b3host::gp<void> self, float a0, float a1) { self.cast<CB3Globe2dObject>()->SetGlobeLocation(ps2f(a0), ps2f(a1)); }
+void b3direct_003B5510(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; self.cast<CB3Globe2dObject>()->SetGlobeLocation(ps2f(a0), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Globe2dObject[] = {
-    B3_NATIVE_ROW("Release__16CB3Globe2dObjectFv", 0x003B5420u, 56u, b3gen_003B5420, matched),
-    B3_NATIVE_ROW("SetShape__16CB3Globe2dObjectFff", 0x003B5460u, 52u, b3gen_003B5460, matched),
-    B3_NATIVE_ROW("SetHighlight__16CB3Globe2dObjectFScf", 0x003B54A0u, 36u, b3gen_003B54A0, matched),
-    B3_NATIVE_ROW("SetGlobeLocation__16CB3Globe2dObjectFff", 0x003B5510u, 76u, b3gen_003B5510, matched),
+    B3_NATIVE_ROW_D("Release__16CB3Globe2dObjectFv", 0x003B5420u, 56u, b3gen_003B5420, matched, b3direct_003B5420, "P:V"),
+    B3_NATIVE_ROW_D("SetShape__16CB3Globe2dObjectFff", 0x003B5460u, 52u, b3gen_003B5460, matched, b3direct_003B5460, "PFF:V"),
+    B3_NATIVE_ROW_D("SetHighlight__16CB3Globe2dObjectFScf", 0x003B54A0u, 36u, b3gen_003B54A0, matched, b3direct_003B54A0, "PIF:V"),
+    B3_NATIVE_ROW_D("SetGlobeLocation__16CB3Globe2dObjectFff", 0x003B5510u, 76u, b3gen_003B5510, matched, b3direct_003B5510, "PFF:V"),
 };

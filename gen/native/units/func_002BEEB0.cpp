@@ -37,17 +37,17 @@ extern "C" int func_002BEEB0(CGtV3d * out, const CGtV3d * in, int n, ps2f lo, ps
             ps2f inv = b3host::ee_div(1.0f, (v - pv));
             if (prev == 1) {
                 ps2f t = inv * (lo - pv);
-                out[cnt++] = func_002BEEB0_inl2(func_002BEEB0_inl1(*pc, t), func_002BEEB0_inl1(*pp, 1.0f - t));
+                out[cnt++] = b3host::Seq{func_002BEEB0_inl1(*pp, 1.0f - t), func_002BEEB0_inl1(*pc, t)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002BEEB0_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
             } else if (prev == 2) {
                 ps2f t = inv * (hi - pv);
-                out[cnt++] = func_002BEEB0_inl2(func_002BEEB0_inl1(*pc, t), func_002BEEB0_inl1(*pp, 1.0f - t));
+                out[cnt++] = b3host::Seq{func_002BEEB0_inl1(*pp, 1.0f - t), func_002BEEB0_inl1(*pc, t)}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_002BEEB0_inl2(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
             }
             if (cur == 1) {
                 ps2f t = inv * (lo - pv);
-                out[cnt++] = func_002BEEB0_inl2(func_002BEEB0_inl1(*pc, t), func_002BEEB0_inl1(*pp, 1.0f - t));
+                out[cnt++] = b3host::Seq{func_002BEEB0_inl1(*pp, 1.0f - t), func_002BEEB0_inl1(*pc, t)}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_002BEEB0_inl2(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
             } else if (cur == 2) {
                 ps2f t = inv * (hi - pv);
-                out[cnt++] = func_002BEEB0_inl2(func_002BEEB0_inl1(*pc, t), func_002BEEB0_inl1(*pp, 1.0f - t));
+                out[cnt++] = b3host::Seq{func_002BEEB0_inl1(*pp, 1.0f - t), func_002BEEB0_inl1(*pc, t)}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_002BEEB0_inl2(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
             }
         }
         if (cur == 0) out[cnt++] = *pc;
@@ -62,9 +62,10 @@ using namespace b3gen_func_002BEEB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002BEEB0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, float a3, float a4, int a5) { return func_002BEEB0(a0.cast<CGtV3d>(), a1.cast<const CGtV3d>(), a2, ps2f(a3), ps2f(a4), a5); }
 static const bool b3reg_0_002BEEB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV3d *, const CGtV3d *, int, ps2f, ps2f, int) -> decltype(func_002BEEB0(std::declval<CGtV3d *>(), std::declval<const CGtV3d *>(), std::declval<int>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<int>()))>(&func_002BEEB0)), 0x002BEEB0u);   // native2: callback address
+std::uint64_t b3direct_002BEEB0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, float a3, float a4, std::uint64_t a5_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a5 = b3host::detail::from_image<int>(a5_d); return b3host::detail::image_of<int>(static_cast<int>(func_002BEEB0(a0.cast<CGtV3d>(), a1.cast<const CGtV3d>(), a2, ps2f(a3), ps2f(a4), a5))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002BEEB0[] = {
-    B3_NATIVE_ROW("func_002BEEB0", 0x002BEEB0u, 572u, b3gen_002BEEB0, nonmatching),
+    B3_NATIVE_ROW_D("func_002BEEB0", 0x002BEEB0u, 572u, b3gen_002BEEB0, nonmatching, b3direct_002BEEB0, "PGIFFI:I"),
 };

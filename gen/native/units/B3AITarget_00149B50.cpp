@@ -85,9 +85,10 @@ using namespace b3gen_B3AITarget_00149B50;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00149B50(b3host::gp<void> self, b3host::gp<void> a0, unsigned short a1, b3host::gp<void> a2) { return self.cast<const b3gen_B3AITarget_00149B50::CB3AITargetSpline>()->GetSplineIndices(a0.cast<const CB3AILaneStruct>(), a1, a2.cast<int>()); }
+std::uint64_t b3direct_00149B50(const void* self_d, const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<const b3gen_B3AITarget_00149B50::CB3AITargetSpline>()->GetSplineIndices(a0.cast<const CB3AILaneStruct>(), a1, a2.cast<int>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AITarget_00149B50[] = {
-    B3_NATIVE_ROW("GetSplineIndices__17CB3AITargetSplineCFPC15CB3AILaneStructUsPi", 0x00149B50u, 312u, b3gen_00149B50, matched),
+    B3_NATIVE_ROW_D("GetSplineIndices__17CB3AITargetSplineCFPC15CB3AILaneStructUsPi", 0x00149B50u, 312u, b3gen_00149B50, matched, b3direct_00149B50, "PPIP:I"),
 };

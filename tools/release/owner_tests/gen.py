@@ -10,11 +10,12 @@ folder, paced from `pace_from`, its own end, its own settings and environment on
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
-# The runs (the owner's list, 2026-11-23). ini: pc_settings.ini rows on top of the defaults (the run's own file; the
-# owner's is never read). env: on top of the base's. shots: polls (VBlank / 2) for B3_WINDOW_SHOTS. expect: log lines
+# The runs (the list of 2026-11-23). ini: pc_settings.ini rows on top of the defaults (the run's own file; the
+# player's is never read). env: on top of the base's. shots: polls (VBlank / 2) for B3_WINDOW_SHOTS. expect: log lines
 # (regular expressions, each must occur; "N*re": at least N times) for the run's PASS, on top of the common ones.
 # racetimefix: the night / rain runs must really be at night / in the rain (the shots' lines: offscreen "shot poll N: drawn
 # at night (...)", in the window "window shot at tick N (B3_WINDOW_SHOTS), drawn at night")
@@ -36,9 +37,8 @@ RUNS = [
     dict(id="7b", name="reflect-props-cars", title="ULTRA reflections: Track, props and cars (env timing)", base="race",
          ini=REFLECT + ["reflect_detail = 2"], env={"B3_ENV_TIME": "1"}, expect=["env time: [0-9.]+ ms"]),
     dict(id="8", name="replay", title="RACE REPLAY: finish, REPLAY, the cameras", base="replaycams", end=26600, pace_from=23400,
-         # (START AT's race is shorter -- EU/M1_V1, 2 laps, against race_check's US/C2_V2, 3 laps -- so its replay ends
-         # ~600 VBlanks sooner: the scripted pad's D-pad up moved from 25700 into it)
-         move={"25700:1035:1": "24920:1035:1", "25720:1035:0": "24940:1035:0"},
+         # (race_check's replaycams runs START AT's own shorter race since 24abe95b -- EU/M1_V1, 2 laps -- its D-pad up at
+         # 25200, inside the replay: nothing to move)
          shots=[14100, 14700, 15300],
          expect=["replay_view: the replay starts", r"\[replaycams\] poll [0-9]*: the replay plays",
                  r"\[replaycams\] camera next \(test pad\)"]),
@@ -53,6 +53,7 @@ RACE_END, RACE_PACE, RACE_SHOTS = 22400, 19800, [10500, 11100]   # ~32 s of driv
 COMMON_EXPECT = [r"native_play: .*VBlank limit reached after [0-9]+ virtual VBlanks", r"native_play: VBlank [0-9]+: keys: driving"]
 KEEP_ENV = ("B3", "SDL")
 DROP_ENV = {"B3NATIVE_SAVES_ROOT", "B3NATIVE_MAX_VBLANKS", "B3_GAME_DIR", "B3_CUSTOM_CARS"}
+DROP_PREFIX = ("B3NATIVE_MOMENTS_",)   # (race_check's timeline: a file of this checkout, its VBlanks not moved with the keys)
 # runner2: START AT main menu (B3NATIVE_BOOT_TO=2, tools/native/boot_boost.h: the films ended as they start, the title's
 # Start pressed by the port, profile 1 loaded): race_check's keys before its main menu's first key (FRONT_FROM: the title's
 # Start, LOAD PROFILE, PROFILE 1) are dropped and the rest moved SHIFT VBlanks earlier, so that first key comes at
@@ -61,6 +62,19 @@ DROP_ENV = {"B3NATIVE_SAVES_ROOT", "B3NATIVE_MAX_VBLANKS", "B3_GAME_DIR", "B3_CU
 FRONT_FROM, SHIFT = 17900, 16200
 PAD_A = 1024   # nativepad.h kTestPadCode + SDL_GAMEPAD_BUTTON_SOUTH
 KEY_CROSS = 29  # Z: Cross (docs/mac.md §5)
+
+
+def check_switches():
+    """the check switches native_play honours only in a check run (--strict) -- its own list, read from native_play.cpp so
+    this generator cannot drift from it"""
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "native", "native_play.cpp"),
+               encoding="utf-8").read()
+    a = src.find("honoured only in a check run (--strict)")
+    b = src.find("ignored (a check's switch: --strict runs only)", a)
+    names = set(re.findall(r'"(B3[A-Z0-9_]+)"', src[a:b])) if a >= 0 and b > a else set()
+    if not names:
+        raise SystemExit("gen.py: native_play.cpp's list of check switches not found")
+    return names
 
 
 def read_env(path):
@@ -87,6 +101,8 @@ def capture(d, outer):
             while j < len(r):
                 if r[j] in ("--offscreen-live", "--settings", "--shots"):
                     j += 2; continue   # (a folder of race_check's, its ini (read below), its shots)
+                if r[j] == "--shots-later":
+                    j += 1; continue   # (the offscreen shots asked at run time by the moments: a window takes B3_WINDOW_SHOTS)
                 out["render"].append(r[j]); j += 1
             i += 2; continue
         if a in ("--game", "--record-pad", "--pace-from"):
@@ -97,7 +113,7 @@ def capture(d, outer):
     env = read_env(os.path.join(d, "env.txt"))
     out["end"] = int(env.get("B3NATIVE_MAX_VBLANKS", "0")) or None
     out["env"] = {k: v for k, v in sorted(env.items())
-                  if k.startswith(KEEP_ENV) and k not in DROP_ENV and outer.get(k) != v}
+                  if k.startswith(KEEP_ENV) and k not in DROP_ENV and not k.startswith(DROP_PREFIX) and outer.get(k) != v}
     ini = os.path.join(d, "pc_settings.ini")
     if os.path.isfile(ini):
         out["ini"] = [l.strip() for l in open(ini, encoding="utf-8") if l.strip()]
@@ -131,6 +147,7 @@ def main():
     outer = read_env(os.path.join(cap_dir, "env.outer"))
     bases = {b: capture(os.path.join(cap_dir, b), outer) for b in ("race", "replaycams", "morerivals", "crashresults")}
     runs = []
+    gated = check_switches()
     for r in RUNS:
         b = bases[r["base"]]
         keys = b["keys"]
@@ -145,17 +162,34 @@ def main():
         env = dict(b["env"])
         env["B3NATIVE_BOOT_TO"] = "2"
         env.update(r.get("env", {}))
+        # a run with a check switch (one native_play drops without --strict) keeps --strict, or (strict=False in RUNS)
+        # leaves those switches out -- never a window run that silently runs without what race_check gave it
+        need = sorted(k for k in env if k in gated)
+        strict = bool(need) and r.get("strict", True)
+        if need and not strict:
+            for k in need:
+                env.pop(k)
+            print("gen.py: run %s: check switches left out (a player's run): %s" % (r["id"], " ".join(need)))
+        elif need:
+            print("gen.py: run %s: --strict kept for its check switches: %s" % (r["id"], " ".join(need)))
+        else:
+            print("gen.py: run %s: no check switch: no --strict (a player's run)" % r["id"])
         runs.append({
             "id": r["id"], "name": r["name"], "title": r["title"], "base": r["base"],
             "keys": keys, "keys2": b["keys2"], "env": env, "ini": b["ini"] + ["fps_view = 3"] + r.get("ini", []),   # (the Detailed FPS plate: to watch)
             "end_vblanks": r.get("end", RACE_END) - SHIFT, "pace_from": r.get("pace_from", RACE_PACE) - SHIFT,
             "shots": [p - SHIFT // 2 for p in r.get("shots", RACE_SHOTS)], "expect": COMMON_EXPECT + r.get("expect", []),
-            "windows_only": r.get("windows_only", False),
+            "windows_only": r.get("windows_only", False), "strict": strict,
         })
     try:
         commit = subprocess.run(["git", "rev-parse", "--short=8", "HEAD"], capture_output=True, text=True).stdout.strip()
     except OSError:
         commit = ""
+    # nothing of this computer goes into the file (it is packaged): no value may name a folder of it
+    for r in runs:
+        for k, v in r["env"].items():
+            if re.search(r"(^|[=,;:])/(home|mnt|tmp|Users)/", v):
+                raise SystemExit("gen.py: run %s: %s names a folder of this computer: %s" % (r["id"], k, v))
     json.dump({"format": 1, "made_from": commit, "runs": runs}, open(dest, "w"), indent=1)
     print("gen.py: %d runs written to %s (from race_check at %s)" % (len(runs), dest, commit or "?"))
 

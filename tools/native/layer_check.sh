@@ -64,7 +64,7 @@ for s in $SCEN; do
   rm -rf "$d"; mkdir -p "$d"
   env ${SB:+LD_PRELOAD=$SB _STDBUF_O=L} SCENARIO="$sc" ${skip:+SKIP_MOVIE_AT=$skip} STRICT=1 B3NATIVE_RAM_HASH=0-100000000:1 B3NATIVE_SIF_LOG="$d/sif.log" \
     B3NATIVE_RWA_LOG="$d/rwa.log" B3NATIVE_DMA_LOG="$d/dma.log" tools/native/race_check.sh "$NP" "$d/rc" > "$d/race_check.txt" 2>&1
-  grep -o '^native_play: VBlank [0-9]*: ram\( [0-9a-f]\{8\}\)*' "$d/rc/native_play.log" > "$d/ram.txt"
+  grep -o 'native_play: VBlank [0-9]*: ram\( [0-9a-f]\{8\}\)*' "$d/rc/native_play.log" > "$d/ram.txt"
   grep '^race_check: shot ' "$d/race_check.txt" > "$d/shots.txt"
   tail -1 "$d/race_check.txt" > "$d/verdict"
   rm -rf "$d/rc/card"   # the scratch card copy

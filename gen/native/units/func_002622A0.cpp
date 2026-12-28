@@ -30,14 +30,14 @@ static inline CGtV3d func_002622A0_inl8(CGtV3d a, CGtV3d b) { u_long128 r; do { 
 static inline CGtV3d func_002622A0_inl7(const CGtV4d &q0)
 {
     CGtV4d q = q0 * 1.4142135f;
-    XAxisType xx = func_002622A0_inl1(q.X(), q.X());
-    XAxisType xz = func_002622A0_inl2(q.X(), q.Z());
-    YAxisType yy = func_002622A0_inl3(q.Y(), q.Y());
-    YAxisType yz = func_002622A0_inl4(q.Y(), q.Z());
-    WAxisType wx = func_002622A0_inl5(q.W(), q.X());
-    WAxisType wy = func_002622A0_inl6(q.W(), q.Y());
+    XAxisType xx = b3host::Seq{q.X(), q.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002622A0_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    XAxisType xz = b3host::Seq{q.Z(), q.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_002622A0_inl2(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+    YAxisType yy = b3host::Seq{q.Y(), q.Y()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_002622A0_inl3(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
+    YAxisType yz = b3host::Seq{q.Z(), q.Y()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_002622A0_inl4(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
+    WAxisType wx = b3host::Seq{q.X(), q.W()}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_002622A0_inl5(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
+    WAxisType wy = b3host::Seq{q.Y(), q.W()}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_002622A0_inl6(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
     CGtV3d at;
-    at.Set((ps2f)xz + (ps2f)wy, (ps2f)yz - (ps2f)wx, 1.0f - (ps2f)xx - (ps2f)yy);
+    b3host::Seq{at, 1.0f - (ps2f)xx - (ps2f)yy, (ps2f)yz - (ps2f)wx, (ps2f)xz + (ps2f)wy}([&](auto&& b3o6_o, auto&& b3o6_2, auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return b3o6_o.Set(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1), static_cast<decltype(b3o6_2)&&>(b3o6_2)); });
     return at;
 }
 extern "C" void func_002622A0(UnkStruct_002622A0 *self, int a1)
@@ -56,14 +56,15 @@ using namespace b3gen_func_002622A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002622A0(b3host::gp<void> a0, int a1) { func_002622A0(a0.cast<UnkStruct_002622A0>(), a1); }
 static const bool b3reg_0_002622A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002622A0 *, int) -> decltype(func_002622A0(std::declval<UnkStruct_002622A0 *>(), std::declval<int>()))>(&func_002622A0)), 0x002622A0u);   // native2: callback address
+void b3direct_002622A0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_002622A0(a0.cast<UnkStruct_002622A0>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_002622A0::CB3CoronaDynamicArray::BeginUpdate(int p0) -> decltype(BeginUpdate(p0)) { return b3host::call_guest<decltype(BeginUpdate(p0))>(0x00307500u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // BeginUpdate__21CB3CoronaDynamicArrayFi
+inline auto b3gen_func_002622A0::CB3CoronaDynamicArray::BeginUpdate(int p0) -> decltype(BeginUpdate(p0)) { return b3host::guest_fn<decltype(BeginUpdate(p0))(decltype(this), decltype(p0)), 0x00307500u>::call(this, p0); }   // BeginUpdate__21CB3CoronaDynamicArrayFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002622A0[] = {
-    B3_NATIVE_ROW("func_002622A0", 0x002622A0u, 328u, b3gen_002622A0, nonmatching),
+    B3_NATIVE_ROW_D("func_002622A0", 0x002622A0u, 328u, b3gen_002622A0, nonmatching, b3direct_002622A0, "PI:V"),
 };

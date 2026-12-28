@@ -17,9 +17,10 @@ using namespace b3gen_B3Burn_0014DDB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0014DDB0(b3host::gp<void> self) { return static_cast<float>(self.cast<b3gen_B3Burn_0014DDB0::CB3Burn>()->GetSegmentSizeInBurn()); }
+float b3direct_0014DDB0(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3Burn_0014DDB0::CB3Burn>()->GetSegmentSizeInBurn()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Burn_0014DDB0[] = {
-    B3_NATIVE_ROW("GetSegmentSizeInBurn__7CB3BurnFv", 0x0014DDB0u, 48u, b3gen_0014DDB0, matched),
+    B3_NATIVE_ROW_D("GetSegmentSizeInBurn__7CB3BurnFv", 0x0014DDB0u, 48u, b3gen_0014DDB0, matched, b3direct_0014DDB0, "G:F"),
 };

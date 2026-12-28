@@ -852,6 +852,26 @@ h = d.escape_lint(src2)
 t = d.escape_fix(src2, [(x[2], x[3], x[4]) for x in h])
 _check("T31 unicode print slack: other units", "b3host::GuestLocalArray<unsigned short, (4)> b3_esc_b;" in t, t)
 CASES += [None]
+# online 1: a struct local a guest callee fills past its decomp view gets slack, in the named unit only (func_0045D0B0's `now`)
+src = 'struct UnkStruct_0045D0B0_now { unsigned short a; unsigned short b; unsigned short c; };\nvoid func_0045D0B0(S *s)\n{\n    UnkStruct_0045D0B0_now now;\n    func_00436460(&now);\n    s->n = now.a;\n}\n'
+os.environ["DECOMP2HOST_T31C"] = "1"
+h = d.escape_lint(src, {"func_00436460"})
+t = d.escape_fix(src, [(x[2], x[3], x[4]) for x in h])
+_check("T31 struct slack", "b3host::GuestLocal<UnkStruct_0045D0B0_now, 16> b3_esc_now;" in t, t)
+src2 = src.replace("func_0045D0B0", "func_0012345")
+h = d.escape_lint(src2, {"func_00436460"})
+t = d.escape_fix(src2, [(x[2], x[3], x[4]) for x in h])
+del os.environ["DECOMP2HOST_T31C"]
+_check("T31 struct slack: other units", "b3host::GuestLocal<UnkStruct_0045D0B0_now> b3_esc_now;" in t, t)
+CASES += [None]
+# online 1: `bp = buf;` -- a local array's address stored into another escaping local, which a guest call then reads by address
+# (CB3OnlineGameCreatePage::Prepare): the array escapes too. A host-pointer variable (not moved) is untouched.
+src = 'void f(S *s)\n{\n    b3host::gp<void> bp;\n    unsigned short buf[0x40];\n    conv(s->p, buf, 64);\n    bp = buf;\n    guestcall(s->q, &bp);\n}\n'
+h = d.escape_lint(src)
+_check("T31 array assigned to a local", any(x[2] == "buf" for x in h), h)
+src = 'void f(S *s)\n{\n    int n;\n    n = s->k;\n    s->m = n;\n}\n'
+_check("T31 plain assignment untouched", not d.escape_lint(src), d.escape_lint(src))
+CASES += [None]
 # gen1: an asm macro's string argument keeps its commas and stays a bare literal (func_00429BE0's OPN); an identifier
 # argument stays bare too
 src = ('#define OPN(name, text) static inline u_long128 name(u_long128 a, u_long128 b) { u_long128 r; asm(text : "=j"(r) : "j"(a), "j"(b)); return r; }\n'
@@ -1230,6 +1250,29 @@ _check("T47 the RECORDS car icons at retail's offset and anchor",
        and "32.0f), CGtV2d(0.0f, 0.5f) /* decomp2host T47" in _mine and "D_004C9E88.v, col, tex, CGtV2d(0.0f, 0.0f), CGtV2d(1.0f, 1.0f)" in _mine
        and "mgr->field_10" in _mine and "32.0f), CGtV2d(0.0f, 0.0f), mgr->field_10" in _mine
        and d.t47_draft_fixes("void f() {}\n") == ("void f() {}\n", 0) and _stopped, (_n, _t))
+# online M3 T47: CB3NetworkCar::Prepare returns CB3RaceCar::Prepare's v0 (retail's tail jump): the class's declaration,
+# the definition and the call
+_src = ("class CB3NetworkCar;\nextern \"C\" void Prepare__10CB3RaceCarFv(CB3NetworkCar * self);\n\nclass CB3NetworkCar {\npublic:\n"
+        "    void Prepare();\n    unsigned char pad_0[0x1A94];\n};\n// 0x00150120\nvoid CB3NetworkCar::Prepare()\n{\n    field_1A90 = 1;\n"
+        "    Prepare__10CB3RaceCarFv(this);\n}\n")
+_t, _n = d.t47_draft_fixes(_src)
+_check("T47 CB3NetworkCar::Prepare returns RaceCar's Prepare",
+       _n == 3 and "    int Prepare();   /* decomp2host T47" in _t and "\nint CB3NetworkCar::Prepare()   /* decomp2host T47" in _t
+       and "    return b3host::guest_fn<int(CB3NetworkCar *), 0x00152AF0u>::call(this);" in _t
+       and "Prepare__10CB3RaceCarFv(this);" not in _t, (_n, _t))
+# (applied early, T47_EARLY: the wrapper is written from the fixed head; the later pass leaves it as it is)
+_e, _ne = d.t47_draft_fixes(_src, only=d.T47_EARLY)
+_check("T47 CB3NetworkCar::Prepare early, then left alone", _ne == 3 and d.t47_draft_fixes(_e) == (_e, 0)
+       and d.t47_draft_fixes(_src, only=set()) == (_src, 0), (_ne, _e))
+_head = [t[4] for t in d.top_level_functions(_e) if "Prepare" in t[4]][0]
+_w = d.wrapper_for(_head, _e, 0x00150120)[1]
+_check("T47 CB3NetworkCar::Prepare's wrapper returns its v0", _w.startswith("int ") and "return " in _w, _w)
+# online M4 T47: RemoveTrafficVehicle's online branch adds the unsigned offset (the 32-bit wrap of `- -(t7)`)
+_src = ("// 0x001B84A0\nvoid CB3PhysicsManager::RemoveTrafficVehicle(CB3TrafficVehicle* p0)\n{\n    unsigned int t7 = 48 * idx;\n"
+        "    char * t9 = b3host::pcast<char>(field_70) - -(t7);\n    x = ((char *)field_70 - -(idx * 48));\n}\n")
+_t, _n = d.t47_draft_fixes(_src)
+_check("T47 RemoveTrafficVehicle's online entry address", _n == 1 and "char * t9 = b3host::pcast<char>(field_70) + t7;   /* decomp2host T47" in _t
+       and "x = ((char *)field_70 - -(idx * 48));" in _t, _t)
 # genret T47: ForAllGames returns slot 0x14's v0 (the unit's declaration before the marker made int, the call returned);
 # a reward switch's fall-off path gets a defined value and the one-time note
 _src = ("class CGtLobbyPS2DirtySock {\npublic:\n    b3host::gaddr b3_vptr; void vfunc_10();\n    void vfunc_14();\n};\n"

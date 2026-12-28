@@ -106,9 +106,10 @@ using namespace b3gen_B3PhysicsManager_001B82F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_001B82F0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, bool a2) { return b3host::gp<void>(self.cast<b3gen_B3PhysicsManager_001B82F0::CB3PhysicsManager>()->InduceTrafficVehicleCrash(a0.cast<CB3TrafficVehicle>(), a1.cast<CB3VehiclePhysics>(), a2)); }
+const void* b3direct_001B82F0(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); return b3host::hptr(self.cast<b3gen_B3PhysicsManager_001B82F0::CB3PhysicsManager>()->InduceTrafficVehicleCrash(a0.cast<CB3TrafficVehicle>(), a1.cast<CB3VehiclePhysics>(), a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManager_001B82F0[] = {
-    B3_NATIVE_ROW("InduceTrafficVehicleCrash__17CB3PhysicsManagerFP17CB3TrafficVehicleP17CB3VehiclePhysicsb", 0x001B82F0u, 424u, b3gen_001B82F0, matched),
+    B3_NATIVE_ROW_D("InduceTrafficVehicleCrash__17CB3PhysicsManagerFP17CB3TrafficVehicleP17CB3VehiclePhysicsb", 0x001B82F0u, 424u, b3gen_001B82F0, matched, b3direct_001B82F0, "GPGI:P"),
 };

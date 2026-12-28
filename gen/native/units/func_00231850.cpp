@@ -84,9 +84,10 @@ using namespace b3gen_func_00231850;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00231850(b3host::gp<void> a0) { ResetFinaliseNATDataVariables__17CGtNATDataManagerFv(a0.cast<UnkStruct_00231850>()); }
 static const bool b3reg_0_00231850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00231850 *) -> decltype(ResetFinaliseNATDataVariables__17CGtNATDataManagerFv(std::declval<UnkStruct_00231850 *>()))>(&ResetFinaliseNATDataVariables__17CGtNATDataManagerFv)), 0x00231850u);   // native2: callback address
+void b3direct_00231850(const void* a0_d) { b3host::hp a0{a0_d}; ResetFinaliseNATDataVariables__17CGtNATDataManagerFv(a0.cast<UnkStruct_00231850>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00231850[] = {
-    B3_NATIVE_ROW("ResetFinaliseNATDataVariables__17CGtNATDataManagerFv", 0x00231850u, 208u, b3gen_00231850, matched),
+    B3_NATIVE_ROW_D("ResetFinaliseNATDataVariables__17CGtNATDataManagerFv", 0x00231850u, 208u, b3gen_00231850, matched, b3direct_00231850, "G:V"),
 };

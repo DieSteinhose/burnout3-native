@@ -166,9 +166,10 @@ using namespace b3gen_func_00141D60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00141D60(b3host::gp<void> self, int a0, b3host::gp<void> a1) { self.cast<b3gen_func_00141D60::CB3AICar>()->ResetCarInSlice(a0, a1.cast<CGtMatrix3x4>()); }
+void b3direct_00141D60(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<b3gen_func_00141D60::CB3AICar>()->ResetCarInSlice(a0, a1.cast<CGtMatrix3x4>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00141D60[] = {
-    B3_NATIVE_ROW("func_00141D60", 0x00141D60u, 600u, b3gen_00141D60, nonmatching),
+    B3_NATIVE_ROW_D("func_00141D60", 0x00141D60u, 600u, b3gen_00141D60, nonmatching, b3direct_00141D60, "GIP:V"),
 };

@@ -137,16 +137,17 @@ using namespace b3gen_func_003CC2D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003CC2D0(b3host::gp<void> a0) { return func_003CC2D0(a0.cast<UnkStruct_003CC2D0>()); }
 static const bool b3reg_0_003CC2D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003CC2D0*) -> decltype(func_003CC2D0(std::declval<UnkStruct_003CC2D0*>()))>(&func_003CC2D0)), 0x003CC2D0u);   // native2: callback address
+std::uint64_t b3direct_003CC2D0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_003CC2D0(a0.cast<UnkStruct_003CC2D0>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003CC2D0::Gt2dRenderer::SetTextureFilterMode(b3gen_func_003CC2D0::Gt2dRenderer::EGt2dRendererFilter p0) -> decltype(SetTextureFilterMode(p0)) { return b3host::call_guest<decltype(SetTextureFilterMode(p0))>(0x00217D40u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTextureFilterMode__12Gt2dRendererFQ212Gt2dRenderer19EGt2dRendererFilter
+inline auto b3gen_func_003CC2D0::Gt2dRenderer::SetTextureFilterMode(b3gen_func_003CC2D0::Gt2dRenderer::EGt2dRendererFilter p0) -> decltype(SetTextureFilterMode(p0)) { return b3host::guest_fn<decltype(SetTextureFilterMode(p0))(decltype(p0)), 0x00217D40u>::call(p0); }   // SetTextureFilterMode__12Gt2dRendererFQ212Gt2dRenderer19EGt2dRendererFilter
 static const bool b3reg_1_00217D40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_func_003CC2D0::Gt2dRenderer::EGt2dRendererFilter) -> decltype(b3gen_func_003CC2D0::Gt2dRenderer::SetTextureFilterMode(std::declval<b3gen_func_003CC2D0::Gt2dRenderer::EGt2dRendererFilter>()))>(&b3gen_func_003CC2D0::Gt2dRenderer::SetTextureFilterMode)), 0x00217D40u);   // native2: callback address
-inline auto b3gen_func_003CC2D0::CB3RacePosition::DrawSingleVehicleValue(b3gen_func_003CC2D0::CB3VehiclePhysics* p0, int p1, int p2, b3host::ps2f p3, bool p4) -> decltype(DrawSingleVehicleValue(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(DrawSingleVehicleValue(p0, p1, p2, p3, p4))>(0x001540A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // DrawSingleVehicleValue__15CB3RacePositionFP17CB3VehiclePhysicsiifb
+inline auto b3gen_func_003CC2D0::CB3RacePosition::DrawSingleVehicleValue(b3gen_func_003CC2D0::CB3VehiclePhysics* p0, int p1, int p2, b3host::ps2f p3, bool p4) -> decltype(DrawSingleVehicleValue(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(DrawSingleVehicleValue(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x001540A0u>::call(this, p0, p1, p2, p3, p4); }   // DrawSingleVehicleValue__15CB3RacePositionFP17CB3VehiclePhysicsiifb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003CC2D0[] = {
-    B3_NATIVE_ROW("func_003CC2D0", 0x003CC2D0u, 500u, b3gen_003CC2D0, nonmatching),
+    B3_NATIVE_ROW_D("func_003CC2D0", 0x003CC2D0u, 500u, b3gen_003CC2D0, nonmatching, b3direct_003CC2D0, "P:I"),
 };

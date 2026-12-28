@@ -17,3 +17,4 @@ using namespace b3gen_GtPS2LibNet_0022E6A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0022E6A0(b3host::gp<void> a0, b3host::gp<void> a1) { SetNetworkConfigFileLocation__12CGtPS2LibNetFPCc(a0.cast<char>(), a1.cast<const char>()); }
 static const bool b3reg_0_0022E6A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char *, const char *) -> decltype(SetNetworkConfigFileLocation__12CGtPS2LibNetFPCc(std::declval<char *>(), std::declval<const char *>()))>(&SetNetworkConfigFileLocation__12CGtPS2LibNetFPCc)), 0x0022E6A0u);   // native2: callback address
+void b3direct_0022E6A0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; SetNetworkConfigFileLocation__12CGtPS2LibNetFPCc(a0.cast<char>(), a1.cast<const char>()); }

@@ -45,9 +45,10 @@ using namespace b3gen_GetChallengeType__25CB3HardCodedRaceStageListFi;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003E9980(int a0) { return GetChallengeType__25CB3HardCodedRaceStageListFi(a0); }
 static const bool b3reg_0_003E9980 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(GetChallengeType__25CB3HardCodedRaceStageListFi(std::declval<int>()))>(&GetChallengeType__25CB3HardCodedRaceStageListFi)), 0x003E9980u);   // native2: callback address
+std::uint64_t b3direct_003E9980(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(GetChallengeType__25CB3HardCodedRaceStageListFi(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetChallengeType__25CB3HardCodedRaceStageListFi[] = {
-    B3_NATIVE_ROW("GetChallengeType__25CB3HardCodedRaceStageListFi", 0x003E9980u, 220u, b3gen_003E9980, matched),
+    B3_NATIVE_ROW_D("GetChallengeType__25CB3HardCodedRaceStageListFi", 0x003E9980u, 220u, b3gen_003E9980, matched, b3direct_003E9980, "I:I"),
 };

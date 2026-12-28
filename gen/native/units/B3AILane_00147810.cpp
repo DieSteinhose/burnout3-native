@@ -49,9 +49,10 @@ using namespace b3gen_B3AILane_00147810;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00147810(b3host::gp<void> self, unsigned short a0, unsigned short a1) { return static_cast<float>(self.cast<const b3gen_B3AILane_00147810::CB3AILane>()->GetDistanceBetweenSegments(a0, a1)); }
+float b3direct_00147810(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return static_cast<float>(self.cast<const b3gen_B3AILane_00147810::CB3AILane>()->GetDistanceBetweenSegments(a0, a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AILane_00147810[] = {
-    B3_NATIVE_ROW("GetDistanceBetweenSegments__9CB3AILaneCFUsUs", 0x00147810u, 164u, b3gen_00147810, matched),
+    B3_NATIVE_ROW_D("GetDistanceBetweenSegments__9CB3AILaneCFUsUs", 0x00147810u, 164u, b3gen_00147810, matched, b3direct_00147810, "PII:F"),
 };

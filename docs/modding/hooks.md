@@ -102,7 +102,8 @@ Guest RAM from 0xC0000 to the ELF's first byte (0x100000) is free: the native ga
 | 0xC0F00-0xC1200 | `port:now_playing`: another music app's popup texts (OTHER MUSIC APPS) |
 | 0xC1200-0xC1300 | `port:online_message`: the ONLINE dialog's text |
 | up to 0xC8000 | reserved for the port's own regions |
-| 0xC8000-0x100000 | code mods (`alloc` in `b3mod_main`), in load order and call order; a mod that does not load gives its memory back |
+| 0xC8000-0xF4000 | code mods (`alloc` in `b3mod_main`), in load order and call order; a mod that does not load gives its memory back |
+| 0xF4000-0x100000 | `port:eatrax_songs`: the EA TRAX song table with up to 2000 custom songs (1.6.0; before: 0xC1400, 200 songs, and mods up to 0x100000) |
 
 The port's regions keep the addresses they had before the arena existed. Mod allocations are deterministic: the same
 set of mods, making the same calls, gets the same addresses in every run. Each user checks that its region reads zero

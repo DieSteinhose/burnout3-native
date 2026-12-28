@@ -21,9 +21,10 @@ CGtLinearMalloc::CGtLinearMalloc()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002F9EA0(b3host::gp<void> self) { ::new (static_cast<void*>(self.cast<CGtLinearMalloc>().get())) CGtLinearMalloc(); return self; }
+const void* b3direct_002F9EA0(const void* self_d) { b3host::hp self{self_d}; ::new (static_cast<void*>(self.cast<CGtLinearMalloc>().get())) CGtLinearMalloc(); return self; }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLinearMalloc[] = {
-    B3_NATIVE_ROW("__ct__15CGtLinearMallocFv", 0x002F9EA0u, 24u, b3gen_002F9EA0, matched),
+    B3_NATIVE_ROW_D("__ct__15CGtLinearMallocFv", 0x002F9EA0u, 24u, b3gen_002F9EA0, matched, b3direct_002F9EA0, "P:P"),
 };

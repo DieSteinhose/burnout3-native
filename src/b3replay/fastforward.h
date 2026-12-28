@@ -37,7 +37,7 @@ inline std::atomic<std::uint32_t>& vehicles_preload_done() {
     static std::atomic<std::uint32_t> n{0};
     return n;
 }
-// (Fable) true while a scene wait is waiting: the render thread preloads only then, and stops between models once the
+// (review) true while a scene wait is waiting: the render thread preloads only then, and stops between models once the
 // wait has ended (its cap, the game's quit); the wait marks its request answered as it ends, however it ends
 inline std::atomic<bool>& vehicles_preload_open() {
     static std::atomic<bool> open{false};
@@ -49,7 +49,7 @@ inline std::atomic<std::uint64_t>& scene_epoch() {
     return n;
 }
 
-// scenewait (Fable): what the wait may go on for past its cap, set by the renderer: the route's decode running on its
+// scenewait (review): what the wait may go on for past its cap, set by the renderer: the route's decode running on its
 // worker or its GPU half on the render thread (route_building), the vehicle preload running (vehicles_preload_running),
 // and the window away (minimised / hidden / occluded: no extension then, the player is not watching)
 inline std::atomic<bool>& route_building() {

@@ -60,20 +60,24 @@ void CB3TrafficPhysics::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002502D0(b3host::gp<void> self) { self.cast<CB3TrafficPhysics>()->StopCrashing(); }
+void b3direct_002502D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficPhysics>()->StopCrashing(); }
 void b3gen_00251460(b3host::gp<void> self) { self.cast<CB3TrafficPhysics>()->Construct(); }
+void b3direct_00251460(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficPhysics>()->Construct(); }
 void b3gen_00250310(b3host::gp<void> self) { self.cast<CB3TrafficPhysics>()->Release(); }
+void b3direct_00250310(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficPhysics>()->Release(); }
 void b3gen_00250300(b3host::gp<void> self) { self.cast<CB3TrafficPhysics>()->Destruct(); }
+void b3direct_00250300(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficPhysics>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3TrafficPhysics::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(CB3TrafficPhysics, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto CB3TrafficPhysics::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(CB3TrafficPhysics, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficPhysics[] = {
-    B3_NATIVE_ROW("StopCrashing__17CB3TrafficPhysicsFv", 0x002502D0u, 40u, b3gen_002502D0, matched),
-    B3_NATIVE_ROW("Construct__17CB3TrafficPhysicsFv", 0x00251460u, 44u, b3gen_00251460, matched),
-    B3_NATIVE_ROW("Release__17CB3TrafficPhysicsFv", 0x00250310u, 52u, b3gen_00250310, matched),
-    B3_NATIVE_ROW("Destruct__17CB3TrafficPhysicsFv", 0x00250300u, 8u, b3gen_00250300, matched),
+    B3_NATIVE_ROW_D("StopCrashing__17CB3TrafficPhysicsFv", 0x002502D0u, 40u, b3gen_002502D0, matched, b3direct_002502D0, "P:V"),
+    B3_NATIVE_ROW_D("Construct__17CB3TrafficPhysicsFv", 0x00251460u, 44u, b3gen_00251460, matched, b3direct_00251460, "P:V"),
+    B3_NATIVE_ROW_D("Release__17CB3TrafficPhysicsFv", 0x00250310u, 52u, b3gen_00250310, matched, b3direct_00250310, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__17CB3TrafficPhysicsFv", 0x00250300u, 8u, b3gen_00250300, matched, b3direct_00250300, "P:V"),
 };

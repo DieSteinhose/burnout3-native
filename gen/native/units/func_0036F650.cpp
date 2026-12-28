@@ -329,18 +329,19 @@ using namespace b3gen_func_0036F650;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0036F650(b3host::gp<void> a0) { func_0036F650(a0.cast<UnkStruct_0036F650>()); }
 static const bool b3reg_0_0036F650 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0036F650 *) -> decltype(func_0036F650(std::declval<UnkStruct_0036F650 *>()))>(&func_0036F650)), 0x0036F650u);   // native2: callback address
+void b3direct_0036F650(const void* a0_d) { b3host::hp a0{a0_d}; func_0036F650(a0.cast<UnkStruct_0036F650>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0036F650::UnkStruct_D_01E8970C::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_0036F650::UnkStruct_D_01E8970C, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_0036F650::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_0036F650::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_0036F650::CB3BuddyDisplayComponent::GetSelectedBuddyName(char* p0) -> decltype(GetSelectedBuddyName(p0)) { return b3host::call_guest<decltype(GetSelectedBuddyName(p0))>(0x00366400u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetSelectedBuddyName__24CB3BuddyDisplayComponentFPc
-inline auto b3gen_func_0036F650::CB3BuddyDisplayComponent::SetFocus(bool p0) -> decltype(SetFocus(p0)) { return b3host::call_guest<decltype(SetFocus(p0))>(0x00366440u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetFocus__24CB3BuddyDisplayComponentFb
-inline auto b3gen_func_0036F650::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto b3gen_func_0036F650::UnkStruct_D_01E8970C::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0036F650::UnkStruct_D_01E8970C, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_0036F650::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0036F650::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_0036F650::CB3BuddyDisplayComponent::GetSelectedBuddyName(char* p0) -> decltype(GetSelectedBuddyName(p0)) { return b3host::guest_fn<decltype(GetSelectedBuddyName(p0))(decltype(this), decltype(p0)), 0x00366400u>::call(this, p0); }   // GetSelectedBuddyName__24CB3BuddyDisplayComponentFPc
+inline auto b3gen_func_0036F650::CB3BuddyDisplayComponent::SetFocus(bool p0) -> decltype(SetFocus(p0)) { return b3host::guest_fn<decltype(SetFocus(p0))(decltype(this), decltype(p0)), 0x00366440u>::call(this, p0); }   // SetFocus__24CB3BuddyDisplayComponentFb
+inline auto b3gen_func_0036F650::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0036F650[] = {
-    B3_NATIVE_ROW("func_0036F650", 0x0036F650u, 2224u, b3gen_0036F650, matched),
+    B3_NATIVE_ROW_D("func_0036F650", 0x0036F650u, 2224u, b3gen_0036F650, matched, b3direct_0036F650, "G:V"),
 };

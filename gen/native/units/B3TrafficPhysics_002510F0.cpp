@@ -165,7 +165,7 @@ bool CB3TrafficPhysics::Prepare(CB3TrafficVehicle *v, int idx)
     func_001AB610(this, &field_1360);
     CopyToPhysics__24CB3VehiclePhysicsAttribsFP17CB3VehiclePhysics(&D_01D9BB10[v->field_176], this);
     SetRealisticMomentsOfInertia__16CB3CollidingBodyFv(this);
-    field_1F4 = func_002510F0_inl3(field_1D0.Y(), field_1E0.Y()) * 0.3f;
+    field_1F4 = b3host::Seq{field_1E0.Y(), field_1D0.Y()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002510F0_inl3(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) * 0.3f;
     field_1360.field_58 = v->field_70.field_58;
     field_B0.SetPlus(v->field_70.field_54);
     field_C0 = field_204->field_20;
@@ -188,9 +188,10 @@ using namespace b3gen_B3TrafficPhysics_002510F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002510F0(b3host::gp<void> self, b3host::gp<void> a0, int a1) { return self.cast<b3gen_B3TrafficPhysics_002510F0::CB3TrafficPhysics>()->Prepare(a0.cast<CB3TrafficVehicle>(), a1); }
+std::uint64_t b3direct_002510F0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3TrafficPhysics_002510F0::CB3TrafficPhysics>()->Prepare(a0.cast<CB3TrafficVehicle>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficPhysics_002510F0[] = {
-    B3_NATIVE_ROW("Prepare__17CB3TrafficPhysicsFP17CB3TrafficVehiclei", 0x002510F0u, 768u, b3gen_002510F0, matched),
+    B3_NATIVE_ROW_D("Prepare__17CB3TrafficPhysicsFP17CB3TrafficVehiclei", 0x002510F0u, 768u, b3gen_002510F0, matched, b3direct_002510F0, "GPI:I"),
 };

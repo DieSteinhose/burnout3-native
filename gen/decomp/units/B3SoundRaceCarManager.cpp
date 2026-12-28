@@ -42,5 +42,8 @@ void CB3SoundRaceCarManager::RelinquishRaceCar(CB3SoundRaceCar* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002ED680(b3host::gp<void> self) { return self.cast<CB3SoundRaceCarManager>()->Prepare(); }
+std::uint64_t b3direct_002ED680(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundRaceCarManager>()->Prepare())); }
 void b3gen_002ED3D0(b3host::gp<void> self) { self.cast<CB3SoundRaceCarManager>()->Release(); }
+void b3direct_002ED3D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundRaceCarManager>()->Release(); }
 void b3gen_002EEFC0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3SoundRaceCarManager>()->RelinquishRaceCar(a0.cast<CB3SoundRaceCar>()); }
+void b3direct_002EEFC0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3SoundRaceCarManager>()->RelinquishRaceCar(a0.cast<CB3SoundRaceCar>()); }

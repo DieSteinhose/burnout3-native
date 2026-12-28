@@ -94,8 +94,9 @@ using namespace b3gen_B3AIDriver_00144810;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00144810(b3host::gp<void> self) { return static_cast<float>(self.cast<b3gen_B3AIDriver_00144810::CB3AIDriver>()->GetCurrentMinSpeed()); }
+float b3direct_00144810(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3AIDriver_00144810::CB3AIDriver>()->GetCurrentMinSpeed()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AIDriver_00144810::UnkStruct_00144800_o::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(b3gen_B3AIDriver_00144810::UnkStruct_00144800_o, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto b3gen_B3AIDriver_00144810::UnkStruct_00144800_o::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3AIDriver_00144810::UnkStruct_00144800_o, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20

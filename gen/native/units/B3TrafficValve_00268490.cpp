@@ -56,9 +56,10 @@ using namespace b3gen_B3TrafficValve_00268490;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00268490(b3host::gp<void> a0, b3host::gp<void> a1) { return Prepare__15CB3TrafficValveFP29CB3TrafficValvePositionStruct(a0.cast<UnkStruct_00268490_self>(), a1.cast<UnkStruct_00268490_pos>()); }
 static const bool b3reg_0_00268490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00268490_self *, UnkStruct_00268490_pos *) -> decltype(Prepare__15CB3TrafficValveFP29CB3TrafficValvePositionStruct(std::declval<UnkStruct_00268490_self *>(), std::declval<UnkStruct_00268490_pos *>()))>(&Prepare__15CB3TrafficValveFP29CB3TrafficValvePositionStruct)), 0x00268490u);   // native2: callback address
+std::uint64_t b3direct_00268490(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__15CB3TrafficValveFP29CB3TrafficValvePositionStruct(a0.cast<UnkStruct_00268490_self>(), a1.cast<UnkStruct_00268490_pos>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficValve_00268490[] = {
-    B3_NATIVE_ROW("Prepare__15CB3TrafficValveFP29CB3TrafficValvePositionStruct", 0x00268490u, 284u, b3gen_00268490, matched),
+    B3_NATIVE_ROW_D("Prepare__15CB3TrafficValveFP29CB3TrafficValvePositionStruct", 0x00268490u, 284u, b3gen_00268490, matched, b3direct_00268490, "GG:I"),
 };

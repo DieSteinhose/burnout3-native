@@ -34,6 +34,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -241,11 +242,29 @@ public:
     bool port2_connected() const { return seats_[1] != 0; }
     bool any_player1_pad() const { return seats_[0] != 0 || !waiting_.empty(); }
     std::size_t pads() const { return (seats_[0] != 0) + (seats_[1] != 0) + waiting_.size(); }
+    // issue #16 (TRIGGER RUMBLE without a restart): the pads seated, player 1's seat, player 2's, then the waiting ones
+    std::vector<std::uint32_t> order() const;
+    // ... and the same pads under the new ids SDL gave them when its controllers were opened again: each (old, new) pair
+    // takes the old id's seat or waiting place; an old id paired with 0 (or not listed) leaves as removed() does
+    void rekey(const std::vector<std::pair<std::uint32_t, std::uint32_t>>& old_to_new);
 
 private:
     std::array<std::uint32_t, 2> seats_{};
     std::vector<std::uint32_t> waiting_;   // connection order
 };
+
+// issue #16: a pad as SDL describes it, to find it again after SDL's controllers are opened again (new ids; the path
+// changes for a pad the new controller path takes, a PlayStation / Switch pad's stays). match_pads pairs each old pad
+// (in PadSeats::order) with a new one: the same path first, then the same serial, then the same vendor and product,
+// then any one left, in SDL's order (two identical Xbox pads have no path or serial in common across the two paths:
+// they keep their seats when SDL lists them in the same order, as it does for the same USB / wireless ports). The
+// pairs are (old id, new id); an old pad with none left is paired with 0.
+struct PadIdentity {
+    std::uint32_t id = 0;
+    std::uint16_t vendor = 0, product = 0;
+    std::string path, serial;
+};
+std::vector<std::pair<std::uint32_t, std::uint32_t>> match_pads(const std::vector<PadIdentity>& old, const std::vector<PadIdentity>& now);
 
 // The 32 neutral bytes (equal to platform_sif's neutral_pad_sample()).
 std::array<std::uint8_t, 32> neutral_sample();

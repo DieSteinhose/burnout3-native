@@ -78,14 +78,15 @@ using namespace b3gen_GtNetworkPlayerManager_002367F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002367F0(b3host::gp<void> self, b3host::gp<void> a0, int a1, int a2, b3host::gp<void> a3) { self.cast<b3gen_GtNetworkPlayerManager_002367F0::CGtNetworkPlayerManager>()->RegisterPlayer(a0.cast<const char>(), a1, a2, a3.cast<void>()); }
+void b3direct_002367F0(const void* self_d, const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; self.cast<b3gen_GtNetworkPlayerManager_002367F0::CGtNetworkPlayerManager>()->RegisterPlayer(a0.cast<const char>(), a1, a2, a3.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtNetworkPlayerManager_002367F0::UnkStruct_002367F0_4::vfunc_8(char const* p0, int p1, int p2, int p3, void* p4) -> decltype(vfunc_8(p0, p1, p2, p3, p4)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2, p3, p4))>(this, offsetof(b3gen_GtNetworkPlayerManager_002367F0::UnkStruct_002367F0_4, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // T13 virtual, slot 0x8
+inline auto b3gen_GtNetworkPlayerManager_002367F0::UnkStruct_002367F0_4::vfunc_8(char const* p0, int p1, int p2, int p3, void* p4) -> decltype(vfunc_8(p0, p1, p2, p3, p4)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2, p3, p4)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)>(this, offsetof(b3gen_GtNetworkPlayerManager_002367F0::UnkStruct_002367F0_4, b3_vptr), 0x8u, p0, p1, p2, p3, p4); }   // T13 virtual, slot 0x8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtNetworkPlayerManager_002367F0[] = {
-    B3_NATIVE_ROW("RegisterPlayer__23CGtNetworkPlayerManagerFPCciiPv", 0x002367F0u, 328u, b3gen_002367F0, matched),
+    B3_NATIVE_ROW_D("RegisterPlayer__23CGtNetworkPlayerManagerFPCciiPv", 0x002367F0u, 328u, b3gen_002367F0, matched, b3direct_002367F0, "GPIIP:V"),
 };

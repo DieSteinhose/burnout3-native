@@ -41,13 +41,16 @@ void CGtSoundRealVoice::Stop()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00385240(b3host::gp<void> self) { self.cast<CGtSoundRealVoice>()->IgnoreGlobalPitch(); }
+void b3direct_00385240(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundRealVoice>()->IgnoreGlobalPitch(); }
 void b3gen_00385250(b3host::gp<void> self, int a0, bool a1) { self.cast<CGtSoundRealVoice>()->MuteDryVoice(a0, a1); }
+void b3direct_00385250(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<CGtSoundRealVoice>()->MuteDryVoice(a0, a1); }
 void b3gen_00385680(b3host::gp<void> self) { self.cast<CGtSoundRealVoice>()->Stop(); }
+void b3direct_00385680(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundRealVoice>()->Stop(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundRealVoice[] = {
-    B3_NATIVE_ROW("IgnoreGlobalPitch__17CGtSoundRealVoiceFv", 0x00385240u, 16u, b3gen_00385240, matched),
-    B3_NATIVE_ROW("MuteDryVoice__17CGtSoundRealVoiceFib", 0x00385250u, 8u, b3gen_00385250, matched),
-    B3_NATIVE_ROW("Stop__17CGtSoundRealVoiceFv", 0x00385680u, 76u, b3gen_00385680, matched),
+    B3_NATIVE_ROW_D("IgnoreGlobalPitch__17CGtSoundRealVoiceFv", 0x00385240u, 16u, b3gen_00385240, matched, b3direct_00385240, "P:V"),
+    B3_NATIVE_ROW_D("MuteDryVoice__17CGtSoundRealVoiceFib", 0x00385250u, 8u, b3gen_00385250, matched, b3direct_00385250, "PII:V"),
+    B3_NATIVE_ROW_D("Stop__17CGtSoundRealVoiceFv", 0x00385680u, 76u, b3gen_00385680, matched, b3direct_00385680, "P:V"),
 };

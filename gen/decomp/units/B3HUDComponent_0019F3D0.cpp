@@ -60,3 +60,4 @@ using namespace b3gen_B3HUDComponent_0019F3D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019F3D0(b3host::gp<void> self) { self.cast<b3gen_B3HUDComponent_0019F3D0::CB3HUDComponent>()->AdjustScalingForSplitScreen(); }
+void b3direct_0019F3D0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3HUDComponent_0019F3D0::CB3HUDComponent>()->AdjustScalingForSplitScreen(); }

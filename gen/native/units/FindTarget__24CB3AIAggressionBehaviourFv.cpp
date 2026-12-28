@@ -177,18 +177,19 @@ using namespace b3gen_FindTarget__24CB3AIAggressionBehaviourFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0032FF80(b3host::gp<void> self) { return self.cast<b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour>()->FindTarget(); }
+std::uint64_t b3direct_0032FF80(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour>()->FindTarget())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour::CanSlam() -> decltype(CanSlam()) { return b3host::call_guest<decltype(CanSlam())>(0x0032FD90u, b3host::ptr_arg(this)); }   // CanSlam__24CB3AIAggressionBehaviourFv
-inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AICar::CalcSeparationAlongTrack(b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3RaceCar* p0) -> decltype(CalcSeparationAlongTrack(p0)) { return b3host::call_guest<decltype(CalcSeparationAlongTrack(p0))>(0x001419F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CalcSeparationAlongTrack__8CB3AICarFP10CB3RaceCar
-inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AICar::CalcSeparationAcrossTrack(b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3RaceCar* p0) -> decltype(CalcSeparationAcrossTrack(p0)) { return b3host::call_guest<decltype(CalcSeparationAcrossTrack(p0))>(0x00141AE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CalcSeparationAcrossTrack__8CB3AICarFP10CB3RaceCar
-inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::call_guest<decltype(GetTotalRaceDistFromAILaneStart())>(0x0015AC00u, b3host::ptr_arg(this)); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
-inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour::CanStickySpeedMatch() const -> decltype(CanStickySpeedMatch()) { return b3host::call_guest<decltype(CanStickySpeedMatch())>(0x0032F0D0u, b3host::ptr_arg(this)); }   // CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv
+inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour::CanSlam() -> decltype(CanSlam()) { return b3host::guest_fn<decltype(CanSlam())(decltype(this)), 0x0032FD90u>::call(this); }   // CanSlam__24CB3AIAggressionBehaviourFv
+inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AICar::CalcSeparationAlongTrack(b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3RaceCar* p0) -> decltype(CalcSeparationAlongTrack(p0)) { return b3host::guest_fn<decltype(CalcSeparationAlongTrack(p0))(decltype(this), decltype(p0)), 0x001419F0u>::call(this, p0); }   // CalcSeparationAlongTrack__8CB3AICarFP10CB3RaceCar
+inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AICar::CalcSeparationAcrossTrack(b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3RaceCar* p0) -> decltype(CalcSeparationAcrossTrack(p0)) { return b3host::guest_fn<decltype(CalcSeparationAcrossTrack(p0))(decltype(this), decltype(p0)), 0x00141AE0u>::call(this, p0); }   // CalcSeparationAcrossTrack__8CB3AICarFP10CB3RaceCar
+inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::guest_fn<decltype(GetTotalRaceDistFromAILaneStart())(decltype(this)), 0x0015AC00u>::call(this); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
+inline auto b3gen_FindTarget__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour::CanStickySpeedMatch() const -> decltype(CanStickySpeedMatch()) { return b3host::guest_fn<decltype(CanStickySpeedMatch())(decltype(this)), 0x0032F0D0u>::call(this); }   // CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_FindTarget__24CB3AIAggressionBehaviourFv[] = {
-    B3_NATIVE_ROW("FindTarget__24CB3AIAggressionBehaviourFv", 0x0032FF80u, 980u, b3gen_0032FF80, nonmatching),
+    B3_NATIVE_ROW_D("FindTarget__24CB3AIAggressionBehaviourFv", 0x0032FF80u, 980u, b3gen_0032FF80, nonmatching, b3direct_0032FF80, "G:I"),
 };

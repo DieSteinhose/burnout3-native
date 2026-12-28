@@ -285,8 +285,9 @@ using namespace b3gen_Update__11CB3AITargetFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014D420(b3host::gp<void> self) { self.cast<b3gen_Update__11CB3AITargetFv::CB3AITarget>()->Update(); }
+void b3direct_0014D420(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__11CB3AITargetFv::CB3AITarget>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__11CB3AITargetFv::CB3AITarget::UpdateCurrentSegment() -> decltype(UpdateCurrentSegment()) { return b3host::call_guest<decltype(UpdateCurrentSegment())>(0x0014CA20u, b3host::ptr_arg(this)); }   // UpdateCurrentSegment__11CB3AITargetFv
+inline auto b3gen_Update__11CB3AITargetFv::CB3AITarget::UpdateCurrentSegment() -> decltype(UpdateCurrentSegment()) { return b3host::guest_fn<decltype(UpdateCurrentSegment())(decltype(this)), 0x0014CA20u>::call(this); }   // UpdateCurrentSegment__11CB3AITargetFv

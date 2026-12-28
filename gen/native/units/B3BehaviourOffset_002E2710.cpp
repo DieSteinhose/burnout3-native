@@ -34,15 +34,16 @@ using namespace b3gen_B3BehaviourOffset_002E2710;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E2710(b3host::gp<void> self) { self.cast<b3gen_B3BehaviourOffset_002E2710::CB3BehaviourOffset>()->Destruct(); }
+void b3direct_002E2710(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3BehaviourOffset_002E2710::CB3BehaviourOffset>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3BehaviourOffset_002E2710::CB3CameraAttribsCar::Release(b3host::ps2_ulong p0) -> decltype(Release(p0)) { return b3host::call_guest<decltype(Release(p0))>(0x002F8AA0u, b3host::stub_arg<decltype(p0)>(p0)); }   // Release__19CB3CameraAttribsCarFUl
+inline auto b3gen_B3BehaviourOffset_002E2710::CB3CameraAttribsCar::Release(b3host::ps2_ulong p0) -> decltype(Release(p0)) { return b3host::guest_fn<decltype(Release(p0))(decltype(p0)), 0x002F8AA0u>::call(p0); }   // Release__19CB3CameraAttribsCarFUl
 static const bool b3reg_1_002F8AA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_B3BehaviourOffset_002E2710::CB3CameraAttribsCar::Release(std::declval<b3host::ps2_ulong>()))>(&b3gen_B3BehaviourOffset_002E2710::CB3CameraAttribsCar::Release)), 0x002F8AA0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourOffset_002E2710[] = {
-    B3_NATIVE_ROW("Destruct__18CB3BehaviourOffsetFv", 0x002E2710u, 8u, b3gen_002E2710, matched),
+    B3_NATIVE_ROW_D("Destruct__18CB3BehaviourOffsetFv", 0x002E2710u, 8u, b3gen_002E2710, matched, b3direct_002E2710, "P:V"),
 };

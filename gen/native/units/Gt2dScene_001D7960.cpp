@@ -35,9 +35,10 @@ void CGt2dScene::Construct(int numLayers, int maxObjects, int frames, void* memo
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D7960(b3host::gp<void> self, int a0, int a1, int a2, b3host::gp<void> a3, unsigned int a4) { self.cast<CGt2dScene>()->Construct(a0, a1, a2, a3.cast<void>(), a4); }
+void b3direct_001D7960(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); self.cast<CGt2dScene>()->Construct(a0, a1, a2, a3.cast<void>(), a4); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dScene_001D7960[] = {
-    B3_NATIVE_ROW("Construct__10CGt2dSceneFiiiPvUi", 0x001D7960u, 268u, b3gen_001D7960, matched),
+    B3_NATIVE_ROW_D("Construct__10CGt2dSceneFiiiPvUi", 0x001D7960u, 268u, b3gen_001D7960, matched, b3direct_001D7960, "GIIIGI:V"),
 };

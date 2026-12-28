@@ -129,15 +129,16 @@ using namespace b3gen_func_00338700;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00338700(int a0, b3host::gp<void> a1, b3host::gp<void> a2) { func_00338700(a0, a1.cast<UnkStruct_00338700_a1>(), a2.cast<UnkStruct_00338700_a2>()); }
 static const bool b3reg_0_00338700 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, UnkStruct_00338700_a1 *, UnkStruct_00338700_a2 *) -> decltype(func_00338700(std::declval<int>(), std::declval<UnkStruct_00338700_a1 *>(), std::declval<UnkStruct_00338700_a2 *>()))>(&func_00338700)), 0x00338700u);   // native2: callback address
+void b3direct_00338700(std::uint64_t a0_d, const void* a1_d, const void* a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; func_00338700(a0, a1.cast<UnkStruct_00338700_a1>(), a2.cast<UnkStruct_00338700_a2>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00338700::CGtLobbyPS2DirtySock::ConvertDirtySockError(int p0) -> decltype(ConvertDirtySockError(p0)) { return b3host::call_guest<decltype(ConvertDirtySockError(p0))>(0x00336F10u, b3host::stub_arg<decltype(p0)>(p0)); }   // ConvertDirtySockError__20CGtLobbyPS2DirtySockFi
+inline auto b3gen_func_00338700::CGtLobbyPS2DirtySock::ConvertDirtySockError(int p0) -> decltype(ConvertDirtySockError(p0)) { return b3host::guest_fn<decltype(ConvertDirtySockError(p0))(decltype(p0)), 0x00336F10u>::call(p0); }   // ConvertDirtySockError__20CGtLobbyPS2DirtySockFi
 static const bool b3reg_1_00336F10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(b3gen_func_00338700::CGtLobbyPS2DirtySock::ConvertDirtySockError(std::declval<int>()))>(&b3gen_func_00338700::CGtLobbyPS2DirtySock::ConvertDirtySockError)), 0x00336F10u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00338700[] = {
-    B3_NATIVE_ROW("func_00338700", 0x00338700u, 444u, b3gen_00338700, matched),
+    B3_NATIVE_ROW_D("func_00338700", 0x00338700u, 444u, b3gen_00338700, matched, b3direct_00338700, "IPP:V"),
 };

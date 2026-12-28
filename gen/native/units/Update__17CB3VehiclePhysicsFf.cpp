@@ -290,18 +290,19 @@ using namespace b3gen_Update__17CB3VehiclePhysicsFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CE470(b3host::gp<void> self, float a0) { self.cast<b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics>()->Update(ps2f(a0)); }
+void b3direct_001CE470(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3CollidingBody::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x001AC470u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__16CB3CollidingBodyFf
-inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics::UpdateHingedPart(int p0, b3host::ps2f p1) -> decltype(UpdateHingedPart(p0, p1)) { return b3host::call_guest<decltype(UpdateHingedPart(p0, p1))>(0x001C8870u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // UpdateHingedPart__17CB3VehiclePhysicsFif
-inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics::UpdateSuspension(b3host::ps2f p0) -> decltype(UpdateSuspension(p0)) { return b3host::call_guest<decltype(UpdateSuspension(p0))>(0x001CC900u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateSuspension__17CB3VehiclePhysicsFf
-inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics::UpdateCrashSteering(b3host::ps2f p0) -> decltype(UpdateCrashSteering(p0)) { return b3host::call_guest<decltype(UpdateCrashSteering(p0))>(0x001CAD30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateCrashSteering__17CB3VehiclePhysicsFf
-inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3SoundCrashManager::PlayCarAlarm(b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics* p0) -> decltype(PlayCarAlarm(p0)) { return b3host::call_guest<decltype(PlayCarAlarm(p0))>(0x0027A920u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // PlayCarAlarm__20CB3SoundCrashManagerFP17CB3VehiclePhysics
+inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3CollidingBody::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x001AC470u>::call(this, p0); }   // Update__16CB3CollidingBodyFf
+inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics::UpdateHingedPart(int p0, b3host::ps2f p1) -> decltype(UpdateHingedPart(p0, p1)) { return b3host::guest_fn<decltype(UpdateHingedPart(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001C8870u>::call(this, p0, p1); }   // UpdateHingedPart__17CB3VehiclePhysicsFif
+inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics::UpdateSuspension(b3host::ps2f p0) -> decltype(UpdateSuspension(p0)) { return b3host::guest_fn<decltype(UpdateSuspension(p0))(decltype(this), decltype(p0)), 0x001CC900u>::call(this, p0); }   // UpdateSuspension__17CB3VehiclePhysicsFf
+inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics::UpdateCrashSteering(b3host::ps2f p0) -> decltype(UpdateCrashSteering(p0)) { return b3host::guest_fn<decltype(UpdateCrashSteering(p0))(decltype(this), decltype(p0)), 0x001CAD30u>::call(this, p0); }   // UpdateCrashSteering__17CB3VehiclePhysicsFf
+inline auto b3gen_Update__17CB3VehiclePhysicsFf::CB3SoundCrashManager::PlayCarAlarm(b3gen_Update__17CB3VehiclePhysicsFf::CB3VehiclePhysics* p0) -> decltype(PlayCarAlarm(p0)) { return b3host::guest_fn<decltype(PlayCarAlarm(p0))(decltype(this), decltype(p0)), 0x0027A920u>::call(this, p0); }   // PlayCarAlarm__20CB3SoundCrashManagerFP17CB3VehiclePhysics
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__17CB3VehiclePhysicsFf[] = {
-    B3_NATIVE_ROW("Update__17CB3VehiclePhysicsFf", 0x001CE470u, 2452u, b3gen_001CE470, nonmatching),
+    B3_NATIVE_ROW_D("Update__17CB3VehiclePhysicsFf", 0x001CE470u, 2452u, b3gen_001CE470, nonmatching, b3direct_001CE470, "GF:V"),
 };

@@ -133,7 +133,7 @@ static inline bool func_00355BD0_inl6(UnkStruct_00355BD0 * self, UnkStruct_00355
         UnkStruct_00355BD0_pad pb0;
         CGtV3d p = GetPositionAtParam__14CB3CameraUtilsFP15CB3AILaneStructUsf18EAISegmentLinkType(ls, seg, 0.0f, 1);
         UnkStruct_00355BD0_pad pc0, pc1, pc2, pc3, pc4, pc5, pc6, pc7;
-        if (func_00355BD0_ysub(p.Y(), pos.Y()) < -3.0f)
+        if (b3host::Seq{pos.Y(), p.Y()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00355BD0_ysub(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) < -3.0f)
             ok = false;
     }
     return ok;
@@ -166,9 +166,7 @@ extern "C" int func_00355BD0(UnkStruct_00355BD0 * self, UnkStruct_00355BD0_bc * 
         k = 1.5f;
     }
     bool ok = func_00355BD0_inl6(self, b3host::pcast<UnkStruct_00355BD0_child>(rig.field_84), seg);
-    PrepareRotate__13CB3ClusterRigF10EB3RigType12EB3FocusTypeP12CB3ChildBodyffQ29GtMathPs26CGtV3dfffRCQ29GtMathPs212CGtMatrix3x4RCQ29GtMathPs212CGtMatrix3x4fib(
-        &rig, 0, 3, rig.field_84, rig.field_B0, k, rig.field_90.Position(), rig.field_90.Radius(), rig.field_B8, rig.field_BC,
-        *b3host::pcast<CGtMatrix3x4>(rig.field_0), inv, self->field_14->field_30->field_74, self->field_28, ok, false);
+    b3host::Seq{ok, self->field_28, self->field_14->field_30->field_74, inv, *b3host::pcast<CGtMatrix3x4>(rig.field_0), rig.field_BC, rig.field_B8, rig.field_90.Radius(), rig.field_90.Position(), k, rig.field_B0, rig.field_84, &rig}([&](auto&& b3o1_14, auto&& b3o1_13, auto&& b3o1_12, auto&& b3o1_11, auto&& b3o1_10, auto&& b3o1_9, auto&& b3o1_8, auto&& b3o1_7, auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_0) -> decltype(auto) { return PrepareRotate__13CB3ClusterRigF10EB3RigType12EB3FocusTypeP12CB3ChildBodyffQ29GtMathPs26CGtV3dfffRCQ29GtMathPs212CGtMatrix3x4RCQ29GtMathPs212CGtMatrix3x4fib(static_cast<decltype(b3o1_0)&&>(b3o1_0), 0, 3, static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6), static_cast<decltype(b3o1_7)&&>(b3o1_7), static_cast<decltype(b3o1_8)&&>(b3o1_8), static_cast<decltype(b3o1_9)&&>(b3o1_9), static_cast<decltype(b3o1_10)&&>(b3o1_10), static_cast<decltype(b3o1_11)&&>(b3o1_11), static_cast<decltype(b3o1_12)&&>(b3o1_12), static_cast<decltype(b3o1_13)&&>(b3o1_13), static_cast<decltype(b3o1_14)&&>(b3o1_14), false); });
     f = func_00354FD0(self, &rig, 1, 0);
     bool b = true;
     if (cl->field_1E0 == 0) {
@@ -213,9 +211,10 @@ using namespace b3gen_func_00355BD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00355BD0(b3host::gp<void> a0, b3host::gp<void> a1) { return func_00355BD0(a0.cast<UnkStruct_00355BD0>(), a1.cast<UnkStruct_00355BD0_bc>()); }
 static const bool b3reg_0_00355BD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00355BD0 *, UnkStruct_00355BD0_bc *) -> decltype(func_00355BD0(std::declval<UnkStruct_00355BD0 *>(), std::declval<UnkStruct_00355BD0_bc *>()))>(&func_00355BD0)), 0x00355BD0u);   // native2: callback address
+std::uint64_t b3direct_00355BD0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00355BD0(a0.cast<UnkStruct_00355BD0>(), a1.cast<UnkStruct_00355BD0_bc>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00355BD0[] = {
-    B3_NATIVE_ROW("func_00355BD0", 0x00355BD0u, 1300u, b3gen_00355BD0, nonmatching),
+    B3_NATIVE_ROW_D("func_00355BD0", 0x00355BD0u, 1300u, b3gen_00355BD0, nonmatching, b3direct_00355BD0, "GG:I"),
 };

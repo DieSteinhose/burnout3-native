@@ -103,9 +103,10 @@ using namespace b3gen_B3VehicleDeform_00461150;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00461150(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return self.cast<b3gen_B3VehicleDeform_00461150::CB3VehicleDeform>()->Prepare(a0.cast<CB3VehicleEssentialParams>(), a1.cast<CB3VehicleParams>()); }
+std::uint64_t b3direct_00461150(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3VehicleDeform_00461150::CB3VehicleDeform>()->Prepare(a0.cast<CB3VehicleEssentialParams>(), a1.cast<CB3VehicleParams>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehicleDeform_00461150[] = {
-    B3_NATIVE_ROW("Prepare__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams", 0x00461150u, 280u, b3gen_00461150, matched),
+    B3_NATIVE_ROW_D("Prepare__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams", 0x00461150u, 280u, b3gen_00461150, matched, b3direct_00461150, "GGP:I"),
 };

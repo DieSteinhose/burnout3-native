@@ -371,16 +371,17 @@ using namespace b3gen_B3PauseState_003428D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003428D0(b3host::gp<void> self, int a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { self.cast<b3gen_B3PauseState_003428D0::CB3PauseState>()->Action(static_cast<EGtStateAction>(a0), a1.cast<void>(), a2.cast<void>(), a3.cast<void>()); }
+void b3direct_003428D0(const void* self_d, std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; self.cast<b3gen_B3PauseState_003428D0::CB3PauseState>()->Action(static_cast<EGtStateAction>(a0), a1.cast<void>(), a2.cast<void>(), a3.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PauseState_003428D0::UnkStruct_D_01EA2970::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_B3PauseState_003428D0::UnkStruct_D_01EA2970, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3PauseState_003428D0::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_1C(p0, p1))>(this, offsetof(b3gen_B3PauseState_003428D0::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x1C
-inline auto b3gen_B3PauseState_003428D0::UnkStruct_003428D0_15::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(b3gen_B3PauseState_003428D0::UnkStruct_003428D0_15, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto b3gen_B3PauseState_003428D0::UnkStruct_D_01EA2970::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3PauseState_003428D0::UnkStruct_D_01EA2970, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3PauseState_003428D0::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_1C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3PauseState_003428D0::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, p0, p1); }   // T13 virtual, slot 0x1C
+inline auto b3gen_B3PauseState_003428D0::UnkStruct_003428D0_15::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3PauseState_003428D0::UnkStruct_003428D0_15, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PauseState_003428D0[] = {
-    B3_NATIVE_ROW("Action__13CB3PauseStateF14EGtStateActionPvPvPv", 0x003428D0u, 1336u, b3gen_003428D0, matched),
+    B3_NATIVE_ROW_D("Action__13CB3PauseStateF14EGtStateActionPvPvPv", 0x003428D0u, 1336u, b3gen_003428D0, matched, b3direct_003428D0, "GIPGP:V"),
 };

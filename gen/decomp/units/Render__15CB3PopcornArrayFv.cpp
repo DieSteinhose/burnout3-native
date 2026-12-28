@@ -190,3 +190,4 @@ using namespace b3gen_Render__15CB3PopcornArrayFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00365920(b3host::gp<void> self) { self.cast<b3gen_Render__15CB3PopcornArrayFv::CB3PopcornArray>()->Render(); }
+void b3direct_00365920(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Render__15CB3PopcornArrayFv::CB3PopcornArray>()->Render(); }

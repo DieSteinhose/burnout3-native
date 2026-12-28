@@ -45,3 +45,4 @@ using namespace b3gen_B3NetworkReplayMessage;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003754B0(b3host::gp<void> a0) { func_003754B0(a0.cast<CB3NetworkMessage>()); }
 static const bool b3reg_0_003754B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3NetworkMessage *) -> decltype(func_003754B0(std::declval<CB3NetworkMessage *>()))>(&func_003754B0)), 0x003754B0u);   // native2: callback address
+void b3direct_003754B0(const void* a0_d) { b3host::hp a0{a0_d}; func_003754B0(a0.cast<CB3NetworkMessage>()); }

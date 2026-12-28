@@ -72,16 +72,17 @@ using namespace b3gen_B3SoundTurboModel_0028FE70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0028FE70(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3SoundTurboModel_0028FE70::CB3SoundTurboModel>()->Prepare(a0.cast<const char>()); }
+std::uint64_t b3direct_0028FE70(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3SoundTurboModel_0028FE70::CB3SoundTurboModel>()->Prepare(a0.cast<const char>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTurboModel_0028FE70::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::call_guest<decltype(LoadBank(p0, p1, p2, p3))>(0x003840C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
-inline auto b3gen_B3SoundTurboModel_0028FE70::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
-inline auto b3gen_B3SoundTurboModel_0028FE70::CGtSoundBank::FindWave(b3host::ps2_ulong const& p0, bool p1) const -> decltype(FindWave(p0, p1)) { return b3host::call_guest<decltype(FindWave(p0, p1))>(0x00383A70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // FindWave__12CGtSoundBankCFRCUlb
+inline auto b3gen_B3SoundTurboModel_0028FE70::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(LoadBank(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003840C0u>::call(this, p0, p1, p2, p3); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
+inline auto b3gen_B3SoundTurboModel_0028FE70::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundTurboModel_0028FE70::CGtSoundBank::FindWave(b3host::ps2_ulong const& p0, bool p1) const -> decltype(FindWave(p0, p1)) { return b3host::guest_fn<decltype(FindWave(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00383A70u>::call(this, p0, p1); }   // FindWave__12CGtSoundBankCFRCUlb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTurboModel_0028FE70[] = {
-    B3_NATIVE_ROW("Prepare__18CB3SoundTurboModelFPCc", 0x0028FE70u, 168u, b3gen_0028FE70, matched),
+    B3_NATIVE_ROW_D("Prepare__18CB3SoundTurboModelFPCc", 0x0028FE70u, 168u, b3gen_0028FE70, matched, b3direct_0028FE70, "PP:I"),
 };

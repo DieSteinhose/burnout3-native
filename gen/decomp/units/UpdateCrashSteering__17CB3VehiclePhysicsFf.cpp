@@ -182,3 +182,4 @@ using namespace b3gen_UpdateCrashSteering__17CB3VehiclePhysicsFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CAD30(b3host::gp<void> self, float a0) { self.cast<b3gen_UpdateCrashSteering__17CB3VehiclePhysicsFf::CB3VehiclePhysics>()->UpdateCrashSteering(ps2f(a0)); }
+void b3direct_001CAD30(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_UpdateCrashSteering__17CB3VehiclePhysicsFf::CB3VehiclePhysics>()->UpdateCrashSteering(ps2f(a0)); }

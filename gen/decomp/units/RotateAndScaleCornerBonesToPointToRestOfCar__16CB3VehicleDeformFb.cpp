@@ -122,8 +122,9 @@ using namespace b3gen_RotateAndScaleCornerBonesToPointToRestOfCar__16CB3VehicleD
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E0B10(b3host::gp<void> self, bool a0) { self.cast<b3gen_RotateAndScaleCornerBonesToPointToRestOfCar__16CB3VehicleDeformFb::CB3VehicleDeform>()->RotateAndScaleCornerBonesToPointToRestOfCar(a0); }
+void b3direct_003E0B10(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_RotateAndScaleCornerBonesToPointToRestOfCar__16CB3VehicleDeformFb::CB3VehicleDeform>()->RotateAndScaleCornerBonesToPointToRestOfCar(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RotateAndScaleCornerBonesToPointToRestOfCar__16CB3VehicleDeformFb::CB3VehicleDeform::GetWindscreenPos(bool p0, bool p1) -> decltype(GetWindscreenPos(p0, p1)) { return b3host::call_guest<decltype(GetWindscreenPos(p0, p1))>(0x003E6FD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetWindscreenPos__16CB3VehicleDeformFbb
+inline auto b3gen_RotateAndScaleCornerBonesToPointToRestOfCar__16CB3VehicleDeformFb::CB3VehicleDeform::GetWindscreenPos(bool p0, bool p1) -> decltype(GetWindscreenPos(p0, p1)) { return b3host::guest_fn<decltype(GetWindscreenPos(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003E6FD0u>::call(this, p0, p1); }   // GetWindscreenPos__16CB3VehicleDeformFbb

@@ -59,9 +59,10 @@ using namespace b3gen_B3PhysicsManagerDebug_002BEBB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BEBB0(b3host::gp<void> self) { self.cast<b3gen_B3PhysicsManagerDebug_002BEBB0::CB3PhysicsManagerDebug>()->Update(); }
+void b3direct_002BEBB0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PhysicsManagerDebug_002BEBB0::CB3PhysicsManagerDebug>()->Update(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManagerDebug_002BEBB0[] = {
-    B3_NATIVE_ROW("Update__22CB3PhysicsManagerDebugFv", 0x002BEBB0u, 292u, b3gen_002BEBB0, matched),
+    B3_NATIVE_ROW_D("Update__22CB3PhysicsManagerDebugFv", 0x002BEBB0u, 292u, b3gen_002BEBB0, matched, b3direct_002BEBB0, "G:V"),
 };

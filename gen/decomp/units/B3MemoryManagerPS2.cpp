@@ -54,3 +54,4 @@ void CB3MemoryManagerPS2::ReleaseBlock(EB3MemoryBlock p0, int p1)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002223C0(b3host::gp<void> self, int a0, int a1) { self.cast<CB3MemoryManagerPS2>()->ReleaseBlock(static_cast<EB3MemoryBlock>(a0), a1); }
+void b3direct_002223C0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<CB3MemoryManagerPS2>()->ReleaseBlock(static_cast<EB3MemoryBlock>(a0), a1); }

@@ -253,8 +253,7 @@ EGtIntersectionResult GtIntersection::IntersectLineNearest(const CGtLine &lLine,
         laClosestVerts[0] = lpVertexArray[lpClosestPolygon->mau8Indices[2]].GetGtV3d();
         laClosestVerts[1] = lpVertexArray[lpClosestPolygon->mau8Indices[1]].GetGtV3d();
         laClosestVerts[2] = lpVertexArray[lpClosestPolygon->mau8Indices[0]].GetGtV3d();
-        CGtV3d n = CrossProduct(func_002755E0_inl2(laClosestVerts[1], laClosestVerts[2]),
-                                func_002755E0_inl2(laClosestVerts[0], laClosestVerts[2]));
+        CGtV3d n = b3host::Seq{func_002755E0_inl2(laClosestVerts[0], laClosestVerts[2]), func_002755E0_inl2(laClosestVerts[1], laClosestVerts[2])}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CrossProduct(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         n.Normalise();
         lpPolygonIntersectionOut->mNormal = n;
     } else {
@@ -262,8 +261,7 @@ EGtIntersectionResult GtIntersection::IntersectLineNearest(const CGtLine &lLine,
         laClosestVerts[0] = lpVertexArray[lpClosestPolygon->mau8Indices[3]].GetGtV3d();
         laClosestVerts[1] = lpVertexArray[lpClosestPolygon->mau8Indices[1]].GetGtV3d();
         laClosestVerts[2] = lpVertexArray[lpClosestPolygon->mau8Indices[2]].GetGtV3d();
-        CGtV3d n = CrossProduct(func_002755E0_inl2(laClosestVerts[1], laClosestVerts[2]),
-                                func_002755E0_inl2(laClosestVerts[0], laClosestVerts[2]));
+        CGtV3d n = b3host::Seq{func_002755E0_inl2(laClosestVerts[0], laClosestVerts[2]), func_002755E0_inl2(laClosestVerts[1], laClosestVerts[2])}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CrossProduct(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
         n.Normalise();
         lpPolygonIntersectionOut->mNormal = n;
     }
@@ -283,9 +281,10 @@ using namespace b3gen_IntersectLineNearest__14GtIntersectionFRC7CGtLineRC14CGtPo
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002755E0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return static_cast<int>(GtIntersection::IntersectLineNearest(*a0.cast<const CGtLine>(), *a1.cast<const CGtPolygonSoup>(), a2.cast<CGtPolygonIntersectionResult>())); }
 static const bool b3reg_0_002755E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtLine &, const CGtPolygonSoup &, CGtPolygonIntersectionResult *) -> decltype(GtIntersection::IntersectLineNearest(std::declval<const CGtLine &>(), std::declval<const CGtPolygonSoup &>(), std::declval<CGtPolygonIntersectionResult *>()))>(&GtIntersection::IntersectLineNearest)), 0x002755E0u);   // native2: callback address
+std::uint64_t b3direct_002755E0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(static_cast<int>(GtIntersection::IntersectLineNearest(*a0.cast<const CGtLine>(), *a1.cast<const CGtPolygonSoup>(), a2.cast<CGtPolygonIntersectionResult>())))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectLineNearest__14GtIntersectionFRC7CGtLineRC14CGtPolygonSoupP28_b1e4c1f7[] = {
-    B3_NATIVE_ROW("IntersectLineNearest__14GtIntersectionFRC7CGtLineRC14CGtPolygonSoupP28CGtPolygonIntersectionResult", 0x002755E0u, 1848u, b3gen_002755E0, nonmatching),
+    B3_NATIVE_ROW_D("IntersectLineNearest__14GtIntersectionFRC7CGtLineRC14CGtPolygonSoupP28CGtPolygonIntersectionResult", 0x002755E0u, 1848u, b3gen_002755E0, nonmatching, b3direct_002755E0, "GPP:I"),
 };

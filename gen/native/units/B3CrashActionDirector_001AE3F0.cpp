@@ -50,9 +50,10 @@ using namespace b3gen_B3CrashActionDirector_001AE3F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AE3F0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3CrashActionDirector_001AE3F0::CB3CrashActionDirector>()->ExplodeVehicle(*a0.cast<::GtMathPs2::CGtV3d>(), a1.cast<CB3VehiclePhysics>()); }
+void b3direct_001AE3F0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3CrashActionDirector_001AE3F0::CB3CrashActionDirector>()->ExplodeVehicle(*a0.cast<::GtMathPs2::CGtV3d>(), a1.cast<CB3VehiclePhysics>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashActionDirector_001AE3F0[] = {
-    B3_NATIVE_ROW("ExplodeVehicle__22CB3CrashActionDirectorFQ29GtMathPs26CGtV3dP17CB3VehiclePhysics", 0x001AE3F0u, 136u, b3gen_001AE3F0, matched),
+    B3_NATIVE_ROW_D("ExplodeVehicle__22CB3CrashActionDirectorFQ29GtMathPs26CGtV3dP17CB3VehiclePhysics", 0x001AE3F0u, 136u, b3gen_001AE3F0, matched, b3direct_001AE3F0, "PPP:V"),
 };

@@ -94,8 +94,9 @@ using namespace b3gen_B3GamePS2_001D4020;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D4020(b3host::gp<void> a0) { CheckPowerOff__7CB3GameFv(a0.cast<UnkStruct_001D4020_self>()); }
 static const bool b3reg_0_001D4020 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D4020_self *) -> decltype(CheckPowerOff__7CB3GameFv(std::declval<UnkStruct_001D4020_self *>()))>(&CheckPowerOff__7CB3GameFv)), 0x001D4020u);   // native2: callback address
+void b3direct_001D4020(const void* a0_d) { b3host::hp a0{a0_d}; CheckPowerOff__7CB3GameFv(a0.cast<UnkStruct_001D4020_self>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3GamePS2_001D4020::UnkStruct_D_01E3C620::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_this<decltype(vfunc_8())>(this, offsetof(b3gen_B3GamePS2_001D4020::UnkStruct_D_01E3C620, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
+inline auto b3gen_B3GamePS2_001D4020::UnkStruct_D_01E3C620::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_direct<decltype(vfunc_8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3GamePS2_001D4020::UnkStruct_D_01E3C620, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8

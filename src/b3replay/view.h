@@ -9,6 +9,7 @@
 #include <array>
 #include <chrono>
 #include <future>
+#include <optional>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -35,6 +36,7 @@
 #include "night_lights.h"   // nightlights1
 #include "lights_file.h"    // nightlights2
 #include "rain.h"     // weather: the falling rain
+#include "incar.h"    // incar (private branch, B3_INCAR=1): the bonnet view
 #include "effects.h"
 #include "menumouse.h"
 #include "prompts.h"
@@ -70,6 +72,7 @@ struct CarFile {
     std::string path;
     std::vector<std::uint8_t> bytes;
     bool partial = false;
+    bool modded = false;   // rivalpaints: a mod's file (the overlay's) or a CUSTOM / BETA car's, not the disc's own
     std::vector<std::uint8_t>& full();
 };
 std::vector<CarFile> scan_cars(const std::string& game);
@@ -90,6 +93,10 @@ Vehicle lerp(const Vehicle& a, const Vehicle& b, float t);
 // What one displayed frame shows: the tick's track state, its vehicles and camera, blended towards the next tick.
 struct Frame {
     Camera tick_cam;             // fx2: the tick's game camera as captured (not interpolated)
+    // takedowncam (takedowncam.h): each view's Revenge screen effects (the split screen's view 2 copy has its own in [0]):
+    // the additive flash (alpha 0..1, its colour at alpha 1 in 0..1 screen units) and the revenge wash's share
+    // (on: Revenge films this view: the game's own photo-flash fade, state 2, is not drawn -- Revenge's flash stands for it)
+    struct TakedownFx { bool on = false; float flash = 0, rgb[3] = {}; float wash = 0; } takedown_fx[2];
     // orbitcam1 (orbitcam.h): how far each view (0: cam, 1: cam2) is turned from the game's camera, 0 (the game's) .. 1
     // (kOrbitMarkerFade or more): the game's world-anchored markers drawn where the game projected them shrink away by it
     float orbit_away[2] = {0.0f, 0.0f};
@@ -99,6 +106,10 @@ struct Frame {
     bool mirror = false;         // gameopts (Tick::race_time.game_options bit 0): MIRROR MODE's race, the 3D drawn mirrored
     bool health_valid = false;   // gh37 (Tick::health): the players' race car health, while HEADLIGHT DAMAGE is on
     float health[2] = {1.0f, 1.0f};
+    std::uint8_t traffic_check = 0;   // tcfix (Tick::race_time.traffic_check): the race's TRAFFIC CHECK (1 Revenge: hazard lights)
+    std::int8_t nemesis_slot = -1;    // nemesis (Tick::race_time): the nemesis's race car slot (-1: none in this race)
+    std::uint16_t chosen_paints = 0;  // wtcolours (Tick::race_time): the race car slots whose paint the port chose
+    bool nemesis_banner = false;      // nemesis: the race start's banner
     std::uint64_t race_options = 0;   // tallcam (Tick::race_time.options): the race's records word (heavyseries bit 13,
                                       // trafficseries bit 28, customseries bit 29: the player's car on a borrowed camera)
     Camera cam;
@@ -129,6 +140,9 @@ struct Frame {
     std::uint32_t fe_car = 0;            // menu1 (§22): the front end's car is drawn (Tick::fe_car)
     int fe_player = -1;                  // padpaint: whose car it is (Tick::fe_player)
     int fe_viewer = -1;                  // gamemods1: the CAR VIEWER's car and background colour (Tick::fe_viewer), -1 not
+    std::string fe_track;                // trackroom: TRACK SHOWROOM's route for the car page (Tick::fe_track; "" the garage)
+    std::uint64_t fe_track_stage = 0;    // ... its race stage in GAMEDATA.BGD (Tick::fe_track_stage)
+    bool fe_loading = false;             // seamless: the game's loading screen up (Tick::fe_loading; TRACK SHOWROOM on only)
     // fe2 (§24): the tick's static-track fingerprint (Tick::route_size / route_units): the front end's showroom
     std::uint32_t route_size = 0;
     int route_units = 0;
@@ -168,7 +182,11 @@ constexpr int kCameraKeyReach = 8;
 // address and model, the camera between the ticks where its value changed (cuts not blended), looking at most `reach`
 // ticks either way for those changes.
 // `live` (perf1): the live feed's newest ticks, where the next camera key may not have arrived yet (interp_camera).
-Frame frame_at(const Timeline& tl, std::size_t i, double frac, bool interpolate, std::size_t reach = kCameraKeyReach, bool live = false);
+// allocs (P3): `motion_only` -- only what LiveScene::frame's extrapolation reads from the frame before the newest (the tick
+// and blend, the cameras, the clocks, the vehicles, the props, the lap): the HUD, the carousel, the trails, the animated
+// materials, the coronas and the contacts are left empty (their copies were most of that second frame's cost)
+Frame frame_at(const Timeline& tl, std::size_t i, double frac, bool interpolate, std::size_t reach = kCameraKeyReach, bool live = false,
+               bool motion_only = false);
 
 // traffic-popin (2026-11-10: traffic still pops in): traffic cars come and go gradually instead of at once (renderer
 // only; the game's choice of what exists and where is untouched). CB3TrafficSystem::Draw draws an active traffic car only
@@ -257,6 +275,13 @@ struct TrackPrep {
 
 // reflect1: CAR REFLECTIONS' start value, 2 Enhanced; $B3_CAR_REFLECTIONS = off | original | enhanced overrides it (the golden record's
 // reference look, tools/golden/baseline.sh; apply_view keeps it over the settings' value)
+// loadcache: $B3_LOADCACHE=0 turns its load changes off together (the vehicles one at a time with no batch, the route at
+// the header, the preload on the latest tick whether drained or not): the A / B switch of its measurements
+inline bool loadcache_on() {
+    static const bool on = [] { const char* e = std::getenv("B3_LOADCACHE"); return !(e && e[0] == '0'); }();
+    return on;
+}
+
 inline int car_reflect_default() {
     const char* e = std::getenv("B3_CAR_REFLECTIONS");
     return !e ? 2 : !std::strcmp(e, "off") ? 0 : !std::strcmp(e, "original") ? 1 : 2;
@@ -317,7 +342,7 @@ struct WeatherLook {
     float sky_grey = 0.75f;                          // by day: the sky dome and backdrops this far to their own grey (DrawItem::overcast)
     float wet = 1.0f;                                // the wet road (FrameParams::Surface::wet)
     float reflect[3] = {0.28f, 0.29f, 0.31f};        // by day: the wet road's sky (the full-screen specular's colour)
-    // rainhaze (the owner's: an orange haze over the whole map at night in the rain): the night rain's sky, horizon (the
+    // rainhaze (an orange haze over the whole map at night in the rain): the night rain's sky, horizon (the
     // fog's colour: the thicker fog spread it over the distance) and wet-road mirror were a warm grey, twice the dry
     // night's brightness; now a darker, cool grey near the dry night's (horizon 0.026, 0.036, 0.066)
     float night_reflect[3] = {0.035f, 0.040f, 0.050f}; // at night: the clouds' faint light, mirrored
@@ -352,12 +377,25 @@ struct View {
     void rain_audio_frame(const Frame& f, const b3gfx::FrameParams& fp) const;   // the rain's sound (NativeAudio)
     float rain_audio_volume() const;   // rainfe: RAIN VOLUME as the sound takes it ($B3_RAIN_VOLUME wins)
     float rain_volume = 1.0f;   // RAIN VOLUME (pcsettings: held back with weather, so 100 %), x the game's EFFECTS volume
+    // rainwet (1.6.0): RAIN STRENGTH 0 Light, 1 Normal (the rain as before), 2 Heavy. $B3_RAIN_STRENGTH (0-2) wins (tests)
+    int rain_strength = 1;
+    int rain_strength_now() const;
+    // the strength's factors: the streaks' count, the spray's density, the lens drops' slots, the wet road and cars, the sound
+    struct RainAmount { float streaks, spray; int drops; float wet, sound; };
+    static RainAmount rain_amount(int strength) {
+        static constexpr RainAmount k[3] = {{0.45f, 0.6f, 10, 0.7f, 0.65f}, {1.0f, 1.0f, 16, 1.0f, 1.0f}, {1.7f, 1.35f, 24, 1.0f, 1.3f}};
+        return k[std::clamp(strength, 0, 2)];
+    }
     mutable float rain_clock_now = -1.0f;                            // (the race's clock seen last, and when: the pause)
     // weather (§38): the camera under a roof (a bridge, an overpass, a tunnel): 0..1, smoothed (~0.3 s in, ~0.5 s out, so
     // a bridge's shadow or a lattice does not flicker it); per view (split screen swaps it)
     struct RainCover { float v = 0; float now = 0; bool valid = false; };
     mutable RainCover rain_cover;
     float rain_cover_frame(const Frame& f) const;
+    // rainwet: the wet cars' beads (FrameParams::Surface::beads): 1, thinning over ~20 s under a long roof (a tunnel) and
+    // back within ~3 s outside; per view
+    mutable RainCover rain_beads;
+    float rain_beads_frame(const Frame& f, float covered) const;
     mutable float rain_log_last[3] = {-1.0f, -1.0f, -1.0f};   // (B3_RAIN_AUDIO_LOG: the last printed on / cover / enclosed)
     mutable std::chrono::steady_clock::time_point rain_clock_wall{};
     void lens_drops_frame(const Frame& f, b3gfx::FrameParams& fp, float enclosed, float aspect) const;   // the lens drops (rain_frame)
@@ -371,8 +409,13 @@ struct View {
     // the falling rain (rain.h; per view: split screen swaps it with player 2's) and its roofs (rain_sheltered)
     mutable Rain rain_layer;
     RainLook rain_look;
-    mutable std::unordered_map<std::uint64_t, bool> rain_roof;
+    mutable CellMemo<bool> rain_roof;   // nightperf: a fixed table (was an unordered_map up to 400000 cells)
     bool rain_sheltered(const float p[3]) const;
+    // roomnight: while the track showroom is drawn, the triangles round its car (Showroom::occl) stand for the cover grid,
+    // which is another route's (the last race's) or none; their answers kept apart, for the room of `room_roof_for`
+    const std::vector<float>* room_occl_ = nullptr;
+    mutable CellMemo<bool> room_roof;
+    std::string room_roof_for;
     bool rain_dry_built = false;
     void rain_dry_build();   // DrawItem::dry per track draw (at the load in the rain, else on the first rain frame)
     // the lights' streaks on the wet road (rain.h wet_reflection; per view) and the ground under a light (rain_ground)
@@ -382,7 +425,7 @@ struct View {
     // reused (no allocation per frame); the layers build them afresh each frame
     std::vector<CoronaQuad> scratch_lamps, scratch_wet, scratch_rain, scratch_mist;
     SprayLook spray_look;
-    mutable std::unordered_map<std::uint64_t, float> rain_floor;
+    mutable CellMemo<float> rain_floor;
     bool rain_ground(const float p[3], float& y) const;
     std::uint8_t load_race_time = 0;   // todrace: the race's choice when its route loads (the tunnel cover grid is built then)
     // surface (remaster-features §18): GRAPHICS > SURFACE DETAIL / AMBIENT OCCLUSION (pcsettings); $B3_SURFACE* win
@@ -417,16 +460,65 @@ struct View {
     // another car that happens to be ahead (a car passing between the camera and the player's, the car behind in a
     // look-back view: the offsets then jumped to it, or pushed the eye into the player's own car)
     // tallcam: `heads` (the frame's model headers) lets it find the driven vehicle's file (borrowed_camera)
+    // readfix (R37): `view` 1 the split screen's second view (cam2, player 2's car): its own easing and borrowed-camera
+    // state, no bonnet camera (none in split screen)
     void apply_fov(Camera& c, const std::vector<Vehicle>& vehicles, std::uint32_t car_id = kPlayerRaceCar,
-                   const std::vector<ModelHead>* heads = nullptr, std::uint64_t race_word = 0) const;
+                   const std::vector<ModelHead>* heads = nullptr, std::uint64_t race_word = 0, int view = 0) const;
     // tallcam: the vehicle drives with a borrowed or low chase camera: a traffic vehicle (.BTV, its donor's camera) or a
     // heavyweight (PVEH/HEVY, an extra car of that donor too); a race car of the other classes never
-    // (Fable's review: where the port put the car on such a camera -- the race's records word: a HEAVYWEIGHTS series race,
+    // (review: where the port put the car on such a camera -- the race's records word: a HEAVYWEIGHTS series race,
     // a TRAFFIC series race, an extra car's race whose car is built on one -- not by the file alone: the game's own
     // heavyweights in Crash mode keep their camera)
     bool borrowed_camera(const Vehicle& v, const std::vector<ModelHead>& heads, std::uint64_t race_word) const;
     mutable std::map<ModelHead, bool> borrowed_cam_;   // (by header: match_car once each)
+    // incar (B3_INCAR=1, incar.h): the bonnet view in the game's bumper view. apply_fov moves the camera behind the
+    // windscreen of `car_id`'s car (incar_car_: that car's id this frame, 0 none) by its windscreen (incar_geom_, by
+    // vehicle id, from its model once drawn; its box before)
+    void apply_incar(Camera& c, const std::vector<Vehicle>& vehicles, std::uint32_t car_id) const;
+    mutable std::map<std::uint32_t, IncarGeom> incar_geom_;
+    mutable std::uint32_t incar_car_ = 0;
+    mutable std::uint32_t mirror_car_ = 0;   // incar: the view's car in a chase or bumper view this frame (REAR-VIEW MIRROR All views)
+    mutable Mat34 incar_main_;
+    mutable int incar_logged_mesh_ = -1;   // (the log: once from the box, once from the model)
+    mutable bool incar_screen_checked_ = false;
+public:
+    // incar (a test aid: the contact sheet, $B3_INCAR_SHEET): the player's car drawn as this car file instead (-1: its own);
+    // the bonnet geometry kept per file then
+    int incar_sheet_file = -1;
+    float hud_score_dy = 0;   // incar: the SCORE banner's drop under the mirror this frame (2D lines; 0: where the game has it)
+    // incar: whether this frame may be the bonnet view (LiveScene::frame: not split screen, the replay or finish cameras);
+    // incar_off: none this frame (photo mode); mirror_allowed: the rear-view mirror too (not in a replay played back)
+    mutable bool incar_allowed = true;   // (set by LiveScene::frame, a const one)
+    bool mirror_allowed = true;
+    void incar_off() { incar_car_ = 0; }
+    std::uint32_t incar_key(std::uint32_t id) const { return incar_sheet_file >= 0 ? 0x80000000u | std::uint32_t(incar_sheet_file) : id; }
+private:
+public:
+    // incar2 (B3_INCAR_MIRROR, incar.h): the bonnet camera's rear-view mirror. In a one-view race frame whose camera
+    // apply_incar made the bonnet view: mirror_pass() set up as Device::set_inset's view (the scene behind the car from
+    // the windscreen's top edge, the own car not drawn, through the renderer's own culling, with split screen's second
+    // view state so no dynamic buffer is shared; no post passes, sun flare, shadows or relief), and its frame (a dark
+    // rounded rim, a 2D picture) appended to `overlay`. false: no mirror this frame (none set up).
+    // `now_s` (a window: its clock in seconds): the mirror drawn at most kMirrorRate times a second, its last picture placed
+    // again between (ViewPass::reuse); < 0 (shots, the bench): drawn every frame
+    bool mirror_frame(b3gfx::Device& dev, const Frame& f, const std::vector<ModelHead>& heads, bool fog, bool spec, int out_w, int out_h,
+                      std::vector<b3gfx::DrawItem>& overlay, double now_s = -1);
+    const b3gfx::Device::ViewPass& mirror_pass() const { return mirror_pass_; }
+private:
+    b3gfx::Device::ViewPass mirror_pass_;
+    bool mirror_view_ = false;   // (draw_list for the mirror: its track culled by its camera)
+    b3view::CarGlobals mirror_env_globals_;   // (the main view's car globals with its env map, for the mirror's cars)
+    b3gfx::TextureId mirror_tex_ = b3gfx::kNone;
+    b3gfx::BufferId mirror_vb_ = b3gfx::kNone, mirror_ib_ = b3gfx::kNone;
+    b3gfx::ResourceEpoch mirror_epoch_;
+    int mirror_built_[3] = {0, 0, 0};   // the frame picture's mirror width, height, top (pixels)
+    int mirror_pic_[2] = {0, 0};
+    int mirror_vb_x_ = -1;   // (the quad's place as uploaded)
+    double mirror_last_s_ = -1;   // (the window's last mirror picture: when, at what output size)
+    int mirror_last_size_[2] = {0, 0};
+public:
     mutable bool tallcam_last_ = false;                 // (the log's: the driven car on a borrowed camera)
+    mutable bool tallcam_last2_ = false;                // (the same for the split screen's second view)
     // camfixes2: the game's time of the frame apply_fov is given next, in polls (fractional between ticks; the live
     // view sets it). With it the offsets ease in and out over kChaseEase polls when the player's car starts or stops
     // being chased (a takedown camera's blend, a swinging camera turning off the car, back from a look-back), instead
@@ -442,6 +534,7 @@ struct View {
         float move = 0.0f, back = 0.0f, up = 0.0f, d = 0.0f;   // the full offsets last applied (w 1), the aim's distance
     };
     mutable ChaseEase chase_ease;
+    mutable ChaseEase chase_ease2;   // readfix (R37): the split screen's second view's
     std::vector<CarFile> cars;                  // scan_cars(game), once
     std::map<ModelHead, int> head_file;         // model header -> index into cars (-1 unmatched)
     std::set<std::uint64_t> payload_logged;     // payloads1: vehicles (x2, + released) whose payload draw was logged once
@@ -461,12 +554,29 @@ struct View {
     std::map<int, int> item_prop;               // hi item -> placement
     // Cars (render5, docs/native-renderer.md §12.6): the game's car model, per (file, paint, LOD block)
     std::map<std::tuple<int, int, int>, std::unique_ptr<b3view::CarModel>> car_models;
+    // thumbasync: the thumbnails' car models decoded on workers (car_model_async), by car_models' key
+    std::map<std::tuple<int, int, int>, std::future<b3view::DecodedCar>> car_decode_jobs;
+    bool car_model_ready(int file, int paint, int lod);
+    bool car_model_async(b3gfx::Device& dev, int file, int paint, int lod);
     // carpaint: the local players' paint ([0] player 1 and the front end's car, [1] player 2), and per car file its paint
     // map and the map's texture (made once, when a player's car first needs it; ok false: the car has one paint)
     CarPaint car_paint[2] = {car_paint_env(0), car_paint_env(1)};
-    // gh35 (rivalpaint.h): RIVAL PAINT Schemes (1; $B3_RIVAL_PAINT=0/1 wins): the other race cars in the list's schemes
+    // gh35 (rivalpaint.h): RIVAL PAINT Schemes (1; $B3_RIVAL_PAINT=0/1/2 wins): the other race cars in the list's schemes;
+    // rivalpercar: Per car (2), each car model in its own (assign_rival_cars, once per frame: the clashes need the whole grid)
     int rival_paint = 0;
+    // eightcol (EIGHT COLOURS, a community request): RIVAL EXTRA PAINTS' paints from a car's first 8 (its team
+    // liveries 7 and 8 too) and a new pick every race (race_seed_); $B3_EIGHT_COLOURS=0 / 1 wins. Drawn only
+    int eight_colours = 0;
+    std::string eight_paints;   // eightcol (review): the settings' saved SELECT CAR paints through 8 (restored by eight_track)
+    int rival_extra_paints = 0;   // rivalpaints: RIVAL EXTRA PAINTS 0 All cars, 1 Modded cars, 2 Off (draw_paint;
+                                  // $B3_RIVAL_EXTRA_PAINTS=all|modded|off wins)
     const CarPaint* rival_car_paint(const Vehicle& v) const;
+    // nemesis (tools/native/nemesis.h): the race's nemesis (its race car slot, Frame::nemesis_slot; -1 none) in its one
+    // signature livery whatever RIVAL PAINT says (draw_paint)
+    int nemesis_slot = -1;
+    std::uint16_t chosen_paints = 0;   // wtcolours: Frame::chosen_paints (draw_paint: no RIVAL EXTRA PAINTS for them)
+    void assign_rival_cars(const std::vector<Vehicle>& vehicles, const std::vector<ModelHead>& heads);
+    std::map<std::uint32_t, std::size_t> rival_percar;   // rivalpercar: race car id -> its scheme this frame
     mutable std::set<std::uint64_t> rival_logged;   // gh35: the cars whose scheme was logged
     // gh37 (lampdamage.h): HEADLIGHT DAMAGE on (1): the players' headlights by their health (Frame::health)
     int headlight_damage = 0;
@@ -552,8 +662,9 @@ struct View {
     b3gfx::TextureId prompt_tex = b3gfx::kNone;
     PromptDevice hud_built_prompt = PromptDevice::kPlayStation;
     PromptKeys hud_built_prompt_keys{};
-    // mac5 (2026-11-10): the game's fonts (the live window sets them per frame from the newest tick), for the
-    // title's "Press START button to continue": its START drawn as the device's Start button (prompts.h title_start_swap)
+    // mac5 (2026-11-10): the game's fonts (the live window sets them per frame from the newest tick), for the game's
+    // texts naming a button ("Press START button to continue"): those words drawn as the device's button (prompts.h
+    // inline_button_swap)
     std::shared_ptr<const HostFonts> hud_fonts, hud_built_fonts;
     std::map<std::uint64_t, b3gfx::TextureId> hud_textures;   // by HudTexture key (uploaded on first use)
     // paint2 / paint3: the car pages' thumbnails in the player's paint (drawn from the cars: render_car_picture), by (HudTexture key, the paint's
@@ -606,10 +717,17 @@ struct View {
     b3gfx::TextureId prompt_tex_filtered = b3gfx::kNone;
     int prompt_tex_filter = 0;   // the filter prompt_tex_filtered was made with (0: none yet / atlas rebuilt)
     int hud_built_filter = 0;
+    bool hud_built_song_hidden = false;   // [menus hook] (PcPage::song_hidden at the last build)
     bool hud_built_flashes = false;
     // textsize1: HUD SIZE (0 100 % .. 3 150 %, a11y.h hud_size_scale): the race HUD's components scaled about their
     // EHUDAlign anchors (hud_list, not the front end); 0: nothing of it runs
     int hud_size = 0, hud_built_size = 0;
+    // [menus hook] the EA TRAX panel as the HUD frame being drawn has it (the online screens' key strip, hints and band
+    // leave exactly that box free: PcPage::set_view) -- shown, and its box in the picture's 640 x 448 units after the wide
+    // layout's shift and HUD SIZE's scale; hud_trax: this hud_list call's (none when it drew no HUD), hud_trax_built: the
+    // last build's (a cached build keeps it)
+    struct HudTrax { bool shown = false; float x0 = 0, y0 = 0, x1 = 0, y1 = 0; bool text = false; };   // (text: the song's words drawn in it)
+    HudTrax hud_trax, hud_trax_built;
     // hudmods (hudmods.h): RPM METER and BOOST BAR SHAKE, made on a copy of the frame before it is laid out (both off:
     // nothing of it runs)
     HudModOptions hud_mod_options;
@@ -617,6 +735,10 @@ struct View {
     // carsel1 (PC SETTINGS > CAR SERIES ON L1 / R1, input_keys.h ShoulderSeries): the device's L1 / R1 glyphs beside the
     // car select's series arrows (prompts.h series_glyphs; drawn only); off: nothing of it runs
     bool series_glyphs = false, hud_built_series = false;
+    bool hud_built_framing_only = false;
+    bool hud_built_globe_off = false;
+    bool hud_built_old_page = false;   // (the redesign: the game's page content withheld under a full-frame screen)
+    bool hud_built_own_heading = false;   // semodern: a screen with its own heading (the game's heading texts withheld)
     std::uint64_t series_glyph_frames = 0;   // frames drawn with them (the log)
     std::uint64_t flash_cuts = 0;   // draws capped so far (the log)
     std::uint64_t static_stills = 0;   // TV static frames drawn still (the log)
@@ -641,6 +763,7 @@ struct View {
     void host_ui_list(b3gfx::Device& dev, const std::shared_ptr<const HostUi>& ui, float aspect, std::vector<b3gfx::DrawItem>& out,
                       int out_h, int out_w, int slot = 0);
     std::map<std::string, b3gfx::TextureId> host_ui_tex;   // by path ("" white); kNone: unreadable
+    std::set<std::string> host_ui_small_font;              // sharptext: the host UI's paths that are SmallFont (its lower cut)
     b3gfx::TextureId host_img_tex = b3gfx::kNone;   // settingsui: the host's picture ("img:" path; one slot, refilled on a change)
     std::string host_img_name;                      // the "img:" path it holds
     struct HostUiBuild {   // a host-UI layer's build: its buffers and what it was built from
@@ -648,9 +771,10 @@ struct View {
         std::shared_ptr<const HostUi> built;
         float aspect = 0;
         int h = 0, w = 0, filter = 0;
+        bool sharp = true;   // (semodern: hud_sharp when built: the game fonts' quads follow it)
         std::vector<b3gfx::DrawItem> items;
     };
-    HostUiBuild host_build[2];
+    HostUiBuild host_build[3];   // (trackroom: [2] TRACK SHOWROOM's fade)
     // fe2 (§24): the World Tour globe (HudFrame::globes) among the 2D draws; off with --no-globe
     bool show_globe = true;
     void globe_items(const HudGlobe& g, const std::function<b3gfx::TextureId(std::uint64_t)>& tex, float fw, float fh, int out_w,
@@ -661,12 +785,32 @@ struct View {
     // orbitcam1: the frame's Frame::orbit_away (set by draw_list / split_frame / frontend_frame): a marker hud_list places
     // where the game projected it (no hud4 reprojection: the split screen's top / bottom, --hud-markers tick) is scaled
     // about its point by 1 - away, hidden at 1 (the game projected it with its own camera, not the turned one)
+    float marker_takedown[2] = {0.0f, 0.0f};   // takedowncam: each view's takedown-camera share (the markers hidden by it)
     float orbit_away[2] = {0.0f, 0.0f};
     // orbitcam2 (trackrays.h): the route's walls for the orbit camera, built on a worker as the track loads; null
     // before a track (waits for the build the first time)
     const TrackRays* track_rays() const { return rays_job.get(); }
+    const TrackRays* track_rays_ready() const { return rays_job.ready() ? rays_job.get() : nullptr; }   // seamless: never waits
     std::shared_ptr<const TrackRays> track_rays_shared() const { return rays_job.shared(); }
+    // seamless: the ground within kSeamGround m of the start, for the car drawn from the showroom's spot into its lane
+    // (made only for a race begun from there, given back once the car is in it)
+    static constexpr float kSeamGround = 90.0f;
+    void start_seam_ground();
+    const TrackRays* seam_ground() const { return seam_ground_job.ready() ? seam_ground_job.get() : nullptr; }
+    mutable TrackRaysJob seam_ground_job;
     mutable TrackRaysJob rays_job;   // (declared after `hi`: its worker reads it; reset in clear and destroyed first)
+    // takedowncam: the world grid (every opaque triangle of the drawn track: walls and the ground), Revenge's world line
+    // tests (revengecam.h World::nearest); built on a worker as the track loads, as rays_job
+    // (started at the load only with TAKEDOWN CAMERA Revenge, else at the first query: Original builds nothing)
+    const TrackRays* world_rays() const {
+        if (world_rays_start) {
+            world_rays_job.start(std::move(world_rays_start));
+            world_rays_start = nullptr;
+        }
+        return world_rays_job.get();
+    }
+    mutable TrackRaysJob world_rays_job;
+    mutable std::function<std::vector<TrackRays::Tri>()> world_rays_start;
     std::vector<int> hud_item_marker;           // per hud_items entry: its HudFrame::markers index, -1 none
     std::vector<int> hud_item_draw;             // splitlayout1: per hud_items entry: its HudFrame::draws index, -1 none
     std::vector<std::array<float, 16>> hud_item_model;   // per entry: its 2D -> clip matrix as built
@@ -701,13 +845,120 @@ struct View {
         // backdrop ranges into its env-map cameras around the car (RenderFrontEnd, BuildCustomCameraData(idx))
         b3gfx::TextureId env = b3gfx::kNone;
         float env_centre[3] = {1e30f, 1e30f, 1e30f};
+        // trackroom (b): the route itself around the car (`hi` the route's scene, range[0] its units near the spot, ranges 1
+        // and 2 empty): the car, the camera and the shadow moved by `spot` (the race's start spot 0: its axes and position,
+        // from the route's GAMEDATA.BGD at run time); `sh` the car's light from the route's sky and sun
+        bool placed = false;
+        Mat34 spot;
+        float crown = 0;                        // the road's middle over the plane under the car's wheels (m): the shadow clears it
+        // orbitguard: the route's triangles near the car (9 floats each), the camera kept on the car's side of them
+        std::vector<float> occl;
+        int pulls = 0;
+        float sh[9] = {};
+        float fade_from = -1.0f;                // the game time (Frame::fx.now) it was first shown: its fade in from black
     };
     Showroom room;
+    // trackroom (TRACK SHOWROOM): the garage's floor and backdrops past its room (ranges 1, 2: their GPU items shared with
+    // `room`), under the chosen route's ENVIRO.DAT sky, sun, fog and car light; null while the route has none
+    Showroom track_room;
+    std::string track_room_for;                 // the route `track_room` was made for ("" none tried)
+    std::string track_room_dir;                 // seamless: its folder on the disc (as route_by_header names it; "" none)
+    bool track_room_pending() const { return track_job.valid() || track_hd_job.valid() || track_ready.has_value(); }   // seamless
+    // seamless (the race start from the track showroom; TRACK SHOWROOM on): on the game's loading screen after SELECT CAR
+    // drew the car on the chosen track, frontend_frame draws that car page again (its last frame, kept) without its 2D
+    // for kSeamMove s; the live loop holds the race's first tick until then and crossfades into it, and the race's opening
+    // seconds have the camera's one move, from this view to the chase camera (seamstart.h, LiveScene::seam_swing).
+    // `seam_clock`: the window's wall clock
+    // (s; < 0: the frame's game time, offscreen shots)
+    static constexpr double kSeamMove = 0.12;   // (a few frames without the page's 2D, one of them kept; then the race's GPU half)
+    double seam_clock = -1;
+    bool seam_active() const { return seam_on_; }                       // the transition drawn this frame
+    // still to be shown (and never longer than kSeamMove + 1.5 s of the wall clock: a window not drawing)
+    bool seam_moving() const { return seam_on_ && seam_t_ < kSeamMove && (seam_clock < 0 || seam_clock - seam_wall0_ < kSeamMove + 1.5); }
+    bool seam_armed() const { return seam_armed_; }                     // the last car page was the track room's
+    double seam_started() const { return seam_t0_; }                    // (seam_clock's) when the transition began
+    bool seam_holding() const { return seam_hold_; }                    // this frame: only the kept picture (nothing drawn)
+    void seam_done() { seam_on_ = seam_armed_ = false; }                // the race has taken over (LiveScene::seam_swing, or a Crash event's own intro)
+    // the held picture's camera and its car (world), where the race's own begin
+    const Camera& seam_camera_end() const { return seam_cam_end_; }
+    bool seam_car_at(Mat34& m) const { if (seam_car_known_) m = seam_car_main_; return seam_car_known_; }
+    static Camera camera_mix(const Camera& a, Camera c, float e);   // from `a` (e 0) to `c` (e 1)
+    std::uint64_t track_room_stage = 0;
+    // `now` the game's time; `dark` the garage's black-out for its frame (0..1: the track is ready and the garage fades out
+    // first, then the GPU half in a black frame, then the track fades in)
+    Showroom* track_showroom(b3gfx::Device& dev, const std::string& route, std::uint64_t stage, const Showroom& garage, float now, float& dark);
+    // its CPU half (no device: a worker's), and the job making it
+    struct TrackRoomPrep {
+        std::string route, dir, log;
+        std::uint64_t stage = 0;
+        bool ok = false, placed = false;
+        bool hd = true;                         // trackpolish: its textures through the HD pack (false: the disc's alone)
+        b3asset::Enviro enviro;
+        b3asset::Model model;                   // (b): the units around the spot, the backdrops, water and props
+        std::vector<int> keep;                  // model.draws drawn there
+        Mat34 spot;
+        float sh[9] = {};
+        float ground = 0;                       // the road's height under the car less the spot's (0: none found)
+        float lean = 0, crown = 0;              // the degrees the spot's frame was turned to the road; Showroom's crown
+        std::vector<float> occl;                // orbitguard: the triangles within kOrbitGuardReach of the car
+        bool game_light = false;                // trackpolish: sh is the game's own (the route's irradiance at the spot)
+        double ms = 0;
+    };
+    // perfprefetch: a route ("US/C2_V2") to its folder under the disc's TRACKS, names case-insensitive ("": none); the
+    // track room's lookup, so a prefetch started from either names the same folder
+    static std::string find_route_dir(const std::string& route, const std::string& game);
+    static TrackRoomPrep prepare_track_room(const std::string& route, std::uint64_t stage, const std::string& game, bool hd = true);
+    std::future<TrackRoomPrep> track_job;
+    // trackpolish: with an HD pack, a second job decodes the route through it (its first visit can take ~10 s: the pack's
+    // textures converted) beside the plain one; the room shows whichever is done first and takes the HD one when it comes
+    std::future<TrackRoomPrep> track_hd_job;
+    bool track_room_hd = true;   // the room on screen has its HD textures (or there is no pack)
+    // hdswap: the HD job's model, its textures uploaded a few a frame (kHdSwapBudgetMs), the room's items pointed at them
+    // when all are up (nothing stalls: the swap was one ~240 ms frame)
+    std::optional<b3asset::Model> track_hd_model;
+    std::vector<b3gfx::TextureId> track_hd_tex;
+    std::string track_hd_dir;
+    double track_hd_job_ms = 0, track_hd_upload_ms = 0;
+    int track_hd_frames = 0;
+    void track_room_jobs(b3gfx::Device& dev);
+    // roommem: the room's jobs' results dropped once they are done and no room takes them (the race's load, a race frame,
+    // the garage): the HD job's finished route stayed in its future through the race (~150 MB with an HD pack). A job still
+    // running is left (its future would wait for it): a later frame drops it. Never blocks
+    void drop_room_jobs();
+    std::optional<TrackRoomPrep> track_ready;   // done, waiting for the garage's fade out
+    // seamless: the last car page in the track room (its frame), the camera it was drawn with (world), the transition
+    bool seam_armed_ = false, seam_on_ = false, seam_drawing_ = false, seam_hold_ = false;
+    Frame seam_frame_;
+    Camera seam_cam0_, seam_cam_last_;
+    double seam_t0_ = 0, seam_t_ = 0, seam_last_ = 0, seam_wall0_ = 0;
+    Camera seam_cam_end_;   // the transition's last camera (the held picture's)
+    Mat34 seam_car_main_;   // ... and car
+    bool seam_car_known_ = false;
+    std::uint32_t seam_car_ = 0;
+    float track_dark_from = 0;
+    std::string track_job_route;
+    std::uint64_t track_job_stage = 0;
+    bool track_job_done = false;
     bool show_room = true;                      // --no-showroom: the car on black, as menu1 drew it
     bool room_reflection = true;                // --no-reflection: RenderFrontEnd's first Draw (the floor reflection) left out
     bool room_shadow = true;                    // --no-fe-shadow: RenderFrontEndShadow 0x303750 left out
     // The showroom for a static-track fingerprint (loaded on first use, kept while the fingerprint stays); null if none.
     Showroom* showroom(b3gfx::Device& dev, std::uint32_t size, int units);
+    // selcar: its CPU half (no device: a worker's), and the prefetch making it (frontend_frame)
+    struct ShowroomPrep {
+        std::uint32_t size = 0;
+        int units = 0;
+        std::string r, why;
+        std::vector<std::uint8_t> st;
+        b3asset::Model m;
+        bool ok = false, env_ok = false;
+        b3asset::Enviro enviro;
+    };
+    static ShowroomPrep prepare_showroom(const std::string& game, std::uint32_t size, int units);
+    std::future<ShowroomPrep> room_job;
+    std::uint32_t room_job_size = 0;
+    int room_job_units = 0;
+    bool room_job_tried = false;   // (one prefetch per front end: View::clear starts another)
     bool room_env = true;                       // --no-room-env: the car reflects the ENVIRO.DAT sky alone (as in a race)
     // The showroom's env map seen from `centre` (CB3GraphicsManager::BuildCustomCameraData's lEnvMapCentre: the car's
     // box middle in world space [L draft 0x223130]) in the env pass's dome mapping (car.frag env_sky), baked from six
@@ -748,6 +999,21 @@ struct View {
     // player's CarPaint and PaintMap when one applies
     struct DrawPaint { const CarPaint* own = nullptr; const PaintMap* pm = nullptr; int paint = 0; };
     DrawPaint draw_paint(b3gfx::Device& dev, int file, const Vehicle& v);
+    std::map<int, std::vector<int>> car_paint_sets_;   // rivalpaints: each car file's distinct offered paints (key: file * 2 + eight)
+    std::uint64_t race_seed_ = 0;   // eightcol: this race's AI cars and the game's paints for them (assign_rival_cars)
+    std::map<int, std::uint64_t> race_cars_;   // eightcol: rival slot -> car file << 16 | the game's paint, this race
+    std::string race_seed_route_;              // eightcol: the route race_cars_ is for
+    bool eight_on() const;          // eightcol: EIGHT COLOURS ($B3_EIGHT_COLOURS, else the setting)
+    // eightcol: a player's paint through 8 on SELECT CAR, drawn only. The game's Square steps its paint +1 modulo min(count,
+    // 6) (0x42BC90); with EIGHT COLOURS each such step moves the shown paint +1 modulo min(count, 8), so Square goes 1..6,
+    // 7, 8, 1 on screen while the game's own paint goes round its 6. The car on show and the player's race car of that file
+    // are drawn in the shown paint. Never when the game's paint is 7 or 8 (an online team race's: the game's team colours)
+    struct EightPick { int file = -1, game = -1, shown = -1; };
+    EightPick eight_pick_[2];
+    int car_paint_count(int file);   // a car file's paints (its raster's +0xA0; 1 when 0 or unknown)
+    void eight_track(int who, int file, int game);
+    std::map<int, std::vector<int>> car_paint_first_;  // rivalpaints: each paint's first copy (car_paints)
+    const std::vector<int>& car_paints(int file);
     int hd_prefetched = 0;        // hdcache: the vehicle files preload_vehicles had the HD pack convert ahead (0: none)
     double hd_prefetch_ms = 0;    // ... and the time it took
     bool hd_prefetch_cut = false; // ... stopped by the wait's end or the budget (the rest converts at first draw)
@@ -913,6 +1179,7 @@ struct View {
     std::vector<std::string> night_fixture_list(bool diagnostics = true) const;
     std::uint8_t night_tag(b3gfx::DrawItem& it, const b3asset::Texture& tx, const std::string& name, const std::vector<std::string>& list);
     void night_retag();
+    void night_dump(const char* when);   // lightsbake: B3_NIGHT_DUMP
     struct NightCover {
         bool built = false;
         std::vector<float> tri;                                      // 9 floats per triangle
@@ -973,12 +1240,14 @@ struct View {
     int split_layout = 0;
     // splitlayout1: `items` (hud_list's items of a split frame's 2D, laid out at 4:3 over the whole output) moved into
     // their views: each draw by its anchor (split_hud_affine), markers projected through their view's camera
+    // twoplayer: `panels` (a solo layout under the front end's panels: the pause menu, the event intro): the panels and
+    // whatever lies inside them over the whole output, as the game lays them out; the rest by its band (the other's hidden)
     void split_hud(const HudFrame& hud, const Frame& f, const std::vector<b3gfx::Device::ViewPass>& views, const float half_w[2],
-                   int out_w, int out_h, std::vector<b3gfx::DrawItem>& items) const;
+                   int out_w, int out_h, std::vector<b3gfx::DrawItem>& items, bool panels = false) const;
     // nightlights: the tunnel signal's smoothing (per view: split screen swaps it with player 2's)
     struct NightTunnel { float enclosed = 0; float now = 0; bool valid = false; };
     mutable NightTunnel night_tunnel;
-    struct View2State { Effects effects; Coronas coronas; double bloom_last = -1; EffectStats fx_stats; CoronaArrays corona_arrays; CoronaStats corona_stats; NightTunnel night_tunnel; Rain rain; QuadLayer wet; Spray spray; RainCover rain_cover;
+    struct View2State { Effects effects; Coronas coronas; double bloom_last = -1; EffectStats fx_stats; CoronaArrays corona_arrays; CoronaStats corona_stats; NightTunnel night_tunnel; Rain rain; QuadLayer wet; Spray spray; RainCover rain_cover; RainCover rain_beads;
                         std::vector<LampShadowActive> lamp_shadow_active; double lamp_shadow_t = -1.0; };   // (nightshadow)
     View2State view2_state;
     void swap_view2() {
@@ -993,6 +1262,7 @@ struct View {
         std::swap(wet_layer, view2_state.wet);
         std::swap(spray_layer, view2_state.spray);
         std::swap(rain_cover, view2_state.rain_cover);
+        std::swap(rain_beads, view2_state.rain_beads);   // rainwet
         std::swap(lamp_shadow_active, view2_state.lamp_shadow_active);   // nightshadow: each view its own lamps and fades
         std::swap(lamp_shadow_t, view2_state.lamp_shadow_t);
     }
@@ -1021,9 +1291,32 @@ struct View {
     bool whole_track = true;
     // the whole track's units with their bounds (built once per track: hi_unit / hi_inst items, world-space AABB), culled
     // against the game camera each frame
-    struct UnitBox { float lo[3], hi[3]; std::vector<int> items; };
+    // drawcull (3.1): each item's world box beside it (an item with no box: the whole world, never culled)
+    struct UnitBox { float lo[3], hi[3]; std::vector<int> items; std::vector<std::array<float, 6>> boxes; };
     std::vector<UnitBox> track_boxes;
     void build_track_boxes();
+    // mergefar (night-lights-distance 3.2): the whole track's far draws merged. Neighbouring units in clusters; in each,
+    // the opaque track draws that differ only in their index range (the same texture, state and tags) drawn as one: their
+    // ranges copied into a list of their own (merge_ib, over the same vertices). Drawn when the cluster is beyond
+    // merge_far (B3_MERGE_FAR, metres, default 150: nearer, the changed order of coplanar draws showed; 0: never; B3_MERGE_UNITS: units a cluster, 8), from its first draw's current state. Rebuilt when the items change
+    // (items_rev: the night's tags, the rain's dry share)
+    struct MergeGroup { std::size_t rep = 0; std::uint32_t first = 0, count = 0; float lo[3], hi[3]; };
+    struct MergeCluster { float lo[3], hi[3]; std::vector<std::size_t> units; std::vector<MergeGroup> groups; };
+    std::vector<MergeCluster> merge_clusters;
+    std::vector<std::vector<char>> merge_flag;   // per track box: per item, merged (drawn in its group when far)
+    b3gfx::BufferId merge_ib = b3gfx::kNone;
+    std::uint64_t items_rev = 0, merge_rev = ~std::uint64_t(0);
+    void build_merge(b3gfx::Device& dev);
+    // (B3_MERGE_CHECK=1, the bench: the frame's whole-track section as merged, beside the list drawn unmerged)
+    const bool merge_check = [] { const char* e = std::getenv("B3_MERGE_CHECK"); return e && *e == '1'; }();
+    std::size_t merge_sec0 = 0, merge_sec1 = 0;   // the list's whole-track section
+    std::vector<b3gfx::DrawItem> merge_alt;       // that section merged
+    bool draw_cull_on = true;            // drawcull: per-draw culling of the whole track's units
+    // drawcull (B3_DRAW_CULL_CHECK=1, the bench): the culled draws kept in the list, their places in `cull_marks`, so the
+    // bench draws the frame both ways (all of them, and without them) and compares
+    const bool draw_cull_check = [] { const char* e = std::getenv("B3_DRAW_CULL_CHECK"); return e && *e == '1'; }();
+    std::vector<std::size_t> cull_marks;
+    std::uint64_t draws_culled = 0;      // drawcull: draws left out so far (the check's count)
     // popin (diagnostics, B3_POPIN_PROBE=1; view.cpp)
     static bool popin_probe_on();
     void popin_probe(const Frame& f, const std::vector<b3gfx::DrawItem>& out);

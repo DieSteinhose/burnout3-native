@@ -23,7 +23,10 @@
 //   start in 4.5 s); StartReplay leaves the logic in state 1 without its +5, so the replay's race never starts.
 // - The race's end (func_003960A0, from the logic's state 2 when every car is done) in playback does nothing: no
 //   OnEndOfChallenge (World Tour's progress), no post-race setup 0x42F0F0 (the records, the profile), no results scene.
-//   The results flow clears the request (D_00665E52) as it leads out; the world's reset (0x19B380) clears both flags.
+//   The request (D_00665E52) is set only by the StartReplay callers and cleared by every restart or quit request (the
+//   pause menu, the results' RETRY, a challenge's restart) and the lead-outs; the playback flag (D_00665E53) is written
+//   only at the last step of the world's stepped prepare 0x19A950 (the request copied) and by the world's construct
+//   0x19B380 at boot (0) -- so it stays 1 after a replay until the next prepare's end, a RETRY's load included.
 //
 // Ours (wrappers on the hook table's port layer, only with RACE REPLAY on: off, NextFrame and the rest are the game's):
 // - NextFrame: recording, the game's own call, then the controls it leaves (its 3 / 8-byte frame decoded, or the raw
@@ -37,7 +40,7 @@
 //   replay's race starts as the live one did (the controls then match the recording frame for frame).
 // - leave(), or the replay's race over (the logic past its racing state) or its recording run out, 3 s after: in the
 //   stage's Update (after it) the menu back on the noted page (the results, as they were: the post-race setup is not
-//   run again), the request cleared; the playback flag stays until the world's reset, so the race's end stays as the
+//   run again), the request cleared; the playback flag stays until the next world prepare's end, so the race's end stays as the
 //   game's in playback (inert) and the HUD hidden.
 #ifndef B3NATIVE_REPLAY_VIEW_H
 #define B3NATIVE_REPLAY_VIEW_H
@@ -305,7 +308,7 @@ private:
                 b3host::store<std::uint8_t>(logic + 4u, 1);
                 p->ours_ = true;
                 p->left_ = false;
-                // (a replay watched before left the playback flag set until the world's reset: nothing of it counts
+                // (a replay watched before left the playback flag set until the next world prepare's end: nothing of it counts
                 // until this one's own prepare)
                 p->started_ = false;
                 p->continued_ = false;

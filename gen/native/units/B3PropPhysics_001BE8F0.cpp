@@ -69,14 +69,15 @@ using namespace b3gen_B3PropPhysics_001BE8F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BE8F0(b3host::gp<void> self) { self.cast<b3gen_B3PropPhysics_001BE8F0::CB3PropPhysics>()->Construct(); }
+void b3direct_001BE8F0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PropPhysics_001BE8F0::CB3PropPhysics>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PropPhysics_001BE8F0::CB3ConvexHullProp::Initialise() -> decltype(Initialise()) { return b3host::call_guest<decltype(Initialise())>(0x002B9670u, b3host::ptr_arg(this)); }   // Initialise__17CB3ConvexHullPropFv
+inline auto b3gen_B3PropPhysics_001BE8F0::CB3ConvexHullProp::Initialise() -> decltype(Initialise()) { return b3host::guest_fn<decltype(Initialise())(decltype(this)), 0x002B9670u>::call(this); }   // Initialise__17CB3ConvexHullPropFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PropPhysics_001BE8F0[] = {
-    B3_NATIVE_ROW("Construct__14CB3PropPhysicsFv", 0x001BE8F0u, 148u, b3gen_001BE8F0, matched),
+    B3_NATIVE_ROW_D("Construct__14CB3PropPhysicsFv", 0x001BE8F0u, 148u, b3gen_001BE8F0, matched, b3direct_001BE8F0, "G:V"),
 };

@@ -36,11 +36,13 @@ void * CB3TrafficLane::Prepare(int p0, unsigned char p1)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00160590(b3host::gp<void> self, int a0, unsigned char a1) { return b3host::gp<void>(self.cast<CB3TrafficLane>()->Prepare(a0, a1)); }
+const void* b3direct_00160590(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); return b3host::hptr(self.cast<CB3TrafficLane>()->Prepare(a0, a1)); }
 void b3gen_00160570(b3host::gp<void> self) { self.cast<CB3TrafficLane>()->Release(); }
+void b3direct_00160570(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficLane>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficLane[] = {
-    B3_NATIVE_ROW("Prepare__14CB3TrafficLaneFiUc", 0x00160590u, 40u, b3gen_00160590, matched),
-    B3_NATIVE_ROW("Release__14CB3TrafficLaneFv", 0x00160570u, 28u, b3gen_00160570, matched),
+    B3_NATIVE_ROW_D("Prepare__14CB3TrafficLaneFiUc", 0x00160590u, 40u, b3gen_00160590, matched, b3direct_00160590, "PII:P"),
+    B3_NATIVE_ROW_D("Release__14CB3TrafficLaneFv", 0x00160570u, 28u, b3gen_00160570, matched, b3direct_00160570, "P:V"),
 };

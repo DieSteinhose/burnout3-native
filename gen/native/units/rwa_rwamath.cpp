@@ -110,18 +110,22 @@ using namespace b3gen_rwa_rwamath;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_00299550(unsigned int a0) { return RwaFindLSB(a0); }
 static const bool b3reg_0_00299550 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(RwaFindLSB(std::declval<RwUInt32>()))>(&RwaFindLSB)), 0x00299550u);   // native2: callback address
+std::uint64_t b3direct_00299550(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaFindLSB(a0))); }
 void b3gen_00299590(unsigned int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3) { RwaMul32By32(a0, a1, a2.cast<RwUInt32>(), a3.cast<RwUInt32>()); }
 static const bool b3reg_0_00299590 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32 *, RwUInt32 *) -> decltype(RwaMul32By32(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>(), std::declval<RwUInt32 *>()))>(&RwaMul32By32)), 0x00299590u);   // native2: callback address
+void b3direct_00299590(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; RwaMul32By32(a0, a1, a2.cast<RwUInt32>(), a3.cast<RwUInt32>()); }
 float b3gen_00299670(b3host::gp<void> a0, b3host::gp<void> a1) { return static_cast<float>(RwaV3dLength(a0.cast<RwReal>(), a1.cast<RwV3d>())); }
 static const bool b3reg_0_00299670 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwReal *, RwV3d *) -> decltype(RwaV3dLength(std::declval<RwReal *>(), std::declval<RwV3d *>()))>(&RwaV3dLength)), 0x00299670u);   // native2: callback address
+float b3direct_00299670(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return static_cast<float>(RwaV3dLength(a0.cast<RwReal>(), a1.cast<RwV3d>())); }
 void b3gen_00299710(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2) { RwaEndianCopy(a0.cast<RwUInt32>(), a1.cast<const void>(), a2); }
 static const bool b3reg_0_00299710 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32 *, const void *, RwUInt32) -> decltype(RwaEndianCopy(std::declval<RwUInt32 *>(), std::declval<const void *>(), std::declval<RwUInt32>()))>(&RwaEndianCopy)), 0x00299710u);   // native2: callback address
+void b3direct_00299710(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); RwaEndianCopy(a0.cast<RwUInt32>(), a1.cast<const void>(), a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwamath[] = {
-    B3_NATIVE_ROW("RwaFindLSB", 0x00299550u, 56u, b3gen_00299550, rwa),
-    B3_NATIVE_ROW("RwaMul32By32", 0x00299590u, 216u, b3gen_00299590, rwa),
-    B3_NATIVE_ROW("RwaV3dLength", 0x00299670u, 160u, b3gen_00299670, rwa),
-    B3_NATIVE_ROW("RwaEndianCopy", 0x00299710u, 188u, b3gen_00299710, rwa),
+    B3_NATIVE_ROW_D("RwaFindLSB", 0x00299550u, 56u, b3gen_00299550, rwa, b3direct_00299550, "I:I"),
+    B3_NATIVE_ROW_D("RwaMul32By32", 0x00299590u, 216u, b3gen_00299590, rwa, b3direct_00299590, "IIPP:V"),
+    B3_NATIVE_ROW_D("RwaV3dLength", 0x00299670u, 160u, b3gen_00299670, rwa, b3direct_00299670, "GP:F"),
+    B3_NATIVE_ROW_D("RwaEndianCopy", 0x00299710u, 188u, b3gen_00299710, rwa, b3direct_00299710, "PGI:V"),
 };

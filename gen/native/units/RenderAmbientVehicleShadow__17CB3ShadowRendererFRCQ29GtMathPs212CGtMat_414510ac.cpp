@@ -80,9 +80,10 @@ using namespace b3gen_RenderAmbientVehicleShadow__17CB3ShadowRendererFRCQ29GtMat
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00303A40(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, float a3, float a4, float a5) { CB3ShadowRenderer::RenderAmbientVehicleShadow(*a0.cast<const CGtMatrix3x4>(), *a1.cast<const CGtAxisAlignedBox>(), *a2.cast<const CGtAxisAlignedBox>(), ps2f(a3), ps2f(a4), ps2f(a5)); }
 static const bool b3reg_0_00303A40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtMatrix3x4 &, const CGtAxisAlignedBox &, const CGtAxisAlignedBox &, ps2f, ps2f, ps2f) -> decltype(CB3ShadowRenderer::RenderAmbientVehicleShadow(std::declval<const CGtMatrix3x4 &>(), std::declval<const CGtAxisAlignedBox &>(), std::declval<const CGtAxisAlignedBox &>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&CB3ShadowRenderer::RenderAmbientVehicleShadow)), 0x00303A40u);   // native2: callback address
+void b3direct_00303A40(const void* a0_d, const void* a1_d, const void* a2_d, float a3, float a4, float a5) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; CB3ShadowRenderer::RenderAmbientVehicleShadow(*a0.cast<const CGtMatrix3x4>(), *a1.cast<const CGtAxisAlignedBox>(), *a2.cast<const CGtAxisAlignedBox>(), ps2f(a3), ps2f(a4), ps2f(a5)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderAmbientVehicleShadow__17CB3ShadowRendererFRCQ29GtMathPs212CGtMat_414510ac[] = {
-    B3_NATIVE_ROW("RenderAmbientVehicleShadow__17CB3ShadowRendererFRCQ29GtMathPs212CGtMatrix3x4RC17CGtAxisAlignedBoxRC17CGtAxisAlignedBoxfff", 0x00303A40u, 456u, b3gen_00303A40, nonmatching),
+    B3_NATIVE_ROW_D("RenderAmbientVehicleShadow__17CB3ShadowRendererFRCQ29GtMathPs212CGtMatrix3x4RC17CGtAxisAlignedBoxRC17CGtAxisAlignedBoxfff", 0x00303A40u, 456u, b3gen_00303A40, nonmatching, b3direct_00303A40, "PPPFFF:V"),
 };

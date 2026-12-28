@@ -133,9 +133,10 @@ using namespace b3gen_CollisionIsCameraInVehicle__14CB3CameraUtilsFQ29GtMathPs26
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002F7390(b3host::gp<void> a0, int a1) { return CB3CameraUtils::CollisionIsCameraInVehicle(*a0.cast<::GtMathPs2::CGtV3d>(), a1); }
 static const bool b3reg_0_002F7390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV3d, int) -> decltype(CB3CameraUtils::CollisionIsCameraInVehicle(std::declval<CGtV3d>(), std::declval<int>()))>(&CB3CameraUtils::CollisionIsCameraInVehicle)), 0x002F7390u);   // native2: callback address
+std::uint64_t b3direct_002F7390(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(CB3CameraUtils::CollisionIsCameraInVehicle(*a0.cast<::GtMathPs2::CGtV3d>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CollisionIsCameraInVehicle__14CB3CameraUtilsFQ29GtMathPs26CGtV3di[] = {
-    B3_NATIVE_ROW("CollisionIsCameraInVehicle__14CB3CameraUtilsFQ29GtMathPs26CGtV3di", 0x002F7390u, 2200u, b3gen_002F7390, nonmatching),
+    B3_NATIVE_ROW_D("CollisionIsCameraInVehicle__14CB3CameraUtilsFQ29GtMathPs26CGtV3di", 0x002F7390u, 2200u, b3gen_002F7390, nonmatching, b3direct_002F7390, "PI:I"),
 };

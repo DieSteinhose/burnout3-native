@@ -81,9 +81,10 @@ using namespace b3gen_B3Im3DPS2_00365460;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00365460(bool a0) { B3Im3d::SetZWrite(a0); }
 static const bool b3reg_0_00365460 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool) -> decltype(B3Im3d::SetZWrite(std::declval<bool>()))>(&B3Im3d::SetZWrite)), 0x00365460u);   // native2: callback address
+void b3direct_00365460(std::uint64_t a0_d) { const bool a0 = b3host::detail::from_image<bool>(a0_d); B3Im3d::SetZWrite(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Im3DPS2_00365460[] = {
-    B3_NATIVE_ROW("SetZWrite__6B3Im3dFb", 0x00365460u, 172u, b3gen_00365460, matched),
+    B3_NATIVE_ROW_D("SetZWrite__6B3Im3dFb", 0x00365460u, 172u, b3gen_00365460, matched, b3direct_00365460, "I:V"),
 };

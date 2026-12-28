@@ -183,9 +183,10 @@ using namespace b3gen_B3StaticTrackPS2_0021D2E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021D2E0(b3host::gp<void> self, int a0, bool a1, bool a2) { self.cast<b3gen_B3StaticTrackPS2_0021D2E0::CB3StaticTrack>()->RenderAllBackdrops(static_cast<EBackdropRenderRange>(a0), a1, a2); }
+void b3direct_0021D2E0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); const bool a2 = b3host::detail::from_image<bool>(a2_d); self.cast<b3gen_B3StaticTrackPS2_0021D2E0::CB3StaticTrack>()->RenderAllBackdrops(static_cast<EBackdropRenderRange>(a0), a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StaticTrackPS2_0021D2E0[] = {
-    B3_NATIVE_ROW("RenderAllBackdrops__14CB3StaticTrackF20EBackdropRenderRangebb", 0x0021D2E0u, 620u, b3gen_0021D2E0, matched),
+    B3_NATIVE_ROW_D("RenderAllBackdrops__14CB3StaticTrackF20EBackdropRenderRangebb", 0x0021D2E0u, 620u, b3gen_0021D2E0, matched, b3direct_0021D2E0, "GIII:V"),
 };

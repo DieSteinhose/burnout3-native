@@ -1,4 +1,4 @@
-# tests/test_vu0_aot.py -- vu0flags (Fable): tools/native/vu0_aot.py keeps exactly the flag pushes that can be observed.
+# tests/test_vu0_aot.py -- vu0flags (review): tools/native/vu0_aot.py keeps exactly the flag pushes that can be observed.
 # Synthetic VU0 programs (no game data): a push nobody reads is dropped, the last push before the launch ends is kept
 # (the settled MAC), a push a MAC read (FMAND) can see is kept, and an image that reads STATUS (FSAND) keeps every push.
 # Run by `make test`: python3 -I tests/test_vu0_aot.py (exit 1 on a failure).

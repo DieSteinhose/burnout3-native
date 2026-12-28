@@ -113,27 +113,34 @@ using namespace b3gen_rwa_rwasymboltable;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00291A50(b3host::gp<void> a0, int a1) { return b3host::gp<void>(_rwaSymbolTableFindParamTypeByIndex(a0.cast<UnkStruct_00291C20>(), a1)); }
 static const bool b3reg_0_00291A50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00291C20 *, RwInt32) -> decltype(_rwaSymbolTableFindParamTypeByIndex(std::declval<UnkStruct_00291C20 *>(), std::declval<RwInt32>()))>(&_rwaSymbolTableFindParamTypeByIndex)), 0x00291A50u);   // native2: callback address
+const void* b3direct_00291A50(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(_rwaSymbolTableFindParamTypeByIndex(a0.cast<UnkStruct_00291C20>(), a1)); }
 b3host::gp<void> b3gen_00291AB0(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwaSymbolTableFindParamTypeFirstDepend(a0.cast<UnkStruct_00291C20>(), a1.cast<RwaParamType>())); }
 static const bool b3reg_0_00291AB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00291C20 *, RwaParamType *) -> decltype(_rwaSymbolTableFindParamTypeFirstDepend(std::declval<UnkStruct_00291C20 *>(), std::declval<RwaParamType *>()))>(&_rwaSymbolTableFindParamTypeFirstDepend)), 0x00291AB0u);   // native2: callback address
+const void* b3direct_00291AB0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwaSymbolTableFindParamTypeFirstDepend(a0.cast<UnkStruct_00291C20>(), a1.cast<RwaParamType>())); }
 b3host::gp<void> b3gen_00291AF0(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwaSymbolTableFindParamTypeByUUID(a0.cast<UnkStruct_00291C20>(), a1.cast<const RwaUUID>())); }
 static const bool b3reg_0_00291AF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00291C20 *, const RwaUUID *) -> decltype(_rwaSymbolTableFindParamTypeByUUID(std::declval<UnkStruct_00291C20 *>(), std::declval<const RwaUUID *>()))>(&_rwaSymbolTableFindParamTypeByUUID)), 0x00291AF0u);   // native2: callback address
+const void* b3direct_00291AF0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwaSymbolTableFindParamTypeByUUID(a0.cast<UnkStruct_00291C20>(), a1.cast<const RwaUUID>())); }
 b3host::gp<void> b3gen_00291B60(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwaSymbolTableRemoveParamType(a0.cast<UnkStruct_00291C20>(), a1.cast<RwaParamType>())); }
 static const bool b3reg_0_00291B60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00291C20 *, RwaParamType *) -> decltype(_rwaSymbolTableRemoveParamType(std::declval<UnkStruct_00291C20 *>(), std::declval<RwaParamType *>()))>(&_rwaSymbolTableRemoveParamType)), 0x00291B60u);   // native2: callback address
+const void* b3direct_00291B60(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwaSymbolTableRemoveParamType(a0.cast<UnkStruct_00291C20>(), a1.cast<RwaParamType>())); }
 b3host::gp<void> b3gen_00291BC0(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwaSymbolTableAddParamType(a0.cast<UnkStruct_00291C20>(), a1.cast<RwaParamType>())); }
 static const bool b3reg_0_00291BC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00291C20 *, RwaParamType *) -> decltype(_rwaSymbolTableAddParamType(std::declval<UnkStruct_00291C20 *>(), std::declval<RwaParamType *>()))>(&_rwaSymbolTableAddParamType)), 0x00291BC0u);   // native2: callback address
+const void* b3direct_00291BC0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwaSymbolTableAddParamType(a0.cast<UnkStruct_00291C20>(), a1.cast<RwaParamType>())); }
 void b3gen_00291C00(b3host::gp<void> a0) { _rwaSymbolTableDestroy(a0.cast<UnkStruct_00291C20>()); }
 static const bool b3reg_0_00291C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00291C20 *) -> decltype(_rwaSymbolTableDestroy(std::declval<UnkStruct_00291C20 *>()))>(&_rwaSymbolTableDestroy)), 0x00291C00u);   // native2: callback address
+void b3direct_00291C00(const void* a0_d) { b3host::hp a0{a0_d}; _rwaSymbolTableDestroy(a0.cast<UnkStruct_00291C20>()); }
 void b3gen_00291C20(b3host::gp<void> a0) { _rwaSymbolTableInit(a0.cast<UnkStruct_00291C20>()); }
 static const bool b3reg_0_00291C20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00291C20 *) -> decltype(_rwaSymbolTableInit(std::declval<UnkStruct_00291C20 *>()))>(&_rwaSymbolTableInit)), 0x00291C20u);   // native2: callback address
+void b3direct_00291C20(const void* a0_d) { b3host::hp a0{a0_d}; _rwaSymbolTableInit(a0.cast<UnkStruct_00291C20>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwasymboltable[] = {
-    B3_NATIVE_ROW("_rwaSymbolTableFindParamTypeByIndex", 0x00291A50u, 96u, b3gen_00291A50, rwa),
-    B3_NATIVE_ROW("_rwaSymbolTableFindParamTypeFirstDepend", 0x00291AB0u, 56u, b3gen_00291AB0, rwa),
-    B3_NATIVE_ROW("_rwaSymbolTableFindParamTypeByUUID", 0x00291AF0u, 112u, b3gen_00291AF0, rwa),
-    B3_NATIVE_ROW("_rwaSymbolTableRemoveParamType", 0x00291B60u, 88u, b3gen_00291B60, rwa),
-    B3_NATIVE_ROW("_rwaSymbolTableAddParamType", 0x00291BC0u, 60u, b3gen_00291BC0, rwa),
-    B3_NATIVE_ROW("_rwaSymbolTableDestroy", 0x00291C00u, 20u, b3gen_00291C00, rwa),
-    B3_NATIVE_ROW("_rwaSymbolTableInit", 0x00291C20u, 20u, b3gen_00291C20, rwa),
+    B3_NATIVE_ROW_D("_rwaSymbolTableFindParamTypeByIndex", 0x00291A50u, 96u, b3gen_00291A50, rwa, b3direct_00291A50, "GI:P"),
+    B3_NATIVE_ROW_D("_rwaSymbolTableFindParamTypeFirstDepend", 0x00291AB0u, 56u, b3gen_00291AB0, rwa, b3direct_00291AB0, "GG:P"),
+    B3_NATIVE_ROW_D("_rwaSymbolTableFindParamTypeByUUID", 0x00291AF0u, 112u, b3gen_00291AF0, rwa, b3direct_00291AF0, "GP:P"),
+    B3_NATIVE_ROW_D("_rwaSymbolTableRemoveParamType", 0x00291B60u, 88u, b3gen_00291B60, rwa, b3direct_00291B60, "GP:P"),
+    B3_NATIVE_ROW_D("_rwaSymbolTableAddParamType", 0x00291BC0u, 60u, b3gen_00291BC0, rwa, b3direct_00291BC0, "GG:P"),
+    B3_NATIVE_ROW_D("_rwaSymbolTableDestroy", 0x00291C00u, 20u, b3gen_00291C00, rwa, b3direct_00291C00, "G:V"),
+    B3_NATIVE_ROW_D("_rwaSymbolTableInit", 0x00291C20u, 20u, b3gen_00291C20, rwa, b3direct_00291C20, "G:V"),
 };

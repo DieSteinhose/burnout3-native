@@ -31,3 +31,4 @@ using namespace b3gen_B3AIDriver_001459E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001459E0(b3host::gp<void> self) { self.cast<b3gen_B3AIDriver_001459E0::CB3AIDriver>()->Release(); }
+void b3direct_001459E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AIDriver_001459E0::CB3AIDriver>()->Release(); }

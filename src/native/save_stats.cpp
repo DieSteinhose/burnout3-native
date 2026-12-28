@@ -66,6 +66,7 @@ ProfileStats decode_profile(const std::uint8_t* p, int index) {
         if (!c) break;
         put_utf8(s.name, c >= 0xD800 && c < 0xE000 ? 0xFFFD : c);
     }
+    s.stamp = u32(p + 0x00);
     s.burnout_points = u32(p + 0x40);
     s.crash_damage = u32(p + 0x44);
     for (int i = 0; i < kCars; ++i) {
@@ -125,10 +126,31 @@ std::optional<std::vector<ProfileStats>> decode_game_save(const Directories& dir
     return fail<std::vector<ProfileStats>>(error, std::string("no ") + kGameSaveDirectory + " file in the save");
 }
 
+std::optional<std::vector<std::uint8_t>> game_save_bytes(const Directories& dirs, std::string* error) {   // records4
+    const auto game = game_save(dirs, error);
+    if (!game) return std::nullopt;
+    for (const CardSaveDirectory& d : *game)
+        for (const CardFile& f : d.files)
+            if (f.name == kGameSaveDirectory) {
+                if (!decode_game_save(f.content.data(), f.content.size(), error)) return std::nullopt;
+                return std::vector<std::uint8_t>(f.content.begin(), f.content.end());
+            }
+    return fail<std::vector<std::uint8_t>>(error, std::string("no ") + kGameSaveDirectory + " file in the save");
+}
+
 std::optional<std::vector<ProfileStats>> read_profile_stats(const std::filesystem::path& p, std::string* error) {
     const auto dirs = read_any(p, error);
     if (!dirs) return std::nullopt;
     return decode_game_save(*dirs, error);
+}
+
+std::optional<std::int64_t> saved_at(const std::filesystem::path& p) {
+    const auto profiles = read_profile_stats(p);
+    if (!profiles) return std::nullopt;
+    std::uint32_t newest = 0;
+    for (const ProfileStats& s : *profiles) newest = std::max(newest, s.stamp);
+    if (newest == 0) return std::nullopt;
+    return std::int64_t{946684800} + std::int64_t{newest};   // (2000-01-01 00:00:00 as Unix seconds)
 }
 
 std::vector<Achievement> achievements(const ProfileStats& s) {

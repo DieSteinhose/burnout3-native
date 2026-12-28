@@ -165,8 +165,9 @@ using namespace b3gen_B3HUDTakedowns_003A25F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003A25F0(b3host::gp<void> self, int a0, int a1, int a2, bool a3, bool a4) { return self.cast<b3gen_B3HUDTakedowns_003A25F0::CB3HUDTakedowns>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2, a3, a4); }
+std::uint64_t b3direct_003A25F0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const bool a3 = b3host::detail::from_image<bool>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3HUDTakedowns_003A25F0::CB3HUDTakedowns>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2, a3, a4))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3HUDTakedowns_003A25F0::CB3HUDTakedowns::PrepareTakedownsObjects() -> decltype(PrepareTakedownsObjects()) { return b3host::call_guest<decltype(PrepareTakedownsObjects())>(0x003A21C0u, b3host::ptr_arg(this)); }   // PrepareTakedownsObjects__15CB3HUDTakedownsFv
+inline auto b3gen_B3HUDTakedowns_003A25F0::CB3HUDTakedowns::PrepareTakedownsObjects() -> decltype(PrepareTakedownsObjects()) { return b3host::guest_fn<decltype(PrepareTakedownsObjects())(decltype(this)), 0x003A21C0u>::call(this); }   // PrepareTakedownsObjects__15CB3HUDTakedownsFv

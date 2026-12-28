@@ -99,5 +99,8 @@ void CB3TrailSystem::Construct()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002BD7F0(b3host::gp<void> a0) { return func_002BD7F0(a0.cast<UnkStruct_002BD7F0>()); }
 static const bool b3reg_0_002BD7F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002BD7F0 *) -> decltype(func_002BD7F0(std::declval<UnkStruct_002BD7F0 *>()))>(&func_002BD7F0)), 0x002BD7F0u);   // native2: callback address
+std::uint64_t b3direct_002BD7F0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_002BD7F0(a0.cast<UnkStruct_002BD7F0>()))); }
 void b3gen_002BD9A0(b3host::gp<void> self) { self.cast<CB3TrailSystem>()->Construct(); }
+void b3direct_002BD9A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrailSystem>()->Construct(); }
 void b3gen_002BD7E0(b3host::gp<void> self) { self.cast<CB3TrailSystem>()->Release(); }
+void b3direct_002BD7E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrailSystem>()->Release(); }

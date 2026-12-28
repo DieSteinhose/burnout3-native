@@ -54,3 +54,4 @@ using namespace b3gen_B3TrafficPhysics_002513F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002513F0(b3host::gp<void> self) { return self.cast<b3gen_B3TrafficPhysics_002513F0::CB3TrafficPhysics>()->Prepare(); }
+std::uint64_t b3direct_002513F0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3TrafficPhysics_002513F0::CB3TrafficPhysics>()->Prepare())); }

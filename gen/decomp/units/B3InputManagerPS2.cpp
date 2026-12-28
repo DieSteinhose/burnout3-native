@@ -125,10 +125,12 @@ void CB3InputManager::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002144B0(b3host::gp<void> self) { return self.cast<CB3InputManager>()->Prepare(); }
+std::uint64_t b3direct_002144B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->Prepare())); }
 void b3gen_00214560(b3host::gp<void> self) { self.cast<CB3InputManager>()->Construct(); }
+void b3direct_00214560(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3InputManager>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3InputManager::GenericPrepare() -> decltype(GenericPrepare()) { return b3host::call_guest<decltype(GenericPrepare())>(0x0022BBF0u, b3host::ptr_arg(this)); }   // GenericPrepare__15CB3InputManagerFv
-inline auto CB3InputManager::GenericConstruct() -> decltype(GenericConstruct()) { return b3host::call_guest<decltype(GenericConstruct())>(0x0022BC60u, b3host::ptr_arg(this)); }   // GenericConstruct__15CB3InputManagerFv
+inline auto CB3InputManager::GenericPrepare() -> decltype(GenericPrepare()) { return b3host::guest_fn<decltype(GenericPrepare())(decltype(this)), 0x0022BBF0u>::call(this); }   // GenericPrepare__15CB3InputManagerFv
+inline auto CB3InputManager::GenericConstruct() -> decltype(GenericConstruct()) { return b3host::guest_fn<decltype(GenericConstruct())(decltype(this)), 0x0022BC60u>::call(this); }   // GenericConstruct__15CB3InputManagerFv

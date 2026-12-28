@@ -46,9 +46,10 @@ using namespace b3gen_B3DataLists_00251B90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00251B90(b3host::gp<void> self, int a0) { return self.cast<b3gen_B3DataLists_00251B90::CB3VehicleList>()->GetCarCount(static_cast<EB3MenuCarClasses>(a0)); }
+std::uint64_t b3direct_00251B90(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3DataLists_00251B90::CB3VehicleList>()->GetCarCount(static_cast<EB3MenuCarClasses>(a0)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3DataLists_00251B90::CB3VehicleList::GetClassFromID(b3host::ps2_ulong p0) -> decltype(GetClassFromID(p0)) { return b3host::call_guest<decltype(GetClassFromID(p0))>(0x00251CB0u, b3host::stub_arg<decltype(p0)>(p0)); }   // GetClassFromID__14CB3VehicleListFUl
+inline auto b3gen_B3DataLists_00251B90::CB3VehicleList::GetClassFromID(b3host::ps2_ulong p0) -> decltype(GetClassFromID(p0)) { return b3host::guest_fn<decltype(GetClassFromID(p0))(decltype(p0)), 0x00251CB0u>::call(p0); }   // GetClassFromID__14CB3VehicleListFUl
 static const bool b3reg_1_00251CB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_B3DataLists_00251B90::CB3VehicleList::GetClassFromID(std::declval<b3host::ps2_ulong>()))>(&b3gen_B3DataLists_00251B90::CB3VehicleList::GetClassFromID)), 0x00251CB0u);   // native2: callback address

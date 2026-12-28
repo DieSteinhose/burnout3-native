@@ -62,9 +62,10 @@ using namespace b3gen_GtNetworkPlayerManager_00235300;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00235300(b3host::gp<void> self, int a0) { return self.cast<b3gen_GtNetworkPlayerManager_00235300::CGtNetworkPlayerManager>()->GetPlayerIndexByID(a0); }
+std::uint64_t b3direct_00235300(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtNetworkPlayerManager_00235300::CGtNetworkPlayerManager>()->GetPlayerIndexByID(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtNetworkPlayerManager_00235300[] = {
-    B3_NATIVE_ROW("GetPlayerIndexByID__23CGtNetworkPlayerManagerFi", 0x00235300u, 204u, b3gen_00235300, matched),
+    B3_NATIVE_ROW_D("GetPlayerIndexByID__23CGtNetworkPlayerManagerFi", 0x00235300u, 204u, b3gen_00235300, matched, b3direct_00235300, "PI:I"),
 };

@@ -144,3 +144,4 @@ using namespace b3gen_B3PhysicsManager_001BA280;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BA280(b3host::gp<void> self) { self.cast<b3gen_B3PhysicsManager_001BA280::CB3PhysicsManager>()->Construct(); }
+void b3direct_001BA280(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PhysicsManager_001BA280::CB3PhysicsManager>()->Construct(); }

@@ -10,9 +10,10 @@ void CB3MyBurnoutPage::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00322310(b3host::gp<void> self) { self.cast<CB3MyBurnoutPage>()->Release(); }
+void b3direct_00322310(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3MyBurnoutPage>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MyBurnoutPage_00322310[] = {
-    B3_NATIVE_ROW("Release__16CB3MyBurnoutPageFv", 0x00322310u, 8u, b3gen_00322310, matched),
+    B3_NATIVE_ROW_D("Release__16CB3MyBurnoutPageFv", 0x00322310u, 8u, b3gen_00322310, matched, b3direct_00322310, "P:V"),
 };

@@ -119,9 +119,10 @@ using namespace b3gen_func_001D0E00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D0E00(b3host::gp<void> a0) { func_001D0E00(a0.cast<UnkStruct_001D0E00>()); }
 static const bool b3reg_0_001D0E00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D0E00 *) -> decltype(func_001D0E00(std::declval<UnkStruct_001D0E00 *>()))>(&func_001D0E00)), 0x001D0E00u);   // native2: callback address
+void b3direct_001D0E00(const void* a0_d) { b3host::hp a0{a0_d}; func_001D0E00(a0.cast<UnkStruct_001D0E00>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PhysicsManager::StopRaceCarBodyPartsCrashing(int p0) -> decltype(StopRaceCarBodyPartsCrashing(p0)) { return b3host::call_guest<decltype(StopRaceCarBodyPartsCrashing(p0))>(0x001B2A40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi
-inline auto UnkStruct_00154A30_5::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_this<decltype(vfunc_B8())>(this, offsetof(UnkStruct_00154A30_5, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8
+inline auto CB3PhysicsManager::StopRaceCarBodyPartsCrashing(int p0) -> decltype(StopRaceCarBodyPartsCrashing(p0)) { return b3host::guest_fn<decltype(StopRaceCarBodyPartsCrashing(p0))(decltype(this), decltype(p0)), 0x001B2A40u>::call(this, p0); }   // StopRaceCarBodyPartsCrashing__17CB3PhysicsManagerFi
+inline auto UnkStruct_00154A30_5::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_direct<decltype(vfunc_B8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_00154A30_5, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8

@@ -3,6 +3,7 @@
 
 #include "../../sdk/include/b3mod_api.h"
 #include "b3host/host.h"
+#include "b3host/fiber_tls.h"   // fibersd
 
 // Lua is compiled as C++ (script_lua.cpp): its headers without lua.hpp's extern "C"
 #include "../third_party/lua-5.4.9/src/lua.h"
@@ -10,6 +11,7 @@
 #include "../third_party/lua-5.4.9/src/lualib.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -20,11 +22,30 @@
 #include <system_error>
 #include <vector>
 
+bool b3_script_c_tick();
+bool b3_script_c_weigh(std::size_t n);
+
 namespace b3native {
 
 namespace {
 class ScriptMod;
 thread_local ScriptMod* g_running = nullptr;   // the script whose state runs now on this thread (its outermost entry)
+// fibersd: the guest thread's when guest threads are fibers (b3host/fiber_tls.h)
+[[maybe_unused]] const bool g_running_slot = b3host::fiber_tls::add(
+    {"script_running", sizeof(ScriptMod*), [](void* s) { *static_cast<ScriptMod**>(s) = nullptr; },
+     [](void* s) { std::swap(g_running, *static_cast<ScriptMod**>(s)); }, nullptr});
+// modsec: which guest thread runs now, as a number (0: not asked yet). A script's state is entered by one guest thread at
+// a time: the game's code a script calls (b3.call, call:next) can block and let another guest thread run, and that
+// thread's entry into the same state would sit on top of the first one's frames from another stack (ScriptMod::protect)
+thread_local std::uint64_t g_thread = 0;
+std::atomic<std::uint64_t> g_threads{0};
+[[maybe_unused]] const bool g_thread_slot = b3host::fiber_tls::add(
+    {"script_thread", sizeof(std::uint64_t), [](void* s) { *static_cast<std::uint64_t*>(s) = 0; },
+     [](void* s) { std::swap(g_thread, *static_cast<std::uint64_t*>(s)); }, nullptr});
+std::uint64_t thread_token() {
+    if (!g_thread) g_thread = ++g_threads;
+    return g_thread;
+}
 }  // namespace
 }  // namespace b3native
 
@@ -129,6 +150,7 @@ public:
     std::chrono::steady_clock::time_point t0_{};
     bool timed_out_ = false;
     unsigned ticks_ = 0;
+    std::size_t weigh_ = 0;   // bytes compared by the string library since the clock was last looked at
     std::int64_t time_limit() const {
         const std::int64_t per = std::int64_t(cfg_.time_limit_ms) * 1000000;
         return limit_ > cfg_.budget ? per * std::int64_t(kScriptLoadTimeFactor) : per;
@@ -160,6 +182,15 @@ public:
     // game once the state has unwound, as if no script had been there
     std::exception_ptr fatal_;
     std::string fatal_what_;
+    // modsec: any other exception out of the game's code (a guest thread unwound, the end of the play, an error the host
+    // raises) goes the same way, through the script's own pcalls too, but the script is not stopped for it (only
+    // HostError stops it, fatal_kills_): its entry unwinds without running any more of its code, and the game sees the
+    // exception as if no script had been there
+    bool fatal_kills_ = false;
+    void keep_foreign(std::exception_ptr e);
+    std::uint64_t owner_ = 0;   // the guest thread (thread_token) whose entry is running while depth_ > 0
+    // review: entries refused because another guest thread is inside (the log at the 1st, 10th, 100th ... and at the end)
+    std::uint64_t busy_refused_ = 0, busy_first_vb_ = 0;
     std::string warn_;
     std::vector<std::string> wants_;   // the event lists with a handler (no Lua call to find out)
 
@@ -269,6 +300,14 @@ void* lua_alloc(void* ud, void* ptr, std::size_t osize, std::size_t nsize) {
 // pcall in the script can keep it running
 void count_hook(lua_State* L, lua_Debug*) {
     ScriptMod& m = self_of(L);
+    if (m.fatal_ && !m.fatal_kills_) {   // an exception from the game's code unwinding through the state
+        lua_sethook(L, &count_hook, LUA_MASKCOUNT, 1);
+        luaL_error(L, "the game's code it called was ended");
+    }
+    if (!m.over_ && !m.dead_ && lua_gethookcount(L) == 1) {   // after such an unwind: the usual period again
+        lua_sethook(L, &count_hook, LUA_MASKCOUNT, kStep);
+        return;
+    }
     if (!m.over_) {
         m.used_ += kStep;
         if (m.used_ <= m.limit_ && !m.dead_ && !(g_running == &m && m.past_time())) return;
@@ -288,24 +327,40 @@ void warn_fn(void* ud, const char* msg, int tocont) {
     }
 }
 
-// the game's code called from a binding (b3.call, call:next): a HostError there is kept for protect() and the script
-// stopped; nothing the script runs after it (a pcall's handler, the next instruction) gets past the count hook
-// a HostError met in a binding: kept (the first one), the script stopped; raised in the state as an error nothing in the
-// script gets past (the count hook raises again at every instruction)
-[[noreturn]] void host_fatal(lua_State* L, ScriptMod& m, const b3host::HostError& e) {
-    if (!m.fatal_) {
-        m.fatal_ = std::make_exception_ptr(e);
-        m.fatal_what_ = e.what();
+// modsec: an exception from the host met in the state (from the game's code, or anything else that is not a Lua error):
+// kept (the first one) for the outermost entry to throw on. A HostError stops the script for good; any other only ends
+// this entry (a guest thread being unwound, the end of the play).
+void ScriptMod::keep_foreign(std::exception_ptr e) {
+    if (fatal_) return;
+    fatal_ = e;
+    try {
+        std::rethrow_exception(e);
+    } catch (const b3host::HostError& h) {
+        fatal_what_ = h.what();
+        fatal_kills_ = true;
+    } catch (const std::exception& x) {
+        fatal_what_ = x.what();
+    } catch (...) {
+        fatal_what_ = "the game's thread was ended";
     }
-    m.dead_ = true;
+    if (fatal_kills_) dead_ = true;
+}
+// nothing in the script gets past it: the count hook raises again at every instruction, and every binding refuses
+[[noreturn]] void raise_kept(lua_State* L, ScriptMod& m) {
     lua_sethook(L, &count_hook, LUA_MASKCOUNT, 1);
-    luaL_error(L, "the game's code stopped with a fatal error");
+    if (m.L_ && m.L_ != L) lua_sethook(m.L_, &count_hook, LUA_MASKCOUNT, 1);   // (a coroutine's resumer too)
+    luaL_error(L, m.fatal_kills_ ? "the game's code stopped with a fatal error" : "the game's code it called was ended");
     std::abort();   // (luaL_error does not return)
 }
+// a HostError met in a binding (a guest read, a view, a draw ...): the game's, never a Lua error a pcall could catch
+[[noreturn]] void host_fatal(lua_State* L, ScriptMod& m, const b3host::HostError&) {
+    m.keep_foreign(std::current_exception());
+    raise_kept(L, m);
+}
+// the game's code called from a binding (b3.call, call:next): whatever it throws is kept for protect() (keep_foreign)
 template <class G>
 void game_code(lua_State* L, ScriptMod& m, G&& g) {
     bool hit = false;
-    std::string what;
     struct Pause {   // the game's own time is not the script's
         ScriptMod& m;
         explicit Pause(ScriptMod& s) : m(s) { m.clock_out(); }
@@ -314,33 +369,52 @@ void game_code(lua_State* L, ScriptMod& m, G&& g) {
     try {
         Pause p(m);
         g();
-    } catch (const b3host::HostError& e) {
-        if (!m.fatal_) {
-            m.fatal_ = std::current_exception();
-            m.fatal_what_ = e.what();
-        }
+    } catch (...) {
+        m.keep_foreign(std::current_exception());
         hit = true;
     }
-    if (!hit) return;
-    m.dead_ = true;
-    lua_sethook(L, &count_hook, LUA_MASKCOUNT, 1);
-    luaL_error(L, "the game's code stopped with a fatal error");
+    if (hit) raise_kept(L, m);
 }
-// every C function a script can call: a HostError inside it (a guest read, a view, a draw ...) is the game's, never a
-// Lua error a pcall could catch. Lua's own errors (thrown through C++ here) pass untouched.
+// every C function a script can call: a HostError inside it is the game's (host_fatal). Any other exception of the
+// binding's own (no memory for a string) is an error in the script; Lua's own errors (thrown through C++ here) pass
+// untouched. Once an exception is unwinding through the state, or the script was stopped, no binding runs.
+// review: a binding that calls the game's code must do it inside game_code(), never here. PlayEnd, VBlankLimit and
+// NativeExit (the end of the play) are std::runtime_errors too: caught below they would become an error in the script.
 template <lua_CFunction F>
 int guarded(lua_State* L) {
+    ScriptMod& m = self_of(L);
+    if (m.fatal_) raise_kept(L, m);
+    if (m.dead_) return luaL_error(L, "the script was stopped");
+    // past its time limit inside the C library (a search that gave up as not found): nothing more of it reaches the game
+    if (m.timed_out_) return luaL_error(L, "the script ran past its time limit");
+    char what[200] = {};
     try {
         return F(L);
     } catch (const b3host::HostError& e) {
-        host_fatal(L, self_of(L), e);
+        host_fatal(L, m, e);
+    } catch (const std::exception& e) {
+        std::snprintf(what, sizeof what, "%s", e.what());
     }
+    return luaL_error(L, "a b3 function failed: %s", what);
 }
 
 template <class F>
 bool ScriptMod::protect(F&& f) {
     lua_State* L = L_;
     if (!L || dead_ || !lua_checkstack(L, 16)) return false;
+    // modsec: one guest thread in the state at a time. Another one's entry while it is in (it called the game's code,
+    // which blocked) is refused: a hook then runs the game's call as without the mod, a callback is skipped
+    const std::uint64_t me = thread_token();
+    if (depth_ > 0 && owner_ != me) {
+        if (busy_refused_++ == 0) busy_first_vb_ = vblank();
+        const std::uint64_t n = busy_refused_;
+        if (n == 1 || n == 10 || n == 100 || n == 1000 || n % 10000 == 0)
+            log(B3MOD_LOG_WARN, std::to_string(n) + (n == 1 ? " hook or callback" : " hooks or callbacks") +
+                                    " reached on another game thread while the script was inside the game's code (from VBlank " +
+                                    std::to_string(busy_first_vb_) + "): they ran without the script");
+        return false;
+    }
+    owner_ = me;
     struct Box {
         std::remove_reference_t<F>* f;
     } box{&f};
@@ -368,18 +442,26 @@ bool ScriptMod::protect(F&& f) {
     ++depth_;
     const int rc = lua_pcall(L, 1, 0, top + 1);
     --depth_;
-    if (rc != LUA_OK) {
+    // (rc LUA_OK with fatal_ or over_: the script's pcall caught the error and handed it back in a tail call, `return
+    // pcall(...)`, with no instruction after it for the count hook)
+    if (rc != LUA_OK || fatal_ || over_) {
         std::size_t n = 0;
-        const char* s = lua_tolstring(L, -1, &n);
-        const std::string msg = s ? std::string(s, n) : std::string("(an error that is not a string)");
+        const char* s = rc != LUA_OK ? lua_tolstring(L, -1, &n) : nullptr;
+        const std::string msg = s ? std::string(s, n) : std::string(rc != LUA_OK ? "(an error that is not a string)" : "");
         lua_settop(L, top);
-        if (fatal_) {   // the game's own fatal error, through the script: on to the game (the outermost entry closes the state)
+        if (fatal_) {   // the game's own exception, through the script: on to the game
             const std::exception_ptr e = fatal_;
-            if (depth_ == 0) {
-                dead_ = false;   // (so stop() logs it)
-                stop(rc, "");
+            if (depth_ == 0) {   // the outermost entry: a fatal error closes the state; any other only ended this entry
+                if (fatal_kills_) {
+                    dead_ = false;   // (so stop() logs it)
+                    stop(rc, "");
+                    close();
+                } else {
+                    log(B3MOD_LOG_INFO, "the game's code it called was ended (" + fatal_what_ + "): the script's call ended there");
+                }
                 fatal_ = nullptr;
-                close();
+                fatal_what_.clear();
+                fatal_kills_ = false;
             }
             std::rethrow_exception(e);
         }
@@ -1074,7 +1156,20 @@ int l_require(lua_State* L) {
     return 1;
 }
 // load(chunk [, chunkname [, mode [, env]]]): text only (a precompiled chunk can break the interpreter)
+// modsec: a reader function for load() that is a C function (load(collectgarbage) reads "0" for ever) runs no Lua
+// instruction: each read asks whether the script is past its time limit
+int l_load_reader(lua_State* L) {
+    if (b3_script_c_tick()) return luaL_error(L, "the script ran past its time limit");
+    lua_pushvalue(L, lua_upvalueindex(1));
+    lua_call(L, 0, 1);
+    return 1;
+}
 int l_load(lua_State* L) {
+    if (lua_type(L, 1) == LUA_TFUNCTION) {
+        lua_pushvalue(L, 1);
+        lua_pushcclosure(L, &guarded<l_load_reader>, 1);
+        lua_replace(L, 1);
+    }
     const int n = lua_gettop(L);
     lua_pushvalue(L, lua_upvalueindex(1));
     lua_pushvalue(L, 1);
@@ -1101,6 +1196,21 @@ int l_rep(lua_State* L) {
         char b[96];
         std::snprintf(b, sizeof b, "string.rep: a result of %.0Lf bytes is more than the script's memory", total);
         return luaL_error(L, "%s", b);
+    }
+    lua_pushvalue(L, lua_upvalueindex(1));
+    lua_insert(L, 1);
+    lua_call(L, lua_gettop(L) - 1, 1);
+    return 1;
+}
+// modsec: setmetatable without __gc. Lua runs a finalizer with every hook off (lgc.c GCTM), so the instruction budget
+// would never stop one that does not end, nor would lua_close. A table only gets a finalizer when its metatable has
+// __gc at setmetatable (lgc.c luaC_checkfinalizer), so one set later is never called.
+int l_setmetatable(lua_State* L) {
+    if (lua_type(L, 2) == LUA_TTABLE) {
+        lua_pushliteral(L, "__gc");
+        const bool gc = lua_rawget(L, 2) != LUA_TNIL;
+        lua_pop(L, 1);
+        if (gc) return luaL_error(L, "setmetatable: a metatable with __gc (finalizers are not available to scripts)");
     }
     lua_pushvalue(L, lua_upvalueindex(1));
     lua_insert(L, 1);
@@ -1213,6 +1323,9 @@ void setup(lua_State* L) {
     lua_getglobal(L, "load");
     lua_pushcclosure(L, &guarded<l_load>, 1);
     lua_setglobal(L, "load");
+    lua_getglobal(L, "setmetatable");
+    lua_pushcclosure(L, &guarded<l_setmetatable>, 1);
+    lua_setglobal(L, "setmetatable");
     lua_pushcfunction(L, &guarded<l_require>);
     lua_setglobal(L, "require");
     lua_pushcfunction(L, &guarded<l_log>);
@@ -1475,7 +1588,7 @@ void ScriptMod::on_vblank() {
     if (cfg_.developer && vb >= next_look_) {   // hot reload: a look at the script folder every reload_every VBlanks
         next_look_ = vb + std::max(1u, cfg_.reload_every);
         const std::uint64_t s = signature();
-        if (s != sig_) {
+        if (s != sig_ && depth_ == 0) {   // (never while an entry is inside the game's code: its frames are in the state)
             sig_ = s;
             reload();
         }
@@ -1521,6 +1634,8 @@ void ScriptMod::on_frame() {
 }
 
 void ScriptMod::on_shutdown() {
+    if (busy_refused_)
+        log(B3MOD_LOG_INFO, "in all " + std::to_string(busy_refused_) + " hooks or callbacks ran without the script (another game thread was inside it)");
     if (!dead_ && L_) {
         used_ = 0;
     time_used_ = 0;
@@ -1536,6 +1651,26 @@ void ScriptMod::on_shutdown() {
 std::shared_ptr<CodeMods::Builtin> make_script_mod(const ScriptConfig& c) { return std::make_shared<ScriptMod>(c); }
 
 }  // namespace b3native
+
+// script_lua.cpp's try/catch: an exception that is not a Lua error, met in a script's state (ScriptMod::keep_foreign)
+void b3_script_foreign(lua_State* L) {
+    b3native::ScriptMod& m = b3native::self_of(L);
+    m.keep_foreign(std::current_exception());
+    lua_sethook(L, &b3native::count_hook, LUA_MASKCOUNT, 1);
+    if (m.L_ && m.L_ != L) lua_sethook(m.L_, &b3native::count_hook, LUA_MASKCOUNT, 1);
+}
+
+// script_lua.cpp's string library, at each memcmp (n bytes): true once the running script is past its time limit (the
+// clock looked at after every MB compared, or every 16384 calls)
+bool b3_script_c_weigh(std::size_t n) {
+    b3native::ScriptMod* m = b3native::g_running;
+    if (!m) return false;
+    if (m->timed_out_) return true;
+    m->weigh_ += n + 64;
+    if (m->weigh_ < (std::size_t(1) << 20)) return false;
+    m->weigh_ = 0;
+    return m->past_time();
+}
 
 // script_lua.cpp's pattern matcher, at each step: true once the running script is past its time limit (the matcher then
 // raises "pattern too complex" in that script's state; the count hook stops the script)

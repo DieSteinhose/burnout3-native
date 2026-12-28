@@ -25,6 +25,7 @@
 #include <SDL3/SDL_main.h>
 #endif
 
+#include "takedowncam.h"   // takedowncam
 #include "b3live/inproc.h"
 #include "b3gfx/perf.h"
 #include "nativeaudio.h"   // play1
@@ -209,7 +210,7 @@ B3R_EXPORT int b3r_series_shoulders() {
 // word comes from the file the renderer will load, by its rule (main.cpp: --settings, else a window run's user
 // pc_settings.ini), with an older install's CUSTOM / BETA resolved by their folders as main.cpp does.
 namespace {
-// Resolved once, when the renderer's arguments are known (b3r_open), then read without a lock or a copy (Fable: with no
+// Resolved once, when the renderer's arguments are known (b3r_open), then read without a lock or a copy (review: with no
 // settings file -- offscreen runs without --settings, a window run without a user folder -- the page never loads, and
 // every getter comes here for the whole run)
 std::atomic<bool> g_early_ready{false};
@@ -245,15 +246,25 @@ const b3settings::Settings& early_settings() {
 }  // namespace
 // Every getter below that reads the PC settings: the page's once it has loaded them, else the file's (the start: the
 // extras word, RACE REPLAY's and RECORD REPLAYS' hooks, the first VBlanks' START AT, IDLE PAUSE, units ...)
-const b3settings::Settings& settings_now() {
+// readfix2 [1]: the game's thread reads a snapshot the page published (PcPage::settings_snapshot), kept alive by the
+// pointer while it reads -- never the page's own settings the render thread edits, nor its safe copy
+std::shared_ptr<const b3settings::Settings> settings_now() {
     auto& page = b3replay::PcPage::instance();
-    return page.loaded() ? page.settings() : early_settings();
+    if (page.loaded())
+        if (auto snap = page.settings_snapshot()) return snap;
+    static const std::shared_ptr<const b3settings::Settings> early(&early_settings(), [](const b3settings::Settings*) {});
+    return early;
 }
-B3R_EXPORT int b3r_extras() { return int(b3settings::extras_bits(settings_now())); }
-B3R_EXPORT int b3r_car_stats() { return settings_now().car_stats != 0 ? 1 : 0; }
-B3R_EXPORT int b3r_turn_signals() { return settings_now().turn_signals != 0 ? 1 : 0; }
-B3R_EXPORT int b3r_headlight_damage() { return settings_now().headlight_damage != 0 ? 1 : 0; }   // gh37
-B3R_EXPORT int b3r_road_rage_parts() { return settings_now().road_rage_parts != 0 ? 1 : 0; }
+B3R_EXPORT int b3r_extras() { return int(b3settings::extras_bits(*settings_now())); }
+B3R_EXPORT int b3r_car_stats() { return settings_now()->car_stats != 0 ? 1 : 0; }
+B3R_EXPORT int b3r_turn_signals() { return settings_now()->turn_signals != 0 ? 1 : 0; }
+B3R_EXPORT int b3r_headlight_damage() { return settings_now()->headlight_damage != 0 ? 1 : 0; }   // gh37
+B3R_EXPORT int b3r_takedown_camera() { return b3replay::TakedownCam::instance().level(); }   // takedowncam (the row; $B3_TAKEDOWN_CAMERA wins)
+B3R_EXPORT int b3r_road_rage_parts() { return settings_now()->road_rage_parts != 0 ? 1 : 0; }
+B3R_EXPORT int b3r_nemesis() { return settings_now()->nemesis ? 1 : 0; }   // nemesis (tools/native/nemesis.h)
+B3R_EXPORT int b3r_ach_popups() { return settings_now()->achievement_popups ? 1 : 0; }   // records5 (tools/native/achievements.h)
+B3R_EXPORT int b3r_track_showroom() { return settings_now()->track_showroom ? 1 : 0; }   // trackroom (native_play's 'HTS1')
+B3R_EXPORT int b3r_extra_particles() { return settings_now()->extra_particles ? 1 : 0; }   // extraparticles (extra_explosions.h)
 // rumble1: the game's motors on the pad in `port` (0 / 1) for this VBlank: small 0 / 1, large 0-255
 B3R_EXPORT void b3r_rumble(int port, int small, int large) {
     b3replay::NativePad::instance().set_motors(port, static_cast<std::uint8_t>(small != 0), static_cast<std::uint8_t>(std::clamp(large, 0, 255)));
@@ -265,6 +276,13 @@ B3R_EXPORT void b3r_pad_context(int driving) { b3replay::NativePad::instance().s
 // todrace (tools/native/race_time.h): a track page is up (each VBlank), and the TIME OF DAY presses taken
 // there since the last call
 B3R_EXPORT void b3r_race_time_page(int up) { b3replay::NativePad::instance().set_race_time_page(up != 0); }
+B3R_EXPORT void b3r_room_keys(int mode) { b3replay::NativePad::instance().set_room_keys(mode); }   // online waiting room
+B3R_EXPORT int b3r_results_esc() { return b3replay::NativePad::instance().take_results_esc(); }   // [menus hook] RESULTS' Esc
+B3R_EXPORT int b3r_results_t() { return b3replay::NativePad::instance().take_results_t(); }       // [menus hook] RESULTS' T (the chat)
+B3R_EXPORT int b3r_room_space() { return b3replay::NativePad::instance().take_room_space(); }    // [menus hook] the host's Space in the ROOM
+B3R_EXPORT int b3r_room_t() { return b3replay::NativePad::instance().take_room_t(); }            // [menus hook] the keyboard's T in the ROOM
+B3R_EXPORT int b3r_room_esc() { return b3replay::NativePad::instance().take_room_esc(); }        // roominput: the keyboard's Esc in the ROOM
+B3R_EXPORT int b3r_results_pad_chat() { return b3replay::NativePad::instance().take_results_pad_chat(); }   // [menus hook] a pad's R1 on RESULTS
 B3R_EXPORT int b3r_race_time_presses() { return b3replay::NativePad::instance().take_race_time_presses(); }
 // paintsel (tools/native/paint_select.h): SELECT CAR takes input for `player` (0 / 1; -1: not up), each VBlank; and the
 // game's own colour changed there for `player` (that player's CAR PAINT goes back to Game: PcPage::paint_game)
@@ -279,14 +297,29 @@ B3R_EXPORT int b3r_paint_presses() { return b3replay::NativePad::instance().take
 B3R_EXPORT int b3r_shift_presses(int up) { return b3replay::NativePad::instance().take_shift_presses(up != 0); }
 // party1 (tools/native/party_modes.h): PARTY MODES' buttons since the last call (NativePad::take_party_keys)
 B3R_EXPORT int b3r_party_keys() { return b3replay::NativePad::instance().take_party_keys(); }
-// replayview: REPLAY presses since the last call; RACE REPLAY (GAME > MODES; $B3_REPLAYS=0 / 1 wins)
+// replayview: REPLAY presses since the last call; RACE REPLAY (EXTRAS > REPLAYS; $B3_REPLAYS=0 / 1 wins)
 B3R_EXPORT int b3r_replay_presses() { return b3replay::NativePad::instance().take_replay_presses(); }
+B3R_EXPORT int b3r_records_presses() { return b3replay::NativePad::instance().take_records_presses(); }   // records3
 B3R_EXPORT void b3r_set_replay_showing(int on) { b3replay::NativePad::instance().set_replay_showing(on != 0); }   // replaycams
 B3R_EXPORT int b3r_replays() {
     if (const char* e = std::getenv("B3_REPLAYS"); e && (e[0] == '0' || e[0] == '1') && !e[1]) return e[0] - '0';
-    return settings_now().replays ? 1 : 0;
+    return settings_now()->replays ? 1 : 0;
 }
 B3R_EXPORT int b3r_paint_toggle(int player) { return b3replay::PcPage::instance().paint_toggle(player); }
+// online3: the ONLINE page's popups (pcpage.h host_panel_*): opened / rows again / events taken (into `out`, `n` bytes:
+// the length, -1 when it does not fit) / closed
+B3R_EXPORT int b3r_host_panel_open(const char* spec) { return b3replay::PcPage::instance().host_panel_open(spec ? spec : ""); }
+B3R_EXPORT void b3r_host_panel_rows(const char* spec) { b3replay::PcPage::instance().host_panel_rows(spec ? spec : ""); }
+B3R_EXPORT int b3r_host_panel_take(char* out, int n) {
+    const std::string e = b3replay::PcPage::instance().host_panel_take();
+    if (!out || n <= 0 || static_cast<int>(e.size()) >= n) return e.empty() ? 0 : -1;
+    std::memcpy(out, e.c_str(), e.size() + 1);
+    return static_cast<int>(e.size());
+}
+B3R_EXPORT void b3r_host_panel_close() { b3replay::PcPage::instance().host_panel_close(); }
+B3R_EXPORT void b3r_host_panel_base(const char* spec) { b3replay::PcPage::instance().host_panel_base(spec ? spec : ""); }   // online redesign
+B3R_EXPORT void b3r_old_page(int on) { b3replay::PcPage::instance().set_old_page(on != 0); }   // §9 phase A
+B3R_EXPORT void b3r_host_panel_overlay(const char* spec) { b3replay::PcPage::instance().host_panel_overlay(spec ? spec : ""); }   // the ROOM
 // play1: the native game's sound -- one VBlank's frames (48 kHz s16 stereo, L R interleaved) from native_play's
 // AudioSink; played when b3replay runs with --native-audio and a device opened, else counted and dropped.
 // stutter: the output queue's dry runs so far (native_play logs each with its VBlank)
@@ -322,73 +355,124 @@ B3R_EXPORT int b3r_settings_active() {
 B3R_EXPORT void b3r_set_tune_hooks(const B3TuneHooks* hooks) { b3replay::TuneConsole::instance().set_hooks(hooks); }
 // photo mode (photomode.h): native_play says when the race's pause menu is up (1) or gone (0); photo mode can be entered
 // only then, and ends with it
+// runlogflake: native_play's run log drain (crash_report.h g_crash_flush), for this library's own uncaught-exception
+// report (Windows: its own C++ runtime, include/b3report/uncaught.h) -- the report reaches the log before the end
+B3R_EXPORT void b3r_set_crash_flush(void (*flush)()) { b3port::set_uncaught_flush(flush); }
 B3R_EXPORT void b3r_set_paused(int on) { b3replay::PhotoMode::instance().set_game_paused(on != 0); }
 // photorow1 (tools/native/pc_menu.h): the pause menu's PHOTO MODE row. PC SETTINGS > GAME > INTERFACE > PHOTO MODE IN PAUSE MENU
 // (1, default: the row is there), and the row's Confirm: photo mode on as with P (1: entered)
 // options3 (tools/native/game_mods.h): the rows that change what the game does on screen, as a mask (bit 0 CRASH CAMERA
 // Off); $B3_CRASH_CAMERA=0|1 wins (tests)
 B3R_EXPORT int b3r_game_mods() {
-    const auto& s = settings_now();   // (bit 0 not used: CRASH CAMERA is drawn only, crashhold.h)
+    const auto snap = settings_now();
+    const auto& s = *snap;   // (bit 0 not used: CRASH CAMERA is drawn only, crashhold.h)
     int deform = std::clamp(s.deformation, 0, 4);   // options3: DEFORMATION (bits 1-3; tools/native/game_mods.h)
     if (const char* e = std::getenv("B3_DEFORMATION"); e && e[0] >= '0' && e[0] <= '4' && !e[1]) deform = e[0] - '0';
     return deform << 1;
 }
-B3R_EXPORT int b3r_photo_row() { return settings_now().photo_row ? 1 : 0; }
+B3R_EXPORT int b3r_photo_row() { return settings_now()->photo_row ? 1 : 0; }
 // settingsback (tools/native/settings_back.h): SETTINGS BACK BUTTON, 1 Keep changes, 0 Cancel (the game's)
-B3R_EXPORT int b3r_settings_back() { return settings_now().settings_back_keeps ? 1 : 0; }
+B3R_EXPORT int b3r_settings_back() { return settings_now()->settings_back_keeps ? 1 : 0; }
 B3R_EXPORT int b3r_photo_enter() { return b3replay::PhotoMode::instance().request_enter("pause menu") ? 1 : 0; }
 // mac5: the date format the game should write (b3settings::Settings::date_format; tools/native/date_format.h)
-B3R_EXPORT int b3r_date_format() { return settings_now().date_format; }
+B3R_EXPORT int b3r_date_format() { return settings_now()->date_format; }
 // units1: the speed units the game should show (b3settings::Settings::speed_units; tools/native/speed_units.h)
-B3R_EXPORT int b3r_speed_units() { return settings_now().speed_units; }
+B3R_EXPORT int b3r_speed_units() { return settings_now()->speed_units; }
 // gamemods1: START AT (tools/native/boot_boost.h), IDLE PAUSE and END VERY LONG EVENTS (tools/native/game_limits.h)
-B3R_EXPORT int b3r_boot_to() { return settings_now().boot_to; }
-B3R_EXPORT int b3r_idle_pause() { return settings_now().idle_pause ? 1 : 0; }
-B3R_EXPORT int b3r_long_event_end() { return settings_now().long_event_end ? 1 : 0; }
+B3R_EXPORT int b3r_boot_to() { return settings_now()->boot_to; }
+B3R_EXPORT int b3r_idle_pause() { return settings_now()->idle_pause ? 1 : 0; }
+B3R_EXPORT int b3r_long_event_end() { return settings_now()->long_event_end ? 1 : 0; }
 // splitmusic: SPLIT SCREEN MUSIC (bit 0) and INTRO MUSIC (bit 1) (tools/native/split_music.h), read at each of the
 // radio's race and intro updates
-B3R_EXPORT int b3r_split_music() { const auto& s = settings_now(); return (s.split_music ? 1 : 0) | (s.intro_music ? 2 : 0); }
+B3R_EXPORT int b3r_split_music() { const auto s = settings_now(); return (s->split_music ? 1 : 0) | (s->intro_music ? 2 : 0); }
 // hudmods: TAKEDOWN STREAK PITCH (b3settings::Settings::takedown_pitch; tools/native/takedown_pitch.h), read at each takedown
-B3R_EXPORT int b3r_takedown_pitch() { return settings_now().takedown_pitch; }
+B3R_EXPORT int b3r_takedown_pitch() { return settings_now()->takedown_pitch; }
+B3R_EXPORT int b3r_boost_music() { return settings_now()->boost_music ? 1 : 0; }   // boostmusic (native_play: BOOST MUSIC)
+// issues #42 / #20 (tools/native/dj_modes.h): DJ IN SINGLE EVENT, DJ TALKS' timing (0 Any time, 1 Between songs); the
+// game's own DJ option to the page (1 on, 0 off) and the page's request to change it (-1 none, 0 off, 1 on: taken once)
+B3R_EXPORT int b3r_dj_single_event() { return settings_now()->dj_single_event ? 1 : 0; }
+B3R_EXPORT int b3r_dj_timing() { return settings_now()->dj_timing == 1 ? 1 : 0; }
+B3R_EXPORT void b3r_game_dj(int on) { b3replay::PcPage::instance().set_game_dj(on); }
+B3R_EXPORT int b3r_dj_request() { return b3replay::PcPage::instance().take_dj_request(); }
 // replay1: PC SETTINGS > GAME > MODES > RECORD REPLAYS (native_play reads it once, at the start: src/native/replay_file.h)
-B3R_EXPORT int b3r_record_replays() { return settings_now().record_replays; }
+B3R_EXPORT int b3r_record_replays() { return settings_now()->record_replays; }
 // fastload1 (tools/native/fast_load.h): PC SETTINGS > GAME > STARTING AND LOADING > FAST LOADING (b3settings::Settings::fast_loading), read
 // by native_play each VBlank; and native_play's word that a load runs unpaced (1) or is over (0): the display then
 // shows the newest frame (fastforward.h)
 // raceopts (tools/native/race_options.h): PC SETTINGS > TIME OF DAY (1 Night), the SELECT OPTIONS row's "(Default)"
-B3R_EXPORT int b3r_night_setting() { return settings_now().time_of_day == 1 ? 1 : 0; }
+B3R_EXPORT int b3r_night_setting() { return settings_now()->time_of_day == 1 ? 1 : 0; }
 // weather (race_options.h): PC SETTINGS > WEATHER (1 Rain), CONDITIONS' "(Default)"
-B3R_EXPORT int b3r_weather_setting() { return settings_now().weather == 1 ? 1 : 0; }
+B3R_EXPORT int b3r_weather_setting() { return settings_now()->weather == 1 ? 1 : 0; }
+// chooserivals: RIVALS' CARS Chosen's slot (1..7): its car + 1 in the low byte (0 Random), its paint + 1 in the next (0 the game's)
+// chooserivals: the profile's unlocked cars (native_play: a byte a car of the race vehicle list) for the RIVAL rows
+B3R_EXPORT void b3r_rival_unlocked(const unsigned char* bytes, int n) {
+    if (bytes) b3replay::PcPage::instance().set_car_unlocked(bytes, n);
+}
+// unlockall (tools/native/unlock_all.h): EXTRAS > PROGRESS > UNLOCK EVERYTHING, asked by native_play each 60 VBlanks
+B3R_EXPORT int b3r_unlock_everything() { return settings_now()->unlock_everything ? 1 : 0; }
+B3R_EXPORT int b3r_rival_choice(int slot) {
+    const auto snap = settings_now();
+    const b3settings::Settings& s = *snap;
+    const int paint = s.rival_paint_of(slot);   // eightcol: 7 and 8 only with EIGHT COLOURS on (else the game's)
+    return (s.rival_car_of(slot) + 1) | ((paint >= 0 && paint < (s.eight_colours ? 8 : 6) ? paint : -1) + 1) << 8;
+}
+// wtcolours: EXTRAS > WORLD TOUR's RIVAL COLOURS IN WORLD TOUR (0 Game, 1 Chosen, 2 Rainbow) | EIGHT COLOURS << 8, read at
+// each World Tour event's build (tools/native/wt_rival_colours.h)
+B3R_EXPORT int b3r_wt_rival_colours() {
+    const auto snap = settings_now();
+    const b3settings::Settings& s = *snap;
+    return std::clamp(s.world_tour_rival_colours, 0, 2) | (s.eight_colours ? 1 << 8 : 0);
+}
 // weather: the game's EFFECTS volume (0..100), read by native_play from the game's settings bytes; the rain's sound follows it
 B3R_EXPORT void b3r_effects_volume(int pct) { b3replay::NativeAudio::instance().set_effects_volume(float(std::clamp(pct, 0, 100)) / 100.0f); }
 // gameopts (tools/native/game_option_rules.h's word): PC SETTINGS > GAME > GAMEPLAY, bit 0 MIRROR MODE, bit 1 CRASHBREAKER IN
 // EVERY MODE, bits 2..3 CRASHBREAKER AFTER (0..3; only with the Crashbreaker on)
 B3R_EXPORT int b3r_game_options() {
-    const auto& s = settings_now();
+    const auto snap = settings_now();
+    const auto& s = *snap;
     // party1: bits 4..11 PARTY MODES (tools/native/game_option_rules.h party_word's layout)
     const auto c3 = [](int v) { return std::clamp(v, 0, 3); };
     return (s.mirror_mode ? 1 : 0) | (s.crashbreaker_all ? 2 | std::clamp(s.crashbreaker_cars, 0, 3) << 2 : 0) | c3(s.party_crazy_ai) << 4 |
            (s.party_tuk_tuks ? 1 << 6 : 0) | c3(s.party_moon_jump) << 7 | (s.party_crash ? 1 << 9 : 0) | (s.party_ai_driver ? 1 << 10 : 0) |
-           (s.party_kamikaze ? 1 << 11 : 0) | (s.crashbreaker_all && s.crashbreaker_full ? 0x1000 : 0);   // gamemods1: Full (bit 12)
+           (s.party_kamikaze ? 1 << 11 : 0) | (s.crashbreaker_all && s.crashbreaker_full ? 0x1000 : 0) |   // gamemods1: Full (bit 12)
+           (s.wreck_contact == 1 ? 1 << 13 : 0) |                                                           // wreckcontact (bit 13)
+           (s.nemesis && s.nemesis_aggression ? 1 << 14 : 0) |   // nemesisagg (bit 14): only with NEMESIS on (else it does nothing)
+           // trafficboom: bit 15 CRASHING MASS, 16..17 TRAFFIC EXPLOSIONS, 18..19 BLAST CATCHES RIVALS (with it on), 20 TIERS
+           (s.crash_mass == 1 ? 1 << 15 : 0) | std::clamp(s.traffic_explosions, 0, 3) << 16 |
+           (s.traffic_explosions > 0 ? std::clamp(s.explosion_rivals, 0, 2) << 18 : 0) | (s.crashbreaker_tiers ? 1 << 20 : 0) |
+           // aiopts (GitHub #26): bit 21 CATCH-UP Off, 22..23 RIVAL AGGRESSION, 24..25 RIVAL FIGHTS, 26..27 TRAFFIC MANNERS
+           (s.ai_catchup == 1 ? 1 << 21 : 0) | std::clamp(s.rival_aggression, 0, 3) << 22 | std::clamp(s.rival_fights, 0, 2) << 24 |
+           std::clamp(s.traffic_manners, 0, 3) << 26;
 }
 // trafficcheck (tools/native/traffic_check.h): PC SETTINGS > GAME > GAMEPLAY > TRAFFIC CHECKING (0 Off, 1 Revenge, 2 Every
 // car), read by native_play when a race starts
-B3R_EXPORT int b3r_traffic_check() { return std::clamp(settings_now().traffic_check, 0, 2); }
+B3R_EXPORT int b3r_traffic_check() { return std::clamp(settings_now()->traffic_check, 0, 2); }
 // wttraffic: EXTRAS > WORLD TOUR's TRAFFIC (the page's order, 0 Off .. 2 Normal .. 5 Extreme) | TRAFFIC CHECK << 8
 B3R_EXPORT int b3r_wt_traffic() {
-    const auto& s = settings_now();
-    return std::clamp(s.world_tour_traffic, 0, 5) | std::clamp(s.world_tour_traffic_check, 0, 2) << 8;
+    const auto snap = settings_now();
+    const auto& s = *snap;
+    return std::clamp(s.world_tour_traffic, 0, 6) | std::clamp(s.world_tour_traffic_check, 0, 2) << 8;
 }
-B3R_EXPORT int b3r_fast_loading() { return settings_now().fast_loading ? 1 : 0; }
+B3R_EXPORT int b3r_fast_loading() { return settings_now()->fast_loading ? 1 : 0; }
 // autosave1 (tools/native/save_screens.h): PC SETTINGS > SAVES > SAVE SCREENS, Hide (1, default) / Show (0)
-B3R_EXPORT int b3r_hide_save_screens() { return settings_now().hide_save_screens ? 1 : 0; }
+B3R_EXPORT int b3r_hide_save_screens() { return settings_now()->hide_save_screens ? 1 : 0; }
 // trafmem: 1 while the offscreen shot runner's hold keeps more than LiveFeed::kHoldWaitBytes of decoded ticks (a shot
 // still pending far behind an unpaced game): native_play holds the game (wall time only) until it clears
 static std::atomic<std::uint32_t> g_game_poll{0};   // trafmem: the newest poll the game has pushed (note_game_poll)
 // (and while the ticks from the hold to the game's newest poll -- pushed, not all decoded yet -- would: the renderer decodes
 // the queue while the game waits, so the decoded ticks alone came over the drop's bound)
 // trafmem: the hold's poll (UINT32_MAX: none): native_play's wait goes on while it moves (the renderer taking shots)
+// [menus hook] (checks: native_play B3NATIVE_SHOTS_ON) a shot `delay` polls after the game's newest
+B3R_EXPORT void b3r_shot_on_moment(unsigned delay) { b3replay::add_moment_shot(g_game_poll.load(std::memory_order_relaxed) + delay); }
+// moments (tools/native/moments.h): a shot of this poll, its time worked out by the game side (--shots-later)
+B3R_EXPORT void b3r_shot_at(unsigned poll) { b3replay::add_moment_shot(poll); }
 B3R_EXPORT unsigned b3r_feed_hold() { return b3replay::feed_hold_poll().load(std::memory_order_acquire); }
+// tuning_check (tuneconsole.h script_due): 1 while the game has pushed the poll of the F9 overlay script's next action
+// and the renderer has not run it yet (native_play holds the game meanwhile, wall time only)
+B3R_EXPORT int b3r_tune_script_wait() {
+    const std::uint32_t due = b3replay::TuneConsole::instance().script_due();
+    return due != 0xFFFFFFFFu && g_game_poll.load(std::memory_order_relaxed) >= due ? 1 : 0;
+}
 B3R_EXPORT int b3r_feed_full() {
     if (b3replay::feed_hold_full().load(std::memory_order_acquire)) return 1;
     return b3replay::LiveFeed::hold_ahead_full(b3replay::feed_hold_poll().load(std::memory_order_acquire),
@@ -409,7 +493,7 @@ B3R_EXPORT int b3r_scene_wait(int max_ms) {
     std::uint64_t empty_at = kNone;   // the loop's epoch when the queue was seen empty
     b3replay::vehicles_preload_open().store(true, std::memory_order_release);   // vpreload (fastforward.h)
     const std::uint32_t asked = b3replay::vehicles_preload_asked().fetch_add(1, std::memory_order_acq_rel) + 1;
-    // scenewait (fastforward.h scene_wait_more; Fable): past `max_ms` only while the scene is actually being made: the route's
+    // scenewait (fastforward.h scene_wait_more; review): past `max_ms` only while the scene is actually being made: the route's
     // decode or GPU half running, the preload running, or the route pending with the render loop going round (its epoch
     // moved in the last 100 ms: the frame between the worker's end and its pickup); never with the window away
     std::uint64_t epoch_seen = b3replay::scene_epoch().load(std::memory_order_acquire);
@@ -438,7 +522,8 @@ B3R_EXPORT int b3r_scene_wait(int max_ms) {
 // 1 custom only, 2 mixed) and the music folder (UTF-8) copied to `folder` (at most n - 1 bytes)
 B3R_EXPORT int b3r_music(char* folder, int n) {
     if (!b3replay::PcPage::instance().loaded()) {   // extrastart: the file's until the renderer has loaded it
-        const b3settings::Settings& s = settings_now();
+        const auto snap = settings_now();
+        const b3settings::Settings& s = *snap;
         if (folder && n > 0) {
             const std::size_t k = std::min(s.music_folder.size(), std::size_t(n - 1));
             std::memcpy(folder, s.music_folder.data(), k);
@@ -448,13 +533,13 @@ B3R_EXPORT int b3r_music(char* folder, int n) {
     }
     return b3replay::PcPage::instance().music(folder, n);
 }
-B3R_EXPORT int b3r_music_volume() { return b3replay::PcPage::instance().loaded() ? b3replay::PcPage::instance().music_volume() : settings_now().custom_music_volume; }   // musicvol1
-B3R_EXPORT int b3r_music_loudness() { return b3replay::PcPage::instance().loaded() ? b3replay::PcPage::instance().music_loudness() : settings_now().custom_music_loudness; }   // musicloud: CUSTOM MUSIC LOUDNESS
-B3R_EXPORT int b3r_sound_output() { return b3replay::PcPage::instance().loaded() ? b3replay::PcPage::instance().sound_output() : settings_now().sound_output; }   // audioq: SOUND OUTPUT (0 Clean, 1 Original)
+B3R_EXPORT int b3r_music_volume() { return b3replay::PcPage::instance().loaded() ? b3replay::PcPage::instance().music_volume() : settings_now()->custom_music_volume; }   // musicvol1
+B3R_EXPORT int b3r_music_loudness() { return b3replay::PcPage::instance().loaded() ? b3replay::PcPage::instance().music_loudness() : settings_now()->custom_music_loudness; }   // musicloud: CUSTOM MUSIC LOUDNESS
+B3R_EXPORT int b3r_sound_output() { return b3replay::PcPage::instance().loaded() ? b3replay::PcPage::instance().sound_output() : settings_now()->sound_output; }   // audioq: SOUND OUTPUT (0 Clean, 1 Original, 2 Enhanced)
 // nowplaying1 (tools/native/now_playing_popup.h): PC SETTINGS > AUDIO > MUSIC > OTHER MUSIC APPS (0 off, 1 show
 // another app's song in the EA TRAX popup), read by native_play each VBlank; and what native_play detects (UTF-8, one
 // line; empty: not reading), shown in that row's description
-B3R_EXPORT int b3r_other_music_apps() { return settings_now().other_music_apps ? 1 : 0; }
+B3R_EXPORT int b3r_other_music_apps() { return settings_now()->other_music_apps ? 1 : 0; }
 B3R_EXPORT void b3r_now_playing(const char* line) { b3replay::PcPage::instance().set_now_playing(line ? line : ""); }
 
 // sdk2b (the code-mod SDK, native_play's src/native/code_mods.h): the code mods' settings rows for PC SETTINGS > MODS
@@ -489,11 +574,14 @@ B3R_EXPORT int b3r_menu_actions(std::uint32_t* out, int max) {
 // 2 up (1 left, 3 right), 3 wheel n steps (> 0 up), as the window's events.
 B3R_EXPORT void b3r_pad_mouse(int kind, float x, float y, int n) { b3replay::NativePad::instance().mouse(kind, x, y, n); }
 // The game's on-screen keyboard is up (1) / down (0): the window's keys type (src/b3replay/nativepad.h set_text_mode).
-B3R_EXPORT void b3r_text_mode(int on) { b3replay::NativePad::instance().set_text_mode(on != 0); }
+B3R_EXPORT void b3r_text_mode(int on) { b3replay::NativePad::instance().set_text_mode(on); }   // (2: the port's own text entry)
 // The typed characters since the last call (ASCII; 8 Backspace, 10 Enter), at most `max`.
 B3R_EXPORT int b3r_text_take(char* out, int max) { return out && max > 0 ? b3replay::NativePad::instance().take_text(out, max) : 0; }
 // Scripted text for tests (native_play --text), as typed in the window.
 B3R_EXPORT void b3r_pad_text(const char* utf8) { b3replay::NativePad::instance().type(utf8); }
+// online: text for the system clipboard (the waiting room's COPY CODE), set on the window's thread at its next frame
+B3R_EXPORT void b3r_set_clipboard(const char* utf8) { if (utf8) b3replay::NativePad::instance().set_clipboard(utf8); }
+B3R_EXPORT void b3r_request_paste() { b3replay::NativePad::instance().request_paste(); }   // online keypad: PASTE
 // 1 once the window was closed (the game should end), or the render thread has ended.
 B3R_EXPORT int b3r_quit_requested() { return (b3replay::NativePad::instance().quit_requested() || g_done) ? 1 : 0; }
 // nofallback1 (native_play's stop path): the game stopped on a function this build has no native code for ("<address>

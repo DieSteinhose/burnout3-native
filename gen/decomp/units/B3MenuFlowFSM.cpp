@@ -33,8 +33,9 @@ using namespace b3gen_B3MenuFlowFSM;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0030ED80(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { Construct__14CB3MenuFlowFSMFPvPC14CGtStateOffsetP8CGtTimer(a0.cast<CGtFSM>(), a1.cast<void>(), a2.cast<const CGtStateOffset>(), a3.cast<CGtTimer>()); }
 static const bool b3reg_0_0030ED80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtFSM *, void*, const CGtStateOffset*, CGtTimer*) -> decltype(Construct__14CB3MenuFlowFSMFPvPC14CGtStateOffsetP8CGtTimer(std::declval<CGtFSM *>(), std::declval<void*>(), std::declval<const CGtStateOffset*>(), std::declval<CGtTimer*>()))>(&Construct__14CB3MenuFlowFSMFPvPC14CGtStateOffsetP8CGtTimer)), 0x0030ED80u);   // native2: callback address
+void b3direct_0030ED80(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; Construct__14CB3MenuFlowFSMFPvPC14CGtStateOffsetP8CGtTimer(a0.cast<CGtFSM>(), a1.cast<void>(), a2.cast<const CGtStateOffset>(), a3.cast<CGtTimer>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtFSM::Construct(void* p0, CGtStateOffset const* p1, CGtTimer* p2) -> decltype(Construct(p0, p1, p2)) { return b3host::call_guest<decltype(Construct(p0, p1, p2))>(0x002177C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer
+inline auto CGtFSM::Construct(void* p0, CGtStateOffset const* p1, CGtTimer* p2) -> decltype(Construct(p0, p1, p2)) { return b3host::guest_fn<decltype(Construct(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x002177C0u>::call(this, p0, p1, p2); }   // Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer

@@ -44,9 +44,10 @@ using namespace b3gen_GtInputDevicePS2DualShock_00216F10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00216F10(b3host::gp<void> self, float a0) { return static_cast<float>(self.cast<b3gen_GtInputDevicePS2DualShock_00216F10::CGtInputDevicePS2DualShock>()->DeadzoneTrigger(ps2f(a0))); }
+float b3direct_00216F10(const void* self_d, float a0) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_GtInputDevicePS2DualShock_00216F10::CGtInputDevicePS2DualShock>()->DeadzoneTrigger(ps2f(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputDevicePS2DualShock_00216F10[] = {
-    B3_NATIVE_ROW("DeadzoneTrigger__26CGtInputDevicePS2DualShockFf", 0x00216F10u, 104u, b3gen_00216F10, matched),
+    B3_NATIVE_ROW_D("DeadzoneTrigger__26CGtInputDevicePS2DualShockFf", 0x00216F10u, 104u, b3gen_00216F10, matched, b3direct_00216F10, "PF:F"),
 };

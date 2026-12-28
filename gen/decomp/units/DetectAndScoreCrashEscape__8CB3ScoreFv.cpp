@@ -204,10 +204,11 @@ using namespace b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00159390(b3host::gp<void> self) { self.cast<b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CB3Score>()->DetectAndScoreCrashEscape(); }
+void b3direct_00159390(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CB3Score>()->DetectAndScoreCrashEscape(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CB3ScoreBonus::OnCrashEscape(int p0) -> decltype(OnCrashEscape(p0)) { return b3host::call_guest<decltype(OnCrashEscape(p0))>(0x00368530u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // OnCrashEscape__13CB3ScoreBonusFi
-inline auto b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CB3Burn::AddBurn(b3host::ps2f p0) -> decltype(AddBurn(p0)) { return b3host::call_guest<decltype(AddBurn(p0))>(0x0014E2D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddBurn__7CB3BurnFf
-inline auto b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CB3Score::DetectCrashNearMiss(GtMathPs2::CGtMatrix3x4 const* p0, b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CGtAxisAlignedBox const* p1, int p2) -> decltype(DetectCrashNearMiss(p0, p1, p2)) { return b3host::call_guest<decltype(DetectCrashNearMiss(p0, p1, p2))>(0x00158260u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // DetectCrashNearMiss__8CB3ScoreFPCQ29GtMathPs212CGtMatrix3x4PC17CGtAxisAlignedBoxi
+inline auto b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CB3ScoreBonus::OnCrashEscape(int p0) -> decltype(OnCrashEscape(p0)) { return b3host::guest_fn<decltype(OnCrashEscape(p0))(decltype(this), decltype(p0)), 0x00368530u>::call(this, p0); }   // OnCrashEscape__13CB3ScoreBonusFi
+inline auto b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CB3Burn::AddBurn(b3host::ps2f p0) -> decltype(AddBurn(p0)) { return b3host::guest_fn<decltype(AddBurn(p0))(decltype(this), decltype(p0)), 0x0014E2D0u>::call(this, p0); }   // AddBurn__7CB3BurnFf
+inline auto b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CB3Score::DetectCrashNearMiss(GtMathPs2::CGtMatrix3x4 const* p0, b3gen_DetectAndScoreCrashEscape__8CB3ScoreFv::CGtAxisAlignedBox const* p1, int p2) -> decltype(DetectCrashNearMiss(p0, p1, p2)) { return b3host::guest_fn<decltype(DetectCrashNearMiss(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00158260u>::call(this, p0, p1, p2); }   // DetectCrashNearMiss__8CB3ScoreFPCQ29GtMathPs212CGtMatrix3x4PC17CGtAxisAlignedBoxi

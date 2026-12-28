@@ -39,9 +39,10 @@ using namespace b3gen_rw_baevent;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001F4600() { _rwSkyInitConfigSystem(); }
 static const bool b3reg_0_001F4600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwSkyInitConfigSystem())>(&_rwSkyInitConfigSystem)), 0x001F4600u);   // native2: callback address
+void b3direct_001F4600() { _rwSkyInitConfigSystem(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_baevent[] = {
-    B3_NATIVE_ROW("_rwSkyInitConfigSystem", 0x001F4600u, 100u, b3gen_001F4600, rw),
+    B3_NATIVE_ROW_D("_rwSkyInitConfigSystem", 0x001F4600u, 100u, b3gen_001F4600, rw, b3direct_001F4600, ":V"),
 };

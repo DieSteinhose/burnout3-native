@@ -18,6 +18,10 @@ const MenuPromptTarget* MenuTargets::prompt_at(float x, float y) const {
     for (const MenuPromptTarget& p : prompts) if (p.box.contains(x, y)) return &p;
     return nullptr;
 }
+const MenuArrowTarget* MenuTargets::arrow_at(float x, float y) const {
+    for (const MenuArrowTarget& a : arrows) if (a.box.contains(x, y)) return &a;
+    return nullptr;
+}
 std::uint32_t MenuTargets::index_of(std::uint32_t select) const {
     for (const auto& [s, i] : current) if (s == select) return i;
     return ~0u;
@@ -147,18 +151,44 @@ MenuTargets menu_targets(const HudFrame& f, const std::vector<std::vector<Screen
             t.current.emplace_back(s.addr, s.index);
             std::vector<ScreenBox> rows(std::min<std::uint32_t>(s.count, b3live::kMenuRows));
             std::vector<std::vector<ScreenBox>> parts(rows.size());
+            std::vector<ScreenBox> values(rows.size());   // optmouse: an options row's value (any of its draws)
+            ScreenBox arrow[2];
+            // the capture's object address is its render data ($a1) - 0x28, 8 bytes before the CGt2dObject* the
+            // component holds (main menu: row 01E926C0, object event 01E926B8 [C mm3 trace])
+            const auto is = [](std::uint32_t o, std::uint32_t held) { return held && (o + 8u == (held & 0x01FFFFFFu) || o == (held & 0x01FFFFFFu)); };
             for (std::size_t di = 0; di < f.draws.size() && di < pieces.size(); ++di) {
                 const HudDraw& d = f.draws[di];
-                // the row's text only: the selected row's object also owns the prompt draws after it (pause: START Resume)
-                if (!text(d) || d.object < 0 || std::size_t(d.object) >= f.objects.size()) continue;
+                if (d.object < 0 || std::size_t(d.object) >= f.objects.size()) continue;
                 const std::uint32_t o = f.objects[std::size_t(d.object)].addr & 0x01FFFFFFu;
-                // the capture's object address is its render data ($a1) - 0x28, 8 bytes before the CGt2dObject* the
-                // component holds (main menu: row 01E926C0, object event 01E926B8 [C mm3 trace])
+                if (s.options) {
+                    for (std::size_t i = 0; i < rows.size(); ++i)
+                        if (is(o, s.values[i])) for (const ScreenBox& b : pieces[di]) values[i].add(b);
+                    for (int k = 0; k < 2; ++k)
+                        if (is(o, s.arrows[k])) for (const ScreenBox& b : pieces[di]) arrow[k].add(b);
+                }
+                // the row's text only: the selected row's object also owns the prompt draws after it (pause: START Resume)
+                if (!text(d)) continue;
                 for (std::size_t i = 0; i < rows.size(); ++i)
-                    if (s.rows[i] && (o + 8u == (s.rows[i] & 0x01FFFFFFu) || o == (s.rows[i] & 0x01FFFFFFu)))
-                        for (const ScreenBox& b : pieces[di]) parts[i].push_back(b);
+                    if (is(o, s.rows[i])) for (const ScreenBox& b : pieces[di]) parts[i].push_back(b);
             }
-            for (std::size_t i = 0; i < rows.size(); ++i) rows[i] = last_text_run(parts[i]);
+            for (std::size_t i = 0; i < rows.size(); ++i) {
+                rows[i] = last_text_run(parts[i]);
+                if (s.options) rows[i].add(values[i]);   // (the row: its title and its value)
+            }
+            if (s.options) {
+                for (int k = 0; k < 2; ++k)
+                    if (!arrow[k].empty()) {   // (a small sprite: its box a little larger to hit)
+                        MenuArrowTarget a;
+                        a.select = s.addr;
+                        a.button = k == 0 ? b3live::pad::kLeft : b3live::pad::kRight;
+                        a.box = arrow[k];
+                        a.box.x0 -= 0.008f; a.box.x1 += 0.008f; a.box.y0 -= 0.008f; a.box.y1 += 0.008f;
+                        t.arrows.push_back(a);
+                    }
+                // a greyed row is never aimed at (its band goes to its neighbours)
+                for (std::size_t i = 0; i < rows.size(); ++i)
+                    if (s.disabled & (1u << i)) rows[i] = ScreenBox{};
+            }
             const auto bands = menu_row_bands(s.addr, rows, 0.02f);
             t.rows.insert(t.rows.end(), bands.begin(), bands.end());
         }
@@ -266,7 +296,13 @@ void MenuMouse::frame(const MenuTargets& t, bool page_open, double now) {
             hidden_by_device_ = false;
             if (e.n == 1) {
                 if (page_open) { page_.click = page_.held = true; break; }
-                if (const MenuRowTarget* r = t.row_at(x_, y_)) {
+                if (t.overlay) {   // (the ROOM's overlay: its key strip only; anywhere else, nothing)
+                    if (const MenuPromptTarget* p = t.prompt_at(x_, y_)) press(p->button);
+                    break;
+                }
+                if (const MenuArrowTarget* a = t.arrow_at(x_, y_)) {   // optmouse: a value's arrow (as Left / Right)
+                    press(a->button);
+                } else if (const MenuRowTarget* r = t.row_at(x_, y_)) {
                     target(*r);
                     press(pad::kCross, true);
                     hover_select_ = r->select; hover_row_ = r->row; hover_at_ = now;
@@ -294,7 +330,7 @@ void MenuMouse::frame(const MenuTargets& t, bool page_open, double now) {
             break;
         case Event::kWheel:
             if (page_open) { page_.wheel += e.n; break; }
-            if (!t.menu) break;
+            if (!t.menu || t.overlay) break;   // (the ROOM's overlay: no list of the game's under it to scroll)
             {
                 MenuAction c;
                 c.kind = MenuAction::kCancel;
@@ -340,6 +376,27 @@ int MenuMouse::take(std::uint32_t* out, int max) {
     for (; n < max && std::size_t(n) < out_.size(); ++n) b3live::menu_action_put(out_[std::size_t(n)], out + 3 * n);
     out_.erase(out_.begin(), out_.begin() + n);
     return n;
+}
+
+MenuTargets overlay_targets(const std::vector<OverlayKey>& keys) {
+    namespace pad = b3live::pad;
+    MenuTargets t;
+    t.menu = true;
+    t.overlay = true;
+    for (const OverlayKey& k : keys) {
+        MenuPromptTarget p;
+        if (k.glyph == "cross") p.button = pad::kCross;
+        else if (k.glyph == "circle") p.button = pad::kCircle;
+        else if (k.glyph == "square") p.button = pad::kSquare;
+        else if (k.glyph == "triangle") p.button = pad::kTriangle;
+        else if (k.glyph == "l1") p.button = pad::kL1;
+        else if (k.glyph == "r1") p.button = pad::kR1;
+        else continue;
+        p.box.add(k.x0 / 640.0f, k.y0 / 448.0f);
+        p.box.add(k.x1 / 640.0f, k.y1 / 448.0f);
+        t.prompts.push_back(p);
+    }
+    return t;
 }
 
 MenuTargets menu_targets_of(const HudFrame& f, const std::vector<std::vector<ScreenBox>>& pieces, const b3live::MenuRecord* rec,

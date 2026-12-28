@@ -6,11 +6,14 @@
 #define B3REPLAY_HUD_H
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <map>
 #include <functional>
 #include <memory>
+#include "b3live/takedown_record.h"   // takedowncam
+#include "b3asset/gs_memory.h"   // gsdecode: HudDecoder keeps one
 #include <string>
 #include <string_view>
 #include <vector>
@@ -212,6 +215,7 @@ struct HudFrame {
     int width = 0, height = 0;      // the 2D space: Begin's scissor (the camera raster) [C Begin 0x21A0F0]
     int ox = 0, oy = 0;             // its offset in the frame buffer window
     std::uint64_t frame_reg = 0;    // FRAME_1 at Begin (FBP: which buffer the 2D goes into)
+    std::array<std::uint32_t, 6> popup_keep{};   // popupelim: objects POP-UPS Hidden leaves drawn (kHostPopupKeepBase)
     std::vector<HudDraw> draws;
     std::vector<HudObject> objects;
     std::vector<HudComponent> components;
@@ -342,6 +346,9 @@ inline bool hud_edge_line(const HudDraw& d, float right) {
 // The host UI layer (wide1): quads drawn over the 2D in the 640 x 448 picture, centred 4:3 (View::host_ui_list). The PC
 // settings page builds one (pcpage.h PcPage::ui).
 struct HostUiQuad { float x[4], y[4], u[4], v[4]; std::uint32_t rgba = 0, path = 0;
+                   std::uint32_t rgba_bottom = 0;   // semodern: the bottom corners' colour (BR, BL; 0: rgba) -- the game's headings' gradients
+                   std::uint8_t blend = 0x44;       // semodern: the GS ALPHA_1 the quad blends with (0x42: Cd - Cs x As, the headings' chrome pass)
+                   bool font = false;               // semodern: a game font's glyph: its edges sharpened as the HUD's fonts are (hud_sharp)
                    std::uint8_t cover = 0; };   // corners TL, TR, BR, BL; RGBA straight; cover: 1 x, 2 y, 3 both: drawn over the window's whole
                                                 // extent in that axis (not clipped to the 4:3 box; a coordinate at the picture's edge
                                                 // moves out to the window's edge): the page's backdrop on widescreen sides; 4 (options3):
@@ -416,8 +423,35 @@ constexpr std::uint32_t kHostRaceTimeBase = 0x41112200U;
 // game's own race: its records are the player's). gameopts (tools/native/game_options.h): the race
 // word's bits 9..10 are the race's GAMEPLAY options (bit 0 MIRROR MODE: the 3D drawn mirrored; bit 1 CRASHBREAKER IN EVERY
 // MODE). The race word's bits 0..7 are the race's time of day (every field's owner: tests/test_bit_owners.cpp)
-struct HostRaceTime { std::uint8_t race = 0, label_choice = 0, label_opacity = 0, game_options = 0; std::uint64_t options = 0; };
+struct HostRaceTime {
+    std::uint8_t race = 0, label_choice = 0, label_opacity = 0, game_options = 0;
+    std::uint8_t choice = 0;          // roomnight: the choice for the race to come (label_choice whole: 3 rain, 4 night rain)
+    std::uint64_t options = 0;
+    std::uint8_t traffic_check = 0;   // tcfix: word 5 bits 0..1, the race's latched TRAFFIC CHECK (0 off, 1 Revenge, 2 Extreme)
+    std::int8_t nemesis_slot = -1;    // nemesis: word 5 bits 2..5, the nemesis's race car slot (rivalpaint.h rival_slot; -1 none)
+    bool nemesis_banner = false;      // nemesis: bit 6, the race start's YOUR NEMESIS IS HERE
+    // wtcolours / chooserivals: bits 8..23, the race car slots (rivalpaint.h rival_slot) whose paint the port chose (RIVALS'
+    // CARS Chosen's RIVAL n PAINT, RIVAL COLOURS IN WORLD TOUR): RIVAL EXTRA PAINTS leaves them as they are
+    std::uint16_t chosen_paints = 0;
+};
 HostRaceTime host_race_time_decode(const Image& im);
+// records3 (tools/native/records_view.h): the RECORDS page's board label ({u32 'HRB1', u32 serial, u32 opacity 0..255, u32
+// the boards' count, the board's title: UTF-8, NUL-padded to 48 bytes} at kHostRecordsBoardBase, published when it changes)
+constexpr std::uint32_t kHostRecordsBoardBase = 0x41112A00U;
+struct HostRecordsBoard { std::uint8_t opacity = 0; std::uint32_t boards = 0; std::string title; };   // (boards: the card's count)
+HostRecordsBoard host_records_board_decode(const Image& im);
+// records5 (tools/native/achievements.h): the achievement popup ({u32 'HAC1', u32 serial, u32 opacity 0..255, u32 0, its
+// text: UTF-8 "<header>|<title>", NUL-padded to 112 bytes} at kHostAchievementBase, published when it changes)
+constexpr std::uint32_t kHostAchievementBase = 0x41112B00U;
+struct HostAchievement { std::uint8_t opacity = 0; std::string header, title; };
+HostAchievement host_achievement_decode(const Image& im);
+// trackroom (EXTRAS > SELECT CAR > TRACK SHOWROOM; tools/native native_play): SELECT CAR's track as its route ({u32 'HTS1',
+// u32 serial, u64 the race's stage id in the route's GAMEDATA.BGD, the route "US/C2_V2" NUL-padded to 48 bytes} at
+// kHostTrackShowroomBase; "" the garage)
+constexpr std::uint32_t kHostTrackShowroomBase = 0x41112C00U;
+// perfprefetch: flags bit 1 = TRACK SHOWROOM off: the route for the race-start prefetch only (no room)
+struct HostTrackShowroom { std::string route; std::uint64_t stage = 0; bool loading = false, prefetch_only = false; };   // (seamless: u32 flags at +60, bit 0)
+HostTrackShowroom host_track_showroom_decode(const Image& im);
 // paintsel (tools/native/paint_select.h): the PAINT prompt on SELECT CAR ({u32 'HPS1', u32 serial, u32 opacity 0..255, u32
 // player 0 / 1} at kHostPaintSelBase, published when it changes); opacity 0 when hidden or never captured.
 constexpr std::uint32_t kHostPaintSelBase = 0x41112300U;
@@ -447,6 +481,10 @@ std::uint8_t host_replay_decode(const Image& im);
 // seconds left (0xFFFFFFFF none), u32 0, u32 colours (RGBA, red low): the race HUD's +0x30, +0x40, +0x50, +0x60, then the
 // HUD captions' style 1 ramp c0..c3} at kHostElimTimerBase, published when it changes); seconds -1 when none
 constexpr std::uint32_t kHostElimTimerBase = 0x41112400U;
+// popupelim (tools/native/popup_keep.h): the primary messages' objects POP-UPS Hidden keeps drawn ('HPK1' {u32 'HPK1', u32
+// serial, u32 objects[6]: the Eliminator caption's text, icon and score per player, 0 none}), after the menus' record
+// (b3live menu_input.h kHostMenuBase + kHostMenuMax); read into HudFrame::popup_keep with the frame
+constexpr std::uint32_t kHostPopupKeepBase = 0x41113400U;
 struct HostElimTimer { int seconds = -1; std::uint32_t c30 = 0, c40 = 0, c50 = 0, c60 = 0, gold[4] = {}; };
 HostElimTimer host_elim_timer_decode(const Image& im);
 // gearbox (tools/native/gearbox.h): the manual gearbox's gear ('HGB1' {u32 'HGB1', u32 serial, s32 gear (-1 reverse, 0
@@ -459,6 +497,33 @@ HostGear host_gear_decode(const Image& im);
 constexpr std::uint32_t kHostHealthBase = 0x41112700U;
 struct HostHealth { bool valid = false; float health[2] = {1.0f, 1.0f}; };
 HostHealth host_health_decode(const Image& im);
+// takedowncam (TAKEDOWN CAMERA Revenge, takedowncam.h; tools/native gameview_native set_takedown): each player's takedown
+// camera manager, only while the row is on. 'HTK1' at kHostTakedownBase (80 bytes): {u32 'HTK1', u32 serial, u8 the race
+// cars crashing (bit per race car), 7 x u8 0, then per player {u8 active, u8 kind, u16 0, f32 timer, u32 victim, u32
+// attacker, u16 victim lane, u16 victim segment, u16 attacker lane, u16 attacker segment, 8 x u8 0}} (lane 0xFFFF: none)
+using b3live::kHostTakedownBase;   // (include/b3live/takedown_record.h: shared with native_play)
+struct HostTakedown {
+    bool valid = false;
+    struct Player {
+        bool active = false;
+        std::uint8_t kind = 0;        // 0 a takedown, 1 a revenge takedown, 2 a signature takedown
+        float timer = -1.0f;          // the manager's timer (s)
+        std::uint32_t victim = 0, attacker = 0;   // race cars (Vehicle::id)
+        std::uint16_t victim_lane = 0xFFFF, victim_seg = 0, attacker_lane = 0xFFFF, attacker_seg = 0;
+    } p[2];
+    std::uint8_t crashing = 0;        // race car i crashing: bit i
+};
+HostTakedown host_takedown_decode(const Image& im);
+// online3 (tools/native/online_ui.h): FRIENDS' status dots ('HFD1' {u32 'HFD1', u32 serial, u32 rows, u32 0, u8 colour per
+// row [8]: 0 none, 1 online, 2 in a game, 3 offline} at kHostFriendDotsBase); rows 0: none shown
+constexpr std::uint32_t kHostFriendDotsBase = 0x41112D00U;   // (was 0x41112B00: the achievement popup's)
+// (its 4th word, bit 0: the waiting room's host Start prompt shown: online_ui.h, 2026-12-13)
+struct HostFriendDots { std::uint8_t rows = 0; std::uint8_t colour[8] = {}; bool start = false, online = false, shared = false; };   // (online: bit 1, onlinelag; shared: bit 2, the values shared -- online or a two-player session)
+HostFriendDots host_friend_dots_decode(const Image& im);
+// online waits (native_play's 'HWT1' at kHostWaitBase: {u32 'HWT1', u32 serial, u32 shown, u32 0, UTF-8 text [64]}): the
+// small corner indicator's text, "" none
+constexpr std::uint32_t kHostWaitBase = 0x41112E00U;
+std::string host_wait_decode(const Image& im);
 std::shared_ptr<const HostSettings> host_settings_decode(const Image& im, std::shared_ptr<const HostSettings> prev);
 // mac5: the game's menus on screen for the mouse (native_play's 'HMN1' record, include/b3live/menu_input.h at
 // b3live::kHostMenuBase): the record if its serial changed since `prev` (else prev); nullptr: none captured.
@@ -475,12 +540,25 @@ public:
     std::shared_ptr<const HudFrame> decode(const Image& im, std::shared_ptr<const HudFrame> prev,
                                            const std::vector<HudAnchorRef>* refs = nullptr);
     std::map<std::uint64_t, std::shared_ptr<const HudTexture>> textures;
+    std::uint64_t textures_version = 0;   // feedthread: bumped at each change of `textures` (LiveFeed's render-side copy)
+    // readfix (N16): a track load (a race's route, or back to the front end's) -- the textures not used during the last
+    // two loads' stretches let go (each track's loading picture and HUD pieces; with an HD pack, the pack's pictures:
+    // a session through many tracks no longer keeps them all; the race HUD and the menus' textures, used on alternate
+    // stretches, stay). One seen again is decoded again, the same picture. The number let go
+    std::size_t track_loaded();
     std::map<std::uint32_t, std::shared_ptr<const HudPicture>> pictures;   // menu1: the last picture per guest address
 private:
     // perf (2026-11-12): the captured bytes each picture in `pictures` was built from (compared whole, instead of a
     // byte-wise hash of ~1 MB per tick), and the buffer the next tick's bytes are read into
     std::map<std::uint32_t, std::vector<std::uint8_t>> picture_raw_;
     std::vector<std::uint8_t> video_scratch_;
+    std::map<std::uint64_t, std::uint64_t> used_;   // readfix (N16): each texture's last stretch (track loads counted)
+    std::uint64_t stretch_ = 0;
+    // gsdecode (architecture audit §3.8): the GS memory model new textures are decoded through (4 MB), made with the
+    // decoder -- at the renderer's start, its pages touched there (GsMemory zero-fills): no frame pays for it -- and kept:
+    // each decode clears what the last one wrote (b3asset::decode_raster_clut), so a decode reads the same bytes as in
+    // a fresh one. Before: a new 4 MB, zeroed, for every frame that brought a new texture (0.3-0.5 ms each)
+    std::unique_ptr<b3asset::GsMemory> gsmem_ = std::make_unique<b3asset::GsMemory>();
 };
 
 }  // namespace b3replay

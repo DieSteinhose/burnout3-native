@@ -2483,6 +2483,19 @@ sparks) would remove that: not done. GS state: ALPHA_1 / TEST_1 are sent only wi
 PS2 capture (none exists for these effects); the pictures were judged by eye. Limits: particles outside the game camera's
 frustum are culled by the program, so at ultrawide the edges lack them (as sparks).
 
+**The program as C++ (perfparticles, 2026-12-16).** The interpreter was ~35 ns a pair, ~0.4-5 ms of the worker's time per
+rebuilt tick. `tools/render/vu1_aot.py` writes the program from the game's ELF as straight C++ (`gen/render/vu1_aot_gen.cpp`,
+committed; `make vu1-aot`), compiled through `src/b3asset/vu1_aot.cpp`; its runtime is `src/b3asset/vu1_aot_rt.h`. It
+reproduces `Vu1::run` with the VU1 timing exactly, on the same `Vu1` object (registers and timing state carry over between
+the runs of one build): per pair the stall for the VF lanes it reads, FDIV / EFU busy, WAITQ / WAITP, the commit of flags,
+CLIP, Q and P at their latencies, the VF ready times, XGKICK with its callback in the host's float environment, JR / JALR
+through a switch. The slot code is `tools/native/vu0_aot.py`'s (the VU0 programs' generator). `ParticleVu` runs it when the
+loaded image's SHA-256 is the one it was made from (`tools/render/vu1_aot_images.sha256`), else the interpreter.
+Switches: `B3_PARTICLES_VU=interp` (the interpreter), `=check` (both on every kick, the states and memories compared, the
+first differences printed). The check: `B3_PARTICLE_CAPTURE=<dir>` writes each build's inputs (`program.bin`, `NNNNNN.pcap`;
+game-derived: never in git), `tools/render/b3vucheck_particles <dir>` runs both on them and compares every packet and vertex
+bit for bit (109 builds from a crash and a race run: identical; 0.41 -> 0.17 ms a build, the VU part 37 -> 10 us a run).
+
 ## 20. Live session fixes: car paints, the display clock, the pop-in search (live2, 2026-11-04)
 
 From the first windowed live session `race1` (2026-11-04 morning; a recorded play session, 53,760
@@ -3422,6 +3435,24 @@ There is no in-race postcard to draw:
   page (rasters `polariods`, `<place>-st1` / `-st2`), which draws [C inproc2 polls 17958..18443].
 - Retail's behaviour at the moment of a new signature takedown in a race is not checked.
 
+### 27.4 The Signature Takedown camera's flash (issue #17, 1.6.0)
+
+The Signature Takedown's camera is the in-game camera state's event 0xB [C `CB3PlayerCameraStateInGame` Action 0x2E8250,
+hand-written from the asm]: `func_002E6F20` picks the shots, then the update (case 4) fires at its start (unless flag
+0x400) and again 1.5 s later, with the second shot: `CB3BehaviourEffect` 0x32ED30 (+0x4A0, 1, 1: the camera's own zoom
+punch), `func_00255E60(&D_01D9D200)` (the flash) and `func_00284770(&D_01E7A800)` (the shutter sound). The flash is the
+effects manager's own fade [C func_00255C90 matched]: D_01D9D200 +0x0 time (advanced by the frame time before the draw),
++0x4 duration, +0x8 state; RenderPostFogEffects 0x261E00 calls it every frame after the explosion's flash, and it draws
+through the full-screen fill 0x2276C0 mode 1 (additive): state 2 (1, 1.6, 2) x 127.95 = (127, 204, 255), alpha 128.9 for
+0.125 s then x ((duration - time) / duration)^3; state 1 (func_00255EA0, 0.5 s: Crash mode's end, CB3OfflineSingleCrashLogic::
+Update 0x393940) white 127 at alpha 0.8 x a tent. The port drew neither: the zoom punch was left with no flash over it
+("zooms weirdly", no flash). Now: grab_post grabs D_01D9D200 [0, 0x10), PostIn carries the fade, a11y.h effects_fade
+makes the fill (SCREEN FLASHES Reduced caps it like the explosion's) and Effects::draw_effects_fade draws it after the
+explosion's flash. B3_FLASH_TRACE=1 logs each tick's fade; B3_EFFECTS_FADE=0 (dev) leaves it out. Checked on Crash mode's
+fade (race_check crashresults: polls 12961.. state 1, the shot at 12965 lifted by alpha 27); a Signature Takedown itself
+was not run (no save at one), but it is the same capture and fill with state 2. Not drawn still: RenderPostFogEffects'
+blue fill (D_00665EA1, colour (0, 0, 1, 0.1)), never seen set.
+
 
 ## 28. One window: the FPS panel, split screen, the race start (gsoff1, 2026-11-05)
 
@@ -3886,7 +3917,7 @@ The page, its rows and the proofs: `docs/pc-settings.md` §6. In the renderer:
   tan(fov / 2) / tan(45 deg) and moves the eye along its view direction so the chased car keeps its size (rear offset 1.75 m, gap 1.6 m, chase box 2.5-12 m
   ahead, 3 m to the side), on our view, not on the game's camera. The chased car is the nearest race car inside that box [L].
   - Race frames only; front-end frames keep the game's camera.
-  - Split screen's second view is not changed [G: left for the split-screen lane].
+  - Split screen's second view takes it too (readfix R37: player 2's camera, its own easing; FIELD OF VIEW, FOV CORRECTION, CAMERA DISTANCE and CAMERA HEIGHT apply to both halves).
   - fovtraffic (1.5.0): a chase camera's eye is kept 1 m from the driven vehicle's box (+0xE80 / +0xE90; chase_box.h) at
     every field of view, and the dolly's clearance takes that box: a traffic vehicle larger than its camera's donor (the
     motorhome) is seen from outside (docs/specs/settings-page.md §4).
@@ -4255,7 +4286,7 @@ the native renderer never drew (§12.9 "not done").
   "light-blue bars"), over the event panel, and the globe's zoom layers split the same way. A textured CGt2dObjectImage
   draw that meets another of a different texture side to side (same height, overlapping rows) and one top to bottom
   (same width, overlapping columns) is a tile of one picture (`hud_mosaic_tiles`): under Edges it neither votes nor
-  moves. (Fable's review: a bar of pieces also meets side to side -- the loading screen's loading_bars, 30..140 +
+  moves. (a review: a bar of pieces also meets side to side -- the loading screen's loading_bars, 30..140 +
   140..640 of one texture, rows apart -- and must still reach the edge; over every front-end tour only the SATMAPU /
   SATMAPA tiles match.) (3) SELECT EVENT's list panel is a CGt2dObjectImage
   `bg` and a `grid` at x 400..640 over the map's tiles; at the right edge only, they anchored right and moved out by
@@ -4457,10 +4488,10 @@ right): SELECT CAR's and the showroom's big car is the front end's car (hud_capt
 6 car slots, decoded after the race cars; the record only walked the race's count (0 in the front end) and the capture
 tagged before that car was added. native_play now takes, while the count is 0, the car on show only -- the one the HUD
 capture's last FECAR event took (b3gv::last_fe_car: RenderFrontEnd's slot, the car viewer's car); never the other slots,
-whose old cars may be an earlier race's extra cars (Fable's review) -- and the capture tags after the front end's car.
+whose old cars may be an earlier race's extra cars (a review) -- and the capture tags after the front end's car.
 Measured: the prototype coupe as a BETA car, SELECT CAR's big car retail before, its own after; after a race in it,
 SELECT CAR on a game car and YOUR GARAGE's pages publish no extra car. The vehicle data address is masked to main RAM on
-both sides (Fable's review).
+both sides (a review).
 
 ## 37. A borrowed chase camera above the roof (tallcam, 2026-11-25)
 
@@ -4474,7 +4505,7 @@ the fire truck's 0.19 above; a bus's 0.54 above.
 `View::apply_fov` (drawn only) now keeps the eye of a chase camera at least 0.40 m above the driven vehicle's box top
 where the port put that vehicle on a borrowed camera: the race's records word (Frame::race_options) says a HEAVYWEIGHTS
 series race (bit 13), a TRAFFIC series race (bit 28), or an extra car's race (bit 29) whose car's file is a .BTV or
-PVEH/HEVY one (`View::borrowed_camera`; Fable's review: not by the file alone -- the game's own heavyweights in a Crash
+PVEH/HEVY one (`View::borrowed_camera`; a review: not by the file alone -- the game's own heavyweights in a Crash
 junction keep their camera, measured for all 11). It is raised as CAMERA HEIGHT raises it (the point looked at kept),
 every frame: through the boost and crash-approach moves too. A big vehicle's high camera looks above its centre, outside
 `chase_target`'s axis test, so the lift takes the vehicle at its distance along the view; `chase_target` accepts that
@@ -4515,3 +4546,27 @@ Every thread started while playing:
 Started once at the launch (a refusal there means the program cannot run; they stay as they are): the renderer's thread
 (inproc.cpp), the game's own threads (platform_threads.cpp: pthread_create checked), native_play's watchdogs and log
 readers, the sampler (B3_SAMPLE).
+
+## 39. The night's depth read without a feedback loop; GPU breadcrumbs for a device loss (nightloop, losslog, 2026-12-13)
+
+A player on an RTX 5070 Ti (driver 621.47; issue #22 was an RTX 5070) lost the GPU device in rain races, by day and at
+night. Window runs on an RTX 4080 SUPER with his settings and the Khronos validation layer (core and synchronization;
+GPU-assisted in a day-rain run) did not lose the device, and found one invalid use, at night (with rain or without):
+
+- **nightloop**: the scene pass resumes after the night's break with the scene depth's second target attached when a
+  later pass still reads the depth (MOTION BLUR, ROAD REFLECTIONS, DOF), and the night's beams drew in that resumed pass
+  sampling the target's resolve (`t.sd_res`; `t.sd` itself without MSAA): `VUID-vkCmdDraw-imageLayout-00344` on every
+  night frame, a read of an image the same pass writes (undefined: a stricter driver may fault). At the break the depth is
+  now copied into `t.sd_copy` for the draws of the resumed pass (the beams; the DOF composite after its own resume too);
+  the post passes read the depth as before. With his settings at night: 0 validation errors (13,824 before); the pictures
+  are the same (an offscreen night race A/B with `B3_NIGHTLOOP_OFF=1`, the old binding: identical). Day rain stayed clean
+  under every check and did not reproduce here.
+- **losslog**: SDL's GPU API exposes no native Vulkan handles (no `vkCmdWriteBufferMarker2AMD`, checkpoints or
+  `VK_EXT_device_fault`), so the breadcrumbs use SDL's own calls. Every render pass is recorded in a ring of the last 8
+  window frames by its colour target's name (`create_named`'s, kept always; `swapchain`, `+sd` when the scene depth rides
+  along), with each frame's submits; in the window, before each render pass a copy writes the pass's number into a mapped
+  download buffer (`Options::loss_marks`, on; `B3_GPU_MARKS=0` off). At the first submit the device refuses
+  (`DEVICE_LOST`) the log gets the GPU's last marker -- the pass it last began, by frame and name -- and the frames'
+  passes. Host-visible memory keeps its last value after a loss in practice, not by the spec. Cost on the RTX 4080 SUPER
+  (a race at 165 fps, two runs each): GPU time p50 4.10 / 4.11 ms with the markers, 4.04 / 4.06 ms without; the frame
+  loop unchanged. `B3_LOSSLOG_TEST=1` writes the ring once at the 600th window frame (a test of the dump).

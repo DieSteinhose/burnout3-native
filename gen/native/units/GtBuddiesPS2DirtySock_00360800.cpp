@@ -56,9 +56,10 @@ using namespace b3gen_GtBuddiesPS2DirtySock_00360800;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00360800(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { return Connect__22CGtBuddiesPS2DirtySockFPcPc(a0.cast<UnkStruct_Conn>(), a1.cast<char>(), a2.cast<char>(), a3.cast<char>(), a4.cast<char>()); }
 static const bool b3reg_0_00360800 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Conn *, char *, char *, char *, char *) -> decltype(Connect__22CGtBuddiesPS2DirtySockFPcPc(std::declval<UnkStruct_Conn *>(), std::declval<char *>(), std::declval<char *>(), std::declval<char *>(), std::declval<char *>()))>(&Connect__22CGtBuddiesPS2DirtySockFPcPc)), 0x00360800u);   // native2: callback address
+std::uint64_t b3direct_00360800(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::detail::image_of<int>(static_cast<int>(Connect__22CGtBuddiesPS2DirtySockFPcPc(a0.cast<UnkStruct_Conn>(), a1.cast<char>(), a2.cast<char>(), a3.cast<char>(), a4.cast<char>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtBuddiesPS2DirtySock_00360800[] = {
-    B3_NATIVE_ROW("Connect__22CGtBuddiesPS2DirtySockFPcPc", 0x00360800u, 236u, b3gen_00360800, matched),
+    B3_NATIVE_ROW_D("Connect__22CGtBuddiesPS2DirtySockFPcPc", 0x00360800u, 236u, b3gen_00360800, matched, b3direct_00360800, "PPPPP:I"),
 };

@@ -120,17 +120,18 @@ using namespace b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003B2830(b3host::gp<void> a0) { CB3Globe2dObject::DrawInvisiblePolys(*a0.cast<::GtMathPs2::CGtV3d>()); }
 static const bool b3reg_0_003B2830 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV3d) -> decltype(CB3Globe2dObject::DrawInvisiblePolys(std::declval<CGtV3d>()))>(&CB3Globe2dObject::DrawInvisiblePolys)), 0x003B2830u);   // native2: callback address
+void b3direct_003B2830(const void* a0_d) { b3host::hp a0{a0_d}; CB3Globe2dObject::DrawInvisiblePolys(*a0.cast<::GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::B3Im3d::SetTexture(b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00365510u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__6B3Im3dFP10CGtTexture
+inline auto b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::B3Im3d::SetTexture(b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(p0)), 0x00365510u>::call(p0); }   // SetTexture__6B3Im3dFP10CGtTexture
 static const bool b3reg_1_00365510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CGtTexture*) -> decltype(b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::B3Im3d::SetTexture(std::declval<b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CGtTexture*>()))>(&b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::B3Im3d::SetTexture)), 0x00365510u);   // native2: callback address
-inline auto b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::B3Im3d::RenderTristrip(b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CB3Im3dVertex const* p0, int p1) -> decltype(RenderTristrip(p0, p1)) { return b3host::call_guest<decltype(RenderTristrip(p0, p1))>(0x00365040u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // RenderTristrip__6B3Im3dFPC13CB3Im3dVertexi
+inline auto b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::B3Im3d::RenderTristrip(b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CB3Im3dVertex const* p0, int p1) -> decltype(RenderTristrip(p0, p1)) { return b3host::guest_fn<decltype(RenderTristrip(p0, p1))(decltype(p0), decltype(p1)), 0x00365040u>::call(p0, p1); }   // RenderTristrip__6B3Im3dFPC13CB3Im3dVertexi
 static const bool b3reg_3_00365040 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CB3Im3dVertex const*, int) -> decltype(b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::B3Im3d::RenderTristrip(std::declval<b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CB3Im3dVertex const*>(), std::declval<int>()))>(&b3gen_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::B3Im3d::RenderTristrip)), 0x00365040u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d", 0x003B2830u, 1700u, b3gen_003B2830, nonmatching),
+    B3_NATIVE_ROW_D("DrawInvisiblePolys__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d", 0x003B2830u, 1700u, b3gen_003B2830, nonmatching, b3direct_003B2830, "P:V"),
 };

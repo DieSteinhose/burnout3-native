@@ -137,15 +137,16 @@ using namespace b3gen_InitalisePosition__17CB3TrafficVehicleFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00173950(b3host::gp<void> self) { self.cast<b3gen_InitalisePosition__17CB3TrafficVehicleFv::CB3TrafficVehicle>()->InitalisePosition(); }
+void b3direct_00173950(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_InitalisePosition__17CB3TrafficVehicleFv::CB3TrafficVehicle>()->InitalisePosition(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_InitalisePosition__17CB3TrafficVehicleFv::CB3TrafficAxle::InitalisePosition(b3gen_InitalisePosition__17CB3TrafficVehicleFv::CB3TrafficVehicle* p0) -> decltype(InitalisePosition(p0)) { return b3host::call_guest<decltype(InitalisePosition(p0))>(0x0015F940u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // InitalisePosition__14CB3TrafficAxleFP17CB3TrafficVehicle
-inline auto b3gen_InitalisePosition__17CB3TrafficVehicleFv::CB3TrafficVehicle::InitaliseTrailerPosition() -> decltype(InitaliseTrailerPosition()) { return b3host::call_guest<decltype(InitaliseTrailerPosition())>(0x00172860u, b3host::ptr_arg(this)); }   // InitaliseTrailerPosition__17CB3TrafficVehicleFv
+inline auto b3gen_InitalisePosition__17CB3TrafficVehicleFv::CB3TrafficAxle::InitalisePosition(b3gen_InitalisePosition__17CB3TrafficVehicleFv::CB3TrafficVehicle* p0) -> decltype(InitalisePosition(p0)) { return b3host::guest_fn<decltype(InitalisePosition(p0))(decltype(this), decltype(p0)), 0x0015F940u>::call(this, p0); }   // InitalisePosition__14CB3TrafficAxleFP17CB3TrafficVehicle
+inline auto b3gen_InitalisePosition__17CB3TrafficVehicleFv::CB3TrafficVehicle::InitaliseTrailerPosition() -> decltype(InitaliseTrailerPosition()) { return b3host::guest_fn<decltype(InitaliseTrailerPosition())(decltype(this)), 0x00172860u>::call(this); }   // InitaliseTrailerPosition__17CB3TrafficVehicleFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_InitalisePosition__17CB3TrafficVehicleFv[] = {
-    B3_NATIVE_ROW("InitalisePosition__17CB3TrafficVehicleFv", 0x00173950u, 992u, b3gen_00173950, nonmatching),
+    B3_NATIVE_ROW_D("InitalisePosition__17CB3TrafficVehicleFv", 0x00173950u, 992u, b3gen_00173950, nonmatching, b3direct_00173950, "G:V"),
 };

@@ -39,11 +39,13 @@ void CB3NetworkHasHeadsetMessage::Prepare(unsigned char p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00341C70(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3NetworkHasHeadsetMessage>()->Retrieve(a0.cast<unsigned char>()); }
+std::uint64_t b3direct_00341C70(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3NetworkHasHeadsetMessage>()->Retrieve(a0.cast<unsigned char>()))); }
 void b3gen_00341CB0(b3host::gp<void> self, unsigned char a0) { self.cast<CB3NetworkHasHeadsetMessage>()->Prepare(a0); }
+void b3direct_00341CB0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned char a0 = b3host::detail::from_image<unsigned char>(a0_d); self.cast<CB3NetworkHasHeadsetMessage>()->Prepare(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkHasHeadsetMessage[] = {
-    B3_NATIVE_ROW("Retrieve__27CB3NetworkHasHeadsetMessageFPUc", 0x00341C70u, 60u, b3gen_00341C70, matched),
-    B3_NATIVE_ROW("Prepare__27CB3NetworkHasHeadsetMessageFUc", 0x00341CB0u, 56u, b3gen_00341CB0, matched),
+    B3_NATIVE_ROW_D("Retrieve__27CB3NetworkHasHeadsetMessageFPUc", 0x00341C70u, 60u, b3gen_00341C70, matched, b3direct_00341C70, "PP:I"),
+    B3_NATIVE_ROW_D("Prepare__27CB3NetworkHasHeadsetMessageFUc", 0x00341CB0u, 56u, b3gen_00341CB0, matched, b3direct_00341CB0, "PI:V"),
 };

@@ -165,3 +165,4 @@ using namespace b3gen_PrepareTakedownsObjects__15CB3HUDTakedownsFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A21C0(b3host::gp<void> self) { self.cast<b3gen_PrepareTakedownsObjects__15CB3HUDTakedownsFv::CB3HUDTakedowns>()->PrepareTakedownsObjects(); }
+void b3direct_003A21C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_PrepareTakedownsObjects__15CB3HUDTakedownsFv::CB3HUDTakedowns>()->PrepareTakedownsObjects(); }

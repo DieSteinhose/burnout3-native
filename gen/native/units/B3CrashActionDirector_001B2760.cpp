@@ -205,9 +205,10 @@ using namespace b3gen_B3CrashActionDirector_001B2760;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001B2760(b3host::gp<void> self) { return self.cast<b3gen_B3CrashActionDirector_001B2760::CB3CrashActionDirector>()->Prepare(); }
+std::uint64_t b3direct_001B2760(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3CrashActionDirector_001B2760::CB3CrashActionDirector>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashActionDirector_001B2760[] = {
-    B3_NATIVE_ROW("Prepare__22CB3CrashActionDirectorFv", 0x001B2760u, 672u, b3gen_001B2760, matched),
+    B3_NATIVE_ROW_D("Prepare__22CB3CrashActionDirectorFv", 0x001B2760u, 672u, b3gen_001B2760, matched, b3direct_001B2760, "G:I"),
 };

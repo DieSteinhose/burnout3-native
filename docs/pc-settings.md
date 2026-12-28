@@ -240,8 +240,9 @@ this table is where it is now. The files: §4.
 | Tab, section | Rows | Live |
 |---|---|---|
 | DISPLAY, WINDOW | FULLSCREEN, VSYNC, FRAME RATE LIMIT, (§7.18) BATTERY SAVER (Off / On, ini `battery_saver`, default off, row id 245) | live (VSYNC: §7.44) |
+| DISPLAY, HDR | (§7.53, hdr) HDR (Off / On, ini `hdr`, default off, row id 790); while On: PAPER WHITE (Auto / 80-500 nits in steps of 20, ini `hdr_paper_white` 0 = Auto, row id 791), PEAK BRIGHTNESS (Auto / 400-4000 nits, ini `hdr_peak` 0 = Auto, row id 792), HIGHLIGHTS (Classic / Enhanced, ini `hdr_highlights` 0 / 1, default Enhanced, row id 793); drawn only | live |
 | DISPLAY, LAYOUT | RACE HUD LAYOUT, (issue #24) HUD FILTER (Sharp / Game, ini `hud_filter` 0 / 1, row id 395, default Sharp; PS2 ORIGINAL sets Game), MENU LAYOUT (fe3: edges / 4:3 / panels), MENU MOVIE SIDES (fe3: black / blur), (splitlayout1, §7.11) SPLIT SCREEN (Top / bottom / Side by side, ini `split_layout` 0-1, default 0, row id 180) | live |
-| DISPLAY, RACE HUD | (§7.35, hudmods) RPM METER (Off / On, ini `rpm_meter`, default off, row id 450), BOOST BAR SHAKE (Off / On, ini `boost_shake`, default off, row id 451); drawn only | live |
+| DISPLAY, RACE HUD | (§7.35, hudmods) RPM METER (Off / On, ini `rpm_meter`, default off, row id 450), BOOST BAR SHAKE (Off / On, ini `boost_shake`, default off, row id 451), BOOST MESSAGES (Shown / Hidden, ini `boost_messages` 0 / 1, default Shown, row id 454; issue #43), POP-UPS (Shown / Hidden, ini `popups` 0 / 1, default Shown, row id 457); drawn only | live |
 | DISPLAY, CAMERA | FIELD OF VIEW (60-120, 90 = the game's), FOV CORRECTION, (§7.21, 1.1) CAMERA DISTANCE, CAMERA HEIGHT, (§7.32, orbitcam1) ORBIT CAMERA (Off / On, ini `orbit_camera`, default on, row id 440; drawn only), (§7.33, camroll1) CAMERA ROLL (Off / Subtle / Strong, ini `camera_roll` 0-2, default Off, row id 460; drawn only), (§7.34, finishcam1) FINISH CAMERA (Game / Set pieces, ini `finish_camera` 0-1, default Game, row id 461; drawn only), (§7.36, options3) CRASH CAMERA (Off / On, ini `crash_camera`, default on, row id 500; drawn only), (§7.43, replaycams) REPLAY CAMERA CUTS (Game / Stay, ini `replay_camera_stay` 0-1, default Game, row id 660; drawn only) | live |
 | DISPLAY, SMOOTHNESS | FRAME INTERPOLATION; LATENCY MODE (lat1: auto / low / smooth / newest), PREDICTION (auto / 0-100 % of a tick: `--lead`), FRAMES IN FLIGHT (auto / 1-3) | the latency rows at the next start (auto = the run's own choice: low in a window, smooth headless); the rest live |
 | GRAPHICS | QUALITY PRESET (PS2 original / Low / Medium / High / Ultra / Custom: sets the rows of GRAPHICS and EFFECTS), first | live |
@@ -250,14 +251,14 @@ this table is where it is now. The files: §4.
 | GRAPHICS, WORLD | DRAW DISTANCE (PS2 / Whole track), (trafficfar, 2026-12-10) TRAFFIC DISTANCE (Game / Far, ini `traffic_distance` 0-1, row id 743, after DRAW DISTANCE; Far by default and on HIGH / ULTRA, Game on PS2 ORIGINAL / LOW / MEDIUM: the active traffic the game keeps out to ~500 m drawn past Draw's 275 m, its fade at 425-500 m; drawn only, RTX 4080S 5120x1440 MSAA 8x with CAR DETAIL Highest: +0.04 ms a frame), CAR SHADOWS, SKID MARKS, ROAD SHINE (also the track in the cars' reflections, car-shading.md §9: off, as in the Low preset, the cars mirror the sky alone and the env pass draws nothing), SUN AND LENS FLARE, CAR AND TRAFFIC LIGHTS, (§7.48, roadrefl) ROAD REFLECTIONS (Off / Low / High, ini `road_reflections` 0-2, default 2 High, row id 377, after ROAD SHINE; drawn only) | live |
 | GRAPHICS, LIGHTING | (§7.28, night) SURFACE DETAIL (ini `surface_detail`, default off, row id 372); held back since 1.3.0 and not on the page (their ini keys kept): TIME OF DAY (Day / Night, ini `time_of_day` 0-1, default 0, row id 370), MOON (Off / On, ini `moon`, default on, row id 371; disabled by day), AMBIENT OCCLUSION (ini `ambient_occlusion`, default off, row id 373); (§7.29) SUN SHADOWS (ini `sun_shadows`, default off, row id 390), (propshadow1) PROP SHADOWS (ini `prop_shadows`, default off, row id 613), (§7.49, nightshadow) LAMP SHADOWS (Off / Low / High, ini `lamp_shadows` 0-2, default 0, row id 378, with EXTRAS > NIGHT), (§7.51, headbeam) HEADLIGHT BEAMS (Classic / Shaped, ini `headlight_beams` 0-1, default 0, row id 379, with EXTRAS > NIGHT), (§7.52, lamphaze) LAMP HAZE (Off / Low / High, ini `lamp_haze` 0-2, default 0, row id 386, with EXTRAS > NIGHT), TUNNEL LIGHTS (Game / Glow / Xbox tunnels / Xbox all lamps, ini `tunnel_lights` 0-3, default 1 Glow, PS2 ORIGINAL sets 0, row id 374; remaster-features §35.4, §35.5); all drawn only | live |
 | EFFECTS, POST | MOTION BLUR, BOOST BLUR (0-100 %, default 50 = main's 0.5), BLOOM (Off / Soft / Standard), POST QUALITY (PS2 / PC) | live |
-| EFFECTS, CRASHES | (effects2, §7.18) SPARKS and CRASH DEBRIS (Off / Low / Medium / High, ini `sparks` / `popcorn` 0-3, default 3), SCRAPES, DAMAGE, GLASS DAMAGE | live |
+| EFFECTS, CRASHES | (effects2, §7.18) SPARKS and CRASH DEBRIS (Off / Low / Medium / High, ini `sparks` / `popcorn` 0-3, default 3), SCRAPES, EXTRA PARTICLES (extraparticles, `extra_particles`, off), DAMAGE, GLASS DAMAGE | live |
 | CAR, CAR PAINT / PLAYER 2 CAR PAINT | (carpaint) CAR PAINT (Game / Custom), COLOUR (ready colours), PAINT RED / GREEN / BLUE, FINISH (Gloss / Metallic / Pearl / Chrome), DECALS; the same for player 2 (P2 CAR PAINT, P2 COLOUR, P2 PAINT RED / GREEN / BLUE, P2 DECALS); drawn only. Also on SELECT CAR: the Paint panel (§7.31); the game's colour choice there sets CAR PAINT back to Game | live |
 | CAR, CAR LOOK | CAR DETAIL (game / highest; trafficfar: Highest by default and on HIGH / ULTRA, Game on PS2 ORIGINAL / LOW / MEDIUM: no LOD switches at 15 / 30 / 60 m, traffic at 20 / 80 m), CAR REFLECTIONS (reflect1: Off / Original / Enhanced, default Enhanced; the PS2 original and Low presets use Original), REFLECTION MAP (issue #24 spheremap: PC / PS2, ini `ps2_reflection_map`, default PC, row id 742, after REFLECTION RESOLUTION; PS2 ORIGINAL sets PS2, the other presets PC: the game's env pass through its 256 x 256 sphere map at per-vertex coordinates, car-shading §11) | live |
 | CAR, GARAGE | (§7.26, garagecam1) GARAGE CAMERA (Off / On, ini `garage_camera`, default on, row id 290; drawn only); (§7.13, carsel1) CAR SERIES ON L1 / R1 (Off / On, ini `series_shoulders` 0-1, default 1, row id 200; **input-changing**, opt-in) | live |
 | CONTROLS, FEEDBACK | (§7.4, rumble1) RUMBLE (Off / On, ini `rumble` 0-1, default 0), RUMBLE STRENGTH (10-100 %, ini `rumble_strength`, default 100), TRIGGER RUMBLE (Off / On, ini `rumble_triggers`, default off); (§7.12, pad1) ADAPTIVE TRIGGERS (Off / On, ini `adaptive_triggers` 0-1, default 0, row id 190; DualSense only, presentation only), TRIGGER STRENGTH (10-100 %, ini `adaptive_triggers_strength`, default 100, row id 191) | live |
 | CONTROLS, DRIVING | (§7.20, 1.1) ANALOG TRIGGERS (Off / On, ini `analog_pedals`, default on, row id 272); (§7.47, deadzone) STICK DEAD ZONE (0-50 % in steps of 2, ini `stick_dead_zone`, default 24, row id 273; **input-changing**); (§7.1) BOOST (Hold / Toggle, ini `boost_mode` 0-1, default 0; **input-changing**, opt-in); (§7.3) INSTANT RESTART (Off / On, ini `instant_restart` 0-1, default 0; **input-injecting**, opt-in) | live |
 | CONTROLS, BINDINGS / GYRO | (§7.9, remap1) PLAYER (Player 1 / Player 2 / Shortcuts), DEVICE, KEYS FOR, the actions, RESET TO DEFAULTS, RESET ALL CONTROLS; (§7.25, padlayout) with DEVICE Controller: CONTROLLER LAYOUT (Auto / Xbox / PlayStation / Nintendo / Custom, row id 351) and BUTTONS FOR (Driving / Menus); (§7.12, pad1) section GYRO with DEVICE Controller: GYRO STEERING (Off / Mix / Replace; **input-changing**, opt-in), GYRO AXIS, GYRO SENSITIVITY, GYRO DEAD ZONE, GYRO RECENTRE (row ids 305-309; saved per player in controls.ini `[playerN.gyro]`, default off). native_play's page; the launcher's has one row that opens its Controllers page | live |
-| AUDIO | VOLUMES AND DJ (a pointer to Driver Details > SETTINGS > AUDIO); section OUTPUT (audioq; the game and the launcher): SOUND OUTPUT (Clean / Original, ini `sound_output` 0-1, default 0 = the limiter, row id 93; the sound only, docs/audio.md §3.2); section RACE SOUNDS: (§7.35, hudmods) TAKEDOWN STREAK PITCH (Off / On, ini `takedown_pitch`, default off, row id 452; sound only), SPLIT SCREEN MUSIC (Off / On, ini `split_music`, default off, row id 95), INTRO MUSIC (Off / On, ini `intro_music`, default off, row id 96; one player too; tools/native/split_music.h, sound only); section MUSIC (native_play; remaster-features §6.1): MUSIC FOLDER (the system's folder dialog, $B3_MUSIC_DIALOG for scripts; ini key `music_folder`), REMOVE MUSIC FOLDER, PLAYLIST (EA Trax only / Custom only / Mixed, ini key `playlist_mode` 0-2, default 0 = the game's music untouched); (musicvol1, 1.2.1) CUSTOM MUSIC VOLUME (0-200 % in steps of 10, ini `custom_music_volume`, default 100, row id 92); (musicloud) CUSTOM MUSIC LOUDNESS (Off / Even out, ini `custom_music_loudness` 0-1, default 1 = Even out, row id 94; each song measured, EBU R128, cached in music_loudness.txt beside pc_settings.ini, and brought to the game songs' level, -10 LUFS; sound only, live); (§7.14, nowplaying1) OTHER MUSIC APPS (Off / Show now playing, ini `other_music_apps` 0-1, default 0, row id 91; disabled on macOS; drawn only). The launcher's has one row that opens its Music page | from the next song (OTHER MUSIC APPS, CUSTOM MUSIC VOLUME: live) |
+| AUDIO | VOLUMES AND DJ (a pointer to Driver Details > SETTINGS > AUDIO); section OUTPUT (audioq; the game and the launcher): SOUND OUTPUT (Clean / Original / Enhanced, ini `sound_output` 0-2, default 0 = the limiter, 2 = the limiter with a finer resampler (soundc C6a), row id 93; the sound only, docs/audio.md §3.2); section RACE SOUNDS: (§7.35, hudmods) TAKEDOWN STREAK PITCH (Off / On, ini `takedown_pitch`, default off, row id 452; sound only), SPLIT SCREEN MUSIC (Off / On, ini `split_music`, default off, row id 95), INTRO MUSIC (Off / On, ini `intro_music`, default off, row id 96; one player too; tools/native/split_music.h, sound only); section MUSIC (native_play; remaster-features §6.1): MUSIC FOLDER (the system's folder dialog, $B3_MUSIC_DIALOG for scripts; ini key `music_folder`), REMOVE MUSIC FOLDER, PLAYLIST (EA Trax only / Custom only / Mixed, ini key `playlist_mode` 0-2, default 0 = the game's music untouched); (musicvol1, 1.2.1) CUSTOM MUSIC VOLUME (0-200 % in steps of 10, ini `custom_music_volume`, default 100, row id 92); (musicloud) CUSTOM MUSIC LOUDNESS (Off / Even out, ini `custom_music_loudness` 0-1, default 1 = Even out, row id 94; each song measured, EBU R128, cached in music_loudness.txt beside pc_settings.ini, and brought to the game songs' level, -10 LUFS; sound only, live); (§7.14, nowplaying1) OTHER MUSIC APPS (Off / Show now playing, ini `other_music_apps` 0-1, default 0, row id 91; disabled on macOS; drawn only). The launcher's has one row that opens its Music page | from the next song (OTHER MUSIC APPS, CUSTOM MUSIC VOLUME: live) |
 | GAME, INTERFACE | BUTTON PROMPTS (mac5: Auto / PlayStation / PS4 / PS5 / Xbox / Nintendo / Generic / Keyboard, ini key `button_prompts` 0-6 (6 = PS4 / PS5, listed second), default 0 = Auto); VIDEO SKIP HINT (mac5: on / off, ini key `skip_hint`, default on); (§7.17, photorow1) PHOTO MODE IN PAUSE MENU (Off / On, ini key `photo_row`, default on, row id 240); (§7.41, settingsback) SETTINGS BACK BUTTON (Keep changes / Cancel, ini key `settings_back_keeps`, default Keep changes, row id 241); FPS COUNTER (fpsoverlay2: Off / Minimal / Standard / Detailed, ini key `fps_view` 0-3, default 0, row id 255) and FPS COUNTER POSITION (ini key `fps_corner` 0-3, default 0 = top left, row id 256); (§7.36, options3) DRIVER LABELS (Off / Names / Names + distance / Distance, ini key `driver_labels` 0-3, default 0, row id 501; drawn only) | live |
 | GAME, LANGUAGE AND UNITS | (§7.19, 1.1) LANGUAGE (English / the imported languages, ini key `language`, default English, row id 270), IMPORT LANGUAGES (launcher only, row id 271), (1.3.0) VOICES and the DJ VOICE / TRAINING VIDEOS import rows; (§7.16, units1) SPEED UNITS (MPH / KM/H, ini key `speed_units` 0-1, default 0, row id 220); DATE FORMAT (mac5: Month/Day/Year / Day/Month/Year, ini key `date_format` 0-1, default 0) | LANGUAGE at the next start; SPEED UNITS: the speedometer from the next race; the rest live |
 | GAME, MODES | (§7.2) GHOST (Off / Best lap, ini `ghost` 0-1, default 0; drawn only); (§7.3) SPEEDRUN TIMER (Off / Event / Event + splits, ini `speedrun_timer` 0-2, default 0; drawn only); (§7.5) RECORD REPLAYS (Off / On, ini `record_replays` 0-1, default 0); (§7.42, replayview) RACE REPLAY (Off / On, ini `replays` 0-1, default 0, row id 620) | GHOST: a lap from its next start; RECORD REPLAYS, RACE REPLAY: next start; the rest live |
@@ -298,7 +299,7 @@ game lays them out as its own rows; English writes the same bytes as before (pc_
 
 ### 7.1 Accessibility (2026-11-10; remaster-features "Accessibility")
 
-INTERFACE tab, section ACCESSIBILITY (a section, not a 7th tab: the tab bar's width). The launcher's Settings page shows
+GAME tab, section ACCESSIBILITY (it was the INTERFACE tab's, before the tabs were regrouped; a section, not a tab of its own). The launcher's Settings page shows
 the same rows (it builds them from `b3settings::build_content`). Every default is the game exactly.
 
 | Row | Values (ini key) | Default | What it does | Kind |
@@ -402,7 +403,7 @@ Proofs (2026-11-10, Linux, `--size 1280x720`; the base = mac5 HEAD f81b3fd6's li
 
 ### 7.2 Time Attack ghosts (ghost1, 2026-11-10; remaster-features §5 "Ghosts for Burning Laps")
 
-INTERFACE tab, section TIME ATTACK (before ACCESSIBILITY): **GHOST** Off / Best lap (ini `ghost` 0-1, default 0 = Off).
+GAME tab, section MODES (was INTERFACE, section TIME ATTACK): **GHOST** Off / Best lap (ini `ghost` 0-1, default 0 = Off).
 Code: `src/b3replay/ghost.{h,cpp}` (format, time sync, recorder), `LiveScene::ghosts` (live.cpp), `View::ghost_draws`
 (view.cpp), `LapState` (capture.h).
 
@@ -460,7 +461,7 @@ native_play):
 
 ### 7.3 Speedrun timer and instant restart (speedrun1, 2026-11-12; remaster-features §5 "Speedrun support")
 
-INTERFACE tab, section SPEEDRUN (after TIME ATTACK): **SPEEDRUN TIMER** Off / Event / Event + splits (ini
+GAME tab, section MODES (was INTERFACE, section SPEEDRUN): **SPEEDRUN TIMER** Off / Event / Event + splits (ini
 `speedrun_timer` 0-2, default 0) and **INSTANT RESTART** Off / On (ini `instant_restart` 0-1, default 0). Code:
 `src/b3replay/speedrun.{h,cpp}` (time text, the .b3split file, the tracker, the panel's rows), `speedrunpanel.{h,cpp}`
 (the drawing), `LiveScene::sr_tick` / `speedrun_rows` (live.cpp), `ScoreState` (capture.h), `RestartMacro`
@@ -543,13 +544,13 @@ shots and log excerpts in `%B3_WIN%\speedrun1-evidence\`):
   untouched; the macro's presses at their VBlanks, alone; the player's reports after), test_settings speedrun_rows.
 ### 7.4 Controller rumble (rumble1, 2026-11-12; remaster-features §5 "Modern controller features")
 
-INTERFACE tab, section CONTROLLER (before TIME ATTACK; also on the launcher's Settings page):
+CONTROLS tab, section FEEDBACK (was INTERFACE, section CONTROLLER; also on the launcher's Settings page):
 
 | Row | Values (ini key) | Default | What it does | Kind |
 |---|---|---|---|---|
 | RUMBLE | Off / On (`rumble` 0-1) | Off | On: the game's own vibration requests are acknowledged as a PS2's device manager does and their motor values go to the pads: port 1's to player 1's pads, port 2's to player 2's | **GAME-VISIBLE, opt-in** (below) |
 | RUMBLE STRENGTH | 10-100 % (`rumble_strength`) | 100 | the motor speeds the pads are given, scaled | host only |
-| TRIGGER RUMBLE | Off / On (`rumble_triggers`) | Off | also the triggers' own motors where a pad has them (Xbox One / Series impulse triggers; SDL's trigger-rumble capability): both follow the large motor at half strength, the right one with the small motor's buzz. Windows (issue #16, `include/b3port/trigger_rumble.h`): SDL's default XInput path has no trigger motors, so On also sets SDL_HINT_JOYSTICK_RAWINPUT and SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT before SDL_Init (the game's window and the launcher); a next-start row there | host only |
+| TRIGGER RUMBLE | Off / On (`rumble_triggers`) | Off | also the triggers' own motors where a pad has them (Xbox One / Series impulse triggers; SDL's trigger-rumble capability): both follow the large motor at half strength, the right one with the small motor's buzz. Windows (issue #16, `include/b3port/trigger_rumble.h`): SDL's default XInput path has no trigger motors, so On also sets SDL_HINT_JOYSTICK_RAWINPUT and SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT before SDL_Init (the game's window and the launcher); a change while the game runs (1.6.0) sets them (Off: puts them back), quits and restarts SDL's gamepad subsystem and opens the pads again, each in its player's seat (NativePad::set_trigger_path; input_keys.h match_pads / PadSeats::rekey) | host only |
 
 The game's own VIBRATION option (DRIVER DETAILS > SETTINGS > CONTROLLERS) still decides whether it asks at all.
 
@@ -608,7 +609,7 @@ Proofs (2026-11-12, Linux, offscreen, no pad; branch rumble1 on mac5 21bccd9f):
   switches, the SDL values, the pad recording's switches), test_settings rumble_rows.
 ### 7.5 Replay files (replay1, 2026-11-12; remaster-features §5 "Replay files")
 
-INTERFACE tab, section REPLAYS (after TIME ATTACK): **RECORD REPLAYS** Off / On (ini `record_replays` 0-1, default 0 =
+GAME tab, section MODES (was INTERFACE, section REPLAYS): **RECORD REPLAYS** Off / On (ini `record_replays` 0-1, default 0 =
 Off). Read once, at the start of a session (`b3r_record_replays`). Code: `src/native/replay_file.h` (format, recorder,
 player, compatibility, folder), `tools/native/native_play.cpp` (`--record-replay`, `--replay`), the launcher's Replays
 page (`src/b3launcher/main.cpp` page_replays), `tools/native/menu_mouse.h` (typed text recorded / fed back).
@@ -749,6 +750,8 @@ user's disc in 3D, turning on a turntable, named as the game names it.
   paint jobs; TURNING: the turntable's own spin on / off (a drag pauses it for 3 s).
 - **Read only**: the files of the game data folder (or the disc image) only, nothing written; no save file is read, so
   every car shows whether the profile has unlocked it or not, and nothing is unlocked or changed in the game.
+- **Anti-aliasing** (showroomaa): the picture is drawn at the game's ANTI-ALIASING (PC SETTINGS: off, 2x, 4x, 8x), a
+  change applied at once (the device made again); it was 8x whatever the setting.
 
 Proofs (2026-11-12, Linux / Vulkan): `b3launcher --screenshot <dir>` draws SHOWROOM with three cars (showroom,
 showroom_super, showroom_heavy), and `B3LAUNCHER_SHOWROOM_CARS=<FOLDER>/<n>,...` one shot per car named. Looked at:
@@ -767,7 +770,7 @@ name, a folder's list and order (traffic .BTV left out), the turntable; with B3_
 Compact Type 1 to Trash Truck.
 ### 7.8 Fast loading (fastload1, 2026-11-12; remaster-features "Fast loading")
 
-DISPLAY tab, section WINDOW (after PAUSE WHEN UNFOCUSED): **FAST LOADING** Off / On (ini `fast_loading`, default On;
+GAME tab, section STARTING AND LOADING, after PAUSE WHEN UNFOCUSED (was DISPLAY, section WINDOW): **FAST LOADING** Off / On (ini `fast_loading`, default On;
 also on the launcher's Settings page). Code: `tools/native/fast_load.h` (the detector, the decision, the pacer, the
 sound gate), `tools/native/native_play.cpp` (per VBlank), `src/b3replay/fastforward.h` + `clock.h` (`ff_newest` /
 `ff_after`) + `live.cpp` (`display_x`) + `inproc.cpp` (`b3r_fast_loading`, `b3r_fast_forward`), and
@@ -907,7 +910,7 @@ the recording made by race_check, then replayed with `--replay-pad` three ways):
 
 ### 7.9 Controls: remapping (remap1, 2026-11-12; remaster-features §3 "Custom mapping")
 
-INTERFACE tab, the last section, **CONTROLS** (only in the game: native_play's page), and the launcher's Controllers
+CONTROLS tab, section BINDINGS (was INTERFACE, the last section, CONTROLS; only in the game: native_play's page), and the launcher's Controllers
 page. Code: `src/native/input_bindings.{h,cpp}` (the model, controls.ini, conflicts, the rebind flow; no SDL),
 `src/native/input_keys_sdl.h` (`gamepad_state`, `pad_input_of_button`), `src/b3replay/nativepad.{h,cpp}` (the bindings
 applied, the capture), `src/b3replay/pcpage.cpp` (the section), `src/b3replay/prompts.{h,cpp}` (the glyphs),
@@ -1009,7 +1012,7 @@ by raster name in any case, the whole 64 x 32 picture in one quad).
   (timeout, cancel, reserved keys, conflict choice); test_prompts `remapped_pad_glyphs`, test_settings
   `controls_section`.
 - The golden with the defaults (`baseline.sh`, `compare.sh` against rec_det, 20 scenarios): all 140 items PASS (the
-  rate: none recorded). The `online` tour's PC SETTINGS shot is unchanged (CONTROLS is the INTERFACE tab's last
+  rate: none recorded). The `online` tour's PC SETTINGS shot was unchanged (CONTROLS was then the INTERFACE tab's last
   section).
 - A test controls.ini moving Cross from Z to K (`--controls`), the race scenario's keys with K for Z: race_check STRICT=1
   PASS, the same two race shots as the default run, the pad recording's reports equal to the default run's (all but the
@@ -1024,7 +1027,7 @@ by raster name in any case, the whole 64 x 32 picture in one quad).
 
 ### 7.10 The tuning console (tune4, 2026-11-12; mod kit part 4, docs/modding/tuning.md)
 
-INTERFACE tab, section DEVELOPER (after the tab's own rows, so they are where they were; in the game's page before
+MODS tab, section DEVELOPER (was INTERFACE, section DEVELOPER, after the tab's own rows; in the game's page before
 remap1's CONTROLS, §7.9): **DEVELOPER MODS**
 Off / On (ini `developer_mods` 0-1, default 0; also on the launcher's Settings page, and the Mods page's "Developer mods"
 button sets the same value). One switch for the mod kit's developer features: the tuning console, and code mods' hooks
@@ -1104,7 +1107,7 @@ gyro rows), `src/b3launcher/main.cpp` (the Controllers page). Tests: `tests/test
 `test_input_bindings.cpp` (`default_gamepad_byte_identical` with gyro values, `ini_gyro`), `test_settings.cpp`
 (`adaptive_trigger_rows`, `gyro_controls_rows`).
 
-**Adaptive triggers** (presentation only). INTERFACE tab, section CONTROLLER, after TRIGGER RUMBLE (also on the
+**Adaptive triggers** (presentation only). CONTROLS tab, section FEEDBACK, after TRIGGER RUMBLE (also on the
 launcher's Settings page):
 
 | Row | Values (ini key) | Default | Row id |
@@ -1135,8 +1138,8 @@ controller's simple modes as SDL's testcontroller uses them: 0x05 off, 0x01 resi
 values are first guesses, to be tuned with a pad. `B3NATIVE_TRIGGER_LOG=1` logs every effect sent (`[b3pad] adaptive
 triggers: <pad> (player N): left 01 40 180 0, right 06 30 130 0`); the first one per pad is logged always.
 
-**Gyro steering** (OPT-IN, input-changing, per player). INTERFACE tab, section CONTROLS (native_play's page), DEVICE
-Controller: five rows after the action rows (ids 305-309); the launcher's Controllers page has the same five under
+**Gyro steering** (OPT-IN, input-changing, per player). CONTROLS tab, section BINDINGS with DEVICE Controller (was
+INTERFACE, section CONTROLS): five rows in their own section, GYRO, after the action rows (ids 305-309); the launcher's Controllers page has the same five under
 the editor's action rows, with a live readout of the selected pad (its sensors are turned on only while the page
 shows it with that player's gyro on). Saved in controls.ini, `[player1.gyro]` / `[player2.gyro]`, only what differs
 from the defaults; "RESET TO DEFAULTS" of the controller turns it off too.
@@ -1190,7 +1193,7 @@ LB / RB (L1 / R1) change the car series on the car select, with small button gly
 |---|---|---|---|
 | CAR SERIES ON L1 / R1 | Off / On (`series_shoulders` 0-1) | On | 200 |
 
-INTERFACE tab, section CONTROLLER, after TRIGGER STRENGTH (also on the launcher's Settings page).
+CAR tab, section GARAGE (was INTERFACE, section CONTROLLER, after TRIGGER STRENGTH; also on the launcher's Settings page).
 
 What the game does [C: the generated units, the ELF's vtables, its __sinit 0x4D7150; tools/native/car_select.h]:
 - The car select is the CB3CarSelectPage object 0x01E94EF0 (vtable 0x4DE3F0, Update 0x318A80, Prepare 0x318F50);
@@ -1243,7 +1246,7 @@ the shoulders do nothing there.
 
 ### 7.14 Other music apps (nowplaying1, 2026-11-13; remaster-features §6.2)
 
-INTERFACE tab, section MUSIC, after PLAYLIST (also on the launcher's Music page, with a "Detected" line):
+AUDIO tab, section MUSIC, after PLAYLIST (was INTERFACE; also on the launcher's Music page, with a "Detected" line):
 
 | Row | Values (ini key) | Default | Row id |
 |---|---|---|---|
@@ -1253,8 +1256,9 @@ On, the song another app plays (Spotify, a browser, any player in the system's m
 TRAX popup when it starts playing: title, artist, album (no album: the player's name). The row's description adds
 "Now: ..." with what is detected. Readers: Windows media sessions (Windows 10 1809 and later) and Linux MPRIS on the
 session D-Bus; macOS has no public interface, so the row is disabled there. Presentation only: the simulation and the
-pad report are untouched, the game's music keeps playing (RADIO VOLUME turns it down), and with the row off no reader
-is made and no system call happens. Replays record the songs shown and play them back without reading the system.
+pad report are untouched; while the other app plays the game's music is silent and the game's music skip (L2 / View /
+L3) goes to that app's next song (musicskip, 1.6.0: Windows TrySkipNextAsync, Linux MPRIS Next; remaster-features
+§6.2); with the row off no reader is made and no system call happens. Replays record the songs shown and play them back without reading the system.
 Code: `src/native/now_playing.{h,cpp}`, `now_playing_win.cpp`, `now_playing_mpris.cpp`, `dbus_dl.h` (host);
 `tools/native/now_playing_popup.h` (the popup, the VBlank latch); `src/b3settings/page.cpp`, `src/b3replay/inproc.cpp`
 (`b3r_other_music_apps`, `b3r_now_playing`); `src/b3launcher/main.cpp`. Tests: `tests/test_now_playing.cpp`,
@@ -1270,7 +1274,7 @@ macOS: the app, whose program is the launcher). This setting lets the launcher s
 |---|---|---|---|
 | OPEN THE LAUNCHER AT START | Off / On (`launcher_at_start` true / false) | On | 210 |
 
-The row is on the INTERFACE tab after DATE FORMAT (in the game, and on the launcher's Settings page); the launcher's
+The row is on the GAME tab, section STARTING AND LOADING (was INTERFACE, after DATE FORMAT; in the game, and on the launcher's Settings page, also its LAUNCHER tab); the launcher's
 Play page has the same setting as a switch, **Start the game directly next time (skip this launcher)** (On there = the
 row Off). The game only keeps the value: it never starts the launcher itself.
 
@@ -1299,7 +1303,7 @@ Play page), `src/b3launcher/spawn.cpp` (`shift_key_held`); `src/b3settings/page.
 |---|---|---|---|
 | SPEED UNITS | MPH / KM/H (`speed_units` 0 / 1) | MPH (the US game's) | 220 |
 
-On the INTERFACE tab right before DATE FORMAT (in the game, and on the launcher's Settings page). KM/H shows the
+On the GAME tab, section LANGUAGE AND UNITS, before DATE FORMAT (was INTERFACE; in the game, and on the launcher's Settings page). KM/H shows the
 game's speeds and distances in kilometres: the race HUD's speedometer ("kph", the PAL game's label), the distance
 messages (KM / MILES), the race score list (km / mi), the escape distance, item values, records rows and pages, the
 stats and Driver Details (M / FT). The words and numbers are the game's own: it already has both sets, chosen by its
@@ -1336,7 +1340,7 @@ positions it advances). No car, world, score or AI state differs.
 |---|---|---|---|
 | PHOTO MODE IN PAUSE MENU | Off / On (`photo_row` true / false) | On | 240 |
 
-On the INTERFACE tab after VIDEO SKIP HINT. On: the race's pause menu (RESUME, RESTART, AUDIO, CONTROLLERS, SETTINGS,
+On the GAME tab, section INTERFACE, after VIDEO SKIP HINT. On: the race's pause menu (RESUME, RESTART, AUDIO, CONTROLLERS, SETTINGS,
 QUIT) gets a PHOTO MODE row between SETTINGS and QUIT; Confirm on it enters photo mode exactly as P does (the pause menu
 is hidden and the game sees a neutral pad), and leaving photo mode (P, Escape, B / Circle) returns to the same paused
 menu. The rows above it keep their place. The row is not offered in the 2-player split screen (photo mode is one
@@ -1366,6 +1370,7 @@ the levels below High are never in it).
 |---|---|---|---|---|
 | SPARKS | Off / Low / Medium / High (`sparks` 0-3) | High (3) | 44 (as before) | EFFECTS |
 | CRASH DEBRIS | Off / Low / Medium / High (`popcorn` 0-3) | High (3) | 46 (as before) | EFFECTS |
+| EXTRA PARTICLES | Off / On (`extra_particles`; extraparticles, remaster-features §10) | Off | 49 | EFFECTS, after CRASH DEBRIS |
 | BATTERY SAVER | Off / On (`battery_saver`) | Off | 245 | EFFECTS, section POWER |
 | RENDER SCALE | 200% / 150% / 125% / 100% / 85% / 75% / 67% / 50% (`render_scale` 50-200; perf4: above 100 supersampled) | 100% | 246 | GRAPHICS, after TEXTURE FILTERING |
 
@@ -1738,7 +1743,7 @@ while held (a drag: no press). Off: none of it, and the click presses Cross on t
 |---|---|---|---|
 | GARAGE CAMERA | Off / On (`garage_camera`) | On | 290 |
 
-INTERFACE tab, section CONTROLLER, after CAR SERIES ON L1 / R1. Tests: `test_garagecam` (hold / resume without a jump, the
+CAR tab, section GARAGE, after CAR SERIES ON L1 / R1 (was INTERFACE, section CONTROLLER). Tests: `test_garagecam` (hold / resume without a jump, the
 clamps, the orbit keeping its distance and aim, stamped input to the ticks' offsets), `test_menu_input`
 (`car_page_click_and_drag`); `race_check.sh SCENARIO=garagecam` (a scripted pad's right stick, then a mouse drag, on
 SELECT CAR). Scripted pads: `B3NATIVE_TEST_PAD` codes 1024 + 35 / 36 / 37 are the right stick left / right / down (+ 34 up).
@@ -1747,11 +1752,11 @@ SELECT CAR). Scripted pads: `B3NATIVE_TEST_PAD` codes 1024 + 35 / 36 / 37 are th
 
 ### 7.28 Night, moon, surface detail, ambient occlusion (night, 2026-11-19; remaster-features §17 / §18)
 
-(1.4.0, extras §7.46: night ships as EXTRAS > EXPERIMENTAL > NIGHT, per race through SELECT OPTIONS' TIME OF DAY row and
+(1.4.0, extras §7.46: night ships as EXTRAS > EXPERIMENTAL > NIGHT -- since 1.6.0 (nightout) EXTRAS > NIGHT AND RAIN > NIGHT --, per race through SELECT OPTIONS' TIME OF DAY row and
 NIGHT IN WORLD TOUR; MOON shows while NIGHT is on. The TIME OF DAY row below stays off the page.)
 
 1.3.0 holds TIME OF DAY, MOON and AMBIENT OCCLUSION back: the page does not show them (page.cpp build_content), their ini
-keys stay. GRAPHICS tab, section LIGHTING, last on the tab (after PLAYER 2 CAR PAINT, so no row above moves). All drawn only and off by
+keys stay. GRAPHICS tab, section LIGHTING (when added: last on the tab, after PLAYER 2 CAR PAINT, which has since moved to CAR). All drawn only and off by
 default: the game, its physics, AI, replays and saves never see them; the front end is never darkened (night applies to
 the race's frames: live, photo mode, split screen, replays).
 
@@ -1761,7 +1766,7 @@ the race's frames: live, photo mode, split screen, replays).
 | MOON | Off / On (`moon`) | On (used at night only; the row is disabled by day; at night it runs the SURFACE DETAIL relief path with the moon as light, a small extra cost, even with SURFACE DETAIL off) | 371 |
 | SURFACE DETAIL | Off / On (`surface_detail`) | Off | 372 |
 | AMBIENT OCCLUSION | Off / On (`ambient_occlusion`) | Off | 373 |
-| WINDOW LIGHT COLOUR (windowtint, remaster-features §35.10; shown while EXTRAS > NIGHT is on, after ROAD ARROWS AT NIGHT) | As set / Warm / Neutral / Cool / Mixed (`window_light` 0-4; `$B3_WINDOW_LIGHT` = set / warm / neutral / cool / mixed wins) | As set (each windows texture's tint from the night lights files; night only) | 376 |
+| WINDOW LIGHT COLOUR (windowtint, remaster-features §35.10; shown while EXTRAS > NIGHT is on, after ROAD ARROWS AT NIGHT) | As set / Warm / Neutral / Cool / Mixed (`window_light` 0-4; `$B3_WINDOW_LIGHT` = set / warm / neutral / cool / mixed wins) | As set (each windows texture's tint from the night lights files; Mixed: the three spread over the town by place, changing slowly, a building one or shading gently across (§35.13); night only) | 376 |
 | ROAD ARROWS AT NIGHT (arrowglow, remaster-features §35.6; shown while EXTRAS > NIGHT is on, after MOON) | As by day / Glow (`road_arrows` 0-1; `$B3_ROAD_ARROWS` = day / glow wins) | Glow (the road-closure boards self-lit at night; night only) | 375 |
 
 The quality presets leave all four as they are. The environment wins over the rows (tests, the golden record):
@@ -1778,7 +1783,7 @@ shader variant exists: the golden is unchanged).
 |---|---|---|---|
 | SUN SHADOWS | Off / On (`sun_shadows`) | Off | 390 |
 | TUNNEL LIGHTS | Game / Glow / Xbox (`tunnel_lights` 0-2; an older ini's 3 reads as 2; xboxglow: remaster-features §35.5) | Glow (PS2 ORIGINAL: Game) | 374 |
-| WEATHER (not shown: rain is EXTRAS > EXPERIMENTAL > RAIN since 1.4.0, §7.46) | Dry / Rain (`weather` 0-1; weather: remaster-features §38) | Dry | 650 |
+| WEATHER (not shown: rain is EXTRAS > EXPERIMENTAL > RAIN since 1.4.0, §7.46; EXTRAS > NIGHT AND RAIN > RAIN since 1.6.0) | Dry / Rain (`weather` 0-1; weather: remaster-features §38) | Dry | 650 |
 | RAIN VOLUME (AUDIO; shown while EXTRAS > RAIN is on, §7.46) | 0-200 % in steps of 10 (`rain_volume`), x the game's own EFFECTS volume | 100 % | 651 |
 
 The existing CAR SHADOWS row is the game's blob shadow and stays; where a car casts a sun shadow its blob fades to 30 %.
@@ -2082,6 +2087,10 @@ too: the shots follow the car, and 200 m on from where it ended the game's shot 
 | RPM METER (DISPLAY > RACE HUD) | Off / On (`rpm_meter`) | Off | 450 (450-459 kept for hudmods; sections 43 RACE HUD, 44 RACE SOUNDS) |
 | BOOST BAR SHAKE (DISPLAY > RACE HUD) | Off / On (`boost_shake`) | Off | 451 |
 | TAKEDOWN STREAK PITCH (AUDIO > RACE SOUNDS) | Off / On (`takedown_pitch`) | Off | 452 |
+| BOOST MESSAGES (DISPLAY > RACE HUD) | Shown / Hidden (`boost_messages` 0 / 1) | Shown | 454 (issue #43) |
+| POP-UPS (DISPLAY > RACE HUD) | Shown / Hidden (`popups` 0 / 1) | Shown | 457 |
+| DJ IN SINGLE EVENT (AUDIO > DJ) | Off / On (`dj_single_event`) | Off | 455 (issue #42; section 53 DJ) |
+| DJ TALKS (AUDIO > DJ) | Any time / Between songs (`dj_timing` 0 / 1) / Never (the game's own AUDIO > DJ option off; in the game only) | Any time | 456 (issue #20; page.h kRowDjTiming) |
 
 The speedometer's mph / km/h is SPEED UNITS (§7.16).
 
@@ -2126,7 +2135,8 @@ DEFORMATION is on EXTRAS > GAMEPLAY (since extras, 1.4.0: SETTINGS > EXTRAS, §7
 - **DEFORMATION** (GAME > GAMEPLAY, last; row id 502, ini `deformation` 0-4, the page's order None / 50% / 100% / 150% /
   200%, stored 1 / 2 / 0 / 3 / 4). **Gameplay-changing**, Single Event and two-player races only (World Tour and online keep
   the game's 100 %): latched per race, recorded in replays; a race with it keeps no
-  game records, does not count for the profile, and its ghosts and best times go to `options-deformation-…`.
+  game records (it counts for the profile: records1, remaster-features §57), and its ghosts and best times go to
+  `options-deformation-…`.
   $B3_DEFORMATION=0..4 for tests.
 - The race options on SELECT OPTIONS (TRAFFIC's six values, TRAFFIC PATTERN, START, RIVAL STYLE, RIVALS' CARS, TIME
   LIMIT, BURNOUT POINTS) are the page's own rows, not PC SETTINGS rows: docs/PLAYING.md "Race options".
@@ -2139,7 +2149,7 @@ ROAD RAGE PARTS is on EXTRAS > GAMEPLAY (since extras, 1.4.0: SETTINGS > EXTRAS,
 |---|---|---|---|
 | CAR > GARAGE > CAR STATS (after CAR SERIES ON L1 / R1) | Game / More (`car_stats` 0 / 1) | More | 490 |
 | CAR > CAR LOOK > TURN SIGNALS (after CAR REFLECTIONS) | Off / On (`turn_signals` 0 / 1) | Off | 491 |
-| GAME > GAMEPLAY > ROAD RAGE PARTS (after CRASHBREAKER IN EVERY MODE) | Game / All loose (`road_rage_parts` 0 / 1) | Game | 492 (490-499 kept for these) |
+| EXTRAS > GAMEPLAY > ROAD RAGE PARTS (after CRASHBREAKER IN EVERY MODE; was GAME > GAMEPLAY) | Game / All loose (`road_rage_parts` 0 / 1) | Game | 492 (490-499 kept for these) |
 
 CAR STATS More shows GRIP and ACCELERATION on SELECT CAR, in the game's style and words, next to TOP SPEED and WEIGHT
 (the four in one row), worked out from each car's handling values. It is the front end only, and on by default.
@@ -2189,7 +2199,8 @@ does nothing; func_0019A550 (after 1800 / 2400 s) runs with the world's replay f
 check is the flag's only reader in the update; render reads it outside the update). Only in an offline Single Event or
 two-player stage (game_option_rules.h game_options_stage, as the GAMEPLAY latch): World Tour and online keep the game's
 limits. From the first time a limit is passed until the next race starts, CB3Records::Update gets no record kinds
-(records_guard.h) and 0x136F30 (the race counts for the profile: totals, unlocks) answers no. Replay files record both
+(records_router.h; the race still counts for the profile from records1, remaster-features §57; before it 0x136F30
+answered no, as a replay recorded then still plays). Replay files record both
 when off. B3NATIVE_LIMITS_LOG=1 logs.
 
 CRASHBREAKER IN EVERY MODE: Full (row 431, now Off / Traffic only / Full; ini `crashbreaker_all_modes` as before and
@@ -2369,7 +2380,7 @@ it drawing nothing, so the renderer is part of it but not all.
 ### 7.46 EXTRAS: the port's gameplay and content additions (extras, 2026-11-23; remaster-features §45)
 
 A tab of its own after GAME (the game's page and the launcher's Settings; `src/b3settings/page.cpp`): every addition the
-port makes to the game itself, each with its own row, **all off by default but ELIMINATOR** (the owner's, 2026-11-23) --
+port makes to the game itself, each with its own row, **all off by default but ELIMINATOR** (2026-11-23) --
 a new install plays as the game shipped, with SELECT MODE's fifth mode.
 Visual and sound upgrades stay on their tabs with the presets; the conveniences (CAR SERIES ON L1 / R1, VIDEO SKIP HINT,
 BUTTON PROMPTS, FAST LOADING, PHOTO MODE IN PAUSE MENU, SETTINGS BACK BUTTON, CAR STATS, the quick PRESS START, the
@@ -2379,20 +2390,22 @@ garage and orbit cameras) stay on.
 |---|---|---|---|
 | SINGLE EVENT | ELIMINATOR (`extra_eliminator`), MORE RIVALS (`extra_more_rivals`) | On, Off | 700, 701 |
 | SELECT OPTIONS | TRAFFIC, LAPS, ROAD RAGE RIVALS, TIMED ELIMINATION, TRANSMISSION, START, RIVAL STYLE, BURNOUT POINTS, TIME LIMIT, TRAFFIC PATTERN, RIVALS' CARS, TRAFFIC CHECK (`extra_traffic`, `extra_laps`, `extra_road_rage_rivals`, `extra_timed_elimination`, `extra_transmission`, `extra_start`, `extra_rival_style`, `extra_burnout_points`, `extra_time_limit`, `extra_traffic_pattern`, `extra_rivals_cars`, `extra_traffic_check`) | Off | 702-712, 718 |
-| SELECT CAR | HEAVYWEIGHTS, TRAFFIC SERIES, CUSTOM CARS, BETA CARS, CAR VIEWER (`extra_heavyweights`, `extra_traffic_series`, `extra_custom_cars` -1..1, `extra_beta_cars` -1..1, `extra_car_viewer`); EXTRA CARS IN WORLD TOUR (`extra_world_tour_cars`, wtextra 1.5.0: shown with CUSTOM or BETA on; remaster-features §47) | Off | 713-717, 723 |
-| PROGRESS (the tab's first) | EXTRAS COUNT FOR PROGRESS (`extras_count`, the word's bit 30; not in "all"): races with extras count as the game's own (records_guard.h extras_count; the records word's bit 63: the usual ghost / best time folders), but an extra car's / a traffic vehicle's race keeps its records apart; extrascount 1.5.0, remaster-features §49 | Off | 726 |
-| WORLD TOUR | TRAFFIC IN WORLD TOUR (`world_tour_traffic`: the page's order 0 Off, 1 Light, 2 Normal, 3 Busy, 4 Heavy, 5 Extreme; race_choice.h kRaceTrafficOrder gives the race's value), TRAFFIC CHECK IN WORLD TOUR (`world_tour_traffic_check` 0 Off, 1 Revenge, 2 Extreme); wttraffic 1.5.0, remaster-features §48 | Normal, Off | 724, 725 |
-| GAMEPLAY | MIRROR MODE, CRASHBREAKER IN EVERY MODE (+ AFTER), TRAFFIC CHECK (2 PLAYERS), NO IDLE PAUSE (`idle_pause` 0), NO EVENT TIME LIMIT (`long_event_end` 0), DEFORMATION, ROAD RAGE PARTS (moved from GAME, keys as before) | Off / the game's | 430-433, 471, 472, 502, 492 |
+| SELECT CAR | HEAVYWEIGHTS, TRAFFIC SERIES, CUSTOM CARS, BETA CARS, CAR VIEWER (`extra_heavyweights`, `extra_traffic_series`, `extra_custom_cars` -1..1, `extra_beta_cars` -1..1, `extra_car_viewer`); EXTRA CARS IN WORLD TOUR (`extra_world_tour_cars`, wtextra 1.5.0: shown with CUSTOM or BETA on; remaster-features §47); RIVALS USE CUSTOM CARS (`extra_custom_rivals`, customrivals 1.6.0: shown with CUSTOM or BETA on, the word's bit 13, not in "all"; remaster-features §65); CUSTOM CARS IN THEIR SERIES (`extra_custom_in_series`, custcars 1.6.0: shown with CUSTOM on, the word's bit 14, not in "all"; remaster-features §36.3); TRACK SHOWROOM (`track_showroom`, trackroom: remaster-features §62) | Off | 713-717, 723, 747, 751, 731 |
+| PROGRESS (the tab's first) | RECORDS WITH EXTRAS (was EXTRAS COUNT FOR PROGRESS; `extras_count` 0 Own boards / 1 Your records, the word's bit 30; not in "all"): races with extras keep their records as the game's own (records_guard.h extras_count; the records word's bit 63: the usual ghost / best time folders) and PARTY MODES count for the profile; an extra car's / a traffic vehicle's race keeps its records apart; progress always counts (records1, remaster-features §57); extrascount 1.5.0, remaster-features §49 | Off | 726 |
+| PROGRESS | PARTY MODES PROGRESS (achl10n, 1.6.0; `party_modes_count`, the word's bit 31, not in "all"): races with PARTY MODES count for the profile (totals, unlocks) and the achievements; their records stay apart (tools/native/records_rules.h party_modes_count_progress, latched per race with RECORDS WITH EXTRAS) | Off | 728 |
+| WORLD TOUR | TRAFFIC IN WORLD TOUR (`world_tour_traffic`: the page's order 0 Off, 1 Light, 2 Normal, 3 Busy, 4 Heavy, 5 Extreme, 6 Bumper to bumper; race_choice.h kRaceTrafficOrder gives the race's value), TRAFFIC CHECK IN WORLD TOUR (`world_tour_traffic_check` 0 Off, 1 Revenge, 2 Extreme); wttraffic 1.5.0, remaster-features §48 | Normal, Off | 724, 725 |
+| GAMEPLAY | MIRROR MODE, CRASHBREAKER IN EVERY MODE (+ AFTER), TRAFFIC CHECK (2 PLAYERS), WRECK CONTACT (`wreck_contact` 0 Original / 1 Revenge; wreckcontact, remaster-features §55), NEMESIS AGGRESSION (`nemesis_aggression`; the word's bit 14 only with `nemesis` on too; nemesisagg, remaster-features §56), CRASHING MASS (`crash_mass` 0 / 1), TRAFFIC EXPLOSIONS (`traffic_explosions` 0 Off / 1 Checked cars / 2 Hard hits / 3 Both), BLAST CATCHES RIVALS (`explosion_rivals` 0 As Crashbreaker / 1 Always / 2 Never; shown with TRAFFIC EXPLOSIONS on), CRASHBREAKER TIERS (`crashbreaker_tiers`; trafficboom, remaster-features §64: the word's bits 15-20), CATCH-UP (`ai_catchup` 0 Game's / 1 Off), RIVAL AGGRESSION (`rival_aggression` 0 Game's / 1 Off / 2 Low / 3 High), RIVAL FIGHTS (`rival_fights` 0 Game's / 1 Off / 2 More), TRAFFIC MANNERS (`traffic_manners` 0 Game's / 1 Off / 2 Polite / 3 Polite, no lane changes; aiopts, remaster-features §72: the word's bits 21-27), NO IDLE PAUSE (`idle_pause` 0), NO EVENT TIME LIMIT (`long_event_end` 0), DEFORMATION, ROAD RAGE PARTS (moved from GAME, keys as before) | Off / the game's | 430-439, 680-683, 471, 472, 502, 492 |
 | PARTY MODES | the six rows (moved from GAME, §7.37) | Off | 530-535 |
-| EXPERIMENTAL | NIGHT (EXPERIMENTAL) (`extra_night`), RAIN (EXPERIMENTAL) (`extra_rain`): NIGHT gives SELECT OPTIONS a TIME OF DAY row (Day / Night), RAIN a WEATHER row (Clear / Rain); both: both rows, Night + Rain the race's Night rain; neither: none (condrows, the owner's; one race_time.h value 0-4 underneath, each row its half; weather §38). MOON (GRAPHICS > LIGHTING) shows with NIGHT, RAIN VOLUME (AUDIO) with RAIN. NIGHT IN WORLD TOUR / RAIN IN WORLD TOUR (`night_world_tour`, `rain_world_tour`: Off / Always / Random, each event as it starts), shown with NIGHT / RAIN | Off | 719, 720, 721, 722 |
+| NIGHT AND RAIN (EXPERIMENTAL until 1.6.0, nightout: the same section id 49 and keys) | NIGHT (`extra_night`), RAIN (`extra_rain`): NIGHT gives SELECT OPTIONS a TIME OF DAY row (Day / Night), RAIN a WEATHER row (Clear / Rain); both: both rows, Night + Rain the race's Night rain; neither: none (condrows; one race_time.h value 0-4 underneath, each row its half; weather §38). MOON (GRAPHICS > LIGHTING) shows with NIGHT, RAIN VOLUME (AUDIO) with RAIN. NIGHT IN WORLD TOUR / RAIN IN WORLD TOUR (`night_world_tour`, `rain_world_tour`: Off / Always / Random, each event as it starts), shown with NIGHT / RAIN | Off | 719, 720, 721, 722 |
+| NIGHT AND RAIN (with RAIN) | RAIN STRENGTH (rainwet, 1.6.0; `rain_strength` 0 Light, 1 Normal, 2 Heavy: the streaks x 0.45 / 1 / 1.7, the spray x 0.6 / 1 / 1.35, the lens drops' slots 10 / 16 / 24, the wet road and cars x 0.7 / 1 / 1, the sound x 0.65 / 1 / 1.3; view.h rain_amount). Drawn only, not in the EXTRAS word; `B3_RAIN_STRENGTH` (0-2) wins. (WIPERS, row 730 / `rain_wipers`, was taken out before 1.6.0: the key is read and ignored) | Normal | 729 |
 | REPLAYS | RACE REPLAY (moved from GAME > MODES, §7.42) | Off | 620 |
 
 **The word.** `b3settings::extras_bits` gives the rows as one word (bits 0..12: the SELECT OPTIONS rows by their RaceRow
 index, `tools/native/race_choice.h`; 16 ELIMINATOR, 17 MORE RIVALS, 18 HEAVYWEIGHTS, 19 TRAFFIC SERIES, 20 CUSTOM CARS,
 21 BETA CARS, 22 CAR VIEWER, 23 NIGHT, 24 RAIN, 25-26 NIGHT IN WORLD TOUR, 27-28 RAIN IN WORLD TOUR: 0 Off, 1 Always, 2
-Random, only with their row; 29 EXTRA CARS IN WORLD TOUR, only with CUSTOM or BETA on), handed to native_play by
-`b3r_extras`. `all` is every extra but the EXPERIMENTAL ones and EXTRA CARS IN WORLD TOUR (a recording from before it
-raced its World Tour cars as their donors)
+Random, only with their row; 29 EXTRA CARS IN WORLD TOUR and 13 RIVALS USE CUSTOM CARS, only with CUSTOM or BETA on), handed to native_play by
+`b3r_extras`. `all` is every extra but NIGHT and RAIN (with their World Tour rows), EXTRA CARS IN WORLD TOUR (a recording from before it
+raced its World Tour cars as their donors) and RIVALS USE CUSTOM CARS (one from before it raced the game's cars only)
 (race_check's default leaves night and rain out, so the golden runs are as before). `$B3NATIVE_EXTRAS` (`all`, or the word as a number;
 set but empty: none) overrides it. Each feature's own switch (`B3NATIVE_RACE_OPTS`, `B3NATIVE_ELIMINATOR`,
 `B3NATIVE_MORE_RIVALS`, `B3NATIVE_HEAVY_SERIES`, `B3NATIVE_TRAFFIC_SERIES`, `B3NATIVE_CUSTOM_SERIES`,
@@ -2423,7 +2436,7 @@ extra on, as those builds had them; its own entries (`race_opts`, `single_elimin
 
 **Records.** Unchanged: every gameplay extra keeps its races apart as before (records_guard.h, the profile's 0x136F30, the
 options-... folders). With everything off, a race is the game's and counts. A Night / Rain / Night rain race (the
-TIME OF DAY and WEATHER rows) counts as any: night and rain are drawn only (the owner's, 2026-11-23). A value whose row was switched
+TIME OF DAY and WEATHER rows) counts as any: night and rain are drawn only (2026-11-23). A value whose row was switched
 off has that half put back at the page's next Prepare (Day, Clear; no row: Default; RaceRowModel::offered).
 
 **World Tour at night / in the rain** (NIGHT / RAIN IN WORLD TOUR): an event's conditions are chosen as its loading screen
@@ -2491,13 +2504,13 @@ menus and on the non-driving axes).
 
 ### 7.48 Road reflections (roadrefl, 2026-12-10; remaster-features §50)
 
-GRAPHICS > WORLD, after ROAD SHINE. Drawn only, **High by default** (the owner's, 2026-12-10). Off, no target, pass or
+GRAPHICS > WORLD, after ROAD SHINE. Drawn only, **High by default** (2026-12-10). Off, no target, pass or
 pipeline of it runs and the frame is unchanged; the offscreen tools without a settings file (race_check, the golden
 record) keep it off (`View::road_refl`; `$B3_ROAD_REFL` turns it on there).
 
 | Row | Values (ini key) | Default | Row id |
 |---|---|---|---|
-| ROAD REFLECTIONS | Off / Low / High (`road_reflections` 0-2; `$B3_ROAD_REFL` = 0-2 wins) | High (the owner's, 2026-12-10; PS2 ORIGINAL and LOW: Off; the other presets leave it) | 377 |
+| ROAD REFLECTIONS | Off / Low / High (`road_reflections` 0-2; `$B3_ROAD_REFL` = 0-2 wins) | High (2026-12-10; PS2 ORIGINAL and LOW: Off; the other presets leave it) | 377 |
 
 - **High**: the screen-space trace at half the frame's size, 28 steps; **Low**: a quarter, 14 steps (softer, for slower
   graphics cards). Both draw the road mask (the ground draws again, single-sampled) and two short blurs.
@@ -2524,7 +2537,7 @@ off, no atlas, pass or uniform of it runs and the frame is unchanged.
   `View::night_lamp_shadow_frame` (`FrameParams::Night::lamp_shadow`), drawn by `b3gfx` (`lamp_shadow_pass`, beam.frag's
   `lamp_shadow`).
 
-Tests: test_settings `lamp_shadows_row` (the row's place with EXPERIMENTAL NIGHT, id, values, setter, the ini key and its
+Tests: test_settings `lamp_shadows_row` (the row's place with EXTRAS' NIGHT, id, values, setter, the ini key and its
 range, the presets, the six languages).
 
 ### 7.50 HD pack download (hdpackdl, 2026-12-10; remaster-features §52)
@@ -2557,7 +2570,7 @@ ULTRA, MEDIUM); **Classic by default** (the round cone as before).
 - `B3_BEAM_ABTIME=N` (diagnostics, native_play's offscreen shots): each night shot drawn N times Classic and Shaped,
   interleaved, the medians printed.
 
-Tests: test_settings `headlight_beams_row` (the row's place with EXPERIMENTAL NIGHT, id, values, setter, the ini key and its
+Tests: test_settings `headlight_beams_row` (the row's place with EXTRAS' NIGHT, id, values, setter, the ini key and its
 range, the presets, the six languages).
 
 ### 7.52 Lamp haze (lamphaze, 2026-12-10; remaster-features §54)
@@ -2574,5 +2587,42 @@ HIGH, ULTRA, MEDIUM); **Off by default**; off, no pass, buffer or uniform of it 
 - Applied in `b3replay::apply_view` (`View::lamp_haze`), set per frame by `View::night_haze_frame`
   (`FrameParams::Night::haze_*`), drawn by `b3gfx` (`haze_pass`, `draw_haze`, shaders/haze.frag).
 
-Tests: test_settings `lamp_haze_row` (the row's place with EXPERIMENTAL NIGHT, id, values, setter, the ini key and its
+Tests: test_settings `lamp_haze_row` (the row's place with EXTRAS' NIGHT, id, values, setter, the ini key and its
 range, the presets, the six languages).
+
+### 7.53 HDR output (hdr, 2026-12-20; GitHub #44)
+
+DISPLAY > HDR: the picture in HDR on an HDR display, off by default. The whole game (3D, the game's 2D, our own pages)
+is drawn into one RGBA16F frame and one pass writes the window (present.frag), so the HDR output is that pass alone:
+
+- The swapchain: with HDR On and the window's display in HDR (`SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN`), scRGB
+  (`SDL_GPU_SWAPCHAINCOMPOSITION_HDR_EXTENDED_LINEAR`, RGBA16F) where the window offers it, else HDR10 (`HDR10_ST2084`,
+  RGB10A2, BT.2020 PQ); otherwise SDR as before. The window's state is read every window frame (`hdr_poll`): the system's
+  HDR switched, its SDR white or headroom changed, the window moved to another display: the swapchain is made again.
+- The mapping (include/b3gfx/hdr_map.h; present.frag repeats it): the game's frame is in GS units and the present
+  doubles it (`present_scale` 255/128); SDR clips the result at 1. HDR: up to 1, the value through the display's 2.2
+  curve (`$B3_HDR_CURVE=srgb`: sRGB's piecewise one, as Windows shows SDR programs) to linear, 1 = PAPER WHITE: colours,
+  menus and the HUD as in SDR. Above 1, per channel: Classic clips it; Enhanced adds it back over white through a curve
+  with SDR's slope at white that reaches PEAK BRIGHTNESS at the frame's brightest value (a low peak: compressed towards
+  it). No boost of the picture below white.
+- The 2D stage (the game's HUD and menus, our pages, prompts and overlays) stays at or below paper white: while the HDR
+  output is on, the frame is copied just before the 2D stage (`hdr_2d_snapshot`: the pass ended with its samples kept,
+  copied, resumed; the RENDER SCALE and split-screen paths at their 2D pass) and present.frag expands highlights only
+  where the final frame still equals that copy (the 3D's own pixels). A pixel the 2D touched is mapped as SDR shows it,
+  clipped at paper white (the HUD's boost bar, which the game draws brighter than white, included). The boost streaks,
+  glints and lamps are the 3D's and glow.
+- Auto: PAPER WHITE the window's SDR white (Windows' "SDR content brightness", `SDL_PROP_WINDOW_SDR_WHITE_LEVEL_FLOAT`
+  x 80 nits), else 200 nits; PEAK BRIGHTNESS the window's headroom x paper white, else 1000 nits.
+- Screenshots, photos and offscreen frames stay SDR (RGBA8 PNGs); the golden runs offscreen, so it is unchanged.
+- Diagnostics: `$B3_HDR_FORCE=1` takes the window as HDR whatever the system says (the compositor maps it down on an SDR
+  display: creation, switching and events tested); `$B3_HDR_OUTPUT=hdr10` HDR10 before scRGB; `$B3GFX_HDR_DUMP=<folder>`
+  (with `_OUT` scrgb / hdr10, `_PAPER`, `_PEAK`, `_CLASSIC=1`) writes each offscreen frame's HDR output beside its SDR
+  shot, with `<raw>.2d` (a byte a pixel: 1 where the 2D stage changed the frame), and `tools/native/hdr_check.py SDR.png
+  HDR.raw` decodes it against the shot (below white the same, above it only where SDR clipped, never past the peak, no 2D
+  pixel past paper white).
+- The launcher's row says why it cannot be turned on when its window's display has no HDR (`SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN`).
+
+Tests: test_hdr (the mapping: identity below white in both modes, Enhanced's peak, slope and monotony, a low peak (1.2 -
+2 x paper white, an HDR400 display) still a gradient using most of its room, Classic's clip,
+scRGB's scale, the PQ curve's round trip and fixed points, BT.2020's white, the Auto values); test_settings `hdr_rows`
+(the rows, their reason, edits, the ini keys, safe mode, the presets, the six languages).

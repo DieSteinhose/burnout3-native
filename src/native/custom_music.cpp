@@ -1,6 +1,7 @@
 // custom_music.cpp -- the custom soundtrack's host side (custom_music.h): tags, the folder, resampling, the player.
 #include "b3port/spawn.h"   // spawnsafe
 #include "custom_music.h"
+#include "b3port/fileio.h"   // robust: path text that never throws
 
 #include <algorithm>
 #include <cctype>
@@ -14,11 +15,10 @@
 namespace b3music {
 namespace {
 
-std::filesystem::path upath(const std::string& s) { return std::filesystem::path(std::u8string(s.begin(), s.end())); }
-std::string ustr(const std::filesystem::path& p) {
-    const std::u8string u = p.u8string();
-    return std::string(u.begin(), u.end());
-}
+// robust: never throw (b3io): a file name that is not valid Unicode (Windows: an unpaired surrogate) on the scan's worker
+// would otherwise end the program
+std::filesystem::path upath(const std::string& s) { return b3io::u8path(s); }
+std::string ustr(const std::filesystem::path& p) { return b3io::u8string(p); }
 
 void put_utf8(std::string& o, std::uint32_t c) {
     if (c < 0x80) o.push_back(char(c));
@@ -337,6 +337,32 @@ std::vector<std::string> list_audio_files(const std::string& dir, std::string* w
     return files;
 }
 
+std::vector<AudioFile> list_audio_files_info(const std::string& dir, std::string* why, const std::atomic<bool>* stop) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    std::vector<AudioFile> files;
+    std::size_t seen = 0;
+    for (fs::recursive_directory_iterator it(upath(dir), fs::directory_options::skip_permission_denied | fs::directory_options::follow_directory_symlink, ec), end;
+         !ec && it != end && seen < 200000 && !(stop && stop->load(std::memory_order_relaxed)); it.increment(ec), ++seen) {
+        if (!it->is_regular_file(ec)) continue;
+        AudioFile f;
+        f.path = ustr(it->path());
+        if (!is_audio_file(f.path)) continue;
+        std::error_code e1, e2;
+        const std::uintmax_t sz = it->file_size(e1);
+        const fs::file_time_type t = it->last_write_time(e2);
+        f.known = !e1 && !e2;
+        if (f.known) {
+            f.size = std::uint64_t(sz);
+            f.time = std::int64_t(t.time_since_epoch().count());
+        }
+        files.push_back(std::move(f));
+    }
+    if (ec && why) *why = ec.message();
+    std::sort(files.begin(), files.end(), [](const AudioFile& a, const AudioFile& b) { return a.path < b.path; });
+    return files;
+}
+
 std::vector<Track> scan_folder(const std::string& dir, std::string* why) {
     const std::vector<std::string> files = list_audio_files(dir, why);
     std::vector<Track> out;
@@ -499,7 +525,12 @@ std::size_t Resampler::run(Decoder& src, double ratio, float* out, std::size_t f
         const std::int64_t i = std::int64_t(std::floor(t_));
         while (!ended_ && win_start_ + std::int64_t(win_.size() / 2) <= i + 2) {   // x[i-1] .. x[i+2]
             const std::size_t got = src.read(chunk, 1024);
-            if (got == 0) { ended_ = true; end_ = win_start_ + std::int64_t(win_.size() / 2); break; }
+            if (got == 0) {
+                if (!src.at_end()) return n;   // musicring: nothing decoded yet: the song held here (silence after)
+                ended_ = true;
+                end_ = win_start_ + std::int64_t(win_.size() / 2);
+                break;
+            }
             win_.insert(win_.end(), chunk, chunk + 2 * got);
         }
         if (ended_ && t_ >= double(end_)) break;
@@ -524,14 +555,242 @@ std::size_t Resampler::run(Decoder& src, double ratio, float* out, std::size_t f
     return n;
 }
 
+// ---- musicring: the song decoded ahead on a worker ----
+
+namespace {
+std::atomic<bool> g_decode_wait{false};
+std::string file_name_of(const std::string& path) {   // (the log: the file's name, not the folder: no personal path)
+    const std::size_t k = path.find_last_of("/\\");
+    return k == std::string::npos ? path : path.substr(k + 1);
+}
+}  // namespace
+void set_decode_wait(bool on) { g_decode_wait = on; }
+namespace { std::atomic<bool> g_test_switches{false}; }
+void set_test_switches(bool on) { g_test_switches = on; }
+bool test_switches() { return g_test_switches; }
+bool decode_wait() { return g_decode_wait; }
+
+struct StreamDecoder::State {
+    std::mutex m;
+    std::condition_variable cv;               // the worker: room or a command; a waiting reader: frames
+    std::string path;
+    std::uint64_t at = 0, started = 0, gen = 0;
+    bool ready = false, failed = false, eof = false, stop = false, loop = false, seek_req = false, said_slow = false;
+    std::uint64_t seek_to = 0;
+    unsigned rate = 0;
+    std::deque<float> ring;                   // stereo frames, interleaved
+    std::deque<std::size_t> marks;            // the loop's restart points: frames before each, from the ring's front
+    std::unique_ptr<Decoder> inline_dec;      // (spawnsafe: no worker -- decoded in place, as before)
+    void slow(const char* what, double ms) {  // (under m)
+        if (ms <= kSlowMs || said_slow) return;
+        said_slow = true;
+        std::printf("custom_music: a slow %s of %s: %.0f ms (the music folder's disk is slow: a cloud folder? the song is decoded ahead, "
+                    "the game is not held)\n", what, file_name_of(path).c_str(), ms);
+        std::fflush(stdout);
+    }
+    static void run(std::shared_ptr<State> st) {
+        using clock = std::chrono::steady_clock;
+        const auto t0 = clock::now();
+        std::string why;
+        // (checks: B3NATIVE_TEST_MUSIC_OPEN_MS=<ms> -- every open this much slower, as a slow or cloud music folder: the
+        // song held silent at its start meanwhile; replays must still play back as recorded)
+        static const long test_slow = [] { const char* e = test_switches() ? std::getenv("B3NATIVE_TEST_MUSIC_OPEN_MS") : nullptr; return e ? std::atol(e) : 0L; }();
+        if (test_slow > 0) std::this_thread::sleep_for(std::chrono::milliseconds(test_slow));
+        std::unique_ptr<Decoder> d = Decoder::open(st->path, &why);
+        std::uint64_t pos = 0;
+        if (d && st->at) {
+            pos = st->at;
+            if (!d->seek(st->at)) { d->seek(0); pos = 0; }
+        }
+        {
+            std::lock_guard<std::mutex> l(st->m);
+            st->slow("open", std::chrono::duration<double, std::milli>(clock::now() - t0).count());
+            if (!d) st->failed = true;
+            else { st->rate = d->rate(); st->started = pos; }
+            st->ready = true;
+        }
+        st->cv.notify_all();
+        if (!d) return;
+        std::vector<float> buf(2 * 4096);
+        // review: right after the loop's restart (or a seek to the start) a read of 0 frames is a song with nothing to
+        // loop (a file that decodes nothing from its start, or does not go back to it): the song ends there instead of
+        // restarting again at once, which spun this thread at full speed and grew `marks` without end
+        bool at_start = pos == 0;
+        for (;;) {
+            std::uint64_t gen;
+            {
+                std::unique_lock<std::mutex> l(st->m);
+                st->cv.wait(l, [&] { return st->stop || st->seek_req || (!st->eof && st->ring.size() / 2 < kAheadFrames); });
+                if (st->stop) return;
+                if (st->seek_req) {
+                    st->seek_req = false;
+                    const std::uint64_t to = st->seek_to;
+                    l.unlock();
+                    const bool ok = d->seek(to);
+                    if (!ok) d->seek(0);
+                    at_start = to == 0 || !ok;
+                    continue;
+                }
+                gen = st->gen;
+            }
+            const auto r0 = clock::now();
+            const std::size_t n = d->read(buf.data(), 4096);
+            const double ms = std::chrono::duration<double, std::milli>(clock::now() - r0).count();
+            bool restart = false;
+            {
+                std::lock_guard<std::mutex> l(st->m);
+                st->slow("read", ms);
+                if (st->stop) return;
+                if (gen != st->gen) continue;   // (a seek came meanwhile: what was read is not where the song is now)
+                if (n) st->ring.insert(st->ring.end(), buf.begin(), buf.begin() + std::ptrdiff_t(2 * n));
+                else if (st->loop && !at_start) { st->marks.push_back(st->ring.size() / 2); restart = true; }
+                else st->eof = true;
+            }
+            st->cv.notify_all();
+            at_start = restart;
+            if (restart) d->seek(0);
+        }
+    }
+};
+
+StreamDecoder::StreamDecoder(const std::string& path, std::uint64_t at_frame) : st_(std::make_shared<State>()) {
+    st_->path = path;
+    st_->at = at_frame;
+    channels_ = 2;
+    try {   // spawnsafe: refused, decoded in place (the game thread's mixer, as before)
+        if (b3port::spawn_refused()) throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again));
+        std::thread(State::run, st_).detach();
+    } catch (const std::system_error&) {
+        b3port::spawn_note("the music's decode-ahead");
+        std::string why;
+        st_->inline_dec = Decoder::open(path, &why);
+        std::uint64_t pos = 0;
+        if (st_->inline_dec && at_frame) {
+            pos = at_frame;
+            if (!st_->inline_dec->seek(at_frame)) { st_->inline_dec->seek(0); pos = 0; }
+        }
+        st_->failed = !st_->inline_dec;
+        st_->rate = st_->inline_dec ? st_->inline_dec->rate() : 0;
+        st_->started = pos;
+        st_->ready = true;
+    }
+    std::lock_guard<std::mutex> l(st_->m);   // (review, ThreadSanitizer: the worker sets ready under the lock)
+    if (st_->ready) rate_ = st_->rate;
+}
+
+StreamDecoder::~StreamDecoder() {
+    {
+        std::lock_guard<std::mutex> l(st_->m);
+        st_->stop = true;
+    }
+    st_->cv.notify_all();   // (the worker ends on its own: one in a slow read is never waited for)
+}
+
+bool StreamDecoder::ready() const {
+    std::lock_guard<std::mutex> l(st_->m);
+    if (st_->ready) const_cast<StreamDecoder*>(this)->rate_ = st_->rate;
+    return st_->ready;
+}
+bool StreamDecoder::failed() const {
+    std::lock_guard<std::mutex> l(st_->m);
+    return st_->failed;
+}
+int StreamDecoder::open_state() const {
+    std::lock_guard<std::mutex> l(st_->m);
+    return !st_->ready ? 0 : st_->failed ? 2 : 1;
+}
+void StreamDecoder::wait_ready() const {
+    std::unique_lock<std::mutex> l(st_->m);
+    st_->cv.wait(l, [&] { return st_->ready; });
+    const_cast<StreamDecoder*>(this)->rate_ = st_->rate;
+}
+std::uint64_t StreamDecoder::started_at() const {
+    std::lock_guard<std::mutex> l(st_->m);
+    return st_->started;
+}
+void StreamDecoder::set_loop(bool on) {
+    {
+        std::lock_guard<std::mutex> l(st_->m);
+        st_->loop = on;
+        // musicflake: the worker may have reached the song's end before the loop was asked for (Player::start starts it,
+        // play(loop) comes after; a song shorter than kAheadFrames is decoded to its end at once): that end is taken back,
+        // so the worker reads the end again and marks the loop's restart there -- a gapless wrap, as when the loop came
+        // first (before: the first wrap re-sought the file and waited for its start: part of a block silent)
+        if (on && st_->eof && !st_->failed) st_->eof = false;
+    }
+    st_->cv.notify_all();
+}
+
+bool StreamDecoder::decoded_ahead(std::size_t frames) const {
+    std::lock_guard<std::mutex> l(st_->m);
+    if (st_->inline_dec) return true;
+    return st_->failed || st_->eof || st_->ring.size() / 2 >= frames;
+}
+
+bool StreamDecoder::seek(std::uint64_t frame) {
+    if (st_->inline_dec) return st_->inline_dec->seek(frame);
+    {
+        std::lock_guard<std::mutex> l(st_->m);
+        if (frame == 0 && !st_->marks.empty() && st_->marks.front() == 0) {   // the loop's restart: already decoded on
+            st_->marks.pop_front();
+            return true;
+        }
+        st_->ring.clear();
+        st_->marks.clear();
+        st_->eof = false;
+        st_->seek_req = true;
+        st_->seek_to = frame;
+        ++st_->gen;
+    }
+    st_->cv.notify_all();
+    return true;
+}
+
+bool StreamDecoder::at_end() const {
+    std::lock_guard<std::mutex> l(st_->m);
+    if (st_->inline_dec) return true;
+    return st_->failed || (!st_->marks.empty() && st_->marks.front() == 0) || (st_->eof && st_->ring.empty());
+}
+
+std::size_t StreamDecoder::read_native(float* out, std::size_t frames) {
+    if (st_->inline_dec) return st_->inline_dec->read(out, frames);
+    std::unique_lock<std::mutex> l(st_->m);
+    if (g_decode_wait)   // (offscreen checks: as decoding in place -- every read whole unless the end or a loop point)
+        st_->cv.wait(l, [&] {
+            const bool marked = !st_->marks.empty() && st_->marks.front() < frames;
+            return st_->failed || st_->eof || marked || st_->ring.size() / 2 >= frames;
+        });
+    std::size_t avail = st_->ring.size() / 2;
+    if (!st_->marks.empty()) avail = std::min(avail, st_->marks.front());
+    const std::size_t n = std::min(frames, avail);
+    std::copy(st_->ring.begin(), st_->ring.begin() + std::ptrdiff_t(2 * n), out);
+    st_->ring.erase(st_->ring.begin(), st_->ring.begin() + std::ptrdiff_t(2 * n));
+    for (std::size_t& m : st_->marks) m -= n;
+    l.unlock();
+    if (n) st_->cv.notify_all();   // (room for the worker)
+    return n;
+}
+
 // ---- the player ----
 
 bool Player::start(const Track& t, std::uint64_t at_frame, std::string* why) {
     close();
-    dec_ = Decoder::open(t.path, why);
-    if (!dec_) return false;
+    // musicring: opened, positioned and decoded ahead on a worker (the game thread never reads the file); offscreen
+    // checks wait for the open here, as opening in place did
+    dec_ = std::make_unique<StreamDecoder>(t.path, at_frame);
+    based_ = false;
+    restarted_ = false;
+    if (decode_wait()) {
+        dec_->wait_ready();
+        if (dec_->failed()) {
+            dec_.reset();
+            if (why) *why = "cannot decode " + t.path;
+            return false;
+        }
+        at_frame = dec_->started_at();
+        based_ = true;
+    }
     mp3_index_request(t.path);   // gh34: for the song's next start at a position (after a crash: the resume point)
-    if (at_frame && !dec_->seek(at_frame)) at_frame = 0, dec_->seek(0);
     rs_.reset(at_frame);
     track_ = t;
     finished_ = false;
@@ -575,13 +834,26 @@ void Player::apply_add(std::int16_t* lr, const std::int32_t* add, std::size_t fr
 void Player::render(std::int32_t* add, std::size_t frames) {
     std::fill(add, add + 2 * frames, 0);
     if (!dec_ || !playing_ || paused_ || finished_ || frames == 0) return;
+    // musicring: not opened yet (the worker's first read: a slow disk): silence, the song held at its start; a file that
+    // does not decode ends the song (as a failed open did)
+    if (!dec_->ready()) return;
+    if (dec_->failed()) { finished_ = true; return; }
+    if (!based_) { rs_.reset(dec_->started_at()); based_ = true; }
     tmp_.resize(frames * 2);
     const double ratio = double(dec_->rate()) / double(kOutputRate) * double(pitch_);
     std::size_t got = rs_.run(*dec_, ratio, tmp_.data(), frames);
-    if (got < frames && loop_) {   // the game's looped segment (play mode "repeat")
+    if (got) restarted_ = false;
+    // review: a looped song that gives nothing from its start (an empty file; live, once the worker found its end) ends
+    // here -- round again would be a restart of nothing at every block (the worker re-seeking the file each time)
+    if (got == 0 && loop_ && restarted_ && rs_.ended()) finished_ = true;
+    else if (got < frames && loop_ && rs_.ended()) {   // the game's looped segment (play mode "repeat")
         dec_->seek(0);
         rs_.reset(0);
-        got += rs_.run(*dec_, ratio, tmp_.data() + 2 * got, frames - got);
+        restarted_ = true;
+        const std::size_t more = rs_.run(*dec_, ratio, tmp_.data() + 2 * got, frames - got);
+        got += more;
+        if (more) restarted_ = false;
+        else if (rs_.ended()) finished_ = true;
     }
     if (got < frames && !loop_ && rs_.ended()) finished_ = true;
     // the gain moves to its target over this block (no zipper steps when the game fades or ducks the music)
@@ -803,7 +1075,7 @@ void LoudnessCache::set_file(const std::string& file) {
     file_ = file;
 }
 
-bool LoudnessCache::load(const std::string& file) {
+bool LoudnessCache::load(const std::string& file, bool prune) {
     set_file(file);
     std::FILE* f = file.empty() ? nullptr : open_file(file);
     if (!f) return false;
@@ -812,13 +1084,26 @@ bool LoudnessCache::load(const std::string& file) {
     for (std::size_t n; (n = std::fread(buf, 1, sizeof buf, f)) > 0;) text.append(buf, n);
     std::fclose(f);
     const bool ok = parse(text);
-    std::lock_guard<std::mutex> l(m_);   // the songs no longer there dropped (saved with the next change)
-    for (auto it = recs_.begin(); it != recs_.end();) {
-        std::error_code ec;
-        if (!std::filesystem::exists(upath(it->first), ec) && !ec) it = recs_.erase(it), dirty_ = true;
-        else ++it;
-    }
+    if (prune) prune_missing();
     return ok;
+}
+
+void LoudnessCache::prune_missing() {
+    std::vector<std::string> paths;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        paths.reserve(recs_.size());
+        for (const auto& r : recs_) paths.push_back(r.first);
+    }
+    std::vector<std::string> gone;   // (looked at without the lock: get() is not held up by a slow disk)
+    for (const std::string& p : paths) {
+        std::error_code ec;
+        if (!std::filesystem::exists(upath(p), ec) && !ec) gone.push_back(p);
+    }
+    if (gone.empty()) return;
+    std::lock_guard<std::mutex> l(m_);
+    for (const std::string& p : gone) recs_.erase(p);
+    dirty_ = true;
 }
 
 bool LoudnessCache::parse(const std::string& text) {
@@ -866,6 +1151,14 @@ std::string LoudnessCache::text() const {
     return t;
 }
 
+bool LoudnessCache::get_unchecked(const std::string& path, Entry& e) const {
+    std::lock_guard<std::mutex> l(m_);
+    const auto it = recs_.find(path);
+    if (it == recs_.end()) return false;
+    e = it->second.e;
+    return true;
+}
+
 bool LoudnessCache::get(const std::string& path, Entry& e) const {
     std::uint64_t size = 0;
     std::int64_t time = 0;
@@ -887,6 +1180,122 @@ void LoudnessCache::put(const std::string& path, double lufs, double peak) {
     dirty_ = true;
 }
 
+// ---- tagcache ----
+namespace {
+std::string tag_escape(const std::string& s) {
+    std::string o;
+    for (char c : s) {
+        if (c == '\\') o += "\\\\";
+        else if (c == '\t') o += "\\t";
+        else if (c == '\n') o += "\\n";
+        else if (c == '\r') o += "\\r";
+        else o += c;
+    }
+    return o;
+}
+std::string tag_unescape(const std::string& s) {
+    std::string o;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] != '\\' || i + 1 == s.size()) { o += s[i]; continue; }
+        const char n = s[++i];
+        o += n == 't' ? '\t' : n == 'n' ? '\n' : n == 'r' ? '\r' : n;
+    }
+    return o;
+}
+}  // namespace
+
+bool TagCache::load(const std::string& file) {
+    file_ = file;
+    recs_.clear();
+    dirty_ = false;
+    std::FILE* f = file.empty() ? nullptr : open_file(file);
+    if (!f) return false;
+    std::string text;
+    char buf[4096];
+    for (std::size_t n; (n = std::fread(buf, 1, sizeof buf, f)) > 0;) text.append(buf, n);
+    std::fclose(f);
+    if (text.compare(0, std::strlen(kHeader), kHeader) != 0) return false;   // another version: read every file again
+    parse(text);
+    return true;
+}
+
+void TagCache::parse(const std::string& text) {
+    std::size_t at = 0;
+    while (at < text.size()) {
+        std::size_t end = text.find('\n', at);
+        if (end == std::string::npos) end = text.size();
+        std::string line = text.substr(at, end - at);
+        at = end + 1;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty() || line[0] == '#') continue;
+        std::vector<std::string> f;
+        for (std::size_t from = 0;;) {
+            const std::size_t t = line.find('\t', from);
+            f.push_back(line.substr(from, t == std::string::npos ? std::string::npos : t - from));
+            if (t == std::string::npos) break;
+            from = t + 1;
+        }
+        if (f.size() != 8 || (f[0] != "1" && f[0] != "0") || f[1].empty() || f[2].empty() || f[3].empty()) continue;   // ignored
+        char* e1 = nullptr;
+        char* e2 = nullptr;
+        Rec r;
+        r.size = std::strtoull(f[1].c_str(), &e1, 10);
+        r.time = std::strtoll(f[2].c_str(), &e2, 10);
+        if (!e1 || *e1 || !e2 || *e2) continue;
+        r.e.playable = f[0] == "1";
+        r.e.tags.title = tag_unescape(f[4]);
+        r.e.tags.artist = tag_unescape(f[5]);
+        r.e.tags.album = tag_unescape(f[6]);
+        r.e.why = tag_unescape(f[7]);
+        recs_[tag_unescape(f[3])] = r;
+    }
+}
+
+std::string TagCache::text() const {
+    std::string t = std::string(kHeader) + " (the music folder's files as the scan read them: playable, size, time, path, title, artist, album, why)\n";
+    char b[64];
+    for (const auto& [rel, r] : recs_) {
+        std::snprintf(b, sizeof b, "%d\t%llu\t%lld\t", r.e.playable ? 1 : 0, static_cast<unsigned long long>(r.size), static_cast<long long>(r.time));
+        t += b;
+        t += tag_escape(rel) + '\t' + tag_escape(r.e.tags.title) + '\t' + tag_escape(r.e.tags.artist) + '\t' + tag_escape(r.e.tags.album) +
+             '\t' + tag_escape(r.e.why) + '\n';
+    }
+    return t;
+}
+
+bool TagCache::get(const std::string& rel, std::uint64_t size, std::int64_t time, Entry& e) const {
+    const auto it = recs_.find(rel);
+    if (it == recs_.end() || it->second.size != size || it->second.time != time) return false;
+    e = it->second.e;
+    return true;
+}
+
+void TagCache::put(const std::string& rel, std::uint64_t size, std::int64_t time, const Entry& e) {
+    Rec& r = recs_[rel];
+    r.size = size;
+    r.time = time;
+    r.e = e;
+    dirty_ = true;
+}
+
+void TagCache::keep_only(const std::vector<std::string>& rels) {
+    std::map<std::string, Rec> kept;
+    for (const std::string& rel : rels)
+        if (const auto it = recs_.find(rel); it != recs_.end()) kept.insert(*it);
+    if (kept.size() != recs_.size()) dirty_ = true;
+    recs_ = std::move(kept);
+}
+
+bool TagCache::save(std::string* why) {
+    if (!dirty_) return true;
+    if (file_.empty()) {
+        if (why) *why = "no file";
+        return false;
+    }
+    dirty_ = false;
+    return write_atomic(file_, text(), why);
+}
+
 bool LoudnessCache::save(std::string* why) {
     std::lock_guard<std::mutex> one(save_m_);
     std::string file;
@@ -904,106 +1313,154 @@ bool LoudnessCache::save(std::string* why) {
 }
 
 void LoudnessService::set_cache_file(const std::string& file) {
-    std::lock_guard<std::mutex> l(m_);
-    if (file == cache_file_) return;
-    cache_file_ = file;
-    cache_.load(file);
+    Core& c = *core_;
+    std::lock_guard<std::mutex> l(c.m);
+    if (file == c.cache_file) return;
+    c.cache_file = file;
+    c.cache.load(file, false);   // review (musicring): its songs looked for on the worker (run), not here
+    c.prune = true;
 }
 
 void LoudnessService::start(const std::vector<std::string>& paths) {
     stop();
-    std::lock_guard<std::mutex> l(m_);
-    todo_ = paths;
-    stop_ = false;
-    running_ = true;
+    Core& c = *core_;
+    std::lock_guard<std::mutex> l(c.m);
+    job_ = std::make_shared<Job>();
+    job_->todo = paths;
+    c.job = job_;
+    c.running = true;
     try {   // spawnsafe: refused, the songs play unmeasured this time (a later need() starts it again)
         if (b3port::spawn_refused()) throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again));
-        worker_ = std::thread([this] { run(); });
+        worker_ = std::thread([core = core_, job = job_] { run(core, job); });
     } catch (const std::system_error&) {
         b3port::spawn_note("the music's loudness measure");
-        running_ = false;
+        c.running = false;
+        c.job.reset();
     }
 }
 
+// review (as M1, the folder scan): never a wait without bound on the game thread -- a song being opened on a share that
+// went away is left to end by itself after kStopWaitMs
 void LoudnessService::stop() {
-    stop_ = true;
-    if (worker_.joinable()) worker_.join();
-    std::lock_guard<std::mutex> l(m_);
-    running_ = false;
-    first_.clear();
+    if (job_) {
+        job_->stop = true;
+        for (int k = 0; k < kStopWaitMs / 10 && !job_->done; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    if (worker_.joinable()) {
+        if (!job_ || job_->done) worker_.join();
+        else worker_.detach();
+    }
+    job_.reset();
+    Core& c = *core_;
+    std::lock_guard<std::mutex> l(c.m);
+    c.running = false;
+    c.job.reset();
+    c.first.clear();
 }
 
 void LoudnessService::finish() {
     if (worker_.joinable()) worker_.join();
 }
 
-void LoudnessService::run() {
+void LoudnessService::run(const std::shared_ptr<Core>& core, const std::shared_ptr<Job>& job) {
+    Core& c = *core;
+    Job& j = *job;
+    if (c.prune.exchange(false)) c.cache.prune_missing();
     std::size_t next = 0, since_save = 0;
     for (;;) {
         std::string p;
         {
-            std::lock_guard<std::mutex> l(m_);
-            if (stop_) {
-                running_ = false;
+            std::lock_guard<std::mutex> l(c.m);
+            const bool current = c.job == job;
+            if (j.stop || !current) {
+                if (current) c.running = false;
                 break;
             }
-            if (!first_.empty()) p.swap(first_);
-            else if (next < todo_.size()) p = todo_[next++];
+            if (!c.first.empty()) p.swap(c.first);
+            else if (next < j.todo.size()) p = j.todo[next++];
             else {
-                running_ = false;   // (under m_: a need() after this starts a new worker)
+                c.running = false;   // (under m: a need() after this starts a new worker)
                 break;
             }
         }
         LoudnessCache::Entry e;
-        if (cache_.get(p, e)) continue;
+        if (c.cache.get(p, e)) { c.checked_put(p); continue; }   // (audit27: a live run's lookup takes it from here)
         double lufs = 0.0, peak = 0.0;
         bool stopped = false;
-        if (!measure_loudness(p, lufs, peak, nullptr, &stop_, &stopped)) {
+        if (!measure_loudness(p, lufs, peak, nullptr, &j.stop, &stopped)) {
             if (stopped) continue;
-            lufs = -HUGE_VAL;   // unreadable: kept as such (gain 1) until the file changes
-            peak = 0.0;
+            // R3: not read now (the song's file opened at the scan, so a read failure): gain 1 for this session, nothing
+            // kept -- kept as unreadable, the song had no loudness evening until the file changed
+            std::lock_guard<std::mutex> l(c.m);
+            c.checked[p] = 1.0f;
+            continue;
         }
-        cache_.put(p, lufs, peak);
-        ++measured_;
+        c.cache.put(p, lufs, peak);
+        c.checked_put(p);
+        ++c.measured;
         if (++since_save >= 8) {   // the cache saved as it goes (a quit loses at most a few songs' work)
-            cache_.save();
+            c.cache.save();
             since_save = 0;
         }
     }
-    cache_.save();
+    c.cache.save();
+    j.done = true;
 }
 
 bool LoudnessService::lookup(const std::string& path, float& gain) {
+    Core& c = *core_;
     LoudnessCache::Entry e;
-    if (!cache_.get(path, e)) return false;
+    if (!decode_wait()) {   // audit27: a live run looks at no file on the game thread: the worker's checked gain, else the kept one
+        {
+            std::lock_guard<std::mutex> l(c.m);
+            if (const auto it = c.checked.find(path); it != c.checked.end()) {
+                gain = it->second;
+                return true;
+            }
+        }
+        if (!c.cache.get_unchecked(path, e)) return false;   // (a changed file: the worker measures it again; its gain then eases in)
+        gain = loudness_gain(e.lufs, e.peak);
+        return true;
+    }
+    if (!c.cache.get(path, e)) return false;
     gain = loudness_gain(e.lufs, e.peak);
     return true;
+}
+
+void LoudnessService::Core::checked_put(const std::string& path) {
+    LoudnessCache::Entry e;
+    if (!cache.get(path, e)) return;   // (the worker: the stat here)
+    std::lock_guard<std::mutex> l(m);
+    checked[path] = loudness_gain(e.lufs, e.peak);
 }
 
 bool LoudnessService::need(const std::string& path, float& gain) {
     gain = 1.0f;
     if (lookup(path, gain)) return true;
-    std::uint64_t size = 0;
-    std::int64_t time = 0;
-    if (!LoudnessCache::stat(path, size, time)) return true;   // gone: as the file is
-    std::string ext = path.substr(path.find_last_of('.') == std::string::npos ? path.size() : path.find_last_of('.'));
-    for (char& ch : ext) ch = char(std::tolower(static_cast<unsigned char>(ch)));
-    const std::uint64_t limit = (ext == ".flac" || ext == ".wav") ? 5 * now_bytes : now_bytes;
-    if (size > limit) {   // big: the worker's next (a new worker when it is done with its list)
+    bool later = !decode_wait();   // review (musicring): a live run never measures here (a whole song decoded on the game thread)
+    if (!later) {
+        std::uint64_t size = 0;
+        std::int64_t time = 0;
+        if (!LoudnessCache::stat(path, size, time)) return true;   // gone: as the file is
+        std::string ext = path.substr(path.find_last_of('.') == std::string::npos ? path.size() : path.find_last_of('.'));
+        for (char& ch : ext) ch = char(std::tolower(static_cast<unsigned char>(ch)));
+        later = size > ((ext == ".flac" || ext == ".wav") ? 5 * now_bytes : now_bytes);
+    }
+    if (later) {   // big, or a live run: the worker's next (a new worker when it is done with its list)
         bool idle = false;
         {
-            std::lock_guard<std::mutex> l(m_);
-            if (running_) first_ = path;
+            std::lock_guard<std::mutex> l(core_->m);
+            if (core_->running) core_->first = path;
             else idle = true;
         }
         if (idle) start({path});
         return false;
     }
     double lufs = 0.0, peak = 0.0;
-    if (!measure_loudness(path, lufs, peak)) lufs = -HUGE_VAL, peak = 0.0;
-    cache_.put(path, lufs, peak);
-    ++measured_;
-    cache_.save();
+    if (!measure_loudness(path, lufs, peak)) return true;   // (R3: not read now: gain 1, nothing kept for a later start)
+    core_->cache.put(path, lufs, peak);
+    ++core_->measured;
+    core_->cache.save();
     if (!lookup(path, gain)) gain = 1.0f;
     return true;
 }

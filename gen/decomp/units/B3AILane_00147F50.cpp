@@ -81,3 +81,4 @@ using namespace b3gen_B3AILane_00147F50;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00147F50(b3host::gp<void> self, unsigned short a0, b3host::gp<void> a1) { return self.cast<const b3gen_B3AILane_00147F50::CB3AILane>()->GetLeftwardsVector(a0, a1.cast<GtMathPs2::CGtV3d>()); }
+std::uint64_t b3direct_00147F50(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<const b3gen_B3AILane_00147F50::CB3AILane>()->GetLeftwardsVector(a0, a1.cast<GtMathPs2::CGtV3d>()))); }

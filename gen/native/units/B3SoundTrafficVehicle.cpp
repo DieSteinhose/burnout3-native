@@ -131,26 +131,32 @@ int CB3SoundTrafficVehicle::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00278E70(b3host::gp<void> self) { self.cast<CB3SoundTrafficVehicle>()->Deactivate(); }
+void b3direct_00278E70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundTrafficVehicle>()->Deactivate(); }
 int b3gen_0027A550(b3host::gp<void> self) { return self.cast<CB3SoundTrafficVehicle>()->Prepare(); }
+std::uint64_t b3direct_0027A550(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundTrafficVehicle>()->Prepare())); }
 void b3gen_00279560(b3host::gp<void> self) { self.cast<CB3SoundTrafficVehicle>()->Release(); }
+void b3direct_00279560(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundTrafficVehicle>()->Release(); }
 signed char b3gen_00278810(b3host::gp<void> self) { return self.cast<const CB3SoundTrafficVehicle>()->GetPlayerIndex(); }
+std::uint64_t b3direct_00278810(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<signed char>(static_cast<signed char>(self.cast<const CB3SoundTrafficVehicle>()->GetPlayerIndex())); }
 bool b3gen_00278820(b3host::gp<void> self) { return self.cast<CB3SoundTrafficVehicle>()->IsHorning(); }
+std::uint64_t b3direct_00278820(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3SoundTrafficVehicle>()->IsHorning())); }
 int b3gen_00279550(b3host::gp<void> self) { return self.cast<CB3SoundTrafficVehicle>()->GetID(); }
+std::uint64_t b3direct_00279550(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundTrafficVehicle>()->GetID())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3SoundTrafficPass::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00277F40u, b3host::ptr_arg(this)); }   // Stop__19CB3SoundTrafficPassFv
-inline auto CB3SoundTrafficPass::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x00277FB0u, b3host::ptr_arg(this)); }   // Release__19CB3SoundTrafficPassFv
-inline auto CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto CB3SoundTrafficPass::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00277F40u>::call(this); }   // Stop__19CB3SoundTrafficPassFv
+inline auto CB3SoundTrafficPass::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x00277FB0u>::call(this); }   // Release__19CB3SoundTrafficPassFv
+inline auto CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTrafficVehicle[] = {
-    B3_NATIVE_ROW("Deactivate__22CB3SoundTrafficVehicleFv", 0x00278E70u, 168u, b3gen_00278E70, matched),
-    B3_NATIVE_ROW("Prepare__22CB3SoundTrafficVehicleFv", 0x0027A550u, 160u, b3gen_0027A550, matched),
-    B3_NATIVE_ROW("Release__22CB3SoundTrafficVehicleFv", 0x00279560u, 132u, b3gen_00279560, matched),
-    B3_NATIVE_ROW("GetPlayerIndex__22CB3SoundTrafficVehicleCFv", 0x00278810u, 8u, b3gen_00278810, matched),
-    B3_NATIVE_ROW("IsHorning__22CB3SoundTrafficVehicleFv", 0x00278820u, 12u, b3gen_00278820, matched),
-    B3_NATIVE_ROW("GetID__22CB3SoundTrafficVehicleFv", 0x00279550u, 8u, b3gen_00279550, matched),
+    B3_NATIVE_ROW_D("Deactivate__22CB3SoundTrafficVehicleFv", 0x00278E70u, 168u, b3gen_00278E70, matched, b3direct_00278E70, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__22CB3SoundTrafficVehicleFv", 0x0027A550u, 160u, b3gen_0027A550, matched, b3direct_0027A550, "G:I"),
+    B3_NATIVE_ROW_D("Release__22CB3SoundTrafficVehicleFv", 0x00279560u, 132u, b3gen_00279560, matched, b3direct_00279560, "P:V"),
+    B3_NATIVE_ROW_D("GetPlayerIndex__22CB3SoundTrafficVehicleCFv", 0x00278810u, 8u, b3gen_00278810, matched, b3direct_00278810, "P:I"),
+    B3_NATIVE_ROW_D("IsHorning__22CB3SoundTrafficVehicleFv", 0x00278820u, 12u, b3gen_00278820, matched, b3direct_00278820, "P:I"),
+    B3_NATIVE_ROW_D("GetID__22CB3SoundTrafficVehicleFv", 0x00279550u, 8u, b3gen_00279550, matched, b3direct_00279550, "P:I"),
 };

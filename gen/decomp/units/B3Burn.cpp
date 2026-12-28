@@ -81,6 +81,10 @@ void CB3Burn::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014DEB0(b3host::gp<void> self) { self.cast<CB3Burn>()->StopBurn(); }
+void b3direct_0014DEB0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Burn>()->StopBurn(); }
 void b3gen_0014E250(b3host::gp<void> self, float a0) { self.cast<CB3Burn>()->RemoveBurn(ps2f(a0)); }
+void b3direct_0014E250(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3Burn>()->RemoveBurn(ps2f(a0)); }
 void b3gen_0014E5F0(b3host::gp<void> self) { self.cast<CB3Burn>()->Construct(); }
+void b3direct_0014E5F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Burn>()->Construct(); }
 void b3gen_0014E390(b3host::gp<void> self) { self.cast<CB3Burn>()->Release(); }
+void b3direct_0014E390(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Burn>()->Release(); }

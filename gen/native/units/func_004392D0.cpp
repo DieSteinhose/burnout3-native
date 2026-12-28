@@ -73,15 +73,16 @@ using namespace b3gen_func_004392D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_004392D0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, float a5) { func_004392D0(*a0.cast<::GtMathPs2::CGtV4d>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), a3.cast<const unsigned short>(), a4.cast<const CGt2dFont>(), ps2f(a5)); }
 static const bool b3reg_0_004392D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtV4d, const CGtV2d &, const CGtV2d &, const unsigned short *, const CGt2dFont *, ps2f) -> decltype(func_004392D0(std::declval<const CGtV4d>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<const unsigned short *>(), std::declval<const CGt2dFont *>(), std::declval<ps2f>()))>(&func_004392D0)), 0x004392D0u);   // native2: callback address
+void b3direct_004392D0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, float a5) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; func_004392D0(*a0.cast<::GtMathPs2::CGtV4d>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), a3.cast<const unsigned short>(), a4.cast<const CGt2dFont>(), ps2f(a5)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::RenderSpritesTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderSpritesTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderSpritesTex(p0, p1, p2, p3, p4))>(0x00219830u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderSpritesTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderSpritesTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderSpritesTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderSpritesTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00219830u>::call(p0, p1, p2, p3, p4); }   // RenderSpritesTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
 static const bool b3reg_1_00219830 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderSpritesTex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderSpritesTex)), 0x00219830u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_004392D0[] = {
-    B3_NATIVE_ROW("func_004392D0", 0x004392D0u, 844u, b3gen_004392D0, nonmatching),
+    B3_NATIVE_ROW_D("func_004392D0", 0x004392D0u, 844u, b3gen_004392D0, nonmatching, b3direct_004392D0, "PPGGPF:V"),
 };

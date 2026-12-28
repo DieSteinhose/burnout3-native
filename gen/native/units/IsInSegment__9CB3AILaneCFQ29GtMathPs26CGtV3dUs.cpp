@@ -48,10 +48,10 @@ static inline CGtV3d IsInSegment_inl2(const CGtV3d &a) {
 
 // [G] side test of p against the edge a->b (vertical plane through the edge)
 static inline bool IsInSegment_inl3(CGtV3d p, CGtV3d a, CGtV3d b) {
-    return DotProduct(IsInSegment_inl1(p, a), CrossProduct(IsInSegment_inl1(b, a), kYAxis)) > 0.0f;
+    return b3host::Seq{b3host::Seq{kYAxis, IsInSegment_inl1(b, a)}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CrossProduct(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), IsInSegment_inl1(p, a)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return DotProduct(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) > 0.0f;
 }
 static inline bool IsInSegment_inl4(CGtV3d p, CGtV3d a, CGtV3d b) {
-    return DotProduct(IsInSegment_inl1(p, a), IsInSegment_inl2(CrossProduct(IsInSegment_inl1(b, a), kYAxis))) > 0.0f;
+    return b3host::Seq{IsInSegment_inl2(b3host::Seq{kYAxis, IsInSegment_inl1(b, a)}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return CrossProduct(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); })), IsInSegment_inl1(p, a)}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return DotProduct(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }) > 0.0f;
 }
 
 // N182: scoped `opt_repositioncode off` [G] scoped to this function, goto form in retail's block order
@@ -87,9 +87,10 @@ using namespace b3gen_IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUs;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00148440(b3host::gp<void> self, b3host::gp<void> a0, unsigned short a1) { return self.cast<const b3gen_IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUs::CB3AILane>()->IsInSegment(*a0.cast<::GtMathPs2::CGtV3d>(), a1); }
+std::uint64_t b3direct_00148440(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<const b3gen_IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUs::CB3AILane>()->IsInSegment(*a0.cast<::GtMathPs2::CGtV3d>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUs[] = {
-    B3_NATIVE_ROW("IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUs", 0x00148440u, 592u, b3gen_00148440, nonmatching),
+    B3_NATIVE_ROW_D("IsInSegment__9CB3AILaneCFQ29GtMathPs26CGtV3dUs", 0x00148440u, 592u, b3gen_00148440, nonmatching, b3direct_00148440, "PPI:I"),
 };

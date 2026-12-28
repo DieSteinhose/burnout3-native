@@ -25,3 +25,4 @@ using namespace b3gen_B3HardCodedTrackList_003EAB10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003EAB10(int a0, int a1) { return GetTrackString__21CB3HardCodedTrackListFib(a0, a1); }
 static const bool b3reg_0_003EAB10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(GetTrackString__21CB3HardCodedTrackListFib(std::declval<int>(), std::declval<int>()))>(&GetTrackString__21CB3HardCodedTrackListFib)), 0x003EAB10u);   // native2: callback address
+std::uint64_t b3direct_003EAB10(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(GetTrackString__21CB3HardCodedTrackListFib(a0, a1))); }

@@ -317,20 +317,21 @@ using namespace b3gen_B3RaceCar_00152770;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00152770(b3host::gp<void> self) { self.cast<b3gen_B3RaceCar_00152770::CB3RaceCar>()->Update(); }
+void b3direct_00152770(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3RaceCar_00152770::CB3RaceCar>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3RaceCar_00152770::CB3RaceCar::UpdateLastPositions() -> decltype(UpdateLastPositions()) { return b3host::call_guest<decltype(UpdateLastPositions())>(0x00150D50u, b3host::ptr_arg(this)); }   // UpdateLastPositions__10CB3RaceCarFv
-inline auto b3gen_B3RaceCar_00152770::CB3RaceCar::CalcRaceDistFromRaceCars() -> decltype(CalcRaceDistFromRaceCars()) { return b3host::call_guest<decltype(CalcRaceDistFromRaceCars())>(0x001515E0u, b3host::ptr_arg(this)); }   // CalcRaceDistFromRaceCars__10CB3RaceCarFv
-inline auto b3gen_B3RaceCar_00152770::CB3RaceCar::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_this<decltype(vfunc_18())>(this, offsetof(b3gen_B3RaceCar_00152770::CB3RaceCar, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3RaceCar_00152770::CB3RaceCar::vfunc_28(unsigned char p0) -> decltype(vfunc_28(p0)) { return b3host::vcall_this<decltype(vfunc_28(p0))>(this, offsetof(b3gen_B3RaceCar_00152770::CB3RaceCar, b3_vptr), 0x28u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x28
-inline auto b3gen_B3RaceCar_00152770::CB3RaceCarPhysics::ResetOnTrack(bool p0, b3gen_B3RaceCar_00152770::CB3RaceCarPhysics* p1) -> decltype(ResetOnTrack(p0, p1)) { return b3host::call_guest<decltype(ResetOnTrack(p0, p1))>(0x001BFE80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics
-inline auto b3gen_B3RaceCar_00152770::CB3CrashActionDirector::StopRaceCarCrashing(int p0) -> decltype(StopRaceCarCrashing(p0)) { return b3host::call_guest<decltype(StopRaceCarCrashing(p0))>(0x001AE660u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // StopRaceCarCrashing__22CB3CrashActionDirectorFi
-inline auto b3gen_B3RaceCar_00152770::CB3AILane::GetAvgForwardsVector(unsigned short p0, GtMathPs2::CGtV3d* p1) const -> decltype(GetAvgForwardsVector(p0, p1)) { return b3host::call_guest<decltype(GetAvgForwardsVector(p0, p1))>(0x00147D00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d
+inline auto b3gen_B3RaceCar_00152770::CB3RaceCar::UpdateLastPositions() -> decltype(UpdateLastPositions()) { return b3host::guest_fn<decltype(UpdateLastPositions())(decltype(this)), 0x00150D50u>::call(this); }   // UpdateLastPositions__10CB3RaceCarFv
+inline auto b3gen_B3RaceCar_00152770::CB3RaceCar::CalcRaceDistFromRaceCars() -> decltype(CalcRaceDistFromRaceCars()) { return b3host::guest_fn<decltype(CalcRaceDistFromRaceCars())(decltype(this)), 0x001515E0u>::call(this); }   // CalcRaceDistFromRaceCars__10CB3RaceCarFv
+inline auto b3gen_B3RaceCar_00152770::CB3RaceCar::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_direct<decltype(vfunc_18()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3RaceCar_00152770::CB3RaceCar, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3RaceCar_00152770::CB3RaceCar::vfunc_28(unsigned char p0) -> decltype(vfunc_28(p0)) { return b3host::vcall_direct<decltype(vfunc_28(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3RaceCar_00152770::CB3RaceCar, b3_vptr), 0x28u, p0); }   // T13 virtual, slot 0x28
+inline auto b3gen_B3RaceCar_00152770::CB3RaceCarPhysics::ResetOnTrack(bool p0, b3gen_B3RaceCar_00152770::CB3RaceCarPhysics* p1) -> decltype(ResetOnTrack(p0, p1)) { return b3host::guest_fn<decltype(ResetOnTrack(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001BFE80u>::call(this, p0, p1); }   // ResetOnTrack__17CB3RaceCarPhysicsFbP17CB3RaceCarPhysics
+inline auto b3gen_B3RaceCar_00152770::CB3CrashActionDirector::StopRaceCarCrashing(int p0) -> decltype(StopRaceCarCrashing(p0)) { return b3host::guest_fn<decltype(StopRaceCarCrashing(p0))(decltype(this), decltype(p0)), 0x001AE660u>::call(this, p0); }   // StopRaceCarCrashing__22CB3CrashActionDirectorFi
+inline auto b3gen_B3RaceCar_00152770::CB3AILane::GetAvgForwardsVector(unsigned short p0, GtMathPs2::CGtV3d* p1) const -> decltype(GetAvgForwardsVector(p0, p1)) { return b3host::guest_fn<decltype(GetAvgForwardsVector(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00147D00u>::call(this, p0, p1); }   // GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCar_00152770[] = {
-    B3_NATIVE_ROW("Update__10CB3RaceCarFv", 0x00152770u, 884u, b3gen_00152770, matched),
+    B3_NATIVE_ROW_D("Update__10CB3RaceCarFv", 0x00152770u, 884u, b3gen_00152770, matched, b3direct_00152770, "G:V"),
 };

@@ -109,15 +109,16 @@ using namespace b3gen_func_0045BC50;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0045BC50(b3host::gp<void> a0) { func_0045BC50(a0.cast<UnkStruct_0045BC50>()); }
 static const bool b3reg_0_0045BC50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0045BC50 *) -> decltype(func_0045BC50(std::declval<UnkStruct_0045BC50 *>()))>(&func_0045BC50)), 0x0045BC50u);   // native2: callback address
+void b3direct_0045BC50(const void* a0_d) { b3host::hp a0{a0_d}; func_0045BC50(a0.cast<UnkStruct_0045BC50>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0045BC50::CB3InputManager::GetMenuLeft(signed char p0) -> decltype(GetMenuLeft(p0)) { return b3host::call_guest<decltype(GetMenuLeft(p0))>(0x0022CDE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuLeft__15CB3InputManagerFSc
-inline auto b3gen_func_0045BC50::CB3InputManager::GetMenuRight(signed char p0) -> decltype(GetMenuRight(p0)) { return b3host::call_guest<decltype(GetMenuRight(p0))>(0x0022CD60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuRight__15CB3InputManagerFSc
+inline auto b3gen_func_0045BC50::CB3InputManager::GetMenuLeft(signed char p0) -> decltype(GetMenuLeft(p0)) { return b3host::guest_fn<decltype(GetMenuLeft(p0))(decltype(this), decltype(p0)), 0x0022CDE0u>::call(this, p0); }   // GetMenuLeft__15CB3InputManagerFSc
+inline auto b3gen_func_0045BC50::CB3InputManager::GetMenuRight(signed char p0) -> decltype(GetMenuRight(p0)) { return b3host::guest_fn<decltype(GetMenuRight(p0))(decltype(this), decltype(p0)), 0x0022CD60u>::call(this, p0); }   // GetMenuRight__15CB3InputManagerFSc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0045BC50[] = {
-    B3_NATIVE_ROW("func_0045BC50", 0x0045BC50u, 364u, b3gen_0045BC50, matched),
+    B3_NATIVE_ROW_D("func_0045BC50", 0x0045BC50u, 364u, b3gen_0045BC50, matched, b3direct_0045BC50, "G:V"),
 };

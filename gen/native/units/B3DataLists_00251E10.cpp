@@ -37,9 +37,10 @@ using namespace b3gen_B3DataLists_00251E10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00251E10(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<b3gen_B3DataLists_00251E10::CB3TrackList>()->DoesTrackExist(a0); }
+std::uint64_t b3direct_00251E10(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3DataLists_00251E10::CB3TrackList>()->DoesTrackExist(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DataLists_00251E10[] = {
-    B3_NATIVE_ROW("DoesTrackExist__12CB3TrackListFUl", 0x00251E10u, 68u, b3gen_00251E10, matched),
+    B3_NATIVE_ROW_D("DoesTrackExist__12CB3TrackListFUl", 0x00251E10u, 68u, b3gen_00251E10, matched, b3direct_00251E10, "PI:I"),
 };

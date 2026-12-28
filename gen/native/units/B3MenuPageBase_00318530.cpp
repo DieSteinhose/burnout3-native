@@ -15,14 +15,15 @@ bool CB3MenuPageBase::Prepare(bool b)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00318530(b3host::gp<void> self, bool a0) { return self.cast<CB3MenuPageBase>()->Prepare(a0); }
+std::uint64_t b3direct_00318530(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3MenuPageBase>()->Prepare(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3MenuPageManager::SetMenuPage(CB3MenuPageBase* p0, bool p1) -> decltype(SetMenuPage(p0, p1)) { return b3host::call_guest<decltype(SetMenuPage(p0, p1))>(0x0030D5C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // SetMenuPage__18CB3MenuPageManagerFP15CB3MenuPageBaseb
+inline auto CB3MenuPageManager::SetMenuPage(CB3MenuPageBase* p0, bool p1) -> decltype(SetMenuPage(p0, p1)) { return b3host::guest_fn<decltype(SetMenuPage(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0030D5C0u>::call(this, p0, p1); }   // SetMenuPage__18CB3MenuPageManagerFP15CB3MenuPageBaseb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuPageBase_00318530[] = {
-    B3_NATIVE_ROW("Prepare__15CB3MenuPageBaseFb", 0x00318530u, 48u, b3gen_00318530, matched),
+    B3_NATIVE_ROW_D("Prepare__15CB3MenuPageBaseFb", 0x00318530u, 48u, b3gen_00318530, matched, b3direct_00318530, "PI:I"),
 };

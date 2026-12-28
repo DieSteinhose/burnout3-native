@@ -13,9 +13,10 @@ using namespace b3gen_CanAdjustCameras__26CB3OfflineSingleCrashLogicFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00134320(b3host::gp<void> self) { return self.cast<b3gen_CanAdjustCameras__26CB3OfflineSingleCrashLogicFv::CB3OfflineSingleCrashLogic>()->CanAdjustCameras(); }
+std::uint64_t b3direct_00134320(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_CanAdjustCameras__26CB3OfflineSingleCrashLogicFv::CB3OfflineSingleCrashLogic>()->CanAdjustCameras())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CanAdjustCameras__26CB3OfflineSingleCrashLogicFv[] = {
-    B3_NATIVE_ROW("CanAdjustCameras__26CB3OfflineSingleCrashLogicFv", 0x00134320u, 16u, b3gen_00134320, matched),
+    B3_NATIVE_ROW_D("CanAdjustCameras__26CB3OfflineSingleCrashLogicFv", 0x00134320u, 16u, b3gen_00134320, matched, b3direct_00134320, "P:I"),
 };

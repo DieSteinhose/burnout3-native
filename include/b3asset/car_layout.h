@@ -11,6 +11,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
+#include <functional>
 #include <string>
 
 namespace b3asset {
@@ -46,6 +48,42 @@ inline std::string car_header_error(const std::uint8_t* p, std::size_t n) {
         return b;
     }
     return "";
+}
+
+// aicrash3: the part lists CB3VehicleRenderer::RenderVehicle (0x21E6F0) draws with no test. Each LOD block (the +0x4C
+// offsets; u32 list offsets from the block: +0 the body, +4.. a panel each, +0x1C the wheels) must have the body, a list
+// for each of the header's panels (+0xC, at most 6) and, with wheels (+0xD), the first wheel list: a zero one is a null
+// object the game draws (it reads its mesh count through it; a fault here, garbage on the PS2). The disc's 107 car files
+// all have them; over 1,731 car files (the disc's and community packs') it refused none that the earlier checks passed. `read(offset, out, len)`: the file's bytes there, false when the file has none. "" when fine.
+inline std::string car_parts_error(const std::uint8_t* p, std::size_t n,
+                                   const std::function<bool(std::uint32_t, std::uint8_t*, std::size_t)>& read) {
+    if (!p || n < kCarHeaderBytes) return "";
+    const unsigned panels = p[0xC] < 6 ? p[0xC] : 6u, wheels = p[0xD];
+    for (unsigned k = 0; k < 5; ++k) {
+        const std::uint8_t* q = p + 0x4C + 4 * k;
+        const std::uint32_t off = std::uint32_t(q[0] | q[1] << 8 | q[2] << 16) | std::uint32_t(q[3]) << 24;
+        if (!off) continue;
+        std::uint8_t blk[0x48] = {};
+        char b[128];
+        if (!read(off, blk, sizeof blk)) {
+            std::snprintf(b, sizeof b, "its LOD %u block (at 0x%X) is past the file's end", k, off);
+            return b;
+        }
+        auto w = [&](unsigned i) { return std::uint32_t(blk[4 * i] | blk[4 * i + 1] << 8 | blk[4 * i + 2] << 16) | std::uint32_t(blk[4 * i + 3]) << 24; };
+        if (!w(0)) { std::snprintf(b, sizeof b, "its LOD %u has no body", k); return b; }
+        for (unsigned i = 0; i < panels; ++i)
+            if (!w(1 + i)) { std::snprintf(b, sizeof b, "its LOD %u has no list for panel %u of %u", k, i, panels); return b; }
+        if (wheels && !w(7)) { std::snprintf(b, sizeof b, "its LOD %u has no wheels", k); return b; }
+    }
+    return "";
+}
+// The same on the whole file's bytes
+inline std::string car_parts_error(const std::uint8_t* p, std::size_t n) {
+    return car_parts_error(p, n, [&](std::uint32_t off, std::uint8_t* out, std::size_t len) {
+        if (std::size_t(off) + len > n) return false;
+        std::memcpy(out, p + off, len);
+        return true;
+    });
 }
 
 }  // namespace b3asset

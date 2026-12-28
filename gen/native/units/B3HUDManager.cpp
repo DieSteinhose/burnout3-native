@@ -204,31 +204,37 @@ extern "C" void Update__13CB3HUDManagerFf(UnkStruct_001A0930 * self, ps2f f0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A03A0(b3host::gp<void> self, float a0) { self.cast<CB3HUD>()->Update(ps2f(a0)); }
+void b3direct_001A03A0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3HUD>()->Update(ps2f(a0)); }
 void b3gen_001A0790(b3host::gp<void> a0) { Render__13CB3HUDManagerFv(a0.cast<UnkStruct_001A0790>()); }
 static const bool b3reg_0_001A0790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A0790 *) -> decltype(Render__13CB3HUDManagerFv(std::declval<UnkStruct_001A0790 *>()))>(&Render__13CB3HUDManagerFv)), 0x001A0790u);   // native2: callback address
+void b3direct_001A0790(const void* a0_d) { b3host::hp a0{a0_d}; Render__13CB3HUDManagerFv(a0.cast<UnkStruct_001A0790>()); }
 void b3gen_001A08D0(b3host::gp<void> a0) { func_001A08D0(a0.cast<UnkStruct_001A08D0>()); }
 static const bool b3reg_0_001A08D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A08D0 *) -> decltype(func_001A08D0(std::declval<UnkStruct_001A08D0 *>()))>(&func_001A08D0)), 0x001A08D0u);   // native2: callback address
+void b3direct_001A08D0(const void* a0_d) { b3host::hp a0{a0_d}; func_001A08D0(a0.cast<UnkStruct_001A08D0>()); }
 void b3gen_001A0930(b3host::gp<void> a0, float a1) { Update__13CB3HUDManagerFf(a0.cast<UnkStruct_001A0930>(), ps2f(a1)); }
 static const bool b3reg_0_001A0930 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A0930 *, ps2f) -> decltype(Update__13CB3HUDManagerFf(std::declval<UnkStruct_001A0930 *>(), std::declval<ps2f>()))>(&Update__13CB3HUDManagerFf)), 0x001A0930u);   // native2: callback address
+void b3direct_001A0930(const void* a0_d, float a1) { b3host::hp a0{a0_d}; Update__13CB3HUDManagerFf(a0.cast<UnkStruct_001A0930>(), ps2f(a1)); }
 void b3gen_001A0660(b3host::gp<void> a0, int a1) { func_001A0660(a0.cast<UnkStruct_001A0660>(), a1); }
 static const bool b3reg_0_001A0660 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A0660 *, int) -> decltype(func_001A0660(std::declval<UnkStruct_001A0660 *>(), std::declval<int>()))>(&func_001A0660)), 0x001A0660u);   // native2: callback address
+void b3direct_001A0660(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_001A0660(a0.cast<UnkStruct_001A0660>(), a1); }
 void b3gen_001A0760(b3host::gp<void> ret, int a0, int a1) { *ret.cast<UnkStruct_001A0760_e0>() = func_001A0760(a0, a1); }
 static const bool b3reg_0_001A0760 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_001A0760(std::declval<int>(), std::declval<int>()))>(&func_001A0760)), 0x001A0760u);   // native2: callback address
+void b3direct_001A0760(const void* ret_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp ret{ret_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); *ret.cast<UnkStruct_001A0760_e0>() = func_001A0760(a0, a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_001A03A0_m::vfunc_8(b3host::ps2f p0) -> decltype(vfunc_8(p0)) { return b3host::vcall_this<decltype(vfunc_8(p0))>(this, offsetof(UnkStruct_001A03A0_m, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x8
-inline auto UnkStruct_001A03A0_m::vfunc_C(bool p0, int p1, int p2, b3host::ps2f p3) -> decltype(vfunc_C(p0, p1, p2, p3)) { return b3host::vcall_this<decltype(vfunc_C(p0, p1, p2, p3))>(this, offsetof(UnkStruct_001A03A0_m, b3_vptr), 0xCu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // T13 virtual, slot 0xC
-inline auto CB3HUD::SetHUDMode(EHUDMode p0) -> decltype(SetHUDMode(p0)) { return b3host::call_guest<decltype(SetHUDMode(p0))>(0x001A00B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetHUDMode__6CB3HUDF8EHUDMode
+inline auto UnkStruct_001A03A0_m::vfunc_8(b3host::ps2f p0) -> decltype(vfunc_8(p0)) { return b3host::vcall_direct<decltype(vfunc_8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(UnkStruct_001A03A0_m, b3_vptr), 0x8u, p0); }   // T13 virtual, slot 0x8
+inline auto UnkStruct_001A03A0_m::vfunc_C(bool p0, int p1, int p2, b3host::ps2f p3) -> decltype(vfunc_C(p0, p1, p2, p3)) { return b3host::vcall_direct<decltype(vfunc_C(p0, p1, p2, p3)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3)>(this, offsetof(UnkStruct_001A03A0_m, b3_vptr), 0xCu, p0, p1, p2, p3); }   // T13 virtual, slot 0xC
+inline auto CB3HUD::SetHUDMode(EHUDMode p0) -> decltype(SetHUDMode(p0)) { return b3host::guest_fn<decltype(SetHUDMode(p0))(decltype(this), decltype(p0)), 0x001A00B0u>::call(this, p0); }   // SetHUDMode__6CB3HUDF8EHUDMode
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDManager[] = {
-    B3_NATIVE_ROW("Update__6CB3HUDFf", 0x001A03A0u, 448u, b3gen_001A03A0, matched),
-    B3_NATIVE_ROW("Render__13CB3HUDManagerFv", 0x001A0790u, 104u, b3gen_001A0790, matched),
-    B3_NATIVE_ROW("func_001A08D0", 0x001A08D0u, 92u, b3gen_001A08D0, matched),
-    B3_NATIVE_ROW("Update__13CB3HUDManagerFf", 0x001A0930u, 108u, b3gen_001A0930, matched),
-    B3_NATIVE_ROW("func_001A0660", 0x001A0660u, 248u, b3gen_001A0660, matched),
-    B3_NATIVE_ROW("func_001A0760", 0x001A0760u, 36u, b3gen_001A0760, matched),
+    B3_NATIVE_ROW_D("Update__6CB3HUDFf", 0x001A03A0u, 448u, b3gen_001A03A0, matched, b3direct_001A03A0, "GF:V"),
+    B3_NATIVE_ROW_D("Render__13CB3HUDManagerFv", 0x001A0790u, 104u, b3gen_001A0790, matched, b3direct_001A0790, "P:V"),
+    B3_NATIVE_ROW_D("func_001A08D0", 0x001A08D0u, 92u, b3gen_001A08D0, matched, b3direct_001A08D0, "G:V"),
+    B3_NATIVE_ROW_D("Update__13CB3HUDManagerFf", 0x001A0930u, 108u, b3gen_001A0930, matched, b3direct_001A0930, "GF:V"),
+    B3_NATIVE_ROW_D("func_001A0660", 0x001A0660u, 248u, b3gen_001A0660, matched, b3direct_001A0660, "GI:V"),
+    B3_NATIVE_ROW_D("func_001A0760", 0x001A0760u, 36u, b3gen_001A0760, matched, b3direct_001A0760, "PII:V"),
 };

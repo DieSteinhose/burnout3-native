@@ -37,15 +37,18 @@ using namespace b3gen_rwa_ostimer;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_00293530() { return RwaTimerGetFrequency(); }
 static const bool b3reg_0_00293530 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaTimerGetFrequency())>(&RwaTimerGetFrequency)), 0x00293530u);   // native2: callback address
+std::uint64_t b3direct_00293530() { return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaTimerGetFrequency())); }
 unsigned int b3gen_00293540() { return RwaTimerGetValue(); }
 static const bool b3reg_0_00293540 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaTimerGetValue())>(&RwaTimerGetValue)), 0x00293540u);   // native2: callback address
+std::uint64_t b3direct_00293540() { return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaTimerGetValue())); }
 int b3gen_00293560() { return func_00293560(); }
 static const bool b3reg_0_00293560 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00293560())>(&func_00293560)), 0x00293560u);   // native2: callback address
+std::uint64_t b3direct_00293560() { return b3host::detail::image_of<int>(static_cast<int>(func_00293560())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_ostimer[] = {
-    B3_NATIVE_ROW("RwaTimerGetFrequency", 0x00293530u, 8u, b3gen_00293530, rwa),
-    B3_NATIVE_ROW("RwaTimerGetValue", 0x00293540u, 12u, b3gen_00293540, rwa),
-    B3_NATIVE_ROW("func_00293560", 0x00293560u, 24u, b3gen_00293560, rwa),
+    B3_NATIVE_ROW_D("RwaTimerGetFrequency", 0x00293530u, 8u, b3gen_00293530, rwa, b3direct_00293530, ":I"),
+    B3_NATIVE_ROW_D("RwaTimerGetValue", 0x00293540u, 12u, b3gen_00293540, rwa, b3direct_00293540, ":I"),
+    B3_NATIVE_ROW_D("func_00293560", 0x00293560u, 24u, b3gen_00293560, rwa, b3direct_00293560, ":I"),
 };

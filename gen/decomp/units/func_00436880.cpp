@@ -104,8 +104,9 @@ using namespace b3gen_func_00436880;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00436880(b3host::gp<void> a0, int a1, int a2) { func_00436880(a0.cast<UnkStruct_00436880>(), a1, a2); }
 static const bool b3reg_0_00436880 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00436880 *, int, int) -> decltype(func_00436880(std::declval<UnkStruct_00436880 *>(), std::declval<int>(), std::declval<int>()))>(&func_00436880)), 0x00436880u);   // native2: callback address
+void b3direct_00436880(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); func_00436880(a0.cast<UnkStruct_00436880>(), a1, a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3MenuFlowFSM::ApplyEvent(unsigned int p0, void* p1) -> decltype(ApplyEvent(p0, p1)) { return b3host::call_guest<decltype(ApplyEvent(p0, p1))>(0x0030ED70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ApplyEvent__14CB3MenuFlowFSMFUiPv
+inline auto CB3MenuFlowFSM::ApplyEvent(unsigned int p0, void* p1) -> decltype(ApplyEvent(p0, p1)) { return b3host::guest_fn<decltype(ApplyEvent(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0030ED70u>::call(this, p0, p1); }   // ApplyEvent__14CB3MenuFlowFSMFUiPv

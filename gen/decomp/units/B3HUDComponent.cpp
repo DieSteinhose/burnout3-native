@@ -34,4 +34,6 @@ void CB3HUDComponent::Construct(CB3HUDManager* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019F4A0(b3host::gp<void> self, bool a0, int a1, int a2) { self.cast<CB3HUDComponent>()->StartTransition(a0, static_cast<EHUDMode>(a1), static_cast<EHUDMode>(a2)); }
+void b3direct_0019F4A0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3HUDComponent>()->StartTransition(a0, static_cast<EHUDMode>(a1), static_cast<EHUDMode>(a2)); }
 void b3gen_0019F770(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3HUDComponent>()->Construct(a0.cast<CB3HUDManager>()); }
+void b3direct_0019F770(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3HUDComponent>()->Construct(a0.cast<CB3HUDManager>()); }

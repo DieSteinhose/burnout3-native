@@ -42,9 +42,10 @@ using namespace b3gen_GtLListPoolCalculateSize__FUiUiUi;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_002B6EC0(unsigned int a0, unsigned int a1, unsigned int a2) { return _GetRequiredMemory__15CGtFreeListPoolFUiUiUi(a0, a1, a2); }
 static const bool b3reg_0_002B6EC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, unsigned int) -> decltype(_GetRequiredMemory__15CGtFreeListPoolFUiUiUi(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&_GetRequiredMemory__15CGtFreeListPoolFUiUiUi)), 0x002B6EC0u);   // native2: callback address
+std::uint64_t b3direct_002B6EC0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_GetRequiredMemory__15CGtFreeListPoolFUiUiUi(a0, a1, a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLListPoolCalculateSize__FUiUiUi[] = {
-    B3_NATIVE_ROW("_GetRequiredMemory__15CGtFreeListPoolFUiUiUi", 0x002B6EC0u, 40u, b3gen_002B6EC0, nonmatching),
+    B3_NATIVE_ROW_D("_GetRequiredMemory__15CGtFreeListPoolFUiUiUi", 0x002B6EC0u, 40u, b3gen_002B6EC0, nonmatching, b3direct_002B6EC0, "III:I"),
 };

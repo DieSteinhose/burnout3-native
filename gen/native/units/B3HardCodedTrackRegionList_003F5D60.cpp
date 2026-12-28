@@ -24,9 +24,10 @@ using namespace b3gen_B3HardCodedTrackRegionList_003F5D60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003F5D60(int a0, int a1) { return GetTrackRegionString__27CB3HardCodedTrackRegionListF14EB3TrackRegionb(a0, a1); }
 static const bool b3reg_0_003F5D60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(GetTrackRegionString__27CB3HardCodedTrackRegionListF14EB3TrackRegionb(std::declval<int>(), std::declval<int>()))>(&GetTrackRegionString__27CB3HardCodedTrackRegionListF14EB3TrackRegionb)), 0x003F5D60u);   // native2: callback address
+std::uint64_t b3direct_003F5D60(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(GetTrackRegionString__27CB3HardCodedTrackRegionListF14EB3TrackRegionb(a0, a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HardCodedTrackRegionList_003F5D60[] = {
-    B3_NATIVE_ROW("GetTrackRegionString__27CB3HardCodedTrackRegionListF14EB3TrackRegionb", 0x003F5D60u, 92u, b3gen_003F5D60, matched),
+    B3_NATIVE_ROW_D("GetTrackRegionString__27CB3HardCodedTrackRegionListF14EB3TrackRegionb", 0x003F5D60u, 92u, b3gen_003F5D60, matched, b3direct_003F5D60, "II:I"),
 };

@@ -217,3 +217,4 @@ using namespace b3gen_UpdateFlyingBits__16CB3VehicleDeformFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E1F80(b3host::gp<void> a0) { UpdateFlyingBits__16CB3VehicleDeformFv(a0.cast<UnkStruct_003E1F80>()); }
 static const bool b3reg_0_003E1F80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003E1F80 *) -> decltype(UpdateFlyingBits__16CB3VehicleDeformFv(std::declval<UnkStruct_003E1F80 *>()))>(&UpdateFlyingBits__16CB3VehicleDeformFv)), 0x003E1F80u);   // native2: callback address
+void b3direct_003E1F80(const void* a0_d) { b3host::hp a0{a0_d}; UpdateFlyingBits__16CB3VehicleDeformFv(a0.cast<UnkStruct_003E1F80>()); }

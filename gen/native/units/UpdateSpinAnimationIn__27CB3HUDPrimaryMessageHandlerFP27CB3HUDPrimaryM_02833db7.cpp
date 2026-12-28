@@ -178,8 +178,8 @@ extern "C" bool UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPr
     CGtV2d pos = self->field_18 - self->field_20 * half;
     UnkStruct_003D4FE0_pad8 p3;  // N140 [G]: the 8-byte slot below pos
     if (d < 0.7f) {
-        CGtV4d o = func_003D4FE0_inl2(53.407078f * d, 59.690262f * d) * (14.285714f * (0.7f - d));
-        pos += CGtV2d(o.X(), o.Z());
+        CGtV4d o = b3host::Seq{59.690262f * d, 53.407078f * d}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003D4FE0_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) * (14.285714f * (0.7f - d));
+        pos += b3host::Seq{o.Z(), o.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     }
     self->field_C->field_0 = pos;
     if (self->field_38 != 0 && d > half) {
@@ -198,9 +198,10 @@ using namespace b3gen_UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003D4FE0(b3host::gp<void> a0) { return UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler(a0.cast<UnkStruct_003D4FE0>()); }
 static const bool b3reg_0_003D4FE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003D4FE0 *) -> decltype(UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler(std::declval<UnkStruct_003D4FE0 *>()))>(&UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler)), 0x003D4FE0u);   // native2: callback address
+std::uint64_t b3direct_003D4FE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler(a0.cast<UnkStruct_003D4FE0>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryM_02833db7[] = {
-    B3_NATIVE_ROW("UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler", 0x003D4FE0u, 1016u, b3gen_003D4FE0, nonmatching),
+    B3_NATIVE_ROW_D("UpdateSpinAnimationIn__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler", 0x003D4FE0u, 1016u, b3gen_003D4FE0, nonmatching, b3direct_003D4FE0, "P:I"),
 };

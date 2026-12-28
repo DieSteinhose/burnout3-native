@@ -23,6 +23,11 @@
 // refill after the second starve, which waits for the cushion anyway), so the same hitches after it are absorbed instead
 // of heard; kAdaptCalm (a minute) without the game late lowers it back to the base target (set_target), which the rate
 // control then drains within its 0.5 %. Only the latency changes (by at most kAdaptTarget - target on such a PC).
+// winpace (2026-12-16, Nova's stutter 2; the decision): the raise is a last resort -- a raised 120 ms made the sound
+// late against the picture (aftertouch's slow motion heard after it), so it now takes kAdaptStarves (4) late starves
+// within kAdaptWindow (10 s), not 2, and kAdaptCalm is 20 s without the game late, not a minute (while raised, a dip
+// the base cushion would not have held counts as late: absorbed hitches keep it); every starve, raise and drop back is logged
+// (AudioDevice::push), and the hitches' causes are fixed instead (musicring, discahead, winpower).
 // The content of the game's mix, and every log the game writes, are not changed: this is the host's output only.
 #ifndef B3_NATIVE_AUDIO_QUEUE_H
 #define B3_NATIVE_AUDIO_QUEUE_H
@@ -41,14 +46,16 @@ public:
     static constexpr std::size_t kCapacity = 48000 * 2;    // frames (2 s): beyond it the oldest go at once
     static constexpr double kMaxAdjust = 0.005;            // the ratio at most 0.5 % off 1 (under 9 cents)
     static constexpr double kP = 0.1;                      // ratio change per second of level error
-    static constexpr double kI = 0.01;                     // per second of error, per second
+    static constexpr double kI = 0.03;                     // per second of error, per second (queuedrift: 0.01 -> 0.03:
+                                                           // 0.5 % learned in about 8 s at the clamped error)
     static constexpr double kSlew = 0.00005;               // the ratio's change at most this per push (~0.3 % a second)
     static constexpr double kSmooth = 0.05;                // the level's smoothing per push (~20 pushes)
-    static constexpr double kIntegrateWithin = 0.02;       // s: the integral moves only within 20 ms of the target
+    static constexpr double kIntegrateWithin = 0.02;       // s: the error the integral sees, at most 20 ms either way
     static constexpr std::size_t kLateFrames = 1200;       // 25 ms of output without a push: the game is late (a VBlank is 16.7 ms)
     static constexpr std::size_t kAdaptTarget = 5760;      // perf15: the raised target (120 ms)
-    static constexpr std::uint64_t kAdaptWindow = 48000ull * 10;   // two late starves within 10 s of output raise it
-    static constexpr std::uint64_t kAdaptCalm = 48000ull * 60;     // a minute of output without one lowers it again
+    static constexpr std::size_t kAdaptStarves = 4;               // winpace: late starves within kAdaptWindow that raise it
+    static constexpr std::uint64_t kAdaptWindow = 48000ull * 10;   // 10 s of output
+    static constexpr std::uint64_t kAdaptCalm = 48000ull * 20;     // winpace: 20 s of output without one lowers it again
 
     explicit OutputQueue(std::size_t target = 2880, std::size_t band = 7200) : target_(target), band_(band), base_(target) { buf_.resize(2 * kCapacity); }
 
@@ -57,7 +64,7 @@ public:
         base_ = std::max<std::size_t>(target, kFade * 2);
         target_ = raised_ ? std::max(base_, kAdaptTarget) : base_;
     }
-    // perf15: the adaptive cushion on (the default) or off (the fixed target, as before; the checks' comparison)
+    // perf15: the adaptive cushion on (the default; winpace: a last resort) or off (the fixed target; the comparison)
     void set_adaptive(bool on) {
         std::lock_guard<std::mutex> l(mu_);
         adaptive_ = on;
@@ -65,6 +72,7 @@ public:
     }
     bool raised() const { std::lock_guard<std::mutex> l(mu_); return raised_; }
     std::uint64_t raises() const { std::lock_guard<std::mutex> l(mu_); return raises_; }   // times it was raised
+    std::uint64_t lowers() const { std::lock_guard<std::mutex> l(mu_); return lowers_; }   // winpace: times it went back
     std::size_t target() const { std::lock_guard<std::mutex> l(mu_); return target_; }
     // The target for a device pulling `block` frames at a time: at least `target`, and the block plus a fade and two
     // VBlanks (a pull always finds a block while the game is on time, one late VBlank included)
@@ -97,6 +105,7 @@ public:
         out_frames_ += n;
         if (raised_ && out_frames_ - last_late_ > kAdaptCalm) {   // perf15: calm again: back to the base target
             raised_ = false;
+            ++lowers_;
             target_ = base_;
         }
         if (!playing_) {
@@ -116,6 +125,9 @@ public:
         since_push_ += n;
         if (size_ >= n && !late_end) {   // the usual case (a device pulling large blocks may leave the queue low: not a starve)
             take(out, n);
+            // winpace: raised, a dip the base cushion would not have held (the level under the raise's extra) is a hitch
+            // the raise absorbed: still late, so not calm (it stays raised while the hitches go on, not 20 s on / 10 s off)
+            if (raised_ && size_ + base_ < target_) last_late_ = out_frames_;
             return;
         }
         // starving (less than the device asks for, or late at this block's end): what there is up to the block, its
@@ -138,8 +150,12 @@ public:
         (starve_quiet_ ? quiet_padded_ : padded_) += n - m;
         ++(starve_quiet_ ? quiet_underruns_ : underruns_);
         playing_ = false;
-        if (!starve_quiet_ && adaptive_) {   // perf15: late twice within kAdaptWindow: the cushion this refill fills is raised
-            if (last_late_ && out_frames_ - last_late_ <= kAdaptWindow && !raised_) {
+        if (!starve_quiet_ && adaptive_) {   // perf15 / winpace: late kAdaptStarves times within kAdaptWindow: the cushion this refill fills is raised
+            lates_[late_next_] = out_frames_;
+            late_next_ = (late_next_ + 1) % kAdaptStarves;
+            if (late_count_ < kAdaptStarves) ++late_count_;
+            const std::uint64_t oldest = lates_[late_next_];   // (the kAdaptStarves-th last, when the ring is full)
+            if (late_count_ == kAdaptStarves && out_frames_ - oldest <= kAdaptWindow && !raised_) {
                 raised_ = true;
                 ++raises_;
                 target_ = std::max(base_, kAdaptTarget);
@@ -175,6 +191,7 @@ public:
         ema_ = -1.0;
         integ_ = 0.0;
         out_frames_ = last_late_ = 0;   // perf15
+        late_count_ = late_next_ = 0;
         raised_ = false;
         target_ = base_;
     }
@@ -227,8 +244,12 @@ private:
         ema_ = ema_ < 0.0 ? double(size_) : ema_ + (double(size_) - ema_) * kSmooth;
         const double err = (ema_ - double(target_)) / 48000.0;   // seconds; positive: too much queued, read faster
         const double dt = double(n) / 48000.0;
-        // the integral learns the steady drift only near the target (a burst or a stall is the P term's: no wind-up)
-        if (err > -kIntegrateWithin && err < kIntegrateWithin) integ_ = std::clamp(integ_ + kI * err * dt, -kMaxAdjust, kMaxAdjust);
+        // the integral learns the steady drift; the error it sees is clamped to kIntegrateWithin, so a burst or a stall
+        // (seconds of large error at most) winds it up by little, while a steady drift is learned however far the level
+        // has sunk (queuedrift, 2026-12-17: it used to learn only within kIntegrateWithin of the target, so a drift the P
+        // term alone balanced below that window -- 0.3 % on the RTX's dummy device: 1440 frames under the target, the
+        // pull block's swing then reaching zero -- was never learned, and the queue starved every 10-15 s)
+        integ_ = std::clamp(integ_ + kI * std::clamp(err, -kIntegrateWithin, kIntegrateWithin) * dt, -kMaxAdjust, kMaxAdjust);
         const double want = 1.0 + std::clamp(kP * err + integ_, -kMaxAdjust, kMaxAdjust);
         ratio_ += std::clamp(want - ratio_, -kSlew, kSlew);
     }
@@ -247,7 +268,9 @@ private:
     // perf15: the adaptive cushion
     std::size_t base_;                 // the target set_target asked for
     bool adaptive_ = true, raised_ = false;
-    std::uint64_t out_frames_ = 0, last_late_ = 0, raises_ = 0;   // frames pulled in all; at the last late starve
+    std::uint64_t out_frames_ = 0, last_late_ = 0, raises_ = 0, lowers_ = 0;   // frames pulled in all; at the last late starve
+    std::uint64_t lates_[kAdaptStarves] = {};   // winpace: the last late starves' out_frames_ (a ring)
+    std::size_t late_count_ = 0, late_next_ = 0;
 };
 
 }  // namespace b3native

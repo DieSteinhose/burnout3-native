@@ -230,9 +230,10 @@ using namespace b3gen_Update__21CB3BehaviourTrackSideFP9CGtCameraf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FD2C0(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_Update__21CB3BehaviourTrackSideFP9CGtCameraf::CB3BehaviourTrackSide>()->Update(a0.cast<CGtCamera>(), ps2f(a1)); }
+void b3direct_002FD2C0(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Update__21CB3BehaviourTrackSideFP9CGtCameraf::CB3BehaviourTrackSide>()->Update(a0.cast<CGtCamera>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__21CB3BehaviourTrackSideFP9CGtCameraf[] = {
-    B3_NATIVE_ROW("Update__21CB3BehaviourTrackSideFP9CGtCameraf", 0x002FD2C0u, 6528u, b3gen_002FD2C0, nonmatching),
+    B3_NATIVE_ROW_D("Update__21CB3BehaviourTrackSideFP9CGtCameraf", 0x002FD2C0u, 6528u, b3gen_002FD2C0, nonmatching, b3direct_002FD2C0, "PPF:V"),
 };

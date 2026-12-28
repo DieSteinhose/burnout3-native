@@ -90,18 +90,23 @@ void CB3Burn::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014DEB0(b3host::gp<void> self) { self.cast<CB3Burn>()->StopBurn(); }
+void b3direct_0014DEB0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Burn>()->StopBurn(); }
 void b3gen_0014E250(b3host::gp<void> self, float a0) { self.cast<CB3Burn>()->RemoveBurn(ps2f(a0)); }
+void b3direct_0014E250(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3Burn>()->RemoveBurn(ps2f(a0)); }
 void b3gen_0014E5F0(b3host::gp<void> self) { self.cast<CB3Burn>()->Construct(); }
+void b3direct_0014E5F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Burn>()->Construct(); }
 void b3gen_0014E390(b3host::gp<void> self) { self.cast<CB3Burn>()->Release(); }
+void b3direct_0014E390(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Burn>()->Release(); }
 float b3gen_0014DD80(b3host::gp<void> a0, b3host::gp<void> a1) { return static_cast<float>(func_0014DD80(a0.cast<UnkStruct_0014DD80>(), a1.cast<UnkStruct_0014DD80_a1>())); }
 static const bool b3reg_0_0014DD80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0014DD80 *, UnkStruct_0014DD80_a1 *) -> decltype(func_0014DD80(std::declval<UnkStruct_0014DD80 *>(), std::declval<UnkStruct_0014DD80_a1 *>()))>(&func_0014DD80)), 0x0014DD80u);   // native2: callback address
+float b3direct_0014DD80(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return static_cast<float>(func_0014DD80(a0.cast<UnkStruct_0014DD80>(), a1.cast<UnkStruct_0014DD80_a1>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Burn[] = {
-    B3_NATIVE_ROW("StopBurn__7CB3BurnFv", 0x0014DEB0u, 56u, b3gen_0014DEB0, matched),
-    B3_NATIVE_ROW("RemoveBurn__7CB3BurnFf", 0x0014E250u, 120u, b3gen_0014E250, matched),
-    B3_NATIVE_ROW("Construct__7CB3BurnFv", 0x0014E5F0u, 8u, b3gen_0014E5F0, matched),
-    B3_NATIVE_ROW("Release__7CB3BurnFv", 0x0014E390u, 8u, b3gen_0014E390, matched),
-    B3_NATIVE_ROW("func_0014DD80", 0x0014DD80u, 40u, b3gen_0014DD80, matched),
+    B3_NATIVE_ROW_D("StopBurn__7CB3BurnFv", 0x0014DEB0u, 56u, b3gen_0014DEB0, matched, b3direct_0014DEB0, "P:V"),
+    B3_NATIVE_ROW_D("RemoveBurn__7CB3BurnFf", 0x0014E250u, 120u, b3gen_0014E250, matched, b3direct_0014E250, "PF:V"),
+    B3_NATIVE_ROW_D("Construct__7CB3BurnFv", 0x0014E5F0u, 8u, b3gen_0014E5F0, matched, b3direct_0014E5F0, "P:V"),
+    B3_NATIVE_ROW_D("Release__7CB3BurnFv", 0x0014E390u, 8u, b3gen_0014E390, matched, b3direct_0014E390, "P:V"),
+    B3_NATIVE_ROW_D("func_0014DD80", 0x0014DD80u, 40u, b3gen_0014DD80, matched, b3direct_0014DD80, "PP:F"),
 };

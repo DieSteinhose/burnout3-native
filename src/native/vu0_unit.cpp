@@ -22,7 +22,11 @@
 #include <map>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 #include <optional>
+#include <chrono>
+#include <ctime>
+#include <string>
 
 namespace b3native {
 namespace {
@@ -75,41 +79,6 @@ void regs_out(const vu0aot::Core& c, b3asm::State& s) {
     s.q = c.Q;
     s.r = c.R;
 }
-// vu0fast (2026-12-10): only the registers the launch's program can name (in) or write (out), from its entry's
-// RegMask (tools/native/vu0_aot.py). A register it never names keeps the EE's value and the core's copy is never read
-// (each launch copies in what it names); one it never writes would be copied back unchanged. ACC / I / Q / R as above.
-void regs_in_masked(vu0aot::Core& c, const b3asm::State& s, const vu0aot::RegMask& m) {
-    for (std::uint32_t b = m.vf_in & ~1u; b; b &= b - 1) {
-        const unsigned r = static_cast<unsigned>(std::countr_zero(b));
-        std::memcpy(c.vf[r], s.vf[r].w, 16);
-    }
-    c.vf[0][0] = c.vf[0][1] = c.vf[0][2] = 0;
-    c.vf[0][3] = 0x3F800000u;
-    c.vi[0] = 0;
-    for (std::uint32_t b = m.vi_in & 0xFFFEu; b; b &= b - 1) {
-        const unsigned r = static_cast<unsigned>(std::countr_zero(b));
-        c.vi[r] = s.vi[r];
-    }
-    std::memcpy(c.acc, s.acc.w, 16);
-    c.I = s.i;
-    c.Q = s.q;
-    c.R = s.r;
-}
-void regs_out_masked(const vu0aot::Core& c, b3asm::State& s, const vu0aot::RegMask& m) {
-    for (std::uint32_t b = m.vf_out & ~1u; b; b &= b - 1) {
-        const unsigned r = static_cast<unsigned>(std::countr_zero(b));
-        std::memcpy(s.vf[r].w, c.vf[r], 16);
-    }
-    for (std::uint32_t b = m.vi_out & 0xFFFEu; b; b &= b - 1) {
-        const unsigned r = static_cast<unsigned>(std::countr_zero(b));
-        s.vi[r] = c.vi[r];
-    }
-    std::memcpy(s.acc.w, c.acc, 16);
-    s.i = c.I;
-    s.q = c.Q;
-    s.r = c.R;
-}
-
 // one 64-bit hash of the whole micro memory (the lookup cache's key; a miss is settled by SHA-256)
 std::uint64_t fnv64(const std::uint8_t* p, std::size_t n) {
     std::uint64_t h = 0xCBF29CE484222325ull;
@@ -159,12 +128,24 @@ std::string first_difference(const A& a, const std::uint32_t* am, const B& b, co
 }
 
 // rt1: the generated program's float operations on the host's unit (b3fp::vufast / hw: ps2float_hw.h)
-void run_generated(const vu0aot::Image& img, vu0aot::Core& c, std::uint32_t* data, std::uint32_t entry) {
-    [[maybe_unused]] std::optional<b3host::Ps2FloatEnv> fenv;
+[[noreturn, gnu::cold, gnu::noinline]] void refused(const vu0aot::Image& img, std::uint32_t entry) {
+    b3host::fatal(std::string("vu0: generated program ") + img.name + ": entry " + std::to_string(entry) + " refused");
+}
+// perfvu0: the environment as a plain scope (was a std::optional: its emplace / reset were ~0.5% of the game thread)
+[[gnu::always_inline]] inline void run_generated(const vu0aot::Image& img, const vu0aot::View& v, std::uint32_t* data, std::uint32_t entry) {
+    bool ok;
 #if defined(B3HOST_HAVE_PS2_FLOAT_ENV)
-    if (b3fp::vufast::kHw) fenv.emplace();
+    if (b3fp::vufast::kHw) {
+        b3host::Ps2FloatEnv env;
+        ok = img.run(v, data, entry);
+    } else
 #endif
-    if (!img.run(c, data, entry)) b3host::fatal(std::string("vu0: generated program ") + img.name + ": entry " + std::to_string(entry) + " refused");
+        ok = img.run(v, data, entry);
+    if (!ok) [[unlikely]] refused(img, entry);
+}
+void run_generated(const vu0aot::Image& img, vu0aot::Core& c, std::uint32_t* data, std::uint32_t entry) {
+    vu0aot::View v(c);
+    run_generated(img, v, data, entry);
 }
 }  // namespace
 
@@ -247,6 +228,7 @@ void Vu0Unit::cap_end() {
 Vu0Unit::Vu0Unit() : Vu0Unit(timing_from_env()) {}
 Vu0Unit::Vu0Unit(Timing t) : timing_(t) {
     aot_ = aot_from_env();
+    if (const char* st = std::getenv("B3_VU0_STATS"); st && *st == '1') stats_ = true;
     if (aot_ != Aot::kOff && timing_ != Timing::kPair)
         b3host::fatal("vu0: the generated programs (B3_VU0_AOT=1 / check) reproduce the pair timing only (B3_VU0_TIMING=pair)");
 #if B3_VU0_INTERP
@@ -299,24 +281,9 @@ void Vu0Unit::no_program(std::uint32_t entry, std::uint32_t caller_pc, const vu0
     b3host::fatal(m);
 }
 
-void Vu0Unit::call(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc) {
-    ++calls_;
-    const std::uint32_t e = entry & 511u;
-    const vu0aot::Image* found = aot_lookup();
-    const vu0aot::Image* img = found && e < found->pairs ? found : nullptr;
-    if (!img) {
-        ++uncovered_;
-        if (!B3_VU0_INTERP || strict_) no_program(e, caller_pc, found);
-        if (aot_ != Aot::kOff && uncovered_ == 1)
-            std::fprintf(stderr, "vu0: launch %llu (entry %u from pc %s): no generated program, the interpreter runs it (counted)\n",
-                         static_cast<unsigned long long>(calls_), e, hex(caller_pc).c_str());
-    }
-    // vu0fast: the generated program alone (no capture, no check): only its entry's registers cross
-    const bool masked = img && aot_ == Aot::kOn && !cap_;
-    if (masked) regs_in_masked(st_, s, img->masks[e]);
-    else regs_in(st_, s);
-    if (cap_) cap_begin(img, e);
-    // (B3_VU0_STATS: native callers pass no pc; then the image's address stands in it, so the report names the image)
+// B3_VU0_STATS: the report's row of a launch (native callers pass no pc; then the image's address stands in it, so the
+// report names the image)
+Vu0Unit::EntryStats& Vu0Unit::entry_stats(const vu0aot::Image* found, std::uint32_t caller_pc, std::uint32_t entry) {
     std::uint32_t who = caller_pc;
     if (!who && found) {
         if (found != who_img_) {
@@ -330,17 +297,167 @@ void Vu0Unit::call(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc
         last_es_ = &by_entry_[key];
         last_key_ = key;
     }
-    EntryStats& es = *last_es_;
-    ++es.calls;
+    return *last_es_;
+}
+
+// perf37 (dev, audit 3.7 P1): B3_VU0_POISON=<image>:<entry>[,...] (the image's name as vu0_aot_gen.cpp gives it, the
+// entry pair in decimal) and B3_VU0_POISON_BYTE=<hex byte> (default A5): those launches run as always, and then every
+// location the launch changed -- VF / ACC / Q / I / R / VI, the unit's MAC / STATUS / CLIP / P, VU0 data memory -- is
+// overwritten with the byte. A run that stays equal to the reference with two different bytes shows nothing reads what
+// that program leaves behind, so skipping it is exact. Off: one load and branch.
+// The limit (3.7 review A): only what the launch CHANGED is poisoned, lane by lane -- a register or word the program
+// leaves as it found it keeps its true value, so a store of it after the launch (the caller's own input stored back,
+// for instance) is not proved unread by this; such a store needs its own evidence (B3_WATCH_RW on its target).
+// The unit's TPC is not poisoned (readable only through cfc2 of TPC or vcallmsr).
+namespace {
+struct PoisonSpec { std::string image; std::uint32_t entry; };
+const std::vector<PoisonSpec>& poison_specs() {
+    static const std::vector<PoisonSpec> v = [] {
+        std::vector<PoisonSpec> out;
+        const char* e = std::getenv("B3_VU0_POISON");
+        for (const char* p = e ? e : ""; *p;) {
+            const char* c = std::strchr(p, ':');
+            if (!c) break;
+            char* end = nullptr;
+            const std::uint32_t en = static_cast<std::uint32_t>(std::strtoul(c + 1, &end, 10));
+            out.push_back({std::string(p, c), en});
+            p = *end == ',' ? end + 1 : end;
+        }
+        if (!out.empty()) std::fprintf(stderr, "vu0: B3_VU0_POISON: %zu launch kinds poisoned after they run\n", out.size());
+        return out;
+    }();
+    return v;
+}
+std::uint8_t poison_byte() {
+    static const std::uint8_t b = [] { const char* e = std::getenv("B3_VU0_POISON_BYTE"); return static_cast<std::uint8_t>(e && *e ? std::strtoul(e, nullptr, 16) : 0xA5); }();
+    return b;
+}
+}  // namespace
+// perf 3.7 (dev, 2026-12-22): B3_VU0_TIME=1 -- the wall time inside each (image, entry)'s launches (steady clock, the
+// poison included), and the game thread's CPU time (CLOCK_THREAD_CPUTIME_ID) from the first launch to the end
+// (vu0_time_report, native_play): what a program costs where it runs, which the machine's load moves far less than the
+// step times. Off: one test of a static.
+namespace {
+struct Vu0Time {
+    bool on = false;
+    std::uint64_t cpu0 = 0;
+    std::map<std::pair<std::string, unsigned>, std::pair<std::uint64_t, std::uint64_t>> by;   // (image, entry) -> ns, launches
+};
+Vu0Time& vu0_time() {
+    static Vu0Time* t = [] {
+        auto* p = new Vu0Time;
+        const char* e = std::getenv("B3_VU0_TIME");
+        p->on = e && *e == '1';
+        return p;
+    }();
+    return *t;
+}
+std::uint64_t thread_cpu_ns() {
+    timespec ts{};
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+    return static_cast<std::uint64_t>(ts.tv_sec) * 1000000000ull + static_cast<std::uint64_t>(ts.tv_nsec);
+}
+}  // namespace
+void Vu0Unit::time_report(std::FILE* out, const char* prefix) const {   // (on the game thread, at its end)
+    const Vu0Time& t = vu0_time();
+    if (!t.on || !t.cpu0) return;
+    const double cpu = (thread_cpu_ns() - t.cpu0) * 1e-9;
+    std::uint64_t all = 0, n = 0;
+    for (const auto& [k, v] : t.by) all += v.first, n += v.second;
+    std::fprintf(out, "%svu0 time: the game thread's CPU since the first launch %.3f s; inside launches %.3f s (%llu)\n", prefix, cpu, all * 1e-9,
+                 static_cast<unsigned long long>(n));
+    std::vector<std::pair<std::uint64_t, std::pair<std::string, unsigned>>> rows;
+    for (const auto& [k, v] : t.by) rows.push_back({v.first, k});
+    std::sort(rows.rbegin(), rows.rend());
+    for (std::size_t i = 0; i < rows.size() && i < 12; ++i) {
+        const auto& v = t.by.at(rows[i].second);
+        std::fprintf(out, "%svu0 time: %s entry %u: %.3f s, %llu launches, %.0f ns each\n", prefix, rows[i].second.first.c_str(), rows[i].second.second,
+                     v.first * 1e-9, static_cast<unsigned long long>(v.second), v.second ? double(v.first) / double(v.second) : 0.0);
+    }
+}
+void Vu0Unit::call(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc) {
+    Vu0Time& t = vu0_time();
+    if (t.on) [[unlikely]] {
+        if (!t.cpu0) t.cpu0 = thread_cpu_ns();
+        const vu0aot::Image* img = aot_gen_ == micro_gen_ ? aot_image_ : aot_lookup();
+        const auto t0 = std::chrono::steady_clock::now();
+        call_untimed(s, entry, caller_pc);
+        auto& v = t.by[{img ? img->name : "?", entry & 511u}];
+        v.first += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count());
+        ++v.second;
+        return;
+    }
+    call_untimed(s, entry, caller_pc);
+}
+void Vu0Unit::call_untimed(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc) {
+    static const bool poison_on = !poison_specs().empty();
+    if (poison_on) [[unlikely]] {
+        const vu0aot::Image* img = aot_gen_ == micro_gen_ ? aot_image_ : aot_lookup();
+        bool hit = false;
+        for (const PoisonSpec& ps : poison_specs()) hit = hit || (img && ps.image == img->name && ps.entry == (entry & 511u));
+        if (hit) {
+            const b3asm::State before = s;
+            const vu0aot::Core kb = st_;
+            alignas(16) std::uint32_t db[256 * 4];
+            std::memcpy(db, data_, sizeof data_);
+            call_plain(s, entry, caller_pc);
+            const std::uint8_t pb = poison_byte();
+            const std::uint32_t p32 = 0x01010101u * pb;
+            auto pq = [&](b3asm::Q& q, const b3asm::Q& was) { for (int l = 0; l < 4; ++l) if (q.w[l] != was.w[l]) q.w[l] = p32; };
+            for (int r = 1; r < 32; ++r) pq(s.vf[r], before.vf[r]);
+            pq(s.acc, before.acc);
+            if (s.q != before.q) s.q = p32;
+            if (s.i != before.i) s.i = p32;
+            if (s.r != before.r) s.r = p32;
+            for (int r = 1; r < 16; ++r) if (s.vi[r] != before.vi[r]) s.vi[r] = static_cast<std::uint16_t>(p32);
+            if (st_.mac != kb.mac) st_.mac = p32 & 0xFFFFu;
+            if (st_.status != kb.status) st_.status = p32 & 0xFFFu;
+            if (st_.clip != kb.clip) st_.clip = p32 & 0xFFFFFFu;
+            if (st_.P != kb.P) st_.P = p32;
+            for (unsigned k = 0; k < 256 * 4; ++k) if (data_[k] != db[k]) data_[k] = p32;
+            return;
+        }
+    }
+    call_plain(s, entry, caller_pc);
+}
+void Vu0Unit::call_plain(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc) {
+    ++calls_;
+    const std::uint32_t e = entry & 511u;
+    const vu0aot::Image* found = aot_gen_ == micro_gen_ ? aot_image_ : aot_lookup();
+    const vu0aot::Image* img = found && e < found->pairs ? found : nullptr;
+    if (!img) [[unlikely]] {
+        ++uncovered_;
+        if (!B3_VU0_INTERP || strict_) no_program(e, caller_pc, found);
+        if (aot_ != Aot::kOff && uncovered_ == 1)
+            std::fprintf(stderr, "vu0: launch %llu (entry %u from pc %s): no generated program, the interpreter runs it (counted)\n",
+                         static_cast<unsigned long long>(calls_), e, hex(caller_pc).c_str());
+    }
+    // perfvu0 (2026-12-16): the generated program alone (no capture, no check) works on the EE's registers in place
+    // (vu0aot::View; was vu0fast's copy of the entry's registers in and out: ~1.4% of the game thread). The EE never
+    // reads its stored VF0 / VI0 (eeasm.py: vf0() is a constant; ctc2_vi ignores VI0), so they hold what a launch reads.
+    const bool inplace = img && aot_ == Aot::kOn && !cap_;
+    if (!inplace) regs_in(st_, s);
+    if (cap_) cap_begin(img, e);
+    EntryStats* es = stats_ ? &entry_stats(found, caller_pc, entry) : nullptr;   // perfvu0: B3_VU0_STATS only
+    if (es) ++es->calls;
     if (img && aot_ == Aot::kOn) {
         ++generated_;
         const std::uint64_t pairs0 = st_.stats.pairs, flag0 = st_.stats.flag_reads_prelaunch;
-        run_generated(*img, st_, data_, e);
-        es.pairs += st_.stats.pairs - pairs0;
-        es.prelaunch_flag_reads += st_.stats.flag_reads_prelaunch - flag0;
+        if (inplace) {
+            s.vf[0] = b3asm::make_u128(0, 0, 0, 0x3F800000u);
+            s.vi[0] = 0;
+            vu0aot::View v(st_, reinterpret_cast<std::uint32_t(*)[4]>(s.vf[0].w), s.vi, s.acc.w, &s.i, &s.q, &s.r);
+            run_generated(*img, v, data_, e);
+            if (!es) return;
+        } else {
+            run_generated(*img, st_, data_, e);
+        }
+        if (es) {
+            es->pairs += st_.stats.pairs - pairs0;
+            es->prelaunch_flag_reads += st_.stats.flag_reads_prelaunch - flag0;
+        }
         if (cap_ && cap_->on) cap_end();
-        if (masked) regs_out_masked(st_, s, img->masks[e]);
-        else regs_out(st_, s);
+        if (!inplace) regs_out(st_, s);
         return;
     }
 #if B3_VU0_INTERP
@@ -370,9 +487,11 @@ void Vu0Unit::call(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc
     copy_arch(c, st_);
     st_.tpc = c.tpc;
     std::memcpy(data_, in.mem.w, sizeof data_);
-    es.pairs += c.stats.pairs - pairs0;
-    es.stall_cycles += c.stats.stall_cycles - stall0;
-    es.prelaunch_flag_reads += c.stats.flag_reads_prelaunch - flag0;
+    if (es) {
+        es->pairs += c.stats.pairs - pairs0;
+        es->stall_cycles += c.stats.stall_cycles - stall0;
+        es->prelaunch_flag_reads += c.stats.flag_reads_prelaunch - flag0;
+    }
     if (chk) {
         ++aot_checked_;
         run_generated(*img, *chk, chk_data, e);
@@ -387,7 +506,7 @@ void Vu0Unit::call(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc
             b3host::fatal("vu0: VCALLMS microprogram (hw timing copy) at pair " + std::to_string(entry) + ": " + why);
         in.alt->settle();
         in.alt->tpc = c.tpc;   // (the comparison is of registers, flags and memory)
-        es.stall_cycles += in.alt->stats.stall_cycles - astall0;
+        if (es) es->stall_cycles += in.alt->stats.stall_cycles - astall0;
         const std::string d = first_difference(c, in.mem.w, *in.alt, in.alt_mem.w);
         if (!d.empty() && ++timing_diffs_ <= 20)
             std::fprintf(stderr, "vu0: timing pair vs hw differ: call %llu entry %u from pc %s: %s\n",

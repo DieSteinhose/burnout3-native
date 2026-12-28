@@ -18,6 +18,12 @@ bool TrackRays::keep(const float v[9]) {
     return std::fabs(n[1]) / l <= kFlat;
 }
 
+bool TrackRays::solid(const float v[9]) {
+    const float e1[3] = {v[3] - v[0], v[4] - v[1], v[5] - v[2]}, e2[3] = {v[6] - v[0], v[7] - v[1], v[8] - v[2]};
+    const float n[3] = {e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]};
+    return n[0] * n[0] + n[1] * n[1] + n[2] * n[2] > 1e-16f;
+}
+
 bool TrackRays::hit(const Tri& tri, const float a[3], const float d[3], float* t) {
     const float* v = tri.v;
     const float e1[3] = {v[3] - v[0], v[4] - v[1], v[5] - v[2]}, e2[3] = {v[6] - v[0], v[7] - v[1], v[8] - v[2]};
@@ -75,7 +81,7 @@ void TrackRays::build(std::vector<Tri> tris) {
     }
 }
 
-bool TrackRays::segment(const float a[3], const float b[3], float* t) const {
+bool TrackRays::segment(const float a[3], const float b[3], float* t, std::uint32_t* tri) const {
     if (tris_.empty()) return false;
     const float d[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
     // the squares the segment's x / z line crosses (DDA), each once
@@ -87,6 +93,7 @@ bool TrackRays::segment(const float a[3], const float b[3], float* t) const {
     float tmz = std::fabs(d[2]) > 1e-9f ? ((float(cz + (sz > 0 ? 1 : 0)) * kCell) - a[2]) / d[2] : inf;
     const float tdx = std::fabs(d[0]) > 1e-9f ? kCell / std::fabs(d[0]) : inf, tdz = std::fabs(d[2]) > 1e-9f ? kCell / std::fabs(d[2]) : inf;
     float best = 2.0f;
+    std::uint32_t best_tri = 0;
     if (++query_ == 0) {   // (the counter wrapped: every stamp is old)
         std::fill(stamp_.begin(), stamp_.end(), 0u);
         query_ = 1;
@@ -97,7 +104,7 @@ bool TrackRays::segment(const float a[3], const float b[3], float* t) const {
                 if (stamp_[i] == query_) continue;   // (in a square tested before this query)
                 stamp_[i] = query_;
                 float h;
-                if (hit(tris_[i], a, d, &h) && h < best) best = h;
+                if (hit(tris_[i], a, d, &h) && h < best) best = h, best_tri = i;
             }
         if (cx == ex && cz == ez) break;
         if (tmx < tmz) {
@@ -112,6 +119,7 @@ bool TrackRays::segment(const float a[3], const float b[3], float* t) const {
     }
     if (best > 1.0f) return false;
     *t = best;
+    if (tri) *tri = best_tri;
     return true;
 }
 

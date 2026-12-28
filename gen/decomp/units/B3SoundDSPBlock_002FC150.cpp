@@ -28,3 +28,4 @@ using namespace b3gen_B3SoundDSPBlock_002FC150;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FC150(b3host::gp<void> self, int a0) { self.cast<b3gen_B3SoundDSPBlock_002FC150::CB3SoundDSPDataBlock>()->SetType(static_cast<EDSPType>(a0)); }
+void b3direct_002FC150(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3SoundDSPBlock_002FC150::CB3SoundDSPDataBlock>()->SetType(static_cast<EDSPType>(a0)); }

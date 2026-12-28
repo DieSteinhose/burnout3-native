@@ -102,9 +102,10 @@ using namespace b3gen_Set__Q216CB3SparkRenderer15CSparkFrameDataFPC13CB3CameraDa
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00263120(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_Set__Q216CB3SparkRenderer15CSparkFrameDataFPC13CB3CameraDataf::CB3SparkRenderer::CSparkFrameData>()->Set(a0.cast<const CB3CameraData>(), ps2f(a1)); }
+void b3direct_00263120(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Set__Q216CB3SparkRenderer15CSparkFrameDataFPC13CB3CameraDataf::CB3SparkRenderer::CSparkFrameData>()->Set(a0.cast<const CB3CameraData>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Set__Q216CB3SparkRenderer15CSparkFrameDataFPC13CB3CameraDataf[] = {
-    B3_NATIVE_ROW("Set__Q216CB3SparkRenderer15CSparkFrameDataFPC13CB3CameraDataf", 0x00263120u, 548u, b3gen_00263120, nonmatching),
+    B3_NATIVE_ROW_D("Set__Q216CB3SparkRenderer15CSparkFrameDataFPC13CB3CameraDataf", 0x00263120u, 548u, b3gen_00263120, nonmatching, b3direct_00263120, "GPF:V"),
 };

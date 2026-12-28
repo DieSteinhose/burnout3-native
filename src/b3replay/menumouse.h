@@ -45,17 +45,29 @@ struct ScreenBox {
 
 struct MenuRowTarget { std::uint32_t select = 0; std::uint32_t row = 0; ScreenBox box; };
 struct MenuPromptTarget { std::uint8_t button = 0; ScreenBox box; };   // b3live::pad index
+// optmouse: an options page's arrow beside the selected row's value: a click presses its direction (pad Left / Right)
+struct MenuArrowTarget { std::uint32_t select = 0; std::uint8_t button = 0; ScreenBox box; };
 struct MenuTargets {
     std::vector<MenuRowTarget> rows;        // hit areas (bands across the column)
     std::vector<MenuPromptTarget> prompts;  // button + label
+    std::vector<MenuArrowTarget> arrows;    // optmouse: the options pages' value arrows
     bool menu = false;                      // a menu page (rows, or the front end's prompt bar)
     bool text_entry = false;                // the on-screen keyboard takes typed text
     bool car = false;                       // garagecam1: a car page with GARAGE CAMERA on (a left drag turns the view)
+    // the online ROOM drawn over the game's page (its overlay; the game keeps the input): only its own key strip takes a
+    // click (its prompts); a click elsewhere, the wheel, a row under it -- nothing reaches the game's hidden page
+    bool overlay = false;
     const MenuRowTarget* row_at(float x, float y) const;
     const MenuPromptTarget* prompt_at(float x, float y) const;
+    const MenuArrowTarget* arrow_at(float x, float y) const;
     std::uint32_t index_of(std::uint32_t select) const;   // the select's current row (the record's), ~0u unknown
     std::vector<std::pair<std::uint32_t, std::uint32_t>> current;   // (select, row) from the record
 };
+
+// the ROOM overlay's targets (MenuTargets::overlay): its key strip's spans (picture units, 640 x 448) as prompts, each
+// pressing its glyph's pad button (cross, circle, square, triangle, l1, r1; others ignored)
+struct OverlayKey { float x0 = 0, x1 = 0, y0 = 0, y1 = 0; std::string glyph; };
+MenuTargets overlay_targets(const std::vector<OverlayKey>& keys);
 
 // The rows' hit bands from their drawn boxes (one select's rows, by row index; an empty box: not drawn). `pad`: how far
 // the column reaches past the rows' x extent (output fractions).

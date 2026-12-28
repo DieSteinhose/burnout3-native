@@ -69,6 +69,13 @@ public:
     // The F9 overlay. handle(): one SDL event from the window thread, true when taken (F9 opens / closes it while
     // DEVELOPER MODS is on; while open, its keys). pad(): the window's DS2 report, once per frame.
     void set_enabled(bool developer_mods) { std::lock_guard<std::mutex> l(mu_); enabled_ = developer_mods; if (!enabled_) close(); }
+    // online and in a two-player session (HFD1's online / shared bits): the overlay closed and F9 opening nothing, whatever
+    // enabled it (DEVELOPER MODS, an offscreen run's script) -- the game's values are the other players' too
+    void set_locked(bool on) {
+        std::lock_guard<std::mutex> l(mu_);
+        if (on && open_) { close(); std::printf("[b3tune] the F9 overlay closed (online or a two-player session)\n"); std::fflush(stdout); }
+        locked_ = on;
+    }
     bool handle(const SDL_Event& e);
     void pad(const std::array<std::uint8_t, 32>& report);
     bool open() const { std::lock_guard<std::mutex> l(mu_); return open_; }
@@ -79,6 +86,10 @@ public:
     // "<poll>:<action>;..." drives the overlay as keys would (actions: open, close, key:<SDL key name>[+shift|+ctrl],
     // type:<text>), each once the game's newest poll reaches its poll; true when one acted
     bool script_step(std::uint32_t poll);
+    // the poll of the script's next action not run yet (UINT32_MAX: none, or no script). native_play holds the game while
+    // it has pushed that poll and the renderer has not run it (b3r_tune_script_wait): each action then runs on its own
+    // poll, however far behind an unpaced game the renderer is (a load's frames are few)
+    std::uint32_t script_due();
     bool scripted() const;
     // a view for a shot (B3TUNE_OVERLAY_SHOTS, comma separated): "tab:<n>" (n a tab, from 0), "tab:<n>/<row>[/<row>...]"
     // (that tab's rows opened in turn), "search:<text>"; tunenav2: "+pad" after one: the controller's key lines, "+ask"
@@ -142,7 +153,7 @@ private:
 
     mutable std::mutex mu_;
     const B3TuneHooks* hooks_ = nullptr;
-    bool enabled_ = false, open_ = false, said_ = false, shot_ = false;
+    bool enabled_ = false, open_ = false, said_ = false, shot_ = false, locked_ = false;
     std::string status_;          // the last SAVE AS PRESET's result
     // tunenav2: what differs from its default (native_play's list, by (variable, element)), the questions
     std::map<std::pair<std::uint32_t, std::uint32_t>, B3TuneChange> change_of_;

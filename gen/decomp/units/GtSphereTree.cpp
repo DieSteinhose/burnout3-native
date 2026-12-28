@@ -95,5 +95,7 @@ extern "C" int func_0035EDB0(UnkStruct_0035EDB0 * self)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035EDA0(b3host::gp<void> self, int a0, float a1) { self.cast<CGtSphereTree>()->SetMaxParentSize(a0, ps2f(a1)); }
+void b3direct_0035EDA0(const void* self_d, std::uint64_t a0_d, float a1) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CGtSphereTree>()->SetMaxParentSize(a0, ps2f(a1)); }
 int b3gen_0035EDB0(b3host::gp<void> a0) { return func_0035EDB0(a0.cast<UnkStruct_0035EDB0>()); }
 static const bool b3reg_0_0035EDB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0035EDB0 *) -> decltype(func_0035EDB0(std::declval<UnkStruct_0035EDB0 *>()))>(&func_0035EDB0)), 0x0035EDB0u);   // native2: callback address
+std::uint64_t b3direct_0035EDB0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0035EDB0(a0.cast<UnkStruct_0035EDB0>()))); }

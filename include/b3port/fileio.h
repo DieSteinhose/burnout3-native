@@ -33,6 +33,9 @@
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
+#include <exception>
+#include <fstream>
+#include <iterator>
 #include <optional>
 #include <random>
 #include <string>
@@ -287,6 +290,31 @@ inline fs::path tmp_unique(const fs::path& p) {
 inline bool replace_file(const fs::path& p, std::string_view data, std::string* error = nullptr, bool durable = true) {
     const fs::path tmp = tmp_beside(p);
     return write_synced(tmp, data, error, durable) && commit_replace(tmp, p, error, durable);
+}
+
+// saves160 (L4): a player's file read whole for a read-modify-write. kFailed: it is there but could not be read now (a file
+// system that failed for a moment, a lock, a folder gone offline) -- what is made from such a read must never be written
+// over it (the whole file lost for one bad moment); kMissing: there is none (nothing to lose); kRead: `out` holds it.
+enum class ReadText { kRead, kMissing, kFailed };
+inline ReadText read_text(const fs::path& p, std::string& out) {
+    out.clear();
+    std::error_code ec;
+    const bool there = fs::exists(p, ec);
+    if (ec) return ReadText::kFailed;
+    if (!there) return ReadText::kMissing;
+    if (!fs::is_regular_file(p, ec)) return ReadText::kFailed;   // (a folder or other thing in its place)
+    std::ifstream f(p, std::ios::binary);
+    if (!f) return ReadText::kFailed;
+    try {   // (a read error mid-file may throw from the stream buffer, whatever the stream's exception mask)
+        out.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+    } catch (const std::exception&) {
+        out.clear();
+        return ReadText::kFailed;
+    }
+    if (f.bad()) return ReadText::kFailed;
+    const auto n = fs::file_size(p, ec);
+    if (!ec && n != out.size()) return ReadText::kFailed;   // (changed or cut while it was read)
+    return ReadText::kRead;
 }
 
 }  // namespace b3io

@@ -107,14 +107,15 @@ using namespace b3gen_func_0024B2A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024B2A0() { func_0024B2A0(); }
 static const bool b3reg_0_0024B2A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0024B2A0())>(&func_0024B2A0)), 0x0024B2A0u);   // native2: callback address
+void b3direct_0024B2A0() { func_0024B2A0(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0024B2A0::CB3GraphicsManager::CopyTextureAs32Bit(b3gen_func_0024B2A0::CGtTexture* p0, unsigned int p1, unsigned int p2) -> decltype(CopyTextureAs32Bit(p0, p1, p2)) { return b3host::call_guest<decltype(CopyTextureAs32Bit(p0, p1, p2))>(0x002260D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CopyTextureAs32Bit__18CB3GraphicsManagerFP10CGtTextureUiUi
+inline auto b3gen_func_0024B2A0::CB3GraphicsManager::CopyTextureAs32Bit(b3gen_func_0024B2A0::CGtTexture* p0, unsigned int p1, unsigned int p2) -> decltype(CopyTextureAs32Bit(p0, p1, p2)) { return b3host::guest_fn<decltype(CopyTextureAs32Bit(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x002260D0u>::call(this, p0, p1, p2); }   // CopyTextureAs32Bit__18CB3GraphicsManagerFP10CGtTextureUiUi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0024B2A0[] = {
-    B3_NATIVE_ROW("func_0024B2A0", 0x0024B2A0u, 188u, b3gen_0024B2A0, matched),
+    B3_NATIVE_ROW_D("func_0024B2A0", 0x0024B2A0u, 188u, b3gen_0024B2A0, matched, b3direct_0024B2A0, ":V"),
 };

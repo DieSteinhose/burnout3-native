@@ -66,7 +66,7 @@ void CB3TableComponent::RecalculateSize()
     if ((flags & 1) != 0) {
         if ((flags & 2) != 0) {
             const CGtV2d &psz = field_C->mObjectSpace.mSize;
-            Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(field_10, field_C->mObjectSpace.mTopLeftPos, CGtV2d(0.0f, 0.0f), psz, 31, 0);
+            b3host::Seq{psz, CGtV2d(0.0f, 0.0f), field_C->mObjectSpace.mTopLeftPos, field_10}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), 31, 0); });
         } else if ((flags & 8) != 0) {
             b3host::GuestLocal<int> b3_esc_i; int &i = *b3_esc_i; /* decomp2host T31: escapes into guest memory */
             if ((flags & 0x10) != 0) i = 0; else i = 1;
@@ -93,16 +93,17 @@ using namespace b3gen_B3TableComponent_0033F260;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033F260(b3host::gp<void> self) { self.cast<b3gen_B3TableComponent_0033F260::CB3TableComponent>()->RecalculateSize(); }
+void b3direct_0033F260(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TableComponent_0033F260::CB3TableComponent>()->RecalculateSize(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TableComponent_0033F260::CGt2dObjectTable::GetRowSize(int p0) -> decltype(GetRowSize(p0)) { return b3host::call_guest<decltype(GetRowSize(p0))>(0x0033EF20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRowSize__16CGt2dObjectTableFi
-inline auto b3gen_B3TableComponent_0033F260::CGt2dObjectTable::GetRowPos(int p0) -> decltype(GetRowPos(p0)) { return b3host::call_guest<decltype(GetRowPos(p0))>(0x0033EFF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRowPos__16CGt2dObjectTableFi
-inline auto b3gen_B3TableComponent_0033F260::CB3HUDBackground2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, GtMathPs2::CGtV4d p3, unsigned int p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4))>(0x003CD820u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi
+inline auto b3gen_B3TableComponent_0033F260::CGt2dObjectTable::GetRowSize(int p0) -> decltype(GetRowSize(p0)) { return b3host::guest_fn<decltype(GetRowSize(p0))(decltype(this), decltype(p0)), 0x0033EF20u>::call(this, p0); }   // GetRowSize__16CGt2dObjectTableFi
+inline auto b3gen_B3TableComponent_0033F260::CGt2dObjectTable::GetRowPos(int p0) -> decltype(GetRowPos(p0)) { return b3host::guest_fn<decltype(GetRowPos(p0))(decltype(this), decltype(p0)), 0x0033EFF0u>::call(this, p0); }   // GetRowPos__16CGt2dObjectTableFi
+inline auto b3gen_B3TableComponent_0033F260::CB3HUDBackground2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, GtMathPs2::CGtV4d p3, unsigned int p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x003CD820u>::call(this, p0, p1, p2, p3, p4); }   // Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TableComponent_0033F260[] = {
-    B3_NATIVE_ROW("RecalculateSize__17CB3TableComponentFv", 0x0033F260u, 376u, b3gen_0033F260, matched),
+    B3_NATIVE_ROW_D("RecalculateSize__17CB3TableComponentFv", 0x0033F260u, 376u, b3gen_0033F260, matched, b3direct_0033F260, "G:V"),
 };

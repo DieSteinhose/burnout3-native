@@ -119,16 +119,17 @@ using namespace b3gen_func_00288960;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00288960(b3host::gp<void> a0, int a1, b3host::ps2_ulong a2, int a3) { return func_00288960(a0.cast<UnkStruct_00288960>(), a1, a2, a3); }
 static const bool b3reg_0_00288960 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00288960 *, int, b3host::ps2_ulong, int) -> decltype(func_00288960(std::declval<UnkStruct_00288960 *>(), std::declval<int>(), std::declval<b3host::ps2_ulong>(), std::declval<int>()))>(&func_00288960)), 0x00288960u);   // native2: callback address
+std::uint64_t b3direct_00288960(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const b3host::ps2_ulong a2 = b3host::detail::from_image<b3host::ps2_ulong>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<bool>(static_cast<bool>(func_00288960(a0.cast<UnkStruct_00288960>(), a1, a2, a3))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00288960::CB3VehicleList::GetVehicleIndexFromID(b3host::ps2_ulong p0) -> decltype(GetVehicleIndexFromID(p0)) { return b3host::call_guest<decltype(GetVehicleIndexFromID(p0))>(0x00251E60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetVehicleIndexFromID__14CB3VehicleListFUl
-inline auto b3gen_func_00288960::CB3VehicleList::CreateVehiclePathFromIndex(int p0, char* p1, int p2) -> decltype(CreateVehiclePathFromIndex(p0, p1, p2)) { return b3host::call_guest<decltype(CreateVehiclePathFromIndex(p0, p1, p2))>(0x00251F40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CreateVehiclePathFromIndex__14CB3VehicleListFiPci
-inline auto b3gen_func_00288960::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::call_guest<decltype(LoadBank(p0, p1, p2, p3))>(0x003840C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
+inline auto b3gen_func_00288960::CB3VehicleList::GetVehicleIndexFromID(b3host::ps2_ulong p0) -> decltype(GetVehicleIndexFromID(p0)) { return b3host::guest_fn<decltype(GetVehicleIndexFromID(p0))(decltype(this), decltype(p0)), 0x00251E60u>::call(this, p0); }   // GetVehicleIndexFromID__14CB3VehicleListFUl
+inline auto b3gen_func_00288960::CB3VehicleList::CreateVehiclePathFromIndex(int p0, char* p1, int p2) -> decltype(CreateVehiclePathFromIndex(p0, p1, p2)) { return b3host::guest_fn<decltype(CreateVehiclePathFromIndex(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00251F40u>::call(this, p0, p1, p2); }   // CreateVehiclePathFromIndex__14CB3VehicleListFiPci
+inline auto b3gen_func_00288960::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(LoadBank(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003840C0u>::call(this, p0, p1, p2, p3); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00288960[] = {
-    B3_NATIVE_ROW("func_00288960", 0x00288960u, 692u, b3gen_00288960, matched),
+    B3_NATIVE_ROW_D("func_00288960", 0x00288960u, 692u, b3gen_00288960, matched, b3direct_00288960, "PIII:I"),
 };

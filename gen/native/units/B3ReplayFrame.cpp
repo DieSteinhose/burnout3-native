@@ -43,11 +43,13 @@ int CB3ReplayFrame::RetrieveDrivingControls(CDrivingControls* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00154AC0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3CrashReplayFrame>()->RetrieveDrivingControls(a0.cast<CDrivingControls>()); }
+std::uint64_t b3direct_00154AC0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3CrashReplayFrame>()->RetrieveDrivingControls(a0.cast<CDrivingControls>()))); }
 int b3gen_00154C90(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3ReplayFrame>()->RetrieveDrivingControls(a0.cast<CDrivingControls>()); }
+std::uint64_t b3direct_00154C90(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3ReplayFrame>()->RetrieveDrivingControls(a0.cast<CDrivingControls>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ReplayFrame[] = {
-    B3_NATIVE_ROW("RetrieveDrivingControls__19CB3CrashReplayFrameFP16CDrivingControls", 0x00154AC0u, 264u, b3gen_00154AC0, matched),
-    B3_NATIVE_ROW("RetrieveDrivingControls__14CB3ReplayFrameFP16CDrivingControls", 0x00154C90u, 136u, b3gen_00154C90, matched),
+    B3_NATIVE_ROW_D("RetrieveDrivingControls__19CB3CrashReplayFrameFP16CDrivingControls", 0x00154AC0u, 264u, b3gen_00154AC0, matched, b3direct_00154AC0, "PP:I"),
+    B3_NATIVE_ROW_D("RetrieveDrivingControls__14CB3ReplayFrameFP16CDrivingControls", 0x00154C90u, 136u, b3gen_00154C90, matched, b3direct_00154C90, "PP:I"),
 };

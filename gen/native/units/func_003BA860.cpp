@@ -18,9 +18,10 @@ using namespace b3gen_func_003BA860;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003BA860() { Update__24CB3ChampionshipChallengeFv(); }
 static const bool b3reg_0_003BA860 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Update__24CB3ChampionshipChallengeFv())>(&Update__24CB3ChampionshipChallengeFv)), 0x003BA860u);   // native2: callback address
+void b3direct_003BA860() { Update__24CB3ChampionshipChallengeFv(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003BA860[] = {
-    B3_NATIVE_ROW("Update__24CB3ChampionshipChallengeFv", 0x003BA860u, 8u, b3gen_003BA860, matched),
+    B3_NATIVE_ROW_D("Update__24CB3ChampionshipChallengeFv", 0x003BA860u, 8u, b3gen_003BA860, matched, b3direct_003BA860, ":V"),
 };

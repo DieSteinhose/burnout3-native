@@ -18,3 +18,4 @@ using namespace b3gen_func_00374900;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00374900() { Destruct__20CB3BehaviourKeyFrameFv(); }
 static const bool b3reg_0_00374900 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Destruct__20CB3BehaviourKeyFrameFv())>(&Destruct__20CB3BehaviourKeyFrameFv)), 0x00374900u);   // native2: callback address
+void b3direct_00374900() { Destruct__20CB3BehaviourKeyFrameFv(); }

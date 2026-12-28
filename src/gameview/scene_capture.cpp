@@ -125,6 +125,7 @@
 #include <algorithm>
 #include <cstring>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 #if defined(__SSE2__) || defined(_M_X64)
@@ -154,7 +155,25 @@ struct Scene {
     std::FILE* out = nullptr;
     // shadow image of what was written: page -> bytes + per-16-byte-block "written" bits
     struct Page { std::uint8_t bytes[kPage]; std::uint8_t valid[kPage / 16]; };
+    // perfgrab (2026-12-16): main RAM's pages in a flat table by page number (one index, not a tree walk per page and
+    // per byte); the host-only regions above RAM (the HUD's, the split screen's view-1 copy, the scratchpad) stay in
+    // the map. Address order: the table, then the map (all its keys are at or above kRamEnd).
+    std::vector<std::unique_ptr<Page>> ram_pages;   // kRamEnd / kPage slots once used; null: no block captured
     std::map<std::uint32_t, Page> pages;
+    Page& page(std::uint32_t base) {   // created zeroed (nothing valid) when new
+        if (base < kRamEnd) {
+            if (ram_pages.empty()) ram_pages.resize(kRamEnd / kPage);
+            std::unique_ptr<Page>& p = ram_pages[base / kPage];
+            if (!p) p = std::make_unique<Page>();
+            return *p;
+        }
+        return pages[base];
+    }
+    const Page* find_page(std::uint32_t base) const {
+        if (base < kRamEnd) return ram_pages.empty() ? nullptr : ram_pages[base / kPage].get();
+        const auto it = pages.find(base);
+        return it == pages.end() ? nullptr : &it->second;
+    }
     std::vector<std::uint8_t> buf;      // this poll's record body
     std::uint32_t runs = 0;
     std::uint64_t records = 0, bytes_written = 0;
@@ -337,7 +356,7 @@ void grab(std::uint32_t a, std::uint32_t n, const std::uint8_t* host = nullptr) 
     Scene::Page* page = nullptr;   // inproc1: one map lookup per page, not per block (map references stay valid)
     std::uint32_t page_base = 1;
     for (std::uint32_t b = lo; b < hi; b += 16) {
-        if ((b & ~(kPage - 1)) != page_base) { page_base = b & ~(kPage - 1); page = &s.pages[page_base]; }
+        if ((b & ~(kPage - 1)) != page_base) { page_base = b & ~(kPage - 1); page = &s.page(page_base); }
         Scene::Page& pg = *page;
         const std::uint32_t off = b & (kPage - 1);
         // scenegrab (issue #15: 3.4% of the game thread on a slow CPU): most of a poll's watched bytes are as they
@@ -374,12 +393,14 @@ void grab(std::uint32_t a, std::uint32_t n, const std::uint8_t* host = nullptr) 
 // True if every byte of [a, a+n) outside [a+skip_lo, a+skip_hi) equals the shadow image (and was captured before).
 bool same_except(std::uint32_t a, std::uint32_t n, std::uint32_t skip_lo, std::uint32_t skip_hi) {
     Scene& s = scene();
+    const Scene::Page* pg = nullptr;   // perfgrab: one page lookup per page, not per byte
+    std::uint32_t pg_base = 1;
     for (std::uint32_t k = 0; k < n; ++k) {
         if (k >= skip_lo && k < skip_hi) continue;
         const std::uint32_t b = a + k;
-        const auto it = s.pages.find(b & ~(kPage - 1));
-        if (it == s.pages.end() || !it->second.valid[(b & (kPage - 1)) / 16]) return false;
-        if (it->second.bytes[b & (kPage - 1)] != (s.ram ? s.ram[b] : s.read(s.memory, b))) return false;
+        if ((b & ~(kPage - 1)) != pg_base) { pg_base = b & ~(kPage - 1); pg = s.find_page(pg_base); }
+        if (pg == nullptr || !pg->valid[(b & (kPage - 1)) / 16]) return false;
+        if (pg->bytes[b & (kPage - 1)] != (s.ram ? s.ram[b] : s.read(s.memory, b))) return false;
     }
     return true;
 }
@@ -426,7 +447,13 @@ void build_body(Scene& s, const std::uint32_t head[4], bool key) {
         body.resize(16);
         std::uint32_t runs = 0, run_start = 0, run_end = 0;
         std::size_t run_at = 0;
-        for (const auto& [base, pg] : s.pages) {   // std::map: address order
+        // perfgrab: address order -- RAM's table, then the map above it
+        std::vector<std::pair<std::uint32_t, const Scene::Page*>> order;
+        for (std::size_t i = 0; i < s.ram_pages.size(); ++i)
+            if (s.ram_pages[i]) order.push_back({std::uint32_t(i) * kPage, s.ram_pages[i].get()});
+        for (const auto& [base, p] : s.pages) order.push_back({base, &p});
+        for (const auto& [base, pgp] : order) {
+            const Scene::Page& pg = *pgp;
             for (std::uint32_t k = 0; k < kPage / 16; ++k) {
                 if (!pg.valid[k]) continue;
                 const std::uint32_t b = base + 16 * k;
@@ -500,6 +527,8 @@ void grab_effects() {
     grab(kPcm + 0x9E0, 0x30);
     grab(kPcm + 0xB80, 0x10);
     if (const std::uint32_t o = u32(kPcm + 0x9E0); ram(o, 0xB90)) grab(o + 0xB80, 0x10);
+    grab(kPcm + 0x318, 4);   // seamless: the chase camera's attributes (slot 2, CB3BehaviourRaceCarFollow +0x8)
+    if (const std::uint32_t a = u32(kPcm + 0x318); ram(a, 0x40)) grab(a, 0x40);
     grab(kPcm + 0x4, 4);   // finishcam1: its CGtFSM's current state and that state's vtable (+0xC)
     if (const std::uint32_t st = u32(kPcm + 0x4); ram(st, 0x10)) grab(st + 0xC, 4);
     // traffic: view 0's list
@@ -768,6 +797,7 @@ void grab_contact_effects() {
 void grab_post() {
     constexpr std::uint32_t kWorld = 0x522660U;
     grab(0x4F50A0U, 0x10);
+    grab(0x1D9D200U, 0x10);   // issue #17: CB3EffectsManager's own fade, func_00255C90's (+0x0 time, +0x4 duration, +0x8 state)
     grab(0x4D1540U, 0x20);
     for (std::uint32_t idx = 0; idx < 2; ++idx) {
         grab(0x5179C0U + 0xBB0U * idx, 0x30);
@@ -786,6 +816,16 @@ void b3hud_report();
 void b3scene_grab(std::uint32_t a, std::uint32_t n) { grab(a, n); }
 void b3scene_grab_host(std::uint32_t a, const std::uint8_t* p, std::uint32_t n) { grab(a, n, p); }
 bool b3scene_unchanged(std::uint32_t a, std::uint32_t n) { return same_except(a, n, 0, 0); }
+// moviefeed (dev check): true if the shadow image holds exactly host bytes p[0, n) at [a, a + n) (every block captured)
+bool b3scene_shadow_equals(std::uint32_t a, const std::uint8_t* p, std::uint32_t n) {
+    Scene& s = scene();
+    for (std::uint32_t k = 0; k < n; ++k) {
+        const std::uint32_t b = a + k;
+        const Scene::Page* pg = s.find_page(b & ~(kPage - 1));
+        if (pg == nullptr || !pg->valid[(b & (kPage - 1)) / 16] || pg->bytes[b & (kPage - 1)] != p[k]) return false;
+    }
+    return true;
+}
 std::uint32_t b3scene_u32(std::uint32_t a) { return u32(a); }
 // menu1 (docs/native-renderer.md §22): the front end's car (hud_capture.cpp's FECAR event), with the race cars' grab
 void b3scene_grab_vehicle(std::uint32_t ep, std::uint32_t vp) { grab_vehicle(ep, vp); }
@@ -874,6 +914,13 @@ void b3gv::on_poll(std::uint64_t poll, std::uint64_t vblank, const b3gv::Memory&
         if (!ram(car, 0x27D0)) continue;
         grab_vehicle(car, car + 0x80);
         grab(car + 0x18E0, 0xC0);
+        // extrapcap: a network car's (its vtable +0x1910 CB3NetworkCar's, 0x004DDDF0; never offline) last record's flags
+        // [0x1A10, 0x1A20): +0x1A14 the sender's car crashing [C func_0023E3E0] -- the renderer's remote-car smoothing
+        // cuts a respawn's jump and glides any other
+        if (u32(car + 0x1910U) == 0x004DDDF0U) {
+            grab(car + 0x1A10U, 0x10);
+            grab(car + 0x1A90U, 4);   // remotediag: +0x1A90 its physics on (the game simulates it: drawn where it has it)
+        }
     }
     // streamed track 0 and its resident blocks; split1 (docs/native-renderer.md §29.5): in a 2-player split screen
     // (Is2PlayerSplitScreen: *0x51BA88 == 0x51AEC0) also streamed track 1, gWorld+0x12A514, the set CB3World::Render(1)

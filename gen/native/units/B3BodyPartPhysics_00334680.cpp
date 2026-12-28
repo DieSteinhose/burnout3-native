@@ -75,9 +75,10 @@ using namespace b3gen_B3BodyPartPhysics_00334680;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00334680(b3host::gp<void> self) { self.cast<b3gen_B3BodyPartPhysics_00334680::CB3BodyPartPhysics>()->Construct(); }
+void b3direct_00334680(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3BodyPartPhysics_00334680::CB3BodyPartPhysics>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BodyPartPhysics_00334680[] = {
-    B3_NATIVE_ROW("Construct__18CB3BodyPartPhysicsFv", 0x00334680u, 200u, b3gen_00334680, matched),
+    B3_NATIVE_ROW_D("Construct__18CB3BodyPartPhysicsFv", 0x00334680u, 200u, b3gen_00334680, matched, b3direct_00334680, "P:V"),
 };

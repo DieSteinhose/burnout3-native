@@ -22,16 +22,18 @@ bool CB3RaceCarPhysicsAttribs::Prepare(CB3VehiclePhysics *physics)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002540A0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3RaceCarPhysicsAttribs>()->Prepare(a0.cast<CB3VehiclePhysics>()); }
+std::uint64_t b3direct_002540A0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3RaceCarPhysicsAttribs>()->Prepare(a0.cast<CB3VehiclePhysics>()))); }
 void b3gen_00254080(b3host::gp<void> self) { self.cast<CB3RaceCarPhysicsAttribs>()->Destruct(); }
+void b3direct_00254080(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3RaceCarPhysicsAttribs>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3RaceCarPhysicsAttribs::Register(CB3VehiclePhysics* p0) -> decltype(Register(p0)) { return b3host::call_guest<decltype(Register(p0))>(0x00252C20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Register__24CB3RaceCarPhysicsAttribsFP17CB3VehiclePhysics
+inline auto CB3RaceCarPhysicsAttribs::Register(CB3VehiclePhysics* p0) -> decltype(Register(p0)) { return b3host::guest_fn<decltype(Register(p0))(decltype(this), decltype(p0)), 0x00252C20u>::call(this, p0); }   // Register__24CB3RaceCarPhysicsAttribsFP17CB3VehiclePhysics
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCarPhysicsAttribs[] = {
-    B3_NATIVE_ROW("Prepare__24CB3RaceCarPhysicsAttribsFP17CB3VehiclePhysics", 0x002540A0u, 64u, b3gen_002540A0, matched),
-    B3_NATIVE_ROW("Destruct__24CB3RaceCarPhysicsAttribsFv", 0x00254080u, 32u, b3gen_00254080, matched),
+    B3_NATIVE_ROW_D("Prepare__24CB3RaceCarPhysicsAttribsFP17CB3VehiclePhysics", 0x002540A0u, 64u, b3gen_002540A0, matched, b3direct_002540A0, "PP:I"),
+    B3_NATIVE_ROW_D("Destruct__24CB3RaceCarPhysicsAttribsFv", 0x00254080u, 32u, b3gen_00254080, matched, b3direct_00254080, "P:V"),
 };

@@ -60,14 +60,15 @@ using namespace b3gen_func_003369F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003369F0(b3host::gp<void> a0, int a1, int a2, int a3) { return func_003369F0(a0.cast<UnkStruct_func_003369F0>(), a1, a2, a3); }
 static const bool b3reg_0_003369F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_func_003369F0 *, int, int, int) -> decltype(func_003369F0(std::declval<UnkStruct_func_003369F0 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_003369F0)), 0x003369F0u);   // native2: callback address
+std::uint64_t b3direct_003369F0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(func_003369F0(a0.cast<UnkStruct_func_003369F0>(), a1, a2, a3))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003369F0::UnkStruct_func_003369F0::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_func_003369F0::UnkStruct_func_003369F0, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_func_003369F0::UnkStruct_func_003369F0::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003369F0::UnkStruct_func_003369F0, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003369F0[] = {
-    B3_NATIVE_ROW("func_003369F0", 0x003369F0u, 296u, b3gen_003369F0, matched),
+    B3_NATIVE_ROW_D("func_003369F0", 0x003369F0u, 296u, b3gen_003369F0, matched, b3direct_003369F0, "PIII:I"),
 };

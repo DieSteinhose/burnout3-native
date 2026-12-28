@@ -335,15 +335,16 @@ using namespace b3gen_B3WorldPS2_00276300;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00276300(b3host::gp<void> a0, int a1) { Render__8CB3WorldFi(a0.cast<unsigned char>(), a1); }
 static const bool b3reg_0_00276300 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *, int) -> decltype(Render__8CB3WorldFi(std::declval<unsigned char *>(), std::declval<int>()))>(&Render__8CB3WorldFi)), 0x00276300u);   // native2: callback address
+void b3direct_00276300(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); Render__8CB3WorldFi(a0.cast<unsigned char>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3WorldPS2_00276300::UnkStruct_Rw_obj::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_this<decltype(vfunc_AC())>(this, offsetof(b3gen_B3WorldPS2_00276300::UnkStruct_Rw_obj, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
-inline auto b3gen_B3WorldPS2_00276300::UnkStruct_Rw_obj::vfunc_C4() -> decltype(vfunc_C4()) { return b3host::vcall_this<decltype(vfunc_C4())>(this, offsetof(b3gen_B3WorldPS2_00276300::UnkStruct_Rw_obj, b3_vptr), 0xC4u); }   // T13 virtual, slot 0xC4
+inline auto b3gen_B3WorldPS2_00276300::UnkStruct_Rw_obj::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_direct<decltype(vfunc_AC()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3WorldPS2_00276300::UnkStruct_Rw_obj, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
+inline auto b3gen_B3WorldPS2_00276300::UnkStruct_Rw_obj::vfunc_C4() -> decltype(vfunc_C4()) { return b3host::vcall_direct<decltype(vfunc_C4()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3WorldPS2_00276300::UnkStruct_Rw_obj, b3_vptr), 0xC4u); }   // T13 virtual, slot 0xC4
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3WorldPS2_00276300[] = {
-    B3_NATIVE_ROW("Render__8CB3WorldFi", 0x00276300u, 1380u, b3gen_00276300, matched),
+    B3_NATIVE_ROW_D("Render__8CB3WorldFi", 0x00276300u, 1380u, b3gen_00276300, matched, b3direct_00276300, "GI:V"),
 };

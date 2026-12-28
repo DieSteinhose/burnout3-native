@@ -78,15 +78,16 @@ using namespace b3gen_B3SoundESM_00287710;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00287710(b3host::gp<void> self, b3host::gp<void> a0, float a1, float a2, float a3) { self.cast<b3gen_B3SoundESM_00287710::CB3SoundESMLow>()->Update(a0.cast<const CB3RaceCar>(), ps2f(a1), ps2f(a2), ps2f(a3)); }
+void b3direct_00287710(const void* self_d, const void* a0_d, float a1, float a2, float a3) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundESM_00287710::CB3SoundESMLow>()->Update(a0.cast<const CB3RaceCar>(), ps2f(a1), ps2f(a2), ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundESM_00287710::CB3SoundESMLow::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_B3SoundESM_00287710::CB3SoundESMLow, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto b3gen_B3SoundESM_00287710::CB3SoundESMLow::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_this<decltype(vfunc_18())>(this, offsetof(b3gen_B3SoundESM_00287710::CB3SoundESMLow, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3SoundESM_00287710::CB3SoundESMLow::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3SoundESM_00287710::CB3SoundESMLow, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3SoundESM_00287710::CB3SoundESMLow::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_direct<decltype(vfunc_18()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3SoundESM_00287710::CB3SoundESMLow, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESM_00287710[] = {
-    B3_NATIVE_ROW("Update__14CB3SoundESMLowFPC10CB3RaceCarfff", 0x00287710u, 384u, b3gen_00287710, matched),
+    B3_NATIVE_ROW_D("Update__14CB3SoundESMLowFPC10CB3RaceCarfff", 0x00287710u, 384u, b3gen_00287710, matched, b3direct_00287710, "GPFFF:V"),
 };

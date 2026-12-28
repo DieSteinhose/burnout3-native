@@ -34,11 +34,13 @@ void CB3TrackMaterial::FixUp()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0026A160(b3host::gp<void> self) { return self.cast<CB3TrackMaterial>()->Prepare(); }
+std::uint64_t b3direct_0026A160(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3TrackMaterial>()->Prepare())); }
 void b3gen_0026A170(b3host::gp<void> self) { self.cast<CB3TrackMaterial>()->FixUp(); }
+void b3direct_0026A170(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrackMaterial>()->FixUp(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrackMaterialPS2[] = {
-    B3_NATIVE_ROW("Prepare__16CB3TrackMaterialFv", 0x0026A160u, 16u, b3gen_0026A160, matched),
-    B3_NATIVE_ROW("FixUp__16CB3TrackMaterialFv", 0x0026A170u, 80u, b3gen_0026A170, matched),
+    B3_NATIVE_ROW_D("Prepare__16CB3TrackMaterialFv", 0x0026A160u, 16u, b3gen_0026A160, matched, b3direct_0026A160, "P:I"),
+    B3_NATIVE_ROW_D("FixUp__16CB3TrackMaterialFv", 0x0026A170u, 80u, b3gen_0026A170, matched, b3direct_0026A170, "G:V"),
 };

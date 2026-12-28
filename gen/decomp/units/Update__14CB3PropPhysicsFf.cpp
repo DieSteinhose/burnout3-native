@@ -87,8 +87,9 @@ using namespace b3gen_Update__14CB3PropPhysicsFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BE250(b3host::gp<void> self, float a0) { self.cast<b3gen_Update__14CB3PropPhysicsFf::CB3PropPhysics>()->Update(ps2f(a0)); }
+void b3direct_001BE250(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_Update__14CB3PropPhysicsFf::CB3PropPhysics>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__14CB3PropPhysicsFf::CB3CollidingBody::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x001AC470u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__16CB3CollidingBodyFf
+inline auto b3gen_Update__14CB3PropPhysicsFf::CB3CollidingBody::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x001AC470u>::call(this, p0); }   // Update__16CB3CollidingBodyFf

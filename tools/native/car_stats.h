@@ -328,6 +328,11 @@ inline void CarStats::targets(const b3host::CallArgs& a, b3host::CallResult& r) 
             b3host::store<float>(self + 0x2Cu, p->donor_game_[0]);
             b3host::store<float>(self + 0x30u, p->donor_game_[1]);
         }
+    } else {
+        // readfix (R9): nothing on show (a locked car, a car still loading): the targets go to the floor below, so the
+        // car on show is forgotten -- the same car back (A, a locked car, A again; or A -> B -> A before B loaded) is
+        // worked out again, its GRIP and ACCELERATION filled again
+        p->shown_id_ = ~0ull;
     }
     if (!p->self_ || p->self_ != self) return;   // our row (GRIP, ACCELERATION) only while it is built
     p->free_least_ = std::min(p->free_least_, pool_free());

@@ -63,8 +63,9 @@ using namespace b3gen_B3GraphicsManager_0019EB60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019EB60(b3host::gp<void> self) { self.cast<b3gen_B3GraphicsManager_0019EB60::CB3GraphicsManagerBase>()->Update(); }
+void b3direct_0019EB60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3GraphicsManager_0019EB60::CB3GraphicsManagerBase>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3GraphicsManager_0019EB60::CGtScreenCentre::MoveScreen(b3host::ps2f p0, b3host::ps2f p1) -> decltype(MoveScreen(p0, p1)) { return b3host::call_guest<decltype(MoveScreen(p0, p1))>(0x002210A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // MoveScreen__15CGtScreenCentreFff
+inline auto b3gen_B3GraphicsManager_0019EB60::CGtScreenCentre::MoveScreen(b3host::ps2f p0, b3host::ps2f p1) -> decltype(MoveScreen(p0, p1)) { return b3host::guest_fn<decltype(MoveScreen(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002210A0u>::call(this, p0, p1); }   // MoveScreen__15CGtScreenCentreFff

@@ -128,9 +128,10 @@ using namespace b3gen_B3SoundESMStruct_002FB120;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FB120(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_B3SoundESMStruct_002FB120::CB3SoundESMGraphInputs>()->Construct(a0.cast<const CB3RaceCar>(), ps2f(a1)); }
+void b3direct_002FB120(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundESMStruct_002FB120::CB3SoundESMGraphInputs>()->Construct(a0.cast<const CB3RaceCar>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESMStruct_002FB120[] = {
-    B3_NATIVE_ROW("Construct__22CB3SoundESMGraphInputsFPC10CB3RaceCarf", 0x002FB120u, 248u, b3gen_002FB120, matched),
+    B3_NATIVE_ROW_D("Construct__22CB3SoundESMGraphInputsFPC10CB3RaceCarf", 0x002FB120u, 248u, b3gen_002FB120, matched, b3direct_002FB120, "PPF:V"),
 };

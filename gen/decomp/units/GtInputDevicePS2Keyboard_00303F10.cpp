@@ -54,3 +54,4 @@ using namespace b3gen_GtInputDevicePS2Keyboard_00303F10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned char b3gen_00303F10(b3host::gp<void> self) { return self.cast<b3gen_GtInputDevicePS2Keyboard_00303F10::CGtInputDevicePS2Keyboard>()->GetLEDState(); }
+std::uint64_t b3direct_00303F10(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<b3gen_GtInputDevicePS2Keyboard_00303F10::CGtInputDevicePS2Keyboard>()->GetLEDState())); }

@@ -67,8 +67,9 @@ using namespace b3gen_GtInputManagerPS2Pad2_00214870;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00214870(b3host::gp<void> self, b3host::gp<void> a0, int a1) { return self.cast<b3gen_GtInputManagerPS2Pad2_00214870::CGtInputManagerPS2Pad2>()->BindToPort(a0.cast<CGtInputDevicePS2Pad2>(), static_cast<EGtPS2InputPort>(a1)); }
+std::uint64_t b3direct_00214870(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_GtInputManagerPS2Pad2_00214870::CGtInputManagerPS2Pad2>()->BindToPort(a0.cast<CGtInputDevicePS2Pad2>(), static_cast<EGtPS2InputPort>(a1)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtInputManagerPS2Pad2_00214870::CGtInputDevicePS2Pad2::vfunc_14(b3gen_GtInputManagerPS2Pad2_00214870::CGtInputManagerPS2Pad2* p0, b3gen_GtInputManagerPS2Pad2_00214870::EGtPS2InputPort p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_GtInputManagerPS2Pad2_00214870::CGtInputDevicePS2Pad2, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_GtInputManagerPS2Pad2_00214870::CGtInputDevicePS2Pad2::vfunc_14(b3gen_GtInputManagerPS2Pad2_00214870::CGtInputManagerPS2Pad2* p0, b3gen_GtInputManagerPS2Pad2_00214870::EGtPS2InputPort p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_GtInputManagerPS2Pad2_00214870::CGtInputDevicePS2Pad2, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14

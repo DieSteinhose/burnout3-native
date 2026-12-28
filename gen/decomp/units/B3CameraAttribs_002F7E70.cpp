@@ -169,3 +169,4 @@ using namespace b3gen_B3CameraAttribs_002F7E70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F7E70(b3host::gp<void> self) { self.cast<b3gen_B3CameraAttribs_002F7E70::CB3CameraAttribs>()->RegisterVariables(); }
+void b3direct_002F7E70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CameraAttribs_002F7E70::CB3CameraAttribs>()->RegisterVariables(); }

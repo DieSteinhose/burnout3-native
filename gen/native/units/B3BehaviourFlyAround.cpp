@@ -48,16 +48,20 @@ void CB3BehaviourFlyAround::Release(void* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E90D0(b3host::gp<void> self) { self.cast<CB3BehaviourFlyAround>()->Destruct(); }
+void b3direct_002E90D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourFlyAround>()->Destruct(); }
 void b3gen_002E90B0(b3host::gp<void> self) { self.cast<CB3BehaviourFlyAround>()->Construct(); }
+void b3direct_002E90B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourFlyAround>()->Construct(); }
 void b3gen_002E90C0(b3host::gp<void> a0) { func_002E90C0(a0.cast<UnkStruct_002E90C0>()); }
 static const bool b3reg_0_002E90C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002E90C0 *) -> decltype(func_002E90C0(std::declval<UnkStruct_002E90C0 *>()))>(&func_002E90C0)), 0x002E90C0u);   // native2: callback address
+void b3direct_002E90C0(const void* a0_d) { b3host::hp a0{a0_d}; func_002E90C0(a0.cast<UnkStruct_002E90C0>()); }
 void b3gen_002E90E0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourFlyAround>()->Release(a0.cast<void>()); }
+void b3direct_002E90E0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourFlyAround>()->Release(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourFlyAround[] = {
-    B3_NATIVE_ROW("Destruct__21CB3BehaviourFlyAroundFv", 0x002E90D0u, 8u, b3gen_002E90D0, matched),
-    B3_NATIVE_ROW("Construct__21CB3BehaviourFlyAroundFv", 0x002E90B0u, 8u, b3gen_002E90B0, matched),
-    B3_NATIVE_ROW("func_002E90C0", 0x002E90C0u, 16u, b3gen_002E90C0, matched),
-    B3_NATIVE_ROW("Release__21CB3BehaviourFlyAroundFPv", 0x002E90E0u, 8u, b3gen_002E90E0, matched),
+    B3_NATIVE_ROW_D("Destruct__21CB3BehaviourFlyAroundFv", 0x002E90D0u, 8u, b3gen_002E90D0, matched, b3direct_002E90D0, "P:V"),
+    B3_NATIVE_ROW_D("Construct__21CB3BehaviourFlyAroundFv", 0x002E90B0u, 8u, b3gen_002E90B0, matched, b3direct_002E90B0, "P:V"),
+    B3_NATIVE_ROW_D("func_002E90C0", 0x002E90C0u, 16u, b3gen_002E90C0, matched, b3direct_002E90C0, "P:V"),
+    B3_NATIVE_ROW_D("Release__21CB3BehaviourFlyAroundFPv", 0x002E90E0u, 8u, b3gen_002E90E0, matched, b3direct_002E90E0, "PP:V"),
 };

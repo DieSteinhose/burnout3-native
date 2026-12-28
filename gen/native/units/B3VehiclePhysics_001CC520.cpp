@@ -39,9 +39,10 @@ using namespace b3gen_B3VehiclePhysics_001CC520;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CC520(b3host::gp<void> a0, unsigned int a1, bool a2, float a3) { func_001CC520(a0.cast<UnkStruct_001CC520>(), a1, a2, ps2f(a3)); }
 static const bool b3reg_0_001CC520 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001CC520 *, unsigned int, bool, ps2f) -> decltype(func_001CC520(std::declval<UnkStruct_001CC520 *>(), std::declval<unsigned int>(), std::declval<bool>(), std::declval<ps2f>()))>(&func_001CC520)), 0x001CC520u);   // native2: callback address
+void b3direct_001CC520(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, float a3) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const bool a2 = b3host::detail::from_image<bool>(a2_d); func_001CC520(a0.cast<UnkStruct_001CC520>(), a1, a2, ps2f(a3)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehiclePhysics_001CC520[] = {
-    B3_NATIVE_ROW("func_001CC520", 0x001CC520u, 96u, b3gen_001CC520, matched),
+    B3_NATIVE_ROW_D("func_001CC520", 0x001CC520u, 96u, b3gen_001CC520, matched, b3direct_001CC520, "PIIF:V"),
 };

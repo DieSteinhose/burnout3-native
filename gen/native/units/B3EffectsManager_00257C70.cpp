@@ -88,9 +88,10 @@ using namespace b3gen_B3EffectsManager_00257C70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00257C70(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3EffectsManager_00257C70::CB3EffectsManager>()->UpdateVehicleFireTrail(a0.cast<CB3VehiclePhysics>(), *a1.cast<const CB3EffectsManager::CLighting>()); }
+void b3direct_00257C70(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3EffectsManager_00257C70::CB3EffectsManager>()->UpdateVehicleFireTrail(a0.cast<CB3VehiclePhysics>(), *a1.cast<const CB3EffectsManager::CLighting>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EffectsManager_00257C70[] = {
-    B3_NATIVE_ROW("UpdateVehicleFireTrail__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3EffectsManager9CLighting", 0x00257C70u, 404u, b3gen_00257C70, matched),
+    B3_NATIVE_ROW_D("UpdateVehicleFireTrail__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3EffectsManager9CLighting", 0x00257C70u, 404u, b3gen_00257C70, matched, b3direct_00257C70, "GGG:V"),
 };

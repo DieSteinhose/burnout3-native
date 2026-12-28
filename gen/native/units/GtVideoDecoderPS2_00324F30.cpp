@@ -26,9 +26,10 @@ using namespace b3gen_GtVideoDecoderPS2_00324F30;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00324F30(b3host::gp<void> self, float a0) { self.cast<b3gen_GtVideoDecoderPS2_00324F30::CGtVideoDecoder>()->SetExternalSync(ps2f(a0)); }
+void b3direct_00324F30(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_GtVideoDecoderPS2_00324F30::CGtVideoDecoder>()->SetExternalSync(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtVideoDecoderPS2_00324F30[] = {
-    B3_NATIVE_ROW("SetExternalSync__15CGtVideoDecoderFf", 0x00324F30u, 8u, b3gen_00324F30, matched),
+    B3_NATIVE_ROW_D("SetExternalSync__15CGtVideoDecoderFf", 0x00324F30u, 8u, b3gen_00324F30, matched, b3direct_00324F30, "PF:V"),
 };

@@ -141,7 +141,7 @@ extern "C" int Prepare__22CB3BackgroundComponentF17EB3BackgroundType(UnkStruct_0
         }
         self->field_10 = mgr->field_110;
         if (D_0051A9A0 == 0x17) {
-            VideoPrepare(self->field_20, CGtV2d(0.0f, 64.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 352.0f), self->field_10, D_0051A870);
+            b3host::Seq{D_0051A870, self->field_10, CGtV2d(640.0f, 352.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 64.0f), self->field_20}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return VideoPrepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5)); });
         } else {
             self->field_67 = 0;
             self->field_66 = 0;
@@ -156,7 +156,7 @@ extern "C" int Prepare__22CB3BackgroundComponentF17EB3BackgroundType(UnkStruct_0
         func_00130C30(D_0051A6A8, 0x1A);
         self->field_10 = mgr->field_110;
         if (D_0051A9A0 == 0x17) {
-            VideoPrepare(self->field_20, CGtV2d(0.0f, 64.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 352.0f), self->field_10, D_0051A870);
+            b3host::Seq{D_0051A870, self->field_10, CGtV2d(640.0f, 352.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 64.0f), self->field_20}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return VideoPrepare(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5)); });
         } else {
             self->field_67 = 0;
             self->field_66 = 0;
@@ -167,7 +167,7 @@ extern "C" int Prepare__22CB3BackgroundComponentF17EB3BackgroundType(UnkStruct_0
         break;
     case 2:
         self->field_20 = scene->ConstructObject(layer, root);
-        VideoPrepare(self->field_20, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 480.0f), mgr->field_110, D_0051A870);
+        b3host::Seq{D_0051A870, mgr->field_110, CGtV2d(640.0f, 480.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), self->field_20}([&](auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return VideoPrepare(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5)); });
         break;
     case 3:
     case 6:
@@ -180,8 +180,7 @@ extern "C" int Prepare__22CB3BackgroundComponentF17EB3BackgroundType(UnkStruct_0
         break;
     case 5:
         self->field_20 = scene->ConstructObject(layer, root);
-        ImagePrepare(self->field_20, CGtV2d(0.0f, 64.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 384.0f), mgr->field_110,
-                     D_01EA46B0[0x33], *b3host::pcast_elem<CGtV2d>(D_01EA4790.f, 0), *b3host::pcast_elem<CGtV2d>(D_01EA4790.f, 2), 0);
+        b3host::Seq{*b3host::pcast_elem<CGtV2d>(D_01EA4790.f, 2), *b3host::pcast_elem<CGtV2d>(D_01EA4790.f, 0), D_01EA46B0[0x33], mgr->field_110, CGtV2d(640.0f, 384.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 64.0f), self->field_20}([&](auto&& b3o3_7, auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return ImagePrepare(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), static_cast<decltype(b3o3_7)&&>(b3o3_7), 0); });
         PrepareBorders__22CB3BackgroundComponentFf(self, -1.0f);
         func_0031D340(self, -1.0f);
         break;
@@ -207,7 +206,7 @@ extern "C" int Prepare__22CB3BackgroundComponentF17EB3BackgroundType(UnkStruct_0
         b3 = true;
         self->field_5C = 0.0f;
         self->field_20 = scene->ConstructObject(layer, root);
-        VideoPrepare(self->field_20, CGtV2d(0.0f, 64.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 352.0f), mgr->field_110, D_0051A870);
+        b3host::Seq{D_0051A870, mgr->field_110, CGtV2d(640.0f, 352.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 64.0f), self->field_20}([&](auto&& b3o4_5, auto&& b3o4_4, auto&& b3o4_3, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return VideoPrepare(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), static_cast<decltype(b3o4_3)&&>(b3o4_3), static_cast<decltype(b3o4_4)&&>(b3o4_4), static_cast<decltype(b3o4_5)&&>(b3o4_5)); });
         PrepareBorders__22CB3BackgroundComponentFf(self, -1.0f);
         break;
     case 11:
@@ -222,14 +221,12 @@ extern "C" int Prepare__22CB3BackgroundComponentF17EB3BackgroundType(UnkStruct_0
         self->field_58 = scene->ConstructObject(layer + 4, root);
         self->field_4C = scene->ConstructObject(layer + 3, root);
         self->field_50 = scene->ConstructObject(layer + 5, root);
-        Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(
-            self->field_4C, kB3DNASImageBackgroundPos, kB3DNASImageBackgroundHandle, kB3DNASImageBackgroundSize, 0x99, 0);
+        b3host::Seq{kB3DNASImageBackgroundSize, kB3DNASImageBackgroundHandle, kB3DNASImageBackgroundPos, self->field_4C}([&](auto&& b3o5_3, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), static_cast<decltype(b3o5_3)&&>(b3o5_3), 0x99, 0); });
         {
             int s = func_00271A00(D_0051BA44, 0x430);
-            func_001D6C40(17.0f, self->field_50, kB3DNASImageTextPos, kB3DNASImageBTextHandle, mgr->field_110, b3host::pcast<void>((D_00665ED0)), b3host::pcast<void>((s)));
+            b3host::Seq{b3host::pcast<void>((s)), b3host::pcast<void>((D_00665ED0)), mgr->field_110, kB3DNASImageBTextHandle, kB3DNASImageTextPos, self->field_50}([&](auto&& b3o6_6, auto&& b3o6_5, auto&& b3o6_4, auto&& b3o6_3, auto&& b3o6_2, auto&& b3o6_1) -> decltype(auto) { return func_001D6C40(17.0f, static_cast<decltype(b3o6_1)&&>(b3o6_1), static_cast<decltype(b3o6_2)&&>(b3o6_2), static_cast<decltype(b3o6_3)&&>(b3o6_3), static_cast<decltype(b3o6_4)&&>(b3o6_4), static_cast<decltype(b3o6_5)&&>(b3o6_5), static_cast<decltype(b3o6_6)&&>(b3o6_6)); });
         }
-        ImagePrepare(self->field_58, kB3DNASImagePos, kB3DNASImageHandle, kB3DNASImageSize, mgr->field_110,
-                     D_01EA462C, *b3host::pcast_elem<CGtV2d>(D_01EA48E0.f, 0), *b3host::pcast_elem<CGtV2d>(D_01EA48E0.f, 2), 0);
+        b3host::Seq{*b3host::pcast_elem<CGtV2d>(D_01EA48E0.f, 2), *b3host::pcast_elem<CGtV2d>(D_01EA48E0.f, 0), D_01EA462C, mgr->field_110, kB3DNASImageSize, kB3DNASImageHandle, kB3DNASImagePos, self->field_58}([&](auto&& b3o7_7, auto&& b3o7_6, auto&& b3o7_5, auto&& b3o7_4, auto&& b3o7_3, auto&& b3o7_2, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return ImagePrepare(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), static_cast<decltype(b3o7_2)&&>(b3o7_2), static_cast<decltype(b3o7_3)&&>(b3o7_3), static_cast<decltype(b3o7_4)&&>(b3o7_4), static_cast<decltype(b3o7_5)&&>(b3o7_5), static_cast<decltype(b3o7_6)&&>(b3o7_6), static_cast<decltype(b3o7_7)&&>(b3o7_7), 0); });
         break;
     default:
         b2 = true;
@@ -239,13 +236,11 @@ extern "C" int Prepare__22CB3BackgroundComponentF17EB3BackgroundType(UnkStruct_0
     if (b2) {
         self->field_24 = scene->ConstructObject(layer + 1, root);
         CGtV4d col = kBackgroundBorderColourScale * mgr->field_110;
-        ImagePrepare(self->field_24, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 480.0f), col,
-                     D_01EA46B0[1], CGtV2d(0.0f, 0.0f), CGtV2d(0.625f, 0.9375f), 0);
+        b3host::Seq{CGtV2d(0.625f, 0.9375f), CGtV2d(0.0f, 0.0f), D_01EA46B0[1], col, CGtV2d(640.0f, 480.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), self->field_24}([&](auto&& b3o8_7, auto&& b3o8_6, auto&& b3o8_5, auto&& b3o8_4, auto&& b3o8_3, auto&& b3o8_2, auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return ImagePrepare(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1), static_cast<decltype(b3o8_2)&&>(b3o8_2), static_cast<decltype(b3o8_3)&&>(b3o8_3), static_cast<decltype(b3o8_4)&&>(b3o8_4), static_cast<decltype(b3o8_5)&&>(b3o8_5), static_cast<decltype(b3o8_6)&&>(b3o8_6), static_cast<decltype(b3o8_7)&&>(b3o8_7), 0); });
     }
     if (b3) {
         self->field_38 = scene->ConstructObject(layer + 2, root);
-        ImagePrepare(self->field_38, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), CGtV2d(656.0f, 496.0f), D_01E90330,
-                     D_01EA46B0[3], CGtV2d(0.0625f, 0.0625f), CGtV2d(D_004E0B78, D_004E07C0), 0);
+        b3host::Seq{b3host::Seq{D_004E07C0, D_004E0B78}([&](auto&& b3o10_1, auto&& b3o10_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1)); }), CGtV2d(0.0625f, 0.0625f), D_01EA46B0[3], D_01E90330, CGtV2d(656.0f, 496.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), self->field_38}([&](auto&& b3o9_7, auto&& b3o9_6, auto&& b3o9_5, auto&& b3o9_4, auto&& b3o9_3, auto&& b3o9_2, auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return ImagePrepare(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1), static_cast<decltype(b3o9_2)&&>(b3o9_2), static_cast<decltype(b3o9_3)&&>(b3o9_3), static_cast<decltype(b3o9_4)&&>(b3o9_4), static_cast<decltype(b3o9_5)&&>(b3o9_5), static_cast<decltype(b3o9_6)&&>(b3o9_6), static_cast<decltype(b3o9_7)&&>(b3o9_7), 0); });
     }
     return 1;
 }
@@ -256,9 +251,10 @@ using namespace b3gen_Prepare__22CB3BackgroundComponentF17EB3BackgroundType;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0031D930(b3host::gp<void> a0, int a1) { return Prepare__22CB3BackgroundComponentF17EB3BackgroundType(a0.cast<UnkStruct_0031D930_c>(), a1); }
 static const bool b3reg_0_0031D930 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0031D930_c *, int) -> decltype(Prepare__22CB3BackgroundComponentF17EB3BackgroundType(std::declval<UnkStruct_0031D930_c *>(), std::declval<int>()))>(&Prepare__22CB3BackgroundComponentF17EB3BackgroundType)), 0x0031D930u);   // native2: callback address
+std::uint64_t b3direct_0031D930(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(Prepare__22CB3BackgroundComponentF17EB3BackgroundType(a0.cast<UnkStruct_0031D930_c>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__22CB3BackgroundComponentF17EB3BackgroundType[] = {
-    B3_NATIVE_ROW("Prepare__22CB3BackgroundComponentF17EB3BackgroundType", 0x0031D930u, 1948u, b3gen_0031D930, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__22CB3BackgroundComponentF17EB3BackgroundType", 0x0031D930u, 1948u, b3gen_0031D930, nonmatching, b3direct_0031D930, "PI:I"),
 };

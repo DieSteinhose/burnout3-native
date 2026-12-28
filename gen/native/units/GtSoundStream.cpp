@@ -422,38 +422,49 @@ extern "C" int func_003865A0(UnkStruct_003865A0 * self, void *p0_, int p1, int p
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00386020(b3host::gp<void> a0) { return func_00386020(a0.cast<UnkStruct_00386020>()); }
 static const bool b3reg_0_00386020 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386020 *) -> decltype(func_00386020(std::declval<UnkStruct_00386020 *>()))>(&func_00386020)), 0x00386020u);   // native2: callback address
+std::uint64_t b3direct_00386020(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00386020(a0.cast<UnkStruct_00386020>()))); }
 int b3gen_00386080(b3host::gp<void> a0, int a1) { return func_00386080(a0.cast<UnkStruct_00386080>(), a1); }
 static const bool b3reg_0_00386080 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386080 *, int) -> decltype(func_00386080(std::declval<UnkStruct_00386080 *>(), std::declval<int>()))>(&func_00386080)), 0x00386080u);   // native2: callback address
+std::uint64_t b3direct_00386080(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_00386080(a0.cast<UnkStruct_00386080>(), a1))); }
 void b3gen_00386240(b3host::gp<void> a0) { Stop__14CGtSoundStreamFv(a0.cast<UnkStruct_00386240>()); }
 static const bool b3reg_0_00386240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386240 *) -> decltype(Stop__14CGtSoundStreamFv(std::declval<UnkStruct_00386240 *>()))>(&Stop__14CGtSoundStreamFv)), 0x00386240u);   // native2: callback address
+void b3direct_00386240(const void* a0_d) { b3host::hp a0{a0_d}; Stop__14CGtSoundStreamFv(a0.cast<UnkStruct_00386240>()); }
 void b3gen_00386290(b3host::gp<void> a0, unsigned char a1) { Play__14CGtSoundStreamFb(a0.cast<UnkStruct_00386290>(), a1); }
 static const bool b3reg_0_00386290 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386290 *, unsigned char) -> decltype(Play__14CGtSoundStreamFb(std::declval<UnkStruct_00386290 *>(), std::declval<unsigned char>()))>(&Play__14CGtSoundStreamFb)), 0x00386290u);   // native2: callback address
+void b3direct_00386290(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); Play__14CGtSoundStreamFb(a0.cast<UnkStruct_00386290>(), a1); }
 int b3gen_003863C0(b3host::gp<void> a0) { return Release__14CGtSoundStreamFv(a0.cast<UnkStruct_003863C0>()); }
 static const bool b3reg_0_003863C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003863C0 *) -> decltype(Release__14CGtSoundStreamFv(std::declval<UnkStruct_003863C0 *>()))>(&Release__14CGtSoundStreamFv)), 0x003863C0u);   // native2: callback address
+std::uint64_t b3direct_003863C0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Release__14CGtSoundStreamFv(a0.cast<UnkStruct_003863C0>()))); }
 int b3gen_003865A0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3, int a4, int a5) { return func_003865A0(a0.cast<UnkStruct_003865A0>(), a1.cast<void>(), a2, a3, a4, a5); }
 static const bool b3reg_0_003865A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003865A0 *, void *, int, int, int, int) -> decltype(func_003865A0(std::declval<UnkStruct_003865A0 *>(), std::declval<void *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_003865A0)), 0x003865A0u);   // native2: callback address
+std::uint64_t b3direct_003865A0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); return b3host::detail::image_of<int>(static_cast<int>(func_003865A0(a0.cast<UnkStruct_003865A0>(), a1.cast<void>(), a2, a3, a4, a5))); }
 void b3gen_00386350(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<CGtSoundStream>()->SetMediaBuffer(a0.cast<void>(), a1); }
+void b3direct_00386350(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<CGtSoundStream>()->SetMediaBuffer(a0.cast<void>(), a1); }
 bool b3gen_00385FD0(b3host::gp<void> a0) { return func_00385FD0(a0.cast<UnkStruct_00385FD0>()); }
 static const bool b3reg_0_00385FD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00385FD0 *) -> decltype(func_00385FD0(std::declval<UnkStruct_00385FD0 *>()))>(&func_00385FD0)), 0x00385FD0u);   // native2: callback address
+std::uint64_t b3direct_00385FD0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00385FD0(a0.cast<UnkStruct_00385FD0>()))); }
 int b3gen_00385FE0(b3host::gp<void> a0) { return func_00385FE0(a0.cast<UnkStruct_00385FE0>()); }
 static const bool b3reg_0_00385FE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00385FE0 *) -> decltype(func_00385FE0(std::declval<UnkStruct_00385FE0 *>()))>(&func_00385FE0)), 0x00385FE0u);   // native2: callback address
+std::uint64_t b3direct_00385FE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00385FE0(a0.cast<UnkStruct_00385FE0>()))); }
 bool b3gen_00386010(b3host::gp<void> a0) { return func_00386010(a0.cast<UnkStruct_00386010>()); }
 static const bool b3reg_0_00386010 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386010 *) -> decltype(func_00386010(std::declval<UnkStruct_00386010 *>()))>(&func_00386010)), 0x00386010u);   // native2: callback address
+std::uint64_t b3direct_00386010(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_00386010(a0.cast<UnkStruct_00386010>()))); }
 void b3gen_00386300(b3host::gp<void> a0, int a1, float a2) { SetVolume__14CGtSoundStreamFfi(a0.cast<UnkStruct_00386300>(), a1, ps2f(a2)); }
 static const bool b3reg_0_00386300 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386300 *, int, ps2f) -> decltype(SetVolume__14CGtSoundStreamFfi(std::declval<UnkStruct_00386300 *>(), std::declval<int>(), std::declval<ps2f>()))>(&SetVolume__14CGtSoundStreamFfi)), 0x00386300u);   // native2: callback address
+void b3direct_00386300(const void* a0_d, std::uint64_t a1_d, float a2) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); SetVolume__14CGtSoundStreamFfi(a0.cast<UnkStruct_00386300>(), a1, ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundStream[] = {
-    B3_NATIVE_ROW("func_00386020", 0x00386020u, 88u, b3gen_00386020, matched),
-    B3_NATIVE_ROW("func_00386080", 0x00386080u, 172u, b3gen_00386080, matched),
-    B3_NATIVE_ROW("Stop__14CGtSoundStreamFv", 0x00386240u, 80u, b3gen_00386240, matched),
-    B3_NATIVE_ROW("Play__14CGtSoundStreamFb", 0x00386290u, 108u, b3gen_00386290, matched),
-    B3_NATIVE_ROW("Release__14CGtSoundStreamFv", 0x003863C0u, 80u, b3gen_003863C0, matched),
-    B3_NATIVE_ROW("func_003865A0", 0x003865A0u, 496u, b3gen_003865A0, matched),
-    B3_NATIVE_ROW("SetMediaBuffer__14CGtSoundStreamFPvi", 0x00386350u, 12u, b3gen_00386350, matched),
-    B3_NATIVE_ROW("func_00385FD0", 0x00385FD0u, 16u, b3gen_00385FD0, matched),
-    B3_NATIVE_ROW("func_00385FE0", 0x00385FE0u, 44u, b3gen_00385FE0, matched),
-    B3_NATIVE_ROW("func_00386010", 0x00386010u, 16u, b3gen_00386010, matched),
-    B3_NATIVE_ROW("SetVolume__14CGtSoundStreamFfi", 0x00386300u, 80u, b3gen_00386300, matched),
+    B3_NATIVE_ROW_D("func_00386020", 0x00386020u, 88u, b3gen_00386020, matched, b3direct_00386020, "P:I"),
+    B3_NATIVE_ROW_D("func_00386080", 0x00386080u, 172u, b3gen_00386080, matched, b3direct_00386080, "PI:I"),
+    B3_NATIVE_ROW_D("Stop__14CGtSoundStreamFv", 0x00386240u, 80u, b3gen_00386240, matched, b3direct_00386240, "P:V"),
+    B3_NATIVE_ROW_D("Play__14CGtSoundStreamFb", 0x00386290u, 108u, b3gen_00386290, matched, b3direct_00386290, "PI:V"),
+    B3_NATIVE_ROW_D("Release__14CGtSoundStreamFv", 0x003863C0u, 80u, b3gen_003863C0, matched, b3direct_003863C0, "P:I"),
+    B3_NATIVE_ROW_D("func_003865A0", 0x003865A0u, 496u, b3gen_003865A0, matched, b3direct_003865A0, "PGIIII:I"),
+    B3_NATIVE_ROW_D("SetMediaBuffer__14CGtSoundStreamFPvi", 0x00386350u, 12u, b3gen_00386350, matched, b3direct_00386350, "PGI:V"),
+    B3_NATIVE_ROW_D("func_00385FD0", 0x00385FD0u, 16u, b3gen_00385FD0, matched, b3direct_00385FD0, "P:I"),
+    B3_NATIVE_ROW_D("func_00385FE0", 0x00385FE0u, 44u, b3gen_00385FE0, matched, b3direct_00385FE0, "P:I"),
+    B3_NATIVE_ROW_D("func_00386010", 0x00386010u, 16u, b3gen_00386010, matched, b3direct_00386010, "P:I"),
+    B3_NATIVE_ROW_D("SetVolume__14CGtSoundStreamFfi", 0x00386300u, 80u, b3gen_00386300, matched, b3direct_00386300, "PIF:V"),
 };

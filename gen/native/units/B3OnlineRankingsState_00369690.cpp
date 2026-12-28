@@ -325,17 +325,18 @@ using namespace b3gen_B3OnlineRankingsState_00369690;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00369690(b3host::gp<void> self, int a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { self.cast<b3gen_B3OnlineRankingsState_00369690::CB3OnlineRankingsState>()->Action(static_cast<EGtStateAction>(a0), a1.cast<void>(), a2.cast<void>(), a3.cast<void>()); }
+void b3direct_00369690(const void* self_d, std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; self.cast<b3gen_B3OnlineRankingsState_00369690::CB3OnlineRankingsState>()->Action(static_cast<EGtStateAction>(a0), a1.cast<void>(), a2.cast<void>(), a3.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineRankingsState_00369690::CB3ErrorPage::Prepare(b3gen_B3OnlineRankingsState_00369690::EGlobalStrings p0, b3gen_B3OnlineRankingsState_00369690::EGlobalStrings p1, b3gen_B3OnlineRankingsState_00369690::EB3MessageBoxType p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2))>(0x00352210u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Prepare__12CB3ErrorPageF14EGlobalStrings14EGlobalStrings17EB3MessageBoxType
-inline auto b3gen_B3OnlineRankingsState_00369690::CGtLobbyPS2DirtySock::PrepareRanking(char* p0) -> decltype(PrepareRanking(p0)) { return b3host::call_guest<decltype(PrepareRanking(p0))>(0x00336EA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // PrepareRanking__20CGtLobbyPS2DirtySockFPc
-inline auto b3gen_B3OnlineRankingsState_00369690::UnkStruct_D_01EA2970::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_B3OnlineRankingsState_00369690::UnkStruct_D_01EA2970, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3OnlineRankingsState_00369690::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_1C(p0, p1))>(this, offsetof(b3gen_B3OnlineRankingsState_00369690::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x1C
+inline auto b3gen_B3OnlineRankingsState_00369690::CB3ErrorPage::Prepare(b3gen_B3OnlineRankingsState_00369690::EGlobalStrings p0, b3gen_B3OnlineRankingsState_00369690::EGlobalStrings p1, b3gen_B3OnlineRankingsState_00369690::EB3MessageBoxType p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00352210u>::call(this, p0, p1, p2); }   // Prepare__12CB3ErrorPageF14EGlobalStrings14EGlobalStrings17EB3MessageBoxType
+inline auto b3gen_B3OnlineRankingsState_00369690::CGtLobbyPS2DirtySock::PrepareRanking(char* p0) -> decltype(PrepareRanking(p0)) { return b3host::guest_fn<decltype(PrepareRanking(p0))(decltype(this), decltype(p0)), 0x00336EA0u>::call(this, p0); }   // PrepareRanking__20CGtLobbyPS2DirtySockFPc
+inline auto b3gen_B3OnlineRankingsState_00369690::UnkStruct_D_01EA2970::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3OnlineRankingsState_00369690::UnkStruct_D_01EA2970, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3OnlineRankingsState_00369690::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_1C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3OnlineRankingsState_00369690::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, p0, p1); }   // T13 virtual, slot 0x1C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineRankingsState_00369690[] = {
-    B3_NATIVE_ROW("Action__22CB3OnlineRankingsStateF14EGtStateActionPvPvPv", 0x00369690u, 2288u, b3gen_00369690, matched),
+    B3_NATIVE_ROW_D("Action__22CB3OnlineRankingsStateF14EGtStateActionPvPvPv", 0x00369690u, 2288u, b3gen_00369690, matched, b3direct_00369690, "GIPGP:V"),
 };

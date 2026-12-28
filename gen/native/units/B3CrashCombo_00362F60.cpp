@@ -247,18 +247,19 @@ using namespace b3gen_B3CrashCombo_00362F60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00362F60(b3host::gp<void> self) { self.cast<b3gen_B3CrashCombo_00362F60::CB3CrashCombo>()->UpdateCurrentCombo(); }
+void b3direct_00362F60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CrashCombo_00362F60::CB3CrashCombo>()->UpdateCurrentCombo(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::DetectSkid() -> decltype(DetectSkid()) { return b3host::call_guest<decltype(DetectSkid())>(0x00361E60u, b3host::ptr_arg(this)); }   // DetectSkid__13CB3CrashComboFv
-inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::UpdateSkids() -> decltype(UpdateSkids()) { return b3host::call_guest<decltype(UpdateSkids())>(0x003620B0u, b3host::ptr_arg(this)); }   // UpdateSkids__13CB3CrashComboFv
-inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::UpdateSpins() -> decltype(UpdateSpins()) { return b3host::call_guest<decltype(UpdateSpins())>(0x00362340u, b3host::ptr_arg(this)); }   // UpdateSpins__13CB3CrashComboFv
-inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::DetectAirAndGround() -> decltype(DetectAirAndGround()) { return b3host::call_guest<decltype(DetectAirAndGround())>(0x00361F70u, b3host::ptr_arg(this)); }   // DetectAirAndGround__13CB3CrashComboFv
-inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::CalculateCrashDescription() -> decltype(CalculateCrashDescription()) { return b3host::call_guest<decltype(CalculateCrashDescription())>(0x00361900u, b3host::ptr_arg(this)); }   // CalculateCrashDescription__13CB3CrashComboFv
+inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::DetectSkid() -> decltype(DetectSkid()) { return b3host::guest_fn<decltype(DetectSkid())(decltype(this)), 0x00361E60u>::call(this); }   // DetectSkid__13CB3CrashComboFv
+inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::UpdateSkids() -> decltype(UpdateSkids()) { return b3host::guest_fn<decltype(UpdateSkids())(decltype(this)), 0x003620B0u>::call(this); }   // UpdateSkids__13CB3CrashComboFv
+inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::UpdateSpins() -> decltype(UpdateSpins()) { return b3host::guest_fn<decltype(UpdateSpins())(decltype(this)), 0x00362340u>::call(this); }   // UpdateSpins__13CB3CrashComboFv
+inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::DetectAirAndGround() -> decltype(DetectAirAndGround()) { return b3host::guest_fn<decltype(DetectAirAndGround())(decltype(this)), 0x00361F70u>::call(this); }   // DetectAirAndGround__13CB3CrashComboFv
+inline auto b3gen_B3CrashCombo_00362F60::CB3CrashCombo::CalculateCrashDescription() -> decltype(CalculateCrashDescription()) { return b3host::guest_fn<decltype(CalculateCrashDescription())(decltype(this)), 0x00361900u>::call(this); }   // CalculateCrashDescription__13CB3CrashComboFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCombo_00362F60[] = {
-    B3_NATIVE_ROW("UpdateCurrentCombo__13CB3CrashComboFv", 0x00362F60u, 1360u, b3gen_00362F60, matched),
+    B3_NATIVE_ROW_D("UpdateCurrentCombo__13CB3CrashComboFv", 0x00362F60u, 1360u, b3gen_00362F60, matched, b3direct_00362F60, "P:V"),
 };

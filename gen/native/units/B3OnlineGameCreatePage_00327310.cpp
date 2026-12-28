@@ -239,7 +239,7 @@ int CB3OnlineGameCreatePage::Prepare(CB3LobbyCreateGameParams* p0)
     b3host::GuestLocal<b3host::gp<void>> b3_esc_bp; b3host::gp<void> &bp = *b3_esc_bp; /* decomp2host T31: escapes into guest memory */
     UnkPair q;
     UnkPair q2;
-    unsigned short buf[0x40];
+    b3host::GuestLocalArray<unsigned short, (0x40)> b3_esc_buf; unsigned short (&buf)[0x40] = *b3_esc_buf; /* decomp2host T31: escapes into guest memory */
     Prepare__15CB3MenuPageBaseFb(this, 0);
     field_4 = AllocUTF16String__19CB3MenuStringBufferFi(&D_01E90438, 64);
     func_00319C80(&D_01E89518, 1068, 14);
@@ -282,15 +282,16 @@ using namespace b3gen_B3OnlineGameCreatePage_00327310;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00327310(b3host::gp<void> self, b3host::gp<void> b3_arg_a0) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ return self.cast<b3gen_B3OnlineGameCreatePage_00327310::CB3OnlineGameCreatePage>()->Prepare(a0.cast<CB3LobbyCreateGameParams>()); }
+std::uint64_t b3direct_00327310(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3OnlineGameCreatePage_00327310::CB3OnlineGameCreatePage>()->Prepare(a0.cast<CB3LobbyCreateGameParams>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineGameCreatePage_00327310::UnkStruct_D_01E3CD44::vfunc_34(b3gen_B3OnlineGameCreatePage_00327310::CB3LobbyCreateGameParams* p0) -> decltype(vfunc_34(p0)) { return b3host::vcall_this<decltype(vfunc_34(p0))>(this, offsetof(b3gen_B3OnlineGameCreatePage_00327310::UnkStruct_D_01E3CD44, b3_vptr), 0x34u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x34
-inline auto b3gen_B3OnlineGameCreatePage_00327310::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto b3gen_B3OnlineGameCreatePage_00327310::UnkStruct_D_01E3CD44::vfunc_34(b3gen_B3OnlineGameCreatePage_00327310::CB3LobbyCreateGameParams* p0) -> decltype(vfunc_34(p0)) { return b3host::vcall_direct<decltype(vfunc_34(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineGameCreatePage_00327310::UnkStruct_D_01E3CD44, b3_vptr), 0x34u, p0); }   // T13 virtual, slot 0x34
+inline auto b3gen_B3OnlineGameCreatePage_00327310::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineGameCreatePage_00327310[] = {
-    B3_NATIVE_ROW("Prepare__23CB3OnlineGameCreatePageFP24CB3LobbyCreateGameParams", 0x00327310u, 560u, b3gen_00327310, matched),
+    B3_NATIVE_ROW_D("Prepare__23CB3OnlineGameCreatePageFP24CB3LobbyCreateGameParams", 0x00327310u, 560u, b3gen_00327310, matched, b3direct_00327310, "GP:I"),
 };

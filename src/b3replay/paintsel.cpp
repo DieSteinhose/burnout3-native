@@ -17,20 +17,20 @@ std::string PaintSelPrompt::text(const std::string& language) { return b3setting
 std::shared_ptr<const HostUi> PaintSelPrompt::ui(const std::shared_ptr<const HostFonts>& fonts,
                                                  const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures,
                                                  std::uint8_t opacity, PromptDevice d, const PromptKeys& keys_in, std::uint16_t key,
-                                                 const std::string& language) {
+                                                 const std::string& language, PadButton button, const std::string& text_en) {
     if (opacity == 0 || !fonts || fonts->fonts.empty()) return nullptr;
     const bool kb = d == PromptDevice::kKeyboard;
     PromptKeys keys = kb ? PromptKeys{} : keys_in;
-    if (kb) keys.scancode[std::size_t(PadButton::kCircle)] = key;
-    const Key k{fonts.get(), fonts->serial, opacity, d, keys, key, language};
+    if (kb) keys.scancode[std::size_t(button)] = key;
+    const Key k{fonts.get(), fonts->serial, opacity, d, keys, key, language, button, text_en};
     if (built_ && k == built_key_) return built_;
     const bool has_glyph = !kb || key != 0;
-    if (has_glyph && (!glyph_ || built_key_.device != d || !(built_key_.keys == keys))) {
+    if (has_glyph && (!glyph_ || built_key_.device != d || !(built_key_.keys == keys) || built_key_.button != button)) {
         constexpr float H = 64;   // pixels (drawn kPaintSelGlyphH units high)
         glyph::Canvas probe(1, 1);
-        const float w = paint_prompt_glyph(probe, 0, 0, H, d, PadButton::kCircle, keys);
+        const float w = paint_prompt_glyph(probe, 0, 0, H, d, button, keys);
         glyph::Canvas c(std::max(1, int(std::ceil(w))), int(H));
-        paint_prompt_glyph(c, 0, 0, H, d, PadButton::kCircle, keys);
+        paint_prompt_glyph(c, 0, 0, H, d, button, keys);
         // a new name per picture: the view keeps every host picture in one texture slot ("img:" paths, view.cpp
         // host_img_tex) and refills it when the name changes, so a device switch reuses that slot (nothing is kept)
         auto im = std::make_shared<HostUi::Image>();
@@ -84,9 +84,9 @@ std::shared_ptr<const HostUi> PaintSelPrompt::ui(const std::shared_ptr<const Hos
     const float gw = has_glyph ? glyph_aspect_ * kPaintSelGlyphH : 0.0f, gap = has_glyph ? 6.0f : 0.0f;
     if (has_glyph && glyph_) {
         const float y0 = kPaintSelMid - 0.5f * kPaintSelGlyphH;
-        add(kPaintSelLeft, y0, kPaintSelLeft + gw, y0 + kPaintSelGlyphH, 0, 0, 1, 1, alpha(1.0f) | 0x00FFFFFFu, glyph_path);
+        add(kPaintSelLeft, y0, kPaintSelLeft + gw, y0 + kPaintSelGlyphH, 0, 0, 1, 1, alpha(1.0f) | (kb ? (kPaintSelText & 0x00FFFFFFu) : 0x00FFFFFFu), glyph_path);   // (promptstyle: a key tinted as the bar's own caps, not white)
     }
-    const std::u16string s = host_font_text(*font, text(language));
+    const std::u16string s = host_font_text(*font, b3settings::translate_text(text_en, language));
     float line = 0;
     for (const HostFontGlyph& g : font->glyphs) line = std::max(line, g.oy + g.h);
     const float size = line > 0 && font->scale_y > 0 ? kPaintSelH / (line * font->scale_y) : 0.0f;

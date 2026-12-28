@@ -141,4 +141,28 @@ TEST(movie_log_one_line_per_start) {
     CHECK(m.call("tracks\\GoldenC4.m2v", 4911, &r) && r == 0);   // (one call: nothing to sum up)
 }
 
+// readfix (N19): the hint names the key or button the player's bindings give Cross, as the menus' prompts do
+TEST(picture_follows_the_bindings) {
+    using b3replay::PadButton;
+    using b3replay::PromptDevice;
+    using b3replay::PromptKeys;
+    using b3replay::SkipHint;
+    int w0 = 0, h0 = 0, w1 = 0, h1 = 0;
+    std::vector<std::uint8_t> a, b;
+    SkipHint::picture(PromptDevice::kKeyboard, 720, w0, h0, a);   // (no bindings given: ENTER, as before)
+    PromptKeys keys;
+    keys.scancode[std::size_t(PadButton::kCross)] = 44;   // (SDL_SCANCODE_SPACE)
+    SkipHint::picture(PromptDevice::kKeyboard, 720, w1, h1, b, {}, nullptr, keys);
+    CHECK(w0 > 0 && h0 == h1 && a != b);
+    PromptKeys same;
+    same.scancode[std::size_t(PadButton::kCross)] = 40;   // (SDL_SCANCODE_RETURN: ENTER, the same picture)
+    SkipHint::picture(PromptDevice::kKeyboard, 720, w1, h1, b, {}, nullptr, same);
+    CHECK(w1 == w0 && a == b);
+    PromptKeys moved;   // a pad: Cross's glyph moved to Circle's place
+    moved.pad[std::size_t(PadButton::kCross)] = std::uint8_t(1 + int(PadButton::kCircle));
+    SkipHint::picture(PromptDevice::kXbox, 720, w0, h0, a);
+    SkipHint::picture(PromptDevice::kXbox, 720, w1, h1, b, {}, nullptr, moved);
+    CHECK(a != b);
+}
+
 TEST_MAIN("video skip hint (mac5)")

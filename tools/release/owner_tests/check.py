@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check.py -- ownertests: scenarios.json's runs played offscreen on Linux (unpaced), each checked against its `expect`
 lines and the window runner's own reading of the log (the same rules as run-all-tests.ps1's), so the scripts are known
-to reach their marks before the owner runs them in a window.
+to reach their marks before they are run in a window.
 
   check.py <native_play> <scenarios.json> <out dir> [run id ...]      B3_GAME_DIR, SAVES (the card copied per run)
 """

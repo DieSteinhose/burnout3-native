@@ -249,16 +249,17 @@ using namespace b3gen_GtSphereTree_0035D250;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035D250(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_GtSphereTree_0035D250::CGtSphereTree>()->AddToIntegrateList(a0.cast<CGtSphereTreeSphere>()); }
+void b3direct_0035D250(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_GtSphereTree_0035D250::CGtSphereTree>()->AddToIntegrateList(a0.cast<CGtSphereTreeSphere>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSphereTree_0035D250::CGtSphereTree::RemoveChild(b3gen_GtSphereTree_0035D250::CGtSphereTreeSphere* p0) -> decltype(RemoveChild(p0)) { return b3host::call_guest<decltype(RemoveChild(p0))>(0x0035CA00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RemoveChild__13CGtSphereTreeFP19CGtSphereTreeSphere
-inline auto b3gen_GtSphereTree_0035D250::CGtSphereTree::FreeParentSphere(b3gen_GtSphereTree_0035D250::CGtSphereTreeSphere* p0) -> decltype(FreeParentSphere(p0)) { return b3host::call_guest<decltype(FreeParentSphere(p0))>(0x0035D1C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // FreeParentSphere__13CGtSphereTreeFP19CGtSphereTreeSphere
-inline auto b3gen_GtSphereTree_0035D250::CGtSphereTree::AddToRecomputeList(b3gen_GtSphereTree_0035D250::CGtSphereTreeSphere* p0) -> decltype(AddToRecomputeList(p0)) { return b3host::call_guest<decltype(AddToRecomputeList(p0))>(0x0035D210u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddToRecomputeList__13CGtSphereTreeFP19CGtSphereTreeSphere
+inline auto b3gen_GtSphereTree_0035D250::CGtSphereTree::RemoveChild(b3gen_GtSphereTree_0035D250::CGtSphereTreeSphere* p0) -> decltype(RemoveChild(p0)) { return b3host::guest_fn<decltype(RemoveChild(p0))(decltype(this), decltype(p0)), 0x0035CA00u>::call(this, p0); }   // RemoveChild__13CGtSphereTreeFP19CGtSphereTreeSphere
+inline auto b3gen_GtSphereTree_0035D250::CGtSphereTree::FreeParentSphere(b3gen_GtSphereTree_0035D250::CGtSphereTreeSphere* p0) -> decltype(FreeParentSphere(p0)) { return b3host::guest_fn<decltype(FreeParentSphere(p0))(decltype(this), decltype(p0)), 0x0035D1C0u>::call(this, p0); }   // FreeParentSphere__13CGtSphereTreeFP19CGtSphereTreeSphere
+inline auto b3gen_GtSphereTree_0035D250::CGtSphereTree::AddToRecomputeList(b3gen_GtSphereTree_0035D250::CGtSphereTreeSphere* p0) -> decltype(AddToRecomputeList(p0)) { return b3host::guest_fn<decltype(AddToRecomputeList(p0))(decltype(this), decltype(p0)), 0x0035D210u>::call(this, p0); }   // AddToRecomputeList__13CGtSphereTreeFP19CGtSphereTreeSphere
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSphereTree_0035D250[] = {
-    B3_NATIVE_ROW("AddToIntegrateList__13CGtSphereTreeFP19CGtSphereTreeSphere", 0x0035D250u, 1808u, b3gen_0035D250, matched),
+    B3_NATIVE_ROW_D("AddToIntegrateList__13CGtSphereTreeFP19CGtSphereTreeSphere", 0x0035D250u, 1808u, b3gen_0035D250, matched, b3direct_0035D250, "GG:V"),
 };

@@ -155,7 +155,7 @@ void CB3AICarPhysics::GetRacingDrivingControls()
         field_1414 = 0.0f;
         field_1400 = 0.0f;
         field_1404 = 1.0f;
-        ps2f dp = DotProduct(CGtV3d(field_204->field_0.mData), CGtV3d(field_13F4->field_18D0.mData));
+        ps2f dp = b3host::Seq{CGtV3d(field_13F4->field_18D0.mData), CGtV3d(field_204->field_0.mData)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return DotProduct(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         dp = GtMath::Max(dp, -1.0f);   // fix3 [C] retail 0x1D1914: vsubw.x vf2 = 0 - 1, vmax.x: clamp to [-1, 1]
         if (dp > 1.0f) dp = 1.0f;
         if (dp < -0.1f) {
@@ -196,7 +196,7 @@ void CB3AICarPhysics::GetRacingDrivingControls()
         steer = -c->field_23B0 * D_01E75500 / 180.0f;
     }
     ps2f one = 1.0f;
-    steer = GtMath::Min(GtMath::Max(steer, -1.0f), one);
+    steer = b3host::Seq{one, GtMath::Max(steer, -1.0f)}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     if (c->field_23E8 != 2) {
         UnkStruct_001D17D0_car2 * o;
         if (WasSlammedWithinTime__8CB3ScoreFf(&field_13F4->field_10C0, field_13E4)
@@ -207,7 +207,7 @@ void CB3AICarPhysics::GetRacingDrivingControls()
             if (k == 1) {
                 steer = field_1408;
             } else if (k == 0) {
-                if (WasSlammedWithinTime__8CB3ScoreFf(&field_13F4->field_10C0, field_13E4 * 0.5f)) {
+                if (b3host::Seq{field_13E4 * 0.5f, &field_13F4->field_10C0}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return WasSlammedWithinTime__8CB3ScoreFf(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); })) {
                     steer = field_1408;
                 } else {
                     union { ps2f f; unsigned int u; } cv;
@@ -300,9 +300,10 @@ using namespace b3gen_GetRacingDrivingControls__15CB3AICarPhysicsFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D17D0(b3host::gp<void> self) { self.cast<b3gen_GetRacingDrivingControls__15CB3AICarPhysicsFv::CB3AICarPhysics>()->GetRacingDrivingControls(); }
+void b3direct_001D17D0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GetRacingDrivingControls__15CB3AICarPhysicsFv::CB3AICarPhysics>()->GetRacingDrivingControls(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetRacingDrivingControls__15CB3AICarPhysicsFv[] = {
-    B3_NATIVE_ROW("GetRacingDrivingControls__15CB3AICarPhysicsFv", 0x001D17D0u, 2040u, b3gen_001D17D0, nonmatching),
+    B3_NATIVE_ROW_D("GetRacingDrivingControls__15CB3AICarPhysicsFv", 0x001D17D0u, 2040u, b3gen_001D17D0, nonmatching, b3direct_001D17D0, "G:V"),
 };

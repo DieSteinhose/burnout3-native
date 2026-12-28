@@ -116,21 +116,21 @@ void CB3VehicleDeform::DeformDoor(EVehicleFlyingBit p0, ps2f p1, ps2f p2)
     lRef.NormaliseFast();
     lAt.NormaliseFast();
     ps2f lAngle = ACosDeg(CosAngleBetweenNormalisedVectors(lRef, lAt));
-    if (DotProduct(CrossProduct(lRef, lAt), D_004CAD90) < 0.0f) lAngle = 360.0f - lAngle;
+    if (b3host::Seq{D_004CAD90, CrossProduct(lRef, lAt)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return DotProduct(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) < 0.0f) lAngle = 360.0f - lAngle;
     if (lAngle > 180.0f) lAngle -= 360.0f;
     ps2f lDelta = Min(Max(lTarget - lAngle, -20.0f), 20.0f);
     // both door segments rotated about the hinge axis from their default pose, keeping their positions
     CGtV3d lOldPos0 = field_14->field_C00[k].field_0.mPos;
-    field_14->field_C00[k].field_0 = RotateBoneByAxisAngle(field_18->field_270[k].field_0, D_004CAD90, D_004E0D3C * -lDelta, 0.0f);
+    field_14->field_C00[k].field_0 = b3host::Seq{D_004E0D3C * -lDelta, D_004CAD90, field_18->field_270[k].field_0}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return RotateBoneByAxisAngle(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), 0.0f); });
     field_14->field_C00[k].field_0.mPos = lOldPos0;
     CGtV3d lOldPos1 = field_14->field_C00[k].field_40.mPos;
-    field_14->field_C00[k].field_40 = RotateBoneByAxisAngle(field_18->field_270[k].field_40, D_004CAD90, D_004E0D3C * lDelta, 0.0f);
+    field_14->field_C00[k].field_40 = b3host::Seq{D_004E0D3C * lDelta, D_004CAD90, field_18->field_270[k].field_40}([&](auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return RotateBoneByAxisAngle(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), 0.0f); });
     field_14->field_C00[k].field_40.mPos = lOldPos1;
     field_14->field_900[k].field_0 = field_18->field_770[k].field_0 * field_14->field_C00[k].field_0;
     field_14->field_900[k].field_40 = field_18->field_770[k].field_40 * field_14->field_C00[k].field_40;
     int j = GetFlyingObjectIndex(field_18, p0);
     if (j >= 0) field_14->field_101C[j] = 1;
-    if (p2 > 0.0f) DeformDoor__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df(&D_01E78510, field_10->field_30, p2);
+    if (p2 > 0.0f) b3host::Seq{p2, field_10->field_30, &D_01E78510}([&](auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return DeformDoor__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2)); });
 }
 
 }  // namespace b3gen_DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff
@@ -138,9 +138,10 @@ using namespace b3gen_DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E5040(b3host::gp<void> self, int a0, float a1, float a2) { self.cast<b3gen_DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff::CB3VehicleDeform>()->DeformDoor(static_cast<EVehicleFlyingBit>(a0), ps2f(a1), ps2f(a2)); }
+void b3direct_003E5040(const void* self_d, std::uint64_t a0_d, float a1, float a2) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff::CB3VehicleDeform>()->DeformDoor(static_cast<EVehicleFlyingBit>(a0), ps2f(a1), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff[] = {
-    B3_NATIVE_ROW("DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff", 0x003E5040u, 3200u, b3gen_003E5040, nonmatching),
+    B3_NATIVE_ROW_D("DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff", 0x003E5040u, 3200u, b3gen_003E5040, nonmatching, b3direct_003E5040, "GIFF:V"),
 };

@@ -444,75 +444,98 @@ using namespace b3gen_rwa_rwaspu2wave;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_002AFA20(unsigned int a0) { return _rwaSPU2InputAreaRAMFreeBlocks(a0); }
 static const bool b3reg_0_002AFA20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(_rwaSPU2InputAreaRAMFreeBlocks(std::declval<RwUInt32>()))>(&_rwaSPU2InputAreaRAMFreeBlocks)), 0x002AFA20u);   // native2: callback address
+std::uint64_t b3direct_002AFA20(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwaSPU2InputAreaRAMFreeBlocks(a0))); }
 unsigned int b3gen_002AFA70(unsigned int a0) { return _rwaSPU2InputAreaRAMReserveBlocks(a0); }
 static const bool b3reg_0_002AFA70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(_rwaSPU2InputAreaRAMReserveBlocks(std::declval<RwUInt32>()))>(&_rwaSPU2InputAreaRAMReserveBlocks)), 0x002AFA70u);   // native2: callback address
+std::uint64_t b3direct_002AFA70(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwaSPU2InputAreaRAMReserveBlocks(a0))); }
 unsigned int b3gen_002AFAC0(b3host::gp<void> a0) { return _rwaSPU2WaveGetSamples(a0.cast<RwaWaveFormat>()); }
 static const bool b3reg_0_002AFAC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWaveFormat *) -> decltype(_rwaSPU2WaveGetSamples(std::declval<RwaWaveFormat *>()))>(&_rwaSPU2WaveGetSamples)), 0x002AFAC0u);   // native2: callback address
+std::uint64_t b3direct_002AFAC0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwaSPU2WaveGetSamples(a0.cast<RwaWaveFormat>()))); }
 unsigned int b3gen_002AFBC0(unsigned int a0) { return _rwaSPU2WaveRAMGetAddress(a0); }
 static const bool b3reg_0_002AFBC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(_rwaSPU2WaveRAMGetAddress(std::declval<RwUInt32>()))>(&_rwaSPU2WaveRAMGetAddress)), 0x002AFBC0u);   // native2: callback address
+std::uint64_t b3direct_002AFBC0(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwaSPU2WaveRAMGetAddress(a0))); }
 unsigned int b3gen_002AFC10() { return RwaSPU2WaveRAMGetFree(); }
 static const bool b3reg_0_002AFC10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSPU2WaveRAMGetFree())>(&RwaSPU2WaveRAMGetFree)), 0x002AFC10u);   // native2: callback address
+std::uint64_t b3direct_002AFC10() { return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaSPU2WaveRAMGetFree())); }
 void b3gen_002AFC60(unsigned int a0) { _rwaSPU2WaveRAMFree(a0); }
 static const bool b3reg_0_002AFC60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(_rwaSPU2WaveRAMFree(std::declval<RwUInt32>()))>(&_rwaSPU2WaveRAMFree)), 0x002AFC60u);   // native2: callback address
+void b3direct_002AFC60(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); _rwaSPU2WaveRAMFree(a0); }
 unsigned int b3gen_002AFCC0(unsigned int a0) { return _rwaSPU2WaveRAMAlloc(a0); }
 static const bool b3reg_0_002AFCC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(_rwaSPU2WaveRAMAlloc(std::declval<RwUInt32>()))>(&_rwaSPU2WaveRAMAlloc)), 0x002AFCC0u);   // native2: callback address
+std::uint64_t b3direct_002AFCC0(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwaSPU2WaveRAMAlloc(a0))); }
 void b3gen_002AFD30(unsigned int a0, unsigned int a1) { RwaSPU2HWResourceRAMUnlock(a0, a1); }
 static const bool b3reg_0_002AFD30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32) -> decltype(RwaSPU2HWResourceRAMUnlock(std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaSPU2HWResourceRAMUnlock)), 0x002AFD30u);   // native2: callback address
+void b3direct_002AFD30(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); RwaSPU2HWResourceRAMUnlock(a0, a1); }
 int b3gen_002AFD50(unsigned int a0, unsigned int a1) { return RwaSPU2HWResourceRAMLock(a0, a1); }
 static const bool b3reg_0_002AFD50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32) -> decltype(RwaSPU2HWResourceRAMLock(std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaSPU2HWResourceRAMLock)), 0x002AFD50u);   // native2: callback address
+std::uint64_t b3direct_002AFD50(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(RwaSPU2HWResourceRAMLock(a0, a1))); }
 void b3gen_002AFD90() { _rwaSPU2WaveRAMClose(); }
 static const bool b3reg_0_002AFD90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaSPU2WaveRAMClose())>(&_rwaSPU2WaveRAMClose)), 0x002AFD90u);   // native2: callback address
+void b3direct_002AFD90() { _rwaSPU2WaveRAMClose(); }
 void b3gen_002AFDD0() { _rwaSPU2WaveRAMOpen(); }
 static const bool b3reg_0_002AFDD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaSPU2WaveRAMOpen())>(&_rwaSPU2WaveRAMOpen)), 0x002AFDD0u);   // native2: callback address
+void b3direct_002AFDD0() { _rwaSPU2WaveRAMOpen(); }
 unsigned int b3gen_002AFE20(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3) { return _RwaSPU2WaveReadToSRAM(a0, a1, a2, a3); }
 static const bool b3reg_0_002AFE20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32) -> decltype(_RwaSPU2WaveReadToSRAM(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaSPU2WaveReadToSRAM)), 0x002AFE20u);   // native2: callback address
+std::uint64_t b3direct_002AFE20(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_RwaSPU2WaveReadToSRAM(a0, a1, a2, a3))); }
 void b3gen_002AFF80(b3host::gp<void> a0) { _RwaSPU2WaveFreeSRAM(a0.cast<RwaWave>()); }
 static const bool b3reg_0_002AFF80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *) -> decltype(_RwaSPU2WaveFreeSRAM(std::declval<RwaWave *>()))>(&_RwaSPU2WaveFreeSRAM)), 0x002AFF80u);   // native2: callback address
+void b3direct_002AFF80(const void* a0_d) { b3host::hp a0{a0_d}; _RwaSPU2WaveFreeSRAM(a0.cast<RwaWave>()); }
 void b3gen_002B0020(b3host::gp<void> a0, unsigned int a1, int a2) { _RwaSPU2WaveFixupSRAM(a0.cast<RwaWave>(), a1, a2); }
 static const bool b3reg_0_002B0020 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *, RwUInt32, RwBool) -> decltype(_RwaSPU2WaveFixupSRAM(std::declval<RwaWave *>(), std::declval<RwUInt32>(), std::declval<RwBool>()))>(&_RwaSPU2WaveFixupSRAM)), 0x002B0020u);   // native2: callback address
+void b3direct_002B0020(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); _RwaSPU2WaveFixupSRAM(a0.cast<RwaWave>(), a1, a2); }
 unsigned int b3gen_002B00E0(b3host::gp<void> a0) { return _RwaSPU2WaveAllocateSRAM(a0.cast<RwaWave>()); }
 static const bool b3reg_0_002B00E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *) -> decltype(_RwaSPU2WaveAllocateSRAM(std::declval<RwaWave *>()))>(&_RwaSPU2WaveAllocateSRAM)), 0x002B00E0u);   // native2: callback address
+std::uint64_t b3direct_002B00E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_RwaSPU2WaveAllocateSRAM(a0.cast<RwaWave>()))); }
 int b3gen_002B0120(b3host::gp<void> a0) { return func_002B0120(a0.cast<RwaWave>()); }
 static const bool b3reg_0_002B0120 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *) -> decltype(func_002B0120(std::declval<RwaWave *>()))>(&func_002B0120)), 0x002B0120u);   // native2: callback address
+std::uint64_t b3direct_002B0120(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_002B0120(a0.cast<RwaWave>()))); }
 unsigned int b3gen_002B0130(b3host::gp<void> a0) { return func_002B0130(a0.cast<RwaWave>()); }
 static const bool b3reg_0_002B0130 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *) -> decltype(func_002B0130(std::declval<RwaWave *>()))>(&func_002B0130)), 0x002B0130u);   // native2: callback address
+std::uint64_t b3direct_002B0130(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_002B0130(a0.cast<RwaWave>()))); }
 void b3gen_002B0370(b3host::gp<void> a0) { _RwaSPU2WaveDestroy(a0.cast<RwaWave>()); }
 static const bool b3reg_0_002B0370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *) -> decltype(_RwaSPU2WaveDestroy(std::declval<RwaWave *>()))>(&_RwaSPU2WaveDestroy)), 0x002B0370u);   // native2: callback address
+void b3direct_002B0370(const void* a0_d) { b3host::hp a0{a0_d}; _RwaSPU2WaveDestroy(a0.cast<RwaWave>()); }
 b3host::gp<void> b3gen_002B0410(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_RwaSPU2WaveCreate(a0.cast<RwaWave>(), a1.cast<RwaObj>())); }
 static const bool b3reg_0_002B0410 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *, RwaObj *) -> decltype(_RwaSPU2WaveCreate(std::declval<RwaWave *>(), std::declval<RwaObj *>()))>(&_RwaSPU2WaveCreate)), 0x002B0410u);   // native2: callback address
+const void* b3direct_002B0410(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_RwaSPU2WaveCreate(a0.cast<RwaWave>(), a1.cast<RwaObj>())); }
 int b3gen_002B05C0() { return RwaSPU2WaveUnregister(); }
 static const bool b3reg_0_002B05C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSPU2WaveUnregister())>(&RwaSPU2WaveUnregister)), 0x002B05C0u);   // native2: callback address
+std::uint64_t b3direct_002B05C0() { return b3host::detail::image_of<int>(static_cast<int>(RwaSPU2WaveUnregister())); }
 b3host::gp<void> b3gen_002B05F0() { return b3host::gp<void>(RwaSPU2WaveRegister()); }
 static const bool b3reg_0_002B05F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSPU2WaveRegister())>(&RwaSPU2WaveRegister)), 0x002B05F0u);   // native2: callback address
+const void* b3direct_002B05F0() { return b3host::hptr(RwaSPU2WaveRegister()); }
 void b3gen_002B0710(b3host::gp<void> a0) { RwaSPU2WaveDestroy(a0.cast<RwaWave>()); }
 static const bool b3reg_0_002B0710 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *) -> decltype(RwaSPU2WaveDestroy(std::declval<RwaWave *>()))>(&RwaSPU2WaveDestroy)), 0x002B0710u);   // native2: callback address
+void b3direct_002B0710(const void* a0_d) { b3host::hp a0{a0_d}; RwaSPU2WaveDestroy(a0.cast<RwaWave>()); }
 b3host::gp<void> b3gen_002B0720(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4) { return b3host::gp<void>(RwaSPU2WaveCreate(a0, a1, a2, a3, a4)); }
 static const bool b3reg_0_002B0720 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwUInt32) -> decltype(RwaSPU2WaveCreate(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaSPU2WaveCreate)), 0x002B0720u);   // native2: callback address
+const void* b3direct_002B0720(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); return b3host::hptr(RwaSPU2WaveCreate(a0, a1, a2, a3, a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaspu2wave[] = {
-    B3_NATIVE_ROW("_rwaSPU2InputAreaRAMFreeBlocks", 0x002AFA20u, 76u, b3gen_002AFA20, rwa),
-    B3_NATIVE_ROW("_rwaSPU2InputAreaRAMReserveBlocks", 0x002AFA70u, 80u, b3gen_002AFA70, rwa),
-    B3_NATIVE_ROW("_rwaSPU2WaveGetSamples", 0x002AFAC0u, 252u, b3gen_002AFAC0, rwa),
-    B3_NATIVE_ROW("_rwaSPU2WaveRAMGetAddress", 0x002AFBC0u, 80u, b3gen_002AFBC0, rwa),
-    B3_NATIVE_ROW("RwaSPU2WaveRAMGetFree", 0x002AFC10u, 72u, b3gen_002AFC10, rwa),
-    B3_NATIVE_ROW("_rwaSPU2WaveRAMFree", 0x002AFC60u, 88u, b3gen_002AFC60, rwa),
-    B3_NATIVE_ROW("_rwaSPU2WaveRAMAlloc", 0x002AFCC0u, 104u, b3gen_002AFCC0, rwa),
-    B3_NATIVE_ROW("RwaSPU2HWResourceRAMUnlock", 0x002AFD30u, 28u, b3gen_002AFD30, rwa),
-    B3_NATIVE_ROW("RwaSPU2HWResourceRAMLock", 0x002AFD50u, 52u, b3gen_002AFD50, rwa),
-    B3_NATIVE_ROW("_rwaSPU2WaveRAMClose", 0x002AFD90u, 56u, b3gen_002AFD90, rwa),
-    B3_NATIVE_ROW("_rwaSPU2WaveRAMOpen", 0x002AFDD0u, 76u, b3gen_002AFDD0, rwa),
-    B3_NATIVE_ROW("_RwaSPU2WaveReadToSRAM", 0x002AFE20u, 348u, b3gen_002AFE20, rwa),
-    B3_NATIVE_ROW("_RwaSPU2WaveFreeSRAM", 0x002AFF80u, 160u, b3gen_002AFF80, rwa),
-    B3_NATIVE_ROW("_RwaSPU2WaveFixupSRAM", 0x002B0020u, 180u, b3gen_002B0020, rwa),
-    B3_NATIVE_ROW("_RwaSPU2WaveAllocateSRAM", 0x002B00E0u, 60u, b3gen_002B00E0, rwa),
-    B3_NATIVE_ROW("func_002B0120", 0x002B0120u, 8u, b3gen_002B0120, rwa),
-    B3_NATIVE_ROW("func_002B0130", 0x002B0130u, 8u, b3gen_002B0130, rwa),
-    B3_NATIVE_ROW("_RwaSPU2WaveDestroy", 0x002B0370u, 160u, b3gen_002B0370, rwa),
-    B3_NATIVE_ROW("_RwaSPU2WaveCreate", 0x002B0410u, 428u, b3gen_002B0410, rwa),
-    B3_NATIVE_ROW("RwaSPU2WaveUnregister", 0x002B05C0u, 36u, b3gen_002B05C0, rwa),
-    B3_NATIVE_ROW("RwaSPU2WaveRegister", 0x002B05F0u, 276u, b3gen_002B05F0, rwa),
-    B3_NATIVE_ROW("RwaSPU2WaveDestroy", 0x002B0710u, 8u, b3gen_002B0710, rwa),
-    B3_NATIVE_ROW("RwaSPU2WaveCreate", 0x002B0720u, 44u, b3gen_002B0720, rwa),
+    B3_NATIVE_ROW_D("_rwaSPU2InputAreaRAMFreeBlocks", 0x002AFA20u, 76u, b3gen_002AFA20, rwa, b3direct_002AFA20, "I:I"),
+    B3_NATIVE_ROW_D("_rwaSPU2InputAreaRAMReserveBlocks", 0x002AFA70u, 80u, b3gen_002AFA70, rwa, b3direct_002AFA70, "I:I"),
+    B3_NATIVE_ROW_D("_rwaSPU2WaveGetSamples", 0x002AFAC0u, 252u, b3gen_002AFAC0, rwa, b3direct_002AFAC0, "P:I"),
+    B3_NATIVE_ROW_D("_rwaSPU2WaveRAMGetAddress", 0x002AFBC0u, 80u, b3gen_002AFBC0, rwa, b3direct_002AFBC0, "I:I"),
+    B3_NATIVE_ROW_D("RwaSPU2WaveRAMGetFree", 0x002AFC10u, 72u, b3gen_002AFC10, rwa, b3direct_002AFC10, ":I"),
+    B3_NATIVE_ROW_D("_rwaSPU2WaveRAMFree", 0x002AFC60u, 88u, b3gen_002AFC60, rwa, b3direct_002AFC60, "I:V"),
+    B3_NATIVE_ROW_D("_rwaSPU2WaveRAMAlloc", 0x002AFCC0u, 104u, b3gen_002AFCC0, rwa, b3direct_002AFCC0, "I:I"),
+    B3_NATIVE_ROW_D("RwaSPU2HWResourceRAMUnlock", 0x002AFD30u, 28u, b3gen_002AFD30, rwa, b3direct_002AFD30, "II:V"),
+    B3_NATIVE_ROW_D("RwaSPU2HWResourceRAMLock", 0x002AFD50u, 52u, b3gen_002AFD50, rwa, b3direct_002AFD50, "II:I"),
+    B3_NATIVE_ROW_D("_rwaSPU2WaveRAMClose", 0x002AFD90u, 56u, b3gen_002AFD90, rwa, b3direct_002AFD90, ":V"),
+    B3_NATIVE_ROW_D("_rwaSPU2WaveRAMOpen", 0x002AFDD0u, 76u, b3gen_002AFDD0, rwa, b3direct_002AFDD0, ":V"),
+    B3_NATIVE_ROW_D("_RwaSPU2WaveReadToSRAM", 0x002AFE20u, 348u, b3gen_002AFE20, rwa, b3direct_002AFE20, "IIII:I"),
+    B3_NATIVE_ROW_D("_RwaSPU2WaveFreeSRAM", 0x002AFF80u, 160u, b3gen_002AFF80, rwa, b3direct_002AFF80, "G:V"),
+    B3_NATIVE_ROW_D("_RwaSPU2WaveFixupSRAM", 0x002B0020u, 180u, b3gen_002B0020, rwa, b3direct_002B0020, "PII:V"),
+    B3_NATIVE_ROW_D("_RwaSPU2WaveAllocateSRAM", 0x002B00E0u, 60u, b3gen_002B00E0, rwa, b3direct_002B00E0, "G:I"),
+    B3_NATIVE_ROW_D("func_002B0120", 0x002B0120u, 8u, b3gen_002B0120, rwa, b3direct_002B0120, "P:I"),
+    B3_NATIVE_ROW_D("func_002B0130", 0x002B0130u, 8u, b3gen_002B0130, rwa, b3direct_002B0130, "P:I"),
+    B3_NATIVE_ROW_D("_RwaSPU2WaveDestroy", 0x002B0370u, 160u, b3gen_002B0370, rwa, b3direct_002B0370, "G:V"),
+    B3_NATIVE_ROW_D("_RwaSPU2WaveCreate", 0x002B0410u, 428u, b3gen_002B0410, rwa, b3direct_002B0410, "GP:P"),
+    B3_NATIVE_ROW_D("RwaSPU2WaveUnregister", 0x002B05C0u, 36u, b3gen_002B05C0, rwa, b3direct_002B05C0, ":I"),
+    B3_NATIVE_ROW_D("RwaSPU2WaveRegister", 0x002B05F0u, 276u, b3gen_002B05F0, rwa, b3direct_002B05F0, ":P"),
+    B3_NATIVE_ROW_D("RwaSPU2WaveDestroy", 0x002B0710u, 8u, b3gen_002B0710, rwa, b3direct_002B0710, "P:V"),
+    B3_NATIVE_ROW_D("RwaSPU2WaveCreate", 0x002B0720u, 44u, b3gen_002B0720, rwa, b3direct_002B0720, "IIIII:P"),
 };

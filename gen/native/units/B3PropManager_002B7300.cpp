@@ -202,18 +202,19 @@ using namespace b3gen_B3PropManager_002B7300;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002B7300(b3host::gp<void> a0) { return Prepare__14CB3PropManagerFv(a0.cast<UnkStruct_Prop_mgr>()); }
 static const bool b3reg_0_002B7300 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Prop_mgr *) -> decltype(Prepare__14CB3PropManagerFv(std::declval<UnkStruct_Prop_mgr *>()))>(&Prepare__14CB3PropManagerFv)), 0x002B7300u);   // native2: callback address
+std::uint64_t b3direct_002B7300(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__14CB3PropManagerFv(a0.cast<UnkStruct_Prop_mgr>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PropManager_002B7300::CGtLinearMalloc::Create(void* p0, unsigned int p1) -> decltype(Create(p0, p1)) { return b3host::call_guest<decltype(Create(p0, p1))>(0x002F9DA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Create__15CGtLinearMallocFPvUi
-inline auto b3gen_B3PropManager_002B7300::CGtLinearMalloc::Malloc(unsigned int p0) -> decltype(Malloc(p0)) { return b3host::call_guest<decltype(Malloc(p0))>(0x002F9CA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Malloc__15CGtLinearMallocFUi
-inline auto b3gen_B3PropManager_002B7300::CGtLinearMalloc::Destroy() -> decltype(Destroy()) { return b3host::call_guest<decltype(Destroy())>(0x002F9D00u, b3host::ptr_arg(this)); }   // Destroy__15CGtLinearMallocFv
+inline auto b3gen_B3PropManager_002B7300::CGtLinearMalloc::Create(void* p0, unsigned int p1) -> decltype(Create(p0, p1)) { return b3host::guest_fn<decltype(Create(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002F9DA0u>::call(this, p0, p1); }   // Create__15CGtLinearMallocFPvUi
+inline auto b3gen_B3PropManager_002B7300::CGtLinearMalloc::Malloc(unsigned int p0) -> decltype(Malloc(p0)) { return b3host::guest_fn<decltype(Malloc(p0))(decltype(this), decltype(p0)), 0x002F9CA0u>::call(this, p0); }   // Malloc__15CGtLinearMallocFUi
+inline auto b3gen_B3PropManager_002B7300::CGtLinearMalloc::Destroy() -> decltype(Destroy()) { return b3host::guest_fn<decltype(Destroy())(decltype(this)), 0x002F9D00u>::call(this); }   // Destroy__15CGtLinearMallocFv
 inline b3gen_B3PropManager_002B7300::CGtLinearMalloc::CGtLinearMalloc() { b3host::call_guest<void>(0x002F9EA0u, b3host::ptr_arg(this)); }   // __ct__15CGtLinearMallocFv
 inline b3gen_B3PropManager_002B7300::CGtLinearMalloc::~CGtLinearMalloc() { b3host::call_guest<void>(0x002F9DD0u, b3host::ptr_arg(this), -1); }   // __dt__15CGtLinearMallocFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PropManager_002B7300[] = {
-    B3_NATIVE_ROW("Prepare__14CB3PropManagerFv", 0x002B7300u, 1392u, b3gen_002B7300, matched),
+    B3_NATIVE_ROW_D("Prepare__14CB3PropManagerFv", 0x002B7300u, 1392u, b3gen_002B7300, matched, b3direct_002B7300, "P:I"),
 };

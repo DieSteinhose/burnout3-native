@@ -5,6 +5,7 @@
 
 #include "rain.h"
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -131,6 +132,90 @@ TEST(lens_drops) {
         for (int i = 0; i < n1; ++i) fast += std::hypot(b[i][0] - 0.5, b[i][1] - 0.42), ++nf;
     }
     CHECK(ns > 0 && nf > 0 && fast / nf > 1.1 * still / ns && nf < ns);
+}
+
+TEST(strength_slots) {
+    // rainwet: RAIN STRENGTH's slots: more drops with more slots (16 by default, the same drops)
+    float a[24][4], b[24][4];
+    CHECK(b3replay::lens_drops(12.3, 1.0f, 0.0f, 16.0f / 9.0f, a, 24) == b3replay::lens_drops(12.3, 1.0f, 0.0f, 16.0f / 9.0f, b, 24, 16));
+    int few = 0, many = 0;
+    for (int k = 0; k < 100; ++k) {
+        few += b3replay::lens_drops(30.0 + 0.1 * k, 1.0f, 0.0f, 1.5f, a, 24, 10);
+        many += b3replay::lens_drops(30.0 + 0.1 * k, 1.0f, 0.0f, 1.5f, b, 24, 24);
+    }
+    CHECK(many > few * 3 / 2);
+}
+
+// nightperf: CellMemo keeps a cell's answer until a newer cell takes its slot, and never answers for a cell it was not told
+TEST(cell_memo) {
+    b3replay::CellMemo<float> m;
+    float v = 0;
+    CHECK(!m.find(42, v));   // (empty: no table yet)
+    m.put(42, 1.5f);
+    CHECK(m.find(42, v) && v == 1.5f);
+    CHECK(!m.find(43, v));
+    m.put(0, -2.0f);   // (key 0 is a cell like any other)
+    CHECK(m.find(0, v) && v == -2.0f);
+    m.put(~std::uint64_t(0), 3.0f);   // (and all ones: the cell at -1, -1, -1)
+    CHECK(m.find(~std::uint64_t(0), v) && v == 3.0f);
+    b3replay::CellMemo<bool> roof;   // (bool: kept as bytes)
+    bool r = false;
+    roof.put(7, true);
+    CHECK(roof.find(7, r) && r);
+    // many cells: every answer found is the one put for that cell (a slot taken by another cell answers nothing for the
+    // first), and most recent cells are still there
+    int found = 0, wrong = 0;
+    for (std::uint64_t k = 1000; k < 1000 + 50000; ++k) m.put(k * 7919u, float(k));
+    for (std::uint64_t k = 1000; k < 1000 + 50000; ++k)
+        if (m.find(k * 7919u, v)) {
+            ++found;
+            wrong += v != float(k);
+        }
+    CHECK(wrong == 0);
+    CHECK(found > 40000);
+    m.clear();
+    CHECK(!m.find(42, v) && m.size() == 0);
+}
+
+// readfix (R35): the wheel spray streams back by the distance travelled -- a small change of speed late in a session
+// moves the puffs by about that frame's travel, not by several puffs (the session's time by the speed, as it was)
+TEST(spray_streams_smoothly_late_in_a_session) {
+    b3replay::Spray spray;
+    const Camera cam = camera_at(0, 2, -10);
+    b3replay::Vehicle v;
+    v.id = 0x1000;
+    v.kind = b3replay::VehicleKind::kTraffic;
+    v.radius = 2.5f;
+    for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) v.main.r[i][j] = i == j ? 1.0f : 0.0f;
+    const b3replay::SprayLook look;
+    const double dt = 1.0 / 60.0, t0 = 300.0;
+    double z = 0;
+    float last_d0 = -1, worst = 0;
+    for (int f = 0; f < 90; ++f) {
+        const double speed = f < 45 ? 20.0 : 20.0 + 0.01 * double(f - 44);   // (a tiny, steady pick-up after 45 frames)
+        z += speed * dt;
+        v.main.r[3][0] = 0; v.main.r[3][1] = 0; v.main.r[3][2] = float(z);
+        std::vector<CoronaQuad> q;
+        spray.build({v}, cam, t0 + dt * f, false, nullptr, q, look);
+        if (q.empty()) continue;
+        // the nearest puff's distance back from its wheel (the wheels' z: the car's - len), mod the spacing
+        const float len = std::clamp(v.radius * 0.55f, 1.0f, 3.5f);
+        float d0 = 1e9f;
+        for (const CoronaQuad& c : q) {
+            float cz = 0;
+            for (int k = 0; k < 4; ++k) cz += c.corner[k][2] * 0.25f;
+            d0 = std::min(d0, float(z) - len - cz);
+        }
+        if (f > 50 && last_d0 >= 0) {   // (speeds settled: the puffs move back ~0.33 m a frame, wrapping at a spacing)
+            const float k = std::clamp((20.0f - look.v0) / (look.v1 - look.v0), 0.0f, 1.0f), sp = look.spacing * (0.6f + 0.4f * k);
+            float step = d0 - last_d0;
+            if (step < -0.5f * sp) step += sp;
+            worst = std::max(worst, std::fabs(step - float(speed * dt)));
+        }
+        last_d0 = d0;
+    }
+    CHECK(last_d0 >= 0);
+    CHECK(worst < 0.06f);
 }
 
 TEST_MAIN("rain (weather)")

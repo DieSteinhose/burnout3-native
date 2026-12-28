@@ -88,14 +88,15 @@ using namespace b3gen_B3Burn_0014DEF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0014DEF0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3Burn_0014DEF0::CB3Burn>()->StartBurn(a0.cast<CB3RaceCarPhysics>()); }
+std::uint64_t b3direct_0014DEF0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3Burn_0014DEF0::CB3Burn>()->StartBurn(a0.cast<CB3RaceCarPhysics>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Burn_0014DEF0::UnkStruct_StartBurn_row::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_B3Burn_0014DEF0::UnkStruct_StartBurn_row, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3Burn_0014DEF0::UnkStruct_StartBurn_row::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3Burn_0014DEF0::UnkStruct_StartBurn_row, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Burn_0014DEF0[] = {
-    B3_NATIVE_ROW("StartBurn__7CB3BurnFP17CB3RaceCarPhysics", 0x0014DEF0u, 256u, b3gen_0014DEF0, matched),
+    B3_NATIVE_ROW_D("StartBurn__7CB3BurnFP17CB3RaceCarPhysics", 0x0014DEF0u, 256u, b3gen_0014DEF0, matched, b3direct_0014DEF0, "GP:I"),
 };

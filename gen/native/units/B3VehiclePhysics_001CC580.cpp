@@ -140,9 +140,10 @@ using namespace b3gen_B3VehiclePhysics_001CC580;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CC580(b3host::gp<void> self, unsigned int a0, float a1, b3host::gp<void> a2, bool a3) { self.cast<b3gen_B3VehiclePhysics_001CC580::CB3VehiclePhysics>()->FireAirRamWithDirection(a0, ps2f(a1), *a2.cast<::GtMathPs2::CGtV3d>(), a3); }
+void b3direct_001CC580(const void* self_d, std::uint64_t a0_d, float a1, const void* a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a2{a2_d}; const bool a3 = b3host::detail::from_image<bool>(a3_d); self.cast<b3gen_B3VehiclePhysics_001CC580::CB3VehiclePhysics>()->FireAirRamWithDirection(a0, ps2f(a1), *a2.cast<::GtMathPs2::CGtV3d>(), a3); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehiclePhysics_001CC580[] = {
-    B3_NATIVE_ROW("FireAirRamWithDirection__17CB3VehiclePhysicsFUifQ29GtMathPs26CGtV3db", 0x001CC580u, 884u, b3gen_001CC580, matched),
+    B3_NATIVE_ROW_D("FireAirRamWithDirection__17CB3VehiclePhysicsFUifQ29GtMathPs26CGtV3db", 0x001CC580u, 884u, b3gen_001CC580, matched, b3direct_001CC580, "GIFPI:V"),
 };

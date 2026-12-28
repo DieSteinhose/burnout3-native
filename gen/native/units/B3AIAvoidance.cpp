@@ -61,13 +61,16 @@ void CB3AIAvoidance::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001418F0(b3host::gp<void> self) { return self.cast<CB3AIAvoidance>()->Prepare(); }
+std::uint64_t b3direct_001418F0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3AIAvoidance>()->Prepare())); }
 void b3gen_00141880(b3host::gp<void> self) { self.cast<CB3AIAvoidance>()->Release(); }
+void b3direct_00141880(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIAvoidance>()->Release(); }
 void b3gen_00141980(b3host::gp<void> self) { self.cast<CB3AIAvoidance>()->Construct(); }
+void b3direct_00141980(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIAvoidance>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAvoidance[] = {
-    B3_NATIVE_ROW("Prepare__14CB3AIAvoidanceFv", 0x001418F0u, 136u, b3gen_001418F0, matched),
-    B3_NATIVE_ROW("Release__14CB3AIAvoidanceFv", 0x00141880u, 8u, b3gen_00141880, matched),
-    B3_NATIVE_ROW("Construct__14CB3AIAvoidanceFv", 0x00141980u, 40u, b3gen_00141980, matched),
+    B3_NATIVE_ROW_D("Prepare__14CB3AIAvoidanceFv", 0x001418F0u, 136u, b3gen_001418F0, matched, b3direct_001418F0, "P:I"),
+    B3_NATIVE_ROW_D("Release__14CB3AIAvoidanceFv", 0x00141880u, 8u, b3gen_00141880, matched, b3direct_00141880, "P:V"),
+    B3_NATIVE_ROW_D("Construct__14CB3AIAvoidanceFv", 0x00141980u, 40u, b3gen_00141980, matched, b3direct_00141980, "P:V"),
 };

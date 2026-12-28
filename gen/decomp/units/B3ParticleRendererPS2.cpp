@@ -49,4 +49,6 @@ void CB3ParticleArray::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00254A80(b3host::gp<void> self) { self.cast<CB3ParticleRenderer>()->Construct(); }
+void b3direct_00254A80(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ParticleRenderer>()->Construct(); }
 void b3gen_00254F10(b3host::gp<void> self) { self.cast<CB3ParticleArray>()->Release(); }
+void b3direct_00254F10(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ParticleArray>()->Release(); }

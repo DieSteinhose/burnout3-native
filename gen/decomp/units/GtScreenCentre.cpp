@@ -27,4 +27,6 @@ ps2f CGtScreenCentre::GetPositionX()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00221080(b3host::gp<void> self) { return static_cast<float>(self.cast<CGtScreenCentre>()->GetPositionY()); }
+float b3direct_00221080(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<CGtScreenCentre>()->GetPositionY()); }
 float b3gen_00221090(b3host::gp<void> self) { return static_cast<float>(self.cast<CGtScreenCentre>()->GetPositionX()); }
+float b3direct_00221090(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<CGtScreenCentre>()->GetPositionX()); }

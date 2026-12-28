@@ -32,6 +32,7 @@
 // (directional / radial as the game picks), T the bloom, Z post quality PC / game (post1, §25); free
 // camera: hold the right mouse button to look, W/A/S/D/Q/E move, Shift x4, wheel speed; F11 fullscreen; Esc quits.
 #include <SDL3/SDL.h>
+#include "b3port/usable_threads.h"   // weakcpu
 #ifndef B3REPLAY_LIBRARY   // b3render.dll (inproc1): no SDL main
 #include <SDL3/SDL_main.h>
 #endif
@@ -56,6 +57,7 @@
 #include "b3asset/export.h"
 #include "b3asset/hdcache.h"   // hdcache
 #include "b3asset/hdpack.h"
+#include "b3asset/usprogram.h"   // pcsx2mods: the disc's program (its PCSX2 serial folder first)
 #include "b3port/fileio.h"   // xboximport: the user data folder as UTF-8
 #include "b3settings/settings_path.h"   // extrastart: where the PC settings are read
 #include "b3port/user_dir.h"   // portable mode: the user data folder
@@ -98,6 +100,7 @@ struct Args {
     std::set<int> skip_units, skip_backdrops;              // --skip-units / --skip-backdrops a,b,... (diagnostics)
     bool no_cull = false;                                  // --no-cull: every resident unit and vehicle, as the live window draws by default
     std::vector<std::pair<std::uint32_t, float>> shots;
+    bool shots_later = false;   // moments: --shots-later
     int bench_w = 0, bench_h = 0;
     double delay = 1.5, wait = 0, max_fps = 0;
     std::uint32_t load_from = 0, load_to = 0xFFFFFFFFu;   // --polls A:B (live2): decode only these polls of the capture
@@ -275,6 +278,7 @@ bool parse(int argc, char** argv, Args& a) {
         else if (s == "--wait") a.wait = std::atof(next());
         else if (s == "--verify") a.verify = next();
         else if (s == "--bench") { if (std::sscanf(next(), "%dx%d", &a.bench_w, &a.bench_h) != 2) return false; }
+        else if (s == "--shots-later") a.shots_later = true;   // moments (tools/native/moments.h): shots asked at run time
         else if (s == "--shots") {
             std::string list = next();
             for (std::size_t at = 0; at <= list.size();) {
@@ -2698,6 +2702,7 @@ int b3replay_main(int argc, char** argv) {
     }
     std::string run_state_path;   // mac5: safe mode's run state (empty: not a window run of the native game)
     bool safe = false, safe_forced = false;
+    std::optional<b3settings::Settings> file_s;   // safe mode: the file's settings before the safe values
     bool xbox_on = false;         // xboximport: XBOX TEXTURES (the settings')
     if (!r.args.settings_path.empty()) {   // settings1: the device / window / loop rows into the arguments
         b3settings::Settings s;
@@ -2715,6 +2720,7 @@ int b3replay_main(int argc, char** argv) {
             safe = d.safe;
             safe_forced = d.forced;
             if (safe) {
+                file_s = s;   // (readfix: the page shows and saves the file's values; the run uses safe ones over them)
                 s = b3settings::safe_settings(s);
                 std::printf("[b3settings] SAFE MODE (%s): this run uses low settings; %s is kept\n",
                             d.forced ? "asked for" : "the last runs did not end cleanly", r.args.settings_path.c_str());
@@ -2726,6 +2732,7 @@ int b3replay_main(int argc, char** argv) {
             bool custom = false, beta = false;
             for (const b3native::ExtraCar& c : b3replay::extra_cars_now().cars) (c.series == b3native::kBetaSeries ? beta : custom) = true;
             b3settings::resolve_extra_cars(s, custom, beta);
+            if (file_s) { file_s->extra_custom_cars = s.extra_custom_cars; file_s->extra_beta_cars = s.extra_beta_cars; }
             std::printf("[b3settings] extras: CUSTOM CARS %s, BETA CARS %s (an install from before EXTRAS: on where the folder has cars)\n",
                         s.extra_custom_cars ? "on" : "off", s.extra_beta_cars ? "on" : "off");
         }
@@ -2733,8 +2740,7 @@ int b3replay_main(int argc, char** argv) {
         a.msaa = s.msaa;
         a.vsync = a.vsync || s.vsync;
         a.fullscreen = a.fullscreen || s.fullscreen;
-        const char* act = std::getenv("B3_AUTO_CAP_THREADS");   // (evencap, dev only: as live.cpp's)
-        const int threads = act && *act ? std::atoi(act) : int(std::thread::hardware_concurrency());
+        const int threads = b3port::usable_threads();   // (evencap / weakcpu: as live.cpp's; B3_AUTO_CAP_THREADS, dev)
         if (const int cap = b3settings::effective_frame_cap(s.frame_cap, threads); cap > 0) a.max_fps = cap;   // slowcpu: Auto
         {   // fifauto (diagnostics, nothing saved): $B3_MSAA=1|2|4|8 (another number: the next lower of them), $B3_VSYNC=0|1, $B3_FRAME_CAP=<fps> win over the settings for
             // this run, so one Terminal line can compare them (B3_PERF_BISECT)
@@ -2773,6 +2779,8 @@ int b3replay_main(int argc, char** argv) {
             if (fs::is_regular_file(d / "import.ini", ec)) xbox = b3io::u8string(d);
         }
         b3asset::set_hd_xbox_folder(xbox);
+        // pcsx2mods: the disc's PCSX2 serial folder first, when a folder is PCSX2's textures/ (b3asset/usprogram.h)
+        b3asset::set_hd_disc_program(b3asset::usprogram::program_on(b3io::u8path(r.args.game)));
         if (b3asset::hd_enable(r.args.hd_pack, r.args.no_hd, r.args.mod_textures, xbox_on ? xbox : std::string())) {   // patches3: the mods' packs first
             // hdcache (b3asset/hdcache.h): the converted replacements kept in the user data folder (the settings file's,
             // else b3io::user_dir(): portable mode honoured); $B3_HD_CACHE_DIR names another, $B3_HD_CACHE=0 none
@@ -2789,7 +2797,7 @@ int b3replay_main(int argc, char** argv) {
         o.name = a.live; o.game = a.game; o.driver = a.driver; o.out_dir = a.live_out;
         o.msaa = a.msaa; o.w = a.w; o.h = a.h; o.size_set = a.size_set; o.car_lod = a.car_lod;
         o.vsync = a.vsync; o.fullscreen = a.fullscreen; o.fog = a.fog; o.specular = a.specular; o.effects = a.effects; o.coronas = a.coronas; o.particles = a.particles; o.sun = a.sun; o.sun_test = a.sun_test; o.blur = a.blur; o.blur_radial = a.blur_radial; o.bloom = a.bloom; o.radial_scale = a.radial_scale; o.post_game = a.post_game; o.hud = a.hud; o.movies = a.movies; o.hud_wide = a.hud_wide; o.fe_layout = a.fe_layout; o.movie_fill = a.movie_fill; o.whole_track = a.whole_track; o.hud_sharp = a.hud_sharp; o.hud_reproject = a.hud_reproject; o.room = a.room; o.reflection = a.reflection; o.fe_shadow = a.fe_shadow; o.globe = a.globe; o.room_env = a.room_env;
-        o.delay = a.delay; o.clock_old = a.clock_old; o.max_fps = a.max_fps; o.shots = a.shots; o.bench_w = a.bench_w; o.bench_h = a.bench_h; o.wait_writer_s = a.wait; o.verify = a.verify;
+        o.delay = a.delay; o.clock_old = a.clock_old; o.max_fps = a.max_fps; o.shots = a.shots; o.shots_later = a.shots_later; o.bench_w = a.bench_w; o.bench_h = a.bench_h; o.wait_writer_s = a.wait; o.verify = a.verify;
         o.activate = a.activate;
         o.fps_counter = a.fps_counter; o.route_header = a.route_header;   // gsoff1
         o.native_pad = a.native_pad; o.native_audio = a.native_audio;   // play1
@@ -2797,6 +2805,7 @@ int b3replay_main(int argc, char** argv) {
         o.latency_auto = !a.latency_set;   // perf4
         o.bloom_warmup = a.bloom_warmup;
         o.settings = a.pc;   // settings1
+        o.settings_file = file_s;   // (safe mode only)
         o.settings_path = a.settings_path;   // mac5: the PC SETTINGS page saves there
         o.controls_path = a.controls_path;   // remap1: the bindings (the PC SETTINGS page's CONTROLS saves there)
         o.ghost_dir = a.ghost_dir;           // ghost1
@@ -2813,8 +2822,13 @@ int b3replay_main(int argc, char** argv) {
         o.safe_mode = safe;
         o.safe_forced = safe_forced;
         o.mods_safe_off = a.mods_safe_off;   // modkit1b
-        if (!a.live_out.empty()) return b3replay::run_live_offscreen(o);
+        if (!a.live_out.empty()) {
+            const int rc = b3replay::run_live_offscreen(o);
+            b3asset::hd_report("at the end");   // pcsx2mods: the run's whole count (the route loads' lines are "so far")
+            return rc;
+        }
         const int rc = b3replay::run_live_window(o);
+        b3asset::hd_report("at the end");
         // mac5: the window's run ended cleanly (a crash or a killed hang never gets here): safe mode's count cleared.
         // nofallback1: not when the game stopped on a missing function (b3r_game_stopped): that run counts as a crash
         if (!run_state_path.empty() && b3replay::game_stopped().empty()) b3settings::save_run_state(run_state_path, b3settings::clean_end());

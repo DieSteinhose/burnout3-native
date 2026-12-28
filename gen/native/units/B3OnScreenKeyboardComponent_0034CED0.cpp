@@ -43,14 +43,15 @@ using namespace b3gen_B3OnScreenKeyboardComponent_0034CED0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034CED0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3OnScreenKeyboardComponent_0034CED0::CB3OnScreenKeyboardComponent>()->SetAllowableCharacters(static_cast<EGlobalStrings>(a0)); }
+void b3direct_0034CED0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3OnScreenKeyboardComponent_0034CED0::CB3OnScreenKeyboardComponent>()->SetAllowableCharacters(static_cast<EGlobalStrings>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnScreenKeyboardComponent_0034CED0::CB3OnScreenKeyboardComponent::SetupKeys(bool p0, bool p1, bool p2) -> decltype(SetupKeys(p0, p1, p2)) { return b3host::call_guest<decltype(SetupKeys(p0, p1, p2))>(0x0034F300u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // SetupKeys__28CB3OnScreenKeyboardComponentFbbb
+inline auto b3gen_B3OnScreenKeyboardComponent_0034CED0::CB3OnScreenKeyboardComponent::SetupKeys(bool p0, bool p1, bool p2) -> decltype(SetupKeys(p0, p1, p2)) { return b3host::guest_fn<decltype(SetupKeys(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x0034F300u>::call(this, p0, p1, p2); }   // SetupKeys__28CB3OnScreenKeyboardComponentFbbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_0034CED0[] = {
-    B3_NATIVE_ROW("SetAllowableCharacters__28CB3OnScreenKeyboardComponentF14EGlobalStrings", 0x0034CED0u, 32u, b3gen_0034CED0, matched),
+    B3_NATIVE_ROW_D("SetAllowableCharacters__28CB3OnScreenKeyboardComponentF14EGlobalStrings", 0x0034CED0u, 32u, b3gen_0034CED0, matched, b3direct_0034CED0, "PI:V"),
 };

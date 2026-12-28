@@ -17,9 +17,10 @@ using namespace b3gen_B3MenuFlowFSM_0030ED60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0030ED60(b3host::gp<void> a0) { return b3host::gp<void>(GetOffsetTable__14CB3MenuFlowFSMFv(a0.cast<void>())); }
 static const bool b3reg_0_0030ED60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(GetOffsetTable__14CB3MenuFlowFSMFv(std::declval<void *>()))>(&GetOffsetTable__14CB3MenuFlowFSMFv)), 0x0030ED60u);   // native2: callback address
+const void* b3direct_0030ED60(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(GetOffsetTable__14CB3MenuFlowFSMFv(a0.cast<void>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuFlowFSM_0030ED60[] = {
-    B3_NATIVE_ROW("GetOffsetTable__14CB3MenuFlowFSMFv", 0x0030ED60u, 12u, b3gen_0030ED60, matched),
+    B3_NATIVE_ROW_D("GetOffsetTable__14CB3MenuFlowFSMFv", 0x0030ED60u, 12u, b3gen_0030ED60, matched, b3direct_0030ED60, "P:P"),
 };

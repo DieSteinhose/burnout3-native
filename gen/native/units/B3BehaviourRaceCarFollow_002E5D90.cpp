@@ -60,15 +60,16 @@ using namespace b3gen_B3BehaviourRaceCarFollow_002E5D90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E5D90(b3host::gp<void> self, int a0, bool a1) { self.cast<b3gen_B3BehaviourRaceCarFollow_002E5D90::CB3BehaviourRaceCarFollow>()->Construct(a0, a1); }
+void b3direct_002E5D90(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_B3BehaviourRaceCarFollow_002E5D90::CB3BehaviourRaceCarFollow>()->Construct(a0, a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3BehaviourRaceCarFollow_002E5D90::CB3CameraAttribsCar::Prepare(b3host::ps2_ulong p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x002F8BD0u, b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__19CB3CameraAttribsCarFUl
+inline auto b3gen_B3BehaviourRaceCarFollow_002E5D90::CB3CameraAttribsCar::Prepare(b3host::ps2_ulong p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(p0)), 0x002F8BD0u>::call(p0); }   // Prepare__19CB3CameraAttribsCarFUl
 static const bool b3reg_1_002F8BD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_B3BehaviourRaceCarFollow_002E5D90::CB3CameraAttribsCar::Prepare(std::declval<b3host::ps2_ulong>()))>(&b3gen_B3BehaviourRaceCarFollow_002E5D90::CB3CameraAttribsCar::Prepare)), 0x002F8BD0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourRaceCarFollow_002E5D90[] = {
-    B3_NATIVE_ROW("Construct__25CB3BehaviourRaceCarFollowFib", 0x002E5D90u, 120u, b3gen_002E5D90, matched),
+    B3_NATIVE_ROW_D("Construct__25CB3BehaviourRaceCarFollowFib", 0x002E5D90u, 120u, b3gen_002E5D90, matched, b3direct_002E5D90, "PII:V"),
 };

@@ -1,6 +1,7 @@
 // settings1: our PC settings applied to the view (pcsettings.h).
 #include "pcsettings.h"
 
+#include "splitlayout.h"   // twoplayer: split_layout_setting
 #include "view.h"
 #include "b3gfx/b3gfx.h"
 #include "b3settings/page.h"   // paint2: paint_layer
@@ -33,6 +34,7 @@ void apply_view(View& v, const b3settings::Settings& s) {
         e->sparks = s.sparks;
         e->scrapes = s.scrapes;
         e->popcorn = s.popcorn;
+        e->extra = s.extra_particles;   // extraparticles
     }
     v.show_sun = s.sun;
     v.show_coronas = s.coronas;
@@ -45,7 +47,7 @@ void apply_view(View& v, const b3settings::Settings& s) {
     v.hud_sharp = v.hud_sharp_arg && s.hud_filter == 0;   // issue #24: HUD FILTER (--hud-filter game wins)
     v.fe_layout = s.fe_layout;   // fe3 (the HUD lists rebuild when it changes: hud_built_fe_layout)
     v.movie_fill = s.movie_fill;
-    v.split_layout = s.split_layout;   // splitlayout1 (splitlayout.h): the split screen's layout, drawn only
+    v.split_layout = b3replay::split_layout_setting(s.split_layout);   // splitlayout1 (twoplayer: a session's own view wins) (splitlayout.h): the split screen's layout, drawn only
     v.whole_track = s.whole_track;   // mac5: DRAW DISTANCE
     v.car_lod = s.car_detail_highest ? 3 : -1;
     set_traffic_reach(s.traffic_distance == 1 ? kTrafficFarReach : kTrafficDrawRadius);   // trafficfar: TRAFFIC DISTANCE
@@ -106,7 +108,10 @@ void apply_view(View& v, const b3settings::Settings& s) {
         p2.finish = p1.finish;
         layers(p2, 1);   // paint2
         v.car_paint[1] = car_paint_env(1, p2);
-        v.rival_paint = std::clamp(s.rival_paint, 0, 1);   // gh35
+        v.rival_paint = std::clamp(s.rival_paint, 0, 2);   // gh35 (rivalpercar: 2 Per car)
+        v.rival_extra_paints = std::clamp(s.rival_extra_paints, 0, 2);   // rivalpaints
+        v.eight_colours = s.eight_colours ? 1 : 0;                      // eightcol
+        v.eight_paints = s.eight_paints;
         v.headlight_damage = std::clamp(s.headlight_damage, 0, 1);   // gh37
     }
     // night (view.h NightLook; remaster-features §17 / §18), drawn only: $B3_NIGHT / $B3_MOON win over the rows
@@ -114,6 +119,7 @@ void apply_view(View& v, const b3settings::Settings& s) {
     // weather (§38): WEATHER Rain; held back with night mode (the row hidden): only $B3_WEATHER turns it on
     v.rain = weather_env_set() ? weather_env_rain() : false;
     v.rain_volume = float(std::clamp(s.rain_volume, 0, 200)) / 100.0f;   // RAIN VOLUME (EXTRAS > RAIN's row; else 100 % unless an ini says)
+    v.rain_strength = std::clamp(s.rain_strength, 0, 2);   // rainwet: RAIN STRENGTH ($B3_RAIN_STRENGTH wins: view.cpp)
     if (const char* e = std::getenv("B3_MOON"); !e || !*e) v.night.moon = s.moon;
     // nightlights (§17.2): the projected headlight beams by the preset the values match: HIGH, ULTRA and custom values 8
     // cars, MEDIUM 4, LOW and PS2 ORIGINAL the ground quads (no depth pre-pass); $B3_NIGHT_LIGHTS wins
@@ -159,6 +165,8 @@ void apply_view(View& v, const b3settings::Settings& s) {
     v.hud_size = s.hud_size;   // textsize1 (a11y.h): the race HUD scaled per component, drawn only
     v.hud_mod_options.rpm_meter = s.rpm_meter;       // hudmods (hudmods.h): RPM METER, drawn only
     v.hud_mod_options.boost_shake = s.boost_shake;   // hudmods: BOOST BAR SHAKE, drawn only
+    v.hud_mod_options.hide_boost_messages = s.boost_messages == 1;   // issue #43: BOOST MESSAGES Hidden, drawn only
+    v.hud_mod_options.hide_popups = s.popups == 1;   // POP-UPS Hidden, drawn only
     v.ghost_mode = s.ghost;   // ghost1 (ghost.h): Time Attack ghosts, drawn only
     v.series_glyphs = s.series_shoulders == 1;   // carsel1: the car select's L1 / R1 glyphs (with the shoulders' series change)
 }

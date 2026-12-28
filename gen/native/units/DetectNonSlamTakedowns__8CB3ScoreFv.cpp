@@ -176,9 +176,10 @@ using namespace b3gen_DetectNonSlamTakedowns__8CB3ScoreFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00159DF0(b3host::gp<void> self) { self.cast<b3gen_DetectNonSlamTakedowns__8CB3ScoreFv::CB3Score>()->DetectNonSlamTakedowns(); }
+void b3direct_00159DF0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_DetectNonSlamTakedowns__8CB3ScoreFv::CB3Score>()->DetectNonSlamTakedowns(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DetectNonSlamTakedowns__8CB3ScoreFv[] = {
-    B3_NATIVE_ROW("DetectNonSlamTakedowns__8CB3ScoreFv", 0x00159DF0u, 1012u, b3gen_00159DF0, nonmatching),
+    B3_NATIVE_ROW_D("DetectNonSlamTakedowns__8CB3ScoreFv", 0x00159DF0u, 1012u, b3gen_00159DF0, nonmatching, b3direct_00159DF0, "G:V"),
 };

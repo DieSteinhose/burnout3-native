@@ -1,5 +1,6 @@
 // update.cpp -- see update.h
 #include "update.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include <algorithm>
 #include <cctype>
@@ -613,7 +614,7 @@ void apply(Cache& c, const Response& r, std::int64_t now) {
             c.none = false;
             c.error.clear();
         } else {
-            c.error = clean("an unexpected answer: " + why, 160);
+            c.error = clean(b3settings::fill("an unexpected answer: {}", {why}), 160);
         }
         return;
     }
@@ -623,7 +624,7 @@ void apply(Cache& c, const Response& r, std::int64_t now) {
         c.error.clear();
         return;
     }
-    if (r.status == 403 || r.status == 429) c.error = "GitHub refused the request (HTTP " + std::to_string(r.status) + "; too many requests from this address?)";
+    if (r.status == 403 || r.status == 429) c.error = b3settings::fill("GitHub refused the request (HTTP {}; too many requests from this address?)", {std::to_string(r.status)});
     else c.error = "HTTP " + std::to_string(r.status);
 }
 
@@ -688,14 +689,13 @@ std::string status_text(const Cache& c, State st) {
     case State::kNotChecked: return "Not checked for updates yet";
     case State::kChecking: return "Checking for updates...";
     case State::kAvailable: {
-        std::string s = "Update available: " + c.latest.tag;
-        if (!c.latest.name.empty() && c.latest.name != c.latest.tag) s += " — " + c.latest.name;
-        if (c.latest.prerelease) s += " (pre-release)";
-        return s;
+        std::string v = c.latest.tag;   // (langfix: one pattern, the release's own name in it)
+        if (!c.latest.name.empty() && c.latest.name != c.latest.tag) v += " — " + c.latest.name;
+        return b3settings::fill(c.latest.prerelease ? "Update available: {} (pre-release)" : "Update available: {}", {v});
     }
-    case State::kUpToDate: return "Up to date (" + c.latest.tag + " is the latest release)";
+    case State::kUpToDate: return b3settings::fill("Up to date ({} is the latest release)", {c.latest.tag});
     case State::kNoRelease: return "Up to date (no release published yet)";
-    case State::kError: return "Couldn't check for updates (" + c.error + ")";
+    case State::kError: return b3settings::fill("Couldn't check for updates ({})", {c.error});
     }
     return {};
 }

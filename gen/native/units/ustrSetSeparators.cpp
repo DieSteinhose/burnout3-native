@@ -40,9 +40,10 @@ using namespace b3gen_ustrSetSeparators;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002130F0(std::uint64_t a0, std::uint64_t a1) { ustrSetSeparators(b3host::by_value<UnkUChar>(a0), b3host::by_value<UnkUChar>(a1)); }
 static const bool b3reg_0_002130F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkUChar, UnkUChar) -> decltype(ustrSetSeparators(std::declval<UnkUChar>(), std::declval<UnkUChar>()))>(&ustrSetSeparators)), 0x002130F0u);   // native2: callback address
+void b3direct_002130F0(std::uint64_t a0_d, std::uint64_t a1_d) { const std::uint64_t a0 = b3host::detail::from_image<std::uint64_t>(a0_d); const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); ustrSetSeparators(b3host::by_value<UnkUChar>(a0), b3host::by_value<UnkUChar>(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ustrSetSeparators[] = {
-    B3_NATIVE_ROW("ustrSetSeparators", 0x002130F0u, 12u, b3gen_002130F0, matched),
+    B3_NATIVE_ROW_D("ustrSetSeparators", 0x002130F0u, 12u, b3gen_002130F0, matched, b3direct_002130F0, "II:V"),
 };

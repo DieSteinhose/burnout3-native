@@ -53,15 +53,16 @@ int CB3ReplayPage::Prepare(bool p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003C5FB0(b3host::gp<void> self, bool a0) { return self.cast<CB3ReplayPage>()->Prepare(a0); }
+std::uint64_t b3direct_003C5FB0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3ReplayPage>()->Prepare(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
-inline auto CB3ReplaySymbolComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x003A6A50u, b3host::ptr_arg(this)); }   // Prepare__24CB3ReplaySymbolComponentFv
+inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
+inline auto CB3ReplaySymbolComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x003A6A50u>::call(this); }   // Prepare__24CB3ReplaySymbolComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ReplayPage[] = {
-    B3_NATIVE_ROW("Prepare__13CB3ReplayPageFb", 0x003C5FB0u, 136u, b3gen_003C5FB0, matched),
+    B3_NATIVE_ROW_D("Prepare__13CB3ReplayPageFb", 0x003C5FB0u, 136u, b3gen_003C5FB0, matched, b3direct_003C5FB0, "GI:I"),
 };

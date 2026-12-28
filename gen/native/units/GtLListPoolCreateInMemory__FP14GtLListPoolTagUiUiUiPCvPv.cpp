@@ -75,9 +75,10 @@ using namespace b3gen_GtLListPoolCreateInMemory__FP14GtLListPoolTagUiUiUiPCvPv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B6EF0(b3host::gp<void> a0, unsigned int a1, unsigned int a2, unsigned int a3, b3host::gp<void> a4, b3host::gp<void> a5) { Construct__15CGtFreeListPoolFUiUiUiPCvPvUi(a0.cast<GtLListPoolTag>(), a1, a2, a3, a4.cast<const void>(), a5.cast<void>()); }
 static const bool b3reg_0_002B6EF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtLListPoolTag *, unsigned int, unsigned int, unsigned int, const void *, void *) -> decltype(Construct__15CGtFreeListPoolFUiUiUiPCvPvUi(std::declval<GtLListPoolTag *>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<const void *>(), std::declval<void *>()))>(&Construct__15CGtFreeListPoolFUiUiUiPCvPvUi)), 0x002B6EF0u);   // native2: callback address
+void b3direct_002B6EF0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d, const void* a5_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; Construct__15CGtFreeListPoolFUiUiUiPCvPvUi(a0.cast<GtLListPoolTag>(), a1, a2, a3, a4.cast<const void>(), a5.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLListPoolCreateInMemory__FP14GtLListPoolTagUiUiUiPCvPv[] = {
-    B3_NATIVE_ROW("Construct__15CGtFreeListPoolFUiUiUiPCvPvUi", 0x002B6EF0u, 248u, b3gen_002B6EF0, nonmatching),
+    B3_NATIVE_ROW_D("Construct__15CGtFreeListPoolFUiUiUiPCvPvUi", 0x002B6EF0u, 248u, b3gen_002B6EF0, nonmatching, b3direct_002B6EF0, "PIIIGG:V"),
 };

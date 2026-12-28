@@ -26,11 +26,13 @@ int CB3SoundESMManager::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002FAF40(b3host::gp<void> self) { return self.cast<CB3SoundESMManager>()->Prepare(); }
+std::uint64_t b3direct_002FAF40(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundESMManager>()->Prepare())); }
 void b3gen_002FAF30(b3host::gp<void> self) { self.cast<CB3SoundESMManager>()->Release(); }
+void b3direct_002FAF30(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundESMManager>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESMManager[] = {
-    B3_NATIVE_ROW("Prepare__18CB3SoundESMManagerFv", 0x002FAF40u, 8u, b3gen_002FAF40, matched),
-    B3_NATIVE_ROW("Release__18CB3SoundESMManagerFv", 0x002FAF30u, 8u, b3gen_002FAF30, matched),
+    B3_NATIVE_ROW_D("Prepare__18CB3SoundESMManagerFv", 0x002FAF40u, 8u, b3gen_002FAF40, matched, b3direct_002FAF40, "P:I"),
+    B3_NATIVE_ROW_D("Release__18CB3SoundESMManagerFv", 0x002FAF30u, 8u, b3gen_002FAF30, matched, b3direct_002FAF30, "P:V"),
 };

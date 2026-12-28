@@ -31,6 +31,7 @@
 #include <array>
 #include <bit>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <new>
@@ -54,6 +55,82 @@ namespace abi {
 template <class T> struct lone_float { static constexpr int value = -1; };   // -1: undecided
 }  // namespace abi
 
+// ---- observers of chosen calls (moved here from b3host/watch.h for the direct-call gate, perfA) ----
+// boot2: the boot oracle (tools/native/boot_oracle.h) and native_boot's hooks watch a few functions' calls: g_oracle_hook
+// runs before (result null) and after each call of a function in g_oracle_targets (up to four at once -- movie2: the
+// poll point at UpdatePort and the movie log at sceMpegIsEnd in one run). g_oracle_target is the first slot (the
+// single-target form; assigning it still works).
+struct CallArgs;
+struct CallResult;
+using OracleHook = void (*)(gaddr function, const CallArgs& args, const CallResult* result);
+// (perf fast path: RouteState -- every assignment changes the dispatch generation, so a call site's kept direct / ABI
+// decision follows a hook or target set at any time)
+inline RouteState<OracleHook> g_oracle_hook{nullptr};
+inline RouteState<gaddr> g_oracle_targets[4] = {0, 0, 0, 0};
+inline RouteState<gaddr>& g_oracle_target = g_oracle_targets[0];
+inline bool add_oracle_target(gaddr a) {
+    for (RouteState<gaddr>& t : g_oracle_targets)
+        if (t == a || t == 0) { t = a; return true; }
+    return false;
+}
+inline bool oracle_wants(gaddr a) {
+    return g_oracle_hook.get() && a != 0 && (a == g_oracle_targets[0] || a == g_oracle_targets[1] ||
+                                             a == g_oracle_targets[2] || a == g_oracle_targets[3]);
+}
+
+using WatchHook = void (*)(gaddr function, const CallArgs& args, const CallResult* result);
+inline constexpr gaddr kWatchLo = 0x00100000u, kWatchHi = 0x00500000u;   // the retail code range
+inline RouteState<WatchHook> g_watch_hook{nullptr};             // (perf fast path: RouteState, as the oracle's)
+// The watched addresses: one bit per 4-byte code address in [kWatchLo, kWatchHi). A set bit changes a call's route
+// (a watched call goes by the ABI, where the hook sees it), so the bits' only writers -- reset() and set() -- change
+// the dispatch generation, as RowFlag's and RouteState's do: no write of them can leave a call site's kept decision
+// stale. The owner (gameview, native_boot) keeps the object; g_watch_bits points at it.
+class WatchBits {
+public:
+    static constexpr std::size_t kWords = ((kWatchHi - kWatchLo) >> 2) / 64 + 1;
+    WatchBits() = default;
+    WatchBits(const WatchBits&) = delete;
+    WatchBits& operator=(const WatchBits&) = delete;
+    void reset(bool all) { w_.assign(kWords, all ? ~std::uint64_t{0} : 0); dispatch_changed(); }   // every bit, or none
+    void set(gaddr a) {   // (an address outside the range or not word-aligned: no bit)
+        if (w_.empty() || a < kWatchLo || a >= kWatchHi || (a & 3u)) return;
+        const std::uint32_t i = (a - kWatchLo) >> 2;
+        w_[i >> 6] |= std::uint64_t(1) << (i & 63);
+        dispatch_changed();
+    }
+    bool empty() const { return w_.empty(); }
+    bool test(gaddr a) const {
+        const std::uint32_t i = (a - kWatchLo) >> 2;
+        return ((w_[i >> 6] >> (i & 63)) & 1u) != 0;
+    }
+private:
+    std::vector<std::uint64_t> w_;
+};
+inline RouteState<const WatchBits*> g_watch_bits{nullptr};   // (perf fast path: the bits behind it are WatchBits')
+// perf (item 4): the functions whose definitions report their own calls to the watch hook (decomp2host's prologue,
+// config/native_watch.txt; b3port/native_watch.h). watch.h registers the generated list at start (a TU that sees it);
+// a direct call reaches such a function's prologue, so being watched does not keep its calls on the ABI path.
+inline RouteState<const gaddr*> g_self_watch{nullptr};   // (0-terminated)
+inline bool self_watched(gaddr a) {
+    for (const gaddr* p = g_self_watch.get(); p && *p; ++p)
+        if (*p == a) return true;
+    return false;
+}
+
+inline bool watch_bit(gaddr a) { return g_watch_bits.get()->test(a); }
+
+namespace native_chain {   // the native call chain (crash reports, hook_route): b3host/native_backend.h
+inline constexpr unsigned kMax = 256;
+inline thread_local gaddr t_chain[kMax];
+inline thread_local unsigned t_depth = 0;
+struct Scope {
+    explicit Scope(gaddr a) { if (t_depth < kMax) t_chain[t_depth] = a; ++t_depth; }
+    ~Scope() { --t_depth; }
+    Scope(const Scope&) = delete;
+    Scope& operator=(const Scope&) = delete;
+};
+}  // namespace native_chain
+
 // ---- guest stack frames ----
 // Allocates `bytes` below the current guest sp (aligned down to `align`) and moves sp there, so original code called
 // meanwhile neither overwrites nor sees it as free; the destructor restores sp. Frames must nest (LIFO).
@@ -76,11 +153,17 @@ private:
 // -- default-initialisation (a user constructor runs; a trivial type keeps the bytes it finds, as an uninitialised
 // local does) -- and not merely given an address (func_003EF920's local: its constructor zeroes field_3C, which the
 // function then tests; a bare reference read an earlier frame's bytes there and dereferenced them)
+// perfA (batch A, 2026-12-17): a guest-stack local's storage is zeroed before it is constructed, so a field or pad its
+// constructor leaves unwritten reads 0 -- not whatever older frames, canaries or windows left there (the guest stack's
+// history, which differed by host compiler: CB3Im3dVertex's pad into the scrape packets, 0xB3B3B3B3 against 0)
 template <class T> inline T* construct(gaddr a) {
-    return ::new (host_pointer(a, static_cast<std::uint32_t>(sizeof(T)))) T;
+    void* p = host_pointer(a, static_cast<std::uint32_t>(sizeof(T)));
+    std::memset(p, 0, sizeof(T));
+    return ::new (p) T;
 }
 template <class T, std::size_t N> inline T (*construct_array(gaddr a))[N] {
     T* p = static_cast<T*>(host_pointer(a, static_cast<std::uint32_t>(sizeof(T) * N)));
+    std::memset(static_cast<void*>(p), 0, sizeof(T) * N);   // perfA: zeroed first (construct above)
     std::uninitialized_default_construct_n(p, N);
     return reinterpret_cast<T (*)[N]>(p);
 }
@@ -135,30 +218,39 @@ struct copy_init_t {};
 struct brace_init_t {};
 inline constexpr copy_init_t copy_init{};
 inline constexpr brace_init_t brace_init{};
-template <class T>
+// online 1: Slack bytes after the object that a callee may write without tripping the canary (a decomp struct whose view is
+// smaller than what the callee fills: func_0045D0B0's 6-byte date that func_00436460 fills with 12)
+template <class T, std::size_t Slack = 0>
 class GuestLocal {
 public:
     using U = std::remove_cv_t<T>;
-    GuestLocal() : frame_(sizeof(U) + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16), p_(::new (host()) U) { guard(); }
+    GuestLocal() : frame_(sizeof(U) + Slack + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16), p_(::new (host()) U) { guard(); }
     template <class A> GuestLocal(copy_init_t, A&& a)
-        : frame_(sizeof(U) + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16), p_(::new (host()) U(static_cast<A&&>(a))) { guard(); }
+        : frame_(sizeof(U) + Slack + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16), p_(::new (host()) U(static_cast<A&&>(a))) { guard(); }
     template <class... A> GuestLocal(brace_init_t, A&&... a)
-        : frame_(sizeof(U) + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16), p_(::new (host()) U{static_cast<A&&>(a)...}) { guard(); }
+        : frame_(sizeof(U) + Slack + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16), p_(::new (host()) U{static_cast<A&&>(a)...}) { guard(); }
     template <class A0, class... A> requires(!std::is_same_v<std::remove_cvref_t<A0>, copy_init_t> &&
                                              !std::is_same_v<std::remove_cvref_t<A0>, brace_init_t>)
     explicit GuestLocal(A0&& a0, A&&... a)
-        : frame_(sizeof(U) + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16), p_(::new (host()) U(static_cast<A0&&>(a0), static_cast<A&&>(a)...)) { guard(); }
+        : frame_(sizeof(U) + Slack + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16), p_(::new (host()) U(static_cast<A0&&>(a0), static_cast<A&&>(a)...)) { guard(); }
     ~GuestLocal() noexcept(false) {
         if constexpr (!std::is_trivially_destructible_v<U>) p_->~U();
-        detail::local_canary_check(reinterpret_cast<const std::uint8_t*>(p_) + sizeof(U), frame_.addr(), sizeof(U));
+        detail::local_canary_check(reinterpret_cast<const std::uint8_t*>(p_) + sizeof(U) + Slack, frame_.addr(), sizeof(U) + Slack);
     }
     GuestLocal(const GuestLocal&) = delete;
     GuestLocal& operator=(const GuestLocal&) = delete;
     T& operator*() const { return *p_; }
     gaddr addr() const { return frame_.addr(); }
 private:
-    void* host() { return host_pointer(frame_.addr(), static_cast<std::uint32_t>(sizeof(U) + kLocalCanary)); }
-    void guard() { detail::local_canary_set(reinterpret_cast<std::uint8_t*>(p_) + sizeof(U)); }
+    void* host() {   // perfA: the object's storage zeroed before it is constructed (construct above); online 1: Slack after it
+        void* p = host_pointer(frame_.addr(), static_cast<std::uint32_t>(sizeof(U) + Slack + kLocalCanary));
+        std::memset(p, 0, sizeof(U));
+        return p;
+    }
+    void guard() {
+        if constexpr (Slack != 0) std::memset(reinterpret_cast<std::uint8_t*>(p_) + sizeof(U), 0, Slack);
+        detail::local_canary_set(reinterpret_cast<std::uint8_t*>(p_) + sizeof(U) + Slack);
+    }
     GuestStackFrame frame_;
     U* p_;
 };
@@ -170,6 +262,7 @@ public:
     using U = std::remove_cv_t<T>;
     GuestLocalArray() : frame_(sizeof(U) * N + Slack + kLocalCanary, alignof(U) > 16 ? alignof(U) : 16),
         p_(static_cast<U*>(host_pointer(frame_.addr(), static_cast<std::uint32_t>(sizeof(U) * N + Slack + kLocalCanary)))) {
+        std::memset(static_cast<void*>(p_), 0, sizeof(U) * N);   // perfA: zeroed first (construct above)
         std::uninitialized_default_construct_n(p_, N);
         if constexpr (Slack != 0) std::memset(reinterpret_cast<std::uint8_t*>(p_ + N), 0, Slack);
         detail::local_canary_set(reinterpret_cast<std::uint8_t*>(p_ + N) + Slack);
@@ -425,10 +518,55 @@ inline void store_result(CallResult& out, const R& v) {
 // with a0/a1 untouched), whose definition reads a0 and a1]. Exact while the override has made no call yet (after a
 // call, retail's argument registers hold whatever the callee left: not modelled; before port8 they were zero).
 inline thread_local const CallArgs* t_incoming = nullptr;
+// perfA (dev, B3_DEBUG_ABI=<vblank>, set by native_play for one VBlank): each ABI call's argument registers -- which it
+// set, which it passed through -- and each lazy incoming fill (host.cpp debug_abi_log)
+inline bool g_debug_abi = false;
+void debug_abi_log(const char* what, gaddr fn, const CallArgs& a, unsigned n_set);
+// perfA (batch A, direct calls): a directly entered function has no register image; its argument registers are made
+// from its canonical arguments when an ABI call inside it first needs them (fill: the registers its own arguments set,
+// over its caller's incoming ones, as do_call would have laid them out). Exact for integers, floats and guest pointers;
+// a host pointer (no guest address) and a struct copy's address read as 0 there [L: a pass-through register of that
+// kind was a bounce window's or a call frame's address; no case is known]
+struct LazyIncoming {
+    void (*fill)(CallArgs&, const void* args);
+    const void* args;
+    const CallArgs* outer_args;          // the caller's incoming registers, whichever kind
+    const LazyIncoming* outer_lazy;
+    // perf (item 2): the image's storage only, constructed (zeroed: CallArgs{}) when it is first needed -- most directly
+    // entered functions never ask, and a value-initialised CallArgs member zeroed 172 bytes at every direct call
+    alignas(CallArgs) mutable unsigned char img_buf[sizeof(CallArgs)];
+    mutable bool made = false;
+    LazyIncoming(void (*f)(CallArgs&, const void*), const void* a, const CallArgs* oa, const LazyIncoming* ol)
+        : fill(f), args(a), outer_args(oa), outer_lazy(ol) {}   // (img_buf left as it is: not zeroed here)
+    CallArgs& img() const { return *std::launder(reinterpret_cast<CallArgs*>(img_buf)); }
+};
+static_assert(std::is_trivially_destructible_v<CallArgs>, "LazyIncoming constructs its CallArgs in place, never destroys it");
+inline thread_local const LazyIncoming* t_lazy = nullptr;
+inline const CallArgs* incoming() {
+    if (const CallArgs* in = t_incoming) return in;
+    const LazyIncoming* l = t_lazy;
+    if (!l) return nullptr;
+    if (!l->made) {
+        const CallArgs* outer = l->outer_args;
+        if (!outer && l->outer_lazy) {   // (materialised in its own scope's terms: swap in the outer one for the call)
+            const LazyIncoming* saved = t_lazy;
+            t_lazy = l->outer_lazy;
+            outer = incoming();
+            t_lazy = saved;
+        }
+        CallArgs& img = *::new (static_cast<void*>(l->img_buf)) CallArgs{};   // (as the member's old initialiser)
+        if (outer) for (unsigned i = 0; i < 8; ++i) { img.gpr[i] = outer->gpr[i]; img.fpr[i] = outer->fpr[i]; }
+        l->fill(img, l->args);
+        l->made = true;
+        if (g_debug_abi) [[unlikely]] debug_abi_log("lazy", 0, img, 8);
+    }
+    return &l->img();
+}
 struct IncomingScope {
     const CallArgs* saved;
-    explicit IncomingScope(const CallArgs& a) : saved(t_incoming) { t_incoming = &a; }
-    ~IncomingScope() { t_incoming = saved; }
+    const LazyIncoming* saved_lazy;
+    explicit IncomingScope(const CallArgs& a) : saved(t_incoming), saved_lazy(t_lazy) { t_incoming = &a; t_lazy = nullptr; }
+    ~IncomingScope() { t_incoming = saved; t_lazy = saved_lazy; }
     IncomingScope(const IncomingScope&) = delete;
     IncomingScope& operator=(const IncomingScope&) = delete;
 };
@@ -436,9 +574,44 @@ struct IncomingScope {
 // One call with its register/stack image: an enabled native override at `function` runs directly and its static cost
 // is reported after it returns, as its thunk would; anything else goes to the backend, which runs the original (host.h,
 // NativeOverride). A self-costing override (cost 0: libm) adds its exact count itself.
+// perf (row cache): dispatch with the row already found (native_override(function)'s answer: null runs the backend)
+inline void dispatch_row(gaddr function, const NativeOverride* n, const CallArgs& a, CallResult& r) {
+    if (n) {
+        if (g_count_nested) [[unlikely]] n->nested_calls->fetch_add(1, std::memory_order_relaxed);   // perfcalls
+        n->entry(a, r);
+        if (n->cost != 0) b3host::add_cost(n->cost);
+        return;
+    }
+    backend().call(function, a, r);
+}
+// perf (row cache, after perfcalls 2026-12-16): native_override(Addr) for a call site whose address is a constant
+// (guest_fn): the row is looked up once per site and kept while the table stands (native_override_gen); `enabled` is
+// still read at every call, so the answer is native_override's at that moment. Guest threads run one at a time (the
+// baton); the two words are atomics so a site first used on two host threads is still well defined.
+template <gaddr Addr> struct SiteRow {
+    static inline std::atomic<const NativeOverride*> row{nullptr};
+    static inline std::atomic<std::uint32_t> gen{0};
+};
+// (perf fast path: a row's switch is a RowFlag, whose every write changes the generation, so the kept answer is
+// native_override(Addr) itself, `enabled` included: no load of the flag per call)
+template <gaddr Addr>
+[[gnu::noinline]] inline const NativeOverride* site_override_refresh(std::uint32_t g) {
+    using S = SiteRow<Addr>;
+    const NativeOverride* n = native_override(Addr);
+    S::row.store(n, std::memory_order_relaxed);
+    S::gen.store(g, std::memory_order_release);
+    return n;
+}
+template <gaddr Addr>
+inline const NativeOverride* site_override() {
+    using S = SiteRow<Addr>;
+    const std::uint32_t g = native_override_gen();
+    if (S::gen.load(std::memory_order_acquire) == g) [[likely]] return S::row.load(std::memory_order_relaxed);
+    return site_override_refresh<Addr>(g);
+}
 inline void dispatch(gaddr function, const CallArgs& a, CallResult& r) {
     if (const NativeOverride* n = native_override(function)) {
-        n->nested_calls->fetch_add(1, std::memory_order_relaxed);
+        if (g_count_nested) [[unlikely]] n->nested_calls->fetch_add(1, std::memory_order_relaxed);   // perfcalls
         n->entry(a, r);
         if (n->cost != 0) b3host::add_cost(n->cost);
         return;
@@ -446,14 +619,15 @@ inline void dispatch(gaddr function, const CallArgs& a, CallResult& r) {
     backend().call(function, a, r);
 }
 
-// The call itself: lay out the frame (stack arguments, struct copies, result slot), run, convert.
-template <class R, class... A>
+// The call itself: lay out the frame (stack arguments, struct copies, result slot), run, convert. Site: the call's
+// constant address (perf row cache: site_override), 0 for an address known only at run time (dispatch).
+template <class R, gaddr Site = 0, class... A>
 inline R do_call(gaddr function, const A&... args) {
     using P = Plan<returns_indirect<R>, ret_size<R>(), bare<A>...>;
     constexpr const auto& L = P::layout;
     auto run = [&](gaddr base) -> R {
         CallArgs a;
-        if (const CallArgs* in = t_incoming) {   // pass-through (above)
+        if (const CallArgs* in = incoming()) {   // pass-through (above; perfA: a direct entry's, made on demand)
             for (unsigned i = 0; i < 8; ++i) { a.gpr[i] = in->gpr[i]; a.fpr[i] = in->fpr[i]; }
         }
         a.n_gpr = L.n_gpr;
@@ -464,7 +638,9 @@ inline R do_call(gaddr function, const A&... args) {
             (put(a, base, L.slots[I], args), ...);
         }(std::index_sequence_for<A...>{});
         CallResult r;
-        dispatch(function, a, r);
+        if (g_debug_abi) [[unlikely]] debug_abi_log("abi", function, a, L.n_gpr);
+        if constexpr (Site != 0) dispatch_row(function, site_override<Site>(), a, r);
+        else dispatch(function, a, r);
         if constexpr (returns_indirect<R>) return load<bare<R>>(base + L.result_offset);
         else return convert_result<R>(r);
     };
@@ -540,11 +716,31 @@ struct BounceWindow {
     std::uint32_t size;
     gaddr raw;
     bool write_back;   // some non-const pointer used it
+    // perfA (dev): the object that opened it, and its size (B3_BOUNCE_STATS' OVERLAP kinds). No default member
+    // initializers (they make the type non-trivial, see below): a brace init that leaves them out zeroes them (value-
+    // initialized), and t_bounce, a thread_local, starts zeroed
+    const std::uint8_t* obj;
+    std::uint32_t obj_need;
 };
 // trivial types only: MinGW emits a duplicate TLS init function per unit for an inline thread_local with a constructor
+// (bouncetls: obj / obj_need's "= nullptr" / "= 0" did, and native_boot.exe no longer linked: "multiple definition of
+// TLS init function for b3host::detail::t_bounce")
+static_assert(std::is_trivially_default_constructible_v<BounceWindow> && std::is_trivially_destructible_v<BounceWindow>,
+              "t_bounce is an inline thread_local: MinGW needs a trivial type (no per-unit TLS init function)");
 inline constexpr unsigned kMaxBounceWindows = 64;
 inline thread_local BounceWindow t_bounce[kMaxBounceWindows];
 inline thread_local unsigned t_bounce_n = 0;
+// perfA (batch A): direct calls open in which the ABI path would have had ptr_arg windows open -- a host pointer or
+// reference argument, which PtrArg bounces -- from the call until its cost is added, as the windows lived. Read with
+// t_bounce_n wherever "no window open" decides something (platform_rwa.cpp: command 6's safe point), so what waits on
+// windows waits exactly where it did (2026-12-17: crash's audio PCM moved when command 6 came earlier)
+inline thread_local unsigned t_window_calls = 0;
+inline bool windows_open() { return t_bounce_n != 0 || t_window_calls != 0; }
+// perfA (audit §3.1, dev): B3_BOUNCE_STATS=1 counts every window by site, pointee, size, host stack or not (host.cpp,
+// printed at exit); read once there, out of line (no C library call in a header generated units include)
+bool bounce_stats();
+// the pointee's name for those logs, at compile time (no RTTI: a generated unit must not reference typeinfo symbols)
+template <class T> constexpr const char* type_name_of() { return __PRETTY_FUNCTION__; }
 }  // namespace detail
 namespace detail {
 // the host function -> guest code address registry (native2; see register_code below)
@@ -580,15 +776,24 @@ public:
         // type's, at most 16; 16 for void and incomplete types) holds there: else it gets a window of its own (lqc2
         // needs 16-byte alignment: a CGtV4d 8 bytes after a CGtV2d in one window broke RenderSpritesTex).
         constexpr std::uint32_t kAlign = detail::bounce_align<T>();
-        for (unsigned k = detail::t_bounce_n; k-- > 0;) {
-            detail::BounceWindow* it = &detail::t_bounce[k];
-            const gaddr g = it->raw + static_cast<gaddr>(h - it->host);
-            if (h >= it->host && h + need <= it->host + it->size && (g & (kAlign - 1u)) == 0) {
-                raw = g;
-                if constexpr (!std::is_const_v<T>) it->write_back = true;
-                return;
+        // perfA (batch A, 2026-12-17): no window is shared by host proximity any more. port8 let a later pointer whose
+        // host bytes lay inside an open window (64 before, 256 after its object) reuse it, so the callee saw the two
+        // alias; but whether two *different* host locals lie that close is the host compiler's frame layout, so the
+        // number of windows -- the guest sp for everything below, the guest addresses the callee sees -- differed by
+        // compiler (GetIrradiance -> IntersectLineNearest: two windows under GCC, one under clang). Pointers into one
+        // object passed in one call are decomp2host's (T31 (d): that local lives on the guest stack, real aliasing);
+        // B3_BOUNCE_STATS counts any pointer that still lands in an open window, whatever object it belongs to.
+        if (detail::bounce_stats())
+            for (unsigned k = detail::t_bounce_n; k-- > 0;) {
+                const detail::BounceWindow* it = &detail::t_bounce[k];
+                if (h + need > it->host && h < it->host + it->size) {
+                    // OVERLAP-OBJ: inside the object that opened that window (certainly one object: an aliasing case the
+                    // generator missed); OVERLAP-NEAR: only within its window's neighbouring bytes (another local, likely)
+                    const bool in_obj = it->obj && h >= it->obj && h < it->obj + it->obj_need;
+                    detail::note_bounce_kind(__builtin_return_address(0), in_obj ? "OVERLAP-OBJ" : "OVERLAP-NEAR", need, true, false);
+                    break;
+                }
             }
-        }
         std::uint32_t lead = kBounceLead;
         std::uint32_t n = (lead + (kBounceWindow > need ? kBounceWindow : need) + 15u) & ~15u;
         const std::uint32_t frame_bytes = n;
@@ -596,12 +801,30 @@ public:
         // not be read past its end (macOS maps nothing after the block). A clamped lead keeps the host address mod 16
         // (the bounds are page-aligned)
         const detail::StackRange st = detail::thread_stack();
+        if (detail::bounce_stats()) {
+            constexpr bool kChar = std::is_same_v<std::remove_cv_t<T>, char> || std::is_same_v<std::remove_cv_t<T>, unsigned char> || std::is_same_v<std::remove_cv_t<T>, signed char>;
+            const char* tn = "void";
+            if constexpr (!std::is_void_v<T> && requires { sizeof(T); }) tn = detail::type_name_of<T>();
+            else if constexpr (!std::is_void_v<T>) tn = "incomplete";
+            detail::note_bounce_kind(__builtin_return_address(0), tn, std::is_void_v<T> ? 0u : need, st.hi && h >= st.lo && h + need <= st.hi, kChar);
+        }
         if (st.hi && h >= st.lo && h + need <= st.hi) {
             if (static_cast<std::uint32_t>(h - st.lo) < lead) {
                 n -= lead - static_cast<std::uint32_t>(h - st.lo);
                 lead = static_cast<std::uint32_t>(h - st.lo);
             }
             if (static_cast<std::size_t>(st.hi - (h - lead)) < n) n = static_cast<std::uint32_t>(st.hi - (h - lead));
+        }
+        if (detail::bounce_guard()) {   // perfA (dev): the guard-page window (host.h)
+            if (detail::t_bounce_n == detail::kMaxBounceWindows) fatal("b3host: more than 64 open ptr_arg windows");
+            const char* tn = "void";
+            if constexpr (!std::is_void_v<T> && requires { sizeof(T); }) tn = detail::type_name_of<T>();
+            else if constexpr (!std::is_void_v<T>) tn = "incomplete";
+            const gaddr w = detail::guard_open(gw_, h - lead, std::is_void_v<T> ? 0u : need, lead, n, tn, __builtin_return_address(0), kAlign);
+            raw = w + lead;
+            guarded_ = true;
+            detail::t_bounce[detail::t_bounce_n++] = {h - lead, n, w, !std::is_const_v<T>, nullptr, 0u};
+            return;
         }
         frame_.emplace(frame_bytes + kBounceCanary);   // the window at [0, n), its canary after it, the rest left as found
         base_ = h - lead;
@@ -639,9 +862,10 @@ public:
         }
         raw = frame_->addr() + lead;
         if constexpr (kBounceCanary != 0) if (detail::g_note_bounce) detail::note_bounce_open(n, __builtin_return_address(0));   // boot2: the per-site count (native builds)
-        detail::t_bounce[detail::t_bounce_n++] = {base_, n, frame_->addr(), !std::is_const_v<T>};
+        detail::t_bounce[detail::t_bounce_n++] = {base_, n, frame_->addr(), !std::is_const_v<T>, h, need};
     }
     ~PtrArg() noexcept(false) {
+        if (guarded_) { detail::guard_close(gw_, detail::t_bounce[--detail::t_bounce_n].write_back); return; }
         if (!frame_) return;
         const bool wb = detail::t_bounce[--detail::t_bounce_n].write_back;   // owners end in reverse order of construction (LIFO, as their frames)
         // perfwin: the guest bytes read in place (the guest stack is in RAM; a copy only when it is not)
@@ -695,6 +919,8 @@ private:
     std::uint8_t* guest_under_ = nullptr;   // gen1: the guest stack bytes the window covered (size_ + kBounceCanary)
     std::uint32_t mark_ = 0;                // perfwin: the arena's top before this window (arena blocks)
     std::unique_ptr<std::uint8_t[]> heap_;  // a block of its own (the arena full)
+    detail::GuardWin gw_;                   // perfA (dev): the guard-page window
+    bool guarded_ = false;
 };
 template <class T> inline PtrArg<T> ptr_arg(T* p) { return PtrArg<T>(p); }
 
@@ -758,6 +984,467 @@ inline decltype(auto) stub_arg(V& v) {
     else return static_cast<const D&>(v);
 }
 
+// perf-argorder: Seq{a, b, c}(f) evaluates a, b, c in that order -- a braced list is sequenced left to right, even
+// when it calls a constructor -- and then calls f(a, b, c) with each one's value category kept. The generator
+// (tools/decomp2host/argorder.py) writes a guest call's side-effecting arguments into one, last argument first (the
+// order GCC's builds -- the validated ones -- used), so both compilers evaluate them alike. Everything stays one
+// full-expression: a temporary an argument refers to lives until the call returns, and a call returning a reference
+// still returns it. An lvalue argument is bound, not copied: its value is read when f is called, after every element's
+// side effects (MWCC's order for its plain arguments: retail 0x3A5228 calls func_003D0B60, then loads a110[i]).
+template <class... A> struct Seq {
+    std::tuple<A&&...> t;
+    template <class... B> Seq(B&&... b) : t(static_cast<B&&>(b)...) {}
+    template <class F> decltype(auto) operator()(F&& f) && { return std::apply(static_cast<F&&>(f), std::move(t)); }
+};
+template <class... B> Seq(B&&...) -> Seq<B...>;
+namespace detail {
+// perfA (batch A, 2026-12-18): the arguments' conversions (stub_arg: a ptr_arg window each for a host pointer) in a
+// defined order, left to right. As function arguments their order was the compiler's (GCC right to left, clang left
+// to right), and each window takes the guest stack below the one before: the two windows of 0x30A130 -> 0x242E00
+// swapped addresses between GCC and clang (a pass-through register PollSema then carried into the call trace).
+// A braced initialiser is evaluated in order [C++ dcl.init.aggr]; each member is initialised from its prvalue in
+// place (no copy: PtrArg cannot be copied or moved).
+template <class... T> struct Ordered;
+template <> struct Ordered<> {};
+}  // namespace detail
+template <class R, class... A> inline R call_guest_varargs(gaddr function, const A&... args);   // (below)
+namespace detail {
+template <class T, class... Rest> struct Ordered<T, Rest...> { T head; Ordered<Rest...> tail; };
+template <std::size_t I, class T, class... Rest>
+constexpr decltype(auto) oget(Ordered<T, Rest...>& o) {
+    if constexpr (I == 0) return static_cast<T&>(o.head);
+    else return oget<I - 1>(o.tail);
+}
+template <class... A> requires(sizeof...(A) == 0) inline Ordered<> ordered_args() { return {}; }
+template <class A0, class... A, class V0, class... V>
+inline Ordered<decltype(stub_arg<A0>(std::declval<V0&>())), decltype(stub_arg<A>(std::declval<V&>()))...> ordered_args(V0& v0, V&... v) {
+    return {stub_arg<A0>(v0), ordered_args<A...>(v...)};
+}
+// call_guest / call_guest_varargs with the converted arguments in that order
+template <class R, bool Var, gaddr Site = 0, class O, std::size_t... I>
+inline R call_ordered(gaddr f, O& o, std::index_sequence<I...>) {
+    if constexpr (Var) return call_guest_varargs<R>(f, oget<I>(o)...);
+    else if constexpr (Site != 0) return do_call<R, Site>(f, oget<I>(o)...);   // (perf row cache: the site's row)
+    else return call_guest<R>(f, oget<I>(o)...);
+}
+}  // namespace detail
+
+// ---- perfA (architecture audit §3.1, batch A): direct calls between generated functions ----
+// A call to a game function another unit defines used to go through the guest ABI every time: the MIPS register image,
+// a guest frame for stack arguments / struct copies / the result, host pointers bounced through ptr_arg windows, the
+// table lookup, native_entry unpacking it again. Each generated function now also has a direct entry (decomp2host:
+// b3direct_ADDR next to its b3gen_ADDR wrapper, in the same unit), whose parameters are the canonical classes of its
+// wrapper's: P a host pointer (also a struct > 8 bytes by value: the address of the caller's copy), G the same where the
+// definition lets the pointer escape (stores it, casts it, passes it on, returns it: it must then be a guest address),
+// I a 64-bit register image (image_of / from_image: the ABI's conversions, so truncation and sign extension are
+// exactly the round trip's), F a float's bits, Q a 128-bit GPR; ':' and the result's class (V none). A struct result
+// is the hidden pointer, the first P. The table row carries the entry and the plan's exact code (plan_code: 3 bits a
+// class, no hash), and DirectCall<R, A...>::call(addr, args) calls it when
+//   - the caller's own declared signature has the same plan (a unit that declares a callee differently -- fewer
+//     parameters, an int for a pointer -- keeps the ABI, as MWCC marshals each side by its own declaration);
+//   - the row's top entry is still its generated one (no hook layer above it: mods, scripts, the port's wrappers, a
+//     switch-off; the hook table changes `entry`, never `generated`), and no watch / oracle observer wants the address;
+//   - every G argument is a guest address (or null): else this call takes the ABI, window and all, as before.
+// Same cost reported at the same point (after the callee returns), the native chain pushed, the incoming registers
+// lazily available (LazyIncoming above). B3_DIRECT_CALLS=0 compiles the ABI-only form (the reference); at run time
+// B3_DIRECT=0 sends every call through the ABI, B3_DIRECT_MIX=<seed> a pseudo-random half of the addresses (the
+// mixed-gate check: a function entered either way must give the same game).
+#ifndef B3_DIRECT_CALLS
+#define B3_DIRECT_CALLS 1
+#endif
+template <std::size_t N>
+struct plan_str {   // a plan as a template argument ("PGIF:V")
+    char s[N]{};
+    constexpr plan_str(const char (&v)[N]) { for (std::size_t i = 0; i < N; ++i) s[i] = v[i]; }
+};
+constexpr std::uint64_t plan_digit(char c) {
+    return c == 'P' || c == 'G' ? 1u : c == 'I' ? 2u : c == 'F' ? 3u : c == 'Q' ? 4u : c == ':' ? 5u : c == 'V' ? 6u : 7u;
+}
+// The exact code of a plan string (G counts as P: the mask says which); 0: not codable (over 21 classes, or a class the
+// direct calls do not take), so never equal to any row's
+constexpr std::uint64_t plan_code(const char* p) {
+    std::uint64_t v = 0;
+    std::size_t n = 0;
+    for (; p[n]; ++n) {
+        if (n >= 21 || plan_digit(p[n]) == 7u) return 0;
+        v = v * 8u + plan_digit(p[n]);
+    }
+    return v;
+}
+constexpr std::uint32_t plan_gmask(const char* p) {
+    std::uint32_t m = 0;
+    for (std::uint32_t i = 0; p[i] && p[i] != ':' && i < 32; ++i)
+        if (p[i] == 'G') m |= 1u << i;
+    return m;
+}
+namespace detail {
+template <char C> struct canon_of { using type = std::uint64_t; };   // ('?': never called -- its plan code is 0)
+template <> struct canon_of<'V'> { using type = void; };
+template <> struct canon_of<'P'> { using type = const void*; };
+template <> struct canon_of<'G'> { using type = const void*; };
+template <> struct canon_of<'I'> { using type = std::uint64_t; };
+template <> struct canon_of<'F'> { using type = float; };
+template <> struct canon_of<'Q'> { using type = u_long128; };
+template <char C> using canon_t = typename canon_of<C>::type;
+template <plan_str S>
+constexpr std::size_t plan_colon() { std::size_t i = 0; while (S.s[i] != ':') ++i; return i; }
+template <plan_str S, std::size_t... I>
+auto canon_fn_of(std::index_sequence<I...>) -> canon_t<S.s[plan_colon<S>() + 1]> (*)(canon_t<S.s[I]>...);
+template <plan_str S> using canon_fn_t = decltype(canon_fn_of<S>(std::make_index_sequence<plan_colon<S>()>{}));
+
+// The caller side: a declared parameter's class (a reference is its object's address)
+template <class A>
+constexpr char arg_class() {
+    using D = bare<A>;
+    if constexpr (std::is_reference_v<A>) return 'P';
+    else if constexpr (std::is_pointer_v<D> && std::is_function_v<std::remove_pointer_t<D>>) return 'I';   // a code address
+    else if constexpr (is_float_like<D>) return 'F';
+    else if constexpr (std::is_same_v<D, u_long128>) return 'Q';
+    else if constexpr (is_gp<D>::value || std::is_pointer_v<D> || std::is_null_pointer_v<D>) return 'P';
+    else if constexpr (is_gfn<D>::value || std::is_enum_v<D> || std::is_integral_v<D> || std::is_same_v<D, double>) return 'I';
+    else if constexpr (is_value_struct<D>) {
+        if constexpr (sizeof(D) > 8) return 'P';
+        else if constexpr (sizeof(D) == 4) return abi::lone_float<D>::value == 1 ? 'F' : abi::lone_float<D>::value == 0 ? 'I' : '?';
+        else return 'I';
+    } else return '?';
+}
+template <class R>
+constexpr char ret_class() {
+    if constexpr (std::is_void_v<R>) return 'V';
+    else if constexpr (std::is_reference_v<R>) return 'P';
+    else if constexpr (returns_indirect<R>) return 'V';
+    else if constexpr (is_value_struct<bare<R>>) return '?';
+    else return arg_class<R>();
+}
+template <class R, class... A>
+constexpr auto plan_of() {
+    std::array<char, sizeof...(A) + 4> p{};
+    std::size_t i = 0;
+    if constexpr (returns_indirect<R>) p[i++] = 'P';
+    ((p[i++] = arg_class<A>()), ...);
+    p[i++] = ':';
+    p[i++] = ret_class<R>();
+    return p;
+}
+template <class R, class... A>
+inline constexpr auto kPlanOf = plan_of<R, A...>();
+template <class R, class... A>
+inline constexpr std::uint64_t kPlanCode = plan_code(kPlanOf<R, A...>.data());
+
+// one argument in its canonical form (the caller's view; the class is arg_class<A>)
+template <class A, class V>
+inline auto to_canon(V& v) {
+    using D = bare<A>;
+    if constexpr (std::is_reference_v<A>) return static_cast<const void*>(&v);
+    else if constexpr (std::is_pointer_v<D> && std::is_function_v<std::remove_pointer_t<D>>)
+        return image_of(static_cast<std::uint32_t>(code_address(static_cast<D>(v))));
+    else if constexpr (is_float_like<D>) return std::bit_cast<float>(static_cast<std::uint32_t>(image_of(static_cast<const D&>(v))));
+    else if constexpr (std::is_same_v<D, u_long128>) return static_cast<const u_long128&>(v);
+    else if constexpr (is_gp<D>::value) return static_cast<const void*>(v.raw ? host_pointer(v.raw, 1) : nullptr);
+    else if constexpr (std::is_pointer_v<D>) return static_cast<const void*>(v);
+    else if constexpr (std::is_null_pointer_v<D>) return static_cast<const void*>(nullptr);
+    else if constexpr (is_value_struct<D> && sizeof(D) > 8) return static_cast<const void*>(&v);
+    else if constexpr (is_value_struct<D> && sizeof(D) == 4 && abi::lone_float<D>::value == 1)
+        return std::bit_cast<float>(static_cast<const D&>(v));
+    else return image_of(static_cast<const D&>(v));
+}
+// whether the ABI path's stub_arg would bounce argument v through a ptr_arg window (a pointer or reference to memory
+// outside the guest windows; not a registered host function: that is its code address)
+template <class A, class V>
+inline bool would_bounce(const V& v) {
+    using D = bare<A>;
+    if constexpr (std::is_reference_v<A>) return !in_guest_window(&v, 1);
+    else if constexpr (std::is_pointer_v<D> && !std::is_function_v<std::remove_pointer_t<D>>) {
+        if (v == nullptr || in_guest_window(v, 1)) return false;
+        const auto* h = static_cast<const std::uint8_t*>(static_cast<const void*>(v));
+        if (const StackRange st = thread_stack(); st.hi && h >= st.lo && h < st.hi) return true;   // (a local: no function)
+        const auto& m = code_registry();
+        return m.empty() || m.find(static_cast<const void*>(v)) == m.end();
+    } else return false;
+}
+// perfA (dev, B3_BOUNCE_STATS): the ABI path's calls per guest callee, and how many of them opened windows (host.cpp
+// prints them at exit, by address: two builds' tables must be equal -- the window / direct choice is the generator's)
+// (perf, why: with the caller's plan -- its exact code and string -- host.cpp says why the call was not direct: no row,
+// no direct entry, a plan mismatch, a hook, a watch / oracle / counting, a G slot or gp argument)
+void note_abi_call(gaddr callee, bool windows, std::uint64_t plan, const char* plan_s);
+void note_direct_call(gaddr callee);   // (perf: every direct call counted, in a -DB3_ABI_WHY build only)
+// whether argument v may go direct: a guest pointer (gp) must have a host address; a G slot must hold a guest address
+template <class A, class V>
+inline bool canon_ok(const V& v, bool g) {
+    using D = bare<A>;
+    if constexpr (std::is_reference_v<A>) return !g || in_guest_window(&v, 1);
+    else if constexpr (is_gp<D>::value) return v.raw == 0 || host_pointer(v.raw, 1) != nullptr;
+    else if constexpr (std::is_pointer_v<D> && !std::is_function_v<std::remove_pointer_t<D>>)
+        return !g || v == nullptr || in_guest_window(v, 1);
+    else if constexpr (is_value_struct<D> && sizeof(D) > 8) return !g;   // a struct copy: a host address always
+    else return true;
+}
+// the result from its canonical form
+template <class R, class C>
+inline R from_canon(C c) {
+    using D = bare<R>;
+    if constexpr (std::is_reference_v<R>) return *static_cast<D*>(const_cast<void*>(c));
+    else if constexpr (is_gp<D>::value) return D::from_raw(c ? guest_address(c) : 0);
+    else if constexpr (std::is_pointer_v<D>) return static_cast<D>(const_cast<void*>(c));
+    else if constexpr (std::is_same_v<D, u_long128>) return c;
+    else if constexpr (is_float_like<D>) return from_image<D>(std::bit_cast<std::uint32_t>(c));
+    else return from_image<D>(c);
+}
+// LazyIncoming's fill for one call: the registers these arguments occupy, as put() writes them (stack slots aside)
+template <class R, class... A>
+inline void fill_incoming(CallArgs& a, const void* args) {
+    // (a reference is its object's address, as stub_arg passes it: a pointer in the plan, never the struct by value)
+    using P = Plan<returns_indirect<R>, ret_size<R>(), std::conditional_t<std::is_reference_v<A>, const void*, bare<A>>...>;
+    constexpr const auto& L = P::layout;
+    const auto& t = *static_cast<const std::tuple<const std::remove_reference_t<A>&...>*>(args);
+    if constexpr (returns_indirect<R>) a.gpr[0] = gpr64(0);
+    [&]<std::size_t... I>(std::index_sequence<I...>) {
+        ([&] {
+            const Slot& s = L.slots[I];
+            using AT = std::tuple_element_t<I, std::tuple<A...>>;
+            using D = bare<AT>;
+            const auto& v = std::get<I>(t);
+            if (s.where == Where::Stack) return;
+            if constexpr (std::is_same_v<D, u_long128>) { a.gpr[s.index] = v; return; }
+            else {
+                std::uint64_t img = 0;
+                if constexpr (std::is_reference_v<AT>) { gaddr g = 0; try_guest_address(&v, g); img = sext32(g); }
+                else if constexpr (std::is_pointer_v<D> && !std::is_function_v<std::remove_pointer_t<D>>) {
+                    gaddr g = 0; try_guest_address(v, g); img = sext32(g);
+                } else if constexpr (std::is_pointer_v<D>) img = image_of(static_cast<std::uint32_t>(code_address(v)));
+                else if constexpr (is_value_struct<D> && sizeof(D) > 8) img = 0;
+                else img = image_of(v);
+                if (s.where == Where::Gpr) a.gpr[s.index] = gpr64(img);
+                else a.fpr[s.index] = static_cast<std::uint32_t>(img);
+            }
+        }(), ...);
+    }(std::index_sequence_for<A...>{});
+}
+struct DirectScope {   // the native chain and the lazy incoming registers of one direct call
+    native_chain::Scope chain;
+    LazyIncoming lazy;
+    const CallArgs* saved;
+    const LazyIncoming* saved_lazy;
+    DirectScope(gaddr a, void (*fill)(CallArgs&, const void*), const void* args)
+        : chain(a), lazy{fill, args, t_incoming, t_lazy}, saved(t_incoming), saved_lazy(t_lazy) {
+        t_incoming = nullptr;
+        t_lazy = &lazy;
+    }
+    ~DirectScope() { t_incoming = saved; t_lazy = saved_lazy; }
+    DirectScope(const DirectScope&) = delete;
+    DirectScope& operator=(const DirectScope&) = delete;
+};
+// the run-time switch (B3_DIRECT, B3_DIRECT_MIX: host.cpp reads them once)
+struct DirectMode { bool on = true; std::uint32_t mix = 0; gaddr lo = 0, hi = 0; };   // (lo / hi: B3_DIRECT_RANGE)
+DirectMode& direct_mode();
+// perf (item 3): the switch's usual state in one inline byte, so the gate makes no out-of-line call (direct_mode(): a
+// function-local static behind a guard, at every call): 1 = on, no B3_DIRECT_RANGE / B3_DIRECT_MIX (a normal run);
+// 2 = anything else (direct_mode() decides); 0 = not read yet. direct_mode() sets it when it first reads the
+// environment (set_native_overrides calls it, before any game code). The checks are pure: their order is free.
+inline std::uint8_t g_direct_plain = 0;
+inline bool direct_allowed(gaddr a) {
+    if (g_count_nested) return false;
+    if (g_watch_hook != nullptr && a >= kWatchLo && a < kWatchHi && watch_bit(a) && !self_watched(a)) return false;
+    if (oracle_wants(a)) return false;
+    if (g_direct_plain == 1) [[likely]] return true;
+    const DirectMode& m = direct_mode();
+    if (!m.on) return false;
+    if (m.hi != 0 && (a < m.lo || a >= m.hi)) return false;   // B3_DIRECT_RANGE=<lo>-<hi>: direct only there (bisecting)
+    if (m.mix != 0) {   // a fixed pseudo-random half of the addresses through the ABI
+        std::uint32_t h = (a >> 2) * 0x9E3779B1u ^ m.mix;
+        h ^= h >> 15; h *= 0x85EBCA6Bu; h ^= h >> 13;
+        if (h & 1u) return false;
+    }
+    return true;
+}
+}  // namespace detail
+// Rows with a direct entry check it against their plan at compile time (B3_NATIVE_ROW_D)
+template <plan_str S, class F>
+constexpr const void* direct_entry_checked(F* f) {
+    static_assert(std::is_same_v<F*, detail::canon_fn_t<S>>, "decomp2host: a direct entry's type is not its plan's");
+    return reinterpret_cast<const void*>(f);
+}
+
+template <class R, class... A>
+struct DirectCall {
+    static R call(gaddr addr, A... a) { return call_at<0>(addr, a...); }
+    // perf (fast path, 2026-12-19): a site with a constant address (guest_fn) keeps its whole decision -- the row, and
+    // whether this caller's plan may go direct (the plan, no hook, the gate) -- while the dispatch generation stands
+    // (host.h: every write it depends on changes it); only the arguments' checks run per call. The fast path is inlined
+    // into the call site; the ABI path (slow) and a decision's refresh stay out of line.
+    // discard (perf item 4): the caller declares the callee void, the row returns a value (its plan differs only there:
+    // a unit that ignores a result declares the function so): the direct entry is called with its own result type and the
+    // result dropped, as the ABI path drops v0 for a void caller. The row's result class digit (P 1, I 2, F 3, Q 4); 0: none.
+    struct Decision { const NativeOverride* n; bool direct; std::uint8_t discard = 0; };
+    template <gaddr Site, std::uint64_t Code> struct SiteDecision {
+        static inline std::atomic<std::uint32_t> gen{0};
+        static inline std::atomic<const NativeOverride*> row{nullptr};
+        static inline std::atomic<bool> direct{false};
+        static inline std::atomic<std::uint8_t> discard{0};
+    };
+    static Decision decide(gaddr addr, std::uint64_t code) {
+        const NativeOverride* n = native_override(addr);
+        if (!n || code == 0 || n->entry != n->generated || !detail::direct_allowed(addr)) return {n, false};
+        if (n->plan == code) return {n, true};
+        if constexpr (std::is_void_v<R>) {   // (code's last digit is V; the arguments and ':' must be the same)
+            const std::uint64_t d = n->plan % 8u;
+            if (n->plan / 8u == code / 8u && d >= 1u && d <= 4u) return {n, true, static_cast<std::uint8_t>(d)};
+        }
+        return {n, false};
+    }
+    template <gaddr Site, std::uint64_t Code>
+    [[gnu::noinline]] static Decision refresh(std::uint32_t g) {
+        using S = SiteDecision<Site, Code>;
+        const Decision d = decide(Site, Code);
+        S::row.store(d.n, std::memory_order_relaxed);
+        S::direct.store(d.direct, std::memory_order_relaxed);
+        S::discard.store(d.discard, std::memory_order_relaxed);
+        S::gen.store(g, std::memory_order_release);
+        return d;
+    }
+    template <gaddr Site, std::uint64_t Code>
+    [[gnu::always_inline]] static inline Decision site_decision() {
+        using S = SiteDecision<Site, Code>;
+        const std::uint32_t g = native_override_gen();
+        if (S::gen.load(std::memory_order_acquire) == g) [[likely]]
+            return {S::row.load(std::memory_order_relaxed), S::direct.load(std::memory_order_relaxed),
+                    S::discard.load(std::memory_order_relaxed)};
+        return refresh<Site, Code>(g);
+    }
+    // Site: the call's address when it is a constant (guest_fn): its decision kept per site
+    template <gaddr Site>
+    [[gnu::always_inline]] static inline R call_at(gaddr addr, A... a) {
+#if B3_DIRECT_CALLS
+        constexpr std::uint64_t kCode = detail::kPlanCode<R, A...>;
+        if constexpr (kCode != 0) {
+            Decision d;
+            if constexpr (Site != 0) d = site_decision<Site, kCode>();
+            else d = decide(addr, kCode);
+            if (d.direct) [[likely]] {
+                const NativeOverride* n = d.n;
+                constexpr std::uint32_t h = detail::returns_indirect<R> ? 1u : 0u;
+                bool ok = true;
+                [&]<std::size_t... I>(std::index_sequence<I...>) {
+                    ((ok = ok && detail::canon_ok<A>(a, ((n->gmask >> (I + h)) & 1u) != 0)), ...);
+                }(std::index_sequence_for<A...>{});
+                if (ok) {
+                    if constexpr (std::is_void_v<R>)
+                        if (d.discard != 0) [[unlikely]] return invoke_discard(n, addr, d.discard, a...);
+                    return invoke(n, addr, a...);
+                }
+            }
+        }
+#endif
+        return slow<Site>(addr, a...);
+    }
+    // perf (item 4): a void caller's call of a direct entry that returns a value (Decision::discard): the entry called
+    // through its own type, the result dropped; otherwise as invoke's void form (out of line: rare per site)
+    template <class Rt>
+    static void call_discard(const NativeOverride* n, gaddr addr, A&... a) {
+        bool host = false;
+        [&]<std::size_t... I>(std::index_sequence<I...>) { ((host = host || detail::would_bounce<A>(a)), ...); }(std::index_sequence_for<A...>{});
+        struct WindowCall {
+            bool on;
+            explicit WindowCall(bool h) : on(h) { if (on) ++detail::t_window_calls; }
+            ~WindowCall() { if (on) --detail::t_window_calls; }
+        } window_call(host);
+#ifdef B3_ABI_WHY
+        detail::note_direct_call(addr);
+#endif
+        const std::tuple<const std::remove_reference_t<A>&...> args(a...);
+        using Fd = Rt (*)(detail::canon_t<detail::arg_class<A>()>...);
+        const Fd f = reinterpret_cast<Fd>(const_cast<void*>(n->direct));
+        {
+            detail::DirectScope scope(addr, &detail::fill_incoming<R, A...>, &args);
+            (void)f(detail::to_canon<A>(a)...);
+        }
+        if (n->cost != 0) b3host::add_cost(n->cost);
+    }
+    [[gnu::noinline]] static void invoke_discard(const NativeOverride* n, gaddr addr, std::uint8_t d, A&... a) {
+        switch (d) {
+        case 1: call_discard<detail::canon_t<'P'>>(n, addr, a...); return;
+        case 2: call_discard<detail::canon_t<'I'>>(n, addr, a...); return;
+        case 3: call_discard<detail::canon_t<'F'>>(n, addr, a...); return;
+        default: call_discard<detail::canon_t<'Q'>>(n, addr, a...); return;
+        }
+    }
+    // the ABI path (out of line: the fast path stays small at every site)
+    template <gaddr Site>
+    [[gnu::noinline]] static R slow(gaddr addr, A... a) {
+        if (detail::bounce_stats()) [[unlikely]] {
+            bool w = false;
+            [&]<std::size_t... I>(std::index_sequence<I...>) { ((w = w || detail::would_bounce<A>(a)), ...); }(std::index_sequence_for<A...>{});
+            detail::note_abi_call(addr, w, detail::kPlanCode<R, A...>, detail::kPlanOf<R, A...>.data());
+        }
+        auto args = detail::ordered_args<A...>(a...);
+        return detail::call_ordered<R, false, Site>(addr, args, std::index_sequence_for<A...>{});
+    }
+    // the callee's direct entry, typed from this side's classes: equal plans are the same C++ function type
+    using Ret = detail::canon_t<detail::ret_class<R>()>;
+    using F = std::conditional_t<detail::returns_indirect<R>, Ret (*)(const void*, detail::canon_t<detail::arg_class<A>()>...),
+                                 Ret (*)(detail::canon_t<detail::arg_class<A>()>...)>;
+    // The cost is added after the callee's scope ends (chain popped, incoming registers back to the caller's), as
+    // dispatch adds it after traced_entry / native_entry return: add_cost may deliver a VBlank (on_time) right there
+    [[gnu::always_inline]] static inline R invoke(const NativeOverride* n, gaddr addr, A&... a) {
+        // (would the ABI path have opened a window? then "windows open" from here until the cost is added)
+        bool host = false;
+        [&]<std::size_t... I>(std::index_sequence<I...>) { ((host = host || detail::would_bounce<A>(a)), ...); }(std::index_sequence_for<A...>{});
+        struct WindowCall {
+            bool on;
+            explicit WindowCall(bool h) : on(h) { if (on) ++detail::t_window_calls; }
+            ~WindowCall() { if (on) --detail::t_window_calls; }
+        } window_call(host);
+#ifdef B3_ABI_WHY
+        detail::note_direct_call(addr);
+#endif
+        const std::tuple<const std::remove_reference_t<A>&...> args(a...);
+        const F f = reinterpret_cast<F>(const_cast<void*>(n->direct));
+        if constexpr (detail::returns_indirect<R>) {
+            alignas(alignof(detail::bare<R>)) unsigned char buf[sizeof(detail::bare<R>)] = {};
+            {
+                detail::DirectScope scope(addr, &detail::fill_incoming<R, A...>, &args);
+                f(static_cast<const void*>(buf), detail::to_canon<A>(a)...);
+            }
+            if (n->cost != 0) b3host::add_cost(n->cost);
+            return std::bit_cast<detail::bare<R>>(buf);
+        } else if constexpr (std::is_void_v<R>) {
+            {
+                detail::DirectScope scope(addr, &detail::fill_incoming<R, A...>, &args);
+                f(detail::to_canon<A>(a)...);
+            }
+            if (n->cost != 0) b3host::add_cost(n->cost);
+        } else {
+            Ret c;
+            {
+                detail::DirectScope scope(addr, &detail::fill_incoming<R, A...>, &args);
+                c = f(detail::to_canon<A>(a)...);
+            }
+            if (n->cost != 0) b3host::add_cost(n->cost);
+            return detail::from_canon<R>(c);
+        }
+    }
+};
+
+// The direct entries' side (decomp2host's b3direct_ADDR): a P / G parameter arrives as a host pointer; hp gives it the
+// wrapper's gp<void> interface (cast<T>() to the definition's type), hptr the result back
+template <class T>
+struct hview {
+    T* p;
+    operator T*() const { return p; }
+    T* operator->() const { return p; }
+    template <class U = T> requires(!std::is_void_v<U>) U& operator*() const { return *p; }
+    T* get() const { return p; }
+    operator gp<T>() const { return gp<T>::from_raw(p ? guest_address(p) : 0); }
+};
+struct hp {
+    const void* p;
+    template <class T> hview<T> cast() const { return {static_cast<T*>(const_cast<void*>(p))}; }
+    operator const void*() const { return p; }
+};
+template <class T> inline const void* hptr(T* p) { return p; }
+template <class T> inline const void* hptr(gp<T> g) { return g.raw ? host_pointer(g.raw, 1) : nullptr; }
+inline const void* hptr(std::nullptr_t) { return nullptr; }
+
 // A guest function called under its C name (the decomp's `extern "C" R Name__...(...)` declarations): decomp2host
 // defines `#define Name (b3host::guest_fn<decltype(Name), 0xADDR>::call)` after the declaration, so every use calls
 // the guest function (or its native override) with the declared parameter types.
@@ -769,7 +1456,7 @@ template <class R = void, class... A>
 inline R call_guest_varargs(gaddr function, const A&... args);
 template <class R, class... A, gaddr Addr>
 struct guest_fn<R(A...), Addr> {
-    static R call(A... a) { (void)reg; return call_guest<R>(Addr, stub_arg<A>(a)...); }
+    static R call(A... a) { (void)reg; return DirectCall<R, A...>::template call_at<Addr>(Addr, a...); }   // perfA: direct when it can (perf: the site's row kept)
     static inline const bool reg = register_code(reinterpret_cast<const void*>(&call), Addr);   // native2
 };
 // gen1: a T18 open_array member passed to `...` (`snprintf(buf, n, fmt, t->field_17C)`, cbFormatAuthMessage 0x344E10)
@@ -786,13 +1473,15 @@ template <class X> inline X&& vararg_decay(X&& x) { return static_cast<X&&>(x); 
 template <class R, class... A, gaddr Addr>
 struct guest_fn<R(A..., ...), Addr> {
     template <class... V> requires(!detail::any_open_array<V...>) static R call(A... a, V... v) {
-        return call_guest_varargs<R>(Addr, stub_arg<A>(a)..., stub_arg<V>(v)...);
+        auto args = detail::ordered_args<A..., V...>(a..., v...);   // perfA: in order (detail::Ordered)
+        return detail::call_ordered<R, true>(Addr, args, std::index_sequence_for<A..., V...>{});
     }
     template <class... V> requires(detail::any_open_array<V...>) static R call(A... a, V&&... v) {
         return call_decayed(a..., detail::vararg_decay(static_cast<V&&>(v))...);
     }
     template <class... W> static R call_decayed(A... a, W... w) {
-        return call_guest_varargs<R>(Addr, stub_arg<A>(a)..., stub_arg<W>(w)...);
+        auto args = detail::ordered_args<A..., W...>(a..., w...);   // perfA: in order (detail::Ordered)
+        return detail::call_ordered<R, true>(Addr, args, std::index_sequence_for<A..., W...>{});
     }
 };
 // native -> a variadic original (the printf family): every argument gets the default promotions, so a float named
@@ -818,7 +1507,7 @@ struct gfn<R(A...)> {
     template <class S> requires(!std::is_same_v<gfn<S>, gfn>) explicit constexpr gfn(gfn<S> o) : raw(o.raw) {}
     explicit constexpr operator bool() const { return raw != 0; }
     // through call_guest: an enabled native override at the target runs directly, else the original (dispatch)
-    R operator()(A... args) const { return call_guest<R>(raw, stub_arg<A>(args)...); }
+    R operator()(A... args) const { return DirectCall<R, A...>::call(raw, args...); }   // perfA: direct when it can
     friend constexpr bool operator==(gfn a, gfn b) { return a.raw == b.raw; }
     friend constexpr bool operator==(gfn a, std::nullptr_t) { return a.raw == 0; }
     template <class I> requires std::is_integral_v<I>
@@ -848,6 +1537,15 @@ template <class R = void, class T, class... A>
 inline R vcall_this(T* self, std::uint32_t vptr_offset, std::uint32_t slot_offset, const A&... args) {
     const PtrArg<T> s(self);
     return call_guest<R>(vtable_entry(s.raw, vptr_offset, slot_offset), s, args...);
+}
+
+// perfA: a de-virtualised method's call with its declared parameter types (decomp2host T13): the slot's target, then
+// a direct call when it can (a host object's vptr read in place: no bounce copy needed to find the target)
+template <class R, class T, class... A>
+inline R vcall_direct(T* self, std::uint32_t vptr_offset, std::uint32_t slot_offset, A... args) {
+    std::uint32_t vt;
+    std::memcpy(&vt, reinterpret_cast<const std::uint8_t*>(self) + vptr_offset, 4);
+    return DirectCall<R, T*, A...>::call(load<std::uint32_t>(vt + slot_offset), self, args...);
 }
 
 // ---- original -> native (override thunks) ----

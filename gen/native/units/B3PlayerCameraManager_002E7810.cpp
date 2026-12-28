@@ -184,17 +184,18 @@ using namespace b3gen_B3PlayerCameraManager_002E7810;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002E7810(b3host::gp<void> self) { return self.cast<b3gen_B3PlayerCameraManager_002E7810::CB3PlayerCameraManager>()->Prepare(); }
+std::uint64_t b3direct_002E7810(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3PlayerCameraManager_002E7810::CB3PlayerCameraManager>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_v::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_this<decltype(vfunc_8())>(this, offsetof(b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_v, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
-inline auto b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_cam::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_this<decltype(vfunc_8())>(this, offsetof(b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_cam, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
-inline auto b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_cam::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_this<decltype(vfunc_10())>(this, offsetof(b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_cam, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
-inline auto b3gen_B3PlayerCameraManager_002E7810::CB3PlayerCameraManager::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_B3PlayerCameraManager_002E7810::CB3PlayerCameraManager, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_v::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_direct<decltype(vfunc_8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_v, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
+inline auto b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_cam::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_direct<decltype(vfunc_8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_cam, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
+inline auto b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_cam::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_direct<decltype(vfunc_10()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3PlayerCameraManager_002E7810::UnkStruct_E7810_cam, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
+inline auto b3gen_B3PlayerCameraManager_002E7810::CB3PlayerCameraManager::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3PlayerCameraManager_002E7810::CB3PlayerCameraManager, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCameraManager_002E7810[] = {
-    B3_NATIVE_ROW("Prepare__22CB3PlayerCameraManagerFv", 0x002E7810u, 912u, b3gen_002E7810, matched),
+    B3_NATIVE_ROW_D("Prepare__22CB3PlayerCameraManagerFv", 0x002E7810u, 912u, b3gen_002E7810, matched, b3direct_002E7810, "G:I"),
 };

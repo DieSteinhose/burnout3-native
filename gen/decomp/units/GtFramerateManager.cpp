@@ -67,5 +67,7 @@ using namespace b3gen_GtFramerateManager;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003767E0(b3host::gp<void> a0, float a1, float a2) { Construct__19CGtFramerateManagerFff(a0.cast<UnkStruct_003767E0>(), ps2f(a1), ps2f(a2)); }
 static const bool b3reg_0_003767E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003767E0 *, ps2f, ps2f) -> decltype(Construct__19CGtFramerateManagerFff(std::declval<UnkStruct_003767E0 *>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&Construct__19CGtFramerateManagerFff)), 0x003767E0u);   // native2: callback address
+void b3direct_003767E0(const void* a0_d, float a1, float a2) { b3host::hp a0{a0_d}; Construct__19CGtFramerateManagerFff(a0.cast<UnkStruct_003767E0>(), ps2f(a1), ps2f(a2)); }
 void b3gen_003767C0(b3host::gp<void> a0) { Prepare__19CGtFramerateManagerFv(a0.cast<UnkStruct_003767C0>()); }
 static const bool b3reg_0_003767C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003767C0 *) -> decltype(Prepare__19CGtFramerateManagerFv(std::declval<UnkStruct_003767C0 *>()))>(&Prepare__19CGtFramerateManagerFv)), 0x003767C0u);   // native2: callback address
+void b3direct_003767C0(const void* a0_d) { b3host::hp a0{a0_d}; Prepare__19CGtFramerateManagerFv(a0.cast<UnkStruct_003767C0>()); }

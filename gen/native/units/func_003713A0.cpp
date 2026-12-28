@@ -62,9 +62,10 @@ using namespace b3gen_func_003713A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003713A0(b3host::gp<void> ret, int a0, float a1, float a2, float a3, float a4, float a5, float a6) { *ret.cast<UnkStruct_003713A0>() = _CalculateUV__15CB3MenuImageUVsFffffffUi(a0, ps2f(a1), ps2f(a2), ps2f(a3), ps2f(a4), ps2f(a5), ps2f(a6)); }
 static const bool b3reg_0_003713A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, ps2f, ps2f, ps2f, ps2f, ps2f, ps2f) -> decltype(_CalculateUV__15CB3MenuImageUVsFffffffUi(std::declval<int>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&_CalculateUV__15CB3MenuImageUVsFffffffUi)), 0x003713A0u);   // native2: callback address
+void b3direct_003713A0(const void* ret_d, std::uint64_t a0_d, float a1, float a2, float a3, float a4, float a5, float a6) { b3host::hp ret{ret_d}; const int a0 = b3host::detail::from_image<int>(a0_d); *ret.cast<UnkStruct_003713A0>() = _CalculateUV__15CB3MenuImageUVsFffffffUi(a0, ps2f(a1), ps2f(a2), ps2f(a3), ps2f(a4), ps2f(a5), ps2f(a6)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003713A0[] = {
-    B3_NATIVE_ROW("_CalculateUV__15CB3MenuImageUVsFffffffUi", 0x003713A0u, 124u, b3gen_003713A0, matched),
+    B3_NATIVE_ROW_D("_CalculateUV__15CB3MenuImageUVsFffffffUi", 0x003713A0u, 124u, b3gen_003713A0, matched, b3direct_003713A0, "PIFFFFFF:V"),
 };

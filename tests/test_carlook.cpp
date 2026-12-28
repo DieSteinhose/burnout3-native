@@ -33,7 +33,7 @@ TEST(defaults_are_the_hard_coded_block) {
     for (const auto& p : carlook::params()) CHECK(d.*(p.field) == block.*(p.field));
     CHECK(carlook::defaults().haze == 0.0f);   // no uniform veil by default
     CHECK(carlook::defaults().colour_keep == 1.0f);   // the reflection never tints the paint by default
-    // the code block of the defaults parses back (the owner's file) to the same look
+    // the code block of the defaults parses back (the reference file) to the same look
     const std::string c = carlook::code_block(d);
     CHECK(c.find(".paint_gain = 1.2f") != std::string::npos && c.find("b3gfx::CarLook{") == 0);
 }

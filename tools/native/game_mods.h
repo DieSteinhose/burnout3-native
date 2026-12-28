@@ -11,8 +11,8 @@
 // 0x1632C0, run as a race is prepared), only in the races the GAMEPLAY options take (game_option_rules.h
 // game_options_stage: Single Event's one- and two-player stage records; World Tour, whose results and medals count, and
 // online, which must not desync, keep the game's 100 %), and cleared as soon as the game's current mode is no longer
-// such a stage (the stage released). A race with one keeps no game records (records_guard.h), does not count for the
-// profile (0x136F30) and its ghosts and best times go to their own folder (record_word: bits 32-34).
+// such a stage (the stage released). A race with one keeps no game records (records_router.h; before records1 it did not
+// count for the profile either, 0x136F30) and its ghosts and best times go to their own folder (record_word: bits 32-34).
 #ifndef B3NATIVE_GAME_MODS_H
 #define B3NATIVE_GAME_MODS_H
 
@@ -20,7 +20,7 @@
 #include "b3host/host.h"
 #include "hook_table.h"
 #include "game_option_rules.h"   // game_options_stage: the races the GAMEPLAY options take
-#include "records_guard.h"
+#include "records_router.h"   // records1
 
 #include <cstdint>
 #include <cstdio>
@@ -36,7 +36,6 @@ public:
     enum : std::uint32_t { kDeformShift = 1u, kDeformMask = 7u << 1 };
     static constexpr b3host::gaddr kDeformImpact = 0x003DB450u;      // CB3VehicleDeform::Impact(..., f12 the impact size, ...)
     static constexpr b3host::gaddr kRaceReset = 0x001632C0u;         // CB3TrafficSystem::ResetMemberVariables (a race's start)
-    static constexpr b3host::gaddr kProfileCounts = 0x00136F30u;     // whether the race counts for the profile
     // DEFORMATION's setting (0 the game's) -> the impact size's scale
     static float deform_scale(std::uint32_t deformation) {
         static const float kScale[5] = {1.0f, 0.0f, 0.5f, 1.5f, 2.0f};
@@ -46,21 +45,29 @@ public:
     // the mask now (native_play: the live settings' or a replay's)
     void set_mask(std::function<std::uint32_t()> f) { mask_ = std::move(f); }
     bool install(HookTable& hooks) {
-        for (const b3host::gaddr a : {kDeformImpact, kRaceReset, kRecordsUpdate, kProfileCounts})
+        for (const b3host::gaddr a : {kDeformImpact, kRaceReset})
             if (!hooks.has_row(a)) {
                 std::fprintf(stderr, "game_mods: %08X is not native: DEFORMATION left as the game's\n", a);
                 return false;
             }
         const std::vector<Hook> set = {{kDeformImpact, HookLayer::kPort, &deform_impact, &deform_impact_},
-                                       {kRaceReset, HookLayer::kPort, &race_reset, &race_reset_},
-                                       {kRecordsUpdate, HookLayer::kPort, &records, &records_},
-                                       {kProfileCounts, HookLayer::kPort, &profile_counts, &profile_counts_}};
+                                       {kRaceReset, HookLayer::kPort, &race_reset, &race_reset_}};
         std::string error;
         if (!hooks.install("port:game_mods", set, &error)) {
             std::fprintf(stderr, "game_mods: %s\n", error.c_str());
             return false;
         }
         instance() = this;
+        // records1 (records_router.h): a race with DEFORMATION keeps its records apart (extrascount: counted)
+        RecordsRule rule;
+        rule.name = "game_mods";
+        rule.apart = [this] { return deformation_now() != 0 && !extras_count(); };
+        rule.kept = [](std::uint64_t kinds, const b3host::CallResult&) {
+            std::printf("game_mods: a race with DEFORMATION: the record kinds %llu not written\n", static_cast<unsigned long long>(kinds));
+            std::fflush(stdout);
+        };
+        rule.held_old = rule.apart;
+        RecordsRouter::get().add(std::move(rule));
         return true;
     }
     // The race's DEFORMATION (0 the game's), latched at its start; 0 once its stage is released
@@ -103,20 +110,6 @@ private:
             std::fflush(stdout);
         }
     }
-    // CB3Records::Update: no record kinds in a race with DEFORMATION
-    static void records(const b3host::CallArgs& a, b3host::CallResult& r) {
-        GameMods* p = instance();
-        if (p->deformation_now() == 0 || extras_count()) { p->records_(a, r); return; }   // (extrascount: counted)
-        const std::uint64_t kinds = records_without_kinds(p->records_, a, r);
-        std::printf("game_mods: a race with DEFORMATION: the record kinds %llu not written\n", static_cast<unsigned long long>(kinds));
-        std::fflush(stdout);
-    }
-    // 0x136F30: a race with DEFORMATION does not count for the profile
-    static void profile_counts(const b3host::CallArgs& a, b3host::CallResult& r) {
-        GameMods* p = instance();
-        p->profile_counts_(a, r);
-        if (p->deformation_now() != 0 && !extras_count()) r.v0 = u_long128{};   // (extrascount: counted)
-    }
     // CB3VehicleDeform::Impact: the impact size (f12) times the race's DEFORMATION scale
     static void deform_impact(const b3host::CallArgs& a, b3host::CallResult& r) {
         GameMods* p = instance();
@@ -133,7 +126,7 @@ private:
         }
         p->deform_impact_(b, r);
     }
-    Entry deform_impact_ = nullptr, race_reset_ = nullptr, records_ = nullptr, profile_counts_ = nullptr;
+    Entry deform_impact_ = nullptr, race_reset_ = nullptr;
     std::uint64_t scaled_ = 0;
     std::uint32_t race_deform_ = 0;
     std::function<std::uint32_t()> mask_;

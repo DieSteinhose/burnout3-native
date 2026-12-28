@@ -15,6 +15,14 @@ struct AudioSink {
     // spu2thread: the frames pushed from here on are this VBlank's own (with the SPU2 mixer's thread a VBlank's pushes
     // may start with the previous VBlank's frames; FAST LOADING's quiet test reads this VBlank's alone)
     virtual void vblank_frames() {}
+    // sndthread (audit §2.1, 2026-12-17): the mixer's thread pushes this sink's frames itself, one VBlank's at a time, as
+    // soon as they are mixed (platform_rwa.cpp). Only a sink that plays to a live device and records nothing says yes;
+    // offscreen runs, recordings and the golden keep the VBlank hook's push on the game thread.
+    virtual bool thread_push() const { return false; }
+    // the per-VBlank state a push applies (taken at the VBlank's hook on the game thread; the frames may arrive later,
+    // on the mixer's thread) and the push that applies it
+    virtual std::uint32_t vblank_state() const { return 0; }
+    virtual void push_state(const std::int16_t* lr, std::size_t frames, std::uint32_t /*state*/) { push(lr, frames); }
 };
 }  // namespace b3audio
 #endif

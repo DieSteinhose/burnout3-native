@@ -71,9 +71,10 @@ using namespace b3gen_B3SoundTrafficPass_00278750;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00278750(b3host::gp<void> self, int a0, int a1) { return self.cast<b3gen_B3SoundTrafficPass_00278750::CB3SoundTrafficPass>()->Prepare(static_cast<ETrafficVehicleCategories>(a0), a1); }
+std::uint64_t b3direct_00278750(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3SoundTrafficPass_00278750::CB3SoundTrafficPass>()->Prepare(static_cast<ETrafficVehicleCategories>(a0), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTrafficPass_00278750::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
-inline auto b3gen_B3SoundTrafficPass_00278750::CGtSoundVirtualVoice::IsPlaying() -> decltype(IsPlaying()) { return b3host::call_guest<decltype(IsPlaying())>(0x00387980u, b3host::ptr_arg(this)); }   // IsPlaying__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundTrafficPass_00278750::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundTrafficPass_00278750::CGtSoundVirtualVoice::IsPlaying() -> decltype(IsPlaying()) { return b3host::guest_fn<decltype(IsPlaying())(decltype(this)), 0x00387980u>::call(this); }   // IsPlaying__20CGtSoundVirtualVoiceFv

@@ -195,7 +195,7 @@ static inline unsigned int func_001BB6E0_inl3(CGtQuat q)
     if (q.mRot.Z() < 0.0f) luResult |= 0x1000;
     if (q.mRot.W() < 0.0f) luResult |= 0x2000;
     CGtV3d lAxis;
-    lAxis.Set(lAbs.X(), lAbs.Y(), lAbs.Z());
+    b3host::Seq{lAxis, lAbs.Z(), lAbs.Y(), lAbs.X()}([&](auto&& b3o0_o, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
     ps2f lrLength = lAxis.GetLength();
     ps2f lrRowAngle;
     ps2f lrColAngle;
@@ -335,15 +335,16 @@ using namespace b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BB6E0(b3host::gp<void> a0) { GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv(a0.cast<UnkStruct_001BB6E0_self>()); }
 static const bool b3reg_0_001BB6E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001BB6E0_self *) -> decltype(GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv(std::declval<UnkStruct_001BB6E0_self *>()))>(&GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv)), 0x001BB6E0u);   // native2: callback address
+void b3direct_001BB6E0(const void* a0_d) { b3host::hp a0{a0_d}; GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv(a0.cast<UnkStruct_001BB6E0_self>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv::UnkStruct_001BB6E0_vt::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_this<decltype(vfunc_9C())>(this, offsetof(b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv::UnkStruct_001BB6E0_vt, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
-inline auto b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv::UnkStruct_001BB6E0_vt::vfunc_C8() -> decltype(vfunc_C8()) { return b3host::vcall_this<decltype(vfunc_C8())>(this, offsetof(b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv::UnkStruct_001BB6E0_vt, b3_vptr), 0xC8u); }   // T13 virtual, slot 0xC8
+inline auto b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv::UnkStruct_001BB6E0_vt::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_direct<decltype(vfunc_9C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv::UnkStruct_001BB6E0_vt, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
+inline auto b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv::UnkStruct_001BB6E0_vt::vfunc_C8() -> decltype(vfunc_C8()) { return b3host::vcall_direct<decltype(vfunc_C8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv::UnkStruct_001BB6E0_vt, b3_vptr), 0xC8u); }   // T13 virtual, slot 0xC8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv[] = {
-    B3_NATIVE_ROW("GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv", 0x001BB6E0u, 6460u, b3gen_001BB6E0, nonmatching),
+    B3_NATIVE_ROW_D("GetCrashingDrivingControls__19CB3PlayerCarPhysicsFv", 0x001BB6E0u, 6460u, b3gen_001BB6E0, nonmatching, b3direct_001BB6E0, "G:V"),
 };

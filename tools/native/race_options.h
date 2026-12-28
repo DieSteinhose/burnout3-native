@@ -48,7 +48,8 @@
 //       records: with any gameplay option not the game's, the post-race records call (0x3D1090, CB3Records 0x01EA7810,
 //         from 0x42F0F0 only) is made with no record kinds (a1: it then writes none; the results page's last-update
 //         type / track set as a race without a record leaves them, so no RECORD tag shows), and the
-//         profile's "this race counts" test (0x136F30: totals, unlocks, the signature takedowns) answers no.
+//         profile's "this race counts" test (0x136F30: totals, unlocks, the signature takedowns) answered no before
+//         records1 (records_router.h: the race counts now; a replay from before plays with the old answer).
 // The values belong to the host, never saved; the replay holds the pads that set them (and "race_options" for the log).
 // B3NATIVE_RACE_OPTS=0 leaves the page and the race as retail.
 #ifndef B3NATIVE_RACE_OPTIONS_H
@@ -59,12 +60,13 @@
 #include "hook_table.h"
 #include "race_choice.h"
 #include "race_time.h"       // race_time_name (a conditions value no longer offered, logged)
-#include "records_guard.h"   // the records call without kinds (shared with elim1)
+#include "records_router.h"  // records1: the records update and the profile's count, one router for every feature
 
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cmath>
 #include <cstring>
 #include <functional>
 #include <string>
@@ -107,6 +109,22 @@ public:
     // mixedfix: RIVALS' CARS Mixed as 1.4.0 drew it (false: a replay recorded before mixedfix, native_play from its header;
     // the classes with an unlocked car, one draw per slot) or as now (true, the default)
     void set_mixed_v2(bool on) { mixed_v2_ = on; }
+    // chooserivals: RIVALS' CARS Chosen -- rival slot i's (1..) choice: its car's index in the game's race vehicle list
+    // (GetRaceVehicleGtID 0..66, the showroom's order) + 1 in the low byte (0: Random, the game's pick), its paint + 1 in the
+    // next (0: the game's colour). From PC SETTINGS > CAR > RIVALS (b3r_rival_choice), or a replay's header (as recorded)
+    void set_rival_choice(std::function<int(int)> f) { rival_choice_ = std::move(f); }
+    // wtcolours: told at each SINGLE EVENT stage the race car slots whose paint RIVALS' CARS Chosen set (bit n: slot n;
+    // 0 none), for the renderer (RIVAL EXTRA PAINTS keeps them)
+    void set_chosen_paints(std::function<void(unsigned)> f) { chosen_paints_ = std::move(f); }
+    // mixedtraffic: TRAFFIC IN MIXED -- `on`: the extra (RIVALS' CARS Mixed draws the TRAFFIC / TRAFFIC SPECIAL series, classes
+    // 7 / 8, too); `pick(cls, random)`: a traffic vehicle of that series (the game's next random number picks it), its GtID
+    // (0: none to race: the slot takes a race class)
+    void set_mixed_traffic(std::function<bool()> on, std::function<std::uint64_t(int, std::uint32_t)> pick) {
+        mixed_traffic_on_ = std::move(on);
+        mixed_traffic_pick_ = std::move(pick);
+    }
+    // mixedtraffic: this stage's Mixed put a traffic vehicle among the rivals (records kept apart: kMixedTrafficRecordBit)
+    bool mixed_traffic_racing() const { return mixed_traffic_racing_; }
     // extreme5: TRAFFIC Extreme's multiplier in this run (race_traffic_scale's 5; native_play: a replay recorded before
     // extreme5 plays it as 3)
     void set_extreme_scale(float s) { extreme_scale_ = s; }
@@ -140,6 +158,8 @@ public:
     // the race side's counts (logs and checks)
     struct Counts {
         std::uint64_t laps_given = 0, traffic_scaled = 0, records_skipped = 0, profile_skipped = 0;
+        std::uint64_t bumper_refused = 0;   // bumper: spawns refused by the guard (RaceOptions::generate)
+        std::uint64_t bumper_stopped = 0;   // bumper: spawns refused near the physics limits (the hard stop)
         std::uint64_t rows_rehidden = 0;   // optpages: a short page's blank rows put off the screen again after an Update
         int laps = 0, track_laps = 0;   // the last given, and the stage's own
     };
@@ -161,12 +181,15 @@ private:
     Entry component_update_ = nullptr;
     void blank_rows();
     static void stage_laps(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void valve_rates(const b3host::CallArgs& a, b3host::CallResult& r, Entry next);
-    static void prepare_times(const b3host::CallArgs& a, b3host::CallResult& r) { valve_rates(a, r, instance()->prepare_times_); }
-    static void update_generation(const b3host::CallArgs& a, b3host::CallResult& r) { valve_rates(a, r, instance()->update_generation_); }
-    static void fill_lane(const b3host::CallArgs& a, b3host::CallResult& r) { valve_rates(a, r, instance()->fill_lane_); }
-    static void records(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void profile_counts(const b3host::CallArgs& a, b3host::CallResult& r);
+    enum class ValveCall { kTimes, kGeneration, kFill };
+    static void valve_rates(const b3host::CallArgs& a, b3host::CallResult& r, Entry next, ValveCall call);
+    static void prepare_times(const b3host::CallArgs& a, b3host::CallResult& r) { valve_rates(a, r, instance()->prepare_times_, ValveCall::kTimes); }
+    static void update_generation(const b3host::CallArgs& a, b3host::CallResult& r) { valve_rates(a, r, instance()->update_generation_, ValveCall::kGeneration); }
+    static void fill_lane(const b3host::CallArgs& a, b3host::CallResult& r) { valve_rates(a, r, instance()->fill_lane_, ValveCall::kFill); }
+    static void generate(const b3host::CallArgs& a, b3host::CallResult& r);   // bumper: the spawn guard
+    static void trailer_update(const b3host::CallArgs& a, b3host::CallResult& r);   // trafficlist
+    static void trailer_init(const b3host::CallArgs& a, b3host::CallResult& r);
+    static void trailer_once(const b3host::CallArgs& a, b3host::CallResult& r, Entry next);
     static void score_update(const b3host::CallArgs& a, b3host::CallResult& r);
     static void stage_cars(const b3host::CallArgs& a, b3host::CallResult& r);
     // options3: START, RIVAL STYLE, BURNOUT POINTS, TIME LIMIT
@@ -187,6 +210,10 @@ public:
     // untouched, so the player's explicit choice wins. With RIVALS' CARS at the game's value no such call is made, and
     // SELECT CAR's own pick is the other wrapper's to shape.
     static bool explicit_rival_pick() { return picking_rivals(); }
+    // customrivals (extra_cars.h draw_rivals): RIVALS' CARS "Same as yours" made this race's pick (stage_cars' test), and
+    // the game's next random number
+    static bool rivals_same_as_yours();
+    static std::uint32_t next_game_random() { return game_random(); }
 private:
     static bool& picking_rivals() { static bool b = false; return b; }
     bool region_ok();
@@ -196,7 +223,11 @@ private:
     std::uint64_t page_track() const;
 
     Entry component_prepare_ = nullptr, page_change_ = nullptr, page_reset_ = nullptr, stage_laps_ = nullptr;
-    Entry prepare_times_ = nullptr, update_generation_ = nullptr, fill_lane_ = nullptr, records_ = nullptr, profile_counts_ = nullptr;
+    Entry prepare_times_ = nullptr, update_generation_ = nullptr, fill_lane_ = nullptr, generate_ = nullptr;
+    Entry trailer_update_ = nullptr, trailer_init_ = nullptr;   // trafficlist
+    bool in_generation_ = false;   // bumper: inside UpdateGeneration (its spawns: the guard's)
+    std::uint64_t sweep_at_ = ~0ull;   // bumper: the VBlank sweep_peak_ was read at (the hard stop)
+    int sweep_peak_ = 0;
     Entry score_update_ = nullptr, stage_cars_ = nullptr;
     Entry rolling_start_ = nullptr, ai_mode_ = nullptr, rr_score_flags_ = nullptr, rr_world_prepared_ = nullptr,
           hud_prepare_ = nullptr, in_championship_ = nullptr, traffic_reset_ = nullptr;
@@ -208,6 +239,11 @@ private:
     int test_finish_ = 0, test_ticks_[2] = {};   // (gh40: [1] split screen's player 2, B3_TEST_FINISH_P2)
     std::function<int()> wt_traffic_;
     bool mixed_v2_ = true;   // mixedfix
+    std::function<int(int)> rival_choice_;   // chooserivals
+    std::function<void(unsigned)> chosen_paints_;   // wtcolours
+    std::function<bool()> mixed_traffic_on_;   // mixedtraffic
+    std::function<std::uint64_t(int, std::uint32_t)> mixed_traffic_pick_;
+    bool mixed_traffic_racing_ = false;
     float extreme_scale_ = race_traffic_scale(5);
     std::function<bool()> setting_night_, time_row_query_, eliminator_query_, weather_row_query_, setting_rain_;
     std::function<int()> rivals_max_;
@@ -255,6 +291,25 @@ constexpr b3host::gaddr kMenuChoices = 0x01E900B0u;     // +4 the game type (1 S
 constexpr b3host::gaddr kCurrentMode = 0x0051BA88u, kOnePlayerStage = kRaceOnePlayerStage;
 constexpr b3host::gaddr kStageLaps = 0x00134930u;       // CB3OnePlayerStage's lap count (vtable +0x20)
 constexpr b3host::gaddr kPrepareTimes = 0x00268270u, kUpdateGeneration = 0x00267800u, kFillLane = 0x00266AE0u;
+// bumper: CB3TrafficSystem::Generate 0x164A50 (this the traffic system, a1 the category, t1 the lane, f12 its param
+// position: segment + fraction); the lanes' params (CB3TrafficParam, 80 bytes, the pool at 0x00551910 = 0x00527440 +
+// 0x2A4D0) in a list sorted by position (+0x30 float, +0x44 the next's index, +0x45 the previous's; 0xFF none), each
+// segment's first at or after it in the byte table at *0x0055D7DC + the lane's +0x4 (u16) + the segment; a lane's +0x0
+// its segments' end distances (+0x4: 8-byte entries, the float first) [C B3TrafficParam_00161590.cpp Insert]
+constexpr b3host::gaddr kGenerate = 0x00164A50u, kTrafficParams = 0x00551910u, kParamTable = 0x0055D7DCu;
+constexpr float kBumperGap = 10.0f;      // bumper: no spawn within this of a car in its lane (metres, along the lane)
+constexpr float kBumperFillGap = 8.5f;   // bumper: the fill's average spacing at least this (a car and a small gap)
+// bumper (review): the hard stop's limits (CB3PhysicsManager 0x0055EF70: +0x1CB70 the bodies, of 1224; +0x1CB74 the
+// interval ends, +0xE5F0 their sorted array {float x, short body, u8 min end}: the sweep's open intervals, of 256)
+constexpr b3host::gaddr kPhysManager = 0x0055EF70u;
+constexpr int kBumperBodyStop = 1100, kBumperSweepStop = 230;
+// trafficlist: each race car's list of the traffic near it, CB3TrafficSystem +0x35C24 (u8 indices, 0xFE a car) with its count
+// +0x36350 (a u8 a car): Draw, the shadows and the camera take the traffic from it. CB3TrafficVehicle::Update lists every
+// vehicle once; a trailer's position (UpdateTrailerPosition 0x172070, InitaliseTrailerPosition 0x172860) lists it a second
+// time [C both], so 254 vehicles and a few trucks pass 255 and the count starts again at 0
+constexpr b3host::gaddr kTrailerUpdate = 0x00172070u, kTrailerInit = 0x00172860u;
+constexpr b3host::gaddr kTrafficList = 0x00527440u + 0x35C24u, kTrafficListCount = 0x00527440u + 0x36350u;
+constexpr unsigned kTrafficListCars = 6, kTrafficListStride = 0xFEu;
 constexpr b3host::gaddr kRecords = 0x003D1090u, kProfileCounts = 0x00136F30u;
 constexpr b3host::gaddr kRequestOnePlayer = 0x0030C2C0u;   // CB3MenuChoices::RequestOnePlayerGameMode(this, p0)
 // options3 [C the decomp]:
@@ -295,7 +350,7 @@ constexpr b3host::gaddr kPickRivals = 0x0030B9D0u;
 // mixedfix (1.4.1, a player's report: "mostly the car you select"): the classes were only those with an unlocked car,
 // and a new profile has three Compacts alone, so every rival was one of them (the player's own car up to twice: the
 // game's picker takes a car at most 3 times counting the player's slot); and each slot drew its class on its own, so
-// classes repeated. Now (the owner's choice) each rival takes a different class, drawn without replacement from Compact
+// classes repeated. Now (the decision) each rival takes a different class, drawn without replacement from Compact
 // .. Super and Heavyweights once one is unlocked (race_choice.h mixed_rival_pool / mixed_rival_draw; the unlock test as
 // func_0030B6E0's first pass: GetRaceVehicleGtID over its 0x43 entries, DoesVehicleExist on D_005186A0, GetClassFromID,
 // IsCarUnlocked on the profile D_0051BF9C); never class 5 (its two special cars). Then the game's own pick for that
@@ -336,9 +391,11 @@ constexpr b3host::gaddr kBlank = kTruncate + kUniformKinds * kTruncateBytes, kBl
 static_assert(kBlankPtrs + 4u <= kRegionEnd, "the blank row fits the region");
 // mixedrivals: RIVALS' CARS has one value more than a kind's kPtrsPerRow: its value pointers here (the others' layout
 // unchanged), its values past the eighth in the strings after them
-constexpr unsigned kCarsValues = unsigned(kRaceRivalCars);
+// (chooserivals: the 9 of mixedrivals' layout stay where they were -- every existing address unchanged; the tenth value,
+// Chosen, and a pointer table of all ten come after the last block, below)
+constexpr unsigned kCarsValues = 9;
 constexpr b3host::gaddr kCarsPtrs = kBlankPtrs + 4u, kCarsExtra = kCarsPtrs + kCarsValues * 4u;
-static_assert(kCarsValues > kPtrsPerRow && kCarsValues <= kPtrsPerRow + 1, "RIVALS' CARS' values past the eighth: one string after its pointers");
+static_assert(kCarsValues == kPtrsPerRow + 1, "RIVALS' CARS' ninth value: one string after its pointers");
 static_assert(kCarsExtra + (kCarsValues - kPtrsPerRow) * kStringBytes <= kRegionEnd, "RIVALS' CARS' pointers and its last value fit the region");
 // condrows: WEATHER's block: its two value pointers, its label, its two values, its truncation buffer
 constexpr unsigned kWeatherValues = 2;
@@ -346,6 +403,12 @@ constexpr b3host::gaddr kWeatherPtrs = kCarsExtra + (kCarsValues - kPtrsPerRow) 
                         kWeatherLabel = kWeatherPtrs + kWeatherValues * 4u, kWeatherStrings = kWeatherLabel + kStringBytes,
                         kWeatherTruncate = kWeatherStrings + kWeatherValues * kStringBytes;
 static_assert(kWeatherTruncate + kTruncateBytes <= kRegionEnd, "WEATHER's block fits the region");
+// chooserivals: RIVALS' CARS' ten value pointers (the row reads them as one array: a new table, so the 9 above stay put)
+// and its tenth value's string, after the last block
+constexpr unsigned kCarsValues10 = unsigned(kRaceRivalCars);
+constexpr b3host::gaddr kCarsPtrs10 = kWeatherTruncate + kTruncateBytes, kCarsTenth = kCarsPtrs10 + kCarsValues10 * 4u;
+static_assert(kCarsValues10 == kCarsValues + 1, "RIVALS' CARS: the ninth string as before, the tenth after the last block");
+static_assert(kCarsTenth + kStringBytes <= kRegionEnd, "RIVALS' CARS' ten pointers and its tenth value fit the region");
 
 inline b3host::gaddr string_slot(unsigned i) { return kStrings + i * kStringBytes; }
 // UTF-8 text as the game's UTF-16 (the Basic Multilingual Plane; at most kStringBytes / 2 - 1 units, then 0)
@@ -368,11 +431,12 @@ inline unsigned kind_index(RaceRow r) { return unsigned(r); }
 inline b3host::gaddr label_slot(RaceRow r) { return r == RaceRow::kWeather ? kWeatherLabel : string_slot(kind_index(r)); }
 inline b3host::gaddr value_slot(RaceRow r, unsigned i) {
     if (r == RaceRow::kWeather) return kWeatherStrings + (i < kWeatherValues ? i : 0u) * kStringBytes;
+    if (i >= kCarsValues) return kCarsTenth;                                     // (chooserivals: RIVALS' CARS' tenth)
     if (i >= kPtrsPerRow) return kCarsExtra + (i - kPtrsPerRow) * kStringBytes;   // (mixedrivals: RIVALS' CARS only)
     return string_slot(kUniformKinds + kind_index(r) * kPtrsPerRow + i);
 }
 inline b3host::gaddr ptrs_of(RaceRow r) {
-    return r == RaceRow::kCars ? kCarsPtrs : r == RaceRow::kWeather ? kWeatherPtrs : kPtrs + kind_index(r) * kPtrsPerRow * 4u;
+    return r == RaceRow::kCars ? kCarsPtrs10 : r == RaceRow::kWeather ? kWeatherPtrs : kPtrs + kind_index(r) * kPtrsPerRow * 4u;
 }
 inline b3host::gaddr truncate_of(RaceRow r) { return r == RaceRow::kWeather ? kWeatherTruncate : kTruncate + kind_index(r) * kTruncateBytes; }
 inline b3host::gaddr a0(const b3host::CallArgs& a) { return a.gpr[0].w[0] & 0x01FFFFFFu; }
@@ -394,8 +458,9 @@ inline bool RaceOptions::install(HookTable& hooks) {
                                    {kPrepareTimes, HookLayer::kPort, &prepare_times, &prepare_times_},
                                    {kUpdateGeneration, HookLayer::kPort, &update_generation, &update_generation_},
                                    {kFillLane, HookLayer::kPort, &fill_lane, &fill_lane_},
-                                   {kRecords, HookLayer::kPort, &records, &records_},
-                                   {kProfileCounts, HookLayer::kPort, &profile_counts, &profile_counts_},
+                                   {kGenerate, HookLayer::kPort, &generate, &generate_},   // bumper
+                                   {kTrailerUpdate, HookLayer::kPort, &trailer_update, &trailer_update_},   // trafficlist
+                                   {kTrailerInit, HookLayer::kPort, &trailer_init, &trailer_init_},
                                    {kRequestOnePlayer, HookLayer::kPort, &stage_cars, &stage_cars_},
                                    {kRollingStart, HookLayer::kPort, &rolling_start, &rolling_start_},   // options3
                                    {kGetAIMode, HookLayer::kPort, &ai_mode, &ai_mode_},
@@ -406,7 +471,9 @@ inline bool RaceOptions::install(HookTable& hooks) {
                                    {kTrafficReset, HookLayer::kPort, &traffic_reset, &traffic_reset_},
                                    {kComponentUpdate, HookLayer::kPort, &component_update, &component_update_}};   // optpages
     std::vector<Hook> all = set;
-    if (test_finish_) all.push_back({kScoreUpdate, HookLayer::kPort, &score_update, &score_update_});
+    // (the score update: the tests' finish, or the checks' lap log alone -- B3NATIVE_RACE_LAP_LOG=1, read only)
+    const bool lap_log = [] { const char* e = std::getenv("B3NATIVE_RACE_LAP_LOG"); return e && *e == '1'; }();
+    if (test_finish_ || lap_log) all.push_back({kScoreUpdate, HookLayer::kPort, &score_update, &score_update_});
     for (const Hook& h : all)
         if (!hooks.has_row(h.address)) {
             std::fprintf(stderr, "race_options: %08X is not native: SELECT OPTIONS left as retail\n", h.address);
@@ -418,6 +485,24 @@ inline bool RaceOptions::install(HookTable& hooks) {
         return false;
     }
     instance() = this;
+    // records1 (records_router.h): a race with the page's gameplay options keeps its records apart (extrascount: counted)
+    RecordsRule rule;
+    rule.name = "race_options";
+    rule.apart = [this] { return !choice_.gameplay_default() && race_active() && !extras_count(); };
+    rule.kept = [this](std::uint64_t kinds, const b3host::CallResult&) {
+        ++counts_.records_skipped;
+        std::printf("race_options: the race's options (%s): the record kinds %llu not written (no records kept)\n", choice_.code().c_str(),
+                    static_cast<unsigned long long>(kinds));
+        std::fflush(stdout);
+    };
+    rule.held_old = rule.apart;
+    rule.held_log = [this] {
+        if (counts_.profile_skipped++ == 0) {
+            std::printf("race_options: the race's options (%s): the profile's totals and unlocks left as they were\n", choice_.code().c_str());
+            std::fflush(stdout);
+        }
+    };
+    RecordsRouter::get().add(std::move(rule));
     std::printf("race_options: SELECT OPTIONS rows TRAFFIC, LAPS (RACE), RIVALS (ROAD RAGE)%s (B3NATIVE_RACE_OPTS=0: retail's page)\n",
                 time_row_query_ && time_row_query_() ? (weather_row_query_ && weather_row_query_() ? ", TIME OF DAY, WEATHER" : ", TIME OF DAY")
                 : weather_row_query_ && weather_row_query_() ? ", WEATHER" : "");
@@ -450,6 +535,49 @@ inline bool RaceOptions::race_active() const {
     s.game_type = b3host::load<std::int32_t>(kMenuChoices + 4u);
     s.mode = b3host::load<std::int32_t>(kMenuChoices + 8u);
     return race_options_apply(mode_, s);
+}
+
+// raceoptkeys (checks only, --strict): B3NATIVE_RACE_TEST_MENU_TRACK=<n> -- SELECT OPTIONS' TRACK row (its list of ids at
+// +0xF0, the index at +0x6B8: SELECT TRACK's highlight, which follows the frame count) set to the track list's n-th
+// (CB3TrackList 0x005196A0: +0x408 the ids) once the page is up, so the rows start from that track's own values (LAPS: its
+// lap count) and the keys that press them test what they say; the race takes it as it takes the row
+inline int test_menu_track() {
+    static const int t = [] {
+        const char* e = std::getenv("B3NATIVE_RACE_TEST_MENU_TRACK");
+        const char* s = std::getenv("B3NATIVE_STRICT_RUN");
+        return e && *e && s && *s == '1' ? std::atoi(e) : -1;
+    }();
+    return t;
+}
+inline bool& test_menu_track_pending() { static bool p = false; return p; }
+inline void apply_test_menu_track() {
+    using namespace race_options_detail;
+    const int t = test_menu_track();
+    if (t < 0 || !test_menu_track_pending()) return;
+    constexpr b3host::gaddr kTrackList = 0x005196A0u;
+    if (t >= b3host::load<std::int32_t>(kTrackList + 4u)) return;
+    const std::uint64_t id = b3host::load<std::uint64_t>(kTrackList + 0x408u + 8u * std::uint32_t(t));
+    for (unsigned i = 0; i < 20; ++i)
+        if (b3host::load<std::uint64_t>(kPage + 0xF0u + 8u * i) == id) {
+            test_menu_track_pending() = false;
+            const int was = b3host::load<std::int32_t>(kPage + 0x6B8u);
+            if (was != int(i)) {
+                b3host::store<std::int32_t>(kPage + 0x6B8u, std::int32_t(i));
+                std::printf("race_options: TEST: SELECT OPTIONS' TRACK row on the track list's %d (%016llx; row entry %u, the menus had %d)\n", t,
+                            static_cast<unsigned long long>(id), i, was);
+                std::fflush(stdout);
+            }
+            return;
+        }
+    // (not in the page's list -- it holds the track SELECT TRACK chose, one entry: that entry is set to it)
+    const int at = b3host::load<std::int32_t>(kPage + 0x6B8u);
+    if (at < 0 || at >= 20) return;
+    test_menu_track_pending() = false;
+    const std::uint64_t was = b3host::load<std::uint64_t>(kPage + 0xF0u + 8u * unsigned(at));
+    b3host::store<std::uint64_t>(kPage + 0xF0u + 8u * unsigned(at), id);
+    std::printf("race_options: TEST: SELECT OPTIONS' track the track list's %d (%016llx; the menus had %016llx)\n", t,
+                static_cast<unsigned long long>(id), static_cast<unsigned long long>(was));
+    std::fflush(stdout);
 }
 
 inline std::uint64_t RaceOptions::page_track() const {
@@ -507,6 +635,7 @@ inline void RaceOptions::component_prepare(const b3host::CallArgs& a, b3host::Ca
         return;
     }
     p->shown_ = false;
+    test_menu_track_pending() = true;   // (raceoptkeys: the page's TRACK row set once it is up: page_change)
     const int mode = b3host::load<std::int32_t>(kPage + 0x20u);
     const unsigned n = b3host::load<std::uint16_t>(kPage + 0x26u);
     const bool time_row = p->time_row_query_ && p->time_row_query_();
@@ -594,24 +723,32 @@ inline void RaceOptions::component_prepare(const b3host::CallArgs& a, b3host::Ca
 inline void RaceOptions::page_change(const b3host::CallArgs& a, b3host::CallResult& r) {
     using namespace race_options_detail;
     RaceOptions* p = instance();
+    static bool test_recheck = false;   // (raceoptkeys: the page's track set by the test -- its LAPS default follows at once)
+    if (a0(a) == kPage && test_menu_track_pending()) {
+        apply_test_menu_track();
+        test_recheck = !test_menu_track_pending();
+    }
     const bool page = a0(a) == kPage && p->shown_ && b3host::load<std::uint16_t>(kPage + 0x26u) == p->game_rows_ + p->rows_.size();
     const unsigned sel = page ? b3host::load<std::uint16_t>(kPage + 0x24u) : 0u;
+    auto follow_track = [&] {   // the track may have moved: the LAPS row's default follows it
+        if (!(page && p->mode_ == 0 && p->track_laps_)) return;
+        const int d = p->track_laps_(p->page_track());
+        if (d != p->track_laps_now_) {
+            p->track_laps_now_ = d;
+            RaceChoice c = p->choice_;
+            if (c.laps && (c.laps == d || !p->model().lap_race())) c.laps = 0;
+            if (c != p->choice_) { p->choice_ = c; p->changed_ = true; }
+            for (std::size_t i = 0; i < p->rows_.size(); ++i)
+                if (p->rows_[i] == RaceRow::kLaps) {
+                    p->write_row(RaceRow::kLaps, kRows + (p->game_rows_ + unsigned(i)) * kRowBytes);
+                    p->set_text(p->game_rows_ + unsigned(i), RaceRow::kLaps);
+                }
+        }
+    };
+    if (test_recheck && page) { test_recheck = false; follow_track(); }
     if (!page || sel < p->game_rows_ || sel >= p->game_rows_ + p->rows_.size()) {
         p->page_change_(a, r);
-        if (page && p->mode_ == 0 && p->track_laps_) {   // the track may have moved: the LAPS row's default follows it
-            const int d = p->track_laps_(p->page_track());
-            if (d != p->track_laps_now_) {
-                p->track_laps_now_ = d;
-                RaceChoice c = p->choice_;
-                if (c.laps && (c.laps == d || !p->model().lap_race())) c.laps = 0;
-                if (c != p->choice_) { p->choice_ = c; p->changed_ = true; }
-                for (std::size_t i = 0; i < p->rows_.size(); ++i)
-                    if (p->rows_[i] == RaceRow::kLaps) {
-                        p->write_row(RaceRow::kLaps, kRows + (p->game_rows_ + unsigned(i)) * kRowBytes);
-                        p->set_text(p->game_rows_ + unsigned(i), RaceRow::kLaps);
-                    }
-            }
-        }
+        follow_track();
         return;
     }
     const RaceRow row = p->rows_[sel - p->game_rows_];
@@ -741,7 +878,7 @@ inline void RaceOptions::stage_laps(const b3host::CallArgs& a, b3host::CallResul
 }
 
 // a traffic valve's rate reader (a0 the valve): the valve lanes' rates scaled for the call, put back after it
-inline void RaceOptions::valve_rates(const b3host::CallArgs& a, b3host::CallResult& r, Entry next) {
+inline void RaceOptions::valve_rates(const b3host::CallArgs& a, b3host::CallResult& r, Entry next, ValveCall call) {
     using namespace race_options_detail;
     RaceOptions* p = instance();
     const int traffic = p->effective_traffic();   // (wttraffic: a World Tour event's when no SINGLE EVENT race is on)
@@ -775,31 +912,148 @@ inline void RaceOptions::valve_rates(const b3host::CallArgs& a, b3host::CallResu
         s.rates[s.n] = q;
         for (unsigned k = 0; k < kRates; ++k) s.saved[s.n][k] = b3host::load<std::uint32_t>(q + 4u * k);
         ++s.n;   // (counted before the stores: a fault in them still restores this lane)
-        for (unsigned k = 0; k < kRates; ++k) b3host::store<float>(q + 4u * k, b3host::load<float>(q + 4u * k) * scale);
+        float lane_scale = scale;
+        if (traffic == 6 && call == ValveCall::kFill) {
+            // bumper: FillLaneSection places length * flow / speed / 60 cars, each at a jittered spot, clamped to the
+            // section: its flow capped so they average kBumperFillGap apart (the lane's speed: +0x0's mph)
+            float flow = 0.0f;
+            for (unsigned k = 0; k < 6; ++k) flow += b3host::load<float>(q + 4u * k);
+            const b3host::gaddr spd = b3host::load<std::uint32_t>(valve + 4u * unsigned(i)) & 0x01FFFFFFu;
+            const float mps = spd ? 0.44704f * b3host::load<float>(spd) : 0.0f;
+            if (flow > 0.0f && mps > 0.0f) lane_scale = std::min(scale, 60.0f * mps / kBumperFillGap / flow);
+        }
+        for (unsigned k = 0; k < kRates; ++k) b3host::store<float>(q + 4u * k, b3host::load<float>(q + 4u * k) * lane_scale);
     }
     if (s.n) ++p->counts_.traffic_scaled;
+    struct Flag {   // bumper: the spawns inside UpdateGeneration are the guard's (not the fill's: a refusal ends its section)
+        bool& f;
+        bool was;
+        Flag(bool& x, bool on) : f(x), was(x) { f = on; }
+        ~Flag() { f = was; }
+    } flag(p->in_generation_, call == ValveCall::kGeneration);
     next(a, r);
 }
 
-// CB3Records::Update 0x3D1090(records, the record kinds, a flag) [C func_003D1090: a1 the kinds (0 returns at once;
-// 0x30 / 0x10 pick the tables), a2 only gates a second update; func_0042F0F0 passes (&D_01EA7810, +0x1C, +0xD5)]: no
-// kinds with the race's gameplay options. Then as a race that set no record leaves it (as the Eliminator does): the
-// update type "track" (0) and the race's track (the stage record's +0), so the results page's RECORD tags
-// (func_00452ED0: GetTrackRecords(D_004E2EE8), the entries' new-record marks, cleared by the call) read this track's
-// tables and show none (kinds 0 return before setting them: the tags would read a stale track)
-inline void RaceOptions::records(const b3host::CallArgs& a, b3host::CallResult& r) {
+// bumper: Bumper to bumper's spawn guard. UpdateGeneration spawns a lane's queued car at its valve's segment each frame its
+// timer allows (x30: several a second), with no check of the room there [C UpdateGeneration, IsSegmentLocked false
+// outside two-player]: the new car would land in the last one. Refused (0: as when the pool is full) while a car of the
+// lane is within kBumperGap of the spot; the pool stays full, so a refused spawn costs nothing. Only Bumper to bumper's
+// spawns from UpdateGeneration; every other call is the game's.
+inline void RaceOptions::generate(const b3host::CallArgs& a, b3host::CallResult& r) {
+    using namespace race_options_detail;
     RaceOptions* p = instance();
-    if (p->choice_.gameplay_default() || !p->race_active() || extras_count()) {   // (extrascount: counted)
-        p->records_(a, r);
+    if (p->effective_traffic() != 6) {
+        p->generate_(a, r);
         return;
     }
-    const std::uint64_t kinds = records_without_kinds(p->records_, a, r);   // records_guard.h
-    ++p->counts_.records_skipped;
-    if (kinds == 0) return;   // (another guard took them first: elim1's)
-    std::printf("race_options: the race's options (%s): the record kinds %llu not written (no records kept)\n",
-                p->choice_.code().c_str(), static_cast<unsigned long long>(kinds));
-    std::fflush(stdout);
+    // bumper (review): the hard stop. CB3PhysicsManager's body list (field_70[1224], AddTrafficVehicle 0x1B85F0) and its x
+    // sweep's `short active[256]` (Update 0x1B8F00) have no bound check; measured far below them (785 / 72 at x60), but a
+    // pile-up of wrecks, MORE RIVALS and the traffic check add bodies: every spawn of a Bumper to bumper race (the fill's
+    // too) refused while the bodies pass kBumperBodyStop or the sweep's open intervals (as of this VBlank's update) pass
+    // kBumperSweepStop -- the traffic thins instead of the game writing past its tables
+    {
+        const int bodies = b3host::load<std::int32_t>(kPhysManager + 0x1CB70u);
+        const std::uint64_t now = p->clock_ ? p->clock_() : 0;
+        if (now != p->sweep_at_) {   // (the sorted ends as the last update left them, replayed once a VBlank)
+            p->sweep_at_ = now;
+            const int n = std::min(b3host::load<std::int32_t>(kPhysManager + 0x1CB74u), 2448);
+            int open = 0, peak = 0;
+            for (int i = 0; i < n; ++i) {
+                open += b3host::load<std::uint8_t>(kPhysManager + 0xE5F0u + 8u * std::uint32_t(i) + 6u) ? 1 : -1;
+                peak = std::max(peak, open);
+            }
+            p->sweep_peak_ = peak;
+        }
+        // (TEST ONLY, check runs: native_play drops it without --strict) B3NATIVE_TEST_BUMPER_STOP=<bodies>: the body limit lower,
+        // so a check sees the stop act
+        static const int body_stop = [] { const char* e = std::getenv("B3NATIVE_TEST_BUMPER_STOP"); return e && std::atoi(e) > 0 ? std::atoi(e) : kBumperBodyStop; }();
+        if (bodies > body_stop || p->sweep_peak_ > kBumperSweepStop) {
+            const std::uint64_t k = ++p->counts_.bumper_stopped;
+            if (k == 1 || k % 1000 == 0) {
+                std::printf("race_options: Bumper to bumper: spawns stopped near the physics limits (%d of 1224 bodies, %d of 256 "
+                            "in the sweep; %llu so far)\n", bodies, p->sweep_peak_, static_cast<unsigned long long>(k));
+                std::fflush(stdout);
+            }
+            r.v0 = {};
+            return;
+        }
+    }
+    if (!p->in_generation_) {
+        p->generate_(a, r);
+        return;
+    }
+    const b3host::gaddr lane = a.gpr[5].w[0] & 0x01FFFFFFu;
+    float pos = 0.0f;
+    std::memcpy(&pos, &a.fpr[0], 4);
+    const b3host::gaddr segs = lane ? b3host::load<std::uint32_t>(lane) & 0x01FFFFFFu : 0u;
+    const b3host::gaddr ends = segs ? b3host::load<std::uint32_t>(segs + 4u) & 0x01FFFFFFu : 0u;
+    const b3host::gaddr table = b3host::load<std::uint32_t>(kParamTable) & 0x01FFFFFFu;
+    if (!lane || !ends || !table || !(pos >= 0.0f) || pos > 65535.0f) {
+        p->generate_(a, r);
+        return;
+    }
+    const int nsegs = b3host::load<std::int32_t>(segs + 0x10u);   // (the segment count [C FillLaneSection: field_0->field_10])
+    auto along = [&](float x) {   // metres from the lane's start
+        const int s = std::clamp(int(x), 0, std::max(0, nsegs - 1));
+        const float end = b3host::load<float>(ends + 8u * unsigned(s)), start = s > 0 ? b3host::load<float>(ends + 8u * unsigned(s - 1)) : 0.0f;
+        return start + (x - float(s)) * (end - start);
+    };
+    auto param = [](unsigned id) { return kTrafficParams + 80u * id; };
+    const float here = along(pos);
+    const unsigned base = b3host::load<std::uint16_t>(lane + 4u);
+    // the first param at or after the spot's segment (an empty one: the segments before, a few)
+    unsigned id = 0xFFu;
+    for (int s = int(pos); s >= 0 && s >= int(pos) - 4 && id == 0xFFu; --s) id = b3host::load<std::uint8_t>(table + base + unsigned(s));
+    bool close = false;
+    for (int steps = 0; id != 0xFFu && id < 254u && steps < 64 && !close; ++steps) {   // forward to the first past the spot
+        const float at = b3host::load<float>(param(id) + 0x30u);
+        close = std::fabs(along(at) - here) < kBumperGap;
+        if (at > pos) {
+            const unsigned prev = b3host::load<std::uint8_t>(param(id) + 0x45u);
+            if (prev != 0xFFu && prev < 254u) close = close || std::fabs(along(b3host::load<float>(param(prev) + 0x30u)) - here) < kBumperGap;
+            break;
+        }
+        id = b3host::load<std::uint8_t>(param(id) + 0x44u);
+    }
+    if (close) {
+        const std::uint64_t n = ++p->counts_.bumper_refused;
+        if (n == 1 || n == 10 || n == 100 || n == 1000 || n % 10000 == 0) {   // (the log: a few lines a race)
+            std::printf("race_options: Bumper to bumper: %llu spawns refused so far (a car within %.0f m)\n", static_cast<unsigned long long>(n), double(kBumperGap));
+            std::fflush(stdout);
+        }
+        r.v0 = {};   // (no vehicle: UpdateGeneration's pop is spent, as when the pool is full)
+        return;
+    }
+    p->generate_(a, r);
 }
+
+
+// trafficlist: a trailer's second entry in the cars' traffic lists taken back (its own Update lists it), so a list holds
+// each vehicle once and its count stays within the byte: past 255 it started again at 0, and all the traffic was not drawn
+// (nor its shadows) until the count came down -- seen for most of a second in Bumper to bumper, trucks about. Only with
+// the traffic that can reach it (Extreme, Bumper to bumper): any other race keeps the game's lists to the byte
+inline void RaceOptions::trailer_once(const b3host::CallArgs& a, b3host::CallResult& r, Entry next) {
+    using namespace race_options_detail;
+    const int traffic = instance()->effective_traffic();
+    if (traffic != 5 && traffic != 6) {
+        next(a, r);
+        return;
+    }
+    std::uint8_t count[kTrafficListCars], entry[kTrafficListCars];
+    const auto slot = [&](unsigned i) { return kTrafficList + kTrafficListStride * i + count[i]; };
+    for (unsigned i = 0; i < kTrafficListCars; ++i) {
+        count[i] = b3host::load<std::uint8_t>(kTrafficListCount + i);
+        entry[i] = b3host::load<std::uint8_t>(slot(i));
+    }
+    next(a, r);
+    for (unsigned i = kTrafficListCars; i-- > 0;) {   // (a full list's next entry is the next car's first: put back too)
+        if (b3host::load<std::uint8_t>(kTrafficListCount + i) == count[i]) continue;
+        b3host::store<std::uint8_t>(slot(i), entry[i]);
+        b3host::store<std::uint8_t>(kTrafficListCount + i, count[i]);
+    }
+}
+inline void RaceOptions::trailer_update(const b3host::CallArgs& a, b3host::CallResult& r) { trailer_once(a, r, instance()->trailer_update_); }
+inline void RaceOptions::trailer_init(const b3host::CallArgs& a, b3host::CallResult& r) { trailer_once(a, r, instance()->trailer_init_); }
 
 // CB3MenuChoices::RequestOnePlayerGameMode 0x30C2C0 (this CB3MenuChoices 0x01E900B0) builds the stage record 0x0051AD00
 // [C B3MenuChoices_0030C2C0.cpp]: ROAD RAGE gets min(rivals, 3) AI cars (+0xA4), their car ids +0x18 (u64[5]) and colours
@@ -809,6 +1063,12 @@ inline void RaceOptions::records(const b3host::CallArgs& a, b3host::CallResult& 
 inline void RaceOptions::stage_cars(const b3host::CallArgs& a, b3host::CallResult& r) {
     using namespace race_options_detail;
     RaceOptions* p = instance();
+    // TEST ONLY (B3NATIVE_TEST_RIVAL_CARS=<0..9>): RIVALS' CARS as that value for the race (the chooserivals check;
+    // the SELECT OPTIONS row without the keys to reach it)
+    static const int test_cars = [] { const char* e = std::getenv("B3NATIVE_TEST_RIVAL_CARS"); return e && *e ? std::atoi(e) : -1; }();
+    if (test_cars >= 0 && test_cars < kRaceRivalCars) p->choice_.cars = std::uint8_t(test_cars);
+    if (p->chosen_paints_) p->chosen_paints_(0);   // wtcolours (pick_rival_cars: Chosen's)
+    p->mixed_traffic_racing_ = false;   // mixedtraffic (pick_rival_cars: Mixed's)
     if (a0(a) == kMenuChoices && b3host::load<std::int32_t>(kMenuChoices + 4u) == 1 && p->choice_.cars != 0 &&
         b3host::load<std::int32_t>(kMenuChoices + 8u) == p->mode_ && (p->mode_ == 0 || p->mode_ == 2))
         p->pick_rival_cars();   // options3: before the game copies them
@@ -911,12 +1171,49 @@ inline void RaceOptions::pick_rival_cars() {
     using namespace race_options_detail;
     const int cls = race_rival_class(choice_.cars);
     if (cls == -1) return;
+    if (cls == kRivalClassChosen) {   // chooserivals: the game's pick (SELECT CAR's confirm made it) with each chosen slot over it
+        // (the decision: locked cars too -- one line; false: a car the profile has not unlocked races as the game's pick)
+        constexpr bool kChosenLocked = false;
+        const b3host::gaddr profile = b3host::load<std::uint32_t>(kProfilePtr) & 0x01FFFFFFu;
+        std::string ids;
+        unsigned painted = 0;   // wtcolours: the race car slots given a chosen paint (rival i: AI car i - 1, slot i + 1)
+        for (unsigned i = 1; i <= unsigned(kRoadRageMaxRivals); ++i) {
+            const int v = rival_choice_ ? rival_choice_(int(i)) : 0;
+            const int car = (v & 0xFF) - 1, paint = (v >> 8 & 0xFF) - 1;
+            const char* what = "the game's";
+            if (car >= 0 && car < kRaceVehicles) {
+                const std::uint64_t id = b3host::call_guest<std::uint64_t>(kRaceVehicleId, car);
+                if (!b3host::call_guest<bool>(kVehicleExists, kVehicleList, id)) what = "the game's (no such car)";
+                else if (!kChosenLocked && !b3host::call_guest<bool>(kCarUnlocked, profile, id)) what = "the game's (not unlocked)";
+                else {
+                    b3host::store<std::uint64_t>(kMenuChoices + 0x80u + 8u * i, id);
+                    what = "chosen";
+                }
+            }
+            if (paint >= 0 && paint < 8) {
+                b3host::store<std::int32_t>(kMenuChoices + 0xC0u + 4u * i, std::int32_t(paint));
+                painted |= 1u << (i + 1);
+            }   // (eightcol: 7 and 8 with EIGHT COLOURS; CB3RaceCar::Prepare wraps it to the car's count)
+            char b[96];
+            std::snprintf(b, sizeof b, "%s%u %s car %d paint %d -> %016llx/%d", ids.empty() ? "" : "; ", i, what, car, paint,
+                          static_cast<unsigned long long>(b3host::load<std::uint64_t>(kMenuChoices + 0x80u + 8u * i)),
+                          b3host::load<std::int32_t>(kMenuChoices + 0xC0u + 4u * i));
+            ids += b;
+        }
+        if (chosen_paints_) chosen_paints_(painted);
+        std::printf("race_options: RIVALS' CARS Chosen: %s\n", ids.c_str());
+        std::fflush(stdout);
+        return;
+    }
     const std::int32_t keep_from = b3host::load<std::int32_t>(kMenuChoices + 0x30u), keep_n = b3host::load<std::int32_t>(kMenuChoices + 0x18u);
     b3host::store<std::int32_t>(kMenuChoices + 0x30u, 1);
     b3host::store<std::int32_t>(kMenuChoices + 0x18u, kRoadRageMaxRivals);
     std::string classes;   // mixedrivals: each slot's class, for the log
     if (cls == kRivalClassMixed) {
-        const std::vector<int> pool = mixed_v2_ ? mixed_rival_classes() : mixed_rival_classes_v1();
+        std::vector<int> pool = mixed_v2_ ? mixed_rival_classes() : mixed_rival_classes_v1();
+        // mixedtraffic: TRAFFIC and TRAFFIC SPECIAL as two classes more (mixedfix's draw only: an old replay's is as it was)
+        const bool traffic = mixed_v2_ && mixed_traffic_on_ && mixed_traffic_pick_ && mixed_traffic_on_();
+        if (traffic) pool = mixed_rival_pool_traffic(pool);
         // (mixedfix: the classes drawn first, all different; 1.4.0's -- a replay recorded before -- one per slot, each just
         // before its slot's pick, so the game's random numbers are taken in the same order as then)
         const std::vector<int> drawn = mixed_v2_ ? mixed_rival_draw(pool, unsigned(kRoadRageMaxRivals), [] { return game_random(); })
@@ -928,7 +1225,16 @@ inline void RaceOptions::pick_rival_cars() {
                                     : (pool.empty() ? -1 : pool[game_random() % unsigned(pool.size())]);
             b3host::store<std::int32_t>(kMenuChoices + 0x30u, std::int32_t(i));
             b3host::store<std::int32_t>(kMenuChoices + 0x18u, 1);
-            if (c >= 0) b3host::call_guest<void>(kPickRivals, kMenuChoices, c);
+            if (mixed_traffic_class(c)) {   // mixedtraffic: the game's picker has no car of class 7 / 8 (a modulo by zero): ours
+                const std::uint64_t id = mixed_traffic_pick_(c, game_random());
+                if (id) {
+                    b3host::store<std::uint64_t>(kMenuChoices + 0x80u + 8u * i, id);
+                    b3host::store<std::int32_t>(kMenuChoices + 0xC0u + 4u * i, std::int32_t(game_random() % 3u));   // (as the game's)
+                    mixed_traffic_racing_ = true;
+                } else {
+                    b3host::call_guest<void>(kPickRivals, kMenuChoices, 0);   // (none to race: Compact)
+                }
+            } else if (c >= 0) b3host::call_guest<void>(kPickRivals, kMenuChoices, c);
             classes += (classes.empty() ? "" : " ") + std::to_string(c);
         }
         picking_rivals() = false;
@@ -959,6 +1265,13 @@ inline void RaceOptions::pick_rival_cars() {
     }
     std::printf("race_options: RIVALS' CARS %s: %s%s\n", race_words("").cars[choice_.cars], ids.c_str(), classes.c_str());
     std::fflush(stdout);
+}
+
+inline bool RaceOptions::rivals_same_as_yours() {
+    using namespace race_options_detail;
+    const RaceOptions* p = instance();
+    return p && race_rival_class(p->choice_.cars) == -2 && (p->mode_ == 0 || p->mode_ == 2) &&
+           b3host::load<std::int32_t>(kMenuChoices + 8u) == p->mode_;
 }
 
 // mixedrivals: the game's next random number (CGtRandom::Random on D_00518680, inlined in retail: rotate, add)
@@ -1045,9 +1358,34 @@ inline void RaceOptions::score_update(const b3host::CallArgs& a, b3host::CallRes
     // gh40 checks: B3_TEST_FINISH_P2=1 finishes split screen's player 2 too (its score one race car further, 0x27D0)
     static const bool p2 = std::getenv("B3_TEST_FINISH_P2") != nullptr;
     const bool second = p2 && s == kPlayerScore + kPlayerCarStride;
+    // (checks only: B3NATIVE_RACE_LAP_LOG=1 -- the player's lap counter logged as it changes: an online race's two copies
+    //  compared over the whole length; read only)
+    static const bool lap_log = [] { const char* e = std::getenv("B3NATIVE_RACE_LAP_LOG"); return e && *e == '1'; }();
+    if (lap_log && s == kPlayerScore) {
+        static std::int32_t said = -99;
+        const std::int32_t lap = b3host::load<std::int32_t>(s + 0x14u);
+        if (lap != said) {
+            said = lap;
+            std::printf("race_options: the player's lap counter %d of %d (finish state %d)\n", lap, b3host::load<std::int32_t>(s + 0x2C4u), b3host::load<std::int32_t>(s + 0x8u));
+            std::fflush(stdout);
+        }
+    }
+    if (!p->test_finish_) return;   // (the lap log alone: the hook reads, and nothing more)
     if ((s != kPlayerScore && !second) || (!p->race_active() && !any_race)) return;
     if (b3host::load<std::int32_t>(s + 0x27Cu) != 2 || b3host::load<std::int32_t>(s + 0x8u) != 0) return;
     if (p->mode_ != 2 && b3host::load<std::int32_t>(s + 0x14u) < 0) return;
+    // scencheck (checks only): B3_TEST_FINISH_LEAD=1: the last lap is completed only at an update where the player is first
+    // (the score's place, +0 s16; held until then); =2: at the last lap's update the place is set to 1 first (a test-only
+    // place, said in the log). Either way the race ends with the player first, so CLEAN SWEEP's rule (a win without a
+    // crash) is what decides
+    static const int lead = [] { const char* e = std::getenv("B3_TEST_FINISH_LEAD"); return e && (*e == '1' || *e == '2') ? *e - '0' : 0; }();
+    const bool last = b3host::load<std::int32_t>(s + 0x14u) + 1 >= b3host::load<std::int32_t>(s + 0x2C4u);
+    if (lead && !second && p->mode_ != 2 && last && (p->test_ticks_[0] + 1) % p->test_finish_ == 0) {
+        const int place = b3host::load<std::int16_t>(s);
+        if (place != 1 && lead == 1) return;   // (held at the count, update after update, until the player leads)
+        if (place != 1) b3host::store<std::int16_t>(s, 1);
+        std::printf("race_options: TEST: the last lap completed with the player first (B3_TEST_FINISH_LEAD=%d; the place was %d)\n", lead, place);
+    }
     if (++p->test_ticks_[second ? 1 : 0] % p->test_finish_ != 0) return;
     if (p->mode_ == 2) {   // ROAD RAGE ends on the player's wreck: its SetFinished(car, 4) [C RaceCarKilled 0x38C120]
         b3host::call_guest<void>(kSetFinished, b3host::load<std::uint32_t>(s + 0xC8u), 4);
@@ -1061,17 +1399,6 @@ inline void RaceOptions::score_update(const b3host::CallArgs& a, b3host::CallRes
     std::fflush(stdout);
 }
 
-// 0x136F30 (whether the race counts for the profile): not with the race's gameplay options
-inline void RaceOptions::profile_counts(const b3host::CallArgs& a, b3host::CallResult& r) {
-    RaceOptions* p = instance();
-    p->profile_counts_(a, r);
-    if (p->choice_.gameplay_default() || !p->race_active() || (r.v0.w[0] & 0xFFu) == 0 || extras_count()) return;   // (extrascount)
-    if (p->counts_.profile_skipped++ == 0) {
-        std::printf("race_options: the race's options (%s): the profile's totals and unlocks left as they were\n", p->choice_.code().c_str());
-        std::fflush(stdout);
-    }
-    r.v0 = u_long128{};
-}
 
 }  // namespace b3native
 

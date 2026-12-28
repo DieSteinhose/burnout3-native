@@ -76,19 +76,25 @@ void CB3DebrisArray::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F4630(b3host::gp<void> self) { self.cast<CB3DebrisRenderer>()->Construct(); }
+void b3direct_002F4630(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3DebrisRenderer>()->Construct(); }
 void b3gen_002F4930(b3host::gp<void> self) { self.cast<CB3DebrisArray>()->Release(); }
+void b3direct_002F4930(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3DebrisArray>()->Release(); }
 void b3gen_002F4600(b3host::gp<void> self) { self.cast<CB3DebrisRenderer>()->BeginRender(); }
+void b3direct_002F4600(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3DebrisRenderer>()->BeginRender(); }
 void b3gen_002F4620(b3host::gp<void> self) { self.cast<CB3DebrisRenderer>()->Destruct(); }
+void b3direct_002F4620(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3DebrisRenderer>()->Destruct(); }
 int b3gen_002F4940(b3host::gp<void> self) { return self.cast<CB3DebrisArray>()->Prepare(); }
+std::uint64_t b3direct_002F4940(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3DebrisArray>()->Prepare())); }
 void b3gen_002F4990(b3host::gp<void> self) { self.cast<CB3DebrisArray>()->Destruct(); }
+void b3direct_002F4990(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3DebrisArray>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DebrisRendererPS2[] = {
-    B3_NATIVE_ROW("Construct__17CB3DebrisRendererFv", 0x002F4630u, 28u, b3gen_002F4630, matched),
-    B3_NATIVE_ROW("Release__14CB3DebrisArrayFv", 0x002F4930u, 8u, b3gen_002F4930, matched),
-    B3_NATIVE_ROW("BeginRender__17CB3DebrisRendererFv", 0x002F4600u, 20u, b3gen_002F4600, matched),
-    B3_NATIVE_ROW("Destruct__17CB3DebrisRendererFv", 0x002F4620u, 8u, b3gen_002F4620, matched),
-    B3_NATIVE_ROW("Prepare__14CB3DebrisArrayFv", 0x002F4940u, 68u, b3gen_002F4940, matched),
-    B3_NATIVE_ROW("Destruct__14CB3DebrisArrayFv", 0x002F4990u, 8u, b3gen_002F4990, matched),
+    B3_NATIVE_ROW_D("Construct__17CB3DebrisRendererFv", 0x002F4630u, 28u, b3gen_002F4630, matched, b3direct_002F4630, "P:V"),
+    B3_NATIVE_ROW_D("Release__14CB3DebrisArrayFv", 0x002F4930u, 8u, b3gen_002F4930, matched, b3direct_002F4930, "P:V"),
+    B3_NATIVE_ROW_D("BeginRender__17CB3DebrisRendererFv", 0x002F4600u, 20u, b3gen_002F4600, matched, b3direct_002F4600, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__17CB3DebrisRendererFv", 0x002F4620u, 8u, b3gen_002F4620, matched, b3direct_002F4620, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__14CB3DebrisArrayFv", 0x002F4940u, 68u, b3gen_002F4940, matched, b3direct_002F4940, "G:I"),
+    B3_NATIVE_ROW_D("Destruct__14CB3DebrisArrayFv", 0x002F4990u, 8u, b3gen_002F4990, matched, b3direct_002F4990, "P:V"),
 };

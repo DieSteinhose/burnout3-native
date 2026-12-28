@@ -42,15 +42,19 @@ void CB3SoundDoppler::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F4B70(b3host::gp<void> self, float a0) { self.cast<CB3SoundDoppler>()->SetMaxVolBoost(ps2f(a0)); }
+void b3direct_002F4B70(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundDoppler>()->SetMaxVolBoost(ps2f(a0)); }
 void b3gen_002F4B80(b3host::gp<void> self, float a0) { self.cast<CB3SoundDoppler>()->SetMaxVolToPower(ps2f(a0)); }
+void b3direct_002F4B80(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundDoppler>()->SetMaxVolToPower(ps2f(a0)); }
 void b3gen_002F4B90(b3host::gp<void> self, float a0) { self.cast<CB3SoundDoppler>()->SetMaxVolLinear(ps2f(a0)); }
+void b3direct_002F4B90(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundDoppler>()->SetMaxVolLinear(ps2f(a0)); }
 void b3gen_002F4F80(b3host::gp<void> self) { self.cast<CB3SoundDoppler>()->Construct(); }
+void b3direct_002F4F80(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundDoppler>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDoppler[] = {
-    B3_NATIVE_ROW("SetMaxVolBoost__15CB3SoundDopplerFf", 0x002F4B70u, 8u, b3gen_002F4B70, matched),
-    B3_NATIVE_ROW("SetMaxVolToPower__15CB3SoundDopplerFf", 0x002F4B80u, 8u, b3gen_002F4B80, matched),
-    B3_NATIVE_ROW("SetMaxVolLinear__15CB3SoundDopplerFf", 0x002F4B90u, 8u, b3gen_002F4B90, matched),
-    B3_NATIVE_ROW("Construct__15CB3SoundDopplerFv", 0x002F4F80u, 8u, b3gen_002F4F80, matched),
+    B3_NATIVE_ROW_D("SetMaxVolBoost__15CB3SoundDopplerFf", 0x002F4B70u, 8u, b3gen_002F4B70, matched, b3direct_002F4B70, "PF:V"),
+    B3_NATIVE_ROW_D("SetMaxVolToPower__15CB3SoundDopplerFf", 0x002F4B80u, 8u, b3gen_002F4B80, matched, b3direct_002F4B80, "PF:V"),
+    B3_NATIVE_ROW_D("SetMaxVolLinear__15CB3SoundDopplerFf", 0x002F4B90u, 8u, b3gen_002F4B90, matched, b3direct_002F4B90, "PF:V"),
+    B3_NATIVE_ROW_D("Construct__15CB3SoundDopplerFv", 0x002F4F80u, 8u, b3gen_002F4F80, matched, b3direct_002F4F80, "P:V"),
 };

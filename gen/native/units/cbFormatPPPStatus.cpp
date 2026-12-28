@@ -29,9 +29,10 @@ using namespace b3gen_cbFormatPPPStatus;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00344E60(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, int a3, b3host::gp<void> a4) { cbFormatPPPStatus(a0.cast<char>(), a1, a2.cast<const char>(), a3, a4.cast<char>()); }
 static const bool b3reg_0_00344E60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char *, unsigned int, const char *, int, char *) -> decltype(cbFormatPPPStatus(std::declval<char *>(), std::declval<unsigned int>(), std::declval<const char *>(), std::declval<int>(), std::declval<char *>()))>(&cbFormatPPPStatus)), 0x00344E60u);   // native2: callback address
+void b3direct_00344E60(const void* a0_d, std::uint64_t a1_d, const void* a2_d, std::uint64_t a3_d, const void* a4_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); b3host::hp a4{a4_d}; cbFormatPPPStatus(a0.cast<char>(), a1, a2.cast<const char>(), a3, a4.cast<char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_cbFormatPPPStatus[] = {
-    B3_NATIVE_ROW("cbFormatPPPStatus", 0x00344E60u, 116u, b3gen_00344E60, nonmatching),
+    B3_NATIVE_ROW_D("cbFormatPPPStatus", 0x00344E60u, 116u, b3gen_00344E60, nonmatching, b3direct_00344E60, "PIPIG:V"),
 };

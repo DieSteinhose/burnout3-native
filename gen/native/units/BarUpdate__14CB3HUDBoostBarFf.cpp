@@ -383,9 +383,10 @@ using namespace b3gen_BarUpdate__14CB3HUDBoostBarFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A4900(b3host::gp<void> self, float a0) { self.cast<b3gen_BarUpdate__14CB3HUDBoostBarFf::CB3HUDBoostBar>()->BarUpdate(ps2f(a0)); }
+void b3direct_001A4900(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_BarUpdate__14CB3HUDBoostBarFf::CB3HUDBoostBar>()->BarUpdate(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_BarUpdate__14CB3HUDBoostBarFf[] = {
-    B3_NATIVE_ROW("BarUpdate__14CB3HUDBoostBarFf", 0x001A4900u, 2512u, b3gen_001A4900, nonmatching),
+    B3_NATIVE_ROW_D("BarUpdate__14CB3HUDBoostBarFf", 0x001A4900u, 2512u, b3gen_001A4900, nonmatching, b3direct_001A4900, "GF:V"),
 };

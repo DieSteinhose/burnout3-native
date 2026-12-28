@@ -764,69 +764,93 @@ void CB3InputManager::LockPlayerToPort(signed char p0, signed char p1)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0022BA70(b3host::gp<void> self, signed char a0) { self.cast<CB3InputManager>()->ResetDeadInputTime(a0); }
+void b3direct_0022BA70(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); self.cast<CB3InputManager>()->ResetDeadInputTime(a0); }
 void b3gen_0022BE00(b3host::gp<void> a0) { func_0022BE00(a0.cast<UnkStruct_0022BE00>()); }
 static const bool b3reg_0_0022BE00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0022BE00 *) -> decltype(func_0022BE00(std::declval<UnkStruct_0022BE00 *>()))>(&func_0022BE00)), 0x0022BE00u);   // native2: callback address
+void b3direct_0022BE00(const void* a0_d) { b3host::hp a0{a0_d}; func_0022BE00(a0.cast<UnkStruct_0022BE00>()); }
 void b3gen_0022BEE0(b3host::gp<void> a0, signed char a1, int a2, float a3) { func_0022BEE0(a0.cast<UnkStruct_0022BEE0>(), a1, a2, ps2f(a3)); }
 static const bool b3reg_0_0022BEE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0022BEE0 *, signed char, int, ps2f) -> decltype(func_0022BEE0(std::declval<UnkStruct_0022BEE0 *>(), std::declval<signed char>(), std::declval<int>(), std::declval<ps2f>()))>(&func_0022BEE0)), 0x0022BEE0u);   // native2: callback address
+void b3direct_0022BEE0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, float a3) { b3host::hp a0{a0_d}; const signed char a1 = b3host::detail::from_image<signed char>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); func_0022BEE0(a0.cast<UnkStruct_0022BEE0>(), a1, a2, ps2f(a3)); }
 void b3gen_0022C2F0(b3host::gp<void> a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7) { func_0022C2F0(a0.cast<void>(), a1, a2, a3, ps2f(a4), ps2f(a5), ps2f(a6), ps2f(a7)); }
 static const bool b3reg_0_0022C2F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int, int, ps2f, ps2f, ps2f, ps2f) -> decltype(func_0022C2F0(std::declval<void *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&func_0022C2F0)), 0x0022C2F0u);   // native2: callback address
+void b3direct_0022C2F0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, float a4, float a5, float a6, float a7) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); func_0022C2F0(a0.cast<void>(), a1, a2, a3, ps2f(a4), ps2f(a5), ps2f(a6), ps2f(a7)); }
 int b3gen_0022C9C0(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuKeyboardCapsLock(a0); }
+std::uint64_t b3direct_0022C9C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuKeyboardCapsLock(a0))); }
 int b3gen_0022CA40(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuKeyboardShift(a0); }
+std::uint64_t b3direct_0022CA40(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuKeyboardShift(a0))); }
 int b3gen_0022CB40(b3host::gp<void> self, bool a0, signed char a1) { return self.cast<CB3InputManager>()->GetStartButton(a0, a1); }
+std::uint64_t b3direct_0022CB40(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const signed char a1 = b3host::detail::from_image<signed char>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetStartButton(a0, a1))); }
 int b3gen_0022CCE0(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuBuddies(a0); }
+std::uint64_t b3direct_0022CCE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuBuddies(a0))); }
 int b3gen_0022CD60(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuRight(a0); }
+std::uint64_t b3direct_0022CD60(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuRight(a0))); }
 int b3gen_0022CDE0(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuLeft(a0); }
+std::uint64_t b3direct_0022CDE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuLeft(a0))); }
 int b3gen_0022CE60(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuDown(a0); }
+std::uint64_t b3direct_0022CE60(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuDown(a0))); }
 int b3gen_0022CEE0(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuUp(a0); }
+std::uint64_t b3direct_0022CEE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuUp(a0))); }
 int b3gen_0022CF60(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuBack(a0); }
+std::uint64_t b3direct_0022CF60(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuBack(a0))); }
 void b3gen_0022D180(b3host::gp<void> self, signed char a0, signed char a1) { self.cast<CB3InputManager>()->LockPlayerToPort(a0, a1); }
+void b3direct_0022D180(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); const signed char a1 = b3host::detail::from_image<signed char>(a1_d); self.cast<CB3InputManager>()->LockPlayerToPort(a0, a1); }
 void b3gen_0022BD50(b3host::gp<void> a0, signed char a1) { func_0022BD50(a0.cast<UnkStruct_0022BD50>(), a1); }
 static const bool b3reg_0_0022BD50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0022BD50 *, signed char) -> decltype(func_0022BD50(std::declval<UnkStruct_0022BD50 *>(), std::declval<signed char>()))>(&func_0022BD50)), 0x0022BD50u);   // native2: callback address
+void b3direct_0022BD50(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const signed char a1 = b3host::detail::from_image<signed char>(a1_d); func_0022BD50(a0.cast<UnkStruct_0022BD50>(), a1); }
 int b3gen_0022C8C0(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuPageDown(a0); }
+std::uint64_t b3direct_0022C8C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuPageDown(a0))); }
 int b3gen_0022C940(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuPageUp(a0); }
+std::uint64_t b3direct_0022C940(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuPageUp(a0))); }
 int b3gen_0022CAC0(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuDeletePersona(a0); }
+std::uint64_t b3direct_0022CAC0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuDeletePersona(a0))); }
 int b3gen_0022CBE0(b3host::gp<void> a0, signed char a1) { return func_0022CBE0(a0.cast<CB3InputManager>(), a1); }
 static const bool b3reg_0_0022CBE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3InputManager *, signed char) -> decltype(func_0022CBE0(std::declval<CB3InputManager *>(), std::declval<signed char>()))>(&func_0022CBE0)), 0x0022CBE0u);   // native2: callback address
+std::uint64_t b3direct_0022CBE0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const signed char a1 = b3host::detail::from_image<signed char>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_0022CBE0(a0.cast<CB3InputManager>(), a1))); }
 int b3gen_0022CC60(b3host::gp<void> a0, signed char a1) { return func_0022CC60(a0.cast<CB3InputManager>(), a1); }
 static const bool b3reg_0_0022CC60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3InputManager *, signed char) -> decltype(func_0022CC60(std::declval<CB3InputManager *>(), std::declval<signed char>()))>(&func_0022CC60)), 0x0022CC60u);   // native2: callback address
+std::uint64_t b3direct_0022CC60(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const signed char a1 = b3host::detail::from_image<signed char>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_0022CC60(a0.cast<CB3InputManager>(), a1))); }
 int b3gen_0022CFE0(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetMenuConfirm(a0); }
+std::uint64_t b3direct_0022CFE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3InputManager>()->GetMenuConfirm(a0))); }
 signed char b3gen_0022D070(b3host::gp<void> self, signed char a0) { return self.cast<CB3InputManager>()->GetLockedPlayersPort(a0); }
+std::uint64_t b3direct_0022D070(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return b3host::detail::image_of<signed char>(static_cast<signed char>(self.cast<CB3InputManager>()->GetLockedPlayersPort(a0))); }
 void b3gen_0022D160(b3host::gp<void> a0, int a1) { func_0022D160(a0.cast<UnkStruct_0022D160>(), a1); }
 static const bool b3reg_0_0022D160 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0022D160 *, int) -> decltype(func_0022D160(std::declval<UnkStruct_0022D160 *>(), std::declval<int>()))>(&func_0022D160)), 0x0022D160u);   // native2: callback address
+void b3direct_0022D160(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_0022D160(a0.cast<UnkStruct_0022D160>(), a1); }
 int b3gen_0022C780(b3host::gp<void> a0) { return func_0022C780(a0.cast<CB3InputManager>()); }
 static const bool b3reg_0_0022C780 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3InputManager *) -> decltype(func_0022C780(std::declval<CB3InputManager *>()))>(&func_0022C780)), 0x0022C780u);   // native2: callback address
+std::uint64_t b3direct_0022C780(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0022C780(a0.cast<CB3InputManager>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3InputManager::GetAvailableControllers(b3host::gp<CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::call_guest<decltype(GetAvailableControllers(p0, p1))>(0x0022C610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
-inline auto CB3ControllerMapping::ResetControllerDeadTime() -> decltype(ResetControllerDeadTime()) { return b3host::call_guest<decltype(ResetControllerDeadTime())>(0x0012EEF0u, b3host::ptr_arg(this)); }   // ResetControllerDeadTime__20CB3ControllerMappingFv
+inline auto CB3InputManager::GetAvailableControllers(b3host::gp<CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::guest_fn<decltype(GetAvailableControllers(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0022C610u>::call(this, p0, p1); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
+inline auto CB3ControllerMapping::ResetControllerDeadTime() -> decltype(ResetControllerDeadTime()) { return b3host::guest_fn<decltype(ResetControllerDeadTime())(decltype(this)), 0x0012EEF0u>::call(this); }   // ResetControllerDeadTime__20CB3ControllerMappingFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3InputManager[] = {
-    B3_NATIVE_ROW("ResetDeadInputTime__15CB3InputManagerFSc", 0x0022BA70u, 104u, b3gen_0022BA70, matched),
-    B3_NATIVE_ROW("func_0022BE00", 0x0022BE00u, 220u, b3gen_0022BE00, matched),
-    B3_NATIVE_ROW("func_0022BEE0", 0x0022BEE0u, 360u, b3gen_0022BEE0, matched),
-    B3_NATIVE_ROW("func_0022C2F0", 0x0022C2F0u, 76u, b3gen_0022C2F0, matched),
-    B3_NATIVE_ROW("GetMenuKeyboardCapsLock__15CB3InputManagerFSc", 0x0022C9C0u, 124u, b3gen_0022C9C0, matched),
-    B3_NATIVE_ROW("GetMenuKeyboardShift__15CB3InputManagerFSc", 0x0022CA40u, 124u, b3gen_0022CA40, matched),
-    B3_NATIVE_ROW("GetStartButton__15CB3InputManagerFbSc", 0x0022CB40u, 160u, b3gen_0022CB40, matched),
-    B3_NATIVE_ROW("GetMenuBuddies__15CB3InputManagerFSc", 0x0022CCE0u, 124u, b3gen_0022CCE0, matched),
-    B3_NATIVE_ROW("GetMenuRight__15CB3InputManagerFSc", 0x0022CD60u, 124u, b3gen_0022CD60, matched),
-    B3_NATIVE_ROW("GetMenuLeft__15CB3InputManagerFSc", 0x0022CDE0u, 124u, b3gen_0022CDE0, matched),
-    B3_NATIVE_ROW("GetMenuDown__15CB3InputManagerFSc", 0x0022CE60u, 124u, b3gen_0022CE60, matched),
-    B3_NATIVE_ROW("GetMenuUp__15CB3InputManagerFSc", 0x0022CEE0u, 124u, b3gen_0022CEE0, matched),
-    B3_NATIVE_ROW("GetMenuBack__15CB3InputManagerFSc", 0x0022CF60u, 124u, b3gen_0022CF60, matched),
-    B3_NATIVE_ROW("LockPlayerToPort__15CB3InputManagerFScSc", 0x0022D180u, 28u, b3gen_0022D180, matched),
-    B3_NATIVE_ROW("func_0022BD50", 0x0022BD50u, 168u, b3gen_0022BD50, matched),
-    B3_NATIVE_ROW("GetMenuPageDown__15CB3InputManagerFSc", 0x0022C8C0u, 124u, b3gen_0022C8C0, matched),
-    B3_NATIVE_ROW("GetMenuPageUp__15CB3InputManagerFSc", 0x0022C940u, 124u, b3gen_0022C940, matched),
-    B3_NATIVE_ROW("GetMenuDeletePersona__15CB3InputManagerFSc", 0x0022CAC0u, 124u, b3gen_0022CAC0, matched),
-    B3_NATIVE_ROW("func_0022CBE0", 0x0022CBE0u, 124u, b3gen_0022CBE0, matched),
-    B3_NATIVE_ROW("func_0022CC60", 0x0022CC60u, 124u, b3gen_0022CC60, matched),
-    B3_NATIVE_ROW("GetMenuConfirm__15CB3InputManagerFSc", 0x0022CFE0u, 140u, b3gen_0022CFE0, matched),
-    B3_NATIVE_ROW("GetLockedPlayersPort__15CB3InputManagerFSc", 0x0022D070u, 44u, b3gen_0022D070, matched),
-    B3_NATIVE_ROW("func_0022D160", 0x0022D160u, 24u, b3gen_0022D160, matched),
-    B3_NATIVE_ROW("func_0022C780", 0x0022C780u, 136u, b3gen_0022C780, matched),
+    B3_NATIVE_ROW_D("ResetDeadInputTime__15CB3InputManagerFSc", 0x0022BA70u, 104u, b3gen_0022BA70, matched, b3direct_0022BA70, "GI:V"),
+    B3_NATIVE_ROW_D("func_0022BE00", 0x0022BE00u, 220u, b3gen_0022BE00, matched, b3direct_0022BE00, "P:V"),
+    B3_NATIVE_ROW_D("func_0022BEE0", 0x0022BEE0u, 360u, b3gen_0022BEE0, matched, b3direct_0022BEE0, "PIIF:V"),
+    B3_NATIVE_ROW_D("func_0022C2F0", 0x0022C2F0u, 76u, b3gen_0022C2F0, matched, b3direct_0022C2F0, "GIIIFFFF:V"),
+    B3_NATIVE_ROW_D("GetMenuKeyboardCapsLock__15CB3InputManagerFSc", 0x0022C9C0u, 124u, b3gen_0022C9C0, matched, b3direct_0022C9C0, "GI:I"),
+    B3_NATIVE_ROW_D("GetMenuKeyboardShift__15CB3InputManagerFSc", 0x0022CA40u, 124u, b3gen_0022CA40, matched, b3direct_0022CA40, "GI:I"),
+    B3_NATIVE_ROW_D("GetStartButton__15CB3InputManagerFbSc", 0x0022CB40u, 160u, b3gen_0022CB40, matched, b3direct_0022CB40, "GII:I"),
+    B3_NATIVE_ROW_D("GetMenuBuddies__15CB3InputManagerFSc", 0x0022CCE0u, 124u, b3gen_0022CCE0, matched, b3direct_0022CCE0, "GI:I"),
+    B3_NATIVE_ROW_D("GetMenuRight__15CB3InputManagerFSc", 0x0022CD60u, 124u, b3gen_0022CD60, matched, b3direct_0022CD60, "GI:I"),
+    B3_NATIVE_ROW_D("GetMenuLeft__15CB3InputManagerFSc", 0x0022CDE0u, 124u, b3gen_0022CDE0, matched, b3direct_0022CDE0, "GI:I"),
+    B3_NATIVE_ROW_D("GetMenuDown__15CB3InputManagerFSc", 0x0022CE60u, 124u, b3gen_0022CE60, matched, b3direct_0022CE60, "GI:I"),
+    B3_NATIVE_ROW_D("GetMenuUp__15CB3InputManagerFSc", 0x0022CEE0u, 124u, b3gen_0022CEE0, matched, b3direct_0022CEE0, "GI:I"),
+    B3_NATIVE_ROW_D("GetMenuBack__15CB3InputManagerFSc", 0x0022CF60u, 124u, b3gen_0022CF60, matched, b3direct_0022CF60, "GI:I"),
+    B3_NATIVE_ROW_D("LockPlayerToPort__15CB3InputManagerFScSc", 0x0022D180u, 28u, b3gen_0022D180, matched, b3direct_0022D180, "PII:V"),
+    B3_NATIVE_ROW_D("func_0022BD50", 0x0022BD50u, 168u, b3gen_0022BD50, matched, b3direct_0022BD50, "PI:V"),
+    B3_NATIVE_ROW_D("GetMenuPageDown__15CB3InputManagerFSc", 0x0022C8C0u, 124u, b3gen_0022C8C0, matched, b3direct_0022C8C0, "GI:I"),
+    B3_NATIVE_ROW_D("GetMenuPageUp__15CB3InputManagerFSc", 0x0022C940u, 124u, b3gen_0022C940, matched, b3direct_0022C940, "GI:I"),
+    B3_NATIVE_ROW_D("GetMenuDeletePersona__15CB3InputManagerFSc", 0x0022CAC0u, 124u, b3gen_0022CAC0, matched, b3direct_0022CAC0, "GI:I"),
+    B3_NATIVE_ROW_D("func_0022CBE0", 0x0022CBE0u, 124u, b3gen_0022CBE0, matched, b3direct_0022CBE0, "PI:I"),
+    B3_NATIVE_ROW_D("func_0022CC60", 0x0022CC60u, 124u, b3gen_0022CC60, matched, b3direct_0022CC60, "PI:I"),
+    B3_NATIVE_ROW_D("GetMenuConfirm__15CB3InputManagerFSc", 0x0022CFE0u, 140u, b3gen_0022CFE0, matched, b3direct_0022CFE0, "GI:I"),
+    B3_NATIVE_ROW_D("GetLockedPlayersPort__15CB3InputManagerFSc", 0x0022D070u, 44u, b3gen_0022D070, matched, b3direct_0022D070, "PI:I"),
+    B3_NATIVE_ROW_D("func_0022D160", 0x0022D160u, 24u, b3gen_0022D160, matched, b3direct_0022D160, "PI:V"),
+    B3_NATIVE_ROW_D("func_0022C780", 0x0022C780u, 136u, b3gen_0022C780, matched, b3direct_0022C780, "P:I"),
 };

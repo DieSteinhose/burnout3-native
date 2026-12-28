@@ -38,6 +38,9 @@ struct Options {
     float anisotropy = 16.0f;                  // 0 or 1 = off
     bool point = false, mip_nearest = false;   // settings1: the 3D textures' filter (point; bilinear = mip_nearest); the 2D stays bilinear
     bool debug = false;                        // backend validation layers
+    // losslog: the GPU progress markers (a word copied before each render pass into a mapped buffer: the last one the GPU
+    // reached, read when the device is lost); only the live window's device sets it
+    bool loss_marks = false;
     std::string driver;                        // "" = SDL's choice, or "vulkan" / "metal" / "direct3d12"
     int frames_in_flight = 0;                  // lat1: window frames the GPU may queue (1..3; 0 = SDL's default, 2)
     // fifauto: FRAMES IN FLIGHT Auto's queue (frames_in_flight 1 or 2): SDL's queue stays at 2 and one frame in flight is
@@ -73,7 +76,7 @@ struct Options {
     // scenedepth: the passes that read the depth take the scene pass's own (1) instead of a depth pre-pass (0); -1: the
     // default (include/b3gfx/scene_depth.h scene_depth_mode: night's frames, nightdepth). $B3_SCENE_DEPTH (0 / 1) wins
     int scene_depth = -1;
-    // nightdepth (Fable): with the default (night's frames), the two-target pipelines are made at start only when night
+    // nightdepth (review): with the default (night's frames), the two-target pipelines are made at start only when night
     // can be on from the start (EXTRAS > NIGHT, $B3_NIGHT: pcsettings scale_options), else at the first night race's
     // load (Device::prepare_scene_depth): a day player builds nothing more
     bool scene_depth_warm_night = false;
@@ -134,6 +137,17 @@ struct CarParams {
     // wheel's bright texels tinted to paint4 at their shade (the rims; the tyre and the darker disc and hub keep theirs)
     float paint3[3] = {}, paint4[3] = {};
     bool wheel = false;                    // paint2: one of the wheels' draws (b3view::add_car_draws)
+    float speed = 0.0f;                    // rainwet: the car's speed (m/s, from its wheels; 0 unknown): the wet beads run back
+    bool inside = false;                   // incar (B3_INCAR): the view's own car seen from inside (car.frag: a face seen from
+                                           // its back is the dark interior; the glass almost clear)
+    bool glass = false;                    // incar: a glass entry (its material's 0x300 bits; b3view::add_car_draws)
+    bool bonnet_cam = false;               // incar: the bonnet camera's own car body: clipped behind inside_cut_z (car.frag mode 3)
+    int part = -1;                         // incar: the car file's mesh list (0 the body L0, 1..6 the panels, 7.. the wheels)
+    int glass_state = 0;                   // incar: the car's glass (CarPose::glass: 0 whole, 1 cracked, 2 smashed)
+    float inside_cut = -1e9f;              // incar: the body's (part space) height below which a face seen from its back is not
+                                           // drawn (the cowl and the wings' insides: the bonnet shows over them)
+    float inside_cut_z = -1e9f;            // incar: and behind this (part space z) nothing below inside_cut_y (the cabin's dash
+    float inside_cut_y = -1e9f;            // and seats: the bonnet view has no interior)
     float paint_ref = 1.0f;
     std::uint32_t paint_mask = 0xFFFFFFFFu;
 };
@@ -174,7 +188,7 @@ struct DrawItem {
     // wet road read as a glare patch)
     bool particle = false;   // (with `ground`, after `textured`: the struct's padding, so DrawItem stays within 320 bytes)
     float blend_fix = -1.0f;                     // >= 0: blend by this constant (GS ALPHA with C = FIX), not by As
-    // lampleak (the owner's AS/C2 car park: its columns, a blended texture, lit through by the lamps inside): a blended
+    // lampleak (AS/C2 car park: its columns, a blended texture, lit through by the lamps inside): a blended
     // track draw whose texture is nearly opaque (kSolidBlendShare of its texels 0.75 alpha or more, the draw's tint not
     // faded) -- with the night lights' spot pass on, it goes into the depth those lights read, as an opaque draw does
     bool solid_blend = false;
@@ -276,6 +290,8 @@ struct DrawItem {
     // whitesky: the draw leaves the frame alpha as it is (the GS FRAME's FBMSK 0xFF000000: b3asset SkyLayer::fbmsk, the
     // sky's blended components); keeps_frame_alpha
     bool frame_alpha_masked = false;
+    // every field the same (the far draws' merging, View::build_merge: a field added here is compared by itself)
+    bool operator==(const DrawItem&) const = default;
 };
 
 // whitesky (docs/sky-enviro.md S.1 / S.3): a blended draw the game makes with the frame alpha masked (the sky's clouds:
@@ -545,7 +561,7 @@ struct FrameParams {
         static constexpr int kMaxBoard = 16;
         int boards = 0;
         Board board_lamp[kMaxBoard];
-        // (owner, round 3d: a narrow fan from each fixture, 7 / 17 degrees, gain 7: bright fans up the board, dim corners and gaps)
+        // (round 3d: a narrow fan from each fixture, 7 / 17 degrees, gain 7: bright fans up the board, dim corners and gaps)
         float board_shape[3] = {0.9925f, 0.956f, 7.0f};        // cos of the cone's inner / outer half angle, gain (tint: warm white)
         // Long lights (nightlights2, the lights file's strips and rects): a rect around c with half-extent vectors u / v (a
         // strip: v 0), lighting the side `face` turns to within `range` m; in the spot pass from its point nearest each
@@ -646,6 +662,10 @@ struct FrameParams {
         // weather (§38): a wet road, 0..1 (0: dry): the upward, grey ground of the opaque track darker and mirroring the
         // sky into the frame alpha (Fresnel), which the full-screen specular turns into FrameParams::specular's colour
         float wet = 0;
+        // rainwet: the wet cars' beads, 0..1 (1: the rain's; less after a long time under a roof: they dry, the gloss
+        // stays), and the frame's time (s, the game's: the beads running back), drawn with `wet` > 0 only
+        float beads = 1.0f;
+        float time = 0.0f;
         bool debug = false;                      // false colour: the relief factor (red), the sheen (blue), the AO alone
     } surface;
     // ROAD REFLECTIONS (roadrefl; off by default, presentation only): the road mirrors the scene. A redraw of the opaque
@@ -720,6 +740,12 @@ public:
     // lat1: blocks until the next window frame can be acquired without waiting (SDL_WaitForGPUSwapchain), so that a frame
     // built right after it is not held behind the GPU's queue. No-op without a window.
     virtual void wait_swapchain() = 0;
+    // latefence (P1, 2026-12-19): with one frame in flight held by the device (fifauto's soft mode), wait_swapchain() also
+    // waits for the last frame's GPU work before the next frame starts. set_late_fence(true) moves that wait to
+    // wait_last_frame(), which the window calls just before it records the frame: the draw lists are built while the GPU
+    // finishes, and still no more than one frame is queued. No-ops without a window (offscreen draws as before).
+    virtual void set_late_fence(bool on) { (void)on; }
+    virtual void wait_last_frame() {}
 
     virtual BufferId create_vertex_buffer(const Vertex* v, std::size_t count) = 0;
     virtual BufferId create_index_buffer(const std::uint32_t* idx, std::size_t count) = 0;
@@ -745,6 +771,13 @@ public:
     virtual void update_vertex_buffer(BufferId& id, const Vertex* v, std::size_t count) = 0;
     virtual void update_index_buffer(BufferId& id, const std::uint32_t* idx, std::size_t count) = 0;
 
+    // introhitch: after a frame drawn just after a long load (a race's route), the GPU memory work its loading left
+    // pending done now, while the window still shows that frame, rather than over the next frames: the window's last
+    // picture presented again, the GPU idle between, at most `max` times, until a present is quick. Returns the presents
+    // made. SDL's Vulkan backend moves fragmented memory (its defragmentation) one allocation per presenting submit, after
+    // a load marks them: 4, 12 and 20 ms in the submits of the intro's first frames on an RTX 4080 (D3D12: none). 0:
+    // nothing to do (the other backends, no window).
+    virtual int settle_presents(int max) { (void)max; return 0; }
     // Window frame: acquires the swapchain image (false = nothing to draw, e.g. minimized), draws opaque and
     // alpha-test items in order, then blended items in order, resolves and presents.
     virtual bool draw_frame(const FrameParams& fp, const std::vector<DrawItem>& items, int* w = nullptr, int* h = nullptr) = 0;
@@ -780,17 +813,35 @@ public:
     // again. A texture's HD original (create_texture_hd) goes with it. (Here: kept.)
     virtual void release_buffer(BufferId) {}
     virtual void release_texture(TextureId) {}
+    // (diagnostics: the GPU textures and buffers alive now, "" where not counted -- readfix N22's checks)
+    virtual std::string resource_stats() const { return {}; }
 
     // gsoff1 (docs/native-renderer.md §29): one frame of several views (the 2-player split screen). Each view is drawn as a
     // frame of its own (3D, effects, its post passes and their kept pictures; DrawItem::overlay items are left out) at
     // the size of its `rect` (x0, y0, x1, y1 as fractions of the output, top left origin), placed there, then `overlay`
     // (the 2D stage, over the whole output, scissors as fractions of it) and the present pass with `overlay_fp`'s
     // present_scale. One-view frames keep draw_frame / draw_offscreen.
-    struct ViewPass { FrameParams fp; std::vector<DrawItem> items; float rect[4] = {0, 0, 1, 1}; };
+    struct ViewPass {
+        FrameParams fp;
+        std::vector<DrawItem> items;
+        float rect[4] = {0, 0, 1, 1};
+        bool reuse = false;   // incar2 (set_inset only): the picture the last inset drew at this size placed again, nothing drawn
+    };
     virtual bool draw_views(const std::vector<ViewPass>& views, const FrameParams& overlay_fp, const std::vector<DrawItem>& overlay,
                             int* w = nullptr, int* h = nullptr) = 0;
     virtual bool draw_views_offscreen(int w, int h, const std::vector<ViewPass>& views, const FrameParams& overlay_fp,
                                       const std::vector<DrawItem>& overlay, std::vector<std::uint8_t>& rgba) = 0;
+    // seamless (the race start from the track showroom): a crossfade across frames. `keep`: this frame's finished picture
+    // (its 3D and 2D) kept after it is drawn; `over` > 0: the kept picture drawn over this frame at that opacity (0..1)
+    // before it is presented (none kept, or kept at another size: nothing). Applies to the following one-view frames
+    // (draw_frame, draw_offscreen) until changed; (false, 0) the default
+    virtual void set_fade(bool keep, float over) { (void)keep; (void)over; }
+    // incar2 (the bonnet camera's rear-view mirror): a picture in the picture for the next one-view frames (draw_frame,
+    // draw_offscreen, draw_offscreen_wait): `v`'s items drawn first as a view of their own (its own targets and kept
+    // pictures, at v->rect's size of the output; v->fp.mirror_x reverses it left to right), then placed over the frame's
+    // 3D at v->rect, after the lens drops and before the 2D stage (v->reuse: the last inset's picture again when it is
+    // there at this size; drawn as usual otherwise). The caller keeps `v` alive while it is set; nullptr: none (the default)
+    virtual void set_inset(const ViewPass* v) { (void)v; }
 
     // A one-off picture of the window's frame (F12): between screenshot_begin and screenshot_end the offscreen draws start
     // their kept pictures (the bloom's P) from the window's, not from whatever an earlier offscreen draw left (a fresh one
@@ -823,6 +874,27 @@ public:
     virtual void set_ps2_texture_lod(bool on) { (void)on; }
     // spheremap: Options::ps2_reflection_map, changed at any time (the PC settings' REFLECTION MAP row)
     virtual void set_ps2_reflection_map(bool on) { (void)on; }
+    // hdr (GitHub #44, include/b3gfx/hdr_map.h): the HDR output, changed at any time (the PC settings' HDR rows). On, and the
+    // window's display able (HDR on in the system, the swapchain offered): the swapchain scRGB (fp16), else HDR10 (PQ), the
+    // present pass mapping the frame into it; else SDR as before (byte-identical). The window's state (the system's HDR,
+    // its SDR white and headroom, another monitor) is read every window frame and the swapchain made again on a change.
+    // Offscreen frames, screenshots and photos stay SDR (RGBA8 PNGs).
+    struct HdrSettings {
+        bool on = false;
+        int paper_white = 0;     // nits; 0 Auto (the system's SDR white, else 200)
+        int peak = 0;            // nits; 0 Auto (the display's headroom x white, else 1000)
+        bool enhanced = true;    // HIGHLIGHTS: Enhanced (the part SDR clips, over white up to the peak) / Classic (clipped)
+        bool srgb_curve = false; // below white: sRGB's piecewise curve (as Windows shows SDR programs) / 2.2 (the default)
+    };
+    struct HdrState {
+        bool scrgb = false, pq = false;   // what the window's swapchain offers now (with the system's HDR on)
+        bool system_on = false;           // the window's display has HDR on (SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN)
+        int output = 0;                   // in use: 0 SDR, 1 scRGB, 2 HDR10 (hdr_map.h Output)
+        float paper_nits = 0, peak_nits = 0;   // in effect (Auto resolved)
+        float window_white = 0, window_headroom = 0;   // the window's (SDR white in scRGB units, headroom)
+    };
+    virtual void set_hdr(const HdrSettings& s) { (void)s; }
+    virtual HdrState hdr_state() const { return {}; }
     // effects2: Options::render_scale, changed at any time (the PC settings' RENDER SCALE row)
     virtual void set_render_scale(float scale) { (void)scale; }
     // 1.1 UPSCALING: RENDER SCALE's picture brought up to the window bilinear (false) or by the sharp upscale (true)
@@ -844,6 +916,11 @@ public:
     virtual void set_gpu_timing(int every) { (void)every; }
     // fifauto (B3_PERF_BISECT): the MSAA bloom's lean form at run time (1 on, 0 off, -1: $B3_BLOOM_LEAN as at the start)
     virtual void set_bloom_lean(int on) { (void)on; }
+    // nightperf (diagnostics: B3_NIGHT_ABPARTS, live.cpp): night's parts left out of the next draws, to time each (a
+    // picture made with any bit set is not the game's): 1 the grades, 2 the beams' draw, 4 the break's store / reload of
+    // the MSAA samples, 8 the fixtures (emissive), 16 the depth copy (nightloop), 32 the coronas and the additive
+    // post-fog draws, 64 nightcover's depth draws. 0: none (the default)
+    virtual void set_night_diag(int mask) { (void)mask; }
     virtual double take_gpu_ms() { return -1.0; }
     // perf4 (pipeline warm-up): the 2D stage's pipeline keys made so far (DrawItem::overlay's GS ALPHA byte and flags), and
     // those made now (the keys a previous run saved: their pipelines are not created at the first draw that needs them)

@@ -156,6 +156,22 @@ TEST(car_list_of_a_folder) {
     }
     CHECK(list_cars(root / "nothing", &note).empty());
     CHECK(!note.empty());
+    // modlist: a car folder that cannot be listed (here: refused) is an error, never "no cars" (a car list under load
+    // once came back with 0 player cars and the traffic): the list empty, the note naming the folder, `unread` set
+    bool unread = false;
+    cars = list_cars(root, &note, nullptr, &unread);
+    CHECK(!unread && cars.size() == 4);
+    fs::permissions(root / "PVEH/HEVY", fs::perms::none, ec);
+    bool refused = false;
+    b3asset::disc::list_dir(root / "PVEH/HEVY", &refused);
+    if (!refused) {   // (root reads it anyway: nothing to check here)
+        t::skip("a folder with no permissions still lists (running as root?)");
+    } else {
+        cars = list_cars(root, &note, nullptr, &unread);
+        CHECK(unread && cars.empty() && note.find("PVEH/HEVY could not be read") != std::string::npos);
+        CHECK(b3asset::disc::list_dir(root / "PVEH/HEVY").empty());   // (the old form: still empty, no error to say)
+    }
+    fs::permissions(root / "PVEH/HEVY", fs::perms::owner_all, ec);
     fs::remove_all(root, ec);
 }
 

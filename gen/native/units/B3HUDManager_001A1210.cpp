@@ -83,16 +83,17 @@ using namespace b3gen_B3HUDManager_001A1210;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A1210(b3host::gp<void> self) { self.cast<b3gen_B3HUDManager_001A1210::CB3HUDManager>()->PrepareScoreList(); }
+void b3direct_001A1210(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3HUDManager_001A1210::CB3HUDManager>()->PrepareScoreList(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3HUDManager_001A1210::CB3HUDScoreList::ActualPrepare() -> decltype(ActualPrepare()) { return b3host::call_guest<decltype(ActualPrepare())>(0x003CB090u, b3host::ptr_arg(this)); }   // ActualPrepare__15CB3HUDScoreListFv
-inline auto b3gen_B3HUDManager_001A1210::CB3HUDEscapeDistance::ActualPrepare() -> decltype(ActualPrepare()) { return b3host::call_guest<decltype(ActualPrepare())>(0x003D8BC0u, b3host::ptr_arg(this)); }   // ActualPrepare__20CB3HUDEscapeDistanceFv
-inline auto b3gen_B3HUDManager_001A1210::CB3HUDEscapeDistance::Prepare(int p0, b3gen_B3HUDManager_001A1210::EHUDAlign p1, int p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2))>(0x003D8D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // Prepare__20CB3HUDEscapeDistanceFi9EHUDAligni
+inline auto b3gen_B3HUDManager_001A1210::CB3HUDScoreList::ActualPrepare() -> decltype(ActualPrepare()) { return b3host::guest_fn<decltype(ActualPrepare())(decltype(this)), 0x003CB090u>::call(this); }   // ActualPrepare__15CB3HUDScoreListFv
+inline auto b3gen_B3HUDManager_001A1210::CB3HUDEscapeDistance::ActualPrepare() -> decltype(ActualPrepare()) { return b3host::guest_fn<decltype(ActualPrepare())(decltype(this)), 0x003D8BC0u>::call(this); }   // ActualPrepare__20CB3HUDEscapeDistanceFv
+inline auto b3gen_B3HUDManager_001A1210::CB3HUDEscapeDistance::Prepare(int p0, b3gen_B3HUDManager_001A1210::EHUDAlign p1, int p2) -> decltype(Prepare(p0, p1, p2)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x003D8D40u>::call(this, p0, p1, p2); }   // Prepare__20CB3HUDEscapeDistanceFi9EHUDAligni
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDManager_001A1210[] = {
-    B3_NATIVE_ROW("PrepareScoreList__13CB3HUDManagerFv", 0x001A1210u, 156u, b3gen_001A1210, matched),
+    B3_NATIVE_ROW_D("PrepareScoreList__13CB3HUDManagerFv", 0x001A1210u, 156u, b3gen_001A1210, matched, b3direct_001A1210, "G:V"),
 };

@@ -11,7 +11,7 @@ current one.
 - **The game's code is C++ compiled ahead of time** for x86-64 and arm64. It is generated from a matching
   decompilation of the game: 5,652 game functions, of which 4,655 are rebuilt byte for byte and 997 are complete C
   that compiles to different bytes. There is no emulator and no JIT. A strict mode halts if any function would need
-  the original PS2 code, and all 20 scripted scenarios pass with it. The game binary contains no interpreter for
+  the original PS2 code, and all 23 scripted scenarios pass with it. The game binary contains no interpreter for
   PS2 code ([section 1](#what-is-in-the-binaries)): a function missing from the native build stops the game
   with a message naming it, instead of running the original code. The renderer library alone has a small VU1
   interpreter that runs the game's particle graphics program for the presentation of smoke, dust, glass and fire.
@@ -24,9 +24,10 @@ current one.
 - **Below the game code is a platform layer of our own** (kernel, timers, files, pads, memory card, sound, movies),
   written from our specifications. No IOP code runs, no graphics chip is emulated and no DMA chain is walked. A
   **native renderer** on SDL3 GPU (Vulkan, Metal) draws each frame from the game's scene state.
-- **Behaviour is checked against a recording.** For 20 scenarios covering every race mode and every front-end path,
+- **Behaviour is checked against a recording.** For 23 scenarios covering every race mode and every front-end path,
   each run's kernel timeline, DMA, SIF and audio logs, guest RAM hashes and screenshots match a golden recording
-  item by item: 140 items in all.
+  item by item: 161 items in all, plus 161 behaviour items (the game's state every tick, its sound requests, the
+  mixed audio, the menus' course, the pads as the game read them, the save and every save the game wrote).
 
 ## Contents
 
@@ -109,7 +110,7 @@ program, or when the `vu0:` line is missing.
 | R5900 subset interpreter (`tests/r5900_mini.h`), the *fallback* | **Not in any shipped program**: compiled out by default and in every release build (`make NATIVE_FALLBACK=1` adds it to a developer build; `nm build/native_play \| grep -ci r5900` prints 0, and the package scripts refuse a binary that has it) | Developer builds and the per-call differential check (`tools/native/diff_check.h`), which use it as a reference. Without it, a call to a function that has no native version stops the game with a message naming the function and a bug-report prompt; it never runs the original code |
 
 So the claim is precise: the game never runs PS2 code, on any path. The game binary has nothing that could run one,
-and strict mode shows the 20 scenarios never even reach for it. The one VU1 program that does run as PS2 microcode is the
+and strict mode shows the 23 scenarios never even reach for it. The one VU1 program that does run as PS2 microcode is the
 particle graphics program, inside the renderer's presentation layer (see the table). Whether to replace that with a
 hand-written model (as for sparks) is an open decision.
 
@@ -291,6 +292,33 @@ timing of interrupts and thread switches, the sound chip's sample arithmetic. Th
 code working on objects (threads, alarms, voices), not as an emulated machine. The game still builds its PS2 draw
 packets in guest memory, since that is what its code does, but nothing consumes them as GPU commands.
 
+**Guest threads.** The game's threads run as fibers on the one host thread that runs the game: when the kernel model
+hands the processor to another thread, the switch is a user-mode stack switch at that point (`src/native/fiber.cpp`:
+a few instructions on x86-64 and AArch64, the OS's fibers on Windows), and each guest thread's own per-thread state
+(the native call chain, its open pointer windows, the VU0 register file, ...) goes with it
+([`include/b3host/fiber_tls.h`](../include/b3host/fiber_tls.h); `tools/native/tls_check.sh` keeps every `thread_local`
+classified). The order of everything is the kernel model's, the same as with one host thread per guest thread, which
+`B3_FIBERS=0` still selects. For debugging: with fibers a debugger shows only the game's host thread, and a parked guest
+thread's stack is not listed; run with `B3_FIBERS=0` to see each guest thread as an OS thread of its own (named
+"guest N").
+
+**Work beside the game's thread.** Three jobs that the PS2 did on other chips run on host threads of their own, each
+producing exactly what the game's thread would have:
+
+- **Sound.** The SPU2-equivalent mixer runs on a mixing thread, which hands each VBlank's frames to the sound device
+  as soon as they are mixed. The game's thread keeps only the part of the sound chip the game can read back (which
+  voices have ended, their positions): that control state is advanced by events instead of every voice every sample,
+  and is equal to the per-sample model at every point the game asks (`src/audio/spu2_split.cpp`, `spu2_lazy.cpp`;
+  `B3_SOUND_MODEL=full` keeps the per-sample model for one release, `=check` compares the two as it runs).
+- **Movies.** A worker decodes a movie's MPEG-2 stream ahead of the game and converts the pictures. A picture comes out
+  of the decoder exactly once the bytes that complete it are in, whatever the chunking, so the game thread takes the
+  picture its own decode would have made at the same point (`src/native/platform_movie.cpp`; checked on every movie
+  of the disc).
+- **The renderer's feed.** The scene records the game hands over each tick are decoded on a thread of the renderer's
+  own, so a burst of them (a loading screen ending) never holds up a drawn frame.
+
+Thread counts come from the processors the process may run on (its affinity mask, not the machine's count).
+
 ### The renderer
 
 The renderer ([docs/native-renderer.md](native-renderer.md), long; `src/b3replay`, `src/b3gfx`, `src/b3asset`,
@@ -351,14 +379,20 @@ computes, and the checks in section 6 run with every feature at its default.
 
 ### The golden recording
 
-[`tools/golden/baseline.sh`](../tools/golden/baseline.sh) runs a `native_play` build through 20 scripted scenarios,
+[`tools/golden/baseline.sh`](../tools/golden/baseline.sh) runs a `native_play` build through 23 scripted scenarios,
 headless and unpaced, each with `STRICT=1`:
 
 - **Race modes**: race, pause, photo, music (the custom-music path, with generated test tones), takedown, time
-  attack, road rage, crash, World Tour, movie (a race with the intro movie skipped).
-- **Front-end tours**: multiplayer (with a second controller and the split-screen start), party crash, online (the
-  game's own no-adapter message, then PC SETTINGS), the Driver Details pages (rewards; records and profile load /
+  attack, road rage, crash, World Tour, eliminator (a session whose results lead to the game's autosave), movie (a race
+  with the intro movie skipped).
+- **Front-end tours**: multiplayer (with a second controller and the split-screen start), party crash, online (run with
+  online play off, as without the launcher: ONLINE's message box in the port's words, then PC SETTINGS opened and
+  closed; online play itself is checked by `tools/native/online_pkgcheck.sh`), the Driver Details pages (rewards; records and profile load /
   save; settings, training and extras), Crash Nav, car select, crash results, and the extras menu's demo hand-over.
+- **Retail**: a race with every extra off, the game as it shipped.
+- **Player defaults**: the race as a fresh install plays it, with every PC default as shipped (the other scenarios
+  pin a few port pages to the game's own for a stable recording), screenshots of the menus a new player sees and of
+  the pause menu.
 
 For each scenario it records seven items, which [`tools/golden/compare.sh`](../tools/golden/compare.sh) compares
 between two recordings:
@@ -373,9 +407,21 @@ between two recordings:
 | rwa | RenderWare Audio's commands and replies |
 | ram | An FNV-1a hash of each MB of guest RAM every 100 VBlanks. A cell that differs once and is equal again within four grid points, with everything else equal, is reported as transient host noise (host bytes below the guest stack pointer), not a failure; `RAM_STRICT=1` fails on it too |
 
-**"140 PASS"** means all seven items equal in all 20 scenarios. A separate `rate` line compares speed (unpaced
+**"161 PASS"** means all seven items equal in all 23 scenarios. The player-defaults scenario's trace, DMA, SIF, RW Audio
+and RAM items are reported but never fail: the port's own rows and pages move them (their EE time, their text in guest
+memory) while the game is the same; its verdict, screenshots and behaviour items fail like any other. A separate `rate` line compares speed (unpaced
 VBlanks per second). It is not a behaviour item: when a recording has no rate runs (`RATE_RUNS=0`) it is skipped
-or fails, which says nothing about behaviour. Two runs of one build give the same 140 items: the simulation is deterministic. Every change to the platform
+or fails, which says nothing about behaviour. Two runs of one build give the same items: the simulation is deterministic.
+
+Beside those items, each scenario records the **behaviour items** on their own `behaviour:` lines (161 for the 23
+scenarios): a hash of the game's state at the end of every game tick (every car's position, velocity and damage, the
+scores, traffic, the clock, the random number state, the camera, the menus' course, the pads' vibration, the replay
+frames the game keeps), every sound request the game makes (voices with their parameters, the music streams by file),
+the mixed audio, the bytes the game read from the pads each tick, the game's save, and each save the game wrote (its
+tick and contents). They name the first differing tick and item, and they do not depend on how the
+PS2 is modelled, so they stay the reference when a model is replaced by native code. The same items are equal
+between builds made by GCC and by clang, and on Windows and Linux (`tools/golden/cross_build.sh`). A library of
+replays recorded by released versions (`tools/golden/replay_library.sh`) must still play to the same behaviour. Every change to the platform
 layer, the renderer or a default is checked this way, and a refactor or a feature at its default must give
 identical results ([CONTRIBUTING.md](../CONTRIBUTING.md)). The comparison behind `status.json` is dated 2026-11-12.
 
@@ -464,9 +510,13 @@ can read, change and port.
 
 ## 8. Limitations
 
-- **Online play** is not in this build. The port reports no PS2 network adapter to the game (the original servers
-  are gone), and the ONLINE dialog reads "Online play is coming soon." (the port's own words in place of the game's
-  no-adapter message, `tools/native/online_message.h`). Online play is coming in a future release.
+- **Online play** runs between the players' PCs (the original servers are gone): the port's own ONLINE screens,
+  games found on the internet through the public DHT and the port's small games list (on Cloudflare) and on the local
+  network directly, and each game's
+  messages sealed with the players' own keys. Its limits for players (some router pairings that can't connect, finding
+  a game taking a few seconds) are in [known-issues.md](known-issues.md#online); the design notes are
+  [online-overview.md](online-overview.md). Started without the launcher's online arguments (safe mode, a replay), the
+  ONLINE dialog keeps the port's "Online play is coming soon." (`tools/native/online_message.h`).
 - **macOS** (Apple Silicon): a `.dmg` with Burnout 3 Native.app, built and smoke-tested by CI on an Apple Silicon
   runner (ad-hoc signed, not notarized; [docs/mac.md](mac.md)). The download itself is still to be run on a real Mac.
 - **Linux** packages are built for glibc 2.35 and newer and pass their smoke test. Runs on other distributions and
@@ -479,7 +529,7 @@ can read, change and port.
 - **The 997 complete-C functions** are audited and tested but not byte-proven. A difference that none of the
   scenarios reaches could remain.
 - **A function the native build lacks stops the game** (with a message and a bug report), rather than falling back
-  to the original code: the game binary has no interpreter to fall back on (section 1). None of the 20 scenarios
+  to the original code: the game binary has no interpreter to fall back on (section 1). None of the 22 scenarios
   reaches one.
 - Known problems in the current build: [docs/known-issues.md](known-issues.md).
 

@@ -41,11 +41,13 @@ void CGtPolygonSoup::FixUp()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BF7B0(b3host::gp<void> self) { self.cast<CGtPolygonSoup16>()->FixUp(); }
+void b3direct_002BF7B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtPolygonSoup16>()->FixUp(); }
 void b3gen_002BF7D0(b3host::gp<void> self) { self.cast<CGtPolygonSoup>()->FixUp(); }
+void b3direct_002BF7D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtPolygonSoup>()->FixUp(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtPolygonSoup[] = {
-    B3_NATIVE_ROW("FixUp__16CGtPolygonSoup16Fv", 0x002BF7B0u, 28u, b3gen_002BF7B0, matched),
-    B3_NATIVE_ROW("FixUp__14CGtPolygonSoupFv", 0x002BF7D0u, 28u, b3gen_002BF7D0, matched),
+    B3_NATIVE_ROW_D("FixUp__16CGtPolygonSoup16Fv", 0x002BF7B0u, 28u, b3gen_002BF7B0, matched, b3direct_002BF7B0, "G:V"),
+    B3_NATIVE_ROW_D("FixUp__14CGtPolygonSoupFv", 0x002BF7D0u, 28u, b3gen_002BF7D0, matched, b3direct_002BF7D0, "G:V"),
 };

@@ -67,9 +67,10 @@ using namespace b3gen_B3CrashCombo_00363A40;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00363A40(b3host::gp<void> self) { self.cast<b3gen_B3CrashCombo_00363A40::CB3CrashCombo>()->AddPickupToCombo(); }
+void b3direct_00363A40(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CrashCombo_00363A40::CB3CrashCombo>()->AddPickupToCombo(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCombo_00363A40[] = {
-    B3_NATIVE_ROW("AddPickupToCombo__13CB3CrashComboFv", 0x00363A40u, 188u, b3gen_00363A40, matched),
+    B3_NATIVE_ROW_D("AddPickupToCombo__13CB3CrashComboFv", 0x00363A40u, 188u, b3gen_00363A40, matched, b3direct_00363A40, "G:V"),
 };

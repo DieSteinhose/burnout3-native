@@ -62,3 +62,4 @@ using namespace b3gen_B3AIAvoidance_00140980;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00140980(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3AIAvoidance_00140980::CB3AIAvoidanceMap>()->Prepare(a0.cast<CB3AICar>()); }
+std::uint64_t b3direct_00140980(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3AIAvoidance_00140980::CB3AIAvoidanceMap>()->Prepare(a0.cast<CB3AICar>()))); }

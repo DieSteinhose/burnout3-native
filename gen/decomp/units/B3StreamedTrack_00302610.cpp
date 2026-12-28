@@ -31,3 +31,4 @@ test: // [G] goto-per-arm form keeps retail's direct branches to the u test (inl
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00302610(b3host::gp<void> self, int a0) { return self.cast<CB3StreamedTrack>()->GetUnitOriginalID(a0); }
+std::uint64_t b3direct_00302610(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3StreamedTrack>()->GetUnitOriginalID(a0))); }

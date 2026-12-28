@@ -22,8 +22,10 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <cstring>
+#include <vector>
 
 namespace b3gv {
 
@@ -76,6 +78,10 @@ struct Host {
     // the HUD's publish point.
     void (*extra_publish)() = nullptr;
     void (*extra_report)() = nullptr;   // lines after the HUD's summary at the end
+    // moviefeed: the bytes a movie picture at guest address `addr` (`n` bytes) is -- the native movie decoder's shared
+    // strips it was written from -- and that write's serial; false: read the picture from guest memory. Optional.
+    bool (*movie_picture)(std::uint32_t addr, std::uint32_t n, std::shared_ptr<const std::vector<std::uint8_t>>* bytes,
+                          std::uint64_t* serial) = nullptr;
 };
 void set_host(const Host& h);
 const Host& host();
@@ -102,7 +108,7 @@ void set_ticker_text(std::uint32_t text, const std::u16string& display);
 // gamemods1 (tools/native/car_viewer.h): a frame of the CAR VIEWER: its car (the player's race car) and background colour
 // (0..14), recorded as a FECAR event of its own (hud_capture.cpp). From the game thread, once a frame.
 void car_viewer_frame(std::uint32_t car, int background);
-// betafe (Fable's review): the car the last FECAR event recorded (RenderFrontEnd's car slot, the car viewer's car), 0 none
+// betafe (review): the car the last FECAR event recorded (RenderFrontEnd's car slot, the car viewer's car), 0 none
 // yet: the front end's car on show, for native_play's extra-car record (include/b3live/extra_vehicles.h)
 std::uint32_t last_fe_car();
 
@@ -130,6 +136,7 @@ const std::uint8_t* record_so_far(std::size_t* bytes, std::uint32_t* runs);
 // The capture writer, valid only inside on_poll (the HUD publish and the extra publishers write through these).
 void b3scene_grab(std::uint32_t a, std::uint32_t n);
 void b3scene_grab_host(std::uint32_t a, const std::uint8_t* p, std::uint32_t n);
+bool b3scene_shadow_equals(std::uint32_t a, const std::uint8_t* p, std::uint32_t n);   // moviefeed (dev check)
 bool b3scene_unchanged(std::uint32_t a, std::uint32_t n);
 std::uint32_t b3scene_u32(std::uint32_t a);
 void b3scene_grab_vehicle(std::uint32_t ep, std::uint32_t vp);

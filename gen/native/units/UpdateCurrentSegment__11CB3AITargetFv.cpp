@@ -268,9 +268,10 @@ using namespace b3gen_UpdateCurrentSegment__11CB3AITargetFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0014CA20(b3host::gp<void> self) { return self.cast<b3gen_UpdateCurrentSegment__11CB3AITargetFv::CB3AITarget>()->UpdateCurrentSegment(); }
+std::uint64_t b3direct_0014CA20(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_UpdateCurrentSegment__11CB3AITargetFv::CB3AITarget>()->UpdateCurrentSegment())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateCurrentSegment__11CB3AITargetFv[] = {
-    B3_NATIVE_ROW("UpdateCurrentSegment__11CB3AITargetFv", 0x0014CA20u, 2140u, b3gen_0014CA20, nonmatching),
+    B3_NATIVE_ROW_D("UpdateCurrentSegment__11CB3AITargetFv", 0x0014CA20u, 2140u, b3gen_0014CA20, nonmatching, b3direct_0014CA20, "G:I"),
 };

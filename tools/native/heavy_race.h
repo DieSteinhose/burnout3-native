@@ -13,7 +13,7 @@
 //     the post-race records call (0x3D1090, CB3Records 0x01EA7810, from 0x42F0F0) is made with no record kinds (a1: it
 //     then returns at once and reports no new record), the last update's type and track put back as a race that set
 //     none (the results page's RECORD tags read them), and the profile's "this race counts" test (0x136F30: totals,
-//     unlocks, the signature takedowns) answers no.
+//     unlocks, the signature takedowns) answered no before records1 (records_router.h: counts now).
 // The series' on / off is the host's (B3NATIVE_HEAVY_SERIES=0: off; a replay: its "heavy_series" entry), never saved.
 #ifndef B3NATIVE_HEAVY_RACE_H
 #define B3NATIVE_HEAVY_RACE_H
@@ -23,7 +23,7 @@
 #include "heavy_series.h"
 #include "traffic_series.h"   // (a traffic vehicle of the HEVY class is not a heavyweight race car)
 #include "hook_table.h"
-#include "records_guard.h"
+#include "records_router.h"   // records1
 
 #include <cstdint>
 #include <cstdio>
@@ -55,10 +55,9 @@ private:
     using Entry = void (*)(const b3host::CallArgs&, b3host::CallResult&);
     static HeavyRace*& instance() { static HeavyRace* p = nullptr; return p; }
     static void allowed(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void records(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void profile_counts(const b3host::CallArgs& a, b3host::CallResult& r);
     static void carousel_prepare(const b3host::CallArgs& a, b3host::CallResult& r);
-    Entry allowed_ = nullptr, records_ = nullptr, profile_counts_ = nullptr, carousel_prepare_ = nullptr;
+    Entry allowed_ = nullptr, carousel_prepare_ = nullptr;
+    std::vector<std::uint8_t> records_before_;   // records1: the records' tables before an update kept apart
     std::function<bool()> on_;
     bool offered_now_ = false;   // the last "heavyweights allowed" was ours (the carousel's Prepare follows it)
     Counts counts_;
@@ -90,8 +89,6 @@ inline bool HeavyRace::racing() {
 inline bool HeavyRace::install(HookTable& hooks) {
     using namespace heavy_race_detail;
     const std::vector<Hook> set = {{kAllowed, HookLayer::kPort, &allowed, &allowed_},
-                                   {kRecords, HookLayer::kPort, &records, &records_},
-                                   {kProfileCounts, HookLayer::kPort, &profile_counts, &profile_counts_},
                                    {kCarouselPrepare, HookLayer::kPort, &carousel_prepare, &carousel_prepare_}};
     for (const Hook& h : set)
         if (!hooks.has_row(h.address)) {
@@ -104,6 +101,33 @@ inline bool HeavyRace::install(HookTable& hooks) {
         return false;
     }
     instance() = this;
+    // records1 (records_router.h): a heavyweight race keeps its records apart (extrascount: counted); the records' tables
+    // compared around the update (the new-record marks are cleared by every update: heavy_series.h record_mark_byte)
+    RecordsRule rule;
+    rule.name = "heavy_series";
+    rule.apart = [] { return racing() && !extras_count(); };
+    rule.before = [this] {
+        records_before_.resize(kRecordsBytes);
+        for (unsigned i = 0; i < kRecordsBytes; ++i) records_before_[i] = b3host::load<std::uint8_t>(kRecordsObject + i);
+    };
+    rule.kept = [this](std::uint64_t kinds, const b3host::CallResult&) {
+        unsigned marks = 0, values = 0;
+        for (unsigned i = 0; i < kRecordsBytes && i < records_before_.size(); ++i)
+            if (b3host::load<std::uint8_t>(kRecordsObject + i) != records_before_[i]) ++(record_mark_byte(i) ? marks : values);
+        ++counts_.records_skipped;
+        std::printf("heavy_series: a heavyweight race: no records kept (the kinds %llx not written; the records' tables: %u "
+                    "record bytes changed, %u new-record marks cleared as every update does)\n",
+                    static_cast<unsigned long long>(kinds), values, marks);
+        std::fflush(stdout);
+    };
+    rule.held_old = rule.apart;
+    rule.held_log = [this] {
+        if (counts_.profile_skipped++ == 0) {
+            std::printf("heavy_series: a heavyweight race: the profile's totals and unlocks left as they were\n");
+            std::fflush(stdout);
+        }
+    };
+    RecordsRouter::get().add(std::move(rule));
     std::printf("heavy_series: HEAVYWEIGHTS on SELECT CAR for SINGLE EVENT RACE / TIME ATTACK / ROAD RAGE when unlocked "
                 "(B3NATIVE_HEAVY_SERIES=0: retail's list)\n");
     std::fflush(stdout);
@@ -161,40 +185,7 @@ inline void HeavyRace::carousel_prepare(const b3host::CallArgs& a, b3host::CallR
     p->carousel_prepare_(b, r);
 }
 
-// 0x3D1090(records, the record kinds, a second update): no kinds in a heavyweight race; then the last update's type and
-// track as a race that set no record leaves them (type 0, this stage's track), so the results page's RECORD tags read
-// this track's tables and show none (kinds 0 return before setting them: the tags would read a stale track)
-inline void HeavyRace::records(const b3host::CallArgs& a, b3host::CallResult& r) {
-    using namespace heavy_race_detail;
-    HeavyRace* p = instance();
-    if (!racing() || extras_count()) {   // (extrascount: counted)
-        p->records_(a, r);
-        return;
-    }
-    std::vector<std::uint8_t> before(kRecordsBytes);
-    for (unsigned i = 0; i < kRecordsBytes; ++i) before[i] = b3host::load<std::uint8_t>(kRecordsObject + i);
-    const std::uint64_t kinds = records_without_kinds(p->records_, a, r);   // (records_guard.h: kinds 0, type / track put back)
-    unsigned marks = 0, values = 0;   // (heavy_series.h record_mark_byte: the marks are cleared by every update)
-    for (unsigned i = 0; i < kRecordsBytes; ++i)
-        if (b3host::load<std::uint8_t>(kRecordsObject + i) != before[i]) ++(record_mark_byte(i) ? marks : values);
-    ++p->counts_.records_skipped;
-    std::printf("heavy_series: a heavyweight race: no records kept (the kinds %llx not written; the records' tables: %u "
-                "record bytes changed, %u new-record marks cleared as every update does)\n",
-                static_cast<unsigned long long>(kinds), values, marks);
-    std::fflush(stdout);
-}
 
-// 0x136F30 (whether the race counts for the profile): not a heavyweight race
-inline void HeavyRace::profile_counts(const b3host::CallArgs& a, b3host::CallResult& r) {
-    HeavyRace* p = instance();
-    p->profile_counts_(a, r);
-    if ((r.v0.w[0] & 0xFFu) == 0 || !racing() || extras_count()) return;   // (extrascount: counted)
-    if (p->counts_.profile_skipped++ == 0) {
-        std::printf("heavy_series: a heavyweight race: the profile's totals and unlocks left as they were\n");
-        std::fflush(stdout);
-    }
-    r.v0 = u_long128{};
-}
 
 }  // namespace b3native
 

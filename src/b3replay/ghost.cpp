@@ -1,6 +1,8 @@
 // ghost1: Time Attack ghosts -- the file format, the time sync and the recorder (ghost.h).
 #include "ghost.h"
 
+#include "b3port/fileio.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -143,23 +145,13 @@ bool decode(const std::uint8_t* p, std::size_t n, Lap& out, std::string* why) {
 bool save(const std::string& path, const Lap& lap, std::string* why) {
     const std::vector<std::uint8_t> bytes = encode(lap);
     std::error_code ec;
-    const fs::path target(path), tmp(path + ".tmp");
+    const fs::path target(path);
     if (target.has_parent_path()) fs::create_directories(target.parent_path(), ec);
-    {
-        std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
-        if (!f) return fail(why, "cannot write " + tmp.string());
-        f.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
-        f.flush();
-        if (!f) { f.close(); fs::remove(tmp, ec); return fail(why, "cannot write " + tmp.string()); }
-    }
-    fs::rename(tmp, target, ec);
-    if (ec) {   // (a host whose rename does not replace: remove, then rename)
-        std::error_code ec2;
-        fs::remove(target, ec2);
-        ec.clear();
-        fs::rename(tmp, target, ec);
-    }
-    if (ec) { fs::remove(tmp, ec); return fail(why, "cannot replace " + path); }
+    // (readfix: written beside it and put in its place in one step, retried while another program holds it; the old
+    // file is never removed first -- a failed replace leaves it as it was)
+    std::string err;
+    if (!b3io::replace_file(target, std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()), &err))
+        return fail(why, err.empty() ? "cannot replace " + path : err);
     return true;
 }
 
@@ -214,6 +206,21 @@ bool best_for_track(const std::string& dir, const std::string& track, Lap& out, 
         if (better) {
             out = std::move(l);
             if (path) *path = full;
+            found = true;
+        }
+    }
+    return found;
+}
+
+bool best_for_track(const std::vector<std::string>& dirs, const std::string& track, Lap& out, std::string* path) {
+    bool found = false;
+    for (const std::string& d : dirs) {
+        Lap l;
+        std::string p;
+        if (d.empty() || !best_for_track(d, track, l, &p)) continue;
+        if (!found || better_lap(l, out)) {
+            out = std::move(l);
+            if (path) *path = p;
             found = true;
         }
     }

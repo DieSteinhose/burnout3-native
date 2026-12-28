@@ -238,20 +238,21 @@ using namespace b3gen_GtLobbyDirtySock_0033B1B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0033B1B0(b3host::gp<void> self) { return self.cast<b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock>()->Update(); }
+std::uint64_t b3direct_0033B1B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock>()->Update())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::CheckForPlayerKicked() -> decltype(CheckForPlayerKicked()) { return b3host::call_guest<decltype(CheckForPlayerKicked())>(0x0033B9D0u, b3host::ptr_arg(this)); }   // CheckForPlayerKicked__20CGtLobbyPS2DirtySockFv
-inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::CheckGameStillExists() -> decltype(CheckGameStillExists()) { return b3host::call_guest<decltype(CheckGameStillExists())>(0x0033B400u, b3host::ptr_arg(this)); }   // CheckGameStillExists__20CGtLobbyPS2DirtySockFv
-inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::CheckForPlayerListChange() -> decltype(CheckForPlayerListChange()) { return b3host::call_guest<decltype(CheckForPlayerListChange())>(0x0033BC80u, b3host::ptr_arg(this)); }   // CheckForPlayerListChange__20CGtLobbyPS2DirtySockFv
-inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::CheckGameAttribsHaveArrived() -> decltype(CheckGameAttribsHaveArrived()) { return b3host::call_guest<decltype(CheckGameAttribsHaveArrived())>(0x0033B5B0u, b3host::ptr_arg(this)); }   // CheckGameAttribsHaveArrived__20CGtLobbyPS2DirtySockFv
-inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_this<decltype(vfunc_2C())>(this, offsetof(b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
-inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_this<decltype(vfunc_D8())>(this, offsetof(b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
+inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::CheckForPlayerKicked() -> decltype(CheckForPlayerKicked()) { return b3host::guest_fn<decltype(CheckForPlayerKicked())(decltype(this)), 0x0033B9D0u>::call(this); }   // CheckForPlayerKicked__20CGtLobbyPS2DirtySockFv
+inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::CheckGameStillExists() -> decltype(CheckGameStillExists()) { return b3host::guest_fn<decltype(CheckGameStillExists())(decltype(this)), 0x0033B400u>::call(this); }   // CheckGameStillExists__20CGtLobbyPS2DirtySockFv
+inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::CheckForPlayerListChange() -> decltype(CheckForPlayerListChange()) { return b3host::guest_fn<decltype(CheckForPlayerListChange())(decltype(this)), 0x0033BC80u>::call(this); }   // CheckForPlayerListChange__20CGtLobbyPS2DirtySockFv
+inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::CheckGameAttribsHaveArrived() -> decltype(CheckGameAttribsHaveArrived()) { return b3host::guest_fn<decltype(CheckGameAttribsHaveArrived())(decltype(this)), 0x0033B5B0u>::call(this); }   // CheckGameAttribsHaveArrived__20CGtLobbyPS2DirtySockFv
+inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::vfunc_2C() -> decltype(vfunc_2C()) { return b3host::vcall_direct<decltype(vfunc_2C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock, b3_vptr), 0x2Cu); }   // T13 virtual, slot 0x2C
+inline auto b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_direct<decltype(vfunc_D8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GtLobbyDirtySock_0033B1B0::CGtLobbyPS2DirtySock, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_0033B1B0[] = {
-    B3_NATIVE_ROW("Update__20CGtLobbyPS2DirtySockFv", 0x0033B1B0u, 588u, b3gen_0033B1B0, matched),
+    B3_NATIVE_ROW_D("Update__20CGtLobbyPS2DirtySockFv", 0x0033B1B0u, 588u, b3gen_0033B1B0, matched, b3direct_0033B1B0, "P:I"),
 };

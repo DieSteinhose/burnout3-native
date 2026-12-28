@@ -89,3 +89,4 @@ using namespace b3gen_B3AICarPhysics_001D2790;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D2790(b3host::gp<void> a0) { GetDrivingControls__15CB3AICarPhysicsFv(a0.cast<UnkStruct_GDC_self>()); }
 static const bool b3reg_0_001D2790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_GDC_self *) -> decltype(GetDrivingControls__15CB3AICarPhysicsFv(std::declval<UnkStruct_GDC_self *>()))>(&GetDrivingControls__15CB3AICarPhysicsFv)), 0x001D2790u);   // native2: callback address
+void b3direct_001D2790(const void* a0_d) { b3host::hp a0{a0_d}; GetDrivingControls__15CB3AICarPhysicsFv(a0.cast<UnkStruct_GDC_self>()); }

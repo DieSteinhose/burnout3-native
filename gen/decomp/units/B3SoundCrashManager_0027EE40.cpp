@@ -52,3 +52,4 @@ using namespace b3gen_B3SoundCrashManager_0027EE40;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027EE40(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_B3SoundCrashManager_0027EE40::CB3SoundCrashManager>()->DeformRoof(*a0.cast<::GtMathPs2::CGtV3d>(), ps2f(a1)); }
+void b3direct_0027EE40(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundCrashManager_0027EE40::CB3SoundCrashManager>()->DeformRoof(*a0.cast<::GtMathPs2::CGtV3d>(), ps2f(a1)); }

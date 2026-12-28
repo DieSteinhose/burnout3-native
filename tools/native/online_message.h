@@ -24,6 +24,7 @@
 #ifndef B3NATIVE_ONLINE_MESSAGE_H
 #define B3NATIVE_ONLINE_MESSAGE_H
 
+#include "guest_utf16.h"   // readfix (R17)
 #include "hook_table.h"
 
 #include <cstddef>
@@ -65,6 +66,7 @@ public:
             {"SP", "El juego online llegar\xC3\xA1 pronto."},
             {"DU", "Online spelen komt binnenkort."},
             {"SW", "Onlinespel kommer snart."},
+            {"JA", "オンラインプレイは近日対応予定です。"},   // jpgame
         };
         for (const auto& t : kTexts)
             if (code == t.code) return t.text;
@@ -130,16 +132,7 @@ inline bool OnlineMessage::write_text() {
             disabled_ = true;
             return false;
         }
-    b3host::gaddr at = kAt;
-    const std::string text = text_for(language_);
-    for (std::size_t i = 0; i < text.size() && at + 2 < kAt + GuestArena::kOnlineMessage.size; at += 2) {   // UTF-8 -> UTF-16
-        const unsigned char c = static_cast<unsigned char>(text[i]);
-        std::uint16_t u = c;
-        if (c >= 0xC0 && c < 0xE0 && i + 1 < text.size()) u = static_cast<std::uint16_t>((c & 0x1F) << 6 | (static_cast<unsigned char>(text[i + 1]) & 0x3F)), i += 2;
-        else ++i;
-        b3host::store<std::uint16_t>(at, u);
-    }
-    b3host::store<std::uint16_t>(at, 0);
+    write_utf16(kAt, GuestArena::kOnlineMessage.size, text_for(language_));   // UTF-8 -> UTF-16 (readfix R17: its Japanese too)
     written_ = true;
     return true;
 }

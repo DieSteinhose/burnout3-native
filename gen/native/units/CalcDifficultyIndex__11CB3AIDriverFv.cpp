@@ -136,15 +136,16 @@ using namespace b3gen_CalcDifficultyIndex__11CB3AIDriverFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00144D00(b3host::gp<void> self) { return self.cast<b3gen_CalcDifficultyIndex__11CB3AIDriverFv::CB3AIDriver>()->CalcDifficultyIndex(); }
+std::uint64_t b3direct_00144D00(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_CalcDifficultyIndex__11CB3AIDriverFv::CB3AIDriver>()->CalcDifficultyIndex())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_CalcDifficultyIndex__11CB3AIDriverFv::CB3AIDriver::_CalcDifficultyIndexQSortCallback(void const* p0, void const* p1) -> decltype(_CalcDifficultyIndexQSortCallback(p0, p1)) { return b3host::call_guest<decltype(_CalcDifficultyIndexQSortCallback(p0, p1))>(0x00144E20u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // _CalcDifficultyIndexQSortCallback__11CB3AIDriverFPCvPCv
+inline auto b3gen_CalcDifficultyIndex__11CB3AIDriverFv::CB3AIDriver::_CalcDifficultyIndexQSortCallback(void const* p0, void const* p1) -> decltype(_CalcDifficultyIndexQSortCallback(p0, p1)) { return b3host::guest_fn<decltype(_CalcDifficultyIndexQSortCallback(p0, p1))(decltype(p0), decltype(p1)), 0x00144E20u>::call(p0, p1); }   // _CalcDifficultyIndexQSortCallback__11CB3AIDriverFPCvPCv
 static const bool b3reg_1_00144E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void const*, void const*) -> decltype(b3gen_CalcDifficultyIndex__11CB3AIDriverFv::CB3AIDriver::_CalcDifficultyIndexQSortCallback(std::declval<void const*>(), std::declval<void const*>()))>(&b3gen_CalcDifficultyIndex__11CB3AIDriverFv::CB3AIDriver::_CalcDifficultyIndexQSortCallback)), 0x00144E20u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CalcDifficultyIndex__11CB3AIDriverFv[] = {
-    B3_NATIVE_ROW("CalcDifficultyIndex__11CB3AIDriverFv", 0x00144D00u, 284u, b3gen_00144D00, nonmatching),
+    B3_NATIVE_ROW_D("CalcDifficultyIndex__11CB3AIDriverFv", 0x00144D00u, 284u, b3gen_00144D00, nonmatching, b3direct_00144D00, "G:I"),
 };

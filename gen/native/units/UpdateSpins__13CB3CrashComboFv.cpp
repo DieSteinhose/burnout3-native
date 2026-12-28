@@ -194,9 +194,10 @@ using namespace b3gen_UpdateSpins__13CB3CrashComboFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00362340(b3host::gp<void> self) { self.cast<b3gen_UpdateSpins__13CB3CrashComboFv::CB3CrashCombo>()->UpdateSpins(); }
+void b3direct_00362340(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateSpins__13CB3CrashComboFv::CB3CrashCombo>()->UpdateSpins(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateSpins__13CB3CrashComboFv[] = {
-    B3_NATIVE_ROW("UpdateSpins__13CB3CrashComboFv", 0x00362340u, 3104u, b3gen_00362340, nonmatching),
+    B3_NATIVE_ROW_D("UpdateSpins__13CB3CrashComboFv", 0x00362340u, 3104u, b3gen_00362340, nonmatching, b3direct_00362340, "G:V"),
 };

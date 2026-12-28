@@ -87,9 +87,10 @@ using namespace b3gen_B3PhysicsManagerDebug_002BDDF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BDDF0(b3host::gp<void> self) { self.cast<b3gen_B3PhysicsManagerDebug_002BDDF0::CB3PhysicsManagerDebug>()->DrawCollisionWorld(); }
+void b3direct_002BDDF0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PhysicsManagerDebug_002BDDF0::CB3PhysicsManagerDebug>()->DrawCollisionWorld(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManagerDebug_002BDDF0[] = {
-    B3_NATIVE_ROW("DrawCollisionWorld__22CB3PhysicsManagerDebugFv", 0x002BDDF0u, 264u, b3gen_002BDDF0, matched),
+    B3_NATIVE_ROW_D("DrawCollisionWorld__22CB3PhysicsManagerDebugFv", 0x002BDDF0u, 264u, b3gen_002BDDF0, matched, b3direct_002BDDF0, "P:V"),
 };

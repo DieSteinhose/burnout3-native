@@ -119,21 +119,22 @@ using namespace b3gen_func_0019A1D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019A1D0(b3host::gp<void> a0) { Destruct__8CB3WorldFv(a0.cast<UnkStruct_0019A1D0>()); }
 static const bool b3reg_0_0019A1D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0019A1D0 *) -> decltype(Destruct__8CB3WorldFv(std::declval<UnkStruct_0019A1D0 *>()))>(&Destruct__8CB3WorldFv)), 0x0019A1D0u);   // native2: callback address
+void b3direct_0019A1D0(const void* a0_d) { b3host::hp a0{a0_d}; Destruct__8CB3WorldFv(a0.cast<UnkStruct_0019A1D0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0019A1D0::CB3GameData::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x0014ECB0u, b3host::ptr_arg(this)); }   // Destruct__11CB3GameDataFv
-inline auto b3gen_func_0019A1D0::CB3StaticTrack::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00333110u, b3host::ptr_arg(this)); }   // Destruct__14CB3StaticTrackFv
-inline auto b3gen_func_0019A1D0::CB3RacePosition::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00154750u, b3host::ptr_arg(this)); }   // Destruct__15CB3RacePositionFv
-inline auto b3gen_func_0019A1D0::CB3ReplaySystem::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00155000u, b3host::ptr_arg(this)); }   // Destruct__15CB3ReplaySystemFv
-inline auto b3gen_func_0019A1D0::CB3CrashAnalyser::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00353980u, b3host::ptr_arg(this)); }   // Destruct__16CB3CrashAnalyserFv
-inline auto b3gen_func_0019A1D0::CB3StreamManager::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x003C3560u, b3host::ptr_arg(this)); }   // Destruct__16CB3StreamManagerFv
-inline auto b3gen_func_0019A1D0::CB3EffectsManager::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00262B80u, b3host::ptr_arg(this)); }   // Destruct__17CB3EffectsManagerFv
-inline auto b3gen_func_0019A1D0::CB3EnvironmentManager::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x002BCE90u, b3host::ptr_arg(this)); }   // Destruct__21CB3EnvironmentManagerFv
+inline auto b3gen_func_0019A1D0::CB3GameData::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x0014ECB0u>::call(this); }   // Destruct__11CB3GameDataFv
+inline auto b3gen_func_0019A1D0::CB3StaticTrack::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00333110u>::call(this); }   // Destruct__14CB3StaticTrackFv
+inline auto b3gen_func_0019A1D0::CB3RacePosition::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00154750u>::call(this); }   // Destruct__15CB3RacePositionFv
+inline auto b3gen_func_0019A1D0::CB3ReplaySystem::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00155000u>::call(this); }   // Destruct__15CB3ReplaySystemFv
+inline auto b3gen_func_0019A1D0::CB3CrashAnalyser::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00353980u>::call(this); }   // Destruct__16CB3CrashAnalyserFv
+inline auto b3gen_func_0019A1D0::CB3StreamManager::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x003C3560u>::call(this); }   // Destruct__16CB3StreamManagerFv
+inline auto b3gen_func_0019A1D0::CB3EffectsManager::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00262B80u>::call(this); }   // Destruct__17CB3EffectsManagerFv
+inline auto b3gen_func_0019A1D0::CB3EnvironmentManager::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x002BCE90u>::call(this); }   // Destruct__21CB3EnvironmentManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0019A1D0[] = {
-    B3_NATIVE_ROW("Destruct__8CB3WorldFv", 0x0019A1D0u, 264u, b3gen_0019A1D0, matched),
+    B3_NATIVE_ROW_D("Destruct__8CB3WorldFv", 0x0019A1D0u, 264u, b3gen_0019A1D0, matched, b3direct_0019A1D0, "G:V"),
 };

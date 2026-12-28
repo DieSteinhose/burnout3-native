@@ -11,7 +11,10 @@
 // the game's window (src/b3replay/live.cpp) and the launcher (src/b3launcher/main.cpp, its Controllers page's rumble
 // test) set them from pc_settings.ini's rumble_triggers, and only when it is on: with TRIGGER RUMBLE off (the default) the controller
 // path is the one every 1.3.x release used. Not on other systems (their default drivers already have the trigger motors
-// where the pad does). The row applies at the next start on Windows (b3settings page.cpp next_start_row).
+// where the pad does). A change while the game runs applies at once (1.6.0): NativePad::set_trigger_path
+// (src/b3replay/nativepad.cpp) sets the hints (or puts them back), quits SDL's gamepad subsystem and starts it again, so
+// the drivers read them, and opens the pads again in their players' seats. The launcher reads the row at its own start
+// (its rumble test uses no trigger motors).
 // Header only; needs SDL3's headers.
 #ifndef B3PORT_TRIGGER_RUMBLE_H
 #define B3PORT_TRIGGER_RUMBLE_H
@@ -34,6 +37,18 @@ inline bool apply_trigger_rumble_hints(bool rumble_triggers) {
     SDL_SetHint(SDL_HINT_JOYSTICK_RAWINPUT, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT, "1");
     return true;
+}
+
+// A change while running (before the gamepad subsystem starts again): On sets both hints, Off puts them back (SDL's
+// default, or an environment variable's value)
+inline void set_trigger_rumble_hints(bool rawinput) {
+    if (rawinput) {
+        SDL_SetHint(SDL_HINT_JOYSTICK_RAWINPUT, "1");
+        SDL_SetHint(SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT, "1");
+    } else {
+        SDL_ResetHint(SDL_HINT_JOYSTICK_RAWINPUT);
+        SDL_ResetHint(SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT);
+    }
 }
 
 }  // namespace b3port

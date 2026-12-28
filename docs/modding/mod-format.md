@@ -99,7 +99,7 @@ mods with that file (the higher one in the list wins).
 
 | Key | Meaning |
 |---|---|
-| `pack` | A folder inside the mod holding HD replacement textures in the PCSX2 format: DDS files named `<texture hash>-<palette hash>-<bits>.dds` (or `<texture hash>-<bits>.dds`), in any sub-folders. No default: a mod without this key has no textures. The same rules as `root`. |
+| `pack` | A folder inside the mod holding HD replacement textures in the PCSX2 format: DDS or PNG files named `<texture hash>-<palette hash>-<bits>.dds` (or `<texture hash>-<bits>.dds`, or the same with `.png`), in any sub-folders. No default: a mod without this key has no textures. The same rules as `root`. |
 
 The format is the one the port's HD pack setting reads (docs/native-renderer.md §18): a replacement made for PCSX2's
 texture replacement of this game works unchanged. The renderer reads the textures (the game never does). **Order:**

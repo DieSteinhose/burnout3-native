@@ -25,9 +25,10 @@ using namespace b3gen_ezNetCnf_release_lib_i18n_00344E10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00344E10(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { cbFormatAuthMessage(a0.cast<char>(), a1, a2.cast<const char>(), a3.cast<UnkStruct_a166_s>(), a4.cast<UnkStruct_a166_t>()); }
 static const bool b3reg_0_00344E10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char *, int, const char *, UnkStruct_a166_s *, UnkStruct_a166_t *) -> decltype(cbFormatAuthMessage(std::declval<char *>(), std::declval<int>(), std::declval<const char *>(), std::declval<UnkStruct_a166_s *>(), std::declval<UnkStruct_a166_t *>()))>(&cbFormatAuthMessage)), 0x00344E10u);   // native2: callback address
+void b3direct_00344E10(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; cbFormatAuthMessage(a0.cast<char>(), a1, a2.cast<const char>(), a3.cast<UnkStruct_a166_s>(), a4.cast<UnkStruct_a166_t>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ezNetCnf_release_lib_i18n_00344E10[] = {
-    B3_NATIVE_ROW("cbFormatAuthMessage", 0x00344E10u, 80u, b3gen_00344E10, matched),
+    B3_NATIVE_ROW_D("cbFormatAuthMessage", 0x00344E10u, 80u, b3gen_00344E10, matched, b3direct_00344E10, "PIPPP:V"),
 };

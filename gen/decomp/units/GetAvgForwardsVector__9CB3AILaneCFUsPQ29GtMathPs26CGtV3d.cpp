@@ -88,3 +88,4 @@ using namespace b3gen_GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00147D00(b3host::gp<void> self, unsigned short a0, b3host::gp<void> a1) { self.cast<const b3gen_GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d::CB3AILane>()->GetAvgForwardsVector(a0, a1.cast<CGtV3d>()); }
+void b3direct_00147D00(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); b3host::hp a1{a1_d}; self.cast<const b3gen_GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d::CB3AILane>()->GetAvgForwardsVector(a0, a1.cast<CGtV3d>()); }

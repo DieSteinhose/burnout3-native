@@ -27,9 +27,10 @@ using namespace b3gen_func_0038F510;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0038F510(int a0, b3host::gp<void> a1) { OnNetworkCarDeath__26CB3OnlineRoadRageRaceLogicFP13CB3NetworkCar(a0, a1.cast<UnkStruct_0038F510_a1>()); }
 static const bool b3reg_0_0038F510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, UnkStruct_0038F510_a1 *) -> decltype(OnNetworkCarDeath__26CB3OnlineRoadRageRaceLogicFP13CB3NetworkCar(std::declval<int>(), std::declval<UnkStruct_0038F510_a1 *>()))>(&OnNetworkCarDeath__26CB3OnlineRoadRageRaceLogicFP13CB3NetworkCar)), 0x0038F510u);   // native2: callback address
+void b3direct_0038F510(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; OnNetworkCarDeath__26CB3OnlineRoadRageRaceLogicFP13CB3NetworkCar(a0, a1.cast<UnkStruct_0038F510_a1>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0038F510[] = {
-    B3_NATIVE_ROW("OnNetworkCarDeath__26CB3OnlineRoadRageRaceLogicFP13CB3NetworkCar", 0x0038F510u, 28u, b3gen_0038F510, matched),
+    B3_NATIVE_ROW_D("OnNetworkCarDeath__26CB3OnlineRoadRageRaceLogicFP13CB3NetworkCar", 0x0038F510u, 28u, b3gen_0038F510, matched, b3direct_0038F510, "IP:V"),
 };

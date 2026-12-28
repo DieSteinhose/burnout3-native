@@ -84,15 +84,16 @@ using namespace b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatr
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B9C10(b3host::gp<void> self, b3host::gp<void> a0, bool a1) { self.cast<const b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b::CB3ConvexHull>()->DebugRenderEdges(*a0.cast<const CGtMatrix3x4>(), a1); }
+void b3direct_002B9C10(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<const b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b::CB3ConvexHull>()->DebugRenderEdges(*a0.cast<const CGtMatrix3x4>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b::CB3DebugManager::DrawVectorText(char const* p0, GtMathPs2::CGtV3d p1, GtMathPs2::CGtMatrix3x4* p2, b3host::ps2f p3, GtMathPs2::CGtV4d p4) -> decltype(DrawVectorText(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(DrawVectorText(p0, p1, p2, p3, p4))>(0x00130390u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4fQ29GtMathPs26CGtV4d
-inline auto b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b::CB3DebugManager::DrawLine(b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b::CGtLine const& p0, GtMathPs2::CGtV4d p1) -> decltype(DrawLine(p0, p1)) { return b3host::call_guest<decltype(DrawLine(p0, p1))>(0x00130750u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // DrawLine__15CB3DebugManagerFRC7CGtLineQ29GtMathPs26CGtV4d
+inline auto b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b::CB3DebugManager::DrawVectorText(char const* p0, GtMathPs2::CGtV3d p1, GtMathPs2::CGtMatrix3x4* p2, b3host::ps2f p3, GtMathPs2::CGtV4d p4) -> decltype(DrawVectorText(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(DrawVectorText(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00130390u>::call(this, p0, p1, p2, p3, p4); }   // DrawVectorText__15CB3DebugManagerFPCcQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4fQ29GtMathPs26CGtV4d
+inline auto b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b::CB3DebugManager::DrawLine(b3gen_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b::CGtLine const& p0, GtMathPs2::CGtV4d p1) -> decltype(DrawLine(p0, p1)) { return b3host::guest_fn<decltype(DrawLine(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00130750u>::call(this, p0, p1); }   // DrawLine__15CB3DebugManagerFRC7CGtLineQ29GtMathPs26CGtV4d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b[] = {
-    B3_NATIVE_ROW("DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b", 0x002B9C10u, 1248u, b3gen_002B9C10, nonmatching),
+    B3_NATIVE_ROW_D("DebugRenderEdges__13CB3ConvexHullCFRCQ29GtMathPs212CGtMatrix3x4b", 0x002B9C10u, 1248u, b3gen_002B9C10, nonmatching, b3direct_002B9C10, "GPI:V"),
 };

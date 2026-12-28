@@ -137,30 +137,38 @@ using namespace b3gen_rwa_rwallist;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002997D0(b3host::gp<void> a0) { return RwaLListGetCount(a0.cast<RwaLLNode>()); }
 static const bool b3reg_0_002997D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaLLNode *) -> decltype(RwaLListGetCount(std::declval<RwaLLNode *>()))>(&RwaLListGetCount)), 0x002997D0u);   // native2: callback address
+std::uint64_t b3direct_002997D0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwaLListGetCount(a0.cast<RwaLLNode>()))); }
 void b3gen_00299800(b3host::gp<void> a0) { RwaLListEmpty(a0.cast<RwaLLNode>()); }
 static const bool b3reg_0_00299800 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaLLNode *) -> decltype(RwaLListEmpty(std::declval<RwaLLNode *>()))>(&RwaLListEmpty)), 0x00299800u);   // native2: callback address
+void b3direct_00299800(const void* a0_d) { b3host::hp a0{a0_d}; RwaLListEmpty(a0.cast<RwaLLNode>()); }
 int b3gen_00299940(b3host::gp<void> a0, b3host::gp<void> a1) { return RwaLListFindDataIndex(a0.cast<RwaLLNode>(), a1.cast<void>()); }
 static const bool b3reg_0_00299940 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaLLNode *, void *) -> decltype(RwaLListFindDataIndex(std::declval<RwaLLNode *>(), std::declval<void *>()))>(&RwaLListFindDataIndex)), 0x00299940u);   // native2: callback address
+std::uint64_t b3direct_00299940(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(RwaLListFindDataIndex(a0.cast<RwaLLNode>(), a1.cast<void>()))); }
 b3host::gp<void> b3gen_00299980(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(RwaLListRemoveData(a0.cast<RwaLLNode>(), a1.cast<void>())); }
 static const bool b3reg_0_00299980 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaLLNode *, void *) -> decltype(RwaLListRemoveData(std::declval<RwaLLNode *>(), std::declval<void *>()))>(&RwaLListRemoveData)), 0x00299980u);   // native2: callback address
+const void* b3direct_00299980(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(RwaLListRemoveData(a0.cast<RwaLLNode>(), a1.cast<void>())); }
 b3host::gp<void> b3gen_00299A10(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(RwaLListAddData(a0.cast<RwaLLNode>(), a1.cast<void>())); }
 static const bool b3reg_0_00299A10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaLLNode *, void *) -> decltype(RwaLListAddData(std::declval<RwaLLNode *>(), std::declval<void *>()))>(&RwaLListAddData)), 0x00299A10u);   // native2: callback address
+const void* b3direct_00299A10(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(RwaLListAddData(a0.cast<RwaLLNode>(), a1.cast<void>())); }
 void b3gen_00299A80() { _rwaLListModuleClose(); }
 static const bool b3reg_0_00299A80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaLListModuleClose())>(&_rwaLListModuleClose)), 0x00299A80u);   // native2: callback address
+void b3direct_00299A80() { _rwaLListModuleClose(); }
 int b3gen_00299AB0() { return _rwaLListModuleOpen(); }
 static const bool b3reg_0_00299AB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaLListModuleOpen())>(&_rwaLListModuleOpen)), 0x00299AB0u);   // native2: callback address
+std::uint64_t b3direct_00299AB0() { return b3host::detail::image_of<int>(static_cast<int>(_rwaLListModuleOpen())); }
 b3host::gp<void> b3gen_00299900(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(RwaLListFindDataByIndex(a0.cast<RwaLLNode>(), a1)); }
 static const bool b3reg_0_00299900 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaLLNode *, RwUInt32) -> decltype(RwaLListFindDataByIndex(std::declval<RwaLLNode *>(), std::declval<RwUInt32>()))>(&RwaLListFindDataByIndex)), 0x00299900u);   // native2: callback address
+const void* b3direct_00299900(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(RwaLListFindDataByIndex(a0.cast<RwaLLNode>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwallist[] = {
-    B3_NATIVE_ROW("RwaLListGetCount", 0x002997D0u, 48u, b3gen_002997D0, rwa),
-    B3_NATIVE_ROW("RwaLListEmpty", 0x00299800u, 132u, b3gen_00299800, rwa),
-    B3_NATIVE_ROW("RwaLListFindDataIndex", 0x00299940u, 56u, b3gen_00299940, rwa),
-    B3_NATIVE_ROW("RwaLListRemoveData", 0x00299980u, 140u, b3gen_00299980, rwa),
-    B3_NATIVE_ROW("RwaLListAddData", 0x00299A10u, 104u, b3gen_00299A10, rwa),
-    B3_NATIVE_ROW("_rwaLListModuleClose", 0x00299A80u, 36u, b3gen_00299A80, rwa),
-    B3_NATIVE_ROW("_rwaLListModuleOpen", 0x00299AB0u, 80u, b3gen_00299AB0, rwa),
-    B3_NATIVE_ROW("RwaLListFindDataByIndex", 0x00299900u, 60u, b3gen_00299900, rwa),
+    B3_NATIVE_ROW_D("RwaLListGetCount", 0x002997D0u, 48u, b3gen_002997D0, rwa, b3direct_002997D0, "G:I"),
+    B3_NATIVE_ROW_D("RwaLListEmpty", 0x00299800u, 132u, b3gen_00299800, rwa, b3direct_00299800, "G:V"),
+    B3_NATIVE_ROW_D("RwaLListFindDataIndex", 0x00299940u, 56u, b3gen_00299940, rwa, b3direct_00299940, "GG:I"),
+    B3_NATIVE_ROW_D("RwaLListRemoveData", 0x00299980u, 140u, b3gen_00299980, rwa, b3direct_00299980, "GG:P"),
+    B3_NATIVE_ROW_D("RwaLListAddData", 0x00299A10u, 104u, b3gen_00299A10, rwa, b3direct_00299A10, "GG:P"),
+    B3_NATIVE_ROW_D("_rwaLListModuleClose", 0x00299A80u, 36u, b3gen_00299A80, rwa, b3direct_00299A80, ":V"),
+    B3_NATIVE_ROW_D("_rwaLListModuleOpen", 0x00299AB0u, 80u, b3gen_00299AB0, rwa, b3direct_00299AB0, ":I"),
+    B3_NATIVE_ROW_D("RwaLListFindDataByIndex", 0x00299900u, 60u, b3gen_00299900, rwa, b3direct_00299900, "GI:P"),
 };

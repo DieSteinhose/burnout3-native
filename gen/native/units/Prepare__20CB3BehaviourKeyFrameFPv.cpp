@@ -128,17 +128,18 @@ using namespace b3gen_Prepare__20CB3BehaviourKeyFrameFPv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00374DA0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3BehaviourKeyFrame>()->Prepare(a0.cast<void>()); }
+std::uint64_t b3direct_00374DA0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3BehaviourKeyFrame>()->Prepare(a0.cast<void>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3CameraKeyFrame::GetRaceCarIndex() -> decltype(GetRaceCarIndex()) { return b3host::call_guest<decltype(GetRaceCarIndex())>(0x00446FD0u, b3host::ptr_arg(this)); }   // GetRaceCarIndex__17CB3CameraKeyFrameFv
-inline auto b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3CameraKeyFrame::GetTypeBehaviour() -> decltype(GetTypeBehaviour()) { return b3host::call_guest<decltype(GetTypeBehaviour())>(0x00446FC0u, b3host::ptr_arg(this)); }   // GetTypeBehaviour__17CB3CameraKeyFrameFv
-inline auto b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3CameraKeyFrame::GetFOV() -> decltype(GetFOV()) { return b3host::call_guest<decltype(GetFOV())>(0x004469E0u, b3host::ptr_arg(this)); }   // GetFOV__17CB3CameraKeyFrameFv
-inline auto b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3CameraKeyFrame::GetMatrix() -> decltype(GetMatrix()) { return b3host::call_guest<decltype(GetMatrix())>(0x00446A90u, b3host::ptr_arg(this)); }   // GetMatrix__17CB3CameraKeyFrameFv
+inline auto b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3CameraKeyFrame::GetRaceCarIndex() -> decltype(GetRaceCarIndex()) { return b3host::guest_fn<decltype(GetRaceCarIndex())(decltype(this)), 0x00446FD0u>::call(this); }   // GetRaceCarIndex__17CB3CameraKeyFrameFv
+inline auto b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3CameraKeyFrame::GetTypeBehaviour() -> decltype(GetTypeBehaviour()) { return b3host::guest_fn<decltype(GetTypeBehaviour())(decltype(this)), 0x00446FC0u>::call(this); }   // GetTypeBehaviour__17CB3CameraKeyFrameFv
+inline auto b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3CameraKeyFrame::GetFOV() -> decltype(GetFOV()) { return b3host::guest_fn<decltype(GetFOV())(decltype(this)), 0x004469E0u>::call(this); }   // GetFOV__17CB3CameraKeyFrameFv
+inline auto b3gen_Prepare__20CB3BehaviourKeyFrameFPv::CB3CameraKeyFrame::GetMatrix() -> decltype(GetMatrix()) { return b3host::guest_fn<decltype(GetMatrix())(decltype(this)), 0x00446A90u>::call(this); }   // GetMatrix__17CB3CameraKeyFrameFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__20CB3BehaviourKeyFrameFPv[] = {
-    B3_NATIVE_ROW("Prepare__20CB3BehaviourKeyFrameFPv", 0x00374DA0u, 1204u, b3gen_00374DA0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__20CB3BehaviourKeyFrameFPv", 0x00374DA0u, 1204u, b3gen_00374DA0, nonmatching, b3direct_00374DA0, "PG:I"),
 };

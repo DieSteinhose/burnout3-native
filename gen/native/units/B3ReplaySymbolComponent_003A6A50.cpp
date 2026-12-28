@@ -86,10 +86,9 @@ int CB3ReplaySymbolComponent::Prepare()
     }
     field_C = scene->ConstructObject(layer1, root);
     field_10 = scene->ConstructObject(layer1, root);
-    CGt2dObjectImage_Prepare(field_C, CGtV2d(30.0f, 22.0f), CGtV2d(0.0f, 0.0f), CGtV2d(32.0f, 32.0f), mgr->field_110,
-                             D_01EA46D8.field_0, CGtV2d(0.0f, 0.0f), CGtV2d(1.0f, 1.0f), 0);
+    b3host::Seq{CGtV2d(1.0f, 1.0f), CGtV2d(0.0f, 0.0f), D_01EA46D8.field_0, mgr->field_110, CGtV2d(32.0f, 32.0f), CGtV2d(0.0f, 0.0f), CGtV2d(30.0f, 22.0f), field_C}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), 0); });
     int r = func_00271A00(D_0051BA44, 451);
-    func_001D6C40(field_10, CGtV2d(46.0f, 38.0f), CGtV2d(0.5f, 0.5f), mgr->field_110, b3host::pcast<void>((D_00665ED0.field_0)), b3host::pcast<void>((r)), 22.0f);
+    b3host::Seq{b3host::pcast<void>((r)), b3host::pcast<void>((D_00665ED0.field_0)), mgr->field_110, CGtV2d(0.5f, 0.5f), CGtV2d(46.0f, 38.0f), field_10}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001D6C40(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), 22.0f); });
     CB3MenuPageManager * const mgr2 = &D_01E90240;
     if (!func_00131CA0(D_004EE040)) {
         CGt2dObjectBox_Prepare(field_14, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 1.0f), CGtV2d(640.0f, 64.0f), mgr2->field_100);
@@ -103,9 +102,10 @@ using namespace b3gen_B3ReplaySymbolComponent_003A6A50;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003A6A50(b3host::gp<void> self) { return self.cast<b3gen_B3ReplaySymbolComponent_003A6A50::CB3ReplaySymbolComponent>()->Prepare(); }
+std::uint64_t b3direct_003A6A50(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3ReplaySymbolComponent_003A6A50::CB3ReplaySymbolComponent>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ReplaySymbolComponent_003A6A50[] = {
-    B3_NATIVE_ROW("Prepare__24CB3ReplaySymbolComponentFv", 0x003A6A50u, 556u, b3gen_003A6A50, matched),
+    B3_NATIVE_ROW_D("Prepare__24CB3ReplaySymbolComponentFv", 0x003A6A50u, 556u, b3gen_003A6A50, matched, b3direct_003A6A50, "G:I"),
 };

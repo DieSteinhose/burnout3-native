@@ -138,9 +138,10 @@ using namespace b3gen_B3StaticTrack_003329A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003329A0(b3host::gp<void> self) { self.cast<b3gen_B3StaticTrack_003329A0::CB3StaticTrack>()->Update(); }
+void b3direct_003329A0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3StaticTrack_003329A0::CB3StaticTrack>()->Update(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StaticTrack_003329A0[] = {
-    B3_NATIVE_ROW("Update__14CB3StaticTrackFv", 0x003329A0u, 860u, b3gen_003329A0, matched),
+    B3_NATIVE_ROW_D("Update__14CB3StaticTrackFv", 0x003329A0u, 860u, b3gen_003329A0, matched, b3direct_003329A0, "G:V"),
 };

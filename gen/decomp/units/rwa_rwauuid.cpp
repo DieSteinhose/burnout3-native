@@ -130,17 +130,25 @@ using namespace b3gen_rwa_rwauuid;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00293650(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { return b3host::gp<void>(_rwaUUIDSerialize(a0.cast<RwaUUID>(), a1.cast<RwaUUID>(), a2)); }
 static const bool b3reg_0_00293650 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaUUID *, RwaUUID *, RwBool) -> decltype(_rwaUUIDSerialize(std::declval<RwaUUID *>(), std::declval<RwaUUID *>(), std::declval<RwBool>()))>(&_rwaUUIDSerialize)), 0x00293650u);   // native2: callback address
+const void* b3direct_00293650(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwaUUIDSerialize(a0.cast<RwaUUID>(), a1.cast<RwaUUID>(), a2)); }
 b3host::gp<void> b3gen_00293710(b3host::gp<void> a0) { return b3host::gp<void>(_rwaUniqueIDInitialize(a0.cast<RwaUniqueID>())); }
 static const bool b3reg_0_00293710 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaUniqueID *) -> decltype(_rwaUniqueIDInitialize(std::declval<RwaUniqueID *>()))>(&_rwaUniqueIDInitialize)), 0x00293710u);   // native2: callback address
+const void* b3direct_00293710(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_rwaUniqueIDInitialize(a0.cast<RwaUniqueID>())); }
 b3host::gp<void> b3gen_00293730(b3host::gp<void> a0) { return b3host::gp<void>(_rwaUniqueIDFreeData(a0.cast<RwaUniqueID>())); }
 static const bool b3reg_0_00293730 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaUniqueID *) -> decltype(_rwaUniqueIDFreeData(std::declval<RwaUniqueID *>()))>(&_rwaUniqueIDFreeData)), 0x00293730u);   // native2: callback address
+const void* b3direct_00293730(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_rwaUniqueIDFreeData(a0.cast<RwaUniqueID>())); }
 b3host::gp<void> b3gen_002937C0(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwaUniqueIDAssignUUID(a0.cast<RwaUniqueID>(), a1.cast<RwaUUID>())); }
 static const bool b3reg_0_002937C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaUniqueID *, RwaUUID *) -> decltype(_rwaUniqueIDAssignUUID(std::declval<RwaUniqueID *>(), std::declval<RwaUUID *>()))>(&_rwaUniqueIDAssignUUID)), 0x002937C0u);   // native2: callback address
+const void* b3direct_002937C0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwaUniqueIDAssignUUID(a0.cast<RwaUniqueID>(), a1.cast<RwaUUID>())); }
 b3host::gp<void> b3gen_00293840(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_rwaUniqueIDAssignName(a0.cast<RwaUniqueID>(), a1.cast<const RwChar>())); }
 static const bool b3reg_0_00293840 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaUniqueID *, const RwChar *) -> decltype(_rwaUniqueIDAssignName(std::declval<RwaUniqueID *>(), std::declval<const RwChar *>()))>(&_rwaUniqueIDAssignName)), 0x00293840u);   // native2: callback address
+const void* b3direct_00293840(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_rwaUniqueIDAssignName(a0.cast<RwaUniqueID>(), a1.cast<const RwChar>())); }
 void b3gen_002938C0() { _rwaUniqueIDModuleClose(); }
 static const bool b3reg_0_002938C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaUniqueIDModuleClose())>(&_rwaUniqueIDModuleClose)), 0x002938C0u);   // native2: callback address
+void b3direct_002938C0() { _rwaUniqueIDModuleClose(); }
 int b3gen_002938F0() { return _rwaUniqueIDModuleOpen(); }
 static const bool b3reg_0_002938F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaUniqueIDModuleOpen())>(&_rwaUniqueIDModuleOpen)), 0x002938F0u);   // native2: callback address
+std::uint64_t b3direct_002938F0() { return b3host::detail::image_of<int>(static_cast<int>(_rwaUniqueIDModuleOpen())); }
 int b3gen_00293A30(b3host::gp<void> a0, b3host::gp<void> a1) { return RwaUUIDCompare(a0.cast<const RwaUUID>(), a1.cast<const RwaUUID>()); }
 static const bool b3reg_0_00293A30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const RwaUUID *, const RwaUUID *) -> decltype(RwaUUIDCompare(std::declval<const RwaUUID *>(), std::declval<const RwaUUID *>()))>(&RwaUUIDCompare)), 0x00293A30u);   // native2: callback address
+std::uint64_t b3direct_00293A30(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(RwaUUIDCompare(a0.cast<const RwaUUID>(), a1.cast<const RwaUUID>()))); }

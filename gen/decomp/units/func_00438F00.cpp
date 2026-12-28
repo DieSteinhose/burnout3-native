@@ -28,3 +28,4 @@ using namespace b3gen_func_00438F00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00438F00(b3host::gp<void> a0) { func_00438F00(a0.cast<UnkStruct_00438F00>()); }
 static const bool b3reg_0_00438F00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00438F00 *) -> decltype(func_00438F00(std::declval<UnkStruct_00438F00 *>()))>(&func_00438F00)), 0x00438F00u);   // native2: callback address
+void b3direct_00438F00(const void* a0_d) { b3host::hp a0{a0_d}; func_00438F00(a0.cast<UnkStruct_00438F00>()); }

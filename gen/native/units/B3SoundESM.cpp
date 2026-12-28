@@ -101,14 +101,17 @@ void CB3SoundESMHigh::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00287940(b3host::gp<void> self) { self.cast<CB3SoundESMLow>()->Construct(); }
+void b3direct_00287940(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundESMLow>()->Construct(); }
 void b3gen_00288440(b3host::gp<void> self) { self.cast<CB3SoundESMHigh>()->Construct(); }
+void b3direct_00288440(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundESMHigh>()->Construct(); }
 void b3gen_00287B80(b3host::gp<void> a0) { func_00287B80(a0.cast<UnkStruct_00287B80>()); }
 static const bool b3reg_0_00287B80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00287B80 *) -> decltype(func_00287B80(std::declval<UnkStruct_00287B80 *>()))>(&func_00287B80)), 0x00287B80u);   // native2: callback address
+void b3direct_00287B80(const void* a0_d) { b3host::hp a0{a0_d}; func_00287B80(a0.cast<UnkStruct_00287B80>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESM[] = {
-    B3_NATIVE_ROW("Construct__14CB3SoundESMLowFv", 0x00287940u, 40u, b3gen_00287940, matched),
-    B3_NATIVE_ROW("Construct__15CB3SoundESMHighFv", 0x00288440u, 56u, b3gen_00288440, matched),
-    B3_NATIVE_ROW("func_00287B80", 0x00287B80u, 192u, b3gen_00287B80, matched),
+    B3_NATIVE_ROW_D("Construct__14CB3SoundESMLowFv", 0x00287940u, 40u, b3gen_00287940, matched, b3direct_00287940, "P:V"),
+    B3_NATIVE_ROW_D("Construct__15CB3SoundESMHighFv", 0x00288440u, 56u, b3gen_00288440, matched, b3direct_00288440, "P:V"),
+    B3_NATIVE_ROW_D("func_00287B80", 0x00287B80u, 192u, b3gen_00287B80, matched, b3direct_00287B80, "P:V"),
 };

@@ -246,3 +246,4 @@ using namespace b3gen_UpdateHingedPart__17CB3VehiclePhysicsFif;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001C8870(b3host::gp<void> self, int a0, float a1) { self.cast<b3gen_UpdateHingedPart__17CB3VehiclePhysicsFif::CB3VehiclePhysics>()->UpdateHingedPart(a0, ps2f(a1)); }
+void b3direct_001C8870(const void* self_d, std::uint64_t a0_d, float a1) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_UpdateHingedPart__17CB3VehiclePhysicsFif::CB3VehiclePhysics>()->UpdateHingedPart(a0, ps2f(a1)); }

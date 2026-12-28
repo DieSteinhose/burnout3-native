@@ -135,16 +135,17 @@ using namespace b3gen_B3OnlineLobbyState_0030F490;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0030F490(b3host::gp<void> self, int a0) { self.cast<b3gen_B3OnlineLobbyState_0030F490::CB3OnlineLobbyState>()->HandleSelectCarEvents(static_cast<EB3MenuFlowFSMEvents>(a0)); }
+void b3direct_0030F490(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3OnlineLobbyState_0030F490::CB3OnlineLobbyState>()->HandleSelectCarEvents(static_cast<EB3MenuFlowFSMEvents>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLobbyState_0030F490::CB3OnlineLobbyPage::Prepare(char* p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x00317D20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__18CB3OnlineLobbyPageFPc
-inline auto b3gen_B3OnlineLobbyState_0030F490::UnkStruct_D_01E3CD44::vfunc_B8(void* p0) -> decltype(vfunc_B8(p0)) { return b3host::vcall_this<decltype(vfunc_B8(p0))>(this, offsetof(b3gen_B3OnlineLobbyState_0030F490::UnkStruct_D_01E3CD44, b3_vptr), 0xB8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xB8
-inline auto b3gen_B3OnlineLobbyState_0030F490::UnkStruct_D_01E3CD44::vfunc_BC(void* p0) -> decltype(vfunc_BC(p0)) { return b3host::vcall_this<decltype(vfunc_BC(p0))>(this, offsetof(b3gen_B3OnlineLobbyState_0030F490::UnkStruct_D_01E3CD44, b3_vptr), 0xBCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xBC
+inline auto b3gen_B3OnlineLobbyState_0030F490::CB3OnlineLobbyPage::Prepare(char* p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x00317D20u>::call(this, p0); }   // Prepare__18CB3OnlineLobbyPageFPc
+inline auto b3gen_B3OnlineLobbyState_0030F490::UnkStruct_D_01E3CD44::vfunc_B8(void* p0) -> decltype(vfunc_B8(p0)) { return b3host::vcall_direct<decltype(vfunc_B8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineLobbyState_0030F490::UnkStruct_D_01E3CD44, b3_vptr), 0xB8u, p0); }   // T13 virtual, slot 0xB8
+inline auto b3gen_B3OnlineLobbyState_0030F490::UnkStruct_D_01E3CD44::vfunc_BC(void* p0) -> decltype(vfunc_BC(p0)) { return b3host::vcall_direct<decltype(vfunc_BC(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineLobbyState_0030F490::UnkStruct_D_01E3CD44, b3_vptr), 0xBCu, p0); }   // T13 virtual, slot 0xBC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyState_0030F490[] = {
-    B3_NATIVE_ROW("HandleSelectCarEvents__19CB3OnlineLobbyStateF20EB3MenuFlowFSMEvents", 0x0030F490u, 392u, b3gen_0030F490, matched),
+    B3_NATIVE_ROW_D("HandleSelectCarEvents__19CB3OnlineLobbyStateF20EB3MenuFlowFSMEvents", 0x0030F490u, 392u, b3gen_0030F490, matched, b3direct_0030F490, "GI:V"),
 };

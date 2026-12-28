@@ -90,19 +90,25 @@ void CB3SparkArray::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00263F70(b3host::gp<void> self) { self.cast<CB3SparkArray>()->Release(); }
+void b3direct_00263F70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SparkArray>()->Release(); }
 void b3gen_00263350(b3host::gp<void> self) { self.cast<CB3SparkRenderer>()->RestoreRenderstates(); }
+void b3direct_00263350(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SparkRenderer>()->RestoreRenderstates(); }
 void b3gen_002633A0(b3host::gp<void> self) { self.cast<CB3SparkRenderer>()->SetRenderstates(); }
+void b3direct_002633A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SparkRenderer>()->SetRenderstates(); }
 void b3gen_00263C00(b3host::gp<void> self) { self.cast<CB3SparkRenderer>()->Destruct(); }
+void b3direct_00263C00(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SparkRenderer>()->Destruct(); }
 void b3gen_00264030(b3host::gp<void> self) { self.cast<CB3SparkArray>()->Destruct(); }
+void b3direct_00264030(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SparkArray>()->Destruct(); }
 void b3gen_00263C10(b3host::gp<void> self) { self.cast<CB3SparkRenderer>()->Construct(); }
+void b3direct_00263C10(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SparkRenderer>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SparkRendererPS2[] = {
-    B3_NATIVE_ROW("Release__13CB3SparkArrayFv", 0x00263F70u, 8u, b3gen_00263F70, matched),
-    B3_NATIVE_ROW("RestoreRenderstates__16CB3SparkRendererFv", 0x00263350u, 68u, b3gen_00263350, matched),
-    B3_NATIVE_ROW("SetRenderstates__16CB3SparkRendererFv", 0x002633A0u, 120u, b3gen_002633A0, matched),
-    B3_NATIVE_ROW("Destruct__16CB3SparkRendererFv", 0x00263C00u, 8u, b3gen_00263C00, matched),
-    B3_NATIVE_ROW("Destruct__13CB3SparkArrayFv", 0x00264030u, 8u, b3gen_00264030, matched),
-    B3_NATIVE_ROW("Construct__16CB3SparkRendererFv", 0x00263C10u, 40u, b3gen_00263C10, matched),
+    B3_NATIVE_ROW_D("Release__13CB3SparkArrayFv", 0x00263F70u, 8u, b3gen_00263F70, matched, b3direct_00263F70, "P:V"),
+    B3_NATIVE_ROW_D("RestoreRenderstates__16CB3SparkRendererFv", 0x00263350u, 68u, b3gen_00263350, matched, b3direct_00263350, "P:V"),
+    B3_NATIVE_ROW_D("SetRenderstates__16CB3SparkRendererFv", 0x002633A0u, 120u, b3gen_002633A0, matched, b3direct_002633A0, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__16CB3SparkRendererFv", 0x00263C00u, 8u, b3gen_00263C00, matched, b3direct_00263C00, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__13CB3SparkArrayFv", 0x00264030u, 8u, b3gen_00264030, matched, b3direct_00264030, "P:V"),
+    B3_NATIVE_ROW_D("Construct__16CB3SparkRendererFv", 0x00263C10u, 40u, b3gen_00263C10, matched, b3direct_00263C10, "P:V"),
 };

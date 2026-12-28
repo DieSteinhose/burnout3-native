@@ -35,9 +35,10 @@ using namespace b3gen_B3TextureCollectionPS2_00378F90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00378F90(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3TextureCollectionPS2_00378F90::CB3TextureCollectionPS2>()->AddTexture(a0.cast<CGtTexture>()); }
+void b3direct_00378F90(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3TextureCollectionPS2_00378F90::CB3TextureCollectionPS2>()->AddTexture(a0.cast<CGtTexture>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TextureCollectionPS2_00378F90[] = {
-    B3_NATIVE_ROW("AddTexture__23CB3TextureCollectionPS2FP10CGtTexture", 0x00378F90u, 96u, b3gen_00378F90, matched),
+    B3_NATIVE_ROW_D("AddTexture__23CB3TextureCollectionPS2FP10CGtTexture", 0x00378F90u, 96u, b3gen_00378F90, matched, b3direct_00378F90, "PG:V"),
 };

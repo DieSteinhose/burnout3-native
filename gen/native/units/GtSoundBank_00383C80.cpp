@@ -118,9 +118,10 @@ using namespace b3gen_GtSoundBank_00383C80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00383C80(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4) { return self.cast<b3gen_GtSoundBank_00383C80::CGtSoundBank>()->LoadAsync(a0.cast<const char>(), a1.cast<RwaSPU2Output>(), a2.cast<RwaWaveDictLoader>(), a3.cast<void>(), a4); }
+std::uint64_t b3direct_00383C80(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const int a4 = b3host::detail::from_image<int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtSoundBank_00383C80::CGtSoundBank>()->LoadAsync(a0.cast<const char>(), a1.cast<RwaSPU2Output>(), a2.cast<RwaWaveDictLoader>(), a3.cast<void>(), a4))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundBank_00383C80[] = {
-    B3_NATIVE_ROW("LoadAsync__12CGtSoundBankFPCcP13RwaSPU2OutputP17RwaWaveDictLoaderPvi", 0x00383C80u, 560u, b3gen_00383C80, matched),
+    B3_NATIVE_ROW_D("LoadAsync__12CGtSoundBankFPCcP13RwaSPU2OutputP17RwaWaveDictLoaderPvi", 0x00383C80u, 560u, b3gen_00383C80, matched, b3direct_00383C80, "GPPPGI:I"),
 };

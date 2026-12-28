@@ -81,8 +81,8 @@ bool CB3CrashActionDirector::DebugCrashEffect(CB3RaceCarPhysics *phys, CGtAxisAl
     case 6: {
         b3host::GuestLocal<CGtV3d> b3_esc_s; CGtV3d &s = *b3_esc_s; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV3d> b3_esc_p; CGtV3d &p = *b3_esc_p; /* decomp2host T31: escapes into guest memory */
-        s.SetX(func_001B0E10_inl1(box->field_10.X(), box->field_0.X()));
-        s.SetY(func_001B0E10_inl2(box->field_10.Y(), box->field_0.Y()));
+        s.SetX(b3host::Seq{box->field_0.X(), box->field_10.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001B0E10_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }));
+        s.SetY(b3host::Seq{box->field_0.Y(), box->field_10.Y()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001B0E10_inl2(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }));
         func_001B0E10_inl3(s, s.X());
         XAxisType z = box->field_0.X();
         // [G] the point is built in a copy of p (retail loads p's slot first), stored to p, then transformed from the copy:
@@ -107,9 +107,10 @@ using namespace b3gen_B3CrashActionDirector_001B0E10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001B0E10(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3) { return self.cast<b3gen_B3CrashActionDirector_001B0E10::CB3CrashActionDirector>()->DebugCrashEffect(a0.cast<CB3RaceCarPhysics>(), a1.cast<CGtAxisAlignedBox>(), a2.cast<CGtMatrix3x4>(), a3); }
+std::uint64_t b3direct_001B0E10(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3CrashActionDirector_001B0E10::CB3CrashActionDirector>()->DebugCrashEffect(a0.cast<CB3RaceCarPhysics>(), a1.cast<CGtAxisAlignedBox>(), a2.cast<CGtMatrix3x4>(), a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashActionDirector_001B0E10[] = {
-    B3_NATIVE_ROW("DebugCrashEffect__22CB3CrashActionDirectorFP17CB3RaceCarPhysicsP17CGtAxisAlignedBoxPQ29GtMathPs212CGtMatrix3x4Ui", 0x001B0E10u, 512u, b3gen_001B0E10, matched),
+    B3_NATIVE_ROW_D("DebugCrashEffect__22CB3CrashActionDirectorFP17CB3RaceCarPhysicsP17CGtAxisAlignedBoxPQ29GtMathPs212CGtMatrix3x4Ui", 0x001B0E10u, 512u, b3gen_001B0E10, matched, b3direct_001B0E10, "GPPGI:I"),
 };

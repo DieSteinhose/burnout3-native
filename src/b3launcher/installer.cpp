@@ -15,6 +15,7 @@
 // back), so an undo cut short goes on where it stopped. That is what makes an install (or a roll back) cut short by a
 // crash undoable at the next start.
 #include "installer.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include "b3mod/archive.h"
 #include "b3mod/mods.h"
@@ -47,6 +48,7 @@ constexpr const char* kPlan = "swap-plan";              // in .update-staging/
 constexpr const char* kDone = "swap-done";              // in .update-staging/: the numbers of the steps done
 constexpr const char* kFiles = "files";                 // .update-staging/files/: the unpacked package
 constexpr const char* kNewManifest = "update-manifest"; // .update-staging/update-manifest: the next manifest
+constexpr const char* kRetiredTop[] = {"README-TESTERS.txt"};   // files no package has any more (install())
 constexpr const char* kTopPrefix = "burnout3-native-";
 
 bool fail(std::string* why, std::string w) {
@@ -186,10 +188,10 @@ struct Checker {
     // "" (rel: the path below the top folder, "" for the top folder itself) or why the entry is refused
     std::string add(const std::string& raw, bool dir, std::uint64_t size, std::string& rel) {
         rel.clear();
-        if (++count > lim.max_entries) return "more than " + std::to_string(lim.max_entries) + " entries";
+        if (++count > lim.max_entries) return b3settings::fill("more than {} entries", {std::to_string(lim.max_entries)});
         if (const std::string bad = b3mod::unsafe_entry_name(raw); !bad.empty()) return raw + ": " + bad;
         const std::string n = normal_name(raw);
-        if (!dir && raw.back() == '/') return raw + ": a file whose name ends in '/'";
+        if (!dir && raw.back() == '/') return b3settings::fill("{}: a file whose name ends in '/'", {raw});
         const std::size_t slash = n.find('/');
         const std::string t = n.substr(0, slash), rest = slash == std::string::npos ? std::string() : n.substr(slash + 1);
         if (top.empty()) {
@@ -197,23 +199,23 @@ struct Checker {
                 return "not a release package (its files are not in a burnout3-native-<version> folder): " + raw;
             top = t;
         } else if (t != top) {
-            return raw + ": outside the package's folder " + top;
+            return b3settings::fill("{}: outside the package's folder {}", {raw, top});
         }
-        if (rest.empty()) return dir ? std::string() : raw + ": a file beside the package's folder";
-        if (reserved_top(rest)) return raw + ": a name the updater keeps for itself";
+        if (rest.empty()) return dir ? std::string() : b3settings::fill("{}: a file beside the package's folder", {raw});
+        if (reserved_top(rest)) return b3settings::fill("{}: a name the updater keeps for itself", {raw});
         if (!dir) {
-            if (size > lim.max_file) return raw + ": " + std::to_string(size) + " bytes, over the limit of " + std::to_string(lim.max_file);
+            if (size > lim.max_file) return b3settings::fill("{}: {} bytes, over the limit of {}", {raw, std::to_string(size), std::to_string(lim.max_file)});
             total += size;
-            if (total > lim.max_total) return "more than " + std::to_string(lim.max_total) + " bytes in all";
+            if (total > lim.max_total) return b3settings::fill("more than {} bytes in all", {std::to_string(lim.max_total)});
         }
         const std::string l = lower_ascii(rest);
         for (std::size_t s = l.find('/'); s != std::string::npos; s = l.find('/', s + 1))
             if (!add_dir(l.substr(0, s))) return raw + ": a file and a folder of one name";
         if (dir) {
-            if (!add_dir(l)) return raw + ": a file and a folder of one name";
+            if (!add_dir(l)) return b3settings::fill("{}: a file and a folder of one name", {raw});
         } else {
-            if (dirs_ci.count(l)) return raw + ": a file and a folder of one name";
-            if (!files_ci.emplace(l, rest).second) return raw + ": twice in the package (names that differ only in case are one file on Windows and macOS)";
+            if (dirs_ci.count(l)) return b3settings::fill("{}: a file and a folder of one name", {raw});
+            if (!files_ci.emplace(l, rest).second) return b3settings::fill("{}: twice in the package (names that differ only in case are one file on Windows and macOS)", {raw});
             files.push_back(rest);
         }
         rel = rest;
@@ -238,17 +240,17 @@ std::string unpack_zip(const fs::path& package, const fs::path& dst, Checker& ck
     std::string why;
     if (!zip.open(package, &why)) return why;
     if (zip.entries().size() > ck.lim.max_entries)
-        return std::to_string(zip.entries().size()) + " entries: more than " + std::to_string(ck.lim.max_entries);
+        return b3settings::fill("{} entries: more than {}", {std::to_string(zip.entries().size()), std::to_string(ck.lim.max_entries)});
     std::vector<std::pair<const b3mod::ZipEntry*, std::string>> todo;
     for (const b3mod::ZipEntry& e : zip.entries()) {
-        if (e.link()) return e.name + ": a link (not allowed in a package)";
+        if (e.link()) return b3settings::fill("{}: a link (not allowed in a package)", {e.name});
         const unsigned host = e.made_by >> 8;
         if (host == 3 || host == 19) {   // Unix, OS X: st_mode in the high half; a plain file or folder only
             const std::uint32_t type = (e.external >> 16) & 0170000u;
-            if (type != 0 && type != 0100000u && type != 0040000u) return e.name + ": not a plain file or folder";
+            if (type != 0 && type != 0100000u && type != 0040000u) return b3settings::fill("{}: not a plain file or folder", {e.name});
         }
-        if (e.flags & 1u) return e.name + ": encrypted (not supported)";
-        if (e.method != 0 && e.method != 8) return e.name + ": compression method " + std::to_string(e.method) + " (only stored and deflate)";
+        if (e.flags & 1u) return b3settings::fill("{}: encrypted (not supported)", {e.name});
+        if (e.method != 0 && e.method != 8) return b3settings::fill("{}: compression method {} (only stored and deflate)", {e.name, std::to_string(e.method)});
         std::string rel;
         if (const std::string bad = ck.add(e.name, e.dir(), e.usize, rel); !bad.empty()) return bad;
         if (!rel.empty()) todo.emplace_back(&e, rel);
@@ -259,19 +261,19 @@ std::string unpack_zip(const fs::path& package, const fs::path& dst, Checker& ck
         std::error_code ec;
         if (e->dir()) {
             fs::create_directories(p, ec);
-            if (ec) return "cannot make " + rel + ": " + ec.message();
+            if (ec) return b3settings::fill("cannot make {}: {}", {rel, ec.message()});
             continue;
         }
         if (!make_parent(p, &why, rel)) return why;
         std::ofstream out(p, std::ios::binary | std::ios::trunc);
-        if (!out) return "cannot write " + rel;
+        if (!out) return b3settings::fill("cannot write {}", {rel});
         const bool ok = zip.read(*e, ck.lim.max_file, [&out](const std::uint8_t* d, std::size_t k) {
             out.write(reinterpret_cast<const char*>(d), static_cast<std::streamsize>(k));
             return bool(out);
         }, &why);
         out.close();
         if (!ok) return why;
-        if (!out) return "cannot write " + rel;
+        if (!out) return b3settings::fill("cannot write {}", {rel});
         const unsigned host = e->made_by >> 8;
         set_exec(p, (host == 3 || host == 19) && ((e->external >> 16) & 0111u) != 0);
     }
@@ -454,7 +456,7 @@ std::string unpack_tgz(const fs::path& package, const fs::path& dst, Checker& ck
             const char* what = type == '1' ? "a hard link" : type == '2' ? "a symbolic link" : type == '3' ? "a character device"
                              : type == '4' ? "a block device" : type == '6' ? "a FIFO" : type == 'K' ? "a link (long link name)"
                              : type == 'S' ? "a sparse file" : "not a plain file or folder";
-            return (name.empty() ? std::string("an entry") : name) + ": " + what + " (not allowed in a package)";
+            return b3settings::fill("{}: {} (not allowed in a package)", {name.empty() ? std::string("an entry") : name, what});
         }
         if (name.empty()) return "the package is damaged (an entry without a name)";
         std::string rel;
@@ -464,14 +466,14 @@ std::string unpack_tgz(const fs::path& package, const fs::path& dst, Checker& ck
         if (type == '5') {
             if (!rel.empty()) {
                 fs::create_directories(p, ec);
-                if (ec) return "cannot make " + rel + ": " + ec.message();
+                if (ec) return b3settings::fill("cannot make {}: {}", {rel, ec.message()});
             }
             if (!gz.skip(size + data_pad, &why)) return why;
             continue;
         }
         if (!make_parent(p, &why, rel)) return why;
         std::ofstream out(p, std::ios::binary | std::ios::trunc);
-        if (!out) return "cannot write " + rel;
+        if (!out) return b3settings::fill("cannot write {}", {rel});
         for (std::uint64_t left = size; left > 0;) {
             const std::size_t k = static_cast<std::size_t>(std::min<std::uint64_t>(left, buf.size()));
             if (!gz.read_exact(buf.data(), k, &why)) return why;
@@ -479,7 +481,7 @@ std::string unpack_tgz(const fs::path& package, const fs::path& dst, Checker& ck
             left -= k;
         }
         out.close();
-        if (!out) return "cannot write " + rel;
+        if (!out) return b3settings::fill("cannot write {}", {rel});
         if (!gz.skip(data_pad, &why)) return why;
         set_exec(p, (mode & 0111u) != 0);
     }
@@ -680,12 +682,12 @@ Result run_plan(const fs::path& root, const std::vector<Step>& steps, std::size_
     std::error_code ec;
     if (!write_file(tmp, plan_text(steps))) {
         discard(root);
-        return refuse("cannot write " + std::string(kStaging) + "/" + kPlan);
+        return refuse(b3settings::fill("cannot write {}", {std::string(kStaging) + "/" + kPlan}));
     }
     fs::rename(tmp, plan, ec);
     if (ec) {
         discard(root);
-        return refuse("cannot write " + std::string(kStaging) + "/" + kPlan + ": " + ec.message());
+        return refuse(b3settings::fill("cannot write {}: {}", {std::string(kStaging) + "/" + kPlan, ec.message()}));
     }
     std::string why;
     bool ok = true;
@@ -693,7 +695,7 @@ Result run_plan(const fs::path& root, const std::vector<Step>& steps, std::size_
     std::ofstream log(root / kStaging / kDone, std::ios::binary | std::ios::trunc);
     if (!log) {
         discard(root);
-        return refuse("cannot write " + std::string(kStaging) + "/" + kDone);
+        return refuse(b3settings::fill("cannot write {}", {std::string(kStaging) + "/" + kDone}));
     }
     for (const Step& s : steps) {
         if (!run_step(root, s, &why)) {
@@ -704,7 +706,7 @@ Result run_plan(const fs::path& root, const std::vector<Step>& steps, std::size_
         log.flush();
         if (!log) {   // without the log a crash could not be undone: stop here
             ok = false;
-            why = "cannot write " + std::string(kStaging) + "/" + kDone;
+            why = b3settings::fill("cannot write {}", {std::string(kStaging) + "/" + kDone});
             break;
         }
     }
@@ -713,7 +715,7 @@ Result run_plan(const fs::path& root, const std::vector<Step>& steps, std::size_
         fs::remove(plan, ec);   // the commit: from here on the swap stays
         if (ec || exists_nofollow(plan)) {
             ok = false;
-            why = "cannot remove " + std::string(kStaging) + "/" + kPlan + ": " + ec.message();
+            why = b3settings::fill("cannot remove {}: {}", {std::string(kStaging) + "/" + kPlan, ec.message()});
         }
     }
     if (!ok) {
@@ -721,11 +723,10 @@ Result run_plan(const fs::path& root, const std::vector<Step>& steps, std::size_
         Log g;
         g.done = done;
         if (!undo(root, steps, g, &w))
-            return refuse(what + " failed: " + why + "; and not everything could be put back (" + w +
-                          "): the launcher tries again at its next start");
+            return refuse(b3settings::fill("{} failed: {}; and not everything could be put back ({}): the launcher tries again at its next start", {what, why, w}));
         fs::remove(plan, ec);
         discard(root);
-        return refuse(what + " failed, nothing was changed: " + why);
+        return refuse(b3settings::fill("{} failed, nothing was changed: {}", {what, why}));
     }
     prune(root, steps);
     discard(root);
@@ -795,7 +796,7 @@ std::string folders_for(const fs::path& root, const std::string& rel, std::set<s
         std::error_code ec;
         const fs::file_status st = fs::status(at(root, d), ec);
         if (!fs::exists(st)) need.insert(d);
-        else if (!fs::is_directory(st)) return d + ": the install folder has a file there, the update needs a folder";
+        else if (!fs::is_directory(st)) return b3settings::fill("{}: the install folder has a file there, the update needs a folder", {d});
     }
     return {};
 }
@@ -819,7 +820,7 @@ Result install(const fs::path& package, const fs::path& install_dir, const Limit
     std::uint8_t magic[4] = {};
     {
         std::ifstream f(package, std::ios::binary);
-        if (!f) return refuse("cannot read the package " + path_utf8(package));
+        if (!f) return refuse(b3settings::fill("cannot read the package {}", {path_utf8(package)}));
         f.read(reinterpret_cast<char*>(magic), sizeof magic);
     }
     const bool zip = magic[0] == 'P' && magic[1] == 'K' && magic[2] == 3 && magic[3] == 4;
@@ -840,7 +841,7 @@ Result install(const fs::path& package, const fs::path& install_dir, const Limit
     for (const std::string& rel : files) {
         if (is_dir_nofollow(at(root, rel))) {
             discard(root);
-            return refuse(rel + ": the install folder has a folder there, the update has a file");
+            return refuse(b3settings::fill("{}: the install folder has a folder there, the update has a file", {rel}));
         }
         if (const std::string w = folders_for(root, rel, need); !w.empty()) {
             discard(root);
@@ -850,7 +851,7 @@ Result install(const fs::path& package, const fs::path& install_dir, const Limit
     const fs::path pv = root / kPrevious;
     if (exists_nofollow(pv) && !is_dir_nofollow(pv)) {
         discard(root);
-        return refuse(std::string(kPrevious) + " in the install folder is not a folder");
+        return refuse(b3settings::fill("{} in the install folder is not a folder", {kPrevious}));
     }
     Manifest m;
     m.installed = version_in(staged);
@@ -868,9 +869,19 @@ Result install(const fs::path& package, const fs::path& install_dir, const Limit
         steps.push_back({'R', join(st_rel, rel), rel});
         m.entries.push_back({rel, had, true});
     }
+    // 1.6.0: a file an earlier package had at its top and no package has now (README-TESTERS.txt: the test builds'
+    // readme, README.txt since) goes with the update when this one does not bring it: by its exact name, at the install's
+    // top only, a plain file; into previous-version/ as a replaced file is, so a roll back brings it back
+    for (const char* old : kRetiredTop) {
+        if (std::binary_search(files.begin(), files.end(), std::string(old))) continue;
+        const fs::path p = at(root, old);
+        if (!exists_nofollow(p) || is_dir_nofollow(p)) continue;
+        steps.push_back({'R', old, join(pv_rel, old)});
+        m.entries.push_back({old, true, false});
+    }
     if (!write_file(root / kStaging / kNewManifest, manifest_text(m))) {
         discard(root);
-        return refuse("cannot write " + std::string(kStaging) + "/" + kNewManifest);
+        return refuse(b3settings::fill("cannot write {}", {std::string(kStaging) + "/" + kNewManifest}));
     }
     steps.push_back({'R', std::string(kStaging) + "/" + kNewManifest, join(pv_rel, kManifest)});
     return run_plan(root, steps, files.size(), "the update");
@@ -896,7 +907,7 @@ std::string install_blocker(const fs::path& install_dir, bool appimage, bool fla
         ok = f && (f << "x") && (f.flush(), bool(f));
     }
     fs::remove(probe, ec);
-    if (!ok) return "the install folder (" + path_utf8(install_dir) + ") cannot be written by you: move the game to a folder of your own, or download the update from the release page";
+    if (!ok) return b3settings::fill("the install folder ({}) cannot be written by you: move the game to a folder of your own, or download the update from the release page", {path_utf8(install_dir)});
     return {};
 }
 
@@ -936,7 +947,7 @@ Result roll_back(const fs::path& install_dir) {
         const fs::path p = at(root, e.rel);
         if (is_dir_nofollow(p)) {
             discard(root);
-            return refuse(e.rel + ": the install folder has a folder there");
+            return refuse(b3settings::fill("{}: the install folder has a folder there", {e.rel}));
         }
         const bool inst = exists_nofollow(p);   // what is there now (a file the player removed: nothing to move)
         if (e.prev)
@@ -961,7 +972,7 @@ Result roll_back(const fs::path& install_dir) {
     steps.insert(steps.end(), moves.begin(), moves.end());
     if (!write_file(root / kStaging / kNewManifest, manifest_text(n))) {
         discard(root);
-        return refuse("cannot write " + std::string(kStaging) + "/" + kNewManifest);
+        return refuse(b3settings::fill("cannot write {}", {std::string(kStaging) + "/" + kNewManifest}));
     }
     steps.push_back({'R', join(pv_rel, kManifest), std::string(kStaging) + "/old-manifest"});
     steps.push_back({'R', std::string(kStaging) + "/" + kNewManifest, join(pv_rel, kManifest)});

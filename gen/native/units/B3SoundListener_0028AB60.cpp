@@ -81,14 +81,15 @@ using namespace b3gen_B3SoundListener_0028AB60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0028AB60(b3host::gp<void> self, unsigned int a0) { return self.cast<b3gen_B3SoundListener_0028AB60::CB3SoundListener>()->Prepare(a0); }
+std::uint64_t b3direct_0028AB60(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3SoundListener_0028AB60::CB3SoundListener>()->Prepare(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundListener_0028AB60::CGtSoundListener::Prepare(unsigned int p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x00384980u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__16CGtSoundListenerFUi
+inline auto b3gen_B3SoundListener_0028AB60::CGtSoundListener::Prepare(unsigned int p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x00384980u>::call(this, p0); }   // Prepare__16CGtSoundListenerFUi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundListener_0028AB60[] = {
-    B3_NATIVE_ROW("Prepare__16CB3SoundListenerFUi", 0x0028AB60u, 236u, b3gen_0028AB60, matched),
+    B3_NATIVE_ROW_D("Prepare__16CB3SoundListenerFUi", 0x0028AB60u, 236u, b3gen_0028AB60, matched, b3direct_0028AB60, "GI:I"),
 };

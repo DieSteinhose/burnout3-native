@@ -223,9 +223,10 @@ using namespace b3gen_B3RacePosition_00154770;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00154770(b3host::gp<void> self) { self.cast<b3gen_B3RacePosition_00154770::CB3RacePosition>()->Update(); }
+void b3direct_00154770(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3RacePosition_00154770::CB3RacePosition>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3RacePosition_00154770::UnkStruct_00154770_10::vfunc_B8(int p0) -> decltype(vfunc_B8(p0)) { return b3host::vcall_this<decltype(vfunc_B8(p0))>(this, offsetof(b3gen_B3RacePosition_00154770::UnkStruct_00154770_10, b3_vptr), 0xB8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xB8
-inline auto b3gen_B3RacePosition_00154770::CB3Score::IsAheadOfRoadRage(b3gen_B3RacePosition_00154770::CB3Score* p0) -> decltype(IsAheadOfRoadRage(p0)) { return b3host::call_guest<decltype(IsAheadOfRoadRage(p0))>(0x0015ADB0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsAheadOfRoadRage__8CB3ScoreFP8CB3Score
+inline auto b3gen_B3RacePosition_00154770::UnkStruct_00154770_10::vfunc_B8(int p0) -> decltype(vfunc_B8(p0)) { return b3host::vcall_direct<decltype(vfunc_B8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3RacePosition_00154770::UnkStruct_00154770_10, b3_vptr), 0xB8u, p0); }   // T13 virtual, slot 0xB8
+inline auto b3gen_B3RacePosition_00154770::CB3Score::IsAheadOfRoadRage(b3gen_B3RacePosition_00154770::CB3Score* p0) -> decltype(IsAheadOfRoadRage(p0)) { return b3host::guest_fn<decltype(IsAheadOfRoadRage(p0))(decltype(this), decltype(p0)), 0x0015ADB0u>::call(this, p0); }   // IsAheadOfRoadRage__8CB3ScoreFP8CB3Score

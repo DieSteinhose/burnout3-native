@@ -8,6 +8,7 @@
 #ifndef B3SETTINGS_PAGE_H
 #define B3SETTINGS_PAGE_H
 
+#include "b3settings/ui_units.h"   // sharptext
 #include "b3settings/settings.h"
 
 #include <array>
@@ -50,6 +51,59 @@ struct Content {
     std::string popup;
     // 1.1: the page's own words around the rows (Menu::items draws them), translated with the rows (translate below)
     std::string title = "SETTINGS";
+    bool big_description = false;
+    bool note = false;
+    bool opaque = false;            // the panel opaque (online popups over a page whose rows would read through)
+    // online keypad (2026-12-13): the rows as keys in a grid of grid_cols columns (the last row's keys share its width),
+    // `entry` the text typed so far above them; Left / Right / Up / Down move over the keys, Square sends kGridDelete,
+    // Start kGridDone (as action edits)
+    std::size_t grid_cols = 0;
+    std::string entry;
+    std::string grid_words[3];   // the keypad's prompts: Cross (TYPE), Square (DELETE), Start (DONE)              // a note (online's CONNECTING): an opaque panel, no prompts   // online messages (2026-12-13): the description (a message's text) in regular size, 3 lines
+    // online redesign (2026-12-15): a full screen (the ONLINE hub, ...): the rows as two-line items (label, description) in
+    // the left card titled `title`, side cards on the right, a key strip along the bottom (each key: a pad's glyph, a
+    // keyboard key's name, its word; `right`: on the strip's right end). Circle is OPTIONS and Square the screen's extra
+    // (Frame::options / extra); Triangle and Start (Esc) are Back.
+    bool screen = false;
+    // 'i' label / value, 'd' a dot (colour) name / status, 'n' a note, 'p' a player (the ROOM): a picture (`pic`, an
+    // image name: "hudtex:<raster>:<palette>" a game picture), name `a`, car `b`, on the right `c` ("#rrggbb:" coloured)
+    struct ScreenLine { char kind = 'i'; std::string a, b; std::uint32_t colour = 0; std::string pic, c, d; };   // d: a player's flags (r ready, f focused, h host)
+    struct ScreenCard { std::string title; std::vector<ScreenLine> lines; bool rows = false; };   // rows: the screen's rows past the first six in it
+    std::vector<ScreenCard> cards;
+    struct ScreenKey { std::string glyph, key, word; bool right = false; };
+    std::vector<ScreenKey> keys;
+    // a list screen (FIND GAMES): `wide` -- the rows in one card across the picture, each row's values as columns at
+    // `columns` (x in the picture, right-aligned; a value "#rrggbb:text" in that colour), the tabs over them (the current
+    // one lit; L1 / R1 -- Q / R on a keyboard -- are Frame::tab_prev / tab_next), `columns_head` the columns' names
+    bool wide = false;
+    bool room = false;   // (online redesign, the ROOM: the first card on the left -- its players -- the others on the right)
+    float keys_from = 0;   // (online: the key strip starts here -- the game's EA TRAX popup's corner left free while it shows)
+    std::vector<std::string> song_words;   // [menus hook] (EA TRAX's popup stalled under RESULTS: artist, title, album -- drawn in its panel)
+    // the redesign (online-menu-redesign §8, the pick): `style` 'C' the original pages' layouts redrawn (hub, FIND
+    // GAMES, pre-race), 'A' the game's style (ROOM, RESULTS), 0 the flat cards; `fullframe` the screen owns the frame -- the
+    // game's own page content withheld under it, its framing (heading, logo, bands, backdrop, the globe) and its EA TRAX popup
+    // kept; `hint` the line in the original ticker's place
+    char style = 0;
+    std::uint32_t focus_first = 0;
+    bool extra_id = false;
+    std::vector<float> c_cols;   // (stage 2: "ccols\tx|x|..": the C table's value columns at these x (right-aligned past 440))   // (stage 2: "extraid": the extra key's event names the focused row)   // (stage 2: "focus\t<row id>": the row focused when the screen opens -- the hub's, back from a screen)
+    bool fullframe = false;
+    bool wash = false;   // [menus hook] a dark wash over the whole picture under the screen (RESULTS over the race's own scene)
+    bool cover_prompts = false;   // [menus hook] the band over a score page's held picture: the page's prompt line covered
+    std::string hint;
+    // sharptext (ui_units.h): the screen's text drawn sharp at the output's resolution (kSharp), or the game's bitmap
+    // as it is (kGame, the default); the spec's "sharp" line
+    UiText text = UiText::kGame;
+    bool form = false;   // (online redesign, CREATE GAME / GAME SETTINGS: the rows as a form left -- each its value between arrows, an
+                         // action row a button -- the first card right)
+    std::vector<std::string> screen_tabs, columns_head;
+    std::string tabs_right;   // (a list screen: a control's state at the tabs' right end, e.g. MAX PING: ANY)
+    std::size_t screen_tab = 0;
+    std::vector<float> columns;
+    // our own heading over the game's framing (semodern; shared): "logo\t<the red section word>" and "heading\t<the title>",
+    // drawn as the game's heading draws them (kGameHeading); the game's heading texts are withheld under such a screen
+    // (PcPage::own_heading)
+    std::string logo, heading;
     bool title_menu_face = false;   // nextstart: the title in the menu face (the heading face lacks letters: X, accents)
     std::string footer_keys = "UP / DOWN  SELECT     LEFT / RIGHT  CHANGE     CONFIRM  CHOOSE";
     std::string footer_back = "BACK  CLOSE AND SAVE";
@@ -77,11 +131,19 @@ struct Env {
     std::string hd_pack_status;        // mac5: the last folder choice's result
     bool xbox_textures = false;        // xboximport: an Import Xbox textures pack is there (the XBOX TEXTURES row)
     bool music = false;                // the host plays a music folder (INTERFACE: the MUSIC section; native_play)
+    int game_dj = -1;                  // issue #20: the game's AUDIO > DJ option (native_play): 1 on, 0 off; -1 no game (launcher)
     std::string music_status;          // the music folder: the last choice's result
     std::string now_playing;           // nowplaying1: what OTHER MUSIC APPS detects now (native_play), empty: not reading
     // 1.0.1 LANGUAGE (b3asset/language.h): the imported languages (code, name), as <preferences>/languages holds them;
     // the row offers English and these. `language_import`: the host can import from a disc (IMPORT LANGUAGES row)
     std::vector<std::pair<std::string, std::string>> languages;
+    // langask (2026-12-20): the European languages the port can show that are not imported (code, name):
+    // LANGUAGE lists them after the imported ones; picking one asks for the import (language_edit, language_ask_content)
+    std::vector<std::pair<std::string, std::string>> languages_missing;
+    // eudisc: playing from a European disc, the language it plays in when LANGUAGE names none (b3asset/language.h
+    // disc_default: FR / EN): LANGUAGE then lists the available languages without "English" (there is no US text) and
+    // shows that one for the empty setting. Empty: the US disc (the row starts with English)
+    std::string disc_language;
     bool language_import = false;
     std::string language_status;       // the last import's result
     // 1.3.0 DJ VOICE (b3asset/language.h dj_*): the launcher's import rows, one per language with a DJ of its own that the
@@ -98,6 +160,11 @@ struct Env {
     std::string dj_status;             // the last import's or removal's result
     // save1: the native game's card is a profile file (SAVES tab: export / import); profile 0 = no card this run
     int profile = 0;
+    // chooserivals: the game's player cars by its own names, in its race vehicle list's order (0..66; empty: not read: the
+    // RIVAL rows not shown), and which of them the profile has unlocked (1 / 0; empty: not known -- the launcher: every car
+    // listed, "unlocked cars only, checked at the race")
+    std::vector<std::string> car_names;
+    std::vector<std::uint8_t> car_unlocked;
     int next_profile = 0;              // active-slot.txt: the file the next start uses (0: as `profile`)
     std::array<bool, 5> profile_used{};   // profile-N.sav (or an older profile-N folder) exists, N = index + 1
     std::string saves_folder;
@@ -112,6 +179,15 @@ struct Env {
     // that opens that page stands in for their rows, kActionOpen* below)
     bool launcher = false;
     bool graphics_api = false;         // d3d12: the GRAPHICS API row (Windows: Vulkan / Direct3D 12)
+    // hdr (GitHub #44): the display's HDR: -1 not known (no window yet), 0 none (the system's HDR off, or no HDR display),
+    // 1 there; hdr_output the HDR output in use (0 none, 1 scRGB, 2 HDR10); the Auto values in nits (0: not known)
+    int hdr = -1;
+    int hdr_output = 0;
+    int hdr_auto_paper = 0, hdr_auto_peak = 0;
+    // olddriver (b3report/gpu_driver.h): the year of an old NVIDIA / AMD / Intel driver the launcher found (empty: none): ANTI-ALIASING's
+    // description recommends updating it (cars drawn see-through with anti-aliasing on, on a 2022 driver)
+    std::string old_driver_year;
+    std::string old_driver_site;   // olddriver2: where to update it (nvidia.com/drivers, amd.com/support, intel.com/support)
     // remap1 (src/native/input_bindings.h): the CONTROLS section, filled by a host that remaps (native_play's page).
     // The host makes the texts; the rows' edits (ids below) are the host's to act on (apply_edit leaves them).
     struct Controls {
@@ -153,6 +229,9 @@ enum : std::uint32_t { kActionExportSave = 100, kActionImportSave = 101, kAction
                            kRowSaveScreens = 230 /* autosave1: SAVE SCREENS (SAVES tab; a live setting: apply_edit takes it) */ };
 // mac5: the HD pack folder (QUALITY): choose one (the system's folder dialog), or none
 enum : std::uint32_t { kActionChooseHdPack = 104, kActionClearHdPack = 105 };
+// issue #20: DJ TALKS (AUDIO > DJ): Any time / Between songs (apply_edit: Settings::dj_timing) / Never (value 2: the game's
+// own AUDIO > DJ option off -- the host acts on it, apply_edit leaves the settings as they are)
+enum : std::uint32_t { kRowDjTiming = 456 };
 // the custom soundtrack's folder (MUSIC): choose one (the system's folder dialog), or none
 enum : std::uint32_t { kActionChooseMusic = 106, kActionClearMusic = 107 };
 // settingsui: the launcher's rows that open one of its pages (Env::launcher): CONTROLS > BINDINGS (Controllers),
@@ -180,9 +259,12 @@ enum : std::uint32_t { kActionCtlPartyFirst = 417 };
 // replaycams: the replay viewer's REPLAY CAMERA - / +, REPLAY CAR - / +, FREE CAMERA (660-669 are replaycams'; 660 is
 // REPLAY CAMERA CUTS)
 enum : std::uint32_t { kActionCtlReplayFirst = 661, kActionCtlReplayLast = 665 };
+// records3: RECORDS BOARD (DRIVER DETAILS > RECORDS' boards: tools/native/records_view.h)
+enum : std::uint32_t { kActionCtlRecordsBoard = 666 };
+// (replaybind: REPLAY's own row, kActionCtlReplay 622, is one too: it was left out, so its CONTROLS row could not be rebound)
 inline bool is_ctl_action(std::uint32_t id) {
     return (id >= kActionCtlFirst && id <= kActionCtlLast) || (id >= kActionCtlPhotoFirst && id <= kActionCtlPhotoLast) ||
-           (id >= kActionCtlReplayFirst && id <= kActionCtlReplayLast);
+           (id >= kActionCtlReplayFirst && id <= kActionCtlReplayLast) || id == kActionCtlReplay || id == kActionCtlRecordsBoard;
 }
 // rebind2: Edit::direction 2 on an action row is "put this one back to its default" (Input::reset: SQUARE)
 // pad1: the CONTROLS section's gyro steering rows (the controller device; Edit::value = the value index: mode 0 off /
@@ -259,6 +341,15 @@ std::vector<std::uint32_t> duplicate_ids(const Content& c);
 // 1.0.1: LANGUAGE (INTERFACE; its edit is the host's: language_edit maps the shown value to a code) and IMPORT
 // LANGUAGES (an action: the host's disc dialog)
 enum : std::uint32_t { kRowLanguage = 270, kActionImportLanguages = 271 };
+// langask: the question a LANGUAGE pick of a language that is not imported raises (language_ask_content): IMPORT
+// LANGUAGES (the host's disc dialog; the language chosen once it is imported) or CANCEL (the language stays)
+enum : std::uint32_t { kActionLangAskImport = 644, kActionLangAskCancel = 645 };
+// langask: the question's text in the UI language `ui` ("" English), e.g. "French needs the European Burnout 3 disc.
+// Import it to play in French." for "FR"
+std::string language_ask_text(const std::string& code, const std::string& ui);
+// langask: the question as a page (the in-game PC SETTINGS' box): the text (already in `ui`), IMPORT LANGUAGES, CANCEL;
+// translate() the rest
+Content language_ask_content(const std::string& code, const std::string& ui);
 // 1.3.0: VOICES (INTERFACE, after LANGUAGE: a setting, apply_edit takes it) and the launcher's import rows (actions:
 // kActionDjFirst / kActionTrainingFirst + the language's index in b3asset::language::dj_codes(); the host imports,
 // cancels or removes)
@@ -277,11 +368,20 @@ std::string ui_language(const Settings& s, const Env& env);
 std::vector<std::string> untranslated(Content c, const std::string& language);
 // One text in `language` (a label, a value, or a description: sentence by sentence); itself when untranslated.
 std::string translate_text(const std::string& text, const std::string& language);
+// langfix: the same, with the parts the table lacks (labels, sentences) appended to `missing` (the language check)
+std::string translate_text(const std::string& text, const std::string& language, std::vector<std::string>* missing);
+// langfix: a reason (often one reason around another: "could not download it (too many redirects)"), the inner one
+// translated too when the table has it
+std::string translate_reason(const std::string& text, const std::string& language);
+// langfix: `text` (sentence by sentence) is the table's own translation in `language` (a text translated already)
+bool is_translation(const std::string& text, const std::string& language);
 // textfit (1.4.1): the codes of the languages our own words are translated into (i18n.h's tables), in their order
 std::vector<std::string> translation_codes();
 // A `{}` entry's text: `pattern` (the table's key as it is, "(NOT SAVED: {})") translated, then `arg` put in its `{}`.
 // The argument never takes part in the lookup (a reason or a number that happens to read as other text).
 std::string translate_format(const std::string& pattern, const std::string& arg, const std::string& language);
+// langfix: a pattern with several `{}`, each filled in order with `args` (a translation keeps the values' order)
+std::string translate_format(const std::string& pattern, const std::vector<std::string>& args, const std::string& language);
 
 // nextstart: the rows read only at the game's start (their help: "Applies at the next start"). When PC SETTINGS closes
 // with one of them changed since it opened, a question box (a panel: Menu::panel_items) asks KEEP (the default: applies
@@ -314,7 +414,11 @@ struct Edit {
 // Applies one edit of build_content's rows; false when the id is not a settings row.
 bool apply_edit(Settings& s, const Edit& e);
 // 1.0.1: a LANGUAGE edit into `s` (value 0 English, n the env's n-th imported language); false for any other edit.
-bool language_edit(Settings& s, const Env& env, const Edit& e);
+// langask: a value past the imported ones is Env::languages_missing's: `s` stays as it is and `ask` (when given) gets
+// its code -- the host asks for the import (language_ask_text / language_ask_content)
+bool language_edit(Settings& s, const Env& env, const Edit& e, std::string* ask = nullptr);
+// chooserivals: a RIVAL n row's edit (its value an index into the cars the row lists: Env's); false: not one of them
+bool rival_edit(Settings& s, const Env& env, const Edit& e);
 
 // One poll of input (held states; the model makes edges and the hold repeat). Pointer in picture pixels.
 struct Input {
@@ -324,15 +428,21 @@ struct Input {
     bool previous_section = false, next_section = false;
     // rebind2: put the focused control row back to its default (the CONTROLS rows; SQUARE, a keyboard's key for it too)
     bool reset = false;
+    bool start = false;   // (a keypad's DONE)
+    bool options = false, extra = false;   // online redesign: a screen's OPTIONS (Circle) and extra (Square)
+    bool tab_prev = false, tab_next = false;   // (and its tabs: L1 / R1)
     std::optional<std::array<float, 2>> pointer;
     bool pointer_moved = false, click = false, click_held = false;
     int wheel = 0;
     float seconds = 1.0f / 60.0f;      // since the previous poll: the caller's (deterministic) clock
 };
 
+constexpr std::uint32_t kGridDelete = 0x7FFFFF00u, kGridDone = 0x7FFFFF01u;   // a keypad's Square and Start
 struct Frame {
     std::vector<Edit> edits;
     bool close = false;
+    bool options = false, extra = false;   // online redesign: a screen's OPTIONS / extra pressed
+    bool tab_prev = false, tab_next = false;   // (its tabs)
 };
 
 // UI items in the 640 x 448 picture (settings-page.md §1). The vocabulary is the page's own; src/b3replay/pcpage.cpp
@@ -347,10 +457,17 @@ constexpr std::uint8_t kTextRegular = 0u, kTextSmall = 1u, kTextLarge = 2u, kIta
 // "triangle", "l1", "r1", "l2", "r2", "l3", "r3", "start", "select", "dpad-ud", "dpad-lr" (a pad's D-pad, the keyboard's
 // arrows), "section-up", "section-down" (the section keys: the keyboard's, or the right stick)
 constexpr std::uint8_t kGlyph = 1u << 6;
+// semodern: drawn as the game's own heading draws it (CB3HeadingComponent's texts, measured from its draws): with
+// kHeadingFont the red section word (HeadFont), else the steel title (the menu face, GlobalFont) -- their glyph sizes,
+// slants, shadow pass and gradient as the game's; the item's colour is not used. Only with kGlyph clear
+constexpr std::uint8_t kGameHeading = 1u << 7;
 constexpr const char* kGlyphPrefix = "glyph:";
 // Rect flags: a parallelogram leaning as the menu face does (each point moved right by kItalicSlant x its height above
 // the bottom edge), and a shaded fill (the colour at the top, darker towards the bottom).
 constexpr std::uint8_t kRectSlant = 1u << 0, kRectShade = 1u << 1;
+// [menus hook] (review: the band to the screen's edges at any aspect) a rect not clipped to the 4:3 box, its coordinates as
+// they are -- reaching past the picture's sides on a wide window (HostUiQuad::cover 4)
+constexpr std::uint8_t kRectWide = 1u << 2;
 // The menu face: slanted by kItalicSlant (x per unit of height above the box's bottom edge), widened by kItalicWidth.
 constexpr float kItalicSlant = 0.2f, kItalicWidth = 1.08f;
 // Image names (relative to the art directory): the value and scroll arrows (drawn as triangles) and the tab prompts
@@ -359,6 +476,12 @@ constexpr const char* kImageArrowLeft = "arrow-left.png";
 constexpr const char* kImageArrowRight = "arrow-right.png";
 constexpr const char* kImageArrowUp = "arrow-up.png";
 constexpr const char* kImageArrowDown = "arrow-down.png";
+constexpr const char* kImageTick = "tick.png";   // [menus hook] the online screens' READY / loaded tick: a disc in the item's colour, a white tick
+// [menus hook] the ROOM's READY marks and the band's loaded ones (2026-12-18: the disc read big and jank -- marks
+// that sit in the row like its text): a check stroked in the item's colour, no disc, and a small ring -- vector shapes
+// with a soft edge, crisp at any output size
+constexpr const char* kImageCheck = "check.png";
+constexpr const char* kImageRing = "ring.png";
 constexpr const char* kImagePromptL1 = "prompt-l1.png";
 constexpr const char* kImagePromptR1 = "prompt-r1.png";
 struct Item {
@@ -367,6 +490,9 @@ struct Item {
     float x = 0, y = 0, w = 0, h = 0;
     std::uint32_t colour = 0xFFFFFFFFu;   // RGBA, R in the low byte
     std::string text;                     // text, or an image's file name (relative to the art directory)
+    bool sharp = false;                   // sharptext: a text drawn sharp (its screen's Content::text kSharp)
+    bool wide = false;                    // [menus hook] a text drawn as laid past the picture's 4:3 box (EA TRAX's words at a wide aspect)
+    float stretch = 0;                    // [menus hook] a text's glyphs widened by this (0: as its face) -- EA TRAX's words as the game lays them
 };
 
 // The width a text of letter height `height` takes when drawn (menu text widened, slant not included).
@@ -387,6 +513,13 @@ public:
     void hold_until_released();
     // nextstart: the pointer on the rows as panel_items lays them out (a menu shown as a panel: the question box)
     void set_panel_pointer(bool on) { panel_pointer_ = on; }
+    // each frame the panel is drawn: the output's aspect, the renderer's wide layout (hud_wide) and EA TRAX's popup as the HUD
+    // frame drawn under it has it (song: shown, its box x0 y0 x1 y1 in the picture's units after the wide shift and HUD
+    // SIZE's scale) -- an online screen's key strip, hints and band leave that corner free: the popup's corner at this
+    // aspect (frame::song_corner) and its drawn box, held as the widest seen while it stays up (no strip moving with its slide)
+    // (song_text: the frame drawn has the game's own words in the panel -- a screen holding the song's words draws them only
+    //  when it has not)
+    void set_view(float aspect, bool wide, bool song = false, float sx0 = 0, float sy0 = 0, float sx1 = 0, float sy1 = 0, bool song_text = true);
     // The page's items; images are named relative to `art`, fonts are in `fonts` (a FontDirectory item first).
     std::vector<Item> items(const std::string& fonts, const std::string& art, const Measure& measure) const;
     // paintsel: the content as a small panel over a game page (the car paint panel on SELECT CAR): no backdrop and no
@@ -395,6 +528,9 @@ public:
     // left empty). The page's look: the same faces, colours and slanted bars, smaller.
     std::vector<Item> panel_items(const std::string& fonts, const std::string& art, const Measure& measure) const;
     static constexpr float kPanelX0 = 20.0f, kPanelX1 = 292.0f, kPanelY0 = 84.0f;   // the panel's box (640 x 448 picture)
+    // the panel rows' value column, from kPanelX0 (2026-12-24: 132 -> 138, the label column 116 wide -- QUICK OPTIONS'
+    // SHOW ME ONLINE TO FRIENDS ran 112 px in Spanish, 110.5 in Dutch past its 110)
+    static constexpr float kPanelValueX = 138.0f;
     static constexpr float kPanelRowH = 20.0f;
     // paint2: the colour picker's square (saturation left to right, brightness bottom to top) and hue bar, laid out under
     // the rows at `y` (the description's place): Menu::picker_boxes
@@ -402,6 +538,16 @@ public:
     static PickerBoxes picker_boxes(float y);
     // the y the description (or the picker) starts at for `rows` rows
     static float panel_detail_y(std::size_t rows) { return kPanelY0 + 32.0f + kPanelRowH * float(rows) + 8.0f; }
+    // the online ROOM's overlay (the game keeps the input): the key strip as panel_items last laid it -- each key's span
+    // (x0, x1 in the picture's 640 units; the strip's band kKeyStripY0..Y1) and its pad glyph: the mouse's targets there
+    static constexpr float kKeyStripY0 = 400.0f, kKeyStripY1 = 436.0f;
+    struct KeySpan { float x0 = 0, x1 = 0; std::string glyph; };
+    std::uint32_t focused_row_id() const { return focus_known_ ? focus_id_ : 0; }   // (stage 2: a screen's extra key on its focused row)
+    std::vector<KeySpan> key_spans() const {
+        std::vector<KeySpan> v;
+        for (const KeyHit& k : key_hits_) v.push_back({k.x0, k.x1, k.glyph});
+        return v;
+    }
 
 private:
     // One held direction: acts on the press, then after the repeat delay at the repeat interval. Blocked (no action)
@@ -432,10 +578,22 @@ private:
     std::vector<std::uint32_t> memory_;   // per tab: the focused row's id while the page is open
     std::vector<bool> remembered_;
     std::vector<std::string> tab_labels_;   // settingsui: the tabs the memory is for (another list: the memory starts again)
-    bool was_confirm_ = true, was_back_ = true, was_previous_ = true, was_next_ = true, was_reset_ = true;
+    bool was_options_ = true, was_extra_ = true, was_tab_prev_ = true, was_tab_next_ = true;
+    bool was_confirm_ = true, was_back_ = true, was_previous_ = true, was_next_ = true, was_reset_ = true, was_start_ = true;
+    void grid_step(int dx, int dy);   // (a keypad: the focus moved over its keys)
     Repeat up_, down_, left_, right_, section_up_, section_down_;
     bool dragging_ = false;
     bool panel_pointer_ = false;   // nextstart (set_panel_pointer)
+    float view_aspect_ = 4.0f / 3.0f;   // (set_view)
+    bool view_wide_ = true;
+    bool song_shown_ = false;                 // (set_view: EA TRAX's popup up in the frame drawn, its corner song_box_)
+    float song_box_[4] = {0, 0, 0, 0};
+    float song_drawn_[4] = {0, 0, 0, 0};      // (its panel as drawn this frame: where its words go when the game's are missing)
+    bool song_text_ = true;                   // (the game's own words in it this frame)
+    // online redesign: a screen's key strip as panel_items last laid it (each key's span and pad glyph): the mouse on it
+    struct KeyHit { float x0 = 0, x1 = 0; std::string glyph; };
+    mutable std::vector<KeyHit> key_hits_;
+    mutable std::vector<std::pair<float, float>> c_tabs_;   // (stage 2: FIND GAMES in C -- each tab's x span, as drawn: the mouse's)
     std::uint32_t drag_id_ = 0;
     float open_time_ = 0, tab_time_ = 0, clock_ = 0;   // since open / the last tab switch / running (animation)
     int tab_from_ = 0;                    // the last tab switch's direction (-1 left, +1 right)

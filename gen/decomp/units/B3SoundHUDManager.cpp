@@ -118,7 +118,11 @@ void CB3HUDSoundManager::GeneralPopup()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00285340(b3host::gp<void> self) { self.cast<CB3HUDSoundManager>()->FESelect(); }
+void b3direct_00285340(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDSoundManager>()->FESelect(); }
 void b3gen_002854A0(b3host::gp<void> a0) { FEKeyboardSel__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_002854A0>()); }
 static const bool b3reg_0_002854A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002854A0 *) -> decltype(FEKeyboardSel__18CB3HUDSoundManagerFv(std::declval<UnkStruct_002854A0 *>()))>(&FEKeyboardSel__18CB3HUDSoundManagerFv)), 0x002854A0u);   // native2: callback address
+void b3direct_002854A0(const void* a0_d) { b3host::hp a0{a0_d}; FEKeyboardSel__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_002854A0>()); }
 void b3gen_00285BC0(b3host::gp<void> self) { self.cast<CB3HUDSoundManager>()->GeneralPopup(); }
+void b3direct_00285BC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDSoundManager>()->GeneralPopup(); }
 void b3gen_002852A0(b3host::gp<void> self) { self.cast<CB3HUDSoundManager>()->FEBack(); }
+void b3direct_002852A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDSoundManager>()->FEBack(); }

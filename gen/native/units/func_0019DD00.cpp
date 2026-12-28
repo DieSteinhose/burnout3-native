@@ -82,8 +82,7 @@ extern "C" void func_0019DD00(void *self, ps2f progress)
         w = D_00665ED0.pFont->GetStringWidth(D_004B72D8);
         hw = textScale * w;
         hw *= 0.5f;                         // [C] split so the centring stays mul.s + sub.s as retail (one expression fuses to msub)
-        D_00665ED0.pFont->RenderString(D_004B72D8, (320.0f - hw) * sScale.X(), sLine1.Y() * sScale.Y(),
-                                       textScale, textCol);
+        b3host::Seq{(D_00665ED0.pFont).operator->(), textCol, textScale, sLine1.Y() * sScale.Y(), (320.0f - hw) * sScale.X(), D_004B72D8}([&](auto&& b3o0_o, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o->RenderString(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4)); });
     }
     if (D_004B72E0[0] != 0) {
         ps2f w;
@@ -91,8 +90,7 @@ extern "C" void func_0019DD00(void *self, ps2f progress)
         w = D_00665ED0.pFont->GetStringWidth(D_004B72E0);
         hw = textScale * w;
         hw *= 0.5f;                         // [C] split so the centring stays mul.s + sub.s as retail (one expression fuses to msub)
-        D_00665ED0.pFont->RenderString(D_004B72E0, (320.0f - hw) * sScale.X(), sLine2.Y() * sScale.Y(),
-                                       textScale, textCol);
+        b3host::Seq{(D_00665ED0.pFont).operator->(), textCol, textScale, sLine2.Y() * sScale.Y(), (320.0f - hw) * sScale.X(), D_004B72E0}([&](auto&& b3o1_o, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return b3o1_o->RenderString(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4)); });
     }
     if (D_004B72F0[0] != 0) {
         ps2f w;
@@ -100,8 +98,7 @@ extern "C" void func_0019DD00(void *self, ps2f progress)
         w = D_00665ED0.pFont->GetStringWidth(D_004B72F0);
         hw = textScale * w;
         hw *= 0.5f;                         // [C] split so the centring stays mul.s + sub.s as retail (one expression fuses to msub)
-        D_00665ED0.pFont->RenderString(D_004B72F0, (320.0f - hw) * sScale.X(), sLine3.Y() * sScale.Y(),
-                                       textScale, textCol);
+        b3host::Seq{(D_00665ED0.pFont).operator->(), textCol, textScale, sLine3.Y() * sScale.Y(), (320.0f - hw) * sScale.X(), D_004B72F0}([&](auto&& b3o2_o, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return b3o2_o->RenderString(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4)); });
     }
     if (D_004B72F8[0] != 0) {
         ps2f w;
@@ -109,8 +106,7 @@ extern "C" void func_0019DD00(void *self, ps2f progress)
         w = D_00665ED0.pFont->GetStringWidth(D_004B72F8);
         hw = textScale * w;
         hw *= 0.5f;                         // [C] split so the centring stays mul.s + sub.s as retail (one expression fuses to msub)
-        D_00665ED0.pFont->RenderString(D_004B72F8, (320.0f - hw) * sScale.X(), sLine4.Y() * sScale.Y(),
-                                       textScale, textCol);
+        b3host::Seq{(D_00665ED0.pFont).operator->(), textCol, textScale, sLine4.Y() * sScale.Y(), (320.0f - hw) * sScale.X(), D_004B72F8}([&](auto&& b3o3_o, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return b3o3_o->RenderString(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4)); });
     }
 
     b3host::GuestLocalArray<CGtV2d, (4)> b3_esc_pts; CGtV2d (&pts)[4] = *b3_esc_pts; /* decomp2host T31: escapes into guest memory */
@@ -227,21 +223,22 @@ using namespace b3gen_func_0019DD00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019DD00(b3host::gp<void> a0, float a1) { func_0019DD00(a0.cast<void>(), ps2f(a1)); }
 static const bool b3reg_0_0019DD00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, ps2f) -> decltype(func_0019DD00(std::declval<void *>(), std::declval<ps2f>()))>(&func_0019DD00)), 0x0019DD00u);   // native2: callback address
+void b3direct_0019DD00(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_0019DD00(a0.cast<void>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::RenderSpritesUntex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3) -> decltype(RenderSpritesUntex(p0, p1, p2, p3)) { return b3host::call_guest<decltype(RenderSpritesUntex(p0, p1, p2, p3))>(0x00219530u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // RenderSpritesUntex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderSpritesUntex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3) -> decltype(RenderSpritesUntex(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(RenderSpritesUntex(p0, p1, p2, p3))(decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00219530u>::call(p0, p1, p2, p3); }   // RenderSpritesUntex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2d
 static const bool b3reg_1_00219530 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderSpritesUntex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderSpritesUntex)), 0x00219530u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripGouraudUntex(GtMathPs2::CGtV2d const& p0, int p1, GtMathPs2::CGtV2d const* p2, GtMathPs2::CGtV4d const* p3) -> decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3)) { return b3host::call_guest<decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3))>(0x00217FC0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV4d
+inline auto Gt2dRenderer::RenderTriStripGouraudUntex(GtMathPs2::CGtV2d const& p0, int p1, GtMathPs2::CGtV2d const* p2, GtMathPs2::CGtV4d const* p3) -> decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3))(decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00217FC0u>::call(p0, p1, p2, p3); }   // RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV4d
 static const bool b3reg_3_00217FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV4d const*) -> decltype(Gt2dRenderer::RenderTriStripGouraudUntex(std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV4d const*>()))>(&Gt2dRenderer::RenderTriStripGouraudUntex)), 0x00217FC0u);   // native2: callback address
-inline auto Gt2dRenderer::End() -> decltype(End()) { return b3host::call_guest<decltype(End())>(0x00219F20u); }   // End__12Gt2dRendererFv
+inline auto Gt2dRenderer::End() -> decltype(End()) { return b3host::guest_fn<decltype(End())(), 0x00219F20u>::call(); }   // End__12Gt2dRendererFv
 static const bool b3reg_5_00219F20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Gt2dRenderer::End())>(&Gt2dRenderer::End)), 0x00219F20u);   // native2: callback address
-inline auto Gt2dRenderer::Begin() -> decltype(Begin()) { return b3host::call_guest<decltype(Begin())>(0x0021A0F0u); }   // Begin__12Gt2dRendererFv
+inline auto Gt2dRenderer::Begin() -> decltype(Begin()) { return b3host::guest_fn<decltype(Begin())(), 0x0021A0F0u>::call(); }   // Begin__12Gt2dRendererFv
 static const bool b3reg_7_0021A0F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Gt2dRenderer::Begin())>(&Gt2dRenderer::Begin)), 0x0021A0F0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0019DD00[] = {
-    B3_NATIVE_ROW("func_0019DD00", 0x0019DD00u, 2644u, b3gen_0019DD00, nonmatching),
+    B3_NATIVE_ROW_D("func_0019DD00", 0x0019DD00u, 2644u, b3gen_0019DD00, nonmatching, b3direct_0019DD00, "PF:V"),
 };

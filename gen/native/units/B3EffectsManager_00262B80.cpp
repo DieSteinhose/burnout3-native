@@ -127,20 +127,21 @@ using namespace b3gen_B3EffectsManager_00262B80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00262B80(b3host::gp<void> self) { self.cast<b3gen_B3EffectsManager_00262B80::CB3EffectsManager>()->Destruct(); }
+void b3direct_00262B80(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3EffectsManager_00262B80::CB3EffectsManager>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3EffectsManager_00262B80::CB3TrailSystem::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x002BD990u, b3host::ptr_arg(this)); }   // Destruct__14CB3TrailSystemFv
-inline auto b3gen_B3EffectsManager_00262B80::CB3SparkRenderer::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00263C00u); }   // Destruct__16CB3SparkRendererFv
+inline auto b3gen_B3EffectsManager_00262B80::CB3TrailSystem::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x002BD990u>::call(this); }   // Destruct__14CB3TrailSystemFv
+inline auto b3gen_B3EffectsManager_00262B80::CB3SparkRenderer::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(), 0x00263C00u>::call(); }   // Destruct__16CB3SparkRendererFv
 static const bool b3reg_2_00263C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_B3EffectsManager_00262B80::CB3SparkRenderer::Destruct())>(&b3gen_B3EffectsManager_00262B80::CB3SparkRenderer::Destruct)), 0x00263C00u);   // native2: callback address
-inline auto b3gen_B3EffectsManager_00262B80::CB3DebrisRenderer::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x002F4620u); }   // Destruct__17CB3DebrisRendererFv
+inline auto b3gen_B3EffectsManager_00262B80::CB3DebrisRenderer::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(), 0x002F4620u>::call(); }   // Destruct__17CB3DebrisRendererFv
 static const bool b3reg_4_002F4620 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_B3EffectsManager_00262B80::CB3DebrisRenderer::Destruct())>(&b3gen_B3EffectsManager_00262B80::CB3DebrisRenderer::Destruct)), 0x002F4620u);   // native2: callback address
-inline auto b3gen_B3EffectsManager_00262B80::CB3ParticleRenderer::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00254A70u); }   // Destruct__19CB3ParticleRendererFv
+inline auto b3gen_B3EffectsManager_00262B80::CB3ParticleRenderer::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(), 0x00254A70u>::call(); }   // Destruct__19CB3ParticleRendererFv
 static const bool b3reg_6_00254A70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_B3EffectsManager_00262B80::CB3ParticleRenderer::Destruct())>(&b3gen_B3EffectsManager_00262B80::CB3ParticleRenderer::Destruct)), 0x00254A70u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EffectsManager_00262B80[] = {
-    B3_NATIVE_ROW("Destruct__17CB3EffectsManagerFv", 0x00262B80u, 336u, b3gen_00262B80, matched),
+    B3_NATIVE_ROW_D("Destruct__17CB3EffectsManagerFv", 0x00262B80u, 336u, b3gen_00262B80, matched, b3direct_00262B80, "G:V"),
 };

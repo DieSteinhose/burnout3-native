@@ -407,16 +407,17 @@ using namespace b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001C0F00(b3host::gp<void> self) { self.cast<b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv::CB3RaceCarPhysics>()->GetDrivingControls(); }
+void b3direct_001C0F00(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv::CB3RaceCarPhysics>()->GetDrivingControls(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv::CB3Score::HandleBoostStart() -> decltype(HandleBoostStart()) { return b3host::call_guest<decltype(HandleBoostStart())>(0x00156E20u, b3host::ptr_arg(this)); }   // HandleBoostStart__8CB3ScoreFv
-inline auto b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::call_guest<decltype(WasSlammedWithinTime(p0))>(0x00156170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // WasSlammedWithinTime__8CB3ScoreFf
-inline auto b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv::CB3Score::WasTradingPaintWithinTime(b3host::ps2f p0) -> decltype(WasTradingPaintWithinTime(p0)) { return b3host::call_guest<decltype(WasTradingPaintWithinTime(p0))>(0x001560D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // WasTradingPaintWithinTime__8CB3ScoreFf
+inline auto b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv::CB3Score::HandleBoostStart() -> decltype(HandleBoostStart()) { return b3host::guest_fn<decltype(HandleBoostStart())(decltype(this)), 0x00156E20u>::call(this); }   // HandleBoostStart__8CB3ScoreFv
+inline auto b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::guest_fn<decltype(WasSlammedWithinTime(p0))(decltype(this), decltype(p0)), 0x00156170u>::call(this, p0); }   // WasSlammedWithinTime__8CB3ScoreFf
+inline auto b3gen_GetDrivingControls__17CB3RaceCarPhysicsFv::CB3Score::WasTradingPaintWithinTime(b3host::ps2f p0) -> decltype(WasTradingPaintWithinTime(p0)) { return b3host::guest_fn<decltype(WasTradingPaintWithinTime(p0))(decltype(this), decltype(p0)), 0x001560D0u>::call(this, p0); }   // WasTradingPaintWithinTime__8CB3ScoreFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetDrivingControls__17CB3RaceCarPhysicsFv[] = {
-    B3_NATIVE_ROW("GetDrivingControls__17CB3RaceCarPhysicsFv", 0x001C0F00u, 3104u, b3gen_001C0F00, nonmatching),
+    B3_NATIVE_ROW_D("GetDrivingControls__17CB3RaceCarPhysicsFv", 0x001C0F00u, 3104u, b3gen_001C0F00, nonmatching, b3direct_001C0F00, "G:V"),
 };

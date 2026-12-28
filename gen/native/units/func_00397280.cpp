@@ -243,18 +243,19 @@ using namespace b3gen_func_00397280;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00397280(b3host::gp<void> a0) { func_00397280(a0.cast<UnkStruct_00397280>()); }
 static const bool b3reg_0_00397280 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00397280 *) -> decltype(func_00397280(std::declval<UnkStruct_00397280 *>()))>(&func_00397280)), 0x00397280u);   // native2: callback address
+void b3direct_00397280(const void* a0_d) { b3host::hp a0{a0_d}; func_00397280(a0.cast<UnkStruct_00397280>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00397280::UnkStruct_D_01E3CD44::vfunc_C8(char* p0) -> decltype(vfunc_C8(p0)) { return b3host::vcall_this<decltype(vfunc_C8(p0))>(this, offsetof(b3gen_func_00397280::UnkStruct_D_01E3CD44, b3_vptr), 0xC8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xC8
-inline auto b3gen_func_00397280::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00397280::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00397280::CB3ChatDisplayComponent::SetOrientation(b3gen_func_00397280::EB3ChatDisplayOrientation p0) -> decltype(SetOrientation(p0)) { return b3host::call_guest<decltype(SetOrientation(p0))>(0x00332610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetOrientation__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation
-inline auto b3gen_func_00397280::CB3BuddyDisplayComponent::GetSelectedBuddyName(char* p0) -> decltype(GetSelectedBuddyName(p0)) { return b3host::call_guest<decltype(GetSelectedBuddyName(p0))>(0x00366400u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetSelectedBuddyName__24CB3BuddyDisplayComponentFPc
-inline auto b3gen_func_00397280::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto b3gen_func_00397280::UnkStruct_D_01E3CD44::vfunc_C8(char* p0) -> decltype(vfunc_C8(p0)) { return b3host::vcall_direct<decltype(vfunc_C8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_00397280::UnkStruct_D_01E3CD44, b3_vptr), 0xC8u, p0); }   // T13 virtual, slot 0xC8
+inline auto b3gen_func_00397280::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00397280::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00397280::CB3ChatDisplayComponent::SetOrientation(b3gen_func_00397280::EB3ChatDisplayOrientation p0) -> decltype(SetOrientation(p0)) { return b3host::guest_fn<decltype(SetOrientation(p0))(decltype(this), decltype(p0)), 0x00332610u>::call(this, p0); }   // SetOrientation__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation
+inline auto b3gen_func_00397280::CB3BuddyDisplayComponent::GetSelectedBuddyName(char* p0) -> decltype(GetSelectedBuddyName(p0)) { return b3host::guest_fn<decltype(GetSelectedBuddyName(p0))(decltype(this), decltype(p0)), 0x00366400u>::call(this, p0); }   // GetSelectedBuddyName__24CB3BuddyDisplayComponentFPc
+inline auto b3gen_func_00397280::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00397280[] = {
-    B3_NATIVE_ROW("func_00397280", 0x00397280u, 596u, b3gen_00397280, matched),
+    B3_NATIVE_ROW_D("func_00397280", 0x00397280u, 596u, b3gen_00397280, matched, b3direct_00397280, "G:V"),
 };

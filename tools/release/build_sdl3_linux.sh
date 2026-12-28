@@ -1,5 +1,5 @@
 #!/bin/bash
-# build_sdl3_linux.sh -- a portable libSDL3.so.0 for the Linux tester package (tools/release/package_linux.sh):
+# build_sdl3_linux.sh -- a portable libSDL3.so.0 for the Linux package (tools/release/package_linux.sh):
 #   tools/release/build_sdl3_linux.sh [work dir]      default build/linux-release/sdl3; prints the install prefix last
 # Ubuntu's libsdl3-0 (what `make render` uses, ../ext/sdl3-3.4.2) needs glibc 2.43 and links X11, Wayland, PulseAudio,
 # libdecor, fribidi, gbm ... directly, so it starts only where all of them are installed. This one is SDL's own

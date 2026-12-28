@@ -240,39 +240,50 @@ using namespace b3gen_rwa_rwabase;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00290C70() { return RwaCoreRegisterDefaultObjects(); }
 static const bool b3reg_0_00290C70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaCoreRegisterDefaultObjects())>(&RwaCoreRegisterDefaultObjects)), 0x00290C70u);   // native2: callback address
+std::uint64_t b3direct_00290C70() { return b3host::detail::image_of<int>(static_cast<int>(RwaCoreRegisterDefaultObjects())); }
 void b3gen_00290CF0() { RwaCoreUpdateFinish(); }
 static const bool b3reg_0_00290CF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaCoreUpdateFinish())>(&RwaCoreUpdateFinish)), 0x00290CF0u);   // native2: callback address
+void b3direct_00290CF0() { RwaCoreUpdateFinish(); }
 void b3gen_00290D30() { RwaCoreUpdateStart(); }
 static const bool b3reg_0_00290D30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaCoreUpdateStart())>(&RwaCoreUpdateStart)), 0x00290D30u);   // native2: callback address
+void b3direct_00290D30() { RwaCoreUpdateStart(); }
 void b3gen_00290DE0(b3host::gp<void> a0) { _RwaCoreCloseModuleCallback(a0.cast<UnkStruct_00290E90>()); }
 static const bool b3reg_0_00290DE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00290E90 *) -> decltype(_RwaCoreCloseModuleCallback(std::declval<UnkStruct_00290E90 *>()))>(&_RwaCoreCloseModuleCallback)), 0x00290DE0u);   // native2: callback address
+void b3direct_00290DE0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaCoreCloseModuleCallback(a0.cast<UnkStruct_00290E90>()); }
 int b3gen_00290E20(b3host::gp<void> a0) { return _RwaCoreOpenModuleCallback(a0.cast<UnkStruct_00290E90>()); }
 static const bool b3reg_0_00290E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00290E90 *) -> decltype(_RwaCoreOpenModuleCallback(std::declval<UnkStruct_00290E90 *>()))>(&_RwaCoreOpenModuleCallback)), 0x00290E20u);   // native2: callback address
+std::uint64_t b3direct_00290E20(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_RwaCoreOpenModuleCallback(a0.cast<UnkStruct_00290E90>()))); }
 int b3gen_00290E90(b3host::gp<void> a0, unsigned int a1, std::uint64_t a2, std::uint64_t a3) { return _RwaCoreOpenCodeModules(a0.cast<UnkStruct_00290E90>(), a1, b3host::by_value<UnkFn_00290E90_cb>(a2), b3host::by_value<UnkFn_00290E90_cb>(a3)); }
 static const bool b3reg_0_00290E90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00290E90 *, RwUInt32, UnkFn_00290E90_cb, UnkFn_00290E90_cb) -> decltype(_RwaCoreOpenCodeModules(std::declval<UnkStruct_00290E90 *>(), std::declval<RwUInt32>(), std::declval<UnkFn_00290E90_cb>(), std::declval<UnkFn_00290E90_cb>()))>(&_RwaCoreOpenCodeModules)), 0x00290E90u);   // native2: callback address
+std::uint64_t b3direct_00290E90(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const std::uint64_t a2 = b3host::detail::from_image<std::uint64_t>(a2_d); const std::uint64_t a3 = b3host::detail::from_image<std::uint64_t>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(_RwaCoreOpenCodeModules(a0.cast<UnkStruct_00290E90>(), a1, b3host::by_value<UnkFn_00290E90_cb>(a2), b3host::by_value<UnkFn_00290E90_cb>(a3)))); }
 int b3gen_00290D70(b3host::gp<void> a0, int a1) { return _rwaCoreOpen(a0.cast<void>(), a1); }
 static const bool b3reg_0_00290D70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, RwBool) -> decltype(_rwaCoreOpen(std::declval<void *>(), std::declval<RwBool>()))>(&_rwaCoreOpen)), 0x00290D70u);   // native2: callback address
+std::uint64_t b3direct_00290D70(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(_rwaCoreOpen(a0.cast<void>(), a1))); }
 void b3gen_00290F70() { _RwaCoreClosePlatform(); }
 static const bool b3reg_0_00290F70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_RwaCoreClosePlatform())>(&_RwaCoreClosePlatform)), 0x00290F70u);   // native2: callback address
+void b3direct_00290F70() { _RwaCoreClosePlatform(); }
 int b3gen_00290FC0() { return _RwaCoreOpenPlatform(); }
 static const bool b3reg_0_00290FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_RwaCoreOpenPlatform())>(&_RwaCoreOpenPlatform)), 0x00290FC0u);   // native2: callback address
+std::uint64_t b3direct_00290FC0() { return b3host::detail::image_of<int>(static_cast<int>(_RwaCoreOpenPlatform())); }
 unsigned int b3gen_00290B10(unsigned int a0) { return RwaSizeOf(a0); }
 static const bool b3reg_0_00290B10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(RwaSizeOf(std::declval<RwUInt32>()))>(&RwaSizeOf)), 0x00290B10u);   // native2: callback address
+std::uint64_t b3direct_00290B10(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaSizeOf(a0))); }
 unsigned int b3gen_00290CE0() { return RwaCoreGetTickTime(); }
 static const bool b3reg_0_00290CE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaCoreGetTickTime())>(&RwaCoreGetTickTime)), 0x00290CE0u);   // native2: callback address
+std::uint64_t b3direct_00290CE0() { return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaCoreGetTickTime())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwabase[] = {
-    B3_NATIVE_ROW("RwaCoreRegisterDefaultObjects", 0x00290C70u, 100u, b3gen_00290C70, rwa),
-    B3_NATIVE_ROW("RwaCoreUpdateFinish", 0x00290CF0u, 56u, b3gen_00290CF0, rwa),
-    B3_NATIVE_ROW("RwaCoreUpdateStart", 0x00290D30u, 60u, b3gen_00290D30, rwa),
-    B3_NATIVE_ROW("_RwaCoreCloseModuleCallback", 0x00290DE0u, 60u, b3gen_00290DE0, rwa),
-    B3_NATIVE_ROW("_RwaCoreOpenModuleCallback", 0x00290E20u, 112u, b3gen_00290E20, rwa),
-    B3_NATIVE_ROW("_RwaCoreOpenCodeModules", 0x00290E90u, 224u, b3gen_00290E90, rwa),
-    B3_NATIVE_ROW("_rwaCoreOpen", 0x00290D70u, 112u, b3gen_00290D70, rwa),
-    B3_NATIVE_ROW("_RwaCoreClosePlatform", 0x00290F70u, 68u, b3gen_00290F70, rwa),
-    B3_NATIVE_ROW("_RwaCoreOpenPlatform", 0x00290FC0u, 148u, b3gen_00290FC0, rwa),
-    B3_NATIVE_ROW("RwaSizeOf", 0x00290B10u, 348u, b3gen_00290B10, rwa),
-    B3_NATIVE_ROW("RwaCoreGetTickTime", 0x00290CE0u, 8u, b3gen_00290CE0, rwa),
+    B3_NATIVE_ROW_D("RwaCoreRegisterDefaultObjects", 0x00290C70u, 100u, b3gen_00290C70, rwa, b3direct_00290C70, ":I"),
+    B3_NATIVE_ROW_D("RwaCoreUpdateFinish", 0x00290CF0u, 56u, b3gen_00290CF0, rwa, b3direct_00290CF0, ":V"),
+    B3_NATIVE_ROW_D("RwaCoreUpdateStart", 0x00290D30u, 60u, b3gen_00290D30, rwa, b3direct_00290D30, ":V"),
+    B3_NATIVE_ROW_D("_RwaCoreCloseModuleCallback", 0x00290DE0u, 60u, b3gen_00290DE0, rwa, b3direct_00290DE0, "P:V"),
+    B3_NATIVE_ROW_D("_RwaCoreOpenModuleCallback", 0x00290E20u, 112u, b3gen_00290E20, rwa, b3direct_00290E20, "P:I"),
+    B3_NATIVE_ROW_D("_RwaCoreOpenCodeModules", 0x00290E90u, 224u, b3gen_00290E90, rwa, b3direct_00290E90, "GIII:I"),
+    B3_NATIVE_ROW_D("_rwaCoreOpen", 0x00290D70u, 112u, b3gen_00290D70, rwa, b3direct_00290D70, "GI:I"),
+    B3_NATIVE_ROW_D("_RwaCoreClosePlatform", 0x00290F70u, 68u, b3gen_00290F70, rwa, b3direct_00290F70, ":V"),
+    B3_NATIVE_ROW_D("_RwaCoreOpenPlatform", 0x00290FC0u, 148u, b3gen_00290FC0, rwa, b3direct_00290FC0, ":I"),
+    B3_NATIVE_ROW_D("RwaSizeOf", 0x00290B10u, 348u, b3gen_00290B10, rwa, b3direct_00290B10, "I:I"),
+    B3_NATIVE_ROW_D("RwaCoreGetTickTime", 0x00290CE0u, 8u, b3gen_00290CE0, rwa, b3direct_00290CE0, ":I"),
 };

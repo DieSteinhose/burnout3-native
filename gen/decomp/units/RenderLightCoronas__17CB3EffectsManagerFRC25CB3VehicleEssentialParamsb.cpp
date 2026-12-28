@@ -122,3 +122,4 @@ using namespace b3gen_RenderLightCoronas__17CB3EffectsManagerFRC25CB3VehicleEsse
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00256690(b3host::gp<void> self, b3host::gp<void> a0, bool a1) { self.cast<b3gen_RenderLightCoronas__17CB3EffectsManagerFRC25CB3VehicleEssentialParamsb::CB3EffectsManager>()->RenderLightCoronas(*a0.cast<const CB3VehicleEssentialParams>(), a1); }
+void b3direct_00256690(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_RenderLightCoronas__17CB3EffectsManagerFRC25CB3VehicleEssentialParamsb::CB3EffectsManager>()->RenderLightCoronas(*a0.cast<const CB3VehicleEssentialParams>(), a1); }

@@ -333,14 +333,15 @@ using namespace b3gen_GenerateTarget__14CB3AIAvoidanceFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00140A30(b3host::gp<void> self) { self.cast<b3gen_GenerateTarget__14CB3AIAvoidanceFv::CB3AIAvoidance>()->GenerateTarget(); }
+void b3direct_00140A30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GenerateTarget__14CB3AIAvoidanceFv::CB3AIAvoidance>()->GenerateTarget(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GenerateTarget__14CB3AIAvoidanceFv::CB3AIAvoidanceMap::GetSafestChannel() -> decltype(GetSafestChannel()) { return b3host::call_guest<decltype(GetSafestChannel())>(0x0013E790u, b3host::ptr_arg(this)); }   // GetSafestChannel__17CB3AIAvoidanceMapFv
+inline auto b3gen_GenerateTarget__14CB3AIAvoidanceFv::CB3AIAvoidanceMap::GetSafestChannel() -> decltype(GetSafestChannel()) { return b3host::guest_fn<decltype(GetSafestChannel())(decltype(this)), 0x0013E790u>::call(this); }   // GetSafestChannel__17CB3AIAvoidanceMapFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GenerateTarget__14CB3AIAvoidanceFv[] = {
-    B3_NATIVE_ROW("GenerateTarget__14CB3AIAvoidanceFv", 0x00140A30u, 3656u, b3gen_00140A30, nonmatching),
+    B3_NATIVE_ROW_D("GenerateTarget__14CB3AIAvoidanceFv", 0x00140A30u, 3656u, b3gen_00140A30, nonmatching, b3direct_00140A30, "G:V"),
 };

@@ -140,3 +140,4 @@ using namespace b3gen_UploadStaticDataAndCallCode__16CB3SparkRendererFPC13CB3Spa
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00263420(b3host::gp<void> a0, bool a1) { CB3SparkRenderer::UploadStaticDataAndCallCode(a0.cast<const CB3SparkArray>(), a1); }
 static const bool b3reg_0_00263420 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CB3SparkArray *, bool) -> decltype(CB3SparkRenderer::UploadStaticDataAndCallCode(std::declval<const CB3SparkArray *>(), std::declval<bool>()))>(&CB3SparkRenderer::UploadStaticDataAndCallCode)), 0x00263420u);   // native2: callback address
+void b3direct_00263420(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); CB3SparkRenderer::UploadStaticDataAndCallCode(a0.cast<const CB3SparkArray>(), a1); }

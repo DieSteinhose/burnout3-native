@@ -33,14 +33,15 @@ using namespace b3gen_B3SplitTimeCheckpoint_0015E5E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015E5E0(b3host::gp<void> self) { self.cast<b3gen_B3SplitTimeCheckpoint_0015E5E0::CB3SplitTimeCheckpoint>()->Draw(); }
+void b3direct_0015E5E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SplitTimeCheckpoint_0015E5E0::CB3SplitTimeCheckpoint>()->Draw(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SplitTimeCheckpoint_0015E5E0::CB3SplitTimeCheckpoint::DrawCheckpoint(b3gen_B3SplitTimeCheckpoint_0015E5E0::CGtTexture* p0, GtMathPs2::CGtV4d p1) -> decltype(DrawCheckpoint(p0, p1)) { return b3host::call_guest<decltype(DrawCheckpoint(p0, p1))>(0x0015E340u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // DrawCheckpoint__22CB3SplitTimeCheckpointFP10CGtTextureQ29GtMathPs26CGtV4d
+inline auto b3gen_B3SplitTimeCheckpoint_0015E5E0::CB3SplitTimeCheckpoint::DrawCheckpoint(b3gen_B3SplitTimeCheckpoint_0015E5E0::CGtTexture* p0, GtMathPs2::CGtV4d p1) -> decltype(DrawCheckpoint(p0, p1)) { return b3host::guest_fn<decltype(DrawCheckpoint(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0015E340u>::call(this, p0, p1); }   // DrawCheckpoint__22CB3SplitTimeCheckpointFP10CGtTextureQ29GtMathPs26CGtV4d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SplitTimeCheckpoint_0015E5E0[] = {
-    B3_NATIVE_ROW("Draw__22CB3SplitTimeCheckpointFv", 0x0015E5E0u, 68u, b3gen_0015E5E0, matched),
+    B3_NATIVE_ROW_D("Draw__22CB3SplitTimeCheckpointFv", 0x0015E5E0u, 68u, b3gen_0015E5E0, matched, b3direct_0015E5E0, "P:V"),
 };

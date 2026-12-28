@@ -86,3 +86,4 @@ using namespace b3gen_B3SplitTimeCheckpoint_0015E650;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0015E650(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3SplitTimeCheckpoint_0015E650::CB3SplitTimeCheckpoint>()->Prepare(a0.cast<CB3PlanarTriggerStruct>()); }
+std::uint64_t b3direct_0015E650(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3SplitTimeCheckpoint_0015E650::CB3SplitTimeCheckpoint>()->Prepare(a0.cast<CB3PlanarTriggerStruct>()))); }

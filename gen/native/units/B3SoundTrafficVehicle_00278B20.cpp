@@ -157,9 +157,10 @@ using namespace b3gen_B3SoundTrafficVehicle_00278B20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00278B20(b3host::gp<void> self, float a0, float a1, bool a2) { self.cast<b3gen_B3SoundTrafficVehicle_00278B20::CB3SoundTrafficVehicle>()->UpdateHorn(ps2f(a0), ps2f(a1), a2); }
+void b3direct_00278B20(const void* self_d, float a0, float a1, std::uint64_t a2_d) { b3host::hp self{self_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); self.cast<b3gen_B3SoundTrafficVehicle_00278B20::CB3SoundTrafficVehicle>()->UpdateHorn(ps2f(a0), ps2f(a1), a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTrafficVehicle_00278B20[] = {
-    B3_NATIVE_ROW("UpdateHorn__22CB3SoundTrafficVehicleFffb", 0x00278B20u, 500u, b3gen_00278B20, matched),
+    B3_NATIVE_ROW_D("UpdateHorn__22CB3SoundTrafficVehicleFffb", 0x00278B20u, 500u, b3gen_00278B20, matched, b3direct_00278B20, "GFFI:V"),
 };

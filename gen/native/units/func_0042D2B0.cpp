@@ -230,7 +230,7 @@ extern "C" int func_0042D2B0(UnkStruct_0042D2B0 * self, int p1, int p2, int p3, 
     }
     if (p4 != 0) {
         self->field_20C = scene->ConstructObject(self->field_8, frame);
-        Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb(self->field_20C, CGtV2d(x0, 72.0f), CGtV2d(0.0f, 0.0f), CGtV2d(w, h), true, true);
+        b3host::Seq{b3host::Seq{h, w}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), CGtV2d(0.0f, 0.0f), CGtV2d(x0, 72.0f), self->field_20C}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), true, true); });
     }
     func_0042B7C0(self);
     for (int i = 0; i < 2; i++) {
@@ -264,19 +264,19 @@ extern "C" int func_0042D2B0(UnkStruct_0042D2B0 * self, int p1, int p2, int p3, 
             self->field_22C = scene->ConstructObject(self->field_8 + 3, frame);
         }
         if (self->field_260 == -1) {
-            CGt2dObjectImage_Prepare(self->field_220, D_004D16E0, D_004D16D8, D_004D16F0, g->field_110, tex, D_004D16F8, D_004D1710, 0);
-            CGt2dObjectImage_Prepare(self->field_224, D_004D16E8, D_004D16D8, D_004D16F0, g->field_110, tex, D_004D1708, D_004D1700, 0);
+            b3host::Seq{D_004D1710, D_004D16F8, tex, g->field_110, D_004D16F0, D_004D16D8, D_004D16E0, self->field_220}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7), 0); });
+            b3host::Seq{D_004D1700, D_004D1708, tex, g->field_110, D_004D16F0, D_004D16D8, D_004D16E8, self->field_224}([&](auto&& b3o3_7, auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), static_cast<decltype(b3o3_7)&&>(b3o3_7), 0); });
         }
     }
     self->field_214 = frame->ConstructChild();
     self->field_214->field_0.SetIdentity();
     self->field_214->field_0.field_0 = CGtV2d(x0, 72.0f);
-    self->field_214->field_0.field_8 = CGtV2d(w, h2);
+    self->field_214->field_0.field_8 = b3host::Seq{h2, w}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
     int k = self->field_8 + 1;
     scene->field_2c[k].field_c = self->field_214;
     if (p4 != 0) {
         self->field_210 = scene->ConstructObject(self->field_8 + 2, frame);
-        func_00372400(self->field_210, CGtV2d(0.0f, y), CGtV2d(0.0f, 0.0f), &g->field_110, 300.0f, x0 - 8.0f, 16.0f + w);
+        b3host::Seq{16.0f + w, x0 - 8.0f, &g->field_110, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, y), self->field_210}([&](auto&& b3o5_6, auto&& b3o5_5, auto&& b3o5_3, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_00372400(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), static_cast<decltype(b3o5_3)&&>(b3o5_3), 300.0f, static_cast<decltype(b3o5_5)&&>(b3o5_5), static_cast<decltype(b3o5_6)&&>(b3o5_6)); });
     }
     self->field_218 = 0;
     self->field_21C = 0;
@@ -285,23 +285,18 @@ extern "C" int func_0042D2B0(UnkStruct_0042D2B0 * self, int p1, int p2, int p3, 
             self->field_218 = scene->ConstructObject(self->field_8 + 2, frame);
             if (self->field_25C == 9) {
                 g = &D_01E90240;
-                const unsigned short * cls = func_00271A00(&D_0051BA44,
-                    GetClassString__20CB3CarouselComponentF17EB3MenuCarClasses(self->field_258));
+                const unsigned short * cls = b3host::Seq{GetClassString__20CB3CarouselComponentF17EB3MenuCarClasses(self->field_258), &D_0051BA44}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
                 void * tex = func_0042D2B0_inl1(D_004D1768);
                 ps2f x = 594;
-                CGt2dObjectImage_Prepare(self->field_22C, CGtV2d(x, 89.0f), CGtV2d(1.0f, 0.5f), D_004D1718, g->field_110,
-                                         tex, D_004D1728, D_004D1730, 0);
-                func_003824D0(self->field_218, CGtV2d(x - (8.0f + D_004D1718.marValues[0]), 76.0f), CGtV2d(1.0f, 0.0f),
-                              26.0f, g->field_40, g->field_50, cls, 0x21, 1.5f, 3.402823466e+38f);
-                CGt2dObjectImage_Prepare(self->field_228,
-                                         CGtV2d(self->field_218->mObjectSpace.mTopLeftPos.marValues[0] - 8.0f, 89.0f),
-                                         CGtV2d(1.0f, 0.5f), D_004D1718, g->field_110, tex, D_004D1720, D_004D1738, 0);
+                b3host::Seq{D_004D1730, D_004D1728, tex, g->field_110, D_004D1718, CGtV2d(1.0f, 0.5f), CGtV2d(x, 89.0f), self->field_22C}([&](auto&& b3o7_7, auto&& b3o7_6, auto&& b3o7_5, auto&& b3o7_4, auto&& b3o7_3, auto&& b3o7_2, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), static_cast<decltype(b3o7_2)&&>(b3o7_2), static_cast<decltype(b3o7_3)&&>(b3o7_3), static_cast<decltype(b3o7_4)&&>(b3o7_4), static_cast<decltype(b3o7_5)&&>(b3o7_5), static_cast<decltype(b3o7_6)&&>(b3o7_6), static_cast<decltype(b3o7_7)&&>(b3o7_7), 0); });
+                b3host::Seq{cls, g->field_50, g->field_40, CGtV2d(1.0f, 0.0f), CGtV2d(x - (8.0f + D_004D1718.marValues[0]), 76.0f), self->field_218}([&](auto&& b3o8_6, auto&& b3o8_5, auto&& b3o8_4, auto&& b3o8_2, auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1), static_cast<decltype(b3o8_2)&&>(b3o8_2), 26.0f, static_cast<decltype(b3o8_4)&&>(b3o8_4), static_cast<decltype(b3o8_5)&&>(b3o8_5), static_cast<decltype(b3o8_6)&&>(b3o8_6), 0x21, 1.5f, 3.402823466e+38f); });
+                b3host::Seq{D_004D1738, D_004D1720, tex, g->field_110, D_004D1718, CGtV2d(1.0f, 0.5f), CGtV2d(self->field_218->mObjectSpace.mTopLeftPos.marValues[0] - 8.0f, 89.0f), self->field_228}([&](auto&& b3o9_7, auto&& b3o9_6, auto&& b3o9_5, auto&& b3o9_4, auto&& b3o9_3, auto&& b3o9_2, auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1), static_cast<decltype(b3o9_2)&&>(b3o9_2), static_cast<decltype(b3o9_3)&&>(b3o9_3), static_cast<decltype(b3o9_4)&&>(b3o9_4), static_cast<decltype(b3o9_5)&&>(b3o9_5), static_cast<decltype(b3o9_6)&&>(b3o9_6), static_cast<decltype(b3o9_7)&&>(b3o9_7), 0); });
             }
         }
         self->field_21C = scene->ConstructObject(self->field_8 + 2, frame);
         g = &D_01E90240;
         if (self->field_230 == 0) {
-            const unsigned short * s = func_00271A00(&D_0051BA44, func_003EAE40(func_003EB060(func_0042D2B0_inl3(self)), 1));
+            const unsigned short * s = b3host::Seq{func_003EAE40(func_003EB060(func_0042D2B0_inl3(self)), 1), &D_0051BA44}([&](auto&& b3o10_1, auto&& b3o10_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1)); });
             func_003824D0(self->field_21C, CGtV2d(594, 380.0f), CGtV2d(1.0f, 1.0f), 26.0f, g->field_40, g->field_50,
                           s, 0x21, 1.5f, 3.402823466e+38f);
         }
@@ -316,16 +311,17 @@ using namespace b3gen_func_0042D2B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0042D2B0(b3host::gp<void> a0, int a1, int a2, int a3, int a4) { return func_0042D2B0(a0.cast<UnkStruct_0042D2B0>(), a1, a2, a3, a4); }
 static const bool b3reg_0_0042D2B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0042D2B0 *, int, int, int, int) -> decltype(func_0042D2B0(std::declval<UnkStruct_0042D2B0 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_0042D2B0)), 0x0042D2B0u);   // native2: callback address
+std::uint64_t b3direct_0042D2B0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(func_0042D2B0(a0.cast<UnkStruct_0042D2B0>(), a1, a2, a3, a4))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::call_guest<decltype(ConstructChild())>(0x001D5D60u, b3host::ptr_arg(this)); }   // ConstructChild__10CGt2dFrameFv
-inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::call_guest<decltype(SetIdentity())>(0x001D5DC0u, b3host::ptr_arg(this)); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
-inline auto b3gen_func_0042D2B0::CB3VehicleList::GetCarID(b3gen_func_0042D2B0::EB3MenuCarClasses p0, int p1) -> decltype(GetCarID(p0, p1)) { return b3host::call_guest<decltype(GetCarID(p0, p1))>(0x00251C10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetCarID__14CB3VehicleListF17EB3MenuCarClassesi
+inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::guest_fn<decltype(ConstructChild())(decltype(this)), 0x001D5D60u>::call(this); }   // ConstructChild__10CGt2dFrameFv
+inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::guest_fn<decltype(SetIdentity())(decltype(this)), 0x001D5DC0u>::call(this); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
+inline auto b3gen_func_0042D2B0::CB3VehicleList::GetCarID(b3gen_func_0042D2B0::EB3MenuCarClasses p0, int p1) -> decltype(GetCarID(p0, p1)) { return b3host::guest_fn<decltype(GetCarID(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00251C10u>::call(this, p0, p1); }   // GetCarID__14CB3VehicleListF17EB3MenuCarClassesi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0042D2B0[] = {
-    B3_NATIVE_ROW("func_0042D2B0", 0x0042D2B0u, 1976u, b3gen_0042D2B0, nonmatching),
+    B3_NATIVE_ROW_D("func_0042D2B0", 0x0042D2B0u, 1976u, b3gen_0042D2B0, nonmatching, b3direct_0042D2B0, "GIIII:I"),
 };

@@ -248,3 +248,34 @@ TEST(the_split_screen_setting) {
 }
 
 TEST_MAIN("split-screen layouts (src/b3replay/splitlayout.h)")
+
+// twoplayer: a session's copy draws only its own player's view -- the whole output, the other's rect empty, its view
+// window the game's one-player one (16:9 flag: 16/9 x 1.2; else 4/3 x 1.0) with the output's shape (Hor+)
+TEST(solo_views) {
+    CHECK(split_layout_of(2) == SplitLayout::kSolo1 && split_layout_of(3) == SplitLayout::kSolo2);
+    CHECK(solo_view(SplitLayout::kSolo1) == 0 && solo_view(SplitLayout::kSolo2) == 1);
+    CHECK(solo_view(SplitLayout::kGame) == -1 && solo_view(SplitLayout::kSideBySide) == -1);
+    for (const Out& o : kOuts) {
+        const float a = float(o.w) / float(o.h);
+        for (int s = 0; s < 2; ++s) {
+            SplitView v[2];
+            split_views(s == 0 ? SplitLayout::kSolo1 : SplitLayout::kSolo2, a, v);
+            CHECK(v[s].rect[0] == 0 && v[s].rect[1] == 0 && v[s].rect[2] == 1 && v[s].rect[3] == 1 && near(v[s].aspect, a));
+            CHECK(v[1 - s].rect[2] == 0 && v[1 - s].rect[3] == 0);
+        }
+    }
+    for (int wide = 0; wide < 2; ++wide) {
+        const float t = 0.7f;
+        float hw, hh;
+        game_window(t, wide != 0, &hw, &hh);
+        const float want = wide ? 1.2f * t / (16.0f / 9.0f) : 1.0f * t / (4.0f / 3.0f);
+        CHECK(near(split_view_half_h(SplitLayout::kSolo1, hw, hh), want));
+        CHECK(near(split_view_half_h(SplitLayout::kSolo2, hw, hh), want));
+    }
+    // the HUD band of the view: placed in the whole output, at the game's size (out_h / 448 per unit)
+    SplitView v[2];
+    split_views(SplitLayout::kSolo2, 16.0f / 9.0f, v);
+    const HudPlace p = split_hud_place(1, v[1], 1920, 1080);
+    CHECK(near(p.dst[2], 1920) && near(p.dst[3], 1080) && near(p.scale, 1080.0f / 448.0f));
+    CHECK(near(p.src[1], 224) && near(p.src[3], 448));
+}

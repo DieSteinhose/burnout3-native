@@ -1,4 +1,4 @@
-<!-- Imported 2026-11-02 from render2's research (structural prober over all 37 routes; the throwaway prober scripts
+<!-- Imported 2026-11-02 from earlier research (structural prober over all 37 routes; the throwaway prober scripts
      trackfmt/b3track.py / probe.py are not kept: src/b3asset/track.cpp + b3assetdump census reproduce its totals). -->
 # Burnout 3 (PS2 retail, SLUS-21050) track render data: byte-level spec
 

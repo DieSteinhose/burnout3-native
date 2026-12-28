@@ -408,30 +408,38 @@ using namespace b3gen_rwa_rwarpc;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_002AEFB0() { return RwaRPCDmaBusy(); }
 static const bool b3reg_0_002AEFB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaRPCDmaBusy())>(&RwaRPCDmaBusy)), 0x002AEFB0u);   // native2: callback address
+std::uint64_t b3direct_002AEFB0() { return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaRPCDmaBusy())); }
 void b3gen_002AEFC0(unsigned int a0, b3host::gp<void> a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, unsigned int a6, unsigned int a7) { RwaRPCTransfer(a0, a1.cast<void>(), a2, a3, a4, a5, a6, a7); }
 static const bool b3reg_0_002AEFC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, void *, RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwUInt32) -> decltype(RwaRPCTransfer(std::declval<RwUInt32>(), std::declval<void *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaRPCTransfer)), 0x002AEFC0u);   // native2: callback address
+void b3direct_002AEFC0(std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); const unsigned int a6 = b3host::detail::from_image<unsigned int>(a6_d); const unsigned int a7 = b3host::detail::from_image<unsigned int>(a7_d); RwaRPCTransfer(a0, a1.cast<void>(), a2, a3, a4, a5, a6, a7); }
 void b3gen_002AF2A0() { _RwaRPCUpdateThread(); }
 static const bool b3reg_0_002AF2A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_RwaRPCUpdateThread())>(&_RwaRPCUpdateThread)), 0x002AF2A0u);   // native2: callback address
+void b3direct_002AF2A0() { _RwaRPCUpdateThread(); }
 void b3gen_002AF340(b3host::gp<void> a0) { _RwaRPCSifIntHandler(a0.cast<void>()); }
 static const bool b3reg_0_002AF340 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(_RwaRPCSifIntHandler(std::declval<void *>()))>(&_RwaRPCSifIntHandler)), 0x002AF340u);   // native2: callback address
+void b3direct_002AF340(const void* a0_d) { b3host::hp a0{a0_d}; _RwaRPCSifIntHandler(a0.cast<void>()); }
 int b3gen_002AF3C0(b3host::gp<void> a0) { return _RwaRPCProcessSystemCommand(a0.cast<UnkStruct_002AEFC0>()); }
 static const bool b3reg_0_002AF3C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002AEFC0 *) -> decltype(_RwaRPCProcessSystemCommand(std::declval<UnkStruct_002AEFC0 *>()))>(&_RwaRPCProcessSystemCommand)), 0x002AF3C0u);   // native2: callback address
+std::uint64_t b3direct_002AF3C0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_RwaRPCProcessSystemCommand(a0.cast<UnkStruct_002AEFC0>()))); }
 void b3gen_002AF5F0() { RwaRPCClose(); }
 static const bool b3reg_0_002AF5F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaRPCClose())>(&RwaRPCClose)), 0x002AF5F0u);   // native2: callback address
+void b3direct_002AF5F0() { RwaRPCClose(); }
 int b3gen_002AF670(std::uint64_t a0, b3host::gp<void> a1, unsigned int a2) { return RwaRPCOpen(b3host::by_value<RwaRPCCmdHandlerFunc>(a0), a1.cast<void>(), a2); }
 static const bool b3reg_0_002AF670 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaRPCCmdHandlerFunc, void *, RwUInt32) -> decltype(RwaRPCOpen(std::declval<RwaRPCCmdHandlerFunc>(), std::declval<void *>(), std::declval<RwUInt32>()))>(&RwaRPCOpen)), 0x002AF670u);   // native2: callback address
+std::uint64_t b3direct_002AF670(std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { const std::uint64_t a0 = b3host::detail::from_image<std::uint64_t>(a0_d); b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(RwaRPCOpen(b3host::by_value<RwaRPCCmdHandlerFunc>(a0), a1.cast<void>(), a2))); }
 void b3gen_002AF9A0() { RwaSifCmdInit(); }
 static const bool b3reg_0_002AF9A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaSifCmdInit())>(&RwaSifCmdInit)), 0x002AF9A0u);   // native2: callback address
+void b3direct_002AF9A0() { RwaSifCmdInit(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwarpc[] = {
-    B3_NATIVE_ROW("RwaRPCDmaBusy", 0x002AEFB0u, 8u, b3gen_002AEFB0, rwa),
-    B3_NATIVE_ROW("RwaRPCTransfer", 0x002AEFC0u, 724u, b3gen_002AEFC0, rwa),
-    B3_NATIVE_ROW("_RwaRPCUpdateThread", 0x002AF2A0u, 160u, b3gen_002AF2A0, rwa),
-    B3_NATIVE_ROW("_RwaRPCSifIntHandler", 0x002AF340u, 116u, b3gen_002AF340, rwa),
-    B3_NATIVE_ROW("_RwaRPCProcessSystemCommand", 0x002AF3C0u, 560u, b3gen_002AF3C0, rwa),
-    B3_NATIVE_ROW("RwaRPCClose", 0x002AF5F0u, 124u, b3gen_002AF5F0, rwa),
-    B3_NATIVE_ROW("RwaRPCOpen", 0x002AF670u, 808u, b3gen_002AF670, rwa),
-    B3_NATIVE_ROW("RwaSifCmdInit", 0x002AF9A0u, 128u, b3gen_002AF9A0, rwa),
+    B3_NATIVE_ROW_D("RwaRPCDmaBusy", 0x002AEFB0u, 8u, b3gen_002AEFB0, rwa, b3direct_002AEFB0, ":I"),
+    B3_NATIVE_ROW_D("RwaRPCTransfer", 0x002AEFC0u, 724u, b3gen_002AEFC0, rwa, b3direct_002AEFC0, "IGIIIIII:V"),
+    B3_NATIVE_ROW_D("_RwaRPCUpdateThread", 0x002AF2A0u, 160u, b3gen_002AF2A0, rwa, b3direct_002AF2A0, ":V"),
+    B3_NATIVE_ROW_D("_RwaRPCSifIntHandler", 0x002AF340u, 116u, b3gen_002AF340, rwa, b3direct_002AF340, "P:V"),
+    B3_NATIVE_ROW_D("_RwaRPCProcessSystemCommand", 0x002AF3C0u, 560u, b3gen_002AF3C0, rwa, b3direct_002AF3C0, "P:I"),
+    B3_NATIVE_ROW_D("RwaRPCClose", 0x002AF5F0u, 124u, b3gen_002AF5F0, rwa, b3direct_002AF5F0, ":V"),
+    B3_NATIVE_ROW_D("RwaRPCOpen", 0x002AF670u, 808u, b3gen_002AF670, rwa, b3direct_002AF670, "IGI:I"),
+    B3_NATIVE_ROW_D("RwaSifCmdInit", 0x002AF9A0u, 128u, b3gen_002AF9A0, rwa, b3direct_002AF9A0, ":V"),
 };

@@ -80,9 +80,10 @@ using namespace b3gen_B3TrafficAxle_0015FA60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0015FA60(b3host::gp<void> self) { return self.cast<b3gen_B3TrafficAxle_0015FA60::CB3TrafficAxle>()->Prepare(); }
+std::uint64_t b3direct_0015FA60(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3TrafficAxle_0015FA60::CB3TrafficAxle>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficAxle_0015FA60[] = {
-    B3_NATIVE_ROW("Prepare__14CB3TrafficAxleFv", 0x0015FA60u, 96u, b3gen_0015FA60, matched),
+    B3_NATIVE_ROW_D("Prepare__14CB3TrafficAxleFv", 0x0015FA60u, 96u, b3gen_0015FA60, matched, b3direct_0015FA60, "G:I"),
 };

@@ -58,6 +58,16 @@ layout(set = 3, binding = 0) uniform CarFragmentUniforms {
     vec4 sph_x;
     vec4 sph_y;
     vec4 sph_z;
+    // rainwet (read only when moon.w > 0, the rain): x the beads' share (1; less after a long time under a roof), y the
+    // car's speed (m/s), z 1 for a wheel's draws (the tyres), w the frame's time (s)
+    vec4 wet2;
+    // incar (B3_INCAR, the private branch): x 3 = the bonnet camera's own car body (only w used: clipped behind it); the
+    // in-car view's (kept for later): x 1 = the view's own car seen from inside, y a glass entry (1
+    // whole, 2 cracked, 3 smashed; 0 not glass),
+    // z the part-space height below which a face seen from its back is not drawn (1e9: every one), w the part-space z behind
+    // which nothing below incar2.x is drawn
+    vec4 incar;
+    vec4 incar2;   // incar: x the part-space height below which nothing behind incar.w is drawn (the cabin)
 };
 
 float fog_amount(float w) {
@@ -349,12 +359,18 @@ void main() {
     }
     // (the beads' coordinates: 4 cm cells in part space on the plane the face is turned to, so they stay on the body as it
     // moves whatever its texture mapping; their size on screen taken here, in uniform control flow, for the branch below)
+    // rainwet: at speed the beads on the faces along the car's length (the bonnet, roof, sides: part space z is the car's
+    // forward axis) stretch into streaks and run back (the cells' y is z there); none of it when dry (moon.w 0)
     vec3 an = abs(v_pnrm);
     vec2 bq = (an.x > an.y && an.x > an.z ? v_part.yz : an.y > an.z ? v_part.xz : v_part.xy) / 0.04;
+    float runk = moon.w > 0.0 ? clamp((wet2.y - 12.0) / 25.0, 0.0, 1.0) : 0.0;   // (12 m/s none, 37 m/s full)
+    if (runk > 0.0 && !(an.z > an.x && an.z > an.y)) bq.y = bq.y / (1.0 + 4.0 * runk) + wet2.w * 6.0 * runk;
     float bsize = max(fwidth(bq.x), fwidth(bq.y));
     // weather (§38): a wet car. The paint's clearcoat mirrors more of the (grey) sky, by a Fresnel term; beads of water on
     // the paint and the glass, in the car's own texture space (they stay on the body as it moves), more on faces turned
-    // up, each a soft highlight and a darker rim; beads smaller than a pixel fade out (no shimmer at a distance)
+    // up, each a soft highlight and a darker rim; beads smaller than a pixel fade out (no shimmer at a distance).
+    // rainwet: the paint darker and richer (wet paint reads deeper) and its gloss stronger; the tyres darker with a sheen;
+    // a film with rivulets on the glass; the beads thinned by wet2.x (dried under a long roof)
     if (moon.w > 0.0 && dot(v_nrm, v_nrm) > 1e-12 && dot(v_view, v_view) > 1e-12 && dot(v_refl, v_refl) > 1e-12) {
         vec3 N = normalize(v_nrm), V = -normalize(v_view);
         float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
@@ -363,22 +379,61 @@ void main() {
         float Ls = dot(env_map(normalize(v_refl)), vec3(0.3333));
         if (night.w > 0.5) Ls *= night.y;
         float fr = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-        X += moon.w * body * fr * 0.35 * Ls * (0.4 + 0.6 * lit) * vec3(1.0);
+        bool tyre = wet2.z > 0.5;
+        if (!glass_mesh) {   // deeper: a little darker, a little more colour
+            float lum = dot(X, vec3(0.299, 0.587, 0.114));
+            vec3 deep = max(vec3(lum) + (X - vec3(lum)) * 1.12, vec3(0.0)) * (tyre ? 0.78 : 0.84);
+            X = mix(X, deep, moon.w * body);
+        }
+        float gloss = glass_mesh ? 0.35 : tyre ? 0.18 : 0.55;
+        X += moon.w * body * fr * gloss * Ls * (0.4 + 0.6 * lit) * vec3(1.0);
+        if (glass_mesh) {   // the film: a faint sheen and rivulets running back (faster at speed), thin and long
+            X += moon.w * 0.03 * Ls * vec3(1.0);
+            vec2 rq = bq * vec2(0.5, 0.12);
+            float col = floor(rq.x);
+            float seg = fract(rq.y + wet2.w * (0.15 + 1.2 * runk) + flake_hash(vec2(col, 7.0), 5.0));
+            float off = flake_hash(vec2(col, 3.0), 6.0) * 0.6 - 0.3;
+            float line = (1.0 - smoothstep(0.02, 0.07, abs(fract(rq.x) - 0.5 - off))) * smoothstep(0.0, 0.2, seg) * (1.0 - smoothstep(0.5, 0.9, seg));
+            float vis = moon.w * wet2.x * (1.0 - smoothstep(0.3, 0.6, bsize)) * step(0.55, flake_hash(vec2(col, 9.0), 8.0));
+            X += vis * line * (0.05 + 0.12 * lit) * (0.5 + Ls) * vec3(1.0);
+        }
         vec2 q = bq;
         vec2 cell = floor(q);
         float h = flake_hash(cell, 1.0);
         float upf = 0.35 + 0.65 * smoothstep(-0.2, 0.8, N.y);   // (more beads on the bonnet and the roof)
         float size = bsize;
-        if (h > 1.0 - 0.22 * upf && size < 0.9) {
+        if (!tyre && h > 1.0 - 0.22 * upf && size < 0.9) {
             vec2 o = vec2(flake_hash(cell, 2.0), flake_hash(cell, 3.0)) * 0.4 - 0.2;
             float r = 0.24 + 0.18 * flake_hash(cell, 4.0);
             vec2 f = (fract(q) - 0.5 - o) / r;
             float d = length(f);
             if (d < 1.0) {
-                float vis = moon.w * body * (1.0 - smoothstep(0.45, 0.9, size));
+                float vis = moon.w * wet2.x * body * (1.0 - smoothstep(0.45, 0.9, size));
                 float hl = 1.0 - smoothstep(0.0, 0.6, length(f - vec2(-0.3, 0.3)));
                 X = X * (1.0 - vis * 0.35 * smoothstep(0.6, 1.0, d)) + vis * hl * (0.10 + 0.20 * lit) * vec3(1.0);
             }
+        }
+    }
+    // incar: the view's own car from behind its windscreen. Its glass almost clear (the world through it as it is); a
+    // face seen from its back (the roof's lining, the pillars, the door skins' insides) a dark, matte trim
+    if (incar.x > 2.5) {   // the bonnet camera: the body as from outside, clipped behind the windscreen's base
+        if (v_part.z < incar.w) discard;
+    } else if (incar.x > 0.5) {
+        // the body under the windscreen's base (its cowl, the scuttle, the wings and the nose: the bonnet panel shows there;
+        // the cabin's dash and seats too: no interior); the panels as from outside, the bonnet a little lighter in the rain
+        if (incar.x < 1.5 && incar.y < 0.5 && v_part.y < incar2.x) discard;
+        if (incar.x > 1.5 && incar.y < 0.5) X *= mix(1.0, 1.25, moon.w);
+        if (glass_mesh || incar.y > 0.5) {   // (cracked or smashed: the cracks show from inside, more of the glass kept)
+            float whole = incar.y < 1.5 ? 1.0 : 0.0;
+            X *= mix(0.75, 0.15, whole);
+            keep = mix(keep, 1.0, mix(0.3, 0.85, whole));
+        } else if (incar.x < 1.5 && dot(v_nrm, v_nrm) > 1e-12 && dot(v_view, v_view) > 1e-12) {
+            vec3 N = normalize(v_nrm), V = -normalize(v_view);
+            float back = smoothstep(0.02, -0.06, dot(N, V));
+            if (back > 0.5 && v_part.y < incar.z) discard;   // (below the windscreen's base: the bonnet shows over it)
+            float lit = clamp(dot(v_colour.rgb, vec3(0.3333)) / 128.0, 0.0, 1.0);
+            vec3 trim = vec3(0.045, 0.045, 0.05) * (0.55 + 0.45 * lit) * (night.w > 0.5 ? 0.4 : 1.0);
+            X = mix(X, trim * (1.0 - keep), back);
         }
     }
     // CB3Fog::Render is a post pass over the whole frame by Z [C]: fog the car's own contribution here; what shows

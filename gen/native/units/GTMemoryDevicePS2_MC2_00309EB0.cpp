@@ -80,9 +80,10 @@ using namespace b3gen_GTMemoryDevicePS2_MC2_00309EB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00309EB0(b3host::gp<void> self, int a0) { return self.cast<b3gen_GTMemoryDevicePS2_MC2_00309EB0::CMemoryDevicePS2>()->FinishedGetInfo(a0); }
+std::uint64_t b3direct_00309EB0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GTMemoryDevicePS2_MC2_00309EB0::CMemoryDevicePS2>()->FinishedGetInfo(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GTMemoryDevicePS2_MC2_00309EB0[] = {
-    B3_NATIVE_ROW("FinishedGetInfo__16CMemoryDevicePS2Fi", 0x00309EB0u, 416u, b3gen_00309EB0, matched),
+    B3_NATIVE_ROW_D("FinishedGetInfo__16CMemoryDevicePS2Fi", 0x00309EB0u, 416u, b3gen_00309EB0, matched, b3direct_00309EB0, "GI:I"),
 };

@@ -122,12 +122,15 @@ int CB3SoundTrafficVehicle::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00278E70(b3host::gp<void> self) { self.cast<CB3SoundTrafficVehicle>()->Deactivate(); }
+void b3direct_00278E70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundTrafficVehicle>()->Deactivate(); }
 int b3gen_0027A550(b3host::gp<void> self) { return self.cast<CB3SoundTrafficVehicle>()->Prepare(); }
+std::uint64_t b3direct_0027A550(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundTrafficVehicle>()->Prepare())); }
 void b3gen_00279560(b3host::gp<void> self) { self.cast<CB3SoundTrafficVehicle>()->Release(); }
+void b3direct_00279560(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundTrafficVehicle>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3SoundTrafficPass::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00277F40u, b3host::ptr_arg(this)); }   // Stop__19CB3SoundTrafficPassFv
-inline auto CB3SoundTrafficPass::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x00277FB0u, b3host::ptr_arg(this)); }   // Release__19CB3SoundTrafficPassFv
-inline auto CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto CB3SoundTrafficPass::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00277F40u>::call(this); }   // Stop__19CB3SoundTrafficPassFv
+inline auto CB3SoundTrafficPass::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x00277FB0u>::call(this); }   // Release__19CB3SoundTrafficPassFv
+inline auto CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv

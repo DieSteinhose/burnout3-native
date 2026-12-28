@@ -223,9 +223,10 @@ using namespace b3gen_GTMemoryDevicePS2_MC2_003096E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003096E0(b3host::gp<void> self, int a0, int a1, b3host::gp<void> a2) { return self.cast<b3gen_GTMemoryDevicePS2_MC2_003096E0::CMemoryDevicePS2>()->GetFinishStatus(a0, a1, a2.cast<int>()); }
+std::uint64_t b3direct_003096E0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GTMemoryDevicePS2_MC2_003096E0::CMemoryDevicePS2>()->GetFinishStatus(a0, a1, a2.cast<int>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GTMemoryDevicePS2_MC2_003096E0::CMemoryDevicePS2::FinishedGetInfo(int p0) -> decltype(FinishedGetInfo(p0)) { return b3host::call_guest<decltype(FinishedGetInfo(p0))>(0x00309EB0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // FinishedGetInfo__16CMemoryDevicePS2Fi
-inline auto b3gen_GTMemoryDevicePS2_MC2_003096E0::CMemoryDevicePS2::FinishedGetFileSize(int p0, int* p1) -> decltype(FinishedGetFileSize(p0, p1)) { return b3host::call_guest<decltype(FinishedGetFileSize(p0, p1))>(0x00309D20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // FinishedGetFileSize__16CMemoryDevicePS2FiPi
+inline auto b3gen_GTMemoryDevicePS2_MC2_003096E0::CMemoryDevicePS2::FinishedGetInfo(int p0) -> decltype(FinishedGetInfo(p0)) { return b3host::guest_fn<decltype(FinishedGetInfo(p0))(decltype(this), decltype(p0)), 0x00309EB0u>::call(this, p0); }   // FinishedGetInfo__16CMemoryDevicePS2Fi
+inline auto b3gen_GTMemoryDevicePS2_MC2_003096E0::CMemoryDevicePS2::FinishedGetFileSize(int p0, int* p1) -> decltype(FinishedGetFileSize(p0, p1)) { return b3host::guest_fn<decltype(FinishedGetFileSize(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00309D20u>::call(this, p0, p1); }   // FinishedGetFileSize__16CMemoryDevicePS2FiPi

@@ -149,7 +149,7 @@ extern "C" int func_0043E320(UnkStruct_0043E320 * self, int p0)
     Prepare__16CGt2dObjectImageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dP10CGtTextureRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(self->field_C, CGtV2d(240.0f, 96.0f), CGtV2d(0.0f, 0.0f), CGtV2d(368.0f, 240.0f), mgr->field_110, tex, CGtV2d(0.0f, 0.0f), CGtV2d(1.0f, 1.0f), 0);
     self->field_AC = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, self->field_8 + 2, frame);
     int str = func_00271A00(D_0051BA44, 2496);
-    func_003824D0(self->field_AC, D_004D20E0, CGtV2d(1.0f, 0.0f), mgr->field_40, mgr->field_50, b3host::pcast<void>((str)), 33, 26.0f, 1.5f, 3.402823466e+38f);
+    b3host::Seq{b3host::pcast<void>((str)), mgr->field_50, mgr->field_40, CGtV2d(1.0f, 0.0f), D_004D20E0, self->field_AC}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), 33, 26.0f, 1.5f, 3.402823466e+38f); });
     func_0043E6F0(self);
     return 1;
 }
@@ -160,9 +160,10 @@ using namespace b3gen_func_0043E320;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0043E320(b3host::gp<void> a0, int a1) { return func_0043E320(a0.cast<UnkStruct_0043E320>(), a1); }
 static const bool b3reg_0_0043E320 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0043E320 *, int) -> decltype(func_0043E320(std::declval<UnkStruct_0043E320 *>(), std::declval<int>()))>(&func_0043E320)), 0x0043E320u);   // native2: callback address
+std::uint64_t b3direct_0043E320(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_0043E320(a0.cast<UnkStruct_0043E320>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0043E320[] = {
-    B3_NATIVE_ROW("func_0043E320", 0x0043E320u, 964u, b3gen_0043E320, matched),
+    B3_NATIVE_ROW_D("func_0043E320", 0x0043E320u, 964u, b3gen_0043E320, matched, b3direct_0043E320, "PI:I"),
 };

@@ -44,9 +44,10 @@ using namespace b3gen_Gt2dObjectTable_0033DC20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033DC20(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { GetImageSize__16CGt2dObjectTableFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(a0.cast<CGtV2d>(), *a1.cast<const CGt2dFrame>(), a2.cast<const void>()); }
 static const bool b3reg_0_0033DC20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV2d *, const CGt2dFrame &, const void *) -> decltype(GetImageSize__16CGt2dObjectTableFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(std::declval<CGtV2d *>(), std::declval<const CGt2dFrame &>(), std::declval<const void *>()))>(&GetImageSize__16CGt2dObjectTableFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv)), 0x0033DC20u);   // native2: callback address
+void b3direct_0033DC20(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; GetImageSize__16CGt2dObjectTableFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv(a0.cast<CGtV2d>(), *a1.cast<const CGt2dFrame>(), a2.cast<const void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dObjectTable_0033DC20[] = {
-    B3_NATIVE_ROW("GetImageSize__16CGt2dObjectTableFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x0033DC20u, 96u, b3gen_0033DC20, matched),
+    B3_NATIVE_ROW_D("GetImageSize__16CGt2dObjectTableFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv", 0x0033DC20u, 96u, b3gen_0033DC20, matched, b3direct_0033DC20, "PPG:V"),
 };

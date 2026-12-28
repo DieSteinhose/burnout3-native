@@ -112,15 +112,22 @@ void AudioDevice::push(const int16_t* lr, size_t frames) {
         SDL_SetAudioStreamFrequencyRatio(static_cast<SDL_AudioStream*>(stream_), float(r));
         ratio_set_ = r;
     }
-    if (!told_raise_ && queue_.raised()) {   // perf15: the adaptive cushion (audio_queue.h)
-        std::fprintf(stderr, "audio: the game's sound was late twice within 10 s: its cushion raised to %zu frames (back to the usual after a "
-                     "minute on time; logged once)\n", queue_.target());
-        told_raise_ = true;
+    // winpace (the decision): every starve, every raise of the cushion and every drop back logged (the game thread,
+    // at the push after it: the device's thread only counts)
+    if (under > told_under_) {
+        std::fprintf(stderr, "audio: the game's sound was late (the device ran the queue dry: faded out, back in after a %zu-frame cushion; "
+                     "device block %zu): %llu time%s in all, %.0f ms of silence in all\n", queue_.target(), block_,
+                     static_cast<unsigned long long>(under), under == 1 ? "" : "s", double(queue_.padded()) / 48.0);
+        told_under_ = under;
     }
-    if (!told_pad_ && under > 0) {
-        std::fprintf(stderr, "audio: the game's sound was late (the device ran the queue dry): faded out, then back in after a %zu-frame cushion "
-                     "(device block %zu; logged once)\n", queue_.target(), block_);
-        told_pad_ = true;
+    if (const uint64_t nr = queue_.raises(); nr > told_raises_) {
+        std::fprintf(stderr, "audio: late %zu times within 10 s: the cushion raised to %zu frames (back after 20 s on time; raise %llu)\n",
+                     OutputQueue::kAdaptStarves, queue_.target(), static_cast<unsigned long long>(nr));
+        told_raises_ = nr;
+    }
+    if (const uint64_t d = queue_.lowers(); d > told_lowers_) {
+        std::fprintf(stderr, "audio: 20 s on time: the cushion back to %zu frames\n", queue_.target());
+        told_lowers_ = d;
     }
 }
 

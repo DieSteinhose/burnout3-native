@@ -53,9 +53,10 @@ using namespace b3gen_CollisionResolveCameraWorld__14CB3CameraUtilsFP11CB3Viewpo
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002F6F60(b3host::gp<void> a0, b3host::gp<void> a1, float a2, int a3) { return CollisionResolveCameraWorld__14CB3CameraUtilsFP11CB3Viewportfi(a0.cast<void>(), a1.cast<UnkStruct_002F6F60_cam>(), ps2f(a2), a3); }
 static const bool b3reg_0_002F6F60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_002F6F60_cam *, ps2f, int) -> decltype(CollisionResolveCameraWorld__14CB3CameraUtilsFP11CB3Viewportfi(std::declval<void *>(), std::declval<UnkStruct_002F6F60_cam *>(), std::declval<ps2f>(), std::declval<int>()))>(&CollisionResolveCameraWorld__14CB3CameraUtilsFP11CB3Viewportfi)), 0x002F6F60u);   // native2: callback address
+std::uint64_t b3direct_002F6F60(const void* a0_d, const void* a1_d, float a2, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<bool>(static_cast<bool>(CollisionResolveCameraWorld__14CB3CameraUtilsFP11CB3Viewportfi(a0.cast<void>(), a1.cast<UnkStruct_002F6F60_cam>(), ps2f(a2), a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CollisionResolveCameraWorld__14CB3CameraUtilsFP11CB3Viewportfi[] = {
-    B3_NATIVE_ROW("CollisionResolveCameraWorld__14CB3CameraUtilsFP11CB3Viewportfi", 0x002F6F60u, 820u, b3gen_002F6F60, nonmatching),
+    B3_NATIVE_ROW_D("CollisionResolveCameraWorld__14CB3CameraUtilsFP11CB3Viewportfi", 0x002F6F60u, 820u, b3gen_002F6F60, nonmatching, b3direct_002F6F60, "PGFI:I"),
 };

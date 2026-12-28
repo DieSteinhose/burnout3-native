@@ -135,8 +135,8 @@ done:
     int ny __attribute__((uninitialized)); ny = b3host::icast<int>((16.0f * (b3host::guest_global<CGtV2d>(0x004E2980u)).Y())); /* decomp2host T8 */
     int nx __attribute__((uninitialized)); nx = b3host::icast<int>((16.0f * (b3host::guest_global<CGtV2d>(0x004E2980u)).X())); /* decomp2host T8 */
     q[7] = func_0024BF60_q(func_0024BF60_xy(nx + 16, ny + 16), 3);                                                // UV
-    q[8] = func_0024BF60_q(func_0024BF60_xy((b3host::guest_global<int>(0x004E2990u)), (b3host::guest_global<int>(0x004E2994u))) | 0x00FFFFFF00000000ULL, 5);                 // XYZ2
-    q[9] = func_0024BF60_q(func_0024BF60_xy((b3host::guest_global<int>(0x004E2990u)) + 0x100, (b3host::guest_global<int>(0x004E2994u)) + 0x100) | 0x00FFFFFF00000000ULL, 5);
+    q[8] = func_0024BF60_q(b3host::Seq{(b3host::guest_global<int>(0x004E2994u)), (b3host::guest_global<int>(0x004E2990u))}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0024BF60_xy(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) | 0x00FFFFFF00000000ULL, 5);                 // XYZ2
+    q[9] = func_0024BF60_q(b3host::Seq{(b3host::guest_global<int>(0x004E2994u)) + 0x100, (b3host::guest_global<int>(0x004E2990u)) + 0x100}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0024BF60_xy(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }) | 0x00FFFFFF00000000ULL, 5);
     q[10] = func_0024BF60_q(0x1000000000000005ULL, 0xE);
     q[11] = func_0024BF60_q(0, 0x3F);                                                                             // TEXFLUSH
     q[12] = tab->field_630;
@@ -147,14 +147,14 @@ done:
     q[15] = func_0024BF60_q(b3host::icast<b3host::ps2_long>(sy) << 32 | (b3host::icast<b3host::ps2_long>(sx) | b3host::icast<b3host::ps2_long>(((b3host::guest_global<int>(0x004E2988u)) + sx - 1)) << 16) | b3host::icast<b3host::ps2_long>(((b3host::guest_global<int>(0x004E298Cu)) + sy - 1)) << 48,
                             0x40);                                                                                // SCISSOR_1
     q[16] = func_0024BF60_q(0x4400000000000001ULL, 0x5353);                                                        // GIFtag: UV XYZ2 UV XYZ2
-    q[17] = func_0024BF60_q(0x80008, func_0024BF60_xy((b3host::guest_global<int>(0x004E2998u)) + ((b3host::guest_global<int>(0x004E29B4u)) - lnRadiusX), (b3host::guest_global<int>(0x004E299Cu)) + ((b3host::guest_global<int>(0x004E29B8u)) - lnRadiusY)) |
+    q[17] = func_0024BF60_q(0x80008, b3host::Seq{(b3host::guest_global<int>(0x004E299Cu)) + ((b3host::guest_global<int>(0x004E29B8u)) - lnRadiusY), (b3host::guest_global<int>(0x004E2998u)) + ((b3host::guest_global<int>(0x004E29B4u)) - lnRadiusX)}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_0024BF60_xy(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }) |
                                          0x00FFFFFF00000000ULL);
     b3host::ps2_ulong uv;
     if (D_004E1978)
-        uv = func_0024BF60_xy((b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_C * 16 - 8, (b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_10 * 8 - 8);
+        uv = b3host::Seq{(b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_10 * 8 - 8, (b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_C * 16 - 8}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_0024BF60_xy(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
     else
-        uv = func_0024BF60_xy((b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_C * 16 - 8, (b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_10 * 16 - 8);
-    q[18] = func_0024BF60_q(uv, func_0024BF60_xy((b3host::guest_global<int>(0x004E2998u)) + ((b3host::guest_global<int>(0x004E29B4u)) + lnRadiusX), (b3host::guest_global<int>(0x004E299Cu)) + ((b3host::guest_global<int>(0x004E29B8u)) + lnRadiusY)) |
+        uv = b3host::Seq{(b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_10 * 16 - 8, (b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_C * 16 - 8}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_0024BF60_xy(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
+    q[18] = func_0024BF60_q(uv, b3host::Seq{(b3host::guest_global<int>(0x004E299Cu)) + ((b3host::guest_global<int>(0x004E29B8u)) + lnRadiusY), (b3host::guest_global<int>(0x004E2998u)) + ((b3host::guest_global<int>(0x004E29B4u)) + lnRadiusX)}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_0024BF60_xy(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); }) |
                                     0x00FFFFFF00000000ULL);
     q += 19;
     if (D_004E1978) {
@@ -186,12 +186,8 @@ done:
             unsigned int f __attribute__((uninitialized)); f = e->field_14; /* decomp2host T8 */
             int lnU __attribute__((uninitialized)); lnU = (f & 1) * 8 * (b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_C + 8; /* decomp2host T8 */
             int lnV __attribute__((uninitialized)); lnV = (f & 2) * 2 * (b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_10 + 8 + (b3host::guest_global<b3host::gp<UnkStruct_0024BF60_ras>>(0x004E2968u))->field_10 * 8; /* decomp2host T8 */
-            q[1] = func_0024BF60_q(func_0024BF60_xy(lnU, lnV),
-                                   func_0024BF60_xy((b3host::guest_global<int>(0x004E2998u)) + (lnSecondaryX - lnSecondaryRadiusX),
-                                                    (b3host::guest_global<int>(0x004E299Cu)) + (lnSecondaryY - lnSecondaryRadiusY)) | 0x00FFFFFF00000000ULL);
-            q[2] = func_0024BF60_q(func_0024BF60_xy(lnU + lnUWidth, lnV + lnVHeight),
-                                   func_0024BF60_xy((b3host::guest_global<int>(0x004E2998u)) + (lnSecondaryX + lnSecondaryRadiusX),
-                                                    (b3host::guest_global<int>(0x004E299Cu)) + (lnSecondaryY + lnSecondaryRadiusY)) | 0x00FFFFFF00000000ULL);
+            q[1] = b3host::Seq{b3host::Seq{(b3host::guest_global<int>(0x004E299Cu)) + (lnSecondaryY - lnSecondaryRadiusY), (b3host::guest_global<int>(0x004E2998u)) + (lnSecondaryX - lnSecondaryRadiusX)}([&](auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_0024BF60_xy(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); }) | 0x00FFFFFF00000000ULL, func_0024BF60_xy(lnU, lnV)}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_0024BF60_q(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
+            q[2] = b3host::Seq{b3host::Seq{(b3host::guest_global<int>(0x004E299Cu)) + (lnSecondaryY + lnSecondaryRadiusY), (b3host::guest_global<int>(0x004E2998u)) + (lnSecondaryX + lnSecondaryRadiusX)}([&](auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return func_0024BF60_xy(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1)); }) | 0x00FFFFFF00000000ULL, func_0024BF60_xy(lnU + lnUWidth, lnV + lnVHeight)}([&](auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return func_0024BF60_q(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); });
             q += 3;
         }
     }
@@ -208,9 +204,10 @@ using namespace b3gen_RenderCorona__14CB3SunRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024BF60() { CB3SunRenderer::RenderCorona(); }
 static const bool b3reg_0_0024BF60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3SunRenderer::RenderCorona())>(&CB3SunRenderer::RenderCorona)), 0x0024BF60u);   // native2: callback address
+void b3direct_0024BF60() { CB3SunRenderer::RenderCorona(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderCorona__14CB3SunRendererFv[] = {
-    B3_NATIVE_ROW("RenderCorona__14CB3SunRendererFv", 0x0024BF60u, 2168u, b3gen_0024BF60, nonmatching),
+    B3_NATIVE_ROW_D("RenderCorona__14CB3SunRendererFv", 0x0024BF60u, 2168u, b3gen_0024BF60, nonmatching, b3direct_0024BF60, ":V"),
 };

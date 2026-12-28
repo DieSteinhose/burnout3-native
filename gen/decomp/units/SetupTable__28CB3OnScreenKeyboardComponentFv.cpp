@@ -328,3 +328,4 @@ using namespace b3gen_SetupTable__28CB3OnScreenKeyboardComponentFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034F860(b3host::gp<void> self) { self.cast<b3gen_SetupTable__28CB3OnScreenKeyboardComponentFv::CB3OnScreenKeyboardComponent>()->SetupTable(); }
+void b3direct_0034F860(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_SetupTable__28CB3OnScreenKeyboardComponentFv::CB3OnScreenKeyboardComponent>()->SetupTable(); }

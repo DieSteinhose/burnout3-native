@@ -211,15 +211,18 @@ using namespace b3gen_rw_baimage;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001E68F8(float a0) { return RwImageSetGamma(ps2f(a0)); }
 static const bool b3reg_0_001E68F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f) -> decltype(RwImageSetGamma(std::declval<ps2f>()))>(&RwImageSetGamma)), 0x001E68F8u);   // native2: callback address
+std::uint64_t b3direct_001E68F8(float a0) { return b3host::detail::image_of<int>(static_cast<int>(RwImageSetGamma(ps2f(a0)))); }
 b3host::gp<void> b3gen_001E46A0(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwImageOpen(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001E46A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwImageOpen(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwImageOpen)), 0x001E46A0u);   // native2: callback address
+const void* b3direct_001E46A0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwImageOpen(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001E4840(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwImageClose(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001E4840 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwImageClose(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwImageClose)), 0x001E4840u);   // native2: callback address
+const void* b3direct_001E4840(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwImageClose(a0.cast<void>(), a1, a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_baimage[] = {
-    B3_NATIVE_ROW("RwImageSetGamma", 0x001E68F8u, 496u, b3gen_001E68F8, rw),
-    B3_NATIVE_ROW("_rwImageOpen", 0x001E46A0u, 416u, b3gen_001E46A0, rw),
-    B3_NATIVE_ROW("_rwImageClose", 0x001E4840u, 304u, b3gen_001E4840, rw),
+    B3_NATIVE_ROW_D("RwImageSetGamma", 0x001E68F8u, 496u, b3gen_001E68F8, rw, b3direct_001E68F8, "F:I"),
+    B3_NATIVE_ROW_D("_rwImageOpen", 0x001E46A0u, 416u, b3gen_001E46A0, rw, b3direct_001E46A0, "GII:P"),
+    B3_NATIVE_ROW_D("_rwImageClose", 0x001E4840u, 304u, b3gen_001E4840, rw, b3direct_001E4840, "GII:P"),
 };

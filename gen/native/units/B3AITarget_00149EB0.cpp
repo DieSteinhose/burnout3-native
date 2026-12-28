@@ -17,9 +17,10 @@ unsigned char CB3AITargetSpline::IsSquareCorner()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned char b3gen_00149EB0(b3host::gp<void> self) { return self.cast<CB3AITargetSpline>()->IsSquareCorner(); }
+std::uint64_t b3direct_00149EB0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<CB3AITargetSpline>()->IsSquareCorner())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AITarget_00149EB0[] = {
-    B3_NATIVE_ROW("IsSquareCorner__17CB3AITargetSplineFv", 0x00149EB0u, 8u, b3gen_00149EB0, matched),
+    B3_NATIVE_ROW_D("IsSquareCorner__17CB3AITargetSplineFv", 0x00149EB0u, 8u, b3gen_00149EB0, matched, b3direct_00149EB0, "P:I"),
 };

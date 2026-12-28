@@ -170,3 +170,4 @@ using namespace b3gen_func_003D6660;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D6660(b3host::gp<void> a0, float a1) { func_003D6660(a0.cast<CB3HUDImpactTime>(), ps2f(a1)); }
 static const bool b3reg_0_003D6660 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3HUDImpactTime *, ps2f) -> decltype(func_003D6660(std::declval<CB3HUDImpactTime *>(), std::declval<ps2f>()))>(&func_003D6660)), 0x003D6660u);   // native2: callback address
+void b3direct_003D6660(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_003D6660(a0.cast<CB3HUDImpactTime>(), ps2f(a1)); }

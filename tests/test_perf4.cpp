@@ -2,7 +2,14 @@
 // (src/b3replay/warmcache.h) and RENDER SCALE's supersampling cap (include/b3gfx/render_scale.h)
 #include "test.h"
 
+#include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <thread>
 #include <vector>
 
 #include "b3gfx/frames_auto.h"
@@ -11,6 +18,7 @@
 #include "b3gfx/upload_batch.h"
 #include "b3gfx/driver_order.h"
 #include "b3gfx/b3gfx.h"
+#include "b3gfx/perf.h"
 #include "warmcache.h"
 #include "perfbisect.h"
 
@@ -136,7 +144,7 @@ TEST(fif_cpu_bound_stays_or_returns) {
     CHECK(run(b, 10, 25.0, 12.0, 16.67) == 2);
 }
 
-// Fable review: 1 fails on a light scene, then a long heavy scene at 2 (slower than 1 was on the light one, still GPU-bound):
+// review review: 1 fails on a light scene, then a long heavy scene at 2 (slower than 1 was on the light one, still GPU-bound):
 // 2 is not taken for CPU-bound (1's frame time was another scene's) and stays; the back-off starts again once 2 helped
 TEST(fif_heavy_scene_later_stays_at_two) {
     FramesAuto a;
@@ -169,7 +177,7 @@ TEST(fif_ignores_stalls_and_no_target) {
     CHECK(run(a, 10, 25.0, 20.0, 0.0) == 0 && a.current() == 1);   // no target known
 }
 
-// startlag: the owner's race start (120 Hz, 8.33 ms target): ~8.6 ms frames at 1 (116 fps, within kHolds' 5 %: the old rule
+// startlag: a test race start (120 Hz, 8.33 ms target): ~8.6 ms frames at 1 (116 fps, within kHolds' 5 %: the old rule
 // kept 1 until a heavier window), two thirds of it GPU waits
 TEST(fif_race_start_judged_quickly) {
     FramesAuto old;
@@ -195,7 +203,7 @@ TEST(fif_remembered_two) {
     FramesAuto a;
     a.start_at(2);
     CHECK(a.current() == 2);
-    // the owner's race at 2 (5.6 ms, room to spare): no CPU-bound verdict against an unmeasured 1; after kRetryFirst windows
+    // that race at 2 (5.6 ms, room to spare): no CPU-bound verdict against an unmeasured 1; after kRetryFirst windows
     // of room 1 is tried, misses the target and returns to 2 at once (the next try later)
     double at = 0;
     CHECK(run(a, 60, 5.6, 2.0, 8.333, &at) == 1 && at >= FramesAuto::kRetryFirst - 1);
@@ -327,10 +335,86 @@ TEST(scene_depth_mode_rule) {
     CHECK(!scene_depth_frame(M::kOff, true) && !scene_depth_frame(M::kOff, false));
     CHECK(scene_depth_frame(M::kOn, true) && scene_depth_frame(M::kOn, false));
     CHECK(scene_depth_frame(M::kNight, true) && !scene_depth_frame(M::kNight, false));
-    // (Fable) the pipelines at start: on for every frame, or night's with NIGHT on from the start; a day player none
+    // nightperf: a big target's night frames take the pre-pass (not on Metal; threshold 0: never)
+    using b3gfx::night_prepass_big;
+    const unsigned long long k = b3gfx::kNightPrePassSamples;
+    CHECK(!night_prepass_big("vulkan", 1920ull * 1080 * 8, k));          // a 1080p window at MSAA 8: the scene depth
+    CHECK(night_prepass_big("vulkan", 3840ull * 2160 * 8, k));           // 4K at MSAA 8: the pre-pass
+    CHECK(night_prepass_big("direct3d12", 3840ull * 2160 * 8, k));
+    CHECK(!night_prepass_big("metal", 3840ull * 2160 * 8, k));           // (a tile GPU)
+    CHECK(!night_prepass_big("vulkan", 3840ull * 2160 * 8, 0));          // (off)
+    CHECK(!night_prepass_big("vulkan", 3840ull * 2160 * 1, k));          // 4K without MSAA: the scene depth
+    // (review) the pipelines at start: on for every frame, or night's with NIGHT on from the start; a day player none
     using b3gfx::scene_depth_forms_at_start;
     CHECK(scene_depth_forms_at_start(M::kOn, false) && scene_depth_forms_at_start(M::kNight, true));
     CHECK(!scene_depth_forms_at_start(M::kNight, false) && !scene_depth_forms_at_start(M::kOff, true));
+}
+
+// perflog (include/b3gfx/perf.h): the timing files' lines go through a byte ring to a writer thread -- whole lines or
+// none (a full queue refuses, never waits), wrapping at the end, every line written out and the files closed by finish()
+TEST(perflog_ring_whole_lines) {
+    namespace fs = std::filesystem;
+    const fs::path dir = "build/test_perf4.d";
+    fs::create_directories(dir);
+    const std::string p = (dir / "ring.txt").string();
+    b3perf::ByteRing r;
+    r.init(16);
+    CHECK(r.put("abcdefghij", 10));
+    CHECK(!r.put("klmnopq", 7));   // 6 free: the line refused whole
+    std::uint64_t dropped = 0;
+    b3perf::emit(r, dropped, "klmnopq", 7);
+    CHECK(dropped == 1);
+    std::FILE* f = std::fopen(p.c_str(), "wb");
+    CHECK(f != nullptr);
+    if (!f) return;
+    CHECK(r.take(f) == 10);
+    CHECK(r.take(f) == 0);
+    CHECK(r.put("0123456789AB", 12));   // from offset 10: wraps at 16
+    CHECK(!r.put("CDEFG", 5));          // 4 free
+    CHECK(r.put("CDEF", 4));            // exactly full
+    CHECK(r.take(f) == 16);
+    std::fclose(f);
+    std::ifstream in(p, std::ios::binary);
+    const std::string got((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    CHECK(got == "abcdefghij0123456789ABCDEF");
+    b3perf::ByteRing none;   // never initialised (capture off): refuses
+    CHECK(!none.put("x", 1));
+}
+
+TEST(perflog_writer_thread_end_to_end) {
+    namespace fs = std::filesystem;
+    const fs::path dir = "build/test_perf4.d";
+    fs::create_directories(dir);
+    const std::string log = (dir / "perf.txt").string(), frames = (dir / "frames.txt").string();
+    setenv("B3_PERF_LOG", log.c_str(), 1);
+    setenv("B3_PERF_FRAMES", frames.c_str(), 1);
+    CHECK(b3perf::init_from_env());
+    CHECK(b3perf::on());
+    b3perf::set_info("test");
+    int n = 0;
+    const auto t0 = std::chrono::steady_clock::now();
+    while (std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(1150)) {   // past one second: a timing line
+        { B3PERF_SCOPE(kDrawList); std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
+        b3perf::frame_end(64, 32);
+        ++n;
+    }
+    b3perf::finish();
+    CHECK(!b3perf::on());
+    b3perf::finish();   // (idempotent)
+    unsetenv("B3_PERF_LOG");
+    unsetenv("B3_PERF_FRAMES");
+    std::ifstream fl(frames);
+    std::string line, first;
+    int lines = 0;
+    while (std::getline(fl, line)) { if (!lines) first = line; ++lines; }
+    CHECK(first.rfind("# t_ms frame wait_swapchain", 0) == 0);
+    CHECK(lines == n);   // the header and every frame but the first (it has no interval)
+    std::ifstream pl(log);
+    std::getline(pl, first);
+    CHECK(first == "# b3perf 1 test");
+    int data = 0;
+    while (std::getline(pl, line)) if (!line.empty() && line[0] != '#') { ++data; CHECK(line.find(" 64x32 ") != std::string::npos); }
+    CHECK(data == 1);
 }
 
 TEST_MAIN("perf4: frames in flight Auto, warm-up list, supersampling cap")

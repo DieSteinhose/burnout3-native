@@ -104,9 +104,10 @@ using namespace b3gen_B3Score_001566F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001566F0(b3host::gp<void> a0, b3host::gp<void> a1) { return CB3Score::ConfirmGrinding(a0.cast<CB3RaceCar>(), a1.cast<CB3RaceCar>()); }
 static const bool b3reg_0_001566F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3RaceCar *, CB3RaceCar *) -> decltype(CB3Score::ConfirmGrinding(std::declval<CB3RaceCar *>(), std::declval<CB3RaceCar *>()))>(&CB3Score::ConfirmGrinding)), 0x001566F0u);   // native2: callback address
+std::uint64_t b3direct_001566F0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(CB3Score::ConfirmGrinding(a0.cast<CB3RaceCar>(), a1.cast<CB3RaceCar>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_001566F0[] = {
-    B3_NATIVE_ROW("ConfirmGrinding__8CB3ScoreFP10CB3RaceCarP10CB3RaceCar", 0x001566F0u, 460u, b3gen_001566F0, matched),
+    B3_NATIVE_ROW_D("ConfirmGrinding__8CB3ScoreFP10CB3RaceCarP10CB3RaceCar", 0x001566F0u, 460u, b3gen_001566F0, matched, b3direct_001566F0, "GG:I"),
 };

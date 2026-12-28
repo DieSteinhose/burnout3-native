@@ -98,18 +98,18 @@ void CB3OnScreenKeyboardComponent::RenderCellWithTriangle(const CGtV2d &pos, con
     b3host::GuestLocalArray<CGtV2d, (3)> b3_esc_tri; CGtV2d (&tri)[3] = *b3_esc_tri; /* decomp2host T31: escapes into guest memory */
     if (d->field_3A) {
         tri[0] = t;
-        tri[1].Set(4.0f + t.X(), t.Y());
-        tri[2].Set(4.0f + t.X(), t.Y());
-        tri[0].Set(tri[0].X() - 4.0f, tri[0].Y());
-        tri[1].Set(tri[1].X(), tri[1].Y() - 8.0f);
-        tri[2].Set(tri[2].X(), 8.0f + tri[2].Y());
+        b3host::Seq{tri[1], t.Y(), 4.0f + t.X()}([&](auto&& b3o0_o, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+        b3host::Seq{tri[2], t.Y(), 4.0f + t.X()}([&](auto&& b3o1_o, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return b3o1_o.Set(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+        b3host::Seq{tri[0], tri[0].Y(), tri[0].X() - 4.0f}([&](auto&& b3o2_o, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return b3o2_o.Set(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
+        b3host::Seq{tri[1], tri[1].Y() - 8.0f, tri[1].X()}([&](auto&& b3o3_o, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return b3o3_o.Set(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
+        b3host::Seq{tri[2], 8.0f + tri[2].Y(), tri[2].X()}([&](auto&& b3o4_o, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return b3o4_o.Set(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
     } else {
         tri[0] = t;
-        tri[1].Set(t.X() - 4.0f, t.Y());
-        tri[2].Set(t.X() - 4.0f, t.Y());
-        tri[0].Set(4.0f + tri[0].X(), tri[0].Y());
-        tri[1].Set(tri[1].X(), tri[1].Y() - 8.0f);
-        tri[2].Set(tri[2].X(), 8.0f + tri[2].Y());
+        b3host::Seq{tri[1], t.Y(), t.X() - 4.0f}([&](auto&& b3o5_o, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return b3o5_o.Set(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
+        b3host::Seq{tri[2], t.Y(), t.X() - 4.0f}([&](auto&& b3o6_o, auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return b3o6_o.Set(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
+        b3host::Seq{tri[0], tri[0].Y(), 4.0f + tri[0].X()}([&](auto&& b3o7_o, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return b3o7_o.Set(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); });
+        b3host::Seq{tri[1], tri[1].Y() - 8.0f, tri[1].X()}([&](auto&& b3o8_o, auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return b3o8_o.Set(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); });
+        b3host::Seq{tri[2], 8.0f + tri[2].Y(), tri[2].X()}([&](auto&& b3o9_o, auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return b3o9_o.Set(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1)); });
     }
     Gt2dRenderer::RenderTriStripFlatUntex(c, CGtV2d(0.0f, 0.0f), 3, tri);
 }
@@ -120,16 +120,17 @@ using namespace b3gen_RenderCellWithTriangle__28CB3OnScreenKeyboardComponentFRCQ
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034DAD0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { CB3OnScreenKeyboardComponent::RenderCellWithTriangle(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<unsigned short>(), *a3.cast<const CGt2dFrame>(), a4.cast<const void>()); }
 static const bool b3reg_0_0034DAD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtV2d &, const CGtV2d &, unsigned short *, const CGt2dFrame &, const void *) -> decltype(CB3OnScreenKeyboardComponent::RenderCellWithTriangle(std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<unsigned short *>(), std::declval<const CGt2dFrame &>(), std::declval<const void *>()))>(&CB3OnScreenKeyboardComponent::RenderCellWithTriangle)), 0x0034DAD0u);   // native2: callback address
+void b3direct_0034DAD0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; CB3OnScreenKeyboardComponent::RenderCellWithTriangle(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<unsigned short>(), *a3.cast<const CGt2dFrame>(), a4.cast<const void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::RenderTriStripFlatUntex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3) -> decltype(RenderTriStripFlatUntex(p0, p1, p2, p3)) { return b3host::call_guest<decltype(RenderTriStripFlatUntex(p0, p1, p2, p3))>(0x00218400u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // RenderTriStripFlatUntex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderTriStripFlatUntex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3) -> decltype(RenderTriStripFlatUntex(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(RenderTriStripFlatUntex(p0, p1, p2, p3))(decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00218400u>::call(p0, p1, p2, p3); }   // RenderTriStripFlatUntex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2d
 static const bool b3reg_1_00218400 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderTriStripFlatUntex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderTriStripFlatUntex)), 0x00218400u);   // native2: callback address
-inline auto b3gen_RenderCellWithTriangle__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26_ab0def73::CB3Panel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, bool p3, bool p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4))>(0x00380970u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb
+inline auto b3gen_RenderCellWithTriangle__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26_ab0def73::CB3Panel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, bool p3, bool p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00380970u>::call(this, p0, p1, p2, p3, p4); }   // Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderCellWithTriangle__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26_ab0def73[] = {
-    B3_NATIVE_ROW("RenderCellWithTriangle__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPUsRC10CGt2dFramePCv", 0x0034DAD0u, 1052u, b3gen_0034DAD0, nonmatching),
+    B3_NATIVE_ROW_D("RenderCellWithTriangle__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPUsRC10CGt2dFramePCv", 0x0034DAD0u, 1052u, b3gen_0034DAD0, nonmatching, b3direct_0034DAD0, "GGPPG:V"),
 };

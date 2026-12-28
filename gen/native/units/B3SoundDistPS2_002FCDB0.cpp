@@ -61,9 +61,10 @@ using namespace b3gen_B3SoundDistPS2_002FCDB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FCDB0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3SoundDistPS2_002FCDB0::CB3SoundDistortion>()->CalculateDistance(a0.cast<CGtV3d>(), a1.cast<CGtV3d>()); }
+void b3direct_002FCDB0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3SoundDistPS2_002FCDB0::CB3SoundDistortion>()->CalculateDistance(a0.cast<CGtV3d>(), a1.cast<CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDistPS2_002FCDB0[] = {
-    B3_NATIVE_ROW("CalculateDistance__18CB3SoundDistortionFPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d", 0x002FCDB0u, 332u, b3gen_002FCDB0, matched),
+    B3_NATIVE_ROW_D("CalculateDistance__18CB3SoundDistortionFPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d", 0x002FCDB0u, 332u, b3gen_002FCDB0, matched, b3direct_002FCDB0, "PPP:V"),
 };

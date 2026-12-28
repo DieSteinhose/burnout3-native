@@ -25,9 +25,10 @@ void CB3CameraBehaviour::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00374290(b3host::gp<void> self) { self.cast<CB3CameraBehaviour>()->Construct(); }
+void b3direct_00374290(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CameraBehaviour>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CameraBehaviour[] = {
-    B3_NATIVE_ROW("Construct__18CB3CameraBehaviourFv", 0x00374290u, 40u, b3gen_00374290, matched),
+    B3_NATIVE_ROW_D("Construct__18CB3CameraBehaviourFv", 0x00374290u, 40u, b3gen_00374290, matched, b3direct_00374290, "P:V"),
 };

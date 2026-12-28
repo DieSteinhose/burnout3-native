@@ -91,8 +91,8 @@ void CB3AIAvoidanceMap::CheckRaceCar()
         }
         if (car->field_18EA != 0 && car->field_15CC == b3host::pcast<void>(field_454))
             goto next;
-        if (fabsf(func_0013EED0_inl1((b3host::pcast<UnkStruct_0013EED0_car>(field_454))->field_30.Y(), car->field_30.Y())) <= D_01E75534.field_0) {
-            CheckVehicle(*b3host::pcast<const CGtMatrix3x4>(car), D_00522660.field_3C98C[car->field_19AC].field_0->field_B0, car->field_18EA, true, (EAIAvoidanceRisk)(car->field_18EA ? 5 : 6), *b3host::pcast<const CGtAxisAlignedBox>((b3host::pcast<char>(car->field_40) + 0xE80)));
+        if (fabsf(b3host::Seq{car->field_30.Y(), (b3host::pcast<UnkStruct_0013EED0_car>(field_454))->field_30.Y()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0013EED0_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); })) <= D_01E75534.field_0) {
+            b3host::Seq{*b3host::pcast<const CGtAxisAlignedBox>((b3host::pcast<char>(car->field_40) + 0xE80)), (EAIAvoidanceRisk)(car->field_18EA ? 5 : 6), car->field_18EA, D_00522660.field_3C98C[car->field_19AC].field_0->field_B0, *b3host::pcast<const CGtMatrix3x4>(car)}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CheckVehicle(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), true, static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5)); });
         }
     next:;
     }
@@ -103,14 +103,15 @@ using namespace b3gen_B3AIAvoidance_0013EED0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013EED0(b3host::gp<void> self) { self.cast<b3gen_B3AIAvoidance_0013EED0::CB3AIAvoidanceMap>()->CheckRaceCar(); }
+void b3direct_0013EED0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AIAvoidance_0013EED0::CB3AIAvoidanceMap>()->CheckRaceCar(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AIAvoidance_0013EED0::CB3AIAvoidanceMap::CheckVehicle(GtMathPs2::CGtMatrix3x4 const& p0, GtMathPs2::CGtV3d p1, bool p2, bool p3, b3gen_B3AIAvoidance_0013EED0::EAIAvoidanceRisk p4, b3gen_B3AIAvoidance_0013EED0::CGtAxisAlignedBox const& p5) -> decltype(CheckVehicle(p0, p1, p2, p3, p4, p5)) { return b3host::call_guest<decltype(CheckVehicle(p0, p1, p2, p3, p4, p5))>(0x0013F090u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5)); }   // CheckVehicle__17CB3AIAvoidanceMapFRCQ29GtMathPs212CGtMatrix3x4Q29GtMathPs26CGtV3dbb16EAIAvoidanceRiskRC17CGtAxisAlignedBox
+inline auto b3gen_B3AIAvoidance_0013EED0::CB3AIAvoidanceMap::CheckVehicle(GtMathPs2::CGtMatrix3x4 const& p0, GtMathPs2::CGtV3d p1, bool p2, bool p3, b3gen_B3AIAvoidance_0013EED0::EAIAvoidanceRisk p4, b3gen_B3AIAvoidance_0013EED0::CGtAxisAlignedBox const& p5) -> decltype(CheckVehicle(p0, p1, p2, p3, p4, p5)) { return b3host::guest_fn<decltype(CheckVehicle(p0, p1, p2, p3, p4, p5))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5)), 0x0013F090u>::call(this, p0, p1, p2, p3, p4, p5); }   // CheckVehicle__17CB3AIAvoidanceMapFRCQ29GtMathPs212CGtMatrix3x4Q29GtMathPs26CGtV3dbb16EAIAvoidanceRiskRC17CGtAxisAlignedBox
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAvoidance_0013EED0[] = {
-    B3_NATIVE_ROW("CheckRaceCar__17CB3AIAvoidanceMapFv", 0x0013EED0u, 436u, b3gen_0013EED0, matched),
+    B3_NATIVE_ROW_D("CheckRaceCar__17CB3AIAvoidanceMapFv", 0x0013EED0u, 436u, b3gen_0013EED0, matched, b3direct_0013EED0, "G:V"),
 };

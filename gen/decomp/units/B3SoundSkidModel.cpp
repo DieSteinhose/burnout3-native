@@ -44,3 +44,4 @@ void CB3SoundSkidModelGraph::CalcVolumeOutput(ps2f p0, ps2f & p1) const
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028E120(b3host::gp<void> self, float a0, b3host::gp<void> a1) { self.cast<const CB3SoundSkidModelGraph>()->CalcVolumeOutput(ps2f(a0), *a1.cast<ps2f>()); }
+void b3direct_0028E120(const void* self_d, float a0, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a1{a1_d}; self.cast<const CB3SoundSkidModelGraph>()->CalcVolumeOutput(ps2f(a0), *a1.cast<ps2f>()); }

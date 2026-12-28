@@ -113,9 +113,13 @@ using namespace b3gen_B3FrontEnd;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00130C20(b3host::gp<void> a0, b3host::ps2_ulong a1) { func_00130C20(a0.cast<UnkStruct_00130C20>(), a1); }
 static const bool b3reg_0_00130C20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00130C20 *, b3host::ps2_ulong) -> decltype(func_00130C20(std::declval<UnkStruct_00130C20 *>(), std::declval<b3host::ps2_ulong>()))>(&func_00130C20)), 0x00130C20u);   // native2: callback address
+void b3direct_00130C20(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); func_00130C20(a0.cast<UnkStruct_00130C20>(), a1); }
 void b3gen_00130C30(b3host::gp<void> a0, int a1) { func_00130C30(a0.cast<UnkStruct_00130C30>(), a1); }
 static const bool b3reg_0_00130C30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00130C30 *, int) -> decltype(func_00130C30(std::declval<UnkStruct_00130C30 *>(), std::declval<int>()))>(&func_00130C30)), 0x00130C30u);   // native2: callback address
+void b3direct_00130C30(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00130C30(a0.cast<UnkStruct_00130C30>(), a1); }
 void b3gen_00130C70(b3host::gp<void> a0) { func_00130C70(a0.cast<UnkStruct_00130C70>()); }
 static const bool b3reg_0_00130C70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00130C70 *) -> decltype(func_00130C70(std::declval<UnkStruct_00130C70 *>()))>(&func_00130C70)), 0x00130C70u);   // native2: callback address
+void b3direct_00130C70(const void* a0_d) { b3host::hp a0{a0_d}; func_00130C70(a0.cast<UnkStruct_00130C70>()); }
 int b3gen_00131AA0(b3host::gp<void> a0, int a1) { return func_00131AA0(a0.cast<UnkStruct_00131AA0>(), a1); }
 static const bool b3reg_0_00131AA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131AA0 *, int) -> decltype(func_00131AA0(std::declval<UnkStruct_00131AA0 *>(), std::declval<int>()))>(&func_00131AA0)), 0x00131AA0u);   // native2: callback address
+std::uint64_t b3direct_00131AA0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_00131AA0(a0.cast<UnkStruct_00131AA0>(), a1))); }

@@ -65,15 +65,18 @@ using namespace b3gen_rwa_rwaspu2waveuplo;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B52C0(unsigned int a0, unsigned int a1) { func_002B52C0(a0, a1); }
 static const bool b3reg_0_002B52C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32) -> decltype(func_002B52C0(std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&func_002B52C0)), 0x002B52C0u);   // native2: callback address
+void b3direct_002B52C0(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); func_002B52C0(a0, a1); }
 b3host::gp<void> b3gen_002B51F0(b3host::gp<void> a0, unsigned int a1, unsigned int a2, unsigned int a3) { return b3host::gp<void>(_RwaSPU2WaveUploadFromIOP(a0.cast<RwaWave>(), a1, a2, a3)); }
 static const bool b3reg_0_002B51F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *, RwUInt32, RwUInt32, RwUInt32) -> decltype(_RwaSPU2WaveUploadFromIOP(std::declval<RwaWave *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaSPU2WaveUploadFromIOP)), 0x002B51F0u);   // native2: callback address
+const void* b3direct_002B51F0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::hptr(_RwaSPU2WaveUploadFromIOP(a0.cast<RwaWave>(), a1, a2, a3)); }
 int b3gen_002B51E0() { return _RwaSPU2WaveGetUploadFromIOPPending(); }
 static const bool b3reg_0_002B51E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_RwaSPU2WaveGetUploadFromIOPPending())>(&_RwaSPU2WaveGetUploadFromIOPPending)), 0x002B51E0u);   // native2: callback address
+std::uint64_t b3direct_002B51E0() { return b3host::detail::image_of<int>(static_cast<int>(_RwaSPU2WaveGetUploadFromIOPPending())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaspu2waveuplo[] = {
-    B3_NATIVE_ROW("func_002B52C0", 0x002B52C0u, 8u, b3gen_002B52C0, rwa),
-    B3_NATIVE_ROW("_RwaSPU2WaveUploadFromIOP", 0x002B51F0u, 200u, b3gen_002B51F0, rwa),
-    B3_NATIVE_ROW("_RwaSPU2WaveGetUploadFromIOPPending", 0x002B51E0u, 8u, b3gen_002B51E0, rwa),
+    B3_NATIVE_ROW_D("func_002B52C0", 0x002B52C0u, 8u, b3gen_002B52C0, rwa, b3direct_002B52C0, "II:V"),
+    B3_NATIVE_ROW_D("_RwaSPU2WaveUploadFromIOP", 0x002B51F0u, 200u, b3gen_002B51F0, rwa, b3direct_002B51F0, "GIII:P"),
+    B3_NATIVE_ROW_D("_RwaSPU2WaveGetUploadFromIOPPending", 0x002B51E0u, 8u, b3gen_002B51E0, rwa, b3direct_002B51E0, ":I"),
 };

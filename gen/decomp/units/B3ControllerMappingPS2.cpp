@@ -64,10 +64,13 @@ void CB3ControllerMapping::Construct(unsigned int p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0012FB10(b3host::gp<void> a0, int a1) { return func_0012FB10(a0.cast<void>(), a1); }
 static const bool b3reg_0_0012FB10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int) -> decltype(func_0012FB10(std::declval<void *>(), std::declval<int>()))>(&func_0012FB10)), 0x0012FB10u);   // native2: callback address
+std::uint64_t b3direct_0012FB10(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_0012FB10(a0.cast<void>(), a1))); }
 void b3gen_0012FFA0(b3host::gp<void> self) { self.cast<CB3ControllerMapping>()->Prepare(); }
+void b3direct_0012FFA0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ControllerMapping>()->Prepare(); }
 void b3gen_0012FFB0(b3host::gp<void> self, unsigned int a0) { self.cast<CB3ControllerMapping>()->Construct(a0); }
+void b3direct_0012FFB0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<CB3ControllerMapping>()->Construct(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3MenuInput::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0021A950u, b3host::ptr_arg(this)); }   // Prepare__12CB3MenuInputFv
+inline auto CB3MenuInput::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0021A950u>::call(this); }   // Prepare__12CB3MenuInputFv

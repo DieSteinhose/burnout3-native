@@ -34,13 +34,16 @@ void CB3CrashRamp::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A20D0(b3host::gp<void> self) { self.cast<CB3CrashRamp>()->Construct(); }
+void b3direct_003A20D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashRamp>()->Construct(); }
 void b3gen_003A1D00(b3host::gp<void> self) { self.cast<CB3CrashRamp>()->Release(); }
+void b3direct_003A1D00(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashRamp>()->Release(); }
 void b3gen_003A1CF0(b3host::gp<void> self) { self.cast<CB3CrashRamp>()->Destruct(); }
+void b3direct_003A1CF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashRamp>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashRamp[] = {
-    B3_NATIVE_ROW("Construct__12CB3CrashRampFv", 0x003A20D0u, 8u, b3gen_003A20D0, matched),
-    B3_NATIVE_ROW("Release__12CB3CrashRampFv", 0x003A1D00u, 8u, b3gen_003A1D00, matched),
-    B3_NATIVE_ROW("Destruct__12CB3CrashRampFv", 0x003A1CF0u, 8u, b3gen_003A1CF0, matched),
+    B3_NATIVE_ROW_D("Construct__12CB3CrashRampFv", 0x003A20D0u, 8u, b3gen_003A20D0, matched, b3direct_003A20D0, "P:V"),
+    B3_NATIVE_ROW_D("Release__12CB3CrashRampFv", 0x003A1D00u, 8u, b3gen_003A1D00, matched, b3direct_003A1D00, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__12CB3CrashRampFv", 0x003A1CF0u, 8u, b3gen_003A1CF0, matched, b3direct_003A1CF0, "P:V"),
 };

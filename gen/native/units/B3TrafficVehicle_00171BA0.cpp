@@ -164,15 +164,16 @@ using namespace b3gen_B3TrafficVehicle_00171BA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00171BA0(b3host::gp<void> self) { self.cast<b3gen_B3TrafficVehicle_00171BA0::CB3TrafficVehicle>()->CheckForChangeLane(); }
+void b3direct_00171BA0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TrafficVehicle_00171BA0::CB3TrafficVehicle>()->CheckForChangeLane(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TrafficVehicle_00171BA0::CB3TrafficParam::FindLaneChange(b3host::gp<b3gen_B3TrafficVehicle_00171BA0::CB3TrafficLane>* p0, b3host::ps2f* p1, b3host::ps2f* p2, bool p3, bool p4) -> decltype(FindLaneChange(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(FindLaneChange(p0, p1, p2, p3, p4))>(0x00160F10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // FindLaneChange__15CB3TrafficParamFPP14CB3TrafficLanePfPfbb
-inline auto b3gen_B3TrafficVehicle_00171BA0::CB3TrafficVehicle::ChangeLane(b3gen_B3TrafficVehicle_00171BA0::CB3TrafficLane* p0, b3host::ps2f p1) -> decltype(ChangeLane(p0, p1)) { return b3host::call_guest<decltype(ChangeLane(p0, p1))>(0x00171A00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ChangeLane__17CB3TrafficVehicleFP14CB3TrafficLanef
+inline auto b3gen_B3TrafficVehicle_00171BA0::CB3TrafficParam::FindLaneChange(b3host::gp<b3gen_B3TrafficVehicle_00171BA0::CB3TrafficLane>* p0, b3host::ps2f* p1, b3host::ps2f* p2, bool p3, bool p4) -> decltype(FindLaneChange(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(FindLaneChange(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00160F10u>::call(this, p0, p1, p2, p3, p4); }   // FindLaneChange__15CB3TrafficParamFPP14CB3TrafficLanePfPfbb
+inline auto b3gen_B3TrafficVehicle_00171BA0::CB3TrafficVehicle::ChangeLane(b3gen_B3TrafficVehicle_00171BA0::CB3TrafficLane* p0, b3host::ps2f p1) -> decltype(ChangeLane(p0, p1)) { return b3host::guest_fn<decltype(ChangeLane(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00171A00u>::call(this, p0, p1); }   // ChangeLane__17CB3TrafficVehicleFP14CB3TrafficLanef
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficVehicle_00171BA0[] = {
-    B3_NATIVE_ROW("CheckForChangeLane__17CB3TrafficVehicleFv", 0x00171BA0u, 744u, b3gen_00171BA0, matched),
+    B3_NATIVE_ROW_D("CheckForChangeLane__17CB3TrafficVehicleFv", 0x00171BA0u, 744u, b3gen_00171BA0, matched, b3direct_00171BA0, "G:V"),
 };

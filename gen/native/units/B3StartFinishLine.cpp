@@ -20,9 +20,10 @@ void CB3StartFinishLine::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015E780(b3host::gp<void> self) { self.cast<CB3StartFinishLine>()->Destruct(); }
+void b3direct_0015E780(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StartFinishLine>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StartFinishLine[] = {
-    B3_NATIVE_ROW("Destruct__18CB3StartFinishLineFv", 0x0015E780u, 8u, b3gen_0015E780, matched),
+    B3_NATIVE_ROW_D("Destruct__18CB3StartFinishLineFv", 0x0015E780u, 8u, b3gen_0015E780, matched, b3direct_0015E780, "P:V"),
 };

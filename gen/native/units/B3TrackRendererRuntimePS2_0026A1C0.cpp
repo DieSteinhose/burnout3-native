@@ -50,14 +50,15 @@ using namespace b3gen_B3TrackRendererRuntimePS2_0026A1C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0026A1C0(b3host::gp<void> self) { return self.cast<b3gen_B3TrackRendererRuntimePS2_0026A1C0::CB3TrackRenderer>()->EndInstanceRender(); }
+std::uint64_t b3direct_0026A1C0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3TrackRendererRuntimePS2_0026A1C0::CB3TrackRenderer>()->EndInstanceRender())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TrackRendererRuntimePS2_0026A1C0::CB3TrackRenderer::FlushInstances() -> decltype(FlushInstances()) { return b3host::call_guest<decltype(FlushInstances())>(0x0026A240u, b3host::ptr_arg(this)); }   // FlushInstances__16CB3TrackRendererFv
+inline auto b3gen_B3TrackRendererRuntimePS2_0026A1C0::CB3TrackRenderer::FlushInstances() -> decltype(FlushInstances()) { return b3host::guest_fn<decltype(FlushInstances())(decltype(this)), 0x0026A240u>::call(this); }   // FlushInstances__16CB3TrackRendererFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrackRendererRuntimePS2_0026A1C0[] = {
-    B3_NATIVE_ROW("EndInstanceRender__16CB3TrackRendererFv", 0x0026A1C0u, 124u, b3gen_0026A1C0, matched),
+    B3_NATIVE_ROW_D("EndInstanceRender__16CB3TrackRendererFv", 0x0026A1C0u, 124u, b3gen_0026A1C0, matched, b3direct_0026A1C0, "P:I"),
 };

@@ -35,9 +35,10 @@ using namespace b3gen_B3SoundESMManager_002FAF50;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FAF50(b3host::gp<void> a0) { Construct__18CB3SoundESMManagerFv(a0.cast<UnkStruct_002FAF50>()); }
 static const bool b3reg_0_002FAF50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002FAF50 *) -> decltype(Construct__18CB3SoundESMManagerFv(std::declval<UnkStruct_002FAF50 *>()))>(&Construct__18CB3SoundESMManagerFv)), 0x002FAF50u);   // native2: callback address
+void b3direct_002FAF50(const void* a0_d) { b3host::hp a0{a0_d}; Construct__18CB3SoundESMManagerFv(a0.cast<UnkStruct_002FAF50>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESMManager_002FAF50[] = {
-    B3_NATIVE_ROW("Construct__18CB3SoundESMManagerFv", 0x002FAF50u, 92u, b3gen_002FAF50, matched),
+    B3_NATIVE_ROW_D("Construct__18CB3SoundESMManagerFv", 0x002FAF50u, 92u, b3gen_002FAF50, matched, b3direct_002FAF50, "G:V"),
 };

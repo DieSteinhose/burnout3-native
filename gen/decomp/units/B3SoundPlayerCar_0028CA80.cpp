@@ -62,9 +62,10 @@ using namespace b3gen_B3SoundPlayerCar_0028CA80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028CA80(b3host::gp<void> self) { self.cast<b3gen_B3SoundPlayerCar_0028CA80::CB3SoundPlayerCar>()->Release(); }
+void b3direct_0028CA80(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundPlayerCar_0028CA80::CB3SoundPlayerCar>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundPlayerCar_0028CA80::CB3SoundTurboModel::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x0028FAE0u, b3host::ptr_arg(this)); }   // Release__18CB3SoundTurboModelFv
-inline auto b3gen_B3SoundPlayerCar_0028CA80::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundPlayerCar_0028CA80::CB3SoundTurboModel::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x0028FAE0u>::call(this); }   // Release__18CB3SoundTurboModelFv
+inline auto b3gen_B3SoundPlayerCar_0028CA80::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv

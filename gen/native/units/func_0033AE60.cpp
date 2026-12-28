@@ -158,14 +158,15 @@ using namespace b3gen_func_0033AE60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033AE60(b3host::gp<void> a0, b3host::gp<void> a1) { func_0033AE60(a0.cast<CGtLobbyPS2DirtySock>(), a1.cast<CGtLobbyAcctParams>()); }
 static const bool b3reg_0_0033AE60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtLobbyPS2DirtySock *, CGtLobbyAcctParams *) -> decltype(func_0033AE60(std::declval<CGtLobbyPS2DirtySock *>(), std::declval<CGtLobbyAcctParams *>()))>(&func_0033AE60)), 0x0033AE60u);   // native2: callback address
+void b3direct_0033AE60(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_0033AE60(a0.cast<CGtLobbyPS2DirtySock>(), a1.cast<CGtLobbyAcctParams>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0033AE60::CGtLobbyPS2DirtySock::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_func_0033AE60::CGtLobbyPS2DirtySock, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_func_0033AE60::CGtLobbyPS2DirtySock::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0033AE60::CGtLobbyPS2DirtySock, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0033AE60[] = {
-    B3_NATIVE_ROW("func_0033AE60", 0x0033AE60u, 496u, b3gen_0033AE60, matched),
+    B3_NATIVE_ROW_D("func_0033AE60", 0x0033AE60u, 496u, b3gen_0033AE60, matched, b3direct_0033AE60, "PP:V"),
 };

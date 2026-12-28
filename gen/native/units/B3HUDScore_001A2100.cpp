@@ -71,9 +71,10 @@ using namespace b3gen_B3HUDScore_001A2100;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A2100(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3HUDScore_001A2100::CB3HUDScore>()->UpdateMessageAnimation(a0.cast<CB3HUDScore::CScoreMessage>()); }
+void b3direct_001A2100(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3HUDScore_001A2100::CB3HUDScore>()->UpdateMessageAnimation(a0.cast<CB3HUDScore::CScoreMessage>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDScore_001A2100[] = {
-    B3_NATIVE_ROW("UpdateMessageAnimation__11CB3HUDScoreFPQ211CB3HUDScore13CScoreMessage", 0x001A2100u, 348u, b3gen_001A2100, matched),
+    B3_NATIVE_ROW_D("UpdateMessageAnimation__11CB3HUDScoreFPQ211CB3HUDScore13CScoreMessage", 0x001A2100u, 348u, b3gen_001A2100, matched, b3direct_001A2100, "PP:V"),
 };

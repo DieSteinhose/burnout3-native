@@ -163,14 +163,15 @@ using namespace b3gen_B3OfflineStageLogic_003951A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003951A0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { OnTakedown__20CB3OfflineStageLogicFP10CB3RaceCarP10CB3RaceCar(a0.cast<UnkStruct_5_self>(), a1.cast<UnkStruct_5_victim>(), a2.cast<UnkStruct_5_victim>()); }
 static const bool b3reg_0_003951A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_5_self *, UnkStruct_5_victim *, UnkStruct_5_victim *) -> decltype(OnTakedown__20CB3OfflineStageLogicFP10CB3RaceCarP10CB3RaceCar(std::declval<UnkStruct_5_self *>(), std::declval<UnkStruct_5_victim *>(), std::declval<UnkStruct_5_victim *>()))>(&OnTakedown__20CB3OfflineStageLogicFP10CB3RaceCarP10CB3RaceCar)), 0x003951A0u);   // native2: callback address
+void b3direct_003951A0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; OnTakedown__20CB3OfflineStageLogicFP10CB3RaceCarP10CB3RaceCar(a0.cast<UnkStruct_5_self>(), a1.cast<UnkStruct_5_victim>(), a2.cast<UnkStruct_5_victim>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OfflineStageLogic_003951A0::UnkStruct_5_self::vfunc_10C(void* p0, void* p1) -> decltype(vfunc_10C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_10C(p0, p1))>(this, offsetof(b3gen_B3OfflineStageLogic_003951A0::UnkStruct_5_self, b3_vptr), 0x10Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x10C
+inline auto b3gen_B3OfflineStageLogic_003951A0::UnkStruct_5_self::vfunc_10C(void* p0, void* p1) -> decltype(vfunc_10C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_10C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3OfflineStageLogic_003951A0::UnkStruct_5_self, b3_vptr), 0x10Cu, p0, p1); }   // T13 virtual, slot 0x10C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OfflineStageLogic_003951A0[] = {
-    B3_NATIVE_ROW("OnTakedown__20CB3OfflineStageLogicFP10CB3RaceCarP10CB3RaceCar", 0x003951A0u, 336u, b3gen_003951A0, matched),
+    B3_NATIVE_ROW_D("OnTakedown__20CB3OfflineStageLogicFP10CB3RaceCarP10CB3RaceCar", 0x003951A0u, 336u, b3gen_003951A0, matched, b3direct_003951A0, "GPP:V"),
 };

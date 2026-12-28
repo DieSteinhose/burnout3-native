@@ -182,21 +182,22 @@ using namespace b3gen_func_003778D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003778D0(b3host::gp<void> a0) { func_003778D0(a0.cast<UnkStruct_003778D0>()); }
 static const bool b3reg_0_003778D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003778D0 *) -> decltype(func_003778D0(std::declval<UnkStruct_003778D0 *>()))>(&func_003778D0)), 0x003778D0u);   // native2: callback address
+void b3direct_003778D0(const void* a0_d) { b3host::hp a0{a0_d}; func_003778D0(a0.cast<UnkStruct_003778D0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003778D0::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::call_guest<decltype(GetMenuBack(p0))>(0x0022CF60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuBack__15CB3InputManagerFSc
-inline auto b3gen_func_003778D0::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::call_guest<decltype(GetMenuDown(p0))>(0x0022CE60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuDown__15CB3InputManagerFSc
-inline auto b3gen_func_003778D0::CB3InputManager::GetMenuPageUp(signed char p0) -> decltype(GetMenuPageUp(p0)) { return b3host::call_guest<decltype(GetMenuPageUp(p0))>(0x0022C940u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuPageUp__15CB3InputManagerFSc
-inline auto b3gen_func_003778D0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_func_003778D0::CB3InputManager::GetMenuPageDown(signed char p0) -> decltype(GetMenuPageDown(p0)) { return b3host::call_guest<decltype(GetMenuPageDown(p0))>(0x0022C8C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuPageDown__15CB3InputManagerFSc
-inline auto b3gen_func_003778D0::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::call_guest<decltype(GetMenuUp(p0))>(0x0022CEE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuUp__15CB3InputManagerFSc
-inline auto b3gen_func_003778D0::CGtLobbyPS2DirtySock::GetRankingData(int p0, int p1, char* p2, int p3) -> decltype(GetRankingData(p0, p1, p2, p3)) { return b3host::call_guest<decltype(GetRankingData(p0, p1, p2, p3))>(0x00336950u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // GetRankingData__20CGtLobbyPS2DirtySockFiiPci
-inline auto b3gen_func_003778D0::CGtLobbyPS2DirtySock::GetNumberRankRecords() -> decltype(GetNumberRankRecords()) { return b3host::call_guest<decltype(GetNumberRankRecords())>(0x003367A0u, b3host::ptr_arg(this)); }   // GetNumberRankRecords__20CGtLobbyPS2DirtySockFv
+inline auto b3gen_func_003778D0::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::guest_fn<decltype(GetMenuBack(p0))(decltype(this), decltype(p0)), 0x0022CF60u>::call(this, p0); }   // GetMenuBack__15CB3InputManagerFSc
+inline auto b3gen_func_003778D0::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::guest_fn<decltype(GetMenuDown(p0))(decltype(this), decltype(p0)), 0x0022CE60u>::call(this, p0); }   // GetMenuDown__15CB3InputManagerFSc
+inline auto b3gen_func_003778D0::CB3InputManager::GetMenuPageUp(signed char p0) -> decltype(GetMenuPageUp(p0)) { return b3host::guest_fn<decltype(GetMenuPageUp(p0))(decltype(this), decltype(p0)), 0x0022C940u>::call(this, p0); }   // GetMenuPageUp__15CB3InputManagerFSc
+inline auto b3gen_func_003778D0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_func_003778D0::CB3InputManager::GetMenuPageDown(signed char p0) -> decltype(GetMenuPageDown(p0)) { return b3host::guest_fn<decltype(GetMenuPageDown(p0))(decltype(this), decltype(p0)), 0x0022C8C0u>::call(this, p0); }   // GetMenuPageDown__15CB3InputManagerFSc
+inline auto b3gen_func_003778D0::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::guest_fn<decltype(GetMenuUp(p0))(decltype(this), decltype(p0)), 0x0022CEE0u>::call(this, p0); }   // GetMenuUp__15CB3InputManagerFSc
+inline auto b3gen_func_003778D0::CGtLobbyPS2DirtySock::GetRankingData(int p0, int p1, char* p2, int p3) -> decltype(GetRankingData(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(GetRankingData(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00336950u>::call(this, p0, p1, p2, p3); }   // GetRankingData__20CGtLobbyPS2DirtySockFiiPci
+inline auto b3gen_func_003778D0::CGtLobbyPS2DirtySock::GetNumberRankRecords() -> decltype(GetNumberRankRecords()) { return b3host::guest_fn<decltype(GetNumberRankRecords())(decltype(this)), 0x003367A0u>::call(this); }   // GetNumberRankRecords__20CGtLobbyPS2DirtySockFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003778D0[] = {
-    B3_NATIVE_ROW("func_003778D0", 0x003778D0u, 1116u, b3gen_003778D0, matched),
+    B3_NATIVE_ROW_D("func_003778D0", 0x003778D0u, 1116u, b3gen_003778D0, matched, b3direct_003778D0, "G:V"),
 };

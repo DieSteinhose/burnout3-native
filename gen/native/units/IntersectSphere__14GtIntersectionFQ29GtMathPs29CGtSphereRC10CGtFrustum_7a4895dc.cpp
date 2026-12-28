@@ -48,7 +48,7 @@ int GtIntersection::IntersectSphere(CGtSphere s, const CGtFrustum& f, CGtInterse
     ps2f rad = s.Radius();
     ps2f nrad = -rad;
     for (int i = 0; i < 2; i++) {
-        ps2f d = func_002BF0F0_inl1(DotProduct(s.Position(), f.maEndPlanes[i].Normal()), f.maEndPlanes[i].Distance());
+        ps2f d = b3host::Seq{f.maEndPlanes[i].Distance(), b3host::Seq{f.maEndPlanes[i].Normal(), s.Position()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return DotProduct(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); })}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002BF0F0_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         if (!(d <= rad)) return 0;
         if (!(d <= nrad)) r = 1;
     }
@@ -56,7 +56,7 @@ int GtIntersection::IntersectSphere(CGtSphere s, const CGtFrustum& f, CGtInterse
     CGtV4d d = ((func_002BF0F0_inl2(f.mSidePlanesX, p.X()) + func_002BF0F0_inl3(f.mSidePlanesY, p.Y())) + func_002BF0F0_inl4(f.mSidePlanesZ, p.Z())) - f.mSidePlanesD;
     if (!(d.X() <= rad) || !(d.Y() <= rad) || !(d.Z() <= rad) || !(d.W() <= rad)) return 0;
     if (!(d.X() <= nrad) || !(d.Y() <= nrad) || !(d.Z() <= nrad) || !(d.W() <= nrad)) {
-        res->field_20 = rad - GtMath::Max(GtMath::Max(d.X(), d.Y()), GtMath::Max(d.Z(), d.W()));
+        res->field_20 = rad - b3host::Seq{b3host::Seq{d.W(), d.Z()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }), b3host::Seq{d.Y(), d.X()}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); })}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
         return 1;
     }
     return r;
@@ -68,9 +68,10 @@ using namespace b3gen_IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereRC
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002BF0F0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return GtIntersection::IntersectSphere(*a0.cast<::GtMathPs2::CGtSphere>(), *a1.cast<const CGtFrustum>(), a2.cast<CGtIntersectionResult>()); }
 static const bool b3reg_0_002BF0F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtSphere, const CGtFrustum&, CGtIntersectionResult*) -> decltype(GtIntersection::IntersectSphere(std::declval<CGtSphere>(), std::declval<const CGtFrustum&>(), std::declval<CGtIntersectionResult*>()))>(&GtIntersection::IntersectSphere)), 0x002BF0F0u);   // native2: callback address
+std::uint64_t b3direct_002BF0F0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(GtIntersection::IntersectSphere(*a0.cast<::GtMathPs2::CGtSphere>(), *a1.cast<const CGtFrustum>(), a2.cast<CGtIntersectionResult>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereRC10CGtFrustum_7a4895dc[] = {
-    B3_NATIVE_ROW("IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereRC10CGtFrustumP21CGtIntersectionResult", 0x002BF0F0u, 484u, b3gen_002BF0F0, nonmatching),
+    B3_NATIVE_ROW_D("IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereRC10CGtFrustumP21CGtIntersectionResult", 0x002BF0F0u, 484u, b3gen_002BF0F0, nonmatching, b3direct_002BF0F0, "PPP:I"),
 };

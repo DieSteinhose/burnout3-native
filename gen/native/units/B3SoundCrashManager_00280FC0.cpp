@@ -107,15 +107,16 @@ using namespace b3gen_B3SoundCrashManager_00280FC0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00280FC0(b3host::gp<void> self) { self.cast<b3gen_B3SoundCrashManager_00280FC0::CB3SoundCrashManager>()->Release(); }
+void b3direct_00280FC0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundCrashManager_00280FC0::CB3SoundCrashManager>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundCrashManager_00280FC0::CGtSoundBankManager::UnloadBank(b3gen_B3SoundCrashManager_00280FC0::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::call_guest<decltype(UnloadBank(p0))>(0x00383FF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
-inline auto b3gen_B3SoundCrashManager_00280FC0::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundCrashManager_00280FC0::CGtSoundBankManager::UnloadBank(b3gen_B3SoundCrashManager_00280FC0::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::guest_fn<decltype(UnloadBank(p0))(decltype(this), decltype(p0)), 0x00383FF0u>::call(this, p0); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
+inline auto b3gen_B3SoundCrashManager_00280FC0::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashManager_00280FC0[] = {
-    B3_NATIVE_ROW("Release__20CB3SoundCrashManagerFv", 0x00280FC0u, 276u, b3gen_00280FC0, matched),
+    B3_NATIVE_ROW_D("Release__20CB3SoundCrashManagerFv", 0x00280FC0u, 276u, b3gen_00280FC0, matched, b3direct_00280FC0, "G:V"),
 };

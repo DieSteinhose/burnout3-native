@@ -13,6 +13,7 @@
 // of 64+ zero frames where the mix had sound), hard cuts (a step over 6000 between two samples that the mix does not
 // have at that place), and the frames dropped. The WAVs hold the whole run (short: the given seconds).
 // perf15: a third output, the output queue with its cushion fixed (OutputQueue::set_adaptive(false)) beside the adaptive
+// (winpace: raised after 4 late starves within 10 s, back after 20 s on time)
 // one; AUDIO_SIM_HITCHES=1: a slower PC's timeline instead, a 75 ms hitch every 2.5 s (a few slow VBlanks in a row;
 // the missed VBlanks then pushed at once). Every output's frames are the mix's own; only where they play differs.
 // spu2thread: AUDIO_SIM_PUSHES=<file> (native_play's B3NATIVE_AUDIO_PUSH_LOG: "<VBlank> <frames>" per VBlank) pushes
@@ -205,7 +206,7 @@ int main(int argc, char** argv) {
                     out.size() / 2, st.silences, st.cuts, static_cast<unsigned long long>(pipeline == 0 ? dropped : q.dropped()),
                     static_cast<unsigned long long>(pipeline == 0 ? padded : q.padded()),
                     pipeline >= 1 ? (" (late " + std::to_string(q.underruns()) + " times, ratio " + std::to_string(q.ratio()) + ", cushion raised " +
-                                     std::to_string(q.raises()) + " times)").c_str() : "");
+                                     std::to_string(q.raises()) + " times, back " + std::to_string(q.lowers()) + " times)").c_str() : "");
         write_wav(std::string(argv[2]) + "/" + name + ".wav", out);
         SDL_DestroyAudioStream(s);
     }

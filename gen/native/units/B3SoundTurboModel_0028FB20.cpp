@@ -142,17 +142,18 @@ using namespace b3gen_B3SoundTurboModel_0028FB20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028FB20(b3host::gp<void> self, b3host::gp<void> b3_arg_a0, b3host::gp<void> b3_arg_a1) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ b3host::GuestLocal<b3host::gp<void>> b3_esc_a1(b3host::copy_init, b3_arg_a1); b3host::gp<void> &a1 = *b3_esc_a1; /* decomp2host T31: a parameter escaping into guest memory */ self.cast<b3gen_B3SoundTurboModel_0028FB20::CB3SoundTurboModel>()->Update(a0.cast<const CB3RaceCar>(), a1.cast<const CB3SoundRaceCarAttribs>()); }
+void b3direct_0028FB20(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3SoundTurboModel_0028FB20::CB3SoundTurboModel>()->Update(a0.cast<const CB3RaceCar>(), a1.cast<const CB3SoundRaceCarAttribs>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTurboModel_0028FB20::CGtSoundVirtualVoice::Update(b3gen_B3SoundTurboModel_0028FB20::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x003884D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
-inline auto b3gen_B3SoundTurboModel_0028FB20::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::call_guest<decltype(ForgetMe(p0))>(0x003872E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ForgetMe__20CGtSoundVirtualVoiceFf
-inline auto b3gen_B3SoundTurboModel_0028FB20::CGtSoundVirtualVoice::IsPlaying() -> decltype(IsPlaying()) { return b3host::call_guest<decltype(IsPlaying())>(0x00387980u, b3host::ptr_arg(this)); }   // IsPlaying__20CGtSoundVirtualVoiceFv
-inline auto b3gen_B3SoundTurboModel_0028FB20::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundTurboModel_0028FB20::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundTurboModel_0028FB20::CGtSoundVirtualVoice::Update(b3gen_B3SoundTurboModel_0028FB20::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x003884D0u>::call(this, p0); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundTurboModel_0028FB20::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::guest_fn<decltype(ForgetMe(p0))(decltype(this), decltype(p0)), 0x003872E0u>::call(this, p0); }   // ForgetMe__20CGtSoundVirtualVoiceFf
+inline auto b3gen_B3SoundTurboModel_0028FB20::CGtSoundVirtualVoice::IsPlaying() -> decltype(IsPlaying()) { return b3host::guest_fn<decltype(IsPlaying())(decltype(this)), 0x00387980u>::call(this); }   // IsPlaying__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundTurboModel_0028FB20::CGtSoundVoiceManager::TriggerVoice(b3gen_B3SoundTurboModel_0028FB20::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTurboModel_0028FB20[] = {
-    B3_NATIVE_ROW("Update__18CB3SoundTurboModelFPC10CB3RaceCarPC22CB3SoundRaceCarAttribs", 0x0028FB20u, 840u, b3gen_0028FB20, matched),
+    B3_NATIVE_ROW_D("Update__18CB3SoundTurboModelFPC10CB3RaceCarPC22CB3SoundRaceCarAttribs", 0x0028FB20u, 840u, b3gen_0028FB20, matched, b3direct_0028FB20, "GPP:V"),
 };

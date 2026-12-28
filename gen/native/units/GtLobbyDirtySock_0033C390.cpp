@@ -113,9 +113,10 @@ using namespace b3gen_GtLobbyDirtySock_0033C390;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033C390(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { CGtLobbyPS2DirtySock::ChatCallback(a0.cast<DirtySock::LobbyApiRefT>(), a1.cast<DirtySock::LobbyApiMsgT>(), a2.cast<void>()); }
 static const bool b3reg_0_0033C390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(DirtySock::LobbyApiRefT*, DirtySock::LobbyApiMsgT*, void*) -> decltype(CGtLobbyPS2DirtySock::ChatCallback(std::declval<DirtySock::LobbyApiRefT*>(), std::declval<DirtySock::LobbyApiMsgT*>(), std::declval<void*>()))>(&CGtLobbyPS2DirtySock::ChatCallback)), 0x0033C390u);   // native2: callback address
+void b3direct_0033C390(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; CGtLobbyPS2DirtySock::ChatCallback(a0.cast<DirtySock::LobbyApiRefT>(), a1.cast<DirtySock::LobbyApiMsgT>(), a2.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_0033C390[] = {
-    B3_NATIVE_ROW("ChatCallback__20CGtLobbyPS2DirtySockFPQ29DirtySock12LobbyApiRefTPQ29DirtySock12LobbyApiMsgTPv", 0x0033C390u, 648u, b3gen_0033C390, matched),
+    B3_NATIVE_ROW_D("ChatCallback__20CGtLobbyPS2DirtySockFPQ29DirtySock12LobbyApiRefTPQ29DirtySock12LobbyApiMsgTPv", 0x0033C390u, 648u, b3gen_0033C390, matched, b3direct_0033C390, "PPG:V"),
 };

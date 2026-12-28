@@ -32,7 +32,9 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <string>
+#include <system_error>
 
 namespace b3replay::records {
 
@@ -50,13 +52,15 @@ struct Run {
 // RIVAL STYLE Road Rage, 19 BURNOUT POINTS all, 20-22 ROAD RAGE's TIME LIMIT (1..4: 1, 2, 3, 5 minutes), 23 TRAFFIC
 // PATTERN varied, 32-34 DEFORMATION (1 none, 2 50 %, 3 150 %, 4 200 %: tools/native/game_mods.h), 35-37 RIVALS' CARS
 // (1..6 a class, 7 the player's car), 38 RIVALS' CARS Mixed (mixedrivals); party1: 24 PARTY MODES; rrparts1: 25 ROAD RAGE PARTS (loose parts); trafficcheck:
-// 26-27 TRAFFIC CHECK (1 Revenge, 2 Extreme: traffic_check_rules.h); trafficseries: 28 TRAFFIC CARS; "" for 0
+// 26-27 TRAFFIC CHECK (1 Revenge, 2 Extreme: traffic_check_rules.h); trafficseries: 28 TRAFFIC CARS; wreckcontact: 39 WRECK
+// CONTACT Revenge (game_option_rules.h kWreckRecordBit); nemesisagg: 40 NEMESIS AGGRESSION (kNemesisAggRecordBit); trafficboom:
+// 41 CRASHING MASS, 42 TRAFFIC EXPLOSIONS, 43 CRASHBREAKER TIERS (kCrashMassRecordBit, kBlastRecordBit, kTiersRecordBit); "" for 0
 inline std::string options_folder(std::uint64_t w) {
     if (w >> 63) return "";   // extrascount: EXTRAS COUNT FOR PROGRESS on (tools/native/records_guard.h): the usual folders
     if (!(w & 0x8000u)) return "";
     const unsigned t = unsigned(w & 3u) | unsigned(w >> 16 & 1u) << 2, l = unsigned(w >> 2 & 15u), r = unsigned(w >> 6 & 7u),
                    m = unsigned(w >> 20 & 7u);
-    static const char* const kTraffic[6] = {"off", "light", "normal", "heavy", "busy", "extreme"};
+    static const char* const kTraffic[7] = {"off", "light", "normal", "heavy", "busy", "extreme", "bumper"};   // (bumper: 6)
     std::string s = "options";
     if (w & 0x4000u) s += "-eliminator";   // elim1
     if (w & 0x0200u) s += "-timed";        // elim1: TIMED ELIMINATION (raceopts' word bit 9)
@@ -67,7 +71,8 @@ inline std::string options_folder(std::uint64_t w) {
     if (w & 0x0400u) s += "-manual";       // gearbox: TRANSMISSION Manual (raceopts' word bit 10)
     if (w & 0x10000000u) s += "-trafficcars";   // trafficseries
     if (w & 0x20000000u) s += "-extracars";     // customseries
-    if (t != 2 && t < 6) s += std::string("-traffic-") + kTraffic[t];
+    if (w & 0x100000000000ull) s += "-custom-rivals";   // customrivals: RIVALS USE CUSTOM CARS (bit 44)
+    if (t != 2 && t < 7) s += std::string("-traffic-") + kTraffic[t];
     if (l) s += "-laps-" + std::to_string(l);
     if (r) s += "-rivals-" + std::to_string(r);
     if (w & 0x20000u) s += "-standing-start";   // options3
@@ -81,6 +86,20 @@ inline std::string options_folder(std::uint64_t w) {
         s += std::string("-rival-cars-") + kCars[c];
     }
     if (w & 0x4000000000ull) s += "-rival-cars-mixed";   // mixedrivals: RIVALS' CARS Mixed (bit 38)
+    if (w & 0x800000000000ull) s += "-mixed-traffic";    // mixedtraffic: TRAFFIC IN MIXED drew a traffic vehicle (bit 47)
+    if (w & 0x200000000000ull) s += "-rival-cars-chosen";   // chooserivals: RIVALS' CARS Chosen (bit 45)
+    if (w & 0x400000000000ull) s += "-unlock-everything";   // unlockall: UNLOCK EVERYTHING (bit 46)
+    if (w & 0x80000000000000ull) s += "-gameplay-mods";      // gameplay mods (tools/native/mods_apart.h, bit 55)
+    if (w & 0x8000000000ull) s += "-wreck-contact";      // wreckcontact: WRECK CONTACT Revenge (bit 39)
+    if (w & 0x10000000000ull) s += "-nemesis-aggression";   // nemesisagg: NEMESIS AGGRESSION (bit 40)
+    if (w & 0x20000000000ull) s += "-crashing-mass";        // trafficboom: CRASHING MASS Revenge (bit 41)
+    if (w & 0x40000000000ull) s += "-traffic-explosions";   // trafficboom: TRAFFIC EXPLOSIONS (bit 42)
+    if (w & 0x80000000000ull) s += "-crashbreaker-tiers";   // trafficboom: CRASHBREAKER TIERS (bit 43)
+    // aiopts (GitHub #26): CATCH-UP Off (bit 48), RIVAL AGGRESSION (49..50), RIVAL FIGHTS (51..52), TRAFFIC MANNERS (53..54)
+    if (w & 0x1000000000000ull) s += "-no-catch-up";
+    if (const unsigned v = unsigned(w >> 49 & 3u)) s += v == 1 ? "-rival-aggression-off" : v == 2 ? "-rival-aggression-low" : "-rival-aggression-high";
+    if (const unsigned v = unsigned(w >> 51 & 3u); v == 1 || v == 2) s += v == 1 ? "-rival-fights-off" : "-rival-fights-more";
+    if (const unsigned v = unsigned(w >> 53 & 3u)) s += v == 1 ? "-traffic-manners-off" : v == 2 ? "-traffic-manners-polite" : "-traffic-manners-polite-lanes";
     if (const unsigned d = unsigned(w >> 32 & 7u); d >= 1 && d <= 4) {   // options3: DEFORMATION
         static const char* const kDeform[5] = {"", "none", "50", "150", "200"};
         s += std::string("-deformation-") + kDeform[d];
@@ -90,13 +109,83 @@ inline std::string options_folder(std::uint64_t w) {
     return s;
 }
 
+// readfix (N17 / N18): the name an options word has on disk. Up to kDiskNameMax characters the word itself; past that
+// (eight or more options: a folder name of 150-200 characters, and with the user folder in front a path past Windows'
+// 260) its first groups up to kDiskPrefix characters, cut at a '-', then "-h" and a hash of the whole word (FNV-1a,
+// 64 bits, 16 hex: the same name on Windows, Linux and macOS, so a records folder moved between them still matches).
+// The full word goes into the folder's kWordFile (word_file_text), so the name stays readable
+constexpr std::size_t kDiskNameMax = 80, kDiskPrefix = 40;
+constexpr const char* kWordFile = "options.txt";
+inline std::uint64_t word_hash(const std::string& w) {
+    std::uint64_t h = 0xCBF29CE484222325ull;
+    for (const unsigned char c : w) { h ^= c; h *= 0x100000001B3ull; }
+    return h;
+}
+inline std::string disk_name(const std::string& word) {
+    if (word.size() <= kDiskNameMax) return word;
+    std::size_t cut = word.rfind('-', kDiskPrefix);
+    if (cut == std::string::npos || cut < 8) cut = kDiskPrefix;
+    static const char* const kHex = "0123456789abcdef";
+    std::string h(16, '0');
+    std::uint64_t v = word_hash(word);
+    for (int i = 15; i >= 0; --i, v >>= 4) h[std::size_t(i)] = kHex[v & 15u];
+    return word.substr(0, cut) + "-h" + h;
+}
+inline std::string word_file_text(const std::string& word) {
+    return "# Burnout 3 port: the race options this folder's best times and ghosts are kept for (its name is shortened)\n" + word + "\n";
+}
+
 // The folder the run reads from (and writes to, when it writes): `base` itself, or its set's folder. "" stays "".
+// (readfix: the options' folder by its disk name)
 inline std::string folder(const std::string& base, const Run& r) {
     if (base.empty()) return base;
     std::filesystem::path p(base);
     if (!r.gameplay_set.empty() && !(r.race_options >> 63)) p /= "modded-" + r.gameplay_set;   // (extrascount: counted)
-    if (const std::string o = options_folder(r.race_options); !o.empty()) p /= o;
+    if (const std::string o = options_folder(r.race_options); !o.empty()) p /= disk_name(o);
     return p.string();
+}
+// readfix: the folder an earlier version used for these options when their word is longer than kDiskNameMax (its full
+// word as the name; read beside folder(), never written or removed: an earlier version still finds its own); "" else
+inline std::string old_folder(const std::string& base, const Run& r) {
+    if (base.empty()) return base;
+    const std::string o = options_folder(r.race_options);
+    if (o.size() <= kDiskNameMax) return {};
+    std::filesystem::path p(base);
+    if (!r.gameplay_set.empty() && !(r.race_options >> 63)) p /= "modded-" + r.gameplay_set;
+    p /= o;
+    return p.string();
+}
+// readfix: the folder's word file written once (when there is none; only for a shortened name): true when it is there
+inline bool write_word_file(const std::string& folder_path, const std::string& word) {
+    if (folder_path.empty() || word.size() <= kDiskNameMax) return true;
+    const std::filesystem::path f = std::filesystem::path(folder_path) / kWordFile;
+    std::error_code ec;
+    if (std::filesystem::exists(f, ec)) return true;
+    std::filesystem::create_directories(f.parent_path(), ec);
+    std::ofstream out(f, std::ios::binary | std::ios::trunc);   // (a note for the player: written plainly, no other file depends on it)
+    out << word_file_text(word);
+    return bool(out);
+}
+// readfix: an earlier version's long-named folder (old_folder) adopted into the short one: each of its files the short
+// folder has no file of that name for copied over (never one written over, nothing removed or moved: the earlier version
+// keeps its own); the word file written. The number copied (0: none, or no old folder)
+inline int adopt_old(const std::string& old_dir, const std::string& new_dir, const std::string& word) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (old_dir.empty() || new_dir.empty() || !fs::is_directory(fs::path(old_dir), ec)) return 0;
+    int n = 0;
+    for (fs::directory_iterator it(fs::path(old_dir), ec), end; !ec && it != end; it.increment(ec)) {
+        const fs::path from = it->path();
+        const std::string name = from.filename().string();
+        if (!it->is_regular_file(ec) || name.size() < 2 || name.ends_with(".tmp")) continue;
+        const fs::path to = fs::path(new_dir) / from.filename();
+        std::error_code e2;
+        if (fs::exists(to, e2) || e2) continue;
+        fs::create_directories(fs::path(new_dir), e2);
+        if (fs::copy_file(from, to, fs::copy_options::skip_existing, e2) && !e2) ++n;
+    }
+    if (n > 0) write_word_file(new_dir, word);
+    return n;
 }
 // Whether the run writes its records at all (a folder given, and not a replay playing)
 inline bool writes(const std::string& base, const Run& r) { return !base.empty() && !r.playback; }

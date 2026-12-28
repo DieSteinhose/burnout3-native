@@ -75,25 +75,21 @@ void CB3BackgroundComponent::PrepareBorders(ps2f alpha)
         colour.SetA(alpha);
         if (field_24[4] == 0)
             field_24[4] = scene->ConstructObject(layer, root);
-        CGt2dObjectImage_Prepare(field_24[4], CGtV2d(0.0f, 96.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 288.0f), colour,
-                                 D_01EA46B0[1], UnkInline_UV0(D_004C5220), UnkInline_UV1(D_004C5220), 0);
+        b3host::Seq{UnkInline_UV1(D_004C5220), UnkInline_UV0(D_004C5220), D_01EA46B0[1], colour, CGtV2d(640.0f, 288.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 96.0f), field_24[4]}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), 0); });
     }
-    CGt2dObjectImage_Prepare(field_24[0], CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 64.0f), mgr->field_110,
-                             D_01EA46B0[1], UnkInline_UV0(D_01EA3190), UnkInline_UV1(D_01EA3190), 0);
-    CGt2dObjectImage_Prepare(field_24[3], CGtV2d(0.0f, 416.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 64.0f), mgr->field_110,
-                             D_01EA46B0[1], UnkInline_UV0(D_01EA31A0), UnkInline_UV1(D_01EA31A0), 0);
-    func_003A6E80(field_24[1], CGtV2d(0.0f, 64.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 32.0f),
-                  1.0f, alpha, UnkInline_UV0(D_004C5210), UnkInline_UV1(D_004C5210), 0);
-    func_003A6E80(field_24[2], CGtV2d(0.0f, 384.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 32.0f),
-                  alpha, 1.0f, UnkInline_UV0(D_01EA31B0), UnkInline_UV1(D_01EA31B0), 0);
+    b3host::Seq{UnkInline_UV1(D_01EA3190), UnkInline_UV0(D_01EA3190), D_01EA46B0[1], mgr->field_110, CGtV2d(640.0f, 64.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), field_24[0]}([&](auto&& b3o1_7, auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6), static_cast<decltype(b3o1_7)&&>(b3o1_7), 0); });
+    b3host::Seq{UnkInline_UV1(D_01EA31A0), UnkInline_UV0(D_01EA31A0), D_01EA46B0[1], mgr->field_110, CGtV2d(640.0f, 64.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 416.0f), field_24[3]}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7), 0); });
+    b3host::Seq{UnkInline_UV1(D_004C5210), UnkInline_UV0(D_004C5210), alpha, CGtV2d(640.0f, 32.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 64.0f), field_24[1]}([&](auto&& b3o3_7, auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_003A6E80(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), 1.0f, static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), static_cast<decltype(b3o3_7)&&>(b3o3_7), 0); });
+    b3host::Seq{UnkInline_UV1(D_01EA31B0), UnkInline_UV0(D_01EA31B0), alpha, CGtV2d(640.0f, 32.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 384.0f), field_24[2]}([&](auto&& b3o4_7, auto&& b3o4_6, auto&& b3o4_4, auto&& b3o4_3, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_003A6E80(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), static_cast<decltype(b3o4_3)&&>(b3o4_3), static_cast<decltype(b3o4_4)&&>(b3o4_4), 1.0f, static_cast<decltype(b3o4_6)&&>(b3o4_6), static_cast<decltype(b3o4_7)&&>(b3o4_7), 0); });
 }
 
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031D660(b3host::gp<void> self, float a0) { self.cast<CB3BackgroundComponent>()->PrepareBorders(ps2f(a0)); }
+void b3direct_0031D660(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3BackgroundComponent>()->PrepareBorders(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PrepareBorders__22CB3BackgroundComponentFf[] = {
-    B3_NATIVE_ROW("PrepareBorders__22CB3BackgroundComponentFf", 0x0031D660u, 700u, b3gen_0031D660, nonmatching),
+    B3_NATIVE_ROW_D("PrepareBorders__22CB3BackgroundComponentFf", 0x0031D660u, 700u, b3gen_0031D660, nonmatching, b3direct_0031D660, "GF:V"),
 };

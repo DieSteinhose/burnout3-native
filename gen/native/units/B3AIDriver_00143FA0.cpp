@@ -112,9 +112,10 @@ using namespace b3gen_B3AIDriver_00143FA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00143FA0(b3host::gp<void> self, float a0) { return static_cast<float>(self.cast<b3gen_B3AIDriver_00143FA0::CB3AIDriver>()->CalcCatchupSpeed(ps2f(a0))); }
+float b3direct_00143FA0(const void* self_d, float a0) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3AIDriver_00143FA0::CB3AIDriver>()->CalcCatchupSpeed(ps2f(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIDriver_00143FA0[] = {
-    B3_NATIVE_ROW("CalcCatchupSpeed__11CB3AIDriverFf", 0x00143FA0u, 476u, b3gen_00143FA0, matched),
+    B3_NATIVE_ROW_D("CalcCatchupSpeed__11CB3AIDriverFf", 0x00143FA0u, 476u, b3gen_00143FA0, matched, b3direct_00143FA0, "GF:F"),
 };

@@ -130,8 +130,9 @@ using namespace b3gen_B3Burn_0014E060;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014E060(b3host::gp<void> self) { self.cast<b3gen_B3Burn_0014E060::CB3Burn>()->RemoveSegment(); }
+void b3direct_0014E060(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Burn_0014E060::CB3Burn>()->RemoveSegment(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Burn_0014E060::UnkStruct_E060_3::vfunc_B4() -> decltype(vfunc_B4()) { return b3host::vcall_this<decltype(vfunc_B4())>(this, offsetof(b3gen_B3Burn_0014E060::UnkStruct_E060_3, b3_vptr), 0xB4u); }   // T13 virtual, slot 0xB4
+inline auto b3gen_B3Burn_0014E060::UnkStruct_E060_3::vfunc_B4() -> decltype(vfunc_B4()) { return b3host::vcall_direct<decltype(vfunc_B4()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3Burn_0014E060::UnkStruct_E060_3, b3_vptr), 0xB4u); }   // T13 virtual, slot 0xB4

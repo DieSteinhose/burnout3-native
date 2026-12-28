@@ -35,6 +35,12 @@
 // launchskip1: with OPEN THE LAUNCHER AT START off (Settings::launcher_at_start; the Play page's "Start the game
 // directly next time"), the launcher starts the game at once (START GAME, after a one-second "Starting" screen in which
 // Shift or a controller's Back / Select opens the launcher instead), except as core.h skip_launcher lists.
+#include "../native/online_code.h"   // online: the ONLINE page
+#include "../native/online_link.h"
+#include "../native/player_key.h"   // online M7: the player key
+#include "../native/port_map.h"     // online: the router's ports while hosting
+#include "../native/stun.h"         // online: the internet address for an invite code
+#include "sign.h"   // online M7: the player key
 #include "core.h"
 #include "b3port/fileio.h"   // fsrobust
 #include "draw.h"
@@ -43,12 +49,15 @@
 #include "showroom.h"
 #include "showroom_view.h"
 #include "spawn.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 #include "update.h"       // update1: the update check (the Play page's banner, Settings > Launcher, Credits)
 #include "update_net.h"
 #include "getmods.h"        // getmods: the GET MODS page (the port's mod list, a checked download)
 #include "hdpack.h"         // hdpackdl: the HD Textures page's Download and install
 #include "getmods_testlist.h"   // ... its checks' signed list (a test key)
 #include "notes.h"         // whatsnew: the WHAT'S NEW page (release notes in Markdown)
+#include "records_tab.h"   // records4: STATS > RECORDS (the save's records tables and the records boards, read only)
+#include "../../tools/native/achievement_rules.h"   // records5: the port's achievements (<saves root>/achievements/*.json)
 #include "update_key.h"      // ... the online list's signature: the release key
 #include "oneclick.h"        // 1.1 one-click updates: the signed release's package
 #include "installer.h"       // ... put in place of this one (the previous version kept)
@@ -64,6 +73,7 @@
 #include "b3asset/language.h"   // 1.0.1: LANGUAGE, IMPORT LANGUAGES
 #include "b3asset/xboximport.h"   // xboximport (1.3.0): Import Xbox textures (the HD Textures page)
 #include "b3asset/betaimport.h"   // betaimport: Import prototype cars (the Game Data page; the BETA series)
+#include "b3asset/usprogram.h"   // pcsx2mods: the disc's program (the PCSX2 serial folder first)
 #include "b3asset/hdpack.h"   // showhd1: the showroom's HD packs (the game's list) and its check's test pack
 #include "b3asset/hdcache.h"   // hdcache: the HD texture cache's size and Clear (the HD Textures page)
 #include "b3asset/png.h"
@@ -74,6 +84,7 @@
 #include "b3report/zip.h"   // getmods: the GET MODS check's made-up mods
 #include "b3report/run_logs.h"
 #include "b3report/sysinfo.h"
+#include "b3report/gpu_driver.h"   // olddriver
 #include "b3report/version.h"
 #include "b3settings/page.h"
 #include "b3settings/safemode.h"
@@ -86,6 +97,7 @@
 #include "../native/replay_file.h"
 #include "../native/save_stats.h"
 #include "../native/save_store.h"
+#include "../native/save_zip.h"   // xboxsave: an Xbox save folder zipped
 #include "../../tools/native/extra_series.h"   // customseries: the CUSTOM series' cars folder, read as the game reads it
 #include "carpack.h"   // carpacks: Import car pack
 #include "../b3replay/glyphdraw.h"
@@ -159,13 +171,14 @@ constexpr float kBody = 16, kSmall = 13.5f, kTitle = 27, kSection = 12.5f;
 
 // settingsui: the sidebar's order: Play; set-up (Game Data, Saves); the options (Settings to Mods); the extras (Stats,
 // Showroom, Replays); Credits. A small gap before each group (kGroupStart).
-enum Page { kPlay, kGame, kSaves, kSettings, kPads, kHd, kMusic, kMods, kGetMods, kStats, kShowroom, kReplays, kNews, kCredits, kPageCount };
-const char* const kPageNames[kPageCount] = {"Play", "Game Data", "Saves", "Settings", "Controllers", "HD Textures", "Music", "Mods", "Get Mods", "Stats", "Showroom", "Replays", "What's new", "Credits"};
-constexpr bool kGroupStart[kPageCount] = {false, true, false, true, false, false, false, false, false, true, false, false, true, false};
+enum Page { kPlay, kOnline, kGame, kSaves, kSettings, kPads, kHd, kMusic, kMods, kGetMods, kStats, kShowroom, kReplays, kNews, kCredits, kPageCount };
+const char* const kPageNames[kPageCount] = {"Play", "Online", "Game Data", "Saves", "Settings", "Controllers", "HD Textures", "Music", "Mods", "Get Mods", "Stats", "Showroom", "Replays", "What's new", "Credits"};
+constexpr bool kGroupStart[kPageCount] = {false, false, true, false, true, false, false, false, false, false, true, false, false, true, false};
 constexpr float kGroupGap = 8;
 const char* const kPageSubtitles[kPageCount] = {
     "Start the game, or start it in safe mode with its settings turned down.",
-    "Your Burnout 3 disc (NTSC-U, SLUS-21050): its image, or a folder with its contents.",
+    "Play the game's own online mode with friends: one of you hosts, the others join.",   // online
+    "Your Burnout 3 disc (US, European, Japanese or Korean): its image, or a folder with its contents.",
     "The save files and the one the game uses. The game saves by itself.",
     "The game's own PC settings: the same rows as SETTINGS in the game, saved to the same file.",
     "Connected controllers, live, and the keyboard as the game maps it.",
@@ -197,6 +210,8 @@ struct Widget {
     // them on a group that reads as one list: value widgets side by side (left / right change them, so only up /
     // down can move between them) and a list drawn in columns.
     int up = -1, down = -1;
+    float clip_top = 0;   // launcherfit: a scrolling list's widget: the list's top edge (under it the fixed part; no click above it)
+    float reveal_top = 1e30f;   // launcherfit: brought into view with what is above it from here on (a card's top), else its own top
 };
 
 // 1.1: kSavesFolder   // 1.0.1: kLanguageImage   // iso1: kGameImage; modkit1b: kModArchive
@@ -207,7 +222,8 @@ enum class DialogKind { kHdFolder, kHdInstall /* hdpackdl */, kGameFolder, kExpo
                         kProtoImage,                           // betaimport: the player's June 2004 prototype / demo disc image
                         kProtoFiles, kProtoFolder,            // betaimport: prototype car files (.BGV / .BTV) / a folder of them
                         kCustomCars,                           // customseries: Custom cars' Import from folder
-                        kCarPack };                            // carpacks: Custom cars' Import car pack (a .zip or a folder)
+                        kCarPack,                              // carpacks: Custom cars' Import car pack (a .zip or a folder)
+                        kKeyExport, kKeyImport };              // online M7: the player key to a file / from one
 
 struct Modal {
     std::string title, text;
@@ -275,6 +291,10 @@ struct App {
     fs::path exe_dir, pref, cwd;
     SDL_Texture* icon = nullptr;   // the B3 icon (assets/b3-icon.png beside the launcher): the header and the window icon
     Config cfg;
+    // online3: launcher.ini's online_map as the launcher last read or wrote it (the game's QUICK OPTIONS > ROUTER PORT
+    // writes the same line: a change there is taken, never written over: online_map_sync)
+    bool online_map_seen = true;
+    double online_map_checked = 0;
     b3settings::Settings settings;
     b3settings::Settings settings_base;   // settingsui: the file as last read or written (save_settings writes only the changes)
     std::string settings_note;   // the last save's result
@@ -285,6 +305,22 @@ struct App {
     std::string hd_checked;      // the folder `hd` is of
     unsigned hd_gen = 0;         // showhd1: +1 each time it is scanned again (the showroom indexes its packs again)
     std::string hd_note;
+    std::string online_note;   // online M7: the ONLINE page's last key export / import
+    // online (2026-12-11): an internet invite code being made: STUN, and the router asked (when allowed)
+    struct NetCodeJob {
+        std::mutex m;
+        bool done = false;
+        b3native::stun::Result st;
+        b3native::portmap::Opened opened;
+        std::uint32_t lan = 0;
+    };
+    std::shared_ptr<NetCodeJob> netcode;   // the last one (done: its result shown)
+    std::thread netcode_th;
+    bool netcode_to_game = false;          // a host game started: the game keeps the ports (the launcher does not close them)
+    b3native::online::PlayerKey online_key;   // online M7: the player key as last read (online_key_state 1), none (2), unread (0)
+    int online_key_state = 0;
+    bool online_key_create_tried = false;   // (made once at most per run when it fails: not each frame)
+    bool online_notice_read = false;        // online M7: the game's note (online_notice.txt) read once
     b3asset::hdcache::Usage hd_cache;   // hdcache: the HD texture cache's size (measured at most every 5 s while the page shows)
     std::uint64_t hd_cache_at = 0;      // ... when (SDL_GetTicks; 0: not yet)
     std::string hd_cache_note;          // ... the last Clear's result
@@ -294,6 +330,10 @@ struct App {
     // 1.0.1 LANGUAGE (b3asset/language.h): the languages imported into <pref>/languages (code, name), the last import's result
     std::vector<std::pair<std::string, std::string>> languages;
     std::string language_note;
+    mutable std::map<std::string, std::string> disc_releases;   // eusw: known_disc_release's (cleared by refresh)
+    std::string language_wanted;   // langask: a language picked before it was imported (chosen once an import brings it)
+    bool start_past_job = false;   // R24: START GAME's "Start anyway" past a download or import still running
+    std::map<std::string, bool> code_shown;   // N10: code_allowed_shown's answers, per mod folder
     // 1.3.0 DJ VOICE (b3asset/language.h dj_*): the DJ voices on the last chosen European disc, the import on its own
     // thread (one at a time; Cancel or closing the launcher stops it and keeps nothing), the rows the page shows
     struct DjJob {
@@ -324,6 +364,7 @@ struct App {
     // modkit1: the Mods page (include/b3mod/mods.h): what is installed, and mods.ini's order and switches
     std::vector<b3mod::Mod> mods;
     b3mod::Order mod_order;      // merged with what is installed (new mods at the end, off)
+    bool mod_order_unread = false;   // R41: mods.ini is there but could not be read: the order is not saved over it
     std::string mods_note;
     bool mods_note_bad = false;
     b3native::ExtraScan custom_cars;   // customseries: <user data>/cars/custom as the game will read it (Game Data, Showroom)
@@ -342,6 +383,8 @@ struct App {
     // more than one of those mods has
     b3mod::Selection mod_sel;
     b3mod::Overlay mod_overlay;
+    std::map<std::string, std::vector<std::string>> mod_gameplay;   // gameplay mods: an active mod's reasons (b3mod::gameplay_reasons)
+    std::map<std::string, std::string> mod_stream_bad;   // R52: an active mod's streams the game cannot use (", " between)
     std::vector<b3mod::FileConflict> mod_conflicts;
     // sdk2b: code mods -- what the last start did with each (mods-state.ini) and their settings rows (as the last start
     // saw them, with the values of mod-settings/<id>.ini)
@@ -350,9 +393,20 @@ struct App {
     std::vector<SaveSlot> slots;
     std::string save_note;
     bool save_note_bad = false;
+    b3native::save::AsideInfo aside;   // saves160: the progress kept aside (the Saves page shows it, Remove)
+    // saves160 (P6, review): launcher.ini / pc_settings.ini there but not read at the start: never written over until read
+    bool cfg_unread = false, settings_unread = false;
     // 1.1: the user's folders PCSX2's memory card folders are looked for in (pcsx2_cards.h); set: the screenshot check's
     // stand-ins instead of this computer's
     std::optional<b3native::save::Pcsx2Homes> pcsx2_homes;
+    // xboxsave: Takedawn's own save folders on this computer (save_formats.h takedawn_save_folders) and their profiles,
+    // read only; xbox_homes replaces the user's folders (the screenshot checks)
+    std::optional<b3native::save::XboxSaveHomes> xbox_homes;
+    struct TakedawnFound {
+        fs::path folder;
+        std::vector<b3native::save::XboxProfileFound> profiles;
+    };
+    std::vector<TakedawnFound> takedawn;
     // the STATS page (save_stats.h): every profile in use in the save files, read only
     struct StatsEntry {
         int slot = 1;            // the file (profile-N.sav)
@@ -362,6 +416,14 @@ struct App {
     std::vector<StatsEntry> stats;
     std::vector<std::string> stats_notes;   // files that could not be read
     std::size_t stats_sel = 0;
+    // records4: STATS > RECORDS: each save file's records (its card's tables, its boards), the game's names for them, the
+    // board shown (0 the card's), Racing (0) or Crash (1), the track / junction opened (-1 none)
+    std::vector<b3launcher::records::FileRecords> records;
+    // records5: each profile's achievements file (<saves root>/achievements/<slot>-p<index>.json, read only), by slot * 8 + index
+    std::map<int, b3native::AchProgress> ach;
+    b3native::BoardNames records_names;
+    std::size_t records_board = 0;
+    int records_kind = 0, records_open = -1;
     // the REPLAYS page (src/native/replay_file.h): the replay files in <pref>/replays, read when the page opens
     std::vector<b3native::replay::Entry> replays;
     std::size_t replay_sel = 0;
@@ -375,10 +437,15 @@ struct App {
     bool in_content = false;
     int focus = 0;
     float scroll[kPageCount] = {};
+    // launcherfit: a page with a scrolling list (Ui::list_start): the list's top edge on screen and its first widget, this
+    // frame (-1: the whole page scrolls, as every page did before)
+    float list_top = 0;
+    int list_first = -1;
     bool reveal_focus = true;   // scroll the focused widget into view (keyboard / pad); the wheel turns it off
     bool mouse_on = false;      // the mouse was the last input: hover marks and its description show (keys / pad: the focus only)
     std::size_t settings_tab = 0;      // settingsui: the game's tabs, then LAUNCHER (the last)
     std::size_t pads_tab = 0;          // settingsui: the Controllers page's tabs: 0 TEST, 1 BINDINGS
+    std::size_t page_tab[kPageCount] = {};   // launcherfit: Game Data's, HD Textures' and Stats' tabs (page_tabs)
     SDL_Scancode swallow_repeats = SDL_SCANCODE_UNKNOWN;   // settingsui: the key a rebind took, until it is let go
     std::vector<Widget> widgets, side_widgets;
     std::optional<Modal> modal;
@@ -398,6 +465,7 @@ struct App {
     std::string rumble_note;
     // remap1: the control bindings (controls.ini, src/native/input_bindings.h), edited on the Controllers page
     b3native::input::Controls controls = b3native::input::default_controls();
+    bool controls_unread = false;   // saves160 (L4): controls.ini is there but did not read: never written over
     std::string controls_note;
     std::size_t ctl_player = 0, ctl_device = 0, ctl_view = 0;   // the editor's player, device, keyboard view (driving / menus)
     b3native::input::RebindFlow flow;
@@ -457,6 +525,19 @@ struct App {
         std::string file;                 // B3LAUNCHER_UPDATE_FILE / the checks: the answer read from this file, no request
         bool net = true;                  // false (--screenshot): never a request, whatever is asked
     } upd;
+    // olddriver (b3report/gpu_driver.h): the GPU's description, asked once at the start on a thread of its own (a device made
+    // for a moment, as the bug report's system description does); an NVIDIA driver older than kOldNvidiaFloor gets the
+    // Play page's notice and a sentence under ANTI-ALIASING. B3LAUNCHER_FAKE_GPU=<description> (checks): that one instead
+    struct GpuProbe {
+        std::mutex m;
+        bool done = false;
+        std::string desc;
+    };
+    std::shared_ptr<GpuProbe> gpu_probe;
+    std::thread gpu_th;
+    int old_driver_year = 0;   // the notice's year (0: none)
+    std::string gpu_note_key;   // R53: the probe's description as Config::driver_note_hidden keeps it (its first 200 bytes)
+    b3port::OldDriver old_driver;   // olddriver2: whose (NVIDIA, AMD, Intel) and its driver page
     // 1.1 one-click updates (oneclick.h, installer.h): the latest release fetched, checked and installed on a thread
     struct InstallJob {
         std::mutex m;
@@ -594,6 +675,8 @@ struct App {
         std::string note;                    // the last move in words
         int level = 0;                       // 0 a hint, 1 done, 2 not done
         bool ask = false;                    // the start asked a question (the start without the launcher waits for it)
+        bool request_waits = false;          // the game's PORTABLE MODE request, kept while the update check runs (a move
+                                             // is refused meanwhile): asked once it ends (portable_after_update)
         bool data_writable = true;           // the data folder in use can be written (a write-protected stick: said)
         int widget = -1;                     // the PORTABLE MODE row as last drawn (the screenshot check)
         fs::path lock_root;                  // the save folder whose game.lock the move holds (kLauncherMoveSlot)
@@ -660,6 +743,13 @@ bool on_steam_deck() {
     return false;
 }
 
+std::string say(const App& a, const char* pattern, const std::vector<std::string>& values);   // (langfix: below)
+std::string reason(const App& a, const std::string& why);
+std::string ltr(const App& a, const std::string& s);
+std::string ui_lang(const App& a);   // (R1: below; the words' language, with or without a window)
+extern std::string g_shot_language;
+std::string sentence(const App& a, const std::string& why);
+bool g_keep_notes = false;   // langfix: a note made in the language just chosen stays when render sees it change
 void load_settings(App& a) {
     a.settings = b3settings::Settings{};
     std::string why;
@@ -674,7 +764,7 @@ void load_settings(App& a) {
         a.settings_note = "Steam Deck: started from the MEDIUM preset with VSYNC on (change them in Settings).";
         return;
     }
-    if (b3settings::load_file(utf8_of(file), a.settings, &why) && !why.empty()) a.settings_note = "Read with notes: " + why;
+    if (b3settings::load_file(utf8_of(file), a.settings, &why, &a.settings_unread) && !why.empty()) a.settings_note = say(a, "Read with notes: {}", {reason(a, why)});
     a.settings_base = a.settings;
     if (a.settings.extra_custom_cars < 0 || a.settings.extra_beta_cars < 0) {   // extras: an older install's extra cars, by folder
         const bool custom = !b3native::extra_scan(a.pref / "cars" / "custom", b3native::kCustomSeries).cars.empty();
@@ -693,15 +783,29 @@ void extra_cars_on(App& a, bool custom, bool beta) {
 
 // settingsui: the file read again and only the launcher's own changes written, so that a running game's edits stay
 // (`whole`: every key as the launcher has it, Reset all settings)
+void unread_told(App& a, const fs::path& file);   // (below)
 void save_settings(App& a, bool whole) {
     std::string why;
     const std::string file = utf8_of(settings_file(a.pref));
+    if (a.settings_unread) {   // saves160 (P6): read again first (save_merged then keeps every setting in it, only the
+        // launcher's own changes written over it); still not read: nothing written, said
+        b3settings::Settings disk;
+        bool unread = false;
+        if (!b3settings::load_file(file, disk, nullptr, &unread) && unread) {
+            a.settings_note = say(a, "Cannot save: {} could not be read (not written over)", {file});
+            unread_told(a, settings_file(a.pref));
+            return;
+        }
+        a.settings_unread = false;
+        whole = false;   // (never the whole page's defaults over a file read only now)
+    }
     const bool ok = whole ? b3settings::save_file(file, a.settings, &why) : b3settings::save_merged(file, a.settings_base, a.settings, &why);
     if (ok) {
         a.settings_base = a.settings;
-        a.settings_note = "Saved to " + utf8_of(settings_file(a.pref));
+        a.settings_note = say(a, "Saved to {}", {utf8_of(settings_file(a.pref))});
     } else {
-        a.settings_note = "Cannot save: " + why;
+        a.settings_note = say(a, "Cannot save: {}", {reason(a, why)});
+        if (why.find("could not be read") != std::string::npos) unread_told(a, settings_file(a.pref));   // (saves160 P6)
     }
 }
 
@@ -739,12 +843,38 @@ void load_stats(App& a) {
         if (loaded && loaded->source != b3native::save::ProfileSource::kNone) st = b3native::save::decode_game_save(loaded->dirs, &err);
         else if (loaded) continue;
         if (!st) {
-            a.stats_notes.push_back("File " + std::to_string(s.slot) + ": " + err);
+            a.stats_notes.push_back(say(a, "File {}: {}", {std::to_string(s.slot), reason(a, err)}));
             continue;
         }
         for (b3native::save::ProfileStats& p : *st) a.stats.push_back({s.slot, s.active, std::move(p)});
     }
     if (a.stats_sel >= a.stats.size()) a.stats_sel = 0;
+    // records5: each profile's achievements (a file being written reads as what could be read; the next opening again)
+    a.ach.clear();
+    for (const App::StatsEntry& e : a.stats) {
+        std::ifstream in(root / "achievements" / (std::to_string(e.slot) + "-p" + std::to_string(e.p.index) + ".json"), std::ios::binary);
+        if (!in) continue;
+        a.ach[e.slot * 8 + e.p.index] = b3native::ach_file_parse(std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()));
+    }
+    // records4: the records of each file read (its game save's tables, its boards); a file the game is writing reads as
+    // damaged: a note, and the page's next opening tries again
+    a.records.clear();
+    a.records_names = b3launcher::records::read_names(root);
+    for (const SaveSlot& s : a.slots) {
+        if (!s.sav && !s.legacy) continue;
+        b3launcher::records::FileRecords f;
+        f.slot = s.slot;
+        std::string err;
+        const auto loaded = b3native::save::load_profile(root, s.slot, &err);
+        if (loaded && loaded->source != b3native::save::ProfileSource::kNone) {
+            if (const auto bytes = b3native::save::game_save_bytes(loaded->dirs, &err)) f.card = b3launcher::records::card_tables(bytes->data(), bytes->size());
+        }
+        if (f.card.empty())
+            f.notes.push_back(err.empty() ? say(a, "The records of file {} could not be read: try again.", {std::to_string(s.slot)})
+                                          : say(a, "The records of file {} could not be read ({}): try again.", {std::to_string(s.slot), reason(a, err)}));
+        b3launcher::records::read_boards(root, f);
+        a.records.push_back(std::move(f));
+    }
 }
 
 // modkit1: the installed mods and their order (mods.ini merged with the folder: a mod removed drops out, a new one
@@ -757,6 +887,7 @@ void update_mod_set(App& a) {
     // patches3: the mods' patches are applied to the game folder's files as the game will (a patch that does not fit
     // this disc: the card says so), so the art below shows them too; without a game folder they are listed only
     b3mod::PatchEnv penv;
+    std::function<bool(const std::string&)> disc_lacks;
     if (a.game.ok) {
         const fs::path root = a.game_dir;
         penv.cache = b3mod::patch_cache(b3mod::mods_folder(a.pref));
@@ -764,10 +895,32 @@ void update_mod_set(App& a) {
             const fs::path p = b3asset::disc::resolve_ci(root, key);
             return !p.empty() && b3asset::disc::read_file(p, out);
         };
+        disc_lacks = [root](const std::string& key) {   // (the game folder answered, and has no such file)
+            bool error = false;
+            return b3asset::disc::resolve_ci(root, key, &error).empty() && !error;
+        };
     }
     a.mod_overlay = b3mod::Overlay::build(a.mod_sel.mods, false, a.game.ok ? &penv : nullptr);
     a.mod_sel.errors.insert(a.mod_sel.errors.end(), a.mod_overlay.errors().begin(), a.mod_overlay.errors().end());
     a.mod_conflicts = b3mod::conflicts(a.mod_overlay);
+    // gameplay mods (tools/native/mods_apart.h): which of the set keep their races' records apart, and why (a car file is
+    // compared with the game folder's car; without a game folder it cannot be, and counts as changing gameplay)
+    a.mod_gameplay.clear();
+    for (const b3mod::ActiveMod& m : a.mod_overlay.mods())
+        if (std::vector<std::string> why = b3mod::gameplay_reasons(m, penv.read_disc, disc_lacks); !why.empty()) a.mod_gameplay[m.id] = std::move(why);
+    // a mod's file for a stream the game opens first, damaged (the game would stop when it plays it)
+    a.mod_stream_bad.clear();
+    for (const auto& [file, why] : stream_mod_problems(a.game_dir, [&a](const std::string& key) {
+             const b3mod::OverlayFile* f = a.mod_overlay.find(key);
+             return f && !f->host.empty() ? f->host : fs::path();
+         })) {
+        (void)why;
+        const b3mod::ActiveMod* who = nullptr;
+        a.mod_overlay.find(file, &who);
+        if (!who) continue;
+        std::string& to = a.mod_stream_bad[who->id];
+        to += (to.empty() ? "" : ", ") + file;
+    }
 }
 
 fs::path custom_cars_folder(const App& a) { return a.pref / "cars" / "custom"; }   // customseries (extra_cars.h custom_dir)
@@ -783,7 +936,12 @@ void refresh_mods(App& a) {
     std::unique_lock<std::mutex> busy(g_mods_install, std::try_to_lock);
     if (!busy.owns_lock()) return;   // an install under way: read again when it is done (poll_getmod)
     a.mods = b3mod::discover(b3mod::mods_folder(a.pref));
+    a.code_shown.clear();   // (N10)
     b3mod::Order saved;
+    {
+        std::string text;   // (R41: there but unreadable now: not saved over until it reads again)
+        a.mod_order_unread = b3io::read_text(b3mod::order_file(a.pref), text) == b3io::ReadText::kFailed;
+    }
     b3mod::load_order(b3mod::order_file(a.pref), saved);
     a.mod_order = b3mod::merged_order(saved, a.mods);
     update_mod_set(a);
@@ -806,7 +964,11 @@ fs::path code_library(const b3mod::Mod& m) {
     return m.manifest.code.present && !rel.empty() ? m.dir / b3mod::path_from_utf8(rel) : fs::path();
 }
 // the SHA-256 over every file the mod's code runs from (all its libraries; b3mod::trust_files), as the game checks it
-std::string code_digest(const b3mod::Mod& m) { return b3mod::trust_digest(m.dir, m.manifest.code, m.manifest.script); }
+std::size_t g_code_digests = 0;   // (the checks: how often a mod's code was hashed)
+std::string code_digest(const b3mod::Mod& m) {
+    ++g_code_digests;
+    return b3mod::trust_digest(m.dir, m.manifest.code, m.manifest.script);
+}
 bool code_allowed(const App& a, const b3mod::Mod& m) {
     if (!b3mod::needs_trust(m.manifest.code, m.manifest.script)) return true;
     if (m.manifest.code.present) {   // no library for this system, or it is missing: it cannot run (nothing to ask)
@@ -816,17 +978,35 @@ bool code_allowed(const App& a, const b3mod::Mod& m) {
     }
     return b3mod::trusted(a.pref, m.manifest.id, code_digest(m));
 }
+// N10: code_allowed for drawing the Mods page, kept per mod: hashing a code mod is reading every library of it whole, and
+// the page is drawn every frame. Made again when the mods are read again (refresh_mods) and when a permission is given;
+// the question and the start take the fresh one (code_allowed).
+bool code_allowed_shown(App& a, const b3mod::Mod& m) {
+    const std::string key = utf8_of(m.dir);
+    if (const auto it = a.code_shown.find(key); it != a.code_shown.end()) return it->second;
+    return a.code_shown[key] = code_allowed(a, m);
+}
 const b3mod::ModState* code_state(const App& a, const std::string& id) {
     for (const b3mod::ModState& s : a.mod_state)
         if (s.id == id) return &s;
     return nullptr;
 }
 
+// R41 / read2 [9]: the mods' order written to mods.ini -- never over one that could not be read (refresh_mods: the order
+// it made from nothing would turn every mod off); false and `why` then
+bool save_mod_order(App& a, std::string* why) {
+    if (a.mod_order_unread) {
+        *why = b3settings::fill("cannot read {}", {b3io::u8string(b3mod::order_file(a.pref))});
+        return false;
+    }
+    return b3mod::save_order(b3mod::order_file(a.pref), a.mod_order, why);
+}
+
 void save_mods(App& a, const std::string& what) {
     std::string why;
     a.mods_note_bad = false;
-    if (b3mod::save_order(b3mod::order_file(a.pref), a.mod_order, &why)) a.mods_note = what + " Used from the next start.";
-    else { a.mods_note = "Cannot save the mods' order: " + why; a.mods_note_bad = true; }
+    if (save_mod_order(a, &why)) a.mods_note = what + " " + ltr(a, "Used from the next start.");
+    else { a.mods_note = say(a, "Cannot save the mods' order: {}", {reason(a, why)}); a.mods_note_bad = true; }
     update_mod_set(a);
     load_look(a);   // a mod may change the art the launcher shows (DATA/GLOBAL.TXD, DATA/FRONTEND.TXD)
 }
@@ -862,19 +1042,19 @@ void add_mod(App& a, const fs::path& archive, bool replace, const std::string& f
         const std::string name = pack_name(archive);
         Modal m;
         m.title = "Install as a file-replacement mod?";
-        m.text = a.text->translated("This pack has no mod.ini.") + " " +
-                 b3settings::translate_format("Install it as a file-replacement mod named {}?", name, a.text->language()) + " " +
-                 a.text->translated("Its files replace the game's files of the same names; it has no code, so nothing in it runs.") + " " +
-                 a.text->translated("A mod.ini is written for it, and it starts off.");
+        m.text = verbatim(ltr(a, "This pack has no mod.ini.") + " " +   // (langfix: translated here, shown as it is)
+                          b3settings::translate_format("Install it as a file-replacement mod named {}?", name, ui_lang(a)) + " " +
+                          ltr(a, "Its files replace the game's files of the same names; it has no code, so nothing in it runs.") + " " +
+                          ltr(a, "A mod.ini is written for it, and it starts off."));
         m.buttons = {{"Install", [&a, archive, name]() { add_mod(a, archive, false, name); }, true}, {"Cancel", nullptr}};
         a.modal = m;
         return;
     }
     if (!r.ok && r.exists && !replace) {
         Modal m;
-        m.title = "Replace " + r.id + "?";
-        m.text = r.errors.front() + ". Replace it with version " + r.version + " from " + utf8_of(archive.filename()) +
-                 "? Its folder is replaced; its place in the list and its on / off switch stay.";
+        m.title = say(a, "Replace {}?", {r.id});
+        m.text = say(a, "{}. Replace it with version {} from {}? Its folder is replaced; its place in the list and its on / off switch stay.",
+                     {reason(a, r.errors.front()), r.version, utf8_of(archive.filename())});
         m.buttons = {{"Replace", [&a, archive]() { add_mod(a, archive, true); }, true}, {"Cancel", nullptr}};
         a.modal = m;
         return;
@@ -883,22 +1063,24 @@ void add_mod(App& a, const fs::path& archive, bool replace, const std::string& f
     if (!r.ok) {
         std::string why;
         for (std::size_t k = 0; k < r.errors.size() && k < 6; ++k) why += (k ? "\n" : "") + r.errors[k];
-        if (r.errors.size() > 6) why += "\n... and " + std::to_string(r.errors.size() - 6) + " more";
-        a.mods_note = "Not added (" + utf8_of(archive.filename()) + "): " + r.errors.front();
+        if (r.errors.size() > 6) why += "\n" + say(a, "... and {} more", {std::to_string(r.errors.size() - 6)});
+        a.mods_note = say(a, "Not added ({}): {}", {utf8_of(archive.filename()), reason(a, r.errors.front())});
         a.mods_note_bad = true;
         if (r.errors.front().find("no mod.ini") != std::string::npos) {   // item 11: what a mod.ini is, where it is told
             message(a, "Not a mod",
-                    b3settings::translate_format("{} was not installed; nothing was written.", utf8_of(archive.filename()), a.text->language()) + " " +
-                        a.text->translated("It has no mod.ini, and no folders of the game's own (DATA, PVEH, TRACKS, SOUND, OVID) to install as replacement files.") + " " +
-                        a.text->translated("A mod.ini is the small text file at the top of a mod that names it: its id, name and version.") + " " +
-                        a.text->translated("How to make one: docs/modding in the port's source."));
+                    b3settings::translate_format("{} was not installed; nothing was written.", utf8_of(archive.filename()), ui_lang(a)) + " " +
+                        ltr(a, "It has no mod.ini, and no folders of the game's own (DATA, PVEH, TRACKS, SOUND, OVID) to install as replacement files.") + " " +
+                        ltr(a, "A mod.ini is the small text file at the top of a mod that names it: its id, name and version.") + " " +
+                        ltr(a, "How to make one: docs/modding in the port's source."));
             return;
         }
-        message(a, "Mod not added", utf8_of(archive.filename()) + " was not installed; nothing was written.\n" + why);
+        message(a, "Mod not added", say(a, "{} was not installed; nothing was written.", {utf8_of(archive.filename())}) + "\n" + why);
         return;
     }
-    a.mods_note = std::string(r.replaced ? "Replaced " : "Added ") + r.name + " (" + r.id + " " + r.version + ", " + std::to_string(r.files) +
-                  (r.files == 1 ? " file" : " files") + ")." + (r.replaced ? "" : " It is off: turn it on to use it.");
+    // (langfix: one pattern for each case, the mod's own values put in)
+    const std::vector<std::string> v = {r.name, r.id + " " + r.version, std::to_string(r.files)};
+    a.mods_note = r.replaced ? say(a, r.files == 1 ? "Replaced {} ({}, {} file)." : "Replaced {} ({}, {} files).", v)
+                             : say(a, r.files == 1 ? "Added {} ({}, {} file)." : "Added {} ({}, {} files).", v) + " " + ltr(a, "It is off: turn it on to use it.");
     a.mods_note_bad = false;
     load_look(a);
 }
@@ -914,9 +1096,25 @@ void dj_disc_chosen(App& a, const fs::path& disc);   // 1.3.0
 void refresh_xbox(App& a);        // xboximport (the HD Textures page)
 void refresh_beta(App& a);        // betaimport (the Game Data page)
 
+void refresh_takedawn(App& a);   // xboxsave
+std::string game_release_of(const fs::path& dir);   // (below)
 void refresh(App& a) {
+    a.disc_releases.clear();   // eusw
     a.game = check_game_folder(a.game_dir);
-    a.slots = list_save_slots(saves_root(a));
+    {   // saves160 (P3): a file whose progress was left aside (a crash, a restore cut short) gets it back -- not while a game
+        // plays from the folder (it holds the progress it would write)
+        const fs::path root = saves_root(a);
+        if (b3native::save::folder_lock_holder(root).empty())
+            for (int n = 1; n <= kSaveSlots; ++n) {
+                std::string note;
+                if (const fs::path back = b3native::save::recover_progress(root, n, &note); !back.empty())
+                    std::printf("[b3launcher] saves: file %d's progress brought back from %s%s\n", n, utf8_of(back).c_str(),
+                                note.empty() ? "" : (" (" + note + ")").c_str());
+            }
+        a.aside = b3native::save::aside_info(root);   // (the Saves page shows what is kept aside)
+    }
+    // langfix: and the copies made at the game's end (review: only this save folder's and disc's, or of no known origin)
+    a.slots = list_save_slots(saves_root(a), b3native::save::exit_copies_dir(a.pref), game_release_of(a.game_dir));
     load_stats(a);
     std::error_code ec;
     a.have_run = fs::exists(run_state_file(a.pref), ec);
@@ -925,31 +1123,133 @@ void refresh(App& a) {
     refresh_music(a);
     refresh_languages(a);   // 1.0.1
     refresh_xbox(a);        // xboximport
+    refresh_takedawn(a);    // xboxsave
     refresh_beta(a);        // betaimport
     refresh_mods(a);
 }
 
+bool save_cfg(App& a, std::string* note = nullptr, std::string* why_out = nullptr);   // (below)
 void set_game_dir(App& a, const fs::path& p, bool remember) {
     a.game_dir = p;
     a.game = check_game_folder(p);
     if (!a.game.ok && !a.game.suggestion.empty()) {
-        a.game_note = "Using " + utf8_of(a.game.suggestion) + " (the game's files are in it).";
+        a.game_note = say(a, "Using {} (the game's files are in it).", {utf8_of(a.game.suggestion)});
         a.game_dir = a.game.suggestion;
         a.game = check_game_folder(a.game_dir);
     }
     if (remember) {
         a.cfg.game_dir = utf8_of(a.game_dir);
         std::string why;
-        if (!save_config(config_file(a.pref), a.cfg, &why)) a.game_note = "Cannot remember the folder: " + why;
+        if (!save_cfg(a, nullptr, &why)) a.game_note = say(a, "Cannot remember the folder: {}", {reason(a, why)});
     }
 }
 
+// eusw (1.6.0): the player's European disc. A disc recorded by IMPORT LANGUAGES (Config::language_disc) while the game
+// played from the US disc becomes the game disc once, said on the Play page (Change: the disc picker; the US disc's
+// path kept for its replays); never after a disc chosen by hand, never when the recorded one is gone or is not a
+// program the port runs. An import from before 1.6 recorded no disc: the Play page says once that the European disc
+// can be chosen now (core.h decide_disc_switch)
+std::string game_release_of(const fs::path& dir) {
+    return dir.empty() ? std::string() : b3asset::usprogram::release_of(b3asset::usprogram::program_on(dir));
+}
+bool european_languages_imported(const fs::path& pref) {
+    for (const char* code : {"EN", "FR", "GE", "IT", "SP", "DU", "SW"})
+        if (!b3asset::language::file(b3asset::language::imported_root(pref), code, false).empty()) return true;
+    return false;
+}
+void apply_disc_switch(App& a) {
+    const std::string rel = game_release_of(a.game_dir);
+    bool disc_ok = false, language_ok = false;
+    if (!a.cfg.language_disc.empty()) {
+        const fs::path d = b3io::u8path(a.cfg.language_disc);
+        const GameCheck g = check_game_folder(d);
+        disc_ok = g.ok && g.warning.empty() && game_release_of(d) == "EU";
+        // the player's LANGUAGE (none: English) on that disc, or imported (the game plays an imported one from any disc)
+        std::string want = b3asset::language::normalise(a.settings.language);
+        if (want.empty() || want == "US") want = "EN";
+        if (disc_ok)
+            for (const auto& l : b3asset::language::on_disc(d))
+                if (l.code == want && l.supported) language_ok = true;
+        if (!language_ok && !b3asset::language::file(b3asset::language::imported_root(a.pref), want, false).empty()) language_ok = true;
+    }
+    switch (decide_disc_switch(a.cfg, rel, disc_ok, european_languages_imported(a.pref), language_ok)) {
+    case DiscSwitch::kSwitch: {
+        a.cfg.us_disc = utf8_of(a.game_dir);
+        a.cfg.language_disc_switch = 2;
+        a.cfg.disc_note = 1;
+        set_game_dir(a, b3io::u8path(a.cfg.language_disc), true);   // (writes launcher.ini)
+        if (a.ren) load_look(a);   // (at the start the window's look is loaded later, from the disc set here)
+        refresh_languages(a);
+        break;
+    }
+    case DiscSwitch::kNoteImported:
+        a.cfg.disc_note = 2;
+        if (a.cfg.language_disc_switch == 1) a.cfg.language_disc_switch = 2;   // (a recorded disc not moved to: settled)
+        save_cfg(a);
+        break;
+    case DiscSwitch::kNone: break;
+    }
+}
+std::string known_disc_release(const App& a, const std::string& dir);   // (below, with the replays)
+// a disc chosen by hand: the switch is settled and the old importer's note gone
+void disc_chosen_by_hand(App& a) {
+    if (a.cfg.language_disc_switch == 1) a.cfg.language_disc_switch = 2;
+    if (a.cfg.disc_note == 1 || a.cfg.disc_note == 2) a.cfg.disc_note = 3;
+}
+// discfix (D6): the remembered disc -- one the game moved to from the US disc (eusw: Config::us_disc kept) -- is gone (its
+// drive or image file), while that US disc is there: the Game Data page offers it back (a button; never switched alone)
+bool us_disc_offer(const App& a) {
+    return !a.game.ok && !a.cfg.us_disc.empty() && !a.cfg.game_dir.empty() && a.cfg.game_dir != a.cfg.us_disc &&
+           utf8_of(a.game_dir) == a.cfg.game_dir && known_disc_release(a, a.cfg.us_disc) == "US";   // (cached)
+}
+void back_to_us_disc(App& a) {
+    a.cfg.disc_note = 3;
+    a.game_note.clear();
+    set_game_dir(a, b3io::u8path(a.cfg.us_disc), true);   // (writes launcher.ini)
+    load_look(a);
+    refresh_languages(a);
+}
+
 // settingsui: launcher.ini written, and a failure said (in the log, and in `note` where the change was made)
-bool save_cfg(App& a, std::string* note = nullptr) {
+// online3: launcher.ini's online_map changed by the game (its QUICK OPTIONS > ROUTER PORT) since the launcher last read or
+// wrote it: taken (so no save of the launcher's puts the old value back)
+// (`online_map_seen`: the file's value as last read or written here; a change of the launcher's own since is kept)
+void online_map_sync(App& a) {
+    Config disk;
+    if (!load_config(config_file(a.pref), disk) || disk.online_map == a.online_map_seen) return;
+    a.cfg.online_map = a.online_map_seen = disk.online_map;
+}
+
+// saves160 (L6): THE way launcher.ini is written (every write of a.cfg): the game's ROUTER PORT change taken first
+// (online_map_sync), so no write puts the old value back; `why_out` (if given): the reason alone
+bool save_cfg(App& a, std::string* note, std::string* why_out) {
     std::string why;
-    if (save_config(config_file(a.pref), a.cfg, &why)) return true;
+    if (a.cfg_unread) {   // saves160 (P6): read again first; read now: the file's choices taken (this change to make again)
+        Config disk;
+        bool unread = false;
+        if (!load_config(config_file(a.pref), disk, &unread) && unread) {
+            why = b3settings::fill("{} could not be read (not written over)", {utf8_of(config_file(a.pref))});
+            std::fprintf(stderr, "b3launcher: launcher.ini not saved: %s\n", why.c_str());
+            if (note) *note = say(a, "Not saved: {}", {reason(a, why)});
+            if (why_out) *why_out = why;
+            unread_told(a, config_file(a.pref));
+            return false;
+        }
+        a.cfg_unread = false;
+        if (!unread && fs::exists(config_file(a.pref))) {
+            a.cfg = disk;
+            a.online_map_seen = a.cfg.online_map;
+            why = "launcher.ini could be read again: its choices are back; make the last change again";
+            if (note) *note = say(a, "Not saved: {}", {reason(a, why)});
+            if (why_out) *why_out = why;
+            return false;
+        }
+    }
+    online_map_sync(a);
+    if (save_config(config_file(a.pref), a.cfg, &why)) { a.online_map_seen = a.cfg.online_map; return true; }
     std::fprintf(stderr, "b3launcher: launcher.ini not saved: %s\n", why.c_str());
-    if (note) *note = "Not saved: " + why;
+    if (note) *note = say(a, "Not saved: {}", {reason(a, why)});
+    if (why_out) *why_out = why;
     return false;
 }
 
@@ -1026,7 +1326,7 @@ void start_install(App& a) {
     if (update::this_platform() != update::Platform::kMac) {
         const char* appimage = SDL_getenv("APPIMAGE");
         if (const std::string why = installer::install_blocker(a.exe_dir, appimage && *appimage, in_flatpak()); !why.empty()) {
-            a.inst.note = "Update not installed: " + why + ".";
+            a.inst.note = say(a, "Update not installed: {}.", {reason(a, why)});
             return;
         }
     }
@@ -1050,7 +1350,7 @@ void start_install(App& a) {
         update::Release rel;
         std::string why;
         if (!latest.ok || latest.status != 200 || !update::parse_release(latest.body, rel, &why))
-            return finish(false, "could not read the latest release" + (latest.ok ? std::string() : " (" + latest.error + ")"));
+            return finish(false, latest.ok ? std::string("could not read the latest release") : b3settings::fill("could not read the latest release ({})", {latest.error}));
         if (!update::is_newer(rel.tag, b3port::version()) || !update::is_newer(rel.tag, installed))
             return finish(false, "this is already the latest version");
         {
@@ -1107,6 +1407,11 @@ int install_step(const App& a) {
 // ---- getmods: the GET MODS page's list and downloads (getmods.h) ----
 
 std::string ltrf(const App& a, const std::string& pattern, const std::string& arg);
+std::string ltrv(const App& a, const std::string& pattern, const std::vector<std::string>& args);   // (langfix: below)
+std::string say(const App& a, const char* pattern, const std::vector<std::string>& values);   // (langfix: below)
+std::string ltr(const App& a, const std::string& s);
+std::string reason(const App& a, const std::string& why);
+std::string utf8_upper(std::string_view s);   // (langfix: below)
 
 // One GET for the list or a download: the checks' canned server, else GitHub (update_net.h, redirects left to
 // getmods::get_checked, which checks each address's host first); a --screenshot run never makes a request
@@ -1228,7 +1533,7 @@ bool poll_catalogue(App& a) {
     std::string why;
     if (!r.ok) why = r.error.empty() ? "no answer" : r.error;
     else if (r.status != 200) why = "HTTP " + std::to_string(r.status);
-    else if (!sig.ok && !sig.error.empty()) why = "its signature could not be read: " + sig.error;
+    else if (!sig.ok && !sig.error.empty()) why = b3settings::fill("its signature could not be read: {}", {sig.error});
     else if (!getmods::verify_catalogue(r.body, sig.ok && sig.status == 200 ? sig.body : std::string(), a.gm.key, &why)) {}   // review: signed or not used
     else if (!getmods::parse_catalogue(r.body, c, &why)) {}
     else if (getmods::Catalogue shipped; read_shipped_catalogue(a, shipped) && !(why = getmods::older_than_shipped(c, shipped)).empty()) {}   // review: no rollback
@@ -1291,9 +1596,9 @@ void ask_getmod(App& a, const getmods::Entry& e, bool replace) {
     if (e.kind != getmods::Kind::kCode) return start_getmod(a, e, replace);
     Modal m;
     m.title = "Install a mod that contains code?";
-    m.text = b3settings::translate_format("{} runs its own code on your PC.", e.name + " " + e.version, a.text->language()) + " " +
-             a.text->translated("The download is checked against the port's mod list (its SHA-256) before it is unpacked.") + " " +
-             a.text->translated("It is installed off; when you turn it on, you are asked once more whether to allow its code.");
+    m.text = verbatim(b3settings::translate_format("{} runs its own code on your PC.", e.name + " " + e.version, ui_lang(a)) + " " +   // (langfix: as shown)
+                      ltr(a, "The download is checked against the port's mod list (its SHA-256) before it is unpacked.") + " " +
+                      ltr(a, "It is installed off; when you turn it on, you are asked once more whether to allow its code."));
     m.buttons = {{replace ? "Update" : "Install", [&a, e, replace]() { start_getmod(a, e, replace); }, true}, {"Cancel", nullptr}};
     a.modal = m;
 }
@@ -1328,11 +1633,16 @@ bool poll_getmod(App& a) {
         return true;
     }
     auto refused = [&](const std::string& why) {
-        a.mods_note = verbatim(ltrf(a, "Not installed: {}", name) + " (" + why + ")");
+        const std::string r = b3settings::translate_reason(why, ui_lang(a));   // (langfix: the reason in the language shown too)
+        a.mods_note = verbatim(ltrf(a, "Not installed: {}", name) + " (" + r + ")");
         a.mods_note_bad = true;
-        std::string w = why;   // (a sentence of its own in the message)
-        if (!w.empty() && w[0] >= 'a' && w[0] <= 'z') w[0] = char(w[0] - 'a' + 'A');
-        message(a, "Mod not installed", b3settings::translate_format("{} was not installed; nothing was written.", name, a.text->language()) + "\n" + w + ".");
+        std::string w = r;   // (a sentence of its own in the message: its first letter a capital)
+        if (!w.empty()) {
+            const unsigned char lead = static_cast<unsigned char>(w[0]);
+            const std::size_t n = std::min(w.size(), std::size_t(lead < 0x80 ? 1 : lead < 0xE0 ? 2 : lead < 0xF0 ? 3 : 4));
+            w = utf8_upper(w.substr(0, n)) + w.substr(n);
+        }
+        message(a, "Mod not installed", verbatim(b3settings::translate_format("{} was not installed; nothing was written.", name, ui_lang(a)) + "\n" + w + "."));
         std::printf("b3launcher: GET MODS: %s %s not installed: %s\n", e.id.c_str(), e.version.c_str(), why.c_str());
     };
     if (!f.ok) {
@@ -1349,7 +1659,7 @@ bool poll_getmod(App& a) {
     std::printf("b3launcher: GET MODS: %s %s installed (%zu files, SHA-256 %s)\n", e.id.c_str(), e.version.c_str(), r.files,
                 e.for_system(b3mod::host_system()) ? e.for_system(b3mod::host_system())->sha256.c_str() : "-");
     a.mods_note = verbatim(ltrf(a, r.replaced ? "Updated {}." : "Installed {}.", name) +
-                           (r.replaced ? std::string() : " " + a.text->translated("It is off: turn it on on the Mods page.")));
+                           (r.replaced ? std::string() : " " + ltr(a, "It is off: turn it on on the Mods page.")));
     a.mods_note_bad = false;
     load_look(a);
     return true;
@@ -1400,22 +1710,22 @@ bool poll_install(App& a) {
     if (a.inst.th.joinable()) a.inst.th.join();
     a.inst.job.reset();
     if (!ok) {
-        a.inst.note = why == "cancelled" ? std::string("Update cancelled.") : "Update not installed: " + why + ".";
+        a.inst.note = why == "cancelled" ? ltr(a, "Update cancelled.") : say(a, "Update not installed: {}.", {reason(a, why)});
         return true;
     }
     a.inst.tag = tag;
     if (!package.empty()) {   // macOS: the checked disk image, opened; the player drags the app as on the first install
         if (SDL_OpenURL(file_url(package).c_str()))
-            a.inst.note = "The update " + tag + " is downloaded and checked: its disk image is open. Quit, then drag the app to Applications.";
+            a.inst.note = say(a, "The update {} is downloaded and checked: its disk image is open. Quit, then drag the app to Applications.", {tag});
         else {
             std::fprintf(stderr, "b3launcher: the update's disk image did not open: %s\n", SDL_GetError());
-            a.inst.note = "The update " + tag + " is downloaded and checked, but its disk image did not open. Open it yourself (" + utf8_of(package) +
-                          "), then quit and drag the app to Applications.";
+            a.inst.note = say(a, "The update {} is downloaded and checked, but its disk image did not open. Open it yourself ({}), then quit and drag the app to Applications.",
+                              {tag, utf8_of(package)});
         }
         return true;
     }
     a.inst.installed = true;
-    a.inst.note = "Update " + tag + " installed. Restart the launcher to use it (your saves and settings stay as they are).";
+    a.inst.note = say(a, "Update {} installed. Restart the launcher to use it (your saves and settings stay as they are).", {tag});
     return true;
 }
 
@@ -1426,7 +1736,7 @@ void restart_launcher(App& a) {
         release(*c);
         a.quit = true;
     } else {
-        a.inst.note = "Could not restart the launcher (" + err + "): close it and start it again.";
+        a.inst.note = say(a, "Could not restart the launcher ({}): close it and start it again.", {err});
     }
 }
 
@@ -1437,19 +1747,13 @@ fs::path xbox_folder(const App& a) { return a.pref / xi::kFolderName; }
 void refresh_xbox(App& a) { a.xbox.status = xi::read_status(xbox_folder(a)); }
 bool xbox_running(const App& a) { return a.xbox.job != nullptr; }
 
-// An importer's message as a sentence of its own (the page's language has it)
-std::string xbox_sentence(std::string s) {
-    if (!s.empty() && s[0] >= 'a' && s[0] <= 'z') s[0] = char(s[0] - 'a' + 'A');
-    return s + ".";
-}
-
 // The import of `image` into <pref>/xbox-textures from the game's own files, on its thread
 void start_xbox_import(App& a, const fs::path& image) {
     if (a.xbox.job) return;
     a.xbox.level = 2;
     const std::uint64_t avail = xi::free_bytes(a.pref);
     if (avail && avail < xi::kNeedBytes) {   // (the importer checks too: the message at once, before the thread)
-        a.xbox.note = "The import failed. " + xbox_sentence("not enough free space (about " + std::to_string(xi::kNeedBytes >> 20) + " MB needed)");
+        a.xbox.note = ltr(a, "The import failed.") + " " + say(a, "Not enough free space (about {} MB needed).", {std::to_string(xi::kNeedBytes >> 20)});
         return;
     }
     auto job = std::make_shared<App::XboxJob>();
@@ -1491,8 +1795,8 @@ bool poll_xbox(App& a) {
         m.title = "Importing Xbox textures";
         m.text = std::string(p.stage ? "Building the textures: {}." : "Reading the game's files: {}.");
         m.text.replace(m.text.find("{}"), 2, std::to_string(p.done) + " / " + std::to_string(p.total));
-        m.text += " Textures written: " + std::to_string(p.written) + ".";
-        if (a.xbox.job->cancel) m.text += " Cancelling...";
+        m.text += " " + say(a, "Textures written: {}.", {std::to_string(p.written)});
+        if (a.xbox.job->cancel) m.text += " " + ltr(a, "Cancelling...");
         m.progress = p.total ? 0.5f * float(p.stage) + 0.5f * float(p.done) / float(p.total) : 0.0f;
         m.buttons = {{"Cancel", [&a]() { if (a.xbox.job) a.xbox.job->cancel = true; }}};
         a.modal = m;
@@ -1508,8 +1812,8 @@ bool poll_xbox(App& a) {
         a.settings.xbox_textures = true;   // a finished import turns XBOX TEXTURES on
         save_settings(a);
         a.xbox.level = 1;
-        a.xbox.note = std::to_string(r.written) + " textures imported. Used from the next start. "
-                      "It is a small improvement: some building fronts, signs and car paint are somewhat sharper.";
+        a.xbox.note = say(a, "{} textures imported. Used from the next start. "
+                             "It is a small improvement: some building fronts, signs and car paint are somewhat sharper.", {std::to_string(r.written)});
         std::printf("b3launcher: Xbox textures imported: %zu written (%zu car paints), %.1f MB, %.1f s\n", r.written, r.cars,
                     double(r.bytes) / 1048576.0, r.seconds);
     } else if (r.cancelled) {
@@ -1517,7 +1821,7 @@ bool poll_xbox(App& a) {
         a.xbox.note = "Import cancelled: nothing was changed.";
     } else {
         a.xbox.level = 2;
-        a.xbox.note = "The import failed. " + xbox_sentence(r.error);
+        a.xbox.note = ltr(a, "The import failed.") + " " + sentence(a, r.error);
     }
     return true;
 }
@@ -1660,9 +1964,7 @@ bool poll_hdpack(App& a) {
                             : std::string("Cancelled: nothing was installed.");
     } else {
         a.hdp.level = 2;
-        std::string why = r.why;
-        if (!why.empty() && why[0] >= 'a' && why[0] <= 'z') why[0] = char(why[0] - 'a' + 'A');
-        a.hdp.note = verbatim(ltr(a, "The HD pack was not installed.") + " " + why + "." +
+        a.hdp.note = verbatim(ltr(a, "The HD pack was not installed.") + " " + sentence(a, r.why) +   // (langfix: the reason translated too)
                               (r.kept ? " " + ltrf(a, "{} MB kept: the next download continues from there.", mb_of(r.kept)) : std::string()));
         std::printf("b3launcher: HD pack not installed: %s\n", r.why.c_str());
     }
@@ -1778,7 +2080,7 @@ void ask_beta_donor(App& a);
 void ask_beta_slot(App& a, const std::string& cls) {
     Modal m;
     m.title = "Which car is it?";
-    m.text = utf8_of(a.beta.pending.front().filename()) + ": the game car whose engine sound and handling it takes (" + cls + ").";
+    m.text = say(a, "{}: the game car whose engine sound and handling it takes ({}).", {utf8_of(a.beta.pending.front().filename()), ltr(a, cls)});
     for (const std::string& d : bi::donor_choices(a.game_dir, cls))
         m.buttons.push_back({d.substr(d.find('/') + 1), [&a, d]() {
                                  a.beta.chosen.push_back({a.beta.pending.front(), d});
@@ -1797,8 +2099,8 @@ void ask_beta_donor(App& a) {
     }
     Modal m;
     m.title = "Which car is it?";
-    m.text = utf8_of(a.beta.pending.front().filename()) + " is a prototype car file whose name does not say which car it is. Choose its "
-             "class, then the game car whose engine sound and handling it takes.";
+    m.text = say(a, "{} is a prototype car file whose name does not say which car it is. Choose its class, then the game car whose engine sound and handling it takes.",
+                 {utf8_of(a.beta.pending.front().filename())});
     for (const char* c : {"COMP", "MSCL", "CUPE", "SPRT", "SUPR", "HSPC", "HEVY"})
         m.buttons.push_back({c, [&a, c]() { ask_beta_slot(a, c); }});
     m.buttons.push_back({"Skip", [&a]() {
@@ -1821,7 +2123,7 @@ bool poll_beta(App& a) {
     if (!done) {
         Modal m;
         m.title = "Importing prototype cars";
-        m.text = step.empty() ? std::string("Reading...") : "Converting the cars: " + step + ".";
+        m.text = step.empty() ? ltr(a, "Reading...") : say(a, "Converting the cars: {}.", {step});
         a.modal = m;
         return false;
     }
@@ -1831,24 +2133,26 @@ bool poll_beta(App& a) {
     a.modal.reset();
     if (!r.imported.empty()) extra_cars_on(a, false, true);   // extras: EXTRAS > BETA CARS on
     refresh_beta(a);
+    // (langfix: each sentence one pattern; the disc's name and the reasons in the language shown)
     std::string skipped;
-    for (const std::string& k : r.skipped) skipped += (skipped.empty() ? "" : "; ") + k;
-    const std::string from = r.disc ? std::string(" from ") + r.disc->label : std::string();
+    for (const std::string& k : r.skipped) skipped += (skipped.empty() ? "" : "; ") + reason(a, k);
+    const std::string disc = r.disc ? ltr(a, r.disc->label) : std::string(), n = std::to_string(r.imported.size());
     if (!r.ok() && r.imported.empty()) {
         a.beta.level = 2;
-        a.beta.note = "Nothing was imported: " + r.error + ".";
+        a.beta.note = say(a, "Nothing was imported: {}.", {reason(a, r.error)});
     } else if (r.imported.empty()) {
         a.beta.level = r.needs_donor.empty() ? 2 : 0;
-        a.beta.note = "No car was imported" + from + ": " + skipped + ".";
+        a.beta.note = r.disc ? say(a, "No car was imported from {}: {}.", {disc, skipped}) : say(a, "No car was imported: {}.", {skipped});
     } else {
         a.beta.level = 1;
-        a.beta.note = std::to_string(r.imported.size()) + (r.imported.size() == 1 ? " car" : " cars") + " imported" + from +
-                      ". They are the BETA series on SELECT CAR (SINGLE EVENT) from the next start.";
-        if (!skipped.empty()) a.beta.note += " Not imported: " + skipped + ".";
-        if (!r.ok()) a.beta.note += " " + r.error + ".";
+        a.beta.note = r.disc ? say(a, r.imported.size() == 1 ? "{} car imported from {}." : "{} cars imported from {}.", {n, disc})
+                             : say(a, r.imported.size() == 1 ? "{} car imported." : "{} cars imported.", {n});
+        a.beta.note += " " + ltr(a, "They are the BETA series on SELECT CAR (SINGLE EVENT) from the next start.");
+        if (!skipped.empty()) a.beta.note += " " + say(a, "Not imported: {}.", {skipped});
+        if (!r.ok()) a.beta.note += " " + sentence(a, r.error);
     }
-    if (r.other_files) a.beta.note += " " + std::to_string(r.other_files) + " other files in the folder were not car files.";
-    if (r.walk_stopped) a.beta.note += " The folder holds more than the import looks through: choose the folder with the car files.";
+    if (r.other_files) a.beta.note += " " + say(a, "{} other files in the folder were not car files.", {std::to_string(r.other_files)});
+    if (r.walk_stopped) a.beta.note += " " + ltr(a, "The folder holds more than the import looks through: choose the folder with the car files.");
     std::printf("b3launcher: prototype cars: %s: %zu imported, %zu skipped, %zu to choose%s%s\n", r.disc ? r.disc->key : "files",
                 r.imported.size(), r.skipped.size(), r.needs_donor.size(), r.error.empty() ? "" : "; ", r.error.c_str());
     // the files whose car is not known: the player picks it (then those are imported again)
@@ -1868,7 +2172,7 @@ void confirm_beta_remove(App& a) {
                       const bool ok = b3mod::remove_tree(beta_folder(a));
                       refresh_beta(a);
                       a.beta.level = ok ? 0 : 2;
-                      a.beta.note = ok ? "The prototype cars were removed." : "The folder could not be removed: " + utf8_of(beta_folder(a)) + ".";
+                      a.beta.note = ok ? ltr(a, "The prototype cars were removed.") : say(a, "The folder could not be removed: {}.", {utf8_of(beta_folder(a))});
                   }, true},
                  {"Cancel", nullptr}};
     m.focus = 1;
@@ -1901,10 +2205,12 @@ void reload_data_folder(App& a) {
     std::error_code ec;
     fs::create_directories(a.pref, ec);
     a.cfg = Config{};
-    load_config(config_file(a.pref), a.cfg);
+    load_config(config_file(a.pref), a.cfg, &a.cfg_unread);
+    a.online_map_seen = a.cfg.online_map;
     load_settings(a);
     controls_load(a);
     refresh(a);
+    apply_disc_switch(a);   // eusw
     load_replays(a);
     a.portable.rec = pm::read_record(a.pref);
 }
@@ -1952,7 +2258,7 @@ void start_portable_move(App& a, const pm::Plan& plan, pm::Keep keep) {
     if (a.portable.job) return;
     std::string holder;
     if (!portable_lock(a, plan.from, &holder)) {
-        message(a, "Portable mode", verbatim(ltrf(a, "Cannot move your data: {}.", holder + " uses the save folder")));
+        message(a, "Portable mode", say(a, "Cannot move your data: {} uses the save folder.", {holder}));
         return;
     }
     auto job = std::make_shared<App::PortableJob>();
@@ -2008,7 +2314,7 @@ bool poll_portable(App& a) {
     if (!r.ok) {
         portable_unlock(a, &r);
         u.level = 2;
-        u.note = r.why == "cancelled" ? "Cancelled: nothing was moved." : "Not moved: " + r.why + ".";
+        u.note = r.why == "cancelled" ? ltr(a, "Cancelled: nothing was moved.") : say(a, "Not moved: {}.", {reason(a, r.why)});
         if (r.why != "cancelled")
             message(a, "Your data was not moved", verbatim(ltr(a, "Nothing was changed: your data is where it was.") + " " + r.why + "."));
         std::printf("b3launcher: portable mode: the move %s: %s\n", r.why == "cancelled" ? "was cancelled" : "failed", r.why.c_str());
@@ -2019,10 +2325,17 @@ bool poll_portable(App& a) {
     a.pref = p.to_portable ? b3io::portable_dir(u.exe) : u.platform;
     reload_data_folder(a);
     u.data_writable = b3io::dir_writable(a.pref);
-    if (const std::string moved = pm::rebase_saves_dir(a.cfg.saves_dir, old_pref, a.pref); moved != a.cfg.saves_dir) {
-        a.cfg.saves_dir = moved;   // (a save folder chosen inside the data folder moved with it)
-        save_cfg(a);
+    // (R22/R25: every folder chosen inside the data folder moved with it -- the save folder, the HD pack the launcher
+    // installed and its install place, a music folder ...: in both files)
+    if (const DataPathsMoved m = move_data_paths(a.cfg, a.settings, old_pref, a.pref); m.config || m.settings) {
+        if (m.config) save_cfg(a);
+        if (m.settings) save_settings(a);
+        // read2 (note): game data inside the data folder moved with it: the launcher's own path too (launcher.ini has it)
+        if (const fs::path rel = a.game_dir.lexically_relative(old_pref); m.config && !a.game_dir.empty() && !rel.empty() && *rel.begin() != "..")
+            a.game_dir = path_from_utf8(a.cfg.game_dir);
         refresh(a);
+        refresh_hd(a, true);
+        load_look(a);
     }
     portable_unlock(a, &r);
     pm::Record rec;
@@ -2044,6 +2357,17 @@ bool poll_portable(App& a) {
 }
 
 // The row (or the game's request) asks for portable mode `on`: checked, then confirmed, then moved
+// R24 / N11: a job writing into the data folder now, said for the player ("": none) -- the game's start would close the
+// launcher and stop it, a portable mode move would find its files changing
+const char* data_folder_job(const App& a) {
+    if (a.hdp.job) return "The HD pack is still downloading.";
+    if (a.dj.job) return "The DJ and race training videos are still being imported.";
+    if (a.xbox.job) return "The Xbox textures are still being imported.";
+    if (a.beta.job) return "The prototype cars are still being imported.";
+    if (getmod_running(a)) return kGetModBusy;
+    return "";
+}
+
 void portable_toggle(App& a, bool on) {
     App::PortableUi& u = a.portable;
     if (u.hidden || u.job) return;
@@ -2052,6 +2376,12 @@ void portable_toggle(App& a, bool on) {
     if (st.on == on) return;
     std::string why = st.why;
     if (why.empty() && game_playing(a)) why = "The game is running: close it first.";
+    // (review: the update's install writes the program's folder, where portable mode's data goes; the update check's
+    // answer writes launcher.ini: either would change files the move is copying)
+    if (why.empty() && a.inst.job) why = "An update is being installed: wait for it to finish (or cancel it).";
+    if (why.empty() && a.upd.job) why = "The launcher is checking for an update: try again in a moment.";
+    if (why.empty() && *data_folder_job(a))   // N11: a job writing into the data folder would make the move fail
+        why = verbatim(ltr(a, data_folder_job(a)) + " " + ltr(a, "Wait for it to finish (or cancel it), then turn portable mode on or off."));
     if (!why.empty()) {
         message(a, "Portable mode", why);
         return;
@@ -2109,7 +2439,7 @@ void confirm_portable_remove(App& a) {
                       for (const fs::path& d : {rec.old_kept, rec.aside})
                           if (!d.empty()) ok = pm::remove_old(d, &why) && ok;
                       a.portable.level = ok ? 1 : 2;
-                      a.portable.note = ok ? "The old copy was removed." : "Not all of the old copy could be removed: " + why + ".";
+                      a.portable.note = ok ? ltr(a, "The old copy was removed.") : say(a, "Not all of the old copy could be removed: {}.", {reason(a, why)});
                       if (ok) pm::clear_record(a.pref);
                       a.portable.rec = pm::read_record(a.pref);
                   }, true},
@@ -2129,6 +2459,12 @@ void portable_start_checks(App& a) {
     App::PortableUi& u = a.portable;
     if (u.hidden || u.override_dir) return;
     if (const auto want = b3io::read_portable_request(a.pref)) {
+        // (read2 [8]: the start's update check runs until the main loop's poll_update: portable_toggle would refuse, and
+        // the request was gone -- kept until the check ends, then asked)
+        if (a.upd.job) {
+            u.request_waits = true;
+            return;
+        }
         b3io::clear_portable_request(a.pref);
         if (*want != portable_status(a).on) {
             portable_toggle(a, *want);
@@ -2140,6 +2476,14 @@ void portable_start_checks(App& a) {
         confirm_portable_remove(a);
         u.ask = a.modal.has_value();
     }
+}
+
+// read2 [8]: the game's request kept while the update check ran: asked now that it has ended (the main loop, after
+// poll_update; not over another question)
+void portable_after_update(App& a) {
+    if (!a.portable.request_waits || a.upd.job || a.modal) return;
+    a.portable.request_waits = false;
+    portable_start_checks(a);
 }
 
 // A game start from the data folder a move made: the record says so (its old copy is then offered for removal)
@@ -2157,8 +2501,52 @@ void end_portable_move(App& a) {
     portable_unlock(a, &a.portable.job->r);
 }
 
+// olddriver: the GPU asked once (B3LAUNCHER_FAKE_GPU: that description at once); not in a --screenshot run unless faked
+void start_gpu_probe(App& a, bool shots) {
+    auto job = std::make_shared<App::GpuProbe>();
+    if (const char* f = std::getenv("B3LAUNCHER_FAKE_GPU"); f && *f) {
+        job->desc = f;
+        job->done = true;
+        a.gpu_probe = job;
+        return;
+    }
+#if defined(__APPLE__)
+    (void)shots;   // (no NVIDIA driver on a Mac)
+#else
+    if (shots) return;
+    a.gpu_probe = job;
+    a.gpu_th = std::thread([job]() {
+        std::string d = b3port::probe_gpu_description();
+        std::lock_guard<std::mutex> l(job->m);
+        job->desc = std::move(d);
+        job->done = true;
+    });
+#endif
+}
+
+void poll_gpu_probe(App& a) {
+    if (!a.gpu_probe) return;
+    std::string desc;
+    {
+        std::lock_guard<std::mutex> l(a.gpu_probe->m);
+        if (!a.gpu_probe->done) return;
+        desc = a.gpu_probe->desc;
+    }
+    if (a.gpu_th.joinable()) a.gpu_th.join();
+    a.gpu_probe.reset();
+    a.old_driver = b3port::old_gpu_driver(desc);   // olddriver2: NVIDIA, AMD or Intel
+    a.old_driver_year = a.old_driver.year;
+    a.gpu_note_key = driver_note_key(desc);
+    if (a.old_driver_year && !a.cfg.driver_note_hidden.empty() && a.cfg.driver_note_hidden == a.gpu_note_key) a.old_driver_year = 0;   // (R53: hidden by OK)
+    set_old_driver_year(a.old_driver_year ? std::to_string(a.old_driver_year) : std::string(), a.old_driver.site);
+    std::printf("b3launcher: gpu: %s%s\n", desc.c_str(),
+                a.old_driver_year ? (std::string(" -- an ") + a.old_driver.vendor + " driver from " + std::to_string(a.old_driver_year) + ": the update notice shown").c_str() : "");
+    std::fflush(stdout);
+}
+
 // At the end: a request still under way is left to finish on its own (its timeout bounds it; quitting does not wait)
 void end_update_check(App& a) {
+    if (a.gpu_th.joinable()) a.gpu_th.join();   // olddriver: (a device made for a moment: done within a second)
     if (!a.upd.th.joinable()) return;
     bool done = false;
     {
@@ -2306,7 +2694,7 @@ bool open_folder(const fs::path& p, std::string* note) {
     std::error_code ec;
     fs::create_directories(p, ec);
     if (SDL_OpenURL(file_url(p).c_str())) return true;
-    if (note) *note = std::string("Cannot open the folder: ") + SDL_GetError() + ". It is " + utf8_of(p);
+    if (note) *note = b3settings::fill("Cannot open the folder {} ({}).", {utf8_of(p), SDL_GetError()});
     return false;
 }
 
@@ -2367,6 +2755,49 @@ std::vector<b3native::save::Pcsx2CardFolder> pcsx2_folders(const App& a) {
     return b3native::save::pcsx2_card_folders(h);
 }
 
+// xboxsave: Takedawn's save folders that hold Xbox profiles (read only: nothing there is ever written or removed)
+void refresh_takedawn(App& a) {
+    b3native::save::XboxSaveHomes h;
+    if (a.xbox_homes) h = *a.xbox_homes;
+    else {
+#ifdef _WIN32
+        if (const auto p = b3io::getenv("APPDATA")) h.appdata = b3io::u8path(*p);
+#endif
+        if (const char* p = SDL_GetUserFolder(SDL_FOLDER_HOME)) h.home = path_from_utf8(p);
+        if (const char* p = std::getenv("WINEPREFIX"); p && *p) h.wineprefix = fs::path(p);
+        if (const char* p = std::getenv("USER"); p && *p) h.user = p;
+    }
+#ifdef _WIN32
+    const bool windows = !a.xbox_homes || !h.appdata.empty();
+#else
+    const bool windows = a.xbox_homes && !h.appdata.empty();
+#endif
+    a.takedawn.clear();
+    for (const fs::path& f : b3native::save::takedawn_save_folders(h, windows)) {
+        auto profiles = b3native::save::xbox_profiles_in(f);
+        if (!profiles.empty()) a.takedawn.push_back({f, std::move(profiles)});
+    }
+}
+
+// "Profile 1 (DiGiTaLS), Profile 2 (RACER)"
+std::string takedawn_names(const App::TakedawnFound& t) {
+    std::string s;
+    for (const auto& p : t.profiles) {
+        const std::string slot = p.save_name.empty() ? utf8_of(p.file.filename()) : p.save_name;
+        s += (s.empty() ? "" : ", ") + slot + (p.player.empty() ? "" : " (" + p.player + ")");
+    }
+    return s;
+}
+
+void confirm_takedawn(App& a, const fs::path& folder) {
+    const int slot = b3native::save::read_active_slot(saves_root(a));
+    Modal m;
+    m.title = say(a, "Replace file {}?", {std::to_string(slot)});
+    m.text = say(a, "These Takedawn saves replace file {}; the old one is kept beside it as a .bak file. Takedawn's folder is only read.", {std::to_string(slot)});
+    m.buttons = {{"Import", [&a, folder]() { handle_path(a, DialogKind::kImportFolder, utf8_of(folder)); }}, {"Cancel", nullptr}};
+    a.modal = m;
+}
+
 void open_dialog(App& a, DialogKind kind, const std::string& start) {
     if (use_own_browser(a)) {   // osk1
         open_browser(a, kind, start);
@@ -2384,8 +2815,20 @@ void open_dialog(App& a, DialogKind kind, const std::string& start) {
     if (kind == DialogKind::kExport) {
         static const SDL_DialogFileFilter f[] = {{"Burnout 3 port save (*.sav)", "sav"}};
         SDL_ShowSaveFileDialog(dialog_done, user, a.win, f, 1, loc);
+    } else if (kind == DialogKind::kKeyExport) {   // online M7
+        static const SDL_DialogFileFilter f[] = {{"Burnout 3 player key (*.txt)", "txt"}};
+        SDL_ShowSaveFileDialog(dialog_done, user, a.win, f, 1, loc);
+    } else if (kind == DialogKind::kKeyImport) {
+        static const SDL_DialogFileFilter f[] = {{"Burnout 3 player key (*.txt)", "txt"}, {"All files", "*"}};
+        SDL_ShowOpenFileDialog(dialog_done, user, a.win, f, 2, loc, false);
     } else if (kind == DialogKind::kImportFile) {
-        static const SDL_DialogFileFilter f[] = {{"Saves and memory cards", "sav;psu;max;ps2;mcd;bin"}, {"All files", "*"}};
+        static const std::string kinds = [] {   // (R23: the launcher's own list's, save_import_exts; "All files" for none)
+            std::string k;
+            for (const std::string& e : save_import_exts())
+                if (!e.empty()) k += (k.empty() ? "" : ";") + e;
+            return k;
+        }();
+        static const SDL_DialogFileFilter f[] = {{"Saves and memory cards", kinds.c_str()}, {"All files", "*"}};   // xboxsave: zip
         SDL_ShowOpenFileDialog(dialog_done, user, a.win, f, 2, loc, false);
     } else if (kind == DialogKind::kModArchive) {   // modkit1b
         static const SDL_DialogFileFilter f[] = {{"Mods (*.b3mod, *.zip)", "b3mod;zip"}, {"All files", "*"}};
@@ -2475,6 +2918,9 @@ void text_close(App& a, bool ok) {
 
 // ---- osk1: the launcher's folder list ----
 
+// the browser saves a file into the folder shown (a save export, online M7's key export) rather than choosing one
+bool browse_saves(DialogKind k) { return k == DialogKind::kExport || k == DialogKind::kKeyExport; }
+
 const char* browse_title(DialogKind k) {
     switch (k) {
     case DialogKind::kHdFolder: return "Choose the HD texture pack folder";
@@ -2498,6 +2944,8 @@ const char* browse_title(DialogKind k) {
     case DialogKind::kSteamCover: return "Choose a cover picture for Steam (PNG or JPEG)";   // issue #8
     case DialogKind::kSteamHero: return "Choose a background picture for Steam (PNG or JPEG)";
     case DialogKind::kSteamLogo: return "Choose a logo picture for Steam (PNG or JPEG)";
+    case DialogKind::kKeyExport: return "Export your player key";   // online M7
+    case DialogKind::kKeyImport: return "Import a player key";
     }
     return "Choose";
 }
@@ -2516,7 +2964,7 @@ void browse_status(Browser& b) {
             b.status = "The game's files are here: Start chooses this folder.";
             b.status_level = 1;
         } else if (!g.suggestion.empty()) {
-            b.status = "The game's files are in " + utf8_of(g.suggestion.filename()) + " here: Start chooses it.";
+            b.status = b3settings::fill("The game's files are in {} here: Start chooses it.", {utf8_of(g.suggestion.filename())});
             b.status_level = 1;
         } else {
             b.status = files ? "Disc images here: A on one chooses it. Or open the folder you copied the disc's files into."
@@ -2545,20 +2993,24 @@ void browse_status(Browser& b) {
         b.status_level = files ? 1 : 0;
         break;
     case DialogKind::kHdFolder:
-        b.status = files ? std::to_string(files) + (b.list.more ? "+" : "") + (files == 1 ? " image" : " images") +
-                               " (.dds / .png) in this folder. Start chooses it."
+        // (langfix: whole sentences, each one of the tables' keys: translated as the line is drawn)
+        b.status = files ? b3settings::fill(files == 1 ? "{} image (.dds / .png) in this folder. Start chooses it." : "{} images (.dds / .png) in this folder. Start chooses it.",
+                                            {std::to_string(files) + (b.list.more ? "+" : "")})
                          : "No .dds / .png images directly in this folder. A pack keeps them in subfolders: choose its "
                            "SLUS-21050 folder or the folder above it.";
         b.status_level = files ? 1 : 0;
         break;
     case DialogKind::kMusicFolder:
-        b.status = files ? std::to_string(files) + (b.list.more ? "+" : "") + (files == 1 ? " song" : " songs") +
-                               " in this folder (its subfolders count too). Start chooses it."
+        b.status = files ? b3settings::fill(files == 1 ? "{} song in this folder (its subfolders count too). Start chooses it." : "{} songs in this folder (its subfolders count too). Start chooses it.",
+                                            {std::to_string(files) + (b.list.more ? "+" : "")})
                          : "No songs directly in this folder (its subfolders count too). Start chooses it.";
         b.status_level = files ? 1 : 0;
         break;
+    case DialogKind::kKeyImport:   // online M7: the files shown are enough
+        break;
     case DialogKind::kExport:
-        b.status = "Start saves " + b.export_name + " into this folder.";
+    case DialogKind::kKeyExport:   // online M7
+        b.status = b3settings::fill("Start saves {} into this folder.", {b.export_name});
         break;
     case DialogKind::kImportFolder:
         b.status = "Open the folder card's folder, then Start.";
@@ -2605,7 +3057,7 @@ bool browse_to(App& a, const fs::path& dir, const fs::path& select = {}) {
     Browser& b = *a.browser;
     BrowseList l = list_folder(dir, b.exts);
     if (!l.ok) {
-        b.note = "Cannot open " + utf8_of(dir) + ": " + l.error;
+        b.note = b3settings::fill("Cannot open {}: {}", {utf8_of(dir), l.error});
         return false;
     }
     b.note.clear();
@@ -2640,7 +3092,7 @@ void open_browser(App& a, DialogKind kind, const std::string& start, const std::
     case DialogKind::kModFolder: break;   // item 11: a folder (the one shown)
     case DialogKind::kCustomCars: b.exts = {"bgv"}; break;   // customseries: a folder (its car files shown)
     case DialogKind::kCarPack: b.exts = {"zip"}; b.pick_files = true; break;   // carpacks: a .zip, or a folder
-    case DialogKind::kImportFile: b.exts = {"sav", "psu", "max", "ps2", "mcd", "bin"}; b.pick_files = true; b.pick_folder = false; break;
+    case DialogKind::kImportFile: b.exts = save_import_exts(); b.pick_files = true; b.pick_folder = false; break;   // (R23: the system dialog's list)
     case DialogKind::kImportFolder: break;
     case DialogKind::kExport: b.export_name = start.empty() ? "Burnout3-save.sav" : start; break;
     case DialogKind::kSavesFolder: break;   // 1.1
@@ -2648,12 +3100,14 @@ void open_browser(App& a, DialogKind kind, const std::string& start, const std::
     case DialogKind::kSteamCover:   // issue #8
     case DialogKind::kSteamHero:
     case DialogKind::kSteamLogo: b.exts = {"png", "jpg", "jpeg"}; b.pick_files = true; b.pick_folder = false; break;
+    case DialogKind::kKeyExport: b.export_name = "burnout3-player-key.txt"; break;   // online M7
+    case DialogKind::kKeyImport: b.exts = {"txt"}; b.pick_files = true; b.pick_folder = false; break;
     }
     const bool importing = kind == DialogKind::kImportFile || kind == DialogKind::kImportFolder;
     // where it starts: the current choice (a file's folder, with the file highlighted), else home
     auto user_folder = [](SDL_Folder f) { const char* p = SDL_GetUserFolder(f); return p ? path_from_utf8(p) : fs::path(); };
     const fs::path home = user_folder(SDL_FOLDER_HOME);
-    fs::path from = kind == DialogKind::kExport ? fs::path() : path_from_utf8(start), select;
+    fs::path from = browse_saves(kind) ? fs::path() : path_from_utf8(start), select;
     std::error_code ec;
     if (!from.empty() && fs::is_regular_file(from, ec)) {
         select = from;
@@ -2663,10 +3117,10 @@ void open_browser(App& a, DialogKind kind, const std::string& start, const std::
     if (importing && from.empty() && !pcsx2.empty()) from = pcsx2.front().path;   // 1.1: an import starts in PCSX2's cards
     if (kind == DialogKind::kImportFile && select.empty() && !from.empty()) select = b3native::save::pcsx2_first_card(from);
     while (!from.empty() && !fs::is_directory(from, ec) && !is_root_folder(from)) from = parent_folder(from);   // (gone: the nearest folder above)
-    if (from.empty() || !fs::is_directory(from, ec)) from = kind == DialogKind::kExport ? user_folder(SDL_FOLDER_DOCUMENTS) : home;
+    if (from.empty() || !fs::is_directory(from, ec)) from = browse_saves(kind) ? user_folder(SDL_FOLDER_DOCUMENTS) : home;
     if (from.empty() || !fs::is_directory(from, ec)) from = a.exe_dir;
     std::vector<BrowsePlace> places;
-    if (!start.empty() && kind != DialogKind::kExport) places.push_back({"Current choice", select.empty() ? from : select.parent_path()});
+    if (!start.empty() && !browse_saves(kind)) places.push_back({"Current choice", select.empty() ? from : select.parent_path()});
     for (const auto& f : pcsx2) places.push_back({f.label, f.path});   // 1.1
     places.push_back({"Home", home});
     places.push_back({"Desktop", user_folder(SDL_FOLDER_DESKTOP)});
@@ -2696,7 +3150,7 @@ void browse_choose(App& a) {
         else b.note = "Choose a file: A on it.";
         return;
     }
-    if (b.kind == DialogKind::kExport) {
+    if (browse_saves(b.kind)) {
         fs::path to = b.dir / path_from_utf8(b.export_name);
         std::error_code ec;
         const fs::path stem = to.stem(), ext = to.extension();
@@ -2741,7 +3195,7 @@ void browse_type(App& a) {
     const DialogKind kind = a.browser->kind;
     std::string start = utf8_of(a.browser->dir);
     if (!start.empty() && start.back() != '/' && start.back() != '\\') start += char(fs::path::preferred_separator);
-    if (kind == DialogKind::kExport) start += a.browser->export_name;
+    if (browse_saves(kind)) start += a.browser->export_name;
     const std::string title = a.browser->title;
     a.browser.reset();
     ask_path(a, kind, title, start);
@@ -2774,18 +3228,98 @@ void start_beta_files(App& a, const std::vector<std::string>& files);
 void start_beta_folder(App& a, const fs::path& dir);
 void steam_choose(App& a, DialogKind kind, const fs::path& p);   // issue #8 (Settings > Launcher)
 
+// saves160 (L5): a file the launcher would write over that the save dialog never asked about (the name completed with
+// its extension after the dialog): asked first, Cancel focused
+void confirm_overwrite(App& a, const fs::path& to, std::function<void()> write) {
+    Modal m;
+    m.title = "Replace the file?";
+    m.text = ltrf(a, "There is already a file named {} there. Replace it?", utf8_of(to.filename()));
+    m.buttons = {{"Replace", std::move(write), true}, {"Cancel", nullptr}};
+    m.focus = 1;
+    a.modal = m;
+}
+
 void handle_path(App& a, DialogKind kind, const std::string& path) {
     const fs::path p = path_from_utf8(path);
     const fs::path root = saves_root(a);
     const int slot = b3native::save::read_active_slot(root);
     std::string err;
     switch (kind) {
+    case DialogKind::kKeyExport: {   // online M7: the player key to the chosen file
+        fs::path to = p;
+        if (to.extension().empty()) to += ".txt";
+        // saves160 (L5): written owner only (it is the player's identity), and a name the launcher completed (".txt")
+        // that is another file already is asked about first (the dialog asked only about the name as typed)
+        auto write = [&a, to]() {
+            b3native::online::PlayerKey k;
+            std::string why;
+            if (!b3native::online::load_or_create_key(a.pref, &k, &why)) { a.online_note = verbatim(ltrf(a, "Not saved: {}", ltr(a, why))); return; }
+            if (!b3native::online::write_file_durably(to, b3native::online::key_file_text(k), true)) {
+                a.online_note = verbatim(ltrf(a, "Not saved: {}", ltr(a, "Cannot write the player key file.")));
+                return;
+            }
+            a.online_note = verbatim(ltrf(a, "Player key saved to {}.", utf8_of(to)));
+        };
+        std::error_code ec;
+        if (to != p && fs::exists(to, ec)) confirm_overwrite(a, to, write);
+        else write();
+        break;
+    }
+    case DialogKind::kKeyImport: {   // online M7: a key from a file, asked before it replaces this computer's
+        std::error_code sec;   // saves160 (L6): a file far larger than a key is not read
+        if (const std::uintmax_t n = fs::file_size(p, sec); !sec && n > b3native::online::kMaxKeyFileBytes) {
+            a.online_note = verbatim(ltr(a, "This is not a Burnout 3 player key file."));
+            break;
+        }
+        std::ifstream f(p, std::ios::binary);
+        std::ostringstream ss;
+        if (f) ss << f.rdbuf();
+        b3native::online::PlayerKey k;
+        std::string why;
+        if (!f || !b3native::online::parse_key_file(ss.str(), &k, &why)) {
+            a.online_note = verbatim(ltr(a, why.empty() ? "This is not a Burnout 3 player key file." : why));
+            break;
+        }
+        const std::string who = b3native::online::display_name(a.cfg.online_name, k.number);
+        Modal m;
+        m.title = "Replace your player key?";
+        m.text = ltrf(a, "Your current key is replaced by the one in the file: you will appear as {}. A backup of your current key is kept.", who);
+        m.buttons = {{"Replace my key", [&a, k, who]() {
+                          // saves160 (L3): the old key kept as player_key.txt.bak (owner only) first, and said
+                          std::string why2;
+                          fs::path kept;
+                          if (b3native::online::replace_key(a.pref, k, &why2, &kept)) {
+                              a.online_note = verbatim(ltrf(a, "Player key imported: you now appear as {}.", who));
+                              if (!kept.empty()) a.online_note += " " + verbatim(ltrf(a, "Your old key is kept as {} in your data folder.",
+                                                                                     utf8_of(kept.filename())));
+                          } else {
+                              a.online_note = verbatim(ltrf(a, "Not saved: {}", ltr(a, why2)));
+                          }
+                          a.online_key_state = 0;   // read again
+                      }, true},
+                     {"Cancel", nullptr}};
+        m.focus = 1;   // saves160 (L3): Cancel first (Enter / A on the question keeps the key in use)
+        a.modal = m;
+        break;
+    }
     case DialogKind::kHdFolder: {
         a.settings.hd_pack_dir = path;
         save_settings(a);
         refresh_hd(a, true);
         a.hd_note = !a.hd.exists ? "That folder is not there." : a.hd.images ? "Folder chosen: in use from the next start."
                                                                               : "Chosen, but no .dds / .png images were found in it.";
+        if (a.hd.exists && a.hd.images && !a.settings.hd_textures) {   // hdoff: the pack would not be used: offer the switch
+            Modal m;
+            m.title = "HD TEXTURES";
+            m.text = "A pack folder is set but HD TEXTURES is Off: turn it on to use the pack.";
+            m.buttons = {{"Turn on", [&a]() {
+                              a.settings.hd_textures = true;
+                              save_settings(a);
+                              a.hd_note = "Folder chosen: in use from the next start.";
+                          }},
+                         {"Not now", nullptr}};
+            a.modal = m;
+        }
         break;
     }
     case DialogKind::kMusicFolder: {   // the in-game page's MUSIC FOLDER (pcpage.cpp music_folder_done): the same words
@@ -2793,13 +3327,14 @@ void handle_path(App& a, DialogKind kind, const std::string& path) {
         save_settings(a);
         refresh_music(a, true);
         a.music_note = !a.music.exists ? "That folder is not there."
-                       : a.music.songs ? std::to_string(a.music.songs) + " songs found: in use from the next song (PLAYLIST: Custom only or Mixed)."
+                       : a.music.songs ? say(a, "{} songs found: in use from the next song (PLAYLIST: Custom only or Mixed).", {std::to_string(a.music.songs)})
                                        : "Chosen, but no MP3, FLAC, Ogg Vorbis or WAV files were found in it.";
         break;
     }
     case DialogKind::kGameFolder:
     case DialogKind::kGameImage:   // iso1: a folder or a disc image, checked the same way
         a.game_note.clear();
+        disc_chosen_by_hand(a);   // eusw
         set_game_dir(a, p, true);
         if (a.game_note.empty()) a.game_note = a.game.ok ? "Remembered: the game starts with this folder." : a.game.summary;
         load_look(a);
@@ -2839,26 +3374,72 @@ void handle_path(App& a, DialogKind kind, const std::string& path) {
         return;
     case DialogKind::kLanguageImage: {   // 1.0.1: copy the disc's languages into <pref>/languages (b3asset/language.h)
         std::string why;
-        const auto done = b3asset::language::import_from_disc(p, a.pref, &why);
+        std::vector<b3asset::language::Refused> refused;   // discfix (D1): damaged tables, not imported (an earlier import kept)
+        std::vector<b3asset::language::Language> done;
+        try {   // discfix (D2): a damaged disc is a message, never the launcher's end
+            done = b3asset::language::import_from_disc(p, a.pref, &why, &refused);
+        } catch (const std::exception& e) {
+            why = std::string("the disc could not be read (") + e.what() + ")";
+        }
         refresh_languages(a);
-        if (done.empty()) a.language_note = chd_problem(p).empty() ? "No languages imported: " + why + "." : chd_problem(p);   // chd1
+        std::string damaged, kept;
+        for (const auto& r : refused) {
+            std::fprintf(stderr, "b3launcher: import languages: %s not imported: %s\n", r.language.code.c_str(), r.why.c_str());
+            damaged += (damaged.empty() ? "" : ", ") + r.language.name;
+            if (r.kept) kept += (kept.empty() ? "" : ", ") + r.language.name;
+        }
+        const std::string refused_note = damaged.empty() ? std::string()
+                                         : " " + say(a, "Not imported, its text on that disc is damaged: {}.", {damaged}) +
+                                               (kept.empty() ? std::string() : " " + say(a, "Kept as imported before: {}.", {kept}));
+        if (done.empty() && !refused.empty()) a.language_note = refused_note.substr(1);
+        else if (done.empty()) a.language_note = chd_problem(p).empty() ? say(a, "No languages imported: {}.", {reason(a, why)}) : reason(a, chd_problem(p));   // chd1
         else {
             std::string names;
             for (const auto& l : done) names += (names.empty() ? "" : ", ") + l.name;
-            a.language_note = "Imported: " + names + ". Choose one in LANGUAGE (from the next start).";
+            a.language_note = say(a, "Imported: {}. Choose one in LANGUAGE (from the next start).", {names});
+            // langask: the language the player picked before it was imported, chosen now that it is
+            if (!a.language_wanted.empty() &&
+                std::any_of(done.begin(), done.end(), [&](const auto& l) { return l.code == a.language_wanted; })) {
+                a.settings.language = a.language_wanted;
+                save_settings(a);
+                a.text->set_language(a.language_wanted);   // (langfix: the note in the language now chosen, kept by render)
+                g_keep_notes = true;
+                std::string shown;
+                for (const auto& l : done) shown += (shown.empty() ? "" : ", ") + ltr(a, l.name);
+                a.language_note = say(a, "Imported: {}. {} is chosen (from the next start).", {shown, ltr(a, b3asset::language::name_of(a.language_wanted))});
+            }
+            a.language_note += refused_note;
         }
-        dj_disc_chosen(a, p);   // 1.3.0: the disc's DJ voices, offered in the DJ VOICE rows
+        a.language_wanted.clear();
+        try {   // (discfix D2)
+            dj_disc_chosen(a, p);   // 1.3.0: the disc's DJ voices, offered in the DJ VOICE rows
+        } catch (const std::exception& e) {
+            std::fprintf(stderr, "b3launcher: the DJ voices could not be read from %s: %s\n", utf8_of(p).c_str(), e.what());
+        }
+        if (!done.empty() && game_release_of(p) == "EU") {   // eusw: the disc recorded; from the US disc, moved onto it once
+            a.cfg.language_disc = utf8_of(p);
+            if (game_release_of(a.game_dir) == "US" && a.cfg.language_disc_switch != 2) a.cfg.language_disc_switch = 1;
+            if (a.cfg.disc_note == 2) a.cfg.disc_note = 3;
+            save_cfg(a);
+            apply_disc_switch(a);
+        }
         break;
     }
     case DialogKind::kExport: {
         fs::path to = p;
         if (to.extension().empty()) to += ".sav";
-        auto prof = b3native::save::load_profile(root, slot, &err);
-        std::optional<b3native::save::Directories> game;
-        if (prof) game = b3native::save::game_save(prof->dirs, &err);
-        const bool ok = game && b3native::save::write_sav_file(to, *game, &err);
-        a.save_note = ok ? "Exported file " + std::to_string(slot) + " to " + utf8_of(to) : "EXPORT FAILED: " + err;
-        a.save_note_bad = !ok;
+        auto write = [&a, to, root, slot]() {
+            std::string e;
+            auto prof = b3native::save::load_profile(root, slot, &e);
+            std::optional<b3native::save::Directories> game;
+            if (prof) game = b3native::save::game_save(prof->dirs, &e);
+            const bool ok = game && b3native::save::write_sav_file(to, *game, &e);
+            a.save_note = ok ? say(a, "Exported file {} to {}", {std::to_string(slot), utf8_of(to)}) : say(a, "EXPORT FAILED: {}", {reason(a, e)});
+            a.save_note_bad = !ok;
+        };
+        std::error_code ec;   // saves160 (L5): a completed name (".sav") that is another file already: asked first
+        if (to != p && fs::exists(to, ec)) confirm_overwrite(a, to, write);
+        else write();
         break;
     }
     case DialogKind::kImportFile:
@@ -2868,11 +3449,38 @@ void handle_path(App& a, DialogKind kind, const std::string& path) {
             a.save_note_bad = true;
             break;
         }
+        if (const std::string h = b3native::save::folder_lock_holder(root); !h.empty()) {   // saves160 (review): the game holds it
+            a.save_note = say(a, "IMPORT FAILED: {} plays from this save folder: quit it first", {h});
+            a.save_note_bad = true;
+            break;
+        }
         const auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-        const bool ok = b3native::save::import_profile(root, slot, p, now, &err);
-        a.save_note = ok ? "Imported into file " + std::to_string(slot) + " (the old one kept as profile-" + std::to_string(slot) +
-                               ".sav.bak). The game loads it at the next start."
-                         : "IMPORT FAILED: " + err;
+        std::string release;   // saveconv: the save folder's name in the file (another release's: renamed)
+        fs::path aside;   // saves160 (L2): the old save's records and achievements, kept aside with it
+        const bool ok = b3native::save::import_profile(root, slot, p, now, &err, &release, &aside);
+        a.save_note = ok ? say(a, "Imported into file {} (the old one kept as profile-{}.sav.bak). The game loads it at the next start.",
+                               {std::to_string(slot), std::to_string(slot)})
+                         : say(a, "IMPORT FAILED: {}", {reason(a, err)});
+        if (ok && !aside.empty())   // (one short line; where: the log)
+            a.save_note += " " + ltr(a, "The old save's records and achievements were put aside: they come back if you import it again.");
+        if (ok && !aside.empty()) std::printf("[b3launcher] saves: file %d's old progress put aside in %s\n", slot, utf8_of(aside).c_str());
+        if (ok) {   // saveconv: what it was (a European or Japanese save, renamed) and whose profiles it holds
+            const b3native::save::GameRelease* r = b3native::save::game_release(release);
+            if (r && release != b3native::save::kGameSaveDirectory) {   // its serial in brackets (none for an Xbox save)
+                const std::string shown = b3native::save::release_shown(release);
+                const std::string w = r->what;   // (langfix: the tables' sentence for each kind, its serial put in)
+                a.save_note = (w == "A Japanese save"            ? say(a, "A Japanese save ({}), imported as this game's save.", {shown})
+                               : w == "An Xbox or Takedawn save" ? ltr(a, "An Xbox or Takedawn save, imported as this game's save.")
+                                                                 : say(a, "A European save ({}), imported as this game's save.", {shown})) +
+                              " " + a.save_note;
+            }
+            if (const auto st = b3native::save::read_profile_stats(p); st && !st->empty()) {
+                std::string names;
+                for (const auto& s : *st) names += (names.empty() ? "" : ", ") + s.name;
+                a.save_note += " " + say(a, "Its profiles: {}.", {names});
+            }
+            std::printf("[b3launcher] saves: imported %s into file %d (%s)\n", utf8_of(p).c_str(), slot, release.c_str());
+        }
         a.save_note_bad = !ok;
         break;
     }
@@ -2891,8 +3499,14 @@ void poll_dialogs(App& a) {
         if (d.ok && d.kind == DialogKind::kProtoFiles && d.paths.size() > 1) start_beta_files(a, d.paths);   // betaimport: several
         else if (d.ok) handle_path(a, d.kind, d.path);
         else if (d.failed) {   // osk1: no file dialog on this system: the launcher's own list (it can also type a path)
-            open_browser(a, d.kind, a.dialog_start, "There is no file dialog on this system (" + d.error + "): choose here, or type the path.");
+            open_browser(a, d.kind, a.dialog_start, say(a, "There is no file dialog on this system ({}): choose here, or type the path.", {d.error}));
         }
+    }
+    // langask (2026-12-20): the language picked before its import is forgotten once no disc dialog (or the
+    // launcher's own list) is open any more -- a cancelled dialog leaves no choice behind for a later import
+    if (!a.language_wanted.empty() && a.dialogs_open == 0 && !(a.browser && a.browser->kind == DialogKind::kLanguageImage)) {
+        std::printf("[b3launcher] LANGUAGE: %s: the disc dialog closed without an import\n", a.language_wanted.c_str());
+        a.language_wanted.clear();
     }
 }
 
@@ -2909,6 +3523,14 @@ std::string log_tail(const fs::path& p, int lines) {
     std::string out;
     for (std::size_t k = all.size() > std::size_t(lines) ? all.size() - std::size_t(lines) : 0; k < all.size(); ++k) out += all[k] + "\n";
     return out;
+}
+
+// saves160 (P6): a settings file there that did not read: said once (the player's choices in it are not written over)
+void unread_told(App& a, const fs::path& file) {
+    static std::set<std::string> told;
+    if (!told.insert(utf8_of(file)).second) return;
+    message(a, "Settings not saved", ltrf(a, "{} could not be read just now, so it was not written over: the settings in it are kept. Try again in a moment, or start the launcher again.",
+                                          utf8_of(file.filename())));
 }
 
 void message(App& a, const std::string& title, const std::string& text) {
@@ -2929,15 +3551,17 @@ void ask_code_trust(App& a, const std::vector<const b3mod::Mod*>& mods, const st
     for (const b3mod::Mod* md : mods) (md->manifest.code.present ? any_lib : any_script) = true;
     Modal m;
     m.title = mods.size() == 1 ? "Allow this mod's code to run?" : "Allow these mods' code to run?";
-    m.text = names + (mods.size() == 1 ? " contains code" : " contain code") + ": " +
-             (any_lib ? "a library the game loads and runs as a program on your PC, with your user's rights, like any program you install"
-                      : "") +
-             (any_lib && any_script ? "; or " : "") +
-             (any_script ? "an unsafe script (unsafe = yes) that may write the game's memory and call or replace its functions, which can reach "
-                           "past the script sandbox to your PC"
-                         : "") +
-             ". Allow code only from people you trust, ideally with its source. You are asked again when any "
-             "of its code changes (a new version of the mod, or any library or script file in it).";
+    // (langfix: the first sentence whole for each case, the names put in; the others as they are)
+    const bool one = mods.size() == 1;
+    const char* what = any_lib && any_script
+                           ? (one ? "{} contains code: a library the game loads and runs as a program on your PC, with your user's rights, like any program you install; or an unsafe script (unsafe = yes) that may write the game's memory and call or replace its functions, which can reach past the script sandbox to your PC."
+                                  : "{} contain code: a library the game loads and runs as a program on your PC, with your user's rights, like any program you install; or an unsafe script (unsafe = yes) that may write the game's memory and call or replace its functions, which can reach past the script sandbox to your PC.")
+                       : any_lib ? (one ? "{} contains code: a library the game loads and runs as a program on your PC, with your user's rights, like any program you install."
+                                        : "{} contain code: a library the game loads and runs as a program on your PC, with your user's rights, like any program you install.")
+                                 : (one ? "{} contains code: an unsafe script (unsafe = yes) that may write the game's memory and call or replace its functions, which can reach past the script sandbox to your PC."
+                                        : "{} contain code: an unsafe script (unsafe = yes) that may write the game's memory and call or replace its functions, which can reach past the script sandbox to your PC.");
+    m.text = verbatim(ltrv(a, what, {names}).substr(1) + " " + ltr(a, "Allow code only from people you trust, ideally with its source.") + " " +
+                      ltr(a, "You are asked again when any of its code changes (a new version of the mod, or any library or script file in it)."));
     struct Ask {
         std::string id, version, digest;   // (the code's hash as it was asked about; the mods list may be re-read meanwhile)
     };
@@ -2946,8 +3570,9 @@ void ask_code_trust(App& a, const std::vector<const b3mod::Mod*>& mods, const st
     m.buttons = {{yes, [&a, list, then]() {
                       for (const Ask& md : list) {
                           std::string why;
+                          a.code_shown.clear();   // (N10: the page's kept answers asked again)
                           if (!b3mod::add_trust(a.pref, md.digest, md.id, md.version, &why)) {
-                              a.mods_note = "Cannot record the permission: " + why;
+                              a.mods_note = say(a, "Cannot record the permission: {}", {reason(a, why)});
                               a.mods_note_bad = true;
                               return;
                           }
@@ -2959,7 +3584,7 @@ void ask_code_trust(App& a, const std::vector<const b3mod::Mod*>& mods, const st
     a.modal = m;
 }
 
-void start_game(App& a, bool safe, const std::vector<std::string>& extra = {}) {
+void start_game(App& a, bool safe, const std::vector<std::string>& extra = {}, const fs::path& disc = {}) {
     if (getmod_running(a)) {   // getmods (review): not while GET MODS writes the mods folder
         message(a, "START GAME", kGetModBusy);
         return;
@@ -2974,28 +3599,60 @@ void start_game(App& a, bool safe, const std::vector<std::string>& extra = {}) {
         message(a, "Cannot start the game", "Your data is being moved: wait for it to finish (or cancel it).");
         return;
     }
+    // R24: the HD pack's download or a DJ / video import still running: the launcher closes once the game runs, and that
+    // stops it -- asked first (Wait focused), never stopped without a word
+    if (const char* job = data_folder_job(a); *job && !a.start_past_job) {
+        Modal m;
+        m.title = "Start the game now?";
+        m.text = verbatim(ltr(a, job) + " " +
+                          ltr(a, a.hdp.job ? "The launcher closes once the game runs, and the download stops: the next download "
+                                             "continues from where it stopped."
+                                           : "The launcher closes once the game runs, and that stops it: it starts again from the "
+                                             "beginning next time."));
+        m.buttons = {{"Start anyway", [&a, safe, extra, disc]() {
+                          a.start_past_job = true;
+                          start_game(a, safe, extra, disc);
+                          a.start_past_job = false;
+                      }, false},
+                     {"Wait", nullptr}};
+        m.focus = 1;
+        a.modal = m;
+        return;
+    }
     if (!safe) {   // sdk2b: the code mods that are on must be allowed first (the game refuses one that is not)
         std::vector<const b3mod::Mod*> ask;
         for (const b3mod::Mod* m : a.mod_sel.mods)
             if (!code_allowed(a, *m)) ask.push_back(m);
         if (!ask.empty()) {
-            ask_code_trust(a, ask, "Allow and start", [&a, extra]() { start_game(a, false, extra); });
+            // (read2 note: "Start anyway" past a download stays chosen across the code question)
+            ask_code_trust(a, ask, "Allow and start", [&a, extra, disc, past = a.start_past_job]() {
+                a.start_past_job = past;
+                start_game(a, false, extra, disc);
+                a.start_past_job = false;
+            });
             return;
         }
     }
     const fs::path prog = game_program(a.exe_dir);
     std::error_code ec;
     if (!fs::exists(prog, ec)) {
-        message(a, "The game is not here", "The launcher starts " + prog.filename().string() + " from its own folder, and it is not there:\n" + utf8_of(prog));
+        message(a, "The game is not here", say(a, "The launcher starts {} from its own folder, and it is not there:", {prog.filename().string()}) + "\n" + verbatim(utf8_of(prog)).substr(1));
         return;
     }
     if (!a.game.ok) {
-        message(a, "No game data", "Choose your Burnout 3 disc image, or the folder with its files, on the Game Data page first.\n" + a.game.summary);
+        message(a, "No game data", verbatim(ltr(a, "Choose your Burnout 3 disc image, or the folder with its files, on the Game Data page first.") + "\n" +
+                                            ltr(a, a.game.summary)));
         return;
     }
     std::string err;
-    auto args = game_arguments(utf8_of(fs::absolute(a.game_dir, ec)), safe);
+    auto args = game_arguments(utf8_of(fs::absolute(disc.empty() ? a.game_dir : disc, ec)), safe);   // (eusw: a replay's own disc)
     args.insert(args.end(), extra.begin(), extra.end());   // replay1: --replay <file>
+    if (extra.empty() && !safe) {   // online on demand: the name and key ready; nothing starts until the main menu's ONLINE
+        args.push_back("--online-ready");
+        if (!a.cfg.online_map) args.push_back("--online-no-router");   // (the player's setting: the router is not asked)
+        if (!a.cfg.online_lobby.empty()) { args.push_back("--online-lobby"); args.push_back(a.cfg.online_lobby); }   // (launcher.ini online_lobby)
+        if (!a.cfg.online_name.empty()) args.insert(args.end(), {"--online-name", a.cfg.online_name});
+    }
     // test builds: the game writes its run log and pad recording (logs/run-<date-time>.log, .pads.txt; the newest
     // ten runs kept) itself; its own stdout / stderr go nowhere (on Windows no console window either)
     // (a path with characters beyond ASCII is not passed: native_play's narrow arguments on Windows could not carry
@@ -3039,16 +3696,23 @@ void make_report(App& a) {
     in.origin = "the launcher";
     const b3port::BugReportResult r = b3port::make_bug_report(in);
     if (!r.ok) {
-        message(a, "No bug report", "The report could not be written: " + r.error);
+        message(a, "No bug report", say(a, "The report could not be written: {}", {reason(a, r.error)}));
         return;
     }
     std::size_t runs = 0;
     for (const std::string& e : r.entries)
         if (e.size() > 4 && e.compare(e.size() - 4, 4, ".log") == 0) ++runs;
-    message(a, "Bug report saved",
-            utf8_of(r.zip) + "\n\nIt holds " + (runs == 1 ? std::string("the log of the last run and its controls") : runs == 0 ? std::string("no run logs yet") : "the logs of the last " + std::to_string(runs) + " runs and their controls") + ", your settings files, the "
-            "version and a short system description" + (in.save_file.empty() ? std::string(" (no save, no game data)") : ", your active save (no game data)") +
-            ". Send it with a few words on what happened and when.");
+    // (langfix: each sentence whole, so that it is found in the tables)
+    const bool save = !in.save_file.empty();
+    const std::string holds =
+        runs == 0 ? ltr(a, save ? "It holds no run logs yet, your settings files, the version, a short system description and your active save (no game data)."
+                                : "It holds no run logs yet, your settings files, the version and a short system description (no save, no game data).")
+        : runs == 1 ? ltr(a, save ? "It holds the log of the last run and its controls, your settings files, the version, a short system description and your active save (no game data)."
+                                  : "It holds the log of the last run and its controls, your settings files, the version and a short system description (no save, no game data).")
+                    : ltrv(a, save ? "It holds the logs of the last {} runs and their controls, your settings files, the version, a short system description and your active save (no game data)."
+                                   : "It holds the logs of the last {} runs and their controls, your settings files, the version and a short system description (no save, no game data).",
+                           {std::to_string(runs)}).substr(1);
+    message(a, "Bug report saved", verbatim(utf8_of(r.zip) + "\n\n" + holds + " " + ltr(a, "Send it with a few words on what happened and when.")));
     if (a.report_open && !SDL_OpenURL(file_url(r.zip.parent_path()).c_str()))   // (the message above names the file)
         std::fprintf(stderr, "b3launcher: the report's folder did not open: %s\n", SDL_GetError());
 }
@@ -3060,8 +3724,8 @@ void poll_child(App& a) {
         refresh(a);
         if (a.run_log.empty())   // (named by the game: the newest run)
             if (const auto runs = b3port::runlog::runs(logs_folder(a.pref)); !runs.empty()) a.run_log = logs_folder(a.pref) / (runs.front() + ".log");
-        message(a, "The game ended at once", "native_play ended with code " + std::to_string(*code) + ". The end of its log (" +
-                                                 utf8_of(a.run_log) + "):\n\n" + log_tail(a.run_log, 8));
+        message(a, "The game ended at once", say(a, "native_play ended with code {}. The end of its log ({}):", {std::to_string(*code), utf8_of(a.run_log)}) +
+                                                 "\n\n" + log_tail(a.run_log, 8));
         return;
     }
     if (a.now() - a.child_started > 2.5) {   // it is running: the launcher's work is done
@@ -3132,13 +3796,18 @@ struct Ui {
     App& a;
     std::vector<Widget>& out;
     int add(Widget w) {
+        if (a.list_first >= 0) w.clip_top = a.list_top;   // launcherfit: a widget of the scrolling list
         out.push_back(std::move(w));
         return int(out.size()) - 1;
     }
+    // launcherfit: the page's scrolling list starts at `y` (pages listed in list_page()): what the page drew above stays where
+    // it is, the list below scrolls under it and is clipped at this line. Returns the y to draw the list's first item at.
+    float list_start(float y);
     bool focused(int i) const { return a.in_content && !a.modal && i == a.focus; }
     bool hovered(int i) const {
         const SDL_FRect& r = out[std::size_t(i)].r;
-        return a.mouse_on && !a.modal && a.mouse_x >= r.x && a.mouse_x < r.x + r.w && a.mouse_y >= r.y && a.mouse_y < r.y + r.h;
+        return a.mouse_on && !a.modal && a.mouse_x >= r.x && a.mouse_x < r.x + r.w && a.mouse_y >= r.y && a.mouse_y < r.y + r.h &&
+               (a.list_first < 0 || i < a.list_first || a.mouse_y >= a.list_top);   // (launcherfit: not under the fixed top)
     }
     // Widgets first..last (in the order added) as one list for Up / Down: each one's down is the next, each one's up the
     // one before (left / right keep their own meaning)
@@ -3285,17 +3954,54 @@ std::string utf8_upper(std::string_view s) {
 
 float section(App& a, const std::string& s, float x, float y, float max_w = 0) {
     const float size = a.look.on ? kSection + 1.5f : kSection;
-    std::string up = verbatim(utf8_upper(a.text->translated(s)));   // (translated once: the capitals are not looked up again)
+    std::string up = verbatim(utf8_upper(ltr(a, s)));   // (translated once: the capitals are not looked up again)
     if (max_w > 0) up = a.text->elide(up, size, max_w, true);       // settingsui: within its panel
     text(a, up, x, y, size, col::accent, true);
     return a.text->line_height(size) + 6;
 }
 
+// launcherfit: a page's tab label, as a section heading reads (translated, in capitals)
+std::string tab_label(App& a, const std::string& s) { return verbatim(utf8_upper(ltr(a, s))); }
+// launcherfit: the tabs of Game Data, HD Textures and Stats (the pages that would not fit the window in one piece): how many
+// (0: none; Settings and Controllers keep their own)
+std::size_t page_tabs(const App& a, int page);
+
 // settingsui: the launcher's own words in the language shown: ltr a text, ltrf a pattern with one {} (its argument as
 // it is). Both plain (not marked): a line made of them is marked verbatim once it is whole.
-std::string ltr(const App& a, const std::string& s) { return a.text->translated(s); }
+// R1: the language the launcher's words are in: the drawn text's (render sets it each frame); before the window and its
+// Text exist (main's start: the settings read, the saves listed, notes made) the one the window will take, as render
+// works it out -- a note made then is in the player's language too, and nothing reads a Text that is not there
+std::string ui_lang(const App& a) {
+    if (a.text) return a.text->language();
+    b3settings::Env env;
+    env.languages = a.languages;
+    return g_shot_language.empty() ? b3settings::ui_language(a.settings, env) : g_shot_language;
+}
+std::string ltr(const App& a, const std::string& s) { return a.text ? a.text->translated(s) : b3settings::translate_text(s, ui_lang(a)); }
 std::string ltrf(const App& a, const std::string& pattern, const std::string& arg) {
-    return b3settings::translate_format(pattern, arg, a.text->language());
+    return b3settings::translate_format(pattern, arg, ui_lang(a));
+}
+// langfix: several values; the result is the text as shown (marked verbatim: never looked up again)
+std::string ltrv(const App& a, const std::string& pattern, const std::vector<std::string>& args) {
+    return verbatim(b3settings::translate_format(pattern, args, ui_lang(a)));
+}
+// langfix: a text of ours with values (a note, a status, a dialog's text kept until it is drawn): ONE pattern, `{}` for
+// each value, in the language shown (the English as it was when that is English: the checks read their notes so)
+std::string say(const App& a, const char* pattern, const std::vector<std::string>& values) {
+    return b3settings::translate_format(pattern, values, ui_lang(a));
+}
+// A reason made where no language is known (the core, the installer, a download; b3settings::fill's patterns), in the
+// language shown: the tables' pattern, a reason inside it too
+std::string reason(const App& a, const std::string& why) { return b3settings::translate_reason(why, ui_lang(a)); }
+// The same as a sentence of its own: its first letter a capital, a full stop after it
+std::string sentence(const App& a, const std::string& why) {
+    std::string w = reason(a, why);
+    if (w.empty()) return w;
+    const unsigned char lead = static_cast<unsigned char>(w[0]);
+    const std::size_t n = std::min(w.size(), std::size_t(lead < 0x80 ? 1 : lead < 0xE0 ? 2 : lead < 0xF0 ? 3 : 4));
+    w = utf8_upper(w.substr(0, n)) + w.substr(n);
+    const char last = w.back();
+    return last == '.' || last == '!' || last == '?' || (w.size() >= 3 && w.compare(w.size() - 3, 3, "\xE3\x80\x82") == 0) ? w : w + ".";
 }
 
 // ---- the PLAY page ----
@@ -3303,7 +4009,8 @@ std::string ltrf(const App& a, const std::string& pattern, const std::string& ar
 // settingsui: both lines in the language shown, piece by piece (the whole line was never in the tables)
 std::string slot_line(const App& a, const SaveSlot& s) {
     std::string t = ltrf(a, "File {}", std::to_string(s.slot));
-    if (s.sav) t += " (profile-" + std::to_string(s.slot) + ".sav, " + format_bytes(s.bytes) + (s.modified ? ", " + ltrf(a, "saved {}", format_time(*s.modified)) : "") + ")";
+    if (s.sav) t += " " + (s.modified ? say(a, "(profile-{}.sav, {}, saved {})", {std::to_string(s.slot), format_bytes(s.bytes), format_time(*s.modified)})
+                                      : say(a, "(profile-{}.sav, {})", {std::to_string(s.slot), format_bytes(s.bytes)}));
     else if (s.legacy) t += " " + ltrf(a, "(an older profile-{} folder: read, and saved as a .sav at the first save)", std::to_string(s.slot));
     else t += " " + ltr(a, "(new: the game makes it at its first save)");
     return verbatim(t);
@@ -3358,10 +4065,10 @@ float play_update_banner(App& a, Ui& ui, float x, float y, float w) {
                    "The previous version is kept: Settings > Launcher can undo the update.",
                    [&a]() { start_install(a); });
         button(ui, SDL_FRect{x + w - 2 * bw - 24, y + 12, bw, h - 24}, "Release page", Style::kNormal, true,
-               "Opens the release's page (" + url + ") in your browser.", [url]() { SDL_OpenURL(url.c_str()); });
+               say(a, "Opens the release's page ({}) in your browser.", {url}), [url]() { SDL_OpenURL(url.c_str()); });
     } else {
         button(ui, SDL_FRect{x + w - bw - 12, y + 12, bw, h - 24}, "Download", Style::kNormal, true,
-               "Opens the release's page (" + url + ") in your browser, to download the new version there. The launcher installs nothing itself.",
+               say(a, "Opens the release's page ({}) in your browser, to download the new version there. The launcher installs nothing itself.", {url}),
                [url]() { SDL_OpenURL(url.c_str()); });
     }
     y += h + 20;
@@ -3420,7 +4127,6 @@ void page_play(App& a, Ui& ui, float x, float y, float w) {
         }
         y += 104 + 20;
     }
-
     const fs::path prog = game_program(a.exe_dir);
     std::error_code ec;
     const bool have_prog = fs::exists(prog, ec);
@@ -3434,12 +4140,70 @@ void page_play(App& a, Ui& ui, float x, float y, float w) {
                      : updating ? "An update is being installed: wait for it to finish (or cancel it)."
                      : getting ? kGetModBusy
                      : !a.game.ok ? "Set the game data (disc image or folder) first: Game Data page."
-                                  : "The game program (" + prog.filename().string() + ") is not beside the launcher: keep them in one folder.",
+                                  : say(a, "The game program ({}) is not beside the launcher: keep them in one folder.", {prog.filename().string()}),
            [&a]() { start_game(a, false); });
     button(ui, SDL_FRect{x + bw + 16, y, bw, 64}, "START IN SAFE MODE", Style::kNormal, can_start,
            "Starts this run with safe settings (low quality, no MSAA, no HD pack, a window, vsync). Your settings file stays as it is.",
            [&a]() { start_game(a, true); });
     y += 64 + 14;
+    if (a.cfg.disc_note == 1 || a.cfg.disc_note == 2) {   // eusw: the European disc (apply_disc_switch)
+        const bool moved = a.cfg.disc_note == 1;
+        std::string serial = b3asset::usprogram::program_on(a.game_dir);   // "SLES_525.85" -> "SLES-52585"
+        serial.erase(std::remove_if(serial.begin(), serial.end(), [](char c) { return c == '_' || c == '.'; }), serial.end());
+        if (serial.size() > 4) serial.insert(4, "-");
+        const std::string line = moved ? ltrf(a, "Now playing from your European disc ({}).", serial)
+                                       : ltr(a, "You imported languages from a European disc.");
+        const char* act = moved ? "Change" : "Choose disc...";
+        const bool us_there = moved && !a.cfg.us_disc.empty() && known_disc_release(a, a.cfg.us_disc) == "US";   // (cached)
+        const std::string line2 = moved ? (us_there ? ltr(a, "Replays you recorded from the US disc still play from it.") : std::string())
+                                        : ltr(a, "The game can now start straight from it; your saves stay as they are.");
+        const char* back = "Back to the US disc";
+        // (three buttons: on a row of their own below the two lines, which then take the whole width)
+        const float bh = 44, h = us_there ? 64 + bh + 6 : 64, by = us_there ? 64 - 4 : 10;
+        const float bw1 = std::max(130.0f, button_need(a, act, Style::kNormal, bh)), bw2 = std::max(90.0f, button_need(a, "OK", Style::kQuiet, bh));
+        const float bw3 = us_there ? std::max(150.0f, button_need(a, back, Style::kNormal, bh)) : 0.0f;
+        D::round_rect(SDL_FRect{x, y, w, h}, 12, col::panel);
+        D::round_rect_outline(SDL_FRect{x, y, w, h}, 12, 1.5f, D::alpha(col::accent, 0.85f));
+        const float tx = x + 40, tw = us_there ? w - 40 - 24 : w - 40 - bw1 - bw2 - 48;
+        D::disc(x + 22, y + 32, 6, col::accent);
+        text(a, a.text->elide(line, kBody, tw, true), tx, line2.empty() ? y + (64 - a.text->line_height(kBody)) * 0.5f : y + 8, kBody, col::text, true);
+        if (!line2.empty()) text(a, a.text->elide(line2, kSmall, tw), tx, y + 10 + a.text->line_height(kBody), kSmall, col::dim);
+        if (us_there)
+            button(ui, SDL_FRect{x + w - bw1 - bw2 - bw3 - 36, y + by, bw3, bh}, back, Style::kNormal, true,
+                   "The game starts from your US disc again, as before.",
+                   [&a]() { back_to_us_disc(a); });
+        button(ui, SDL_FRect{x + w - bw1 - bw2 - 24, y + by, bw1, bh}, act, Style::kNormal, true,
+               moved ? "The game now starts from your European disc (it runs directly since 1.6.0). Choose another disc or image here."
+                     : "Choose your European disc's image or folder: the game then starts from it (it runs directly since 1.6.0).",
+               [&a]() { open_dialog(a, DialogKind::kGameImage, utf8_of(a.game_dir)); });
+        button(ui, SDL_FRect{x + w - bw2 - 12, y + by, bw2, bh}, "OK", Style::kQuiet, true, "Hides this note.", [&a]() {
+            a.cfg.disc_note = 3;
+            save_cfg(a);
+        });
+        y += h + 14;
+    }
+    if (a.old_driver_year) {   // olddriver (b3report/gpu_driver.h): a recommendation, nothing changed (below START: it keeps the first focus)
+        const float h = 56, bw = std::min(220.0f, std::max(150.0f, button_need(a, "Driver page", Style::kNormal, h - 20)));
+        const float bw2 = std::max(90.0f, button_need(a, "OK", Style::kQuiet, h - 20));   // R53
+        D::round_rect(SDL_FRect{x, y, w, h}, 12, col::panel);
+        D::round_rect_outline(SDL_FRect{x, y, w, h}, 12, 1.5f, D::alpha(col::warn, 0.85f));
+        D::disc(x + 22, y + h * 0.5f, 6, col::warn);
+        const float tx = x + 40, tw = w - 40 - bw - bw2 - 48;
+        text(a, a.text->elide(ltrf(a, "Your graphics driver is from {}.", std::to_string(a.old_driver_year)), kBody, tw, true), tx, y + 7, kBody, col::text, true);
+        text(a, a.text->elide(ltrf(a, "If cars look see-through or the picture looks wrong, update it from {}.", a.old_driver.site), kSmall, tw), tx,
+             y + 9 + a.text->line_height(kBody), kSmall, col::dim);
+        button(ui, SDL_FRect{x + w - bw - bw2 - 24, y + 10, bw, h - 20}, "Driver page", Style::kNormal, true,
+               verbatim(ltrf(a, "Opens the driver page ({}) in your browser.", a.old_driver.site)),   // olddriver2: the vendor's page
+               [url = std::string(a.old_driver.url)]() { SDL_OpenURL(url.c_str()); });
+        // R53: hidden for this card and driver (a card whose newest driver is old: the note could never go away)
+        button(ui, SDL_FRect{x + w - bw2 - 12, y + 10, bw2, h - 20}, "OK", Style::kQuiet, true, "Hides this note.", [&a]() {
+            a.cfg.driver_note_hidden = a.gpu_note_key;
+            save_cfg(a);
+            a.old_driver_year = 0;
+            set_old_driver_year(std::string(), a.old_driver.site);
+        });
+        y += h + 14;
+    }
     {   // launchskip1: the start without the launcher (Settings::launcher_at_start: the game's OPEN THE LAUNCHER AT START);
         // settingsui: then the bug report and Quit on the same row (Back only leaves the page: a controller's way out)
         const bool skip_on = !a.settings.launcher_at_start;
@@ -3497,10 +4261,10 @@ void page_play(App& a, Ui& ui, float x, float y, float w) {
             }
         };
         line(!a.game.ok ? col::bad : a.game.warning.empty() ? col::ok : col::warn, "Game data",
-             !a.game.ok ? a.game.summary + " Set it on the Game Data page."
+             !a.game.ok ? verbatim(ltr(a, a.game.summary) + " " + ltr(a, "Set it on the Game Data page."))   // (langfix: each translated)
                         : a.game.warning.empty() ? verbatim(utf8_of(a.game_dir)) : verbatim(utf8_of(a.game_dir) + ". " + ltr(a, a.game.warning)));
         line(have_prog ? col::ok : col::bad, "Game program",
-             have_prog ? verbatim(utf8_of(prog)) : prog.filename().string() + " is not beside the launcher (" + utf8_of(a.exe_dir) + ").");
+             have_prog ? verbatim(utf8_of(prog)) : ltrv(a, "{} is not beside the launcher ({}).", {prog.filename().string(), utf8_of(a.exe_dir)}));
         const SaveSlot* act = nullptr;
         for (const SaveSlot& s : a.slots)
             if (s.active) act = &s;
@@ -3520,13 +4284,14 @@ void page_play(App& a, Ui& ui, float x, float y, float w) {
             std::size_t n = 0;
             for (const b3mod::OrderEntry& e : a.mod_order.entries)
                 if (e.enabled) on += (n++ ? ", " : "") + e.id;
-            std::string more;   // modkit1b: on but left out at the next start ([requires]); safe mode takes none
-            if (n && a.mod_sel.mods.size() < n) more += "; " + std::to_string(n - a.mod_sel.mods.size()) + " of them left out (see the Mods page)";
-            if (n && rs.kind == LastRun::kSafeNext) more += "; the next start is in safe mode: without mods";
-            line(n ? col::warn : col::ok, "Mods", n ? std::to_string(n) + " on: " + on + more + " (the Mods page)" : "None on: the game as on your disc.");
+            // modkit1b: on but left out at the next start ([requires]); safe mode takes none (langfix: each sentence whole)
+            std::string t = n ? say(a, "{} on: {} (the Mods page).", {std::to_string(n), on}) : ltr(a, "None on: the game as on your disc.");
+            if (n && a.mod_sel.mods.size() < n) t += " " + say(a, "{} of them are left out (see the Mods page).", {std::to_string(n - a.mod_sel.mods.size())});
+            if (n && rs.kind == LastRun::kSafeNext) t += " " + ltr(a, "The next start is in safe mode: without mods.");
+            line(n ? col::warn : col::ok, "Mods", verbatim(t));
         }
         line(col::ok, "Version", verbatim(std::string(b3port::version()) + " (" + ltrf(a, "built {}", b3port::build_date()) + "): " +
-                                          ltr(a, "Burnout 3 native port, a test build")));
+                                          ltr(a, "Burnout 3 native port")));
         return yy;
     };
     const float end = rows(false);
@@ -3542,8 +4307,14 @@ void refresh_dj(App& a);
 
 void refresh_languages(App& a) {   // 1.0.1: the imported languages (b3asset/language.h)
     a.languages.clear();
-    for (const auto& l : b3asset::language::on_disc(b3asset::language::imported_root(a.pref)))
-        if (l.supported) a.languages.emplace_back(l.code, l.name);
+    try {   // discfix (D2): a damaged disc lists what it can, never the launcher's end (at the next start either)
+        // langask: the one call; eudisc: a European disc's own languages too (read from the disc, no import)
+        for (const auto& l : b3asset::language::available(b3asset::language::imported_root(a.pref), a.game_dir))
+            a.languages.emplace_back(l.code, l.name);
+        set_settings_disc_language(b3asset::language::disc_default(a.game_dir));   // eudisc: no "English" on a European disc
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "b3launcher: the languages could not be read from %s: %s\n", utf8_of(a.game_dir).c_str(), e.what());
+    }
     refresh_dj(a);
 }
 
@@ -3561,6 +4332,7 @@ void refresh_dj(App& a) {
     a.dj.rows.clear();
     for (const L::Pack pack : {L::Pack::kDj, L::Pack::kTraining})
         for (const std::string& code : L::dj_codes()) {
+            if (!L::supported(code)) continue;   // (jpdisc: Japanese is the Japanese disc's own, never imported)
             b3settings::Env::DjVoice r;
             r.code = code;
             r.name = L::name_of(code);
@@ -3578,14 +4350,14 @@ void dj_disc_chosen(App& a, const fs::path& disc) {
     a.dj.found_training = b3asset::language::training_on_disc(disc);
     a.dj.disc = disc;
     refresh_dj(a);
-    const auto list = [](const std::vector<b3asset::language::DjVoice>& vs) {
+    const auto list = [&a](const std::vector<b3asset::language::DjVoice>& vs) {   // (langfix: the names in the language shown)
         std::string names;
-        for (const auto& v : vs) names += (names.empty() ? "" : ", ") + v.name + " (" + std::to_string((v.bytes + (1u << 19)) >> 20) + " MB)";
+        for (const auto& v : vs) names += (names.empty() ? "" : ", ") + say(a, "{} ({} MB)", {ltr(a, v.name), std::to_string((v.bytes + (1u << 19)) >> 20)});
         return names;
     };
-    if (!a.dj.found.empty()) a.language_note += " The disc also has the DJ's voice in " + list(a.dj.found) + ": import it in the DJ VOICE rows below (optional).";
+    if (!a.dj.found.empty()) a.language_note += " " + say(a, "The disc also has the DJ's voice in {}: import it in the DJ VOICE rows below (optional).", {list(a.dj.found)});
     if (!a.dj.found_training.empty())
-        a.language_note += " And the race training videos in " + list(a.dj.found_training) + " (TRAINING VIDEOS rows, optional).";
+        a.language_note += " " + say(a, "And the race training videos in {} (TRAINING VIDEOS rows, optional).", {list(a.dj.found_training)});
 }
 
 void start_dj_import(App& a, const std::string& code, b3asset::language::Pack pack) {
@@ -3602,8 +4374,8 @@ void start_dj_import(App& a, const std::string& code, b3asset::language::Pack pa
     fs::create_directories(b3asset::language::imported_root(a.pref), ec);
     const fs::space_info sp = fs::space(b3asset::language::imported_root(a.pref), ec);
     if (!ec && sp.available < v->bytes + b3asset::language::kDjSpareBytes) {
-        a.dj.note = "Not imported: " + std::to_string((v->bytes + b3asset::language::kDjSpareBytes) >> 20) + " MB of free space needed, " +
-                    std::to_string(sp.available >> 20) + " MB free.";
+        a.dj.note = ltrv(a, "Not imported: {} MB of free space needed, {} MB free.",   // (langfix: whole, in the language shown)
+                         {std::to_string((v->bytes + b3asset::language::kDjSpareBytes) >> 20), std::to_string(sp.available >> 20)}).substr(1);
         return;
     }
     auto job = std::make_shared<App::DjJob>();
@@ -3663,18 +4435,19 @@ bool poll_dj(App& a) {
     if (a.dj.th.joinable()) a.dj.th.join();
     a.dj.job.reset();
     const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - a.dj.started).count();
-    const std::string name = b3asset::language::name_of(a.dj.code);
+    const std::string name = ltr(a, b3asset::language::name_of(a.dj.code));   // (langfix: the notes whole, in the language shown)
     if (ok) {
         char t[32];
         std::snprintf(t, sizeof t, "%.0f", secs);
         if (a.dj.pack == b3asset::language::Pack::kDj)
-            a.dj.note = "Imported: the DJ in " + name + " (in " + t + " s). With LANGUAGE " + name + " and VOICES Language, the DJ speaks it from the next start.";
+            a.dj.note = ltrv(a, "Imported: the DJ in {} (in {} s).", {name, t}).substr(1) + " " +
+                        ltrv(a, "With LANGUAGE {} and VOICES Language, the DJ speaks it from the next start.", {name}).substr(1);
         else
-            a.dj.note = "Imported: the race training videos in " + name + " (in " + t + " s), from the next start.";
+            a.dj.note = ltrv(a, "Imported: the race training videos in {} (in {} s), from the next start.", {name, t}).substr(1);
         std::printf("b3launcher: %s %s imported in %.1f s\n", a.dj.pack == b3asset::language::Pack::kDj ? "dj voice" : "training videos",
                     a.dj.code.c_str(), secs);
     } else
-        a.dj.note = why == "cancelled" ? "Import cancelled: nothing was kept." : "Not imported: " + why + ".";
+        a.dj.note = why == "cancelled" ? ltr(a, "Import cancelled: nothing was kept.") : ltrf(a, "Not imported: {}.", why);
     refresh_dj(a);
     return true;
 }
@@ -3688,17 +4461,19 @@ void end_dj_import(App& a) {   // closing the launcher: an import under way is s
 
 void confirm_dj_remove(App& a, const std::string& code, b3asset::language::Pack pack = b3asset::language::Pack::kDj) {
     Modal m;
-    const std::string name = b3asset::language::name_of(code);
+    // (langfix: each text whole, the language's name and the size put in)
+    const std::string name = ltr(a, b3asset::language::name_of(code));
     const bool dj = pack == b3asset::language::Pack::kDj;
-    const std::string what = dj ? "the DJ in " + name : "the race training videos in " + name;
-    m.title = std::string(dj ? "Remove the DJ in " : "Remove the training videos in ") + name + "?";
-    m.text = "Their files are deleted from this PC (" + std::to_string((b3asset::language::pack_imported_bytes(a.pref, code, pack) + (1u << 19)) >> 20) +
-             " MB). The game's text in " + name + " stays; " + (dj ? "the DJ is then English" : "the training then shows the English pictures") +
-             ". You can import them again from the disc.";
-    m.buttons = {{"Remove", [&a, code, what, pack]() {
+    m.title = ltrv(a, dj ? "Remove the DJ in {}?" : "Remove the training videos in {}?", {name});
+    const std::string mb = std::to_string((b3asset::language::pack_imported_bytes(a.pref, code, pack) + (1u << 19)) >> 20);
+    m.text = ltrv(a, dj ? "Their files are deleted from this PC ({} MB). The game's text in {} stays; the DJ is then English. You can import them again from the disc."
+                        : "Their files are deleted from this PC ({} MB). The game's text in {} stays; the training then shows the English pictures. You can import them again from the disc.",
+                  {mb, name});
+    m.buttons = {{"Remove", [&a, code, name, dj, pack]() {
                       std::string why;
-                      a.dj.note = b3asset::language::pack_remove(a.pref, code, pack, &why, b3mod::remove_tree) ? "Removed: " + what + "."
-                                                                                                                      : "Not removed: " + why + ".";
+                      a.dj.note = b3asset::language::pack_remove(a.pref, code, pack, &why, b3mod::remove_tree)
+                                      ? ltrv(a, dj ? "Removed: the DJ in {}." : "Removed: the race training videos in {}.", {name}).substr(1)
+                                      : ltrf(a, "Not removed: {}.", why);
                       refresh_dj(a);
                   }, true},
                  {"Cancel", nullptr}};
@@ -3722,13 +4497,57 @@ void dj_action(App& a, std::uint32_t id) {
     else start_dj_import(a, code, pack);
 }
 
+// chooserivals: the RIVAL rows' car names from the launcher's game folder (the showroom's reading; again when it changes)
+void ensure_car_names(App& a) {
+    static std::string read_from;
+    static bool tried = false;
+    const std::string dir = b3mod::path_utf8(a.game_dir);
+    if (tried && dir == read_from) return;
+    tried = true;
+    read_from = dir;
+    std::vector<std::string> names;
+    if (!dir.empty())
+        for (const showroom::CarEntry& c : showroom::list_cars(a.game_dir)) names.push_back(c.name);
+    if (names.size() > 67) names.resize(67);
+    set_settings_car_names(std::move(names));
+}
+
+// langask (2026-12-20): LANGUAGE picked on a language that is not imported: the player is told, in the
+// launcher's language, that it comes from the European disc, and offered IMPORT LANGUAGES (the disc dialog; the language
+// is chosen when the import brings it) or Cancel (nothing changes). Never a silent fallback.
+void ask_language_import(App& a, const std::string& code) {
+    Modal m;
+    m.title = "LANGUAGE";
+    b3settings::Env env;   // (the launcher's language as render() sets it: the chosen one when imported)
+    env.languages = a.languages;
+    m.text = b3settings::language_ask_text(code, b3settings::ui_language(a.settings, env));
+    m.buttons = {{"IMPORT LANGUAGES", [&a, code]() {
+                      a.language_wanted = code;
+                      open_dialog(a, DialogKind::kLanguageImage, utf8_of(a.game_dir.parent_path()));
+                  }, false},
+                 {"Cancel", nullptr}};
+    std::printf("[b3launcher] LANGUAGE: %s is not imported: asked for the import\n", code.c_str());
+    a.modal = m;
+}
+
 void settings_edit(App& a, std::uint32_t id, std::size_t value) {
     b3settings::Edit e;
     e.id = id;
     e.value = value;
-    b3settings::Env env;   // 1.0.1: LANGUAGE's values are the imported languages
+    b3settings::Env env;   // 1.0.1: LANGUAGE's values are the imported languages (langask: then the others)
     env.languages = a.languages;
-    if (b3settings::language_edit(a.settings, env, e) || b3settings::apply_edit(a.settings, e)) save_settings(a);
+    env.languages_missing = missing_languages(a.languages);
+    env.disc_language = settings_disc_language();   // eudisc
+    ensure_car_names(a);
+    env.car_names = settings_car_names();   // chooserivals: the RIVAL rows' cars, as the page lists them
+    std::string ask;
+    if (b3settings::language_edit(a.settings, env, e, &ask)) {
+        if (!ask.empty()) ask_language_import(a, ask);   // langask: not imported -- say so, offer the import
+        else save_settings(a);
+        return;
+    }
+    if (b3settings::rival_edit(a.settings, env, e) || b3settings::apply_edit(a.settings, e))
+        save_settings(a);
 }
 
 void confirm_reset(App& a) {
@@ -3741,7 +4560,7 @@ void confirm_reset(App& a) {
                       save_settings(a, true);
                       refresh_hd(a, true);
                       refresh_music(a, true);
-                      a.settings_note = "Every setting is back to its default. " + a.settings_note;
+                      a.settings_note = ltr(a, "Every setting is back to its default.") + " " + a.settings_note;
                   }, true},
                  {"Cancel", nullptr}};
     m.focus = 1;
@@ -3962,7 +4781,7 @@ float settings_launcher(App& a, Ui& ui, float x, float y, float w) {
                [&a]() {
                    const installer::Result r = installer::roll_back(a.exe_dir);
                    a.inst.installed = r.ok;
-                   a.inst.note = r.ok ? "The previous version is back. Restart the launcher to use it." : "Could not undo the update: " + r.why + ".";
+                   a.inst.note = r.ok ? ltr(a, "The previous version is back. Restart the launcher to use it.") : say(a, "Could not undo the update: {}.", {reason(a, r.why)});
                });
         if (a.inst.installed)
             f.button(200, "Restart now", Style::kPrimary, true, "Starts the launcher that is now in place.", [&a]() { restart_launcher(a); });
@@ -4055,7 +4874,7 @@ bool steam_art_files(App& a, std::vector<steam::ArtFile>& out, std::string& why)
             steam::Bytes b;
             std::string kind;
             if (!steam::read_file(path_from_utf8(chosen), b, kSteamImageMax) || (kind = steam::image_kind(b)).empty()) {
-                why = "Cannot read your image " + chosen + ": choose it again, or Use the port's art.";
+                why = say(a, "Cannot read your image {}: choose it again, or Use the port's art.", {chosen});
                 return false;
             }
             out.push_back({art, kind, std::move(b)});
@@ -4101,14 +4920,14 @@ void steam_run(App& a) {
         return done("macOS runs this app from a temporary copy, because it was opened where it was downloaded. Move the app to "
                     "Applications (drag it there in Finder), open it from there, then press Add to Steam again.", 3);
     if (u.running ? *u.running : steam::steam_running()) {
-        std::string m = "Steam is running. Close Steam, then press Add to Steam again: Steam rewrites its list of games when it closes.";
+        std::string m = ltr(a, "Steam is running. Close Steam, then press Add to Steam again: Steam rewrites its list of games when it closes.");
         // issue #12: how to close it, per system (on Linux the Deck's Desktop Mode, the usual case)
 #if defined(_WIN32)
-        m += " Right-click the Steam icon by the clock and choose Exit.";
+        m += " " + ltr(a, "Right-click the Steam icon by the clock and choose Exit.");
 #elif defined(__APPLE__)
-        m += " In the menu bar: Steam > Quit Steam.";
+        m += " " + ltr(a, "In the menu bar: Steam > Quit Steam.");
 #else
-        m += " On a Steam Deck: right-click the Steam icon in the taskbar (bottom right) and choose Exit Steam, then press Add to Steam again.";
+        m += " " + ltr(a, "On a Steam Deck: right-click the Steam icon in the taskbar (bottom right) and choose Exit Steam, then press Add to Steam again.");
 #endif
         return done(m, 3);
     }
@@ -4126,8 +4945,9 @@ void steam_run(App& a) {
         warn = warn || !acc.why.empty() || !acc.art_why.empty();
     }
     if (flatpak)   // robust2: and the data folder, so the game started from Steam uses the same settings and saves
-        note += " Flatpak's Steam needs to see this folder and your data folder: flatpak override --user --filesystem=" + utf8_of(a.self_exe.parent_path()) +
-                " --filesystem=~/.local/share/b3port com.valvesoftware.Steam";
+        note += " " + say(a, "Flatpak's Steam needs to see this folder and your data folder: {}",
+                          {"flatpak override --user --filesystem=" + shell_quote(utf8_of(a.self_exe.parent_path())) +   // (N12: a space in it)
+                           " --filesystem=~/.local/share/b3port com.valvesoftware.Steam"});
     done(note, res.ok_count() == 0 ? 3 : warn ? 2 : 1);
 }
 
@@ -4169,7 +4989,7 @@ float settings_steam(App& a, Ui& ui, float x, float y, float w) {
         const DialogKind kind = p.kind;
         std::string* chosen = p.chosen;
         button(ui, SDL_FRect{px, y, pw, 44}, p.label, Style::kQuiet, !u.pending, p.desc, [&a, kind, chosen]() { open_dialog(a, kind, *chosen); });
-        const std::string what = chosen->empty() ? a.text->translated("The port's own") : utf8_of(path_from_utf8(*chosen).filename());
+        const std::string what = chosen->empty() ? ltr(a, "The port's own") : utf8_of(path_from_utf8(*chosen).filename());
         text_center(a, a.text->elide(what, kSmall, pw), px + pw * 0.5f, y + 48, kSmall, chosen->empty() ? col::faint : col::dim);
         px += pw + gap;
     }
@@ -4259,6 +5079,7 @@ float tab_strip(App& a, Ui& ui, float x, float y, float w, const std::vector<std
 
 void page_settings(App& a, Ui& ui, float x, float y, float w) {
     const std::string hd_status = a.hd_note;
+    ensure_car_names(a);   // chooserivals
     const b3settings::Content c = settings_content(a.settings, hd_status, a.hd.images > 0, a.languages, a.language_note, a.xbox.status.present, a.dj.rows, a.dj.note);
     if (c.tabs.empty()) return;
     // the game's tabs, then the launcher's own (settingsui: its settings were under every tab before)
@@ -4268,6 +5089,7 @@ void page_settings(App& a, Ui& ui, float x, float y, float w) {
     y += tab_strip(a, ui, x, y, w, labels, a.settings_tab,
                    "The settings' groups, as in the game, and the launcher's own. Left / right (or PageUp / PageDown, LT / RT) switch them.");
     y += 18;
+    y = ui.list_start(y - 10) + 10;   // launcherfit: the tabs stay, the rows scroll under them
     if (a.settings_tab >= c.tabs.size()) {   // LAUNCHER: the update check, the start without it, Steam, and the reset
         y = settings_launcher(a, ui, x, y - 6, w);   // update1
         y = settings_portable(a, ui, x, y, w);       // portable mode (1.3.0)
@@ -4277,7 +5099,7 @@ void page_settings(App& a, Ui& ui, float x, float y, float w) {
         const float rw = std::min(w * 0.5f, std::max(260.0f, button_need(a, "Reset all settings...", Style::kDanger, 44)));
         button(ui, SDL_FRect{x, y, rw, 44}, "Reset all settings...", Style::kDanger, true,
                "Every PC setting back to its default (asks first). Your saves are not touched.", [&a]() { confirm_reset(a); });
-        text(a, a.text->elide(a.settings_note.empty() ? "Settings file: " + utf8_of(settings_file(a.pref)) : a.settings_note, kSmall, w - rw - 20),
+        text(a, a.text->elide(a.settings_note.empty() ? say(a, "Settings file: {}", {utf8_of(settings_file(a.pref))}) : a.settings_note, kSmall, w - rw - 20),
              x + rw + 20, y + (44 - a.text->line_height(kSmall)) * 0.5f, kSmall, col::faint);
         y += 44;
         a.content_h = y;
@@ -4328,11 +5150,11 @@ float page_hd_xbox(App& a, Ui& ui, float x, float y, float w) {
     std::string s = "Not imported.";
     if (st.present) {
         dot = col::ok;
-        s = std::to_string(st.written) + " textures imported. Size: " + std::to_string((st.bytes + (1u << 19)) >> 20) + " MB.";
-        if (!st.image.empty()) s += " From: " + st.image + ".";
-        if (st.version < xi::kVersion) s += " Made by an older version: import again for the newest result.";
-        if (!a.settings.xbox_textures) { dot = col::warn; s += " XBOX TEXTURES is off."; }
-        else if (!a.settings.hd_textures) { dot = col::warn; s += " HD TEXTURES is off."; }
+        s = b3settings::fill("{} textures imported. Size: {} MB.", {std::to_string(st.written), std::to_string((st.bytes + (1u << 19)) >> 20)});
+        if (!st.image.empty()) s += " " + b3settings::fill("From: {}.", {st.image});
+        if (st.version < xi::kVersion) s += " " + ltr(a, "Made by an older version: import again for the newest result.");
+        if (!a.settings.xbox_textures) { dot = col::warn; s += " " + ltr(a, "XBOX TEXTURES is off."); }
+        else if (!a.settings.hd_textures) { dot = col::warn; s += " " + ltr(a, "HD TEXTURES is off."); }
     }
     y += status_line(a, x + 4, y, w - 8, dot, "Status", s);
     if (!a.xbox.note.empty())
@@ -4374,6 +5196,18 @@ float page_hd_xbox(App& a, Ui& ui, float x, float y, float w) {
 void progress_bar(const SDL_FRect& r, double frac, SDL_FColor fill);
 
 void page_hd(App& a, Ui& ui, float x, float y, float w) {
+    // launcherfit: three tabs (the page was twice the window's height): the HD pack to get first (the built-in download: what
+    // most come here for), the folder in use, the Xbox import
+    std::size_t& tab = a.page_tab[kHd];   // 0 GET THE HD PACK, 1 FOLDER, 2 XBOX TEXTURES
+    y += tab_strip(a, ui, x, y, w, {tab_label(a, "Get the HD pack"), tab_label(a, "Folder"), tab_label(a, "Xbox textures")}, tab,
+                   "The HD pack to download, the HD pack folder in use, and textures from your own Xbox disc. Left / right (or PageUp / "
+                   "PageDown, LT / RT) switch them.") + 18;
+    y = ui.list_start(y - 10) + 10;   // (launcherfit: the tabs stay)
+    if (tab == 2) {
+        a.content_h = page_hd_xbox(a, ui, x, y, w);
+        return;
+    }
+    if (tab == 1) {
     const bool set = !a.settings.hd_pack_dir.empty();
     const float top = y;
     float yy = y + 20;
@@ -4386,8 +5220,8 @@ void page_hd(App& a, Ui& ui, float x, float y, float w) {
         else if (a.hd.images == 0) { dot = col::warn; st = "No .dds / .png images in it: not a texture pack folder?"; }
         else {
             dot = col::ok;
-            st = std::to_string(a.hd.images) + (a.hd.more ? "+" : "") + " images (.dds / .png). Used from the next start";
-            st += a.settings.hd_textures ? "." : ", but HD TEXTURES is off (Settings > Graphics).";
+            st = say(a, "{} images (.dds / .png).", {std::to_string(a.hd.images) + (a.hd.more ? "+" : "")}) + " " + ltr(a, "Used from the next start.");
+            if (!a.settings.hd_textures) st += " " + ltr(a, "A pack folder is set but HD TEXTURES is Off: turn it on to use the pack.");   // hdoff
             if (!a.settings.hd_textures) dot = col::warn;
         }
     }
@@ -4447,7 +5281,7 @@ void page_hd(App& a, Ui& ui, float x, float y, float w) {
             a.hd_cache_at = now ? now : 1;
         }
         const std::uint64_t mb = (a.hd_cache.bytes + (1u << 19)) >> 20;
-        const std::string body = a.hd_cache.entries ? std::to_string(mb) + " MB of textures converted from the pack, read back on later races."
+        const std::string body = a.hd_cache.entries ? b3settings::fill("{} MB of textures converted from the pack, read back on later races.", {std::to_string(mb)})
                                                     : std::string("Empty: the game fills it as it draws the pack's textures.");
         y += status_line(a, x + 4, y, w - 8, a.hd_cache.entries ? col::ok : col::faint, "HD texture cache", body);
         if (!a.hd_cache_note.empty()) y += status_line(a, x + 4, y, w - 8, col::faint, "Last change", a.hd_cache_note);
@@ -4466,14 +5300,11 @@ void page_hd(App& a, Ui& ui, float x, float y, float w) {
                       "folder), or the folder above it. The game reads it at its next start; this page only checks that "
                       "the folder has images in it.",
                    x + 4, y, w - 8, kSmall, col::faint);
-    y = page_hd_xbox(a, ui, x, y + 22, w);   // xboximport
-    // the pack to get: credit and links to its creator's post; hdpackdl: downloaded and installed here
-    y += 22;
+    a.content_h = y;
+    return;
+    }
+    // the pack to get: credit and links to its creator's post; hdpackdl: downloaded and installed here (its tab)
     y += section(a, "Get the HD pack", x + 4, y);
-    y += paragraph(a, std::string(kHdPackName) + " by " + kHdPackAuthor + ": new textures for the whole game, made for "
-                      "PCSX2. The launcher downloads it from GitHub, checks it and installs it: about 950 MB to download, 2.4 GB on the disk. The minor texture glitches the post "
-                      "mentions are an emulator bug: the port draws the pack without them.",
-                   x + 4, y, w - 8, kBody, col::text) + 12;
     refresh_hdpack(a);
     const fs::path inst = hdpack_install(a), packdir = hdpack::pack_dir(inst);
     const bool running = hdpack_running(a), ready = hdpack::url_ready(hdpack_url(a));
@@ -4539,23 +5370,29 @@ void page_hd(App& a, Ui& ui, float x, float y, float w) {
                      [&a]() { discard_hdpack_part(a); });
         y = f.end() + 16;
     }
+    // (launcherfit: the pack's description under its download, which comes first)
+    // (langfix: the pack's name and author put into a whole sentence; the other sentences as they are)
+    y += paragraph(a, verbatim(ltrv(a, "{} by {}: new textures for the whole game, made for PCSX2.", {kHdPackName, kHdPackAuthor}).substr(1) + " " +
+                               ltr(a, "The launcher downloads it from GitHub, checks it and installs it: about 950 MB to download, 2.4 GB on the disk. The minor texture glitches the post "
+                                      "mentions are an emulator bug: the port draws the pack without them.")),
+                   x + 4, y, w - 8, kBody, col::text) + 12;
     y += paragraph(a, "Or download it yourself: extract the .7z archive (7-Zip on Windows, The Unarchiver or Keka on a Mac), "
-                      "then choose the extracted SLUS-21050 folder above.",
+                      "then choose the extracted SLUS-21050 folder on the Folder tab.",
                    x + 4, y, w - 8, kSmall, col::faint) + 10;
     {
         Flow f(ui, x, y, w, 48);
         if (*kHdPackDownload) {
             const std::string url = kHdPackDownload;
-            f.button(250, "Download (MediaFire)", Style::kNormal, true, "Opens the pack's download (" + url + ") in your browser.",
+            f.button(250, "Download (MediaFire)", Style::kNormal, true, say(a, "Opens the pack's download ({}) in your browser.", {url}),
                      [url]() { SDL_OpenURL(url.c_str()); });
         }
         const std::string url = kHdPackThread;
         f.button(200, "Creator's post", Style::kNormal, true,
-                 std::string("Opens ") + kHdPackAuthor + "'s post about the pack (" + url + ") in your browser.",
+                 ltrv(a, "Opens {}'s post about the pack ({}) in your browser.", {kHdPackAuthor, url}),
                  [url]() { SDL_OpenURL(url.c_str()); });
         const std::string kofi = kHdPackSupport;
         f.button(230, "Support the creator", Style::kNormal, true,
-                 std::string("Opens ") + kHdPackAuthor + "'s Ko-fi page (" + kofi + ") in your browser.",
+                 say(a, "Opens {}'s Ko-fi page ({}) in your browser.", {kHdPackAuthor, kofi}),
                  [kofi]() { SDL_OpenURL(kofi.c_str()); });
         y = f.end() + 12;
     }
@@ -4582,24 +5419,30 @@ const Credit kCreditList[] = {
     {"Nahelam: PS2 mods", "Their PS2 mods inspired MIRROR MODE, CRASHBREAKER IN EVERY MODE, the PARTY MODES and the race options (rival "
      "names and distances, rivals' cars, standing start, Road Rage time limit and rival style, Burnout points, "
      "varied traffic, DEFORMATION, the Chrome finish, the crash camera switch), START AT, the idle pause and "
-     "long-event switches, the Crashbreaker's full blast, the car viewer and the replay viewer: the ideas only, none "
-     "of their code.",
+     "long-event switches, the Crashbreaker's full blast, the car viewer, the replay viewer and explosions in every mode "
+     "(EXTRA PARTICLES): the ideas only, none of their code.",
      "https://github.com/Nahelam/PS2-Game-Mods"},
     {"ThirteenAG and Aero_", "Their PS2 widescreen patches located the game's widescreen and HUD code.",
      "https://github.com/ThirteenAG/WidescreenFixesPack"},
     // one entry for bryan's ideas (the list of what they inspired grows with each batch built from them); then the
     // others whose mods were a source of ideas (credits140: the ideas only, none of their code; no links but Nahelam's)
+    {"Banned. (not_kjb)", "The idea for Bumper to bumper traffic.", nullptr},
     {"bryan (Braia)", "The PCSX2 mods that inspired the RPM meter, the boost bar shake, the takedown streak pitch, camera roll, the "
      "finish camera's set pieces, manual gears, TIMED ELIMINATION, the traffic presets, traffic checking in "
      "two-player races, loose parts in Road Rage, car stats, the rivals' turn signals, the paint picker, painted car "
      "pictures and the reflections that reach further (ideas only, none of their code).", nullptr},
     {"escape209", "The Heavyweights-in-the-garage mod behind the Heavyweights in Single Event.", nullptr},
-    {"Fresh_Burnout3", "The traffic-checking edit behind TRAFFIC CHECK (2 PLAYERS) Extreme.", nullptr},
+    {"Fresh_Burnout3", "The traffic-checking edit behind TRAFFIC CHECK (2 PLAYERS) Extreme; the ideas for WRECK CONTACT, EXTRA PARTICLES, Revenge's traffic (CRASHING MASS, TRAFFIC EXPLOSIONS, CRASHBREAKER TIERS) and TRACK SHOWROOM with its seamless race start.", nullptr},
     {"KaylinMajeure", "The Traffic Checking mod restoring Burnout Revenge's code, the reference for TRAFFIC CHECK (2 PLAYERS) "
      "Revenge.", nullptr},
+    {"Nova", "The idea for BOOST MUSIC: the game's own music fuller while boosting, in the spirit of Burnout 2.", nullptr},
+    {"paradisecity132969420", "The ideas for RIVAL COLOURS IN WORLD TOUR (World Tour's rivals as a rainbow) and TRAFFIC IN MIXED.",
+     nullptr},
     {"Remco (SuperType1)", "The Revenge-style orbit camera mod behind the orbit camera's feel.", nullptr},
+    {"Ronnie_GT1000", "The idea for EIGHT COLOURS: paints 7 and 8, and the rivals in any of them.", nullptr},
     {"Zezacle", "Mods made for this port (Difficulty Tweaks, Paradise Boost, Relentless Road Rage and Shutup Stryker, on "
-     "the Get Mods page), and a video showing the project off.", "https://github.com/Zezacle"},
+     "the Get Mods page), a video showing the project off, and the idea for the nemesis rival (RIVAL PAINT Per car, NEMESIS).",
+     "https://github.com/Zezacle"},
     {"librw (aap)", "A reference for RenderWare's PS2 rasters and geometry packets.", "https://github.com/aap/librw"},
     {"Burn3 (UwUCammie)", "Another PC project for the game.", "https://github.com/UwUCammie/Burn3"},
     {"PS2Recomp (ran-j)", "Another PC project for the game.", "https://github.com/ran-j/PS2Recomp"},
@@ -4611,6 +5454,123 @@ const Credit kCreditList[] = {
     {"splat and decomp.me", "The decompilation tooling.", "https://decomp.me/"},
     {"ps2tek and PS2SDK", "The PS2 homebrew community's hardware references.", "https://psi-rockin.github.io/ps2tek/"},
 };
+
+// online (docs/online-overview.md): the ONLINE page. The game's own online mode with friends: HOST starts the game with
+// its embedded lobby (native_play --online-host), JOIN starts it joining a host by its invite code or address
+// (--online-join). The launcher only starts the game with those options; the game's own ONLINE menu does the rest.
+// Nothing here talks to a router or to any server: a host that takes players from the internet needs its router to
+// forward the port (a later version can ask the router, src/native/port_map.h, when the player chooses to).
+constexpr std::uint16_t kOnlinePort = 47100;   // the link's port (native_play's default, online_link.h kDefaultLobbyPort)
+// A text field in a box (the name, a code): `on_text` with the text on OK (the on-screen keyboard with a controller)
+void ask_text(App& a, const std::string& title, const std::string& body, const std::string& start, std::function<void(const std::string&)> on_text,
+              std::size_t max_chars = 0) {
+    Modal m;
+    m.title = title;
+    m.text = body;
+    m.input = true;
+    m.field.set(start);
+    m.field.max_chars = max_chars;
+    m.on_text = std::move(on_text);
+    m.buttons = {{"OK", nullptr}, {"Cancel", nullptr}};   // OK: on_text (modal_nav)
+    a.modal = m;
+    const bool pad = pad_like(a);
+    if (pad) osk_open(a);
+    start_text_input(a, pad);
+}
+
+// online M7: the player key, read once (and again after an import); `create`: made now if there is none (a start, an export)
+const b3native::online::PlayerKey* online_key(App& a, bool create = false) {
+    if (a.online_key_state == 0 || (create && a.online_key_state == 2 && !a.online_key_create_tried)) {
+        if (create) a.online_key_create_tried = true;
+        std::string why;
+        const bool got = create ? b3native::online::load_or_create_key(a.pref, &a.online_key, &why) : b3native::online::load_key(a.pref, &a.online_key, &why);
+        a.online_key_state = got ? 1 : 2;
+    }
+    return a.online_key_state == 1 ? &a.online_key : nullptr;
+}
+
+// online M7: the game's note from its last online run (platform_dirtysock write_online_notice), shown once, then removed
+void read_online_notice(App& a) {
+    if (a.online_notice_read) return;
+    a.online_notice_read = true;
+    const fs::path f = a.pref / b3native::online::kNoticeFile;
+    std::ifstream in(f, std::ios::binary);
+    if (!in) return;
+    std::vector<std::string> l;
+    for (std::string s; std::getline(in, s) && l.size() < 8;) l.push_back(s);
+    in.close();
+    std::error_code ec;
+    fs::remove(f, ec);
+    if (l.size() >= 4 && l[0] == "host-key")
+        a.online_note = verbatim(ltrf(a, "Last time, the host at {} was not the one of your invite code: the game did not join it.", l[1]) + " " +
+                                 ltrf(a, "It answered as {}.", l[2]) + " " +
+                                 ltr(a, "Ask the host for a new invite code."));
+}
+
+
+// the router's ports the launcher opened, removed (it closes without a hosting game)
+void close_netcode(App& a) {
+    if (a.netcode_th.joinable()) a.netcode_th.join();
+    if (a.netcode && !a.netcode_to_game) {
+        std::lock_guard<std::mutex> lk(a.netcode->m);
+        if (a.netcode->opened.proto) b3native::portmap::close_ports(a.netcode->opened, 1000);
+    }
+}
+
+
+
+
+void page_online(App& a, Ui& ui, float x, float y, float w) {
+    namespace on = b3native::online;
+    read_online_notice(a);
+    // the player's name: one row
+    {
+        const float sw = std::max(150.0f, a.text->width(utf8_upper(ltr(a, "Your name")), kSection, true) + 20);
+        section(a, "Your name", x, y + 12, w);
+        Flow f(ui, x + sw, y, w - sw, 44);
+        f.button(220, a.cfg.online_name.empty() ? ltr(a, "Not set") : verbatim(a.cfg.online_name), Style::kNormal, true,
+                 "Shown to the players you meet. The game's own account pages are filled in from it.", [&a]() {
+                     ask_text(a, "Your name", "Type the name the players you meet will see (up to 15 characters).", a.cfg.online_name,
+                              [&a](const std::string& t) {
+                                  std::string n;   // saves160 (L6): 15 characters, never one cut in two
+                                  for (char c : t) if (static_cast<unsigned char>(c) >= 32 && c != '=') n += c;
+                                  a.cfg.online_name = utf8_head(n, 32, 15);
+                                  save_cfg(a);
+                              });
+                 });
+        f.button(0, "Export key...", Style::kQuiet, true,
+                 "Saves your player key to a file: to play as you on another computer, or to keep a copy. Whoever has the file can play as you.",
+                 [&a]() { online_key(a, true); open_dialog(a, DialogKind::kKeyExport, "burnout3-player-key.txt"); });
+        f.button(0, "Import key...", Style::kQuiet, true,
+                 "Uses a player key from a file (one you exported on another computer): you then appear as that player here.",
+                 [&a]() { open_dialog(a, DialogKind::kKeyImport, ""); });
+        y = f.end() + 8;
+        const b3native::online::PlayerKey* k = online_key(a);
+        text(a, k ? verbatim(ltrf(a, "You appear as {}.", b3native::online::display_name(a.cfg.online_name, k->number)))
+                  : ltr(a, "Your player key and tag are made the first time you play online."), x + sw, y, kSmall, col::dim);
+        y += a.text->line_height(kSmall);
+        if (!a.online_note.empty()) y += paragraph(a, a.online_note, x + sw, y, w - sw, kSmall, col::warn);   // (wrapped)
+        y += 18;
+    }
+    // online redesign (2026-12-11): online play is in the game (main menu ONLINE: QUICK MATCH, CREATE GAME, FIND
+    // GAMES, JOIN WITH CODE, FRIENDS); here only the name, the key and the router
+    if (a.now() - a.online_map_checked > 1.0) {   // (the game's ROUTER PORT, changed in its QUICK OPTIONS: shown here too)
+        a.online_map_checked = a.now();
+        online_map_sync(a);
+    }
+    section(a, "Online play", x, y + 12, w);
+    y += 44;
+    y += paragraph(a, "Online play is in the game: choose ONLINE on its main menu. There you make or find games, join a friend with their "
+                      "code, and keep your FRIENDS.", x, y, w, kBody, col::dim) + 12;
+    {
+        Flow f(ui, x, y, w, 44);
+        f.button(0, a.cfg.online_map ? "Open my router's port when I host: ON" : "Open my router's port when I host: OFF", Style::kQuiet, true,
+                 "On: when you make a game, the game asks your router (UPnP / NAT-PMP) to open UDP 47100-47101 for it, and closes "
+                 "them again afterwards, so players on the internet can join you. Off: the router is never asked.",
+                 [&a]() { online_map_sync(a); a.cfg.online_map = !a.cfg.online_map; save_cfg(a); });
+        y = f.end() + 8;
+    }
+}
 
 void page_credits(App& a, Ui& ui, float x, float y, float w) {
     const float top = y;
@@ -4635,8 +5595,8 @@ void page_credits(App& a, Ui& ui, float x, float y, float w) {
     y = top + hh + 40 + 22;
     if (ust == update::State::kAvailable) {
         const std::string url = a.cfg.update.latest.url;
-        button(ui, SDL_FRect{x, y - 8, 280, 44}, "Download " + a.cfg.update.latest.tag, Style::kNormal, true,
-               "Opens the release's page (" + url + ") in your browser. The launcher installs nothing itself.",
+        button(ui, SDL_FRect{x, y - 8, 280, 44}, b3settings::fill("Download {}", {a.cfg.update.latest.tag}), Style::kNormal, true,
+               say(a, "Opens the release's page ({}) in your browser.", {url}) + " " + ltr(a, "The launcher installs nothing itself."),
                [url]() { SDL_OpenURL(url.c_str()); });
         y += 44 + 14;
     }
@@ -4651,7 +5611,7 @@ void page_credits(App& a, Ui& ui, float x, float y, float w) {
         Widget wd;
         wd.r = SDL_FRect{x, y, w, h};
         if (link) {
-            wd.desc = std::string("Opens ") + c.url + " in your browser.";
+            wd.desc = b3settings::fill("Opens {} in your browser.", {c.url});
             const std::string url = c.url;
             wd.activate = [url]() { SDL_OpenURL(url.c_str()); };
         }
@@ -4660,7 +5620,7 @@ void page_credits(App& a, Ui& ui, float x, float y, float w) {
         D::round_rect(SDL_FRect{x, y, w, h}, 10, f || hv ? col::panel3 : col::panel);
         if (f) focus_ring(SDL_FRect{x, y, w, h}, 10);
         float ty = y + pad;
-        text(a, c.name, x + pad, ty, kBody, col::text, true);
+        text(a, verbatim(c.name), x + pad, ty, kBody, col::text, true);   // (langfix: a name, as it is)
         ty += a.text->line_height(kBody) + 4;
         for (const std::string& l : lines) {
             text(a, l, x + pad, ty, kSmall, col::dim);
@@ -4745,7 +5705,7 @@ bool news_marked(const App& a) {
     return notes::mark_after_update(a.news.had_config, a.cfg.seen_version, b3port::version());
 }
 
-// whatsnew2: the first start of this version. WHAT'S NEW is not opened by itself (owner, 2026-12-10: it confused
+// whatsnew2: the first start of this version. WHAT'S NEW is not opened by itself (2026-12-10: it confused
 // people); after an update (launcher.ini there, its seen_version another release or none) its sidebar entry is marked
 // until the page has been shown (page_news remembers the release then). A fresh install is not marked: launcher.ini
 // remembers this release at once. True when marked.
@@ -4766,6 +5726,12 @@ bool first_start_news(App& a, bool had_config) {
 // One block's spans laid out word by word in `w` (bold, code and link words in their own look); its height. Drawn only
 // with `draw`.
 float news_spans(App& a, const std::vector<notes::Span>& spans, float x, float y, float w, float size, SDL_FColor c, bool all_bold, bool draw) {
+    struct Document {   // langfix: the notes are an English document (not the launcher's words): out of the language check
+        b3launcher::Text& t;
+        bool was;
+        explicit Document(b3launcher::Text& text) : t(text), was(text.set_document(true)) {}
+        ~Document() { t.set_document(was); }
+    } doc(*a.text);
     const float lh = a.text->line_height(size);
     const float space = a.text->width(verbatim(" "), size, false);
     float lx = 0, ly = 0;
@@ -4857,7 +5823,7 @@ float news_panel(App& a, Ui& ui, const std::string& title, const std::string& le
                 if (draw) {
                     Widget wd;
                     wd.r = SDL_FRect{x + 36, yy, tw - 12, lh};
-                    wd.desc = std::string("Opens ") + to + " in your browser.";
+                    wd.desc = b3settings::fill("Opens {} in your browser.", {to});
                     wd.activate = [to]() { SDL_OpenURL(to.c_str()); };
                     const int i = ui.add(std::move(wd));
                     const bool f = ui.focused(i), hv = ui.hovered(i);
@@ -4894,7 +5860,7 @@ void page_news(App& a, Ui& ui, float x, float y, float w) {
         }
         if (!a.news.next.empty())
             y = news_panel(a, ui, verbatim(ltrf(a, "Coming in {}", r.tag)),
-                           a.text->translated("From the release's page on GitHub, shown as text. Links show their address."),
+                           ltr(a, "From the release's page on GitHub, shown as text. Links show their address."),
                            a.news.next, "", x, y, w);
     }
     if (!a.news.file.empty()) {
@@ -4904,7 +5870,7 @@ void page_news(App& a, Ui& ui, float x, float y, float w) {
         y += paragraph(a, line, x + 4, y, w - 8, kBody, col::dim) + 12;
         const std::string url = update::kReleasesPage;
         button(ui, SDL_FRect{x, y, std::min(w, std::max(300.0f, button_need(a, "Release notes on GitHub", Style::kNormal, 44))), 44},
-               "Release notes on GitHub", Style::kNormal, true, "Opens " + url + " in your browser.", [url]() { SDL_OpenURL(url.c_str()); });
+               "Release notes on GitHub", Style::kNormal, true, b3settings::fill("Opens {} in your browser.", {url}), [url]() { SDL_OpenURL(url.c_str()); });
         y += 44 + 22;
     }
     a.news.older_top.clear();
@@ -4926,6 +5892,12 @@ void page_music(App& a, Ui& ui, float x, float y, float w) {
     const bool set = !a.settings.music_folder.empty();
     const MusicCheck& m = a.music;
     const bool have = set && m.songs > 0;
+    // launcherfit: three tabs (the page did not fit the window): your music and its rows, the other music apps, your songs
+    std::size_t& tab = a.page_tab[kMusic];
+    y += tab_strip(a, ui, x, y, w, {tab_label(a, "Music folder"), tab_label(a, "Other music apps"), tab_label(a, "Songs")}, tab,
+                   "Your music folder and how the radio plays it, the song other music apps play, and the songs found in your folder. "
+                   "Left / right (or PageUp / PageDown, LT / RT) switch them.") + 18;
+    y = ui.list_start(y - 10) + 10;
     const int mode = std::clamp(a.settings.playlist_mode, 0, 2);
     SDL_FColor dot = col::faint;
     std::string st = "Choose a folder of MP3, FLAC, Ogg Vorbis or WAV files (subfolders too).";
@@ -4934,10 +5906,11 @@ void page_music(App& a, Ui& ui, float x, float y, float w) {
         else if (!have) { dot = col::warn; st = "No MP3, FLAC, Ogg Vorbis or WAV files in it or its subfolders."; }
         else {
             dot = col::ok;
-            st = std::to_string(m.songs) + (m.songs == 1 ? " song" : " songs") + " found (MP3, FLAC, Ogg Vorbis and WAV, subfolders included).";
-            if (m.songs > 200) st += " The game's EA TRAX page lists the first 200.";   // custom_soundtrack.h kMaxCustom
+            st = b3settings::fill(m.songs == 1 ? "{} song found (MP3, FLAC, Ogg Vorbis and WAV, subfolders included)." : "{} songs found (MP3, FLAC, Ogg Vorbis and WAV, subfolders included).",
+                                  {std::to_string(m.songs)});
+            if (m.songs > 2000) st += " " + ltr(a, "The game's EA TRAX page lists the first 2000.");   // custom_soundtrack.h kMaxCustom
         }
-        if (!m.error.empty()) st += " Not every folder could be read: " + m.error + ".";
+        if (!m.error.empty()) st += " " + b3settings::fill("Not every folder could be read: {}.", {m.error});
     }
     // what the radio plays with these settings (custom_soundtrack.h: no songs, the game's)
     SDL_FColor pdot = col::ok;
@@ -4945,13 +5918,14 @@ void page_music(App& a, Ui& ui, float x, float y, float w) {
     if (mode == 0) {
         pdot = col::faint;
         pl = "EA Trax only: the game's own songs (your music is off).";
-        if (have) pl += " Choose Custom only or Mixed in PLAYLIST below to hear your songs.";
+        if (have) pl += " " + ltr(a, "Choose Custom only or Mixed in PLAYLIST below to hear your songs.");
     } else if (!have) {
         pdot = col::warn;
-        pl = std::string(mode == 1 ? "Custom only" : "Mixed") + ", but there are no songs of yours to play: the game's EA TRAX songs play.";
+        pl = mode == 1 ? "Custom only, but there are no songs of yours to play: the game's EA TRAX songs play."
+                       : "Mixed, but there are no songs of yours to play: the game's EA TRAX songs play.";
     } else {
         pl = mode == 1 ? "Custom only: the songs of your music folder." : "Mixed: your songs and the game's EA TRAX songs.";
-        pl += " Each song plays as set on the game's EA TRAX page.";
+        pl += " " + ltr(a, "Each song plays as set on the game's EA TRAX page.");
     }
     const float lh = a.text->line_height(kBody);
     auto status_h = [&](const std::string& body) {   // status_line's height, measured
@@ -4975,6 +5949,7 @@ void page_music(App& a, Ui& ui, float x, float y, float w) {
         }
         return yy + 10;
     };
+    if (tab == 0) {   // (launcherfit: the folder and its rows)
     const float end = body(false);
     D::round_rect(SDL_FRect{x, top, w, end - top}, 12, col::panel);
     body(true);
@@ -5000,10 +5975,13 @@ void page_music(App& a, Ui& ui, float x, float y, float w) {
     setting_row(a, ui, custom_music_volume_row(a.settings), x, y, w, 46);   // musicvol1
     y += 46 + 22;
     setting_row(a, ui, custom_music_loudness_row(a.settings), x, y, w, 46);   // musicloud
-    y += 46 + 22;
+    y += 46;
+    a.content_h = y;
+    return;
+    }
 
-    // nowplaying1: OTHER MUSIC APPS (src/native/now_playing.h) -- what the system's media controls say plays now
-    {
+    // nowplaying1: OTHER MUSIC APPS (src/native/now_playing.h) -- what the system's media controls say plays now (its tab)
+    if (tab == 1) {
         const bool available = b3nowplaying::system_interface() != nullptr, on = a.settings.other_music_apps != 0;
         if (on && available && !a.now_playing)
             a.now_playing = std::make_unique<b3nowplaying::Poller>([](std::string* why) { return b3nowplaying::system_provider(why); });
@@ -5029,14 +6007,22 @@ void page_music(App& a, Ui& ui, float x, float y, float w) {
         y = nend + 22;
         setting_row(a, ui, other_music_apps_row(a.settings, on && snap.ok ? what : std::string()), x, y, w, 46);
         y += 46 + 22;
+        y += paragraph(a, "OTHER MUSIC APPS shows the song another app plays (Spotify, a browser, any player in the system's "
+                          "media controls) in the same popup; its sound stays in that app.",
+                       x + 4, y, w - 8, kSmall, col::faint);
+        a.content_h = y;
+        return;
     }
 
-    // the first songs, as the EA TRAX popup names them (their tags, else the file name)
+    // the first songs, as the EA TRAX popup names them (their tags, else the file name): the SONGS tab
+    if (!have) {   // (launcherfit: none to list)
+        y += status_line(a, x + 4, y, w - 8, dot, "Songs", st);
+    }
     if (have) {
         const float ptop = y, avail = w - 48 - 40;
         const float c1 = x + 24 + 40, c2 = c1 + avail * 0.44f, c3 = c1 + avail * 0.74f;
         const std::size_t more = m.songs - m.first.size();
-        const std::string tail = more ? "... and " + std::to_string(more) + " more." : std::string();
+        const std::string tail = more ? b3settings::fill("... and {} more.", {std::to_string(more)}) : std::string();
         auto list = [&](bool draw_it) {
             float yy = ptop + 20;
             if (draw_it) section(a, m.songs > m.first.size() ? "The first songs" : "Songs", x + 24, yy);
@@ -5070,9 +6056,7 @@ void page_music(App& a, Ui& ui, float x, float y, float w) {
     }
     y += paragraph(a, "Your songs play through the game's radio: its RADIO VOLUME, its shuffle setting and the EA TRAX popup with "
                       "each song's title, artist and album from its tags. The game reads the folder when its next song starts. "
-                      "In the game these are SETTINGS > AUDIO > MUSIC: a change in either place shows in the other. "
-                      "OTHER MUSIC APPS shows the song another app plays (Spotify, a browser, any player in the system's "
-                      "media controls) in the same popup; its sound stays in that app.",
+                      "In the game these are SETTINGS > AUDIO > MUSIC: a change in either place shows in the other.",
                    x + 4, y, w - 8, kSmall, col::faint);
     a.content_h = y;
 }
@@ -5088,27 +6072,27 @@ void uninstall_mod(App& a, const fs::path& dir, const std::string& name) {
         a.mods_note_bad = true;
         std::string w = why;   // (a sentence of its own in the message)
         if (!w.empty() && w[0] >= 'a' && w[0] <= 'z') w[0] = char(w[0] - 'a' + 'A');
-        message(a, "Mod not uninstalled", ltrf(a, "{} was not uninstalled.", name) + "\n" + w + (then.empty() ? "" : "\n" + a.text->translated(then)));
+        message(a, "Mod not uninstalled", ltrf(a, "{} was not uninstalled.", name) + "\n" + w + (then.empty() ? "" : "\n" + ltr(a, then)));
     };
-    if (getmod_running(a)) return refused(a.text->translated(kGetModBusy), "");
-    if (game_playing(a)) return refused(a.text->translated("The game is running and may be using its files."), "Quit the game first, then try again.");
+    if (getmod_running(a)) return refused(ltr(a, kGetModBusy), "");
+    if (game_playing(a)) return refused(ltr(a, "The game is running and may be using its files."), "Quit the game first, then try again.");
     b3mod::UninstallResult r;
     {
         std::unique_lock<std::mutex> busy(g_mods_install, std::try_to_lock);
-        if (!busy.owns_lock()) return refused(a.text->translated(kGetModBusy), "");
+        if (!busy.owns_lock()) return refused(ltr(a, kGetModBusy), "");
         r = b3mod::uninstall(b3mod::mods_folder(a.pref), dir);
     }
     std::printf("b3launcher: uninstall %s: %s%s%s\n", utf8_of(dir).c_str(), r.ok ? "done" : "refused", r.why.empty() ? "" : ": ", r.why.c_str());
     refresh_mods(a);
     if (!r.ok) return refused(r.why, r.in_use ? "Close the game or any program using its files, then try again." : "");
     std::string why;   // its mods.ini line goes (refresh_mods merged the order without it)
-    const bool saved = b3mod::save_order(b3mod::order_file(a.pref), a.mod_order, &why);
+    const bool saved = save_mod_order(a, &why);   // (read2 [9]: not over a mods.ini that could not be read)
     update_mod_set(a);
     load_look(a);   // (a mod may have changed the art the launcher shows)
-    a.mods_note = verbatim(ltrf(a, "Uninstalled {}.", name) + (r.partial ? " " + r.why : std::string()));
+    a.mods_note = verbatim(ltrf(a, "Uninstalled {}.", name) + (r.partial ? " " + sentence(a, r.why) : std::string()));
     a.mods_note_bad = r.partial;
     if (!saved) {   // (as save_mods says it)
-        a.mods_note = "Cannot save the mods' order: " + why;
+        a.mods_note = say(a, "Cannot save the mods' order: {}", {reason(a, why)});
         a.mods_note_bad = true;
     }
 }
@@ -5117,8 +6101,8 @@ void confirm_uninstall(App& a, const b3mod::Mod& m) {
     const std::string name = (m.manifest.name.empty() ? m.folder : m.manifest.name) + (m.manifest.version.empty() ? "" : " " + m.manifest.version);
     Modal md;
     md.title = "Uninstall this mod?";
-    md.text = ltrf(a, "Uninstall {}?", name) + " " + a.text->translated("Its folder is deleted from the mods folder.") + " " +
-              a.text->translated("To use it again, install it again.");
+    md.text = verbatim(ltrf(a, "Uninstall {}?", name) + " " + ltr(a, "Its folder is deleted from the mods folder.") + " " +   // (as shown)
+                       ltr(a, "To use it again, install it again."));
     md.buttons = {{"Uninstall", [&a, dir, name]() { uninstall_mod(a, dir, name); }, true}, {"Cancel", nullptr}};
     md.focus = 1;   // (Cancel: a press too many changes nothing)
     a.modal = md;
@@ -5145,57 +6129,35 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
             who.insert(c.winner);
             who.insert(c.hidden.begin(), c.hidden.end());
         }
-        clash = std::to_string(a.mod_conflicts.size()) + (a.mod_conflicts.size() == 1 ? " file is" : " files are") + " in more than one mod that is on (" +
-                std::to_string(who.size()) + " mods): the mod higher in the list wins. Each card lists its own.";
+        clash = b3settings::fill(a.mod_conflicts.size() == 1 ? "{} file is in more than one mod that is on ({} mods): the mod higher in the list wins."
+                                                             : "{} files are in more than one mod that is on ({} mods): the mod higher in the list wins.",
+                                 {std::to_string(a.mod_conflicts.size()), std::to_string(who.size())}) + " " + ltr(a, "Each card lists its own.");
     }
     const std::string path = verbatim(utf8_of(folder));
-    const float top = y;
-    auto body = [&](bool draw_it) {
-        float yy = top + 20;
-        if (draw_it) section(a, "Mods folder", x + 24, yy);
-        yy += a.text->line_height(a.look.on ? kSection + 1.5f : kSection) + 6;
-        if (draw_it) paragraph(a, path, x + 24, yy, w - 48, 18, col::text, true);
-        yy += float(a.text->wrap(path, 18, w - 48, true).size()) * a.text->line_height(18) + 8;
-        if (draw_it) status_line(a, x + 24, yy, w - 48, a.mods.empty() ? col::faint : on ? col::warn : col::ok, "Installed", count);
-        yy += status_h(count);
-        if (draw_it) status_line(a, x + 24, yy, w - 48, col::faint, "Order", order);
-        yy += status_h(order);
-        if (!clash.empty()) {
-            if (draw_it) status_line(a, x + 24, yy, w - 48, col::warn, "Conflicts", clash);
-            yy += status_h(clash);
-        }
-        if (!a.mods_note.empty()) {
-            if (draw_it) status_line(a, x + 24, yy, w - 48, a.mods_note_bad ? col::bad : col::faint, "Last change", a.mods_note);
-            yy += status_h(a.mods_note);
-        }
-        return yy + 10;
-    };
-    const float end = body(false);
-    D::round_rect(SDL_FRect{x, top, w, end - top}, 12, col::panel);
-    body(true);
-    y = end + 22;
+    (void)status_h;
+    // launcherfit: the buttons (one row), the folder and its state in a few lines (no panel), then the mods' cards: only they
+    // scroll
     Flow flow(ui, x, y, w, 48);   // settingsui: each button as wide as its label needs; the row wraps
-    flow.button(250, "Open mods folder", Style::kPrimary, true,
+    flow.button(180, "Open mods folder", Style::kPrimary, true,
            "Opens the mods folder in the file manager (made when it is not there yet). Each mod is a folder in it.",
            [&a, folder]() { open_folder(folder, &a.mods_note); });
-    flow.button(170, "Look again", Style::kNormal, true, "Reads the mods folder again (mods added or removed since).",
+    flow.button(130, "Look again", Style::kNormal, true, "Reads the mods folder again (mods added or removed since).",
            [&a]() {
                refresh_mods(a);
-               a.mods_note = "Read the mods folder again: " + std::to_string(a.mods.size()) + (a.mods.size() == 1 ? " mod." : " mods.");
+               a.mods_note = say(a, a.mods.size() == 1 ? "Read the mods folder again: {} mod." : "Read the mods folder again: {} mods.", {std::to_string(a.mods.size())});
                a.mods_note_bad = false;
            });
-    flow.button(190, "Add mod...", Style::kNormal, !getmod_running(a),   // modkit1b (getmods: not while GET MODS installs)
+    flow.button(130, "Add mod...", Style::kNormal, !getmod_running(a),   // modkit1b (getmods: not while GET MODS installs)
            "Installs a mod from a .b3mod or .zip file: unpacked into its own folder in the mods folder (checked first: nothing "
            "outside that folder is written). New mods are off.",
            [&a]() { open_dialog(a, DialogKind::kModArchive, ""); });
-    flow.button(190, "Add folder...", Style::kNormal, !getmod_running(a),   // item 11: a mod's folder, or a pack of the game's own files without a mod.ini
+    flow.button(140, "Add folder...", Style::kNormal, !getmod_running(a),   // item 11: a mod's folder, or a pack of the game's own files without a mod.ini
                 "Installs a mod from a folder: copied into its own folder in the mods folder. A pack of the game's own files "
                 "without a mod.ini (its DATA, PVEH or TRACKS folders) can be installed as a file-replacement mod.",
                 [&a]() { open_dialog(a, DialogKind::kModFolder, ""); });
-    y = flow.end() + 12;
     {
         const std::string dev = a.settings.developer_mods ? "Developer mods: On" : "Developer mods: Off";
-        button(ui, SDL_FRect{x, y, std::min(w, std::max(260.0f, button_need(a, dev, Style::kQuiet, 44))), 44}, dev, Style::kQuiet, true,   // sdk2b / tune4
+        flow.button(160, dev, Style::kQuiet, true,   // sdk2b / tune4 (launcherfit: in the row)
            "For mod authors: code mods that say [code] platform = yes may then change the game's platform layer (the kernel, "
            "the disc and pad drivers). Leave it off unless a mod's author asks for it.",
            [&a]() {
@@ -5206,7 +6168,13 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
                a.mods_note_bad = false;
            });
     }
-    y += 44 + 22;
+    y = flow.end() + 14;
+    y += status_line(a, x + 4, y, w - 8, col::faint, "Mods folder", path, 4);
+    y += status_line(a, x + 4, y, w - 8, a.mods.empty() ? col::faint : on ? col::warn : col::ok, "Installed", count, 4);
+    y += status_line(a, x + 4, y, w - 8, col::faint, "Order", order, 4);
+    if (!clash.empty()) y += status_line(a, x + 4, y, w - 8, col::warn, "Conflicts", clash, 4);
+    if (!a.mods_note.empty()) y += status_line(a, x + 4, y, w - 8, a.mods_note_bad ? col::bad : col::faint, "Last change", a.mods_note, 4);
+    y = ui.list_start(y + 6) + 6;   // launcherfit: the mods' cards scroll under the buttons
     // sdk2b: the focusable items of card k (Turn on, Move up, Move down, moduninst: Uninstall, then its settings rows)
     auto card_items = [&a](std::size_t k) {
         if (k >= a.mod_order.entries.size()) return 4;
@@ -5221,10 +6189,12 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
         const b3mod::Mod* m = b3mod::find_mod(a.mods, e.id);
         if (!m) continue;
         const b3mod::Manifest& mf = m->manifest;
-        std::string meta = "id " + mf.id + "  |  version " + mf.version + "  |  api " + std::to_string(mf.api);
-        if (!mf.author.empty()) meta += "  |  by " + mf.author;
-        meta += "  |  folder " + m->folder;
+        // (langfix: each part in the language shown, the mod's own values as they are)
+        std::string meta = "id " + mf.id + "  |  " + ltrf(a, "version {}", mf.version) + "  |  api " + std::to_string(mf.api);
+        if (!mf.author.empty()) meta += "  |  " + ltrf(a, "by {}", mf.author);
+        meta = verbatim(meta + "  |  " + ltrf(a, "folder {}", m->folder));
         const float ctop = y, tw = w - 48;
+        const std::size_t card_first = ui.out.size();
         auto card = [&](bool draw_it) {
             float yy = ctop + 16;
             if (draw_it) {
@@ -5240,14 +6210,17 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
                 if (draw_it) paragraph(a, verbatim(mf.description), x + 52, yy, tw - 28, kBody, col::dim);   // settingsui: the mod's own words
                 yy += float(a.text->wrap(mf.description, kBody, tw - 28).size()) * lh + 4;
             }
-            for (const std::string& er : m->errors) {
-                if (draw_it) paragraph(a, "Error: " + er, x + 52, yy, tw - 28, kBody, col::bad);
-                yy += float(a.text->wrap("Error: " + er, kBody, tw - 28).size()) * lh + 2;
-            }
-            for (const std::string& wn : m->warnings) {
-                if (draw_it) paragraph(a, "Note: " + wn, x + 52, yy, tw - 28, kBody, col::warn);
-                yy += float(a.text->wrap("Note: " + wn, kBody, tw - 28).size()) * lh + 2;
-            }
+            // (langfix: the mod.ini check's findings are for the mod's author, about its file's keys: in English, as
+            // written, after a label in the language shown; out of the language check)
+            const auto finding = [&](const char* label, const std::string& t, SDL_FColor c) {
+                const bool was = a.text->set_document(true);
+                const std::string shown = verbatim(ltr(a, label) + " " + t);
+                if (draw_it) paragraph(a, shown, x + 52, yy, tw - 28, kBody, c);
+                yy += float(a.text->wrap(shown, kBody, tw - 28).size()) * lh + 2;
+                a.text->set_document(was);
+            };
+            for (const std::string& er : m->errors) finding("Error:", er, col::bad);
+            for (const std::string& wn : m->warnings) finding("Note:", wn, col::warn);
             // modkit1b: what it requires, why the next start leaves it out, and its files that another mod also has
             auto line = [&](const std::string& t, SDL_FColor c) {
                 if (draw_it) paragraph(a, t, x + 52, yy, tw - 28, kBody, c);
@@ -5256,11 +6229,19 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
             if (!mf.requirements.empty()) {
                 std::string req = "Requires: ";
                 for (std::size_t q = 0; q < mf.requirements.size(); ++q)
-                    req += (q ? ", " : "") + mf.requirements[q].id + (mf.requirements[q].min_version.empty() ? "" : " " + mf.requirements[q].min_version + " or newer");
+                    req += (q ? ", " : "") + (mf.requirements[q].min_version.empty() ? mf.requirements[q].id
+                                                                                     : say(a, "{} {} or newer", {mf.requirements[q].id, mf.requirements[q].min_version}));
                 line(req, col::dim);
             }
-            if (!mf.tuning_preset.empty())   // tune4: a tuning preset changes gameplay by nature (docs/modding/tuning.md)
-                line("Changes gameplay: a tuning preset (" + mf.tuning_preset + "). Replays and ghosts made with it are marked with this mod.", col::warn);
+            if (const auto g = a.mod_gameplay.find(mf.id); e.enabled && g != a.mod_gameplay.end()) {   // gameplay mods (mods_apart.h)
+                line("Races with this mod keep their own records, on a board of their own and with no achievements.", col::warn);
+                for (const std::string& why : g->second) line(why, col::dim);   // (one sentence each, translated as drawn)
+            }
+            if (const auto sb = a.mod_stream_bad.find(mf.id); e.enabled && sb != a.mod_stream_bad.end())   // R52
+                line(say(a, "Its {} is damaged: the game would stop when it plays it. Turn the mod off, or get it again.", {sb->second}), col::bad);
+            const bool gameplay_shown = e.enabled && a.mod_gameplay.count(mf.id);   // (its preset named in the reasons above)
+            if (!mf.tuning_preset.empty() && !gameplay_shown)   // tune4: a tuning preset changes gameplay by nature (docs/modding/tuning.md)
+                line(say(a, "Changes gameplay: a tuning preset ({}). Replays and ghosts made with it are marked with this mod.", {mf.tuning_preset}), col::warn);
             if (e.enabled)
                 for (const std::string& er : a.mod_sel.errors)
                     if (er.rfind(mf.id + ": ", 0) == 0) line("Off at the next start: " + er.substr(mf.id.size() + 2), col::bad);
@@ -5268,42 +6249,41 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
                 if (nt.rfind(mf.id + " ", 0) == 0) line("Note: " + nt, col::warn);
             if (e.enabled) {
                 const b3mod::ModConflicts mc = b3mod::conflicts_of(a.mod_conflicts, mf.id);
-                auto list = [](const std::vector<std::pair<std::string, std::string>>& v) {
+                auto list = [&a](const std::vector<std::pair<std::string, std::string>>& v) {
                     std::string t;
                     for (std::size_t q = 0; q < v.size() && q < 4; ++q) t += (q ? ", " : "") + v[q].first + " (" + v[q].second + ")";
-                    if (v.size() > 4) t += " and " + std::to_string(v.size() - 4) + " more";
+                    if (v.size() > 4) t += " " + say(a, "and {} more", {std::to_string(v.size() - 4)});
                     return t;
                 };
                 if (!mc.wins.empty())
-                    line("Wins over another mod for " + std::to_string(mc.wins.size()) + (mc.wins.size() == 1 ? " file: " : " files: ") + list(mc.wins), col::dim);
+                    line(say(a, mc.wins.size() == 1 ? "Wins over another mod for {} file: {}" : "Wins over another mod for {} files: {}", {std::to_string(mc.wins.size()), list(mc.wins)}), col::dim);
                 if (!mc.hidden.empty())
-                    line("Hidden by a mod above for " + std::to_string(mc.hidden.size()) + (mc.hidden.size() == 1 ? " file: " : " files: ") + list(mc.hidden), col::warn);
+                    line(say(a, mc.hidden.size() == 1 ? "Hidden by a mod above for {} file: {}" : "Hidden by a mod above for {} files: {}", {std::to_string(mc.hidden.size()), list(mc.hidden)}), col::warn);
             }
             if (mf.code.present) {   // sdk2b: a code mod -- what it is, whether it may run, what the last start did
                 const fs::path lib = code_library(*m);
                 std::error_code ec;
-                line(std::string("Contains code: runs as a program on your PC") +
-                         (lib.empty() ? " (no library for this system: it cannot run here)."
-                                      : !fs::exists(lib, ec) ? " (its library " + utf8_of(lib) + " is missing)."
-                                      : code_allowed(a, *m) ? " (allowed to run)."
-                                                            : " (not allowed yet: you are asked when it is turned on or the game starts)."),
+                line(lib.empty() ? "Contains code: runs as a program on your PC (no library for this system: it cannot run here)."   // (langfix: whole)
+                     : !fs::exists(lib, ec) ? say(a, "Contains code: runs as a program on your PC (its library {} is missing).", {utf8_of(lib)})
+                     : code_allowed_shown(a, *m) ? "Contains code: runs as a program on your PC (allowed to run)."
+                                           : "Contains code: runs as a program on your PC (not allowed yet: you are asked when it is turned on or the game starts).",
                      lib.empty() || !fs::exists(lib, ec) ? col::bad : col::warn);
                 if (mf.code.gameplay) line("Changes gameplay: times and replays made with it are kept apart.", col::warn);
-                if (mf.code.platform) line(std::string("Asks to change the platform layer: ") + (a.settings.developer_mods ? "allowed (Developer mods on)." : "only with Developer mods on."), col::warn);
+                if (mf.code.platform) line(ltr(a, a.settings.developer_mods ? "Asks to change the platform layer: allowed (Developer mods on)." : "Asks to change the platform layer: only with Developer mods on."), col::warn);
                 if (const b3mod::ModState* st = code_state(a, mf.id))
-                    line(st->loaded ? "At the last start: loaded." : "At the last start: not loaded: " + st->reason, st->loaded ? col::dim : col::bad);
+                    line(st->loaded ? ltr(a, "At the last start: loaded.") : say(a, "At the last start: not loaded: {}", {reason(a, st->reason)}), st->loaded ? col::dim : col::bad);
                 if (a.mod_rows.count(mf.id)) line("Its settings (also in the game: PC SETTINGS > MODS); a change here applies at the next start:", col::dim);
             }
             if (mf.script.present && mf.script.unsafe)   // modsec: asked as a code mod is
-                line(std::string("Unsafe script: may write the game's memory and call or replace its functions") +
-                         (code_allowed(a, *m) ? " (allowed to run)." : " (not allowed yet: you are asked when it is turned on or the game starts)."),
+                line(code_allowed_shown(a, *m) ? "Unsafe script: may write the game's memory and call or replace its functions (allowed to run)."
+                                         : "Unsafe script: may write the game's memory and call or replace its functions (not allowed yet: you are asked when it is turned on or the game starts).",
                      col::warn);
             if (mf.script.present) {   // lua6: a script mod -- it runs inside the game, through the script API only
-                line("A Lua script (" + mf.script.main_file + "): it runs inside the game and can only do what the script API offers.", col::dim);
+                line(say(a, "A Lua script ({}): it runs inside the game and can only do what the script API offers.", {mf.script.main_file}), col::dim);
                 line(mf.script.gameplay ? "Changes gameplay: times and replays made with it are kept apart." : "Only reads and draws (gameplay = no).",
                      mf.script.gameplay ? col::warn : col::dim);
                 if (const b3mod::ModState* st = code_state(a, mf.id))
-                    line(st->loaded ? "At the last start: loaded." : "At the last start: not loaded: " + st->reason, st->loaded ? col::dim : col::bad);
+                    line(st->loaded ? ltr(a, "At the last start: loaded.") : say(a, "At the last start: not loaded: {}", {reason(a, st->reason)}), st->loaded ? col::dim : col::bad);
                 if (a.mod_rows.count(mf.id)) line("Its settings (also in the game: PC SETTINGS > MODS); a change here applies at the next start:", col::dim);
             }
             return yy + 8;
@@ -5333,7 +6313,7 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
                                    for (b3mod::OrderEntry& x3 : a.mod_order.entries)
                                        if (x3.id == id && !x3.enabled) {
                                            x3.enabled = true;
-                                           save_mods(a, "Turned on " + id + " (its code allowed to run).");
+                                           save_mods(a, say(a, "Turned on {} (its code allowed to run).", {id}));
                                        }
                                });
                                return;
@@ -5347,7 +6327,7 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
                    if (k == 0 || k >= a.mod_order.entries.size()) return;
                    const int above = card_items(k - 1);   // the same button, one card up
                    std::swap(a.mod_order.entries[k - 1], a.mod_order.entries[k]);
-                   save_mods(a, "Moved " + a.mod_order.entries[k - 1].id + " up.");
+                   save_mods(a, say(a, "Moved {} up.", {a.mod_order.entries[k - 1].id}));
                    a.focus = std::max(0, a.focus - above);
                });
         button(ui, SDL_FRect{x + 52 + b1 + b2 + 32, by, b3w, bh}, "Move down", Style::kNormal, k + 1 < a.mod_order.entries.size(),
@@ -5355,7 +6335,7 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
                    if (k + 1 >= a.mod_order.entries.size()) return;
                    const int below = card_items(k + 1);
                    std::swap(a.mod_order.entries[k], a.mod_order.entries[k + 1]);
-                   save_mods(a, "Moved " + a.mod_order.entries[k + 1].id + " down.");
+                   save_mods(a, say(a, "Moved {} down.", {a.mod_order.entries[k + 1].id}));
                    a.focus += below;
                });
         {   // moduninst: Uninstall, at the card's right (after Move down when the labels leave no room)
@@ -5389,10 +6369,10 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
                     it->second[q].value = int(v);
                     std::string why;
                     if (b3mod::save_values(b3mod::settings_file(a.pref, id), id, it->second, &why)) {
-                        a.mods_note = id + ": " + it->second[q].label + " = " + b3mod::value_text(it->second[q], int(v)) + ". Used from the next start.";
+                        a.mods_note = id + ": " + it->second[q].label + " = " + b3mod::value_text(it->second[q], int(v)) + ". " + ltr(a, "Used from the next start.");
                         a.mods_note_bad = false;
                     } else {
-                        a.mods_note = "Cannot save " + id + "'s settings: " + why;
+                        a.mods_note = say(a, "Cannot save the settings of {}: {}", {id, reason(a, why)});
                         a.mods_note_bad = true;
                     }
                 };
@@ -5400,6 +6380,7 @@ void page_mods(App& a, Ui& ui, float x, float y, float w) {
                 setting_row(a, ui, r, x + 52, by + bh + 10 + float(q) * (rh + 6), w - 52 - 24, rh, set);
             }
         }
+        for (std::size_t k = card_first; k < ui.out.size(); ++k) ui.out[k].reveal_top = ctop;   // (launcherfit: the whole card in view)
         y = ctop + ch + 14;
     }
     y += 8;
@@ -5428,7 +6409,7 @@ void page_getmods(App& a, Ui& ui, float x, float y, float w) {
         list = ltrf(a, "Online list off: the list that came with this version ({} mods).", std::to_string(n));
         list_col = col::faint;
     } else {
-        list = ltrf(a, "Couldn't get the current list ({}): the one that came with this version is shown.", a.gm.why) + " " +
+        list = ltrf(a, "Couldn't get the current list ({}): the one that came with this version is shown.", b3settings::translate_reason(a.gm.why, ui_lang(a))) + " " +
                ltrf(a, "Mods listed: {}.", std::to_string(n));
         list_col = col::warn;
     }
@@ -5436,46 +6417,13 @@ void page_getmods(App& a, Ui& ui, float x, float y, float w) {
     const std::string trust = "Each mod here was checked by the port's maintainer at the version shown. Its download must match "
                               "that check (its SHA-256) before it is unpacked; a file that differs is refused and nothing is written.";
     const std::string dl = getmod_running(a) ? verbatim(ltrf(a, "Downloading {}...", a.gm.dl.name + " " + a.gm.dl.version)) : std::string();
-    const float top = y;
-    auto body = [&](bool draw_it) {
-        float yy = top + 20;
-        if (draw_it) section(a, "Mod list", x + 24, yy);
-        yy += a.text->line_height(a.look.on ? kSection + 1.5f : kSection) + 6;
-        if (draw_it) status_line(a, x + 24, yy, w - 48, list_col, "List", list);
-        yy += status_h(list);
-        if (draw_it) status_line(a, x + 24, yy, w - 48, col::faint, "Checked", trust);
-        yy += status_h(trust);
-        if (!dl.empty()) {
-            if (draw_it) status_line(a, x + 24, yy, w - 48, col::warn, "In progress", dl);
-            yy += status_h(dl);
-        }
-        if (!a.mods_note.empty()) {
-            if (draw_it) status_line(a, x + 24, yy, w - 48, a.mods_note_bad ? col::bad : col::faint, "Last change", a.mods_note);
-            yy += status_h(a.mods_note);
-        }
-        return yy + 10;
-    };
-    const float end = body(false);
-    D::round_rect(SDL_FRect{x, top, w, end - top}, 12, col::panel);
-    body(true);
-    y = end + 22;
-    Flow flow(ui, x, y, w, 48);
-    flow.button(170, "Refresh", Style::kNormal, a.cfg.mod_catalogue && !catalogue_asking(a),
-                "Asks GitHub for the port's current mod list again.", [&a]() { start_catalogue(a); });
-    const std::string online = a.cfg.mod_catalogue ? "Online list: On" : "Online list: Off";
-    flow.button(220, online, Style::kNormal, true,
-                "On: opening this page asks GitHub for the port's current mod list (nothing else is sent). Off: no request; the "
-                "list that came with this version is shown.",
-                [&a]() {
-                    a.cfg.mod_catalogue = !a.cfg.mod_catalogue;
-                    save_cfg(a, &a.mods_note);
-                    start_catalogue(a);
-                });
-    flow.button(220, "Install from file...", Style::kNormal, !getmod_running(a),
-                "Installs a mod from a .b3mod or .zip file you have, checked and unpacked as Add mod does. A file from elsewhere has "
-                "no SHA-256 in the list to be checked against: install files only from people you trust.",
-                [&a]() { open_dialog(a, DialogKind::kModArchive, ""); });
-    y = flow.end() + 22;
+    (void)status_h;
+    // launcherfit: the list's state, then the mods (only they scroll); the buttons, rarely needed (the list is asked for when
+    // the page opens), and the check's promise after them
+    y += status_line(a, x + 4, y, w - 8, list_col, "List", list, 4);
+    if (!dl.empty()) y += status_line(a, x + 4, y, w - 8, col::warn, "In progress", dl, 4);
+    if (!a.mods_note.empty()) y += status_line(a, x + 4, y, w - 8, a.mods_note_bad ? col::bad : col::faint, "Last change", a.mods_note, 4);
+    y = ui.list_start(y + 6) + 6;   // launcherfit: the mods' cards scroll under it
 
     const std::string sys = b3mod::host_system();
     for (const getmods::Entry& e : a.gm.list.entries) {
@@ -5485,12 +6433,13 @@ void page_getmods(App& a, Ui& ui, float x, float y, float w) {
         const char* tag = busy ? "DOWNLOADING" : st == getmods::Status::kInstalled ? "INSTALLED" : st == getmods::Status::kUpdate ? "UPDATE"
                                                : st == getmods::Status::kNoDownload ? "NOT FOR THIS SYSTEM" : "NOT INSTALLED";
         const SDL_FColor tag_col = busy ? col::warn : st == getmods::Status::kInstalled ? col::ok : st == getmods::Status::kUpdate ? col::warn : col::faint;
-        std::string meta = "version " + e.version;
-        if (!e.author.empty()) meta += "  |  by " + e.author;
+        std::string meta = ltrf(a, "version {}", e.version);   // (langfix: the words in the language shown)
+        if (!e.author.empty()) meta += "  |  " + ltrf(a, "by {}", e.author);
         if (!e.licence.empty()) meta += "  |  " + e.licence;
         meta += "  |  id " + e.id;
         meta = verbatim(meta);
         const float ctop = y, tw = w - 48;
+        const std::size_t card_first = ui.out.size();
         auto card = [&](bool draw_it) {
             float yy = ctop + 16;
             if (draw_it) {
@@ -5504,7 +6453,11 @@ void page_getmods(App& a, Ui& ui, float x, float y, float w) {
                 if (draw_it) paragraph(a, t, x + 24, yy, tw, kBody, c);
                 yy += float(a.text->wrap(t, kBody, tw).size()) * lh + 2;
             };
-            if (!e.description.empty()) line(verbatim(e.description), col::dim);   // the mod's own words
+            if (!e.description.empty()) {   // the mod's own words (langfix: its author's, in their language: out of the check)
+                const bool was = a.text->set_document(true);
+                line(verbatim(e.description), col::dim);
+                a.text->set_document(was);
+            }
             if (e.kind == getmods::Kind::kCode)
                 line("Contains code: runs as a program on your PC. You are asked before it is installed, and again before it first runs.", col::warn);
             else if (e.kind == getmods::Kind::kLua)
@@ -5542,7 +6495,7 @@ void page_getmods(App& a, Ui& ui, float x, float y, float w) {
                    [&a, e, st]() { ask_getmod(a, e, st == getmods::Status::kUpdate); });
         const std::string page = e.page;
         button(ui, SDL_FRect{x + 24 + b1 + 16, by, b2, bh}, "Open page", Style::kNormal, !page.empty(),
-               "Opens the mod's page (" + page + ") in your browser: its readme, its source and how to reach its author.",
+               say(a, "Opens the mod's page ({}) in your browser: its readme, its source and how to reach its author.", {page}),
                [page]() { SDL_OpenURL(page.c_str()); });
         if (have && !busy) {   // moduninst: an installed one can be uninstalled here too
             const float b3w = std::max(150.0f, button_need(a, "Uninstall", Style::kNormal, bh));
@@ -5553,11 +6506,30 @@ void page_getmods(App& a, Ui& ui, float x, float y, float w) {
                     if (md.dir == dir) return confirm_uninstall(a, md);
             });
         }
+        for (std::size_t k = card_first; k < ui.out.size(); ++k) ui.out[k].reveal_top = ctop;   // (launcherfit: the whole card in view)
         y = ctop + ch + 14;
     }
     if (n == 0 && !catalogue_asking(a))
         y += paragraph(a, "No mods in the list.", x + 4, y, w - 8, kBody, col::dim) + 12;
     y += 8;
+    Flow flow(ui, x, y, w, 48);   // (launcherfit: after the list)
+    flow.button(150, "Refresh", Style::kNormal, a.cfg.mod_catalogue && !catalogue_asking(a),
+                "Asks GitHub for the port's current mod list again.", [&a]() { start_catalogue(a); });
+    const std::string online = a.cfg.mod_catalogue ? "Online list: On" : "Online list: Off";
+    flow.button(200, online, Style::kNormal, true,
+                "On: opening this page asks GitHub for the port's current mod list (nothing else is sent). Off: no request; the "
+                "list that came with this version is shown.",
+                [&a]() {
+                    a.cfg.mod_catalogue = !a.cfg.mod_catalogue;
+                    save_cfg(a, &a.mods_note);
+                    start_catalogue(a);
+                });
+    flow.button(200, "Install from file...", Style::kNormal, !getmod_running(a),
+                "Installs a mod from a .b3mod or .zip file you have, checked and unpacked as Add mod does. A file from elsewhere has "
+                "no SHA-256 in the list to be checked against: install files only from people you trust.",
+                [&a]() { open_dialog(a, DialogKind::kModArchive, ""); });
+    y = flow.end() + 14;
+    y += status_line(a, x + 4, y, w - 8, col::faint, "Checked", trust, 4) + 4;
     y += paragraph(a, "The list is the port's own (mods/catalogue.ini in its source); only its maintainer adds mods to it. "
                       "How to get a mod listed: docs/modding in the port's source.",
                    x + 4, y, w - 8, kSmall, col::faint);
@@ -5579,14 +6551,14 @@ void import_custom_cars(App& a, const fs::path& from) {
         for (std::size_t i = 0; i < r.done.size(); ++i) n += (i ? ", " : "") + r.done[i];
         n += ").";
     }
-    for (const auto& [what, why] : r.refused) n += (n.empty() ? "" : " ") + what + ": " + a.text->translated(why) + ".";
+    for (const auto& [what, why] : r.refused) n += (n.empty() ? "" : " ") + what + ": " + ltr(a, why) + ".";
     a.custom_note = verbatim(n);
     a.custom_note_bad = r.done.empty();
 }
 void confirm_custom_remove(App& a, const b3native::ExtraCar& c) {
     Modal m;
     m.title = "Remove this custom car?";
-    m.text = verbatim(c.source + "  " + a.text->translated("Its files are deleted from the custom cars folder."));
+    m.text = verbatim(c.source + "  " + ltr(a, "Its files are deleted from the custom cars folder."));
     m.buttons = {{"Remove", [&a, c]() {
                       const bool ok = b3native::extra_remove(custom_cars_folder(a), c);
                       refresh_custom_cars(a);
@@ -5616,8 +6588,7 @@ bool load_donor_candidates(App& a) {
     });
     a.donor_names.clear();
     std::vector<std::uint8_t> bin;
-    const fs::path strings = b3asset::disc::resolve_ci(game, "DATA/GLOBALUS.BIN");
-    if (!strings.empty() && b3asset::disc::read_file(strings, bin)) a.donor_names = showroom::car_names(showroom::read_strings(bin));
+    if (b3asset::language::game_strings(game, bin)) a.donor_names = showroom::car_names(showroom::read_strings(bin));   // eudisc
     a.donor_cands_for = key;
     return !a.donor_cands.empty();
 }
@@ -5648,7 +6619,7 @@ void confirm_custom_setup(App& a, const std::vector<b3native::ExtraLoose>& files
     std::string list;
     for (const auto& [l, g] : plan) list += (list.empty() ? "" : "\n") + l.what + "  ->  " + donor_label(a, g.cls, g.car);
     m.text = verbatim(list + "\n\n" +
-                      a.text->translated("Each races in the CUSTOM series with the handling and engine sound of the game's car "
+                      ltr(a, "Each races in the CUSTOM series with the handling and engine sound of the game's car "
                                          "closest to it (by its engine sound and body), as the car it replaces. A car.ini saying so is "
                                          "written in its folder; if it was made to replace another car, change its donor line. Races "
                                          "with it keep their results apart from your records."));
@@ -5658,7 +6629,7 @@ void confirm_custom_setup(App& a, const std::vector<b3native::ExtraLoose>& files
                       for (const auto& [l, g] : plan) {
                           const std::string e = b3native::extra_setup_car(l, g.cls, g.car);
                           if (e.empty()) ++done;
-                          else if (why.empty()) why = l.what + ": " + a.text->translated(e);
+                          else if (why.empty()) why = l.what + ": " + ltr(a, e);
                       }
                       refresh_custom_cars(a);
                       a.show.listed_for.clear();
@@ -5687,7 +6658,7 @@ void read_car_pack(App& a, const fs::path& from) {
     std::error_code ec;
     if (fs::is_regular_file(from, ec)) {
         b3mod::ZipReader z;
-        if (!z.open(from, &why)) { a.custom_note = verbatim(utf8_of(from.filename()) + ": " + why); a.custom_note_bad = true; return; }
+        if (!z.open(from, &why)) { a.custom_note = verbatim(utf8_of(from.filename()) + ": " + reason(a, why)); a.custom_note_bad = true; return; }
         for (const b3mod::ZipEntry& e : z.entries()) {
             if (e.dir() || e.link() || !b3mod::unsafe_entry_name(e.name).empty() || !wanted(e.name) || e.usize > kFileMax) continue;
             if ((total += e.usize) > kAllMax) break;
@@ -5706,15 +6677,14 @@ void read_car_pack(App& a, const fs::path& from) {
         }
     }
     if (files.empty()) {
-        a.custom_note = verbatim(utf8_of(from.filename()) + ": " + a.text->translated("no car files in it (.BGV)"));
+        a.custom_note = verbatim(utf8_of(from.filename()) + ": " + ltr(a, "no car files in it (.BGV)"));
         a.custom_note_bad = true;
         return;
     }
     std::vector<std::string> names;   // the game's car names, for a car the pack's table does not name
     {
         std::vector<std::uint8_t> bin;
-        const fs::path strings = b3asset::disc::resolve_ci(a.game_dir, "DATA/GLOBALUS.BIN");
-        if (!strings.empty() && b3asset::disc::read_file(strings, bin)) names = showroom::car_names(showroom::read_strings(bin));
+        if (b3asset::language::game_strings(a.game_dir, bin)) names = showroom::car_names(showroom::read_strings(bin));   // eudisc
     }
     const fs::path game = a.game_dir;
     auto disc = [game](const std::string& rel, std::vector<std::uint8_t>& b) {
@@ -5748,7 +6718,7 @@ void import_car_pack(App& a) {   // carpacks: the plan's chosen cars written
     for (const auto& [rel, w] : d.skipped) ++why[w.rfind("already a BETA car", 0) == 0 ? std::string("already a BETA car") : w];
     std::string n = ltrf(a, "Imported: {}", std::to_string(d.imported.size())) + ".";
     for (const auto& [w, k] : why) {
-        std::string t = a.text->translated(w);
+        std::string t = ltr(a, w);
         if (!t.empty() && t[0] >= 'a' && t[0] <= 'z') t[0] = char(t[0] - 'a' + 'A');
         n += " " + t + ": " + std::to_string(k) + ".";
     }
@@ -5778,7 +6748,7 @@ float car_pack_panel(App& a, Ui& ui, float x, float y, float w) {
     for (const auto& [g, n] : in) {
         const bool on = chosen[g] > 0;
         total += chosen[g];
-        const std::string label = verbatim(std::string(on ? "[x] " : "[ ] ") + a.text->translated(cp::group_name(g)) + ": " + std::to_string(n));
+        const std::string label = verbatim(std::string(on ? "[x] " : "[ ] ") + ltr(a, cp::group_name(g)) + ": " + std::to_string(n));
         button(ui, SDL_FRect{x + 4, y, std::min(w - 8, 460.0f), 38}, label, Style::kNormal, true,
                "Choose whether these cars are imported.", [&a, g, on]() {
                    for (cp::Item& it : a.car_plan->items)
@@ -5786,7 +6756,7 @@ float car_pack_panel(App& a, Ui& ui, float x, float y, float w) {
                });
         y += 44;
     }
-    if (in.count(cp::Group::kBeta))   // (Fable's review: a repaint of a cut car is that car)
+    if (in.count(cp::Group::kBeta))   // (review: a repaint of a cut car is that car)
         y += paragraph(a, "A cut car's file, whatever its paint, is that BETA car (matched by its shape): it goes into the BETA series "
                           "once, not as a car of its own.", x + 4, y, w - 8, kSmall, col::dim) + 6;
     for (const auto& [w2, n] : out) y += status_line(a, x + 4, y, w - 8, col::faint, verbatim(std::to_string(n)), w2);
@@ -5826,7 +6796,7 @@ float page_game_custom(App& a, Ui& ui, float x, float y, float w) {
     if (const int n = game_vehicle_count(a); n > b3native::kDiscVehicleCount)
         y += status_line(a, x + 4, y, w - 8, col::warn, "Game data",
                          verbatim(ltrf(a, "Your game files have extra cars installed: {} of 128 used.", std::to_string(n)) + " " +
-                                  a.text->translated("The custom cars make room for themselves while they are shown or raced.")));
+                                  ltr(a, "The custom cars make room for themselves while they are shown or raced.")));
     const float bw = std::max(120.0f, button_need(a, "Remove", Style::kNormal, 32));
     // carpacks: a pack's cars (its folder's: <pack>/<car>/...) as one line with Remove pack; the others each their own
     std::map<std::string, int> packs;
@@ -5838,7 +6808,7 @@ float page_game_custom(App& a, Ui& ui, float x, float y, float w) {
                [&a, pack]() {
                    Modal m;
                    m.title = "Remove this car pack?";
-                   m.text = verbatim(pack + "  " + a.text->translated("Its cars are deleted from the custom cars folder."));
+                   m.text = verbatim(pack + "  " + ltr(a, "Its cars are deleted from the custom cars folder."));
                    m.buttons = {{"Remove", [&a, pack]() {
                                      std::error_code ec;
                                      const bool ok = fs::remove_all(custom_cars_folder(a) / path_from_utf8(pack), ec) > 0 && !ec;
@@ -5925,7 +6895,8 @@ float page_game_beta(App& a, Ui& ui, float x, float y, float w) {
     if (a.beta.cars.empty()) y += status_line(a, x + 4, y, w - 8, col::faint, "Status", "Not imported.");
     for (const bi::Imported& c : a.beta.cars)   // one line per car, as the Custom cars below
         y += status_line(a, x + 4, y, w - 8, col::ok, c.name.empty() ? c.folder : c.name,
-                         c.source == "file" ? "from the car file " + c.from : c.from + " (" + (c.source == "jun08" ? "June 8 prototype" : "June 21 demo") + ")");
+                         c.source == "file" ? say(a, "from the car file {}", {c.from})
+                                            : say(a, c.source == "jun08" ? "{} (June 8 prototype)" : "{} (June 21 demo)", {c.from}));
     if (!a.beta.note.empty())
         y += status_line(a, x + 4, y, w - 8, a.beta.level == 1 ? col::ok : a.beta.level == 2 ? col::bad : col::faint, "Last change", a.beta.note);
     y += 10;
@@ -5950,7 +6921,22 @@ float page_game_beta(App& a, Ui& ui, float x, float y, float w) {
 }
 
 void page_game(App& a, Ui& ui, float x, float y, float w) {
+    // launcherfit: three tabs (the page was twice the window's height): the game's disc, the BETA cars, the CUSTOM cars
+    std::size_t& tab = a.page_tab[kGame];
+    y += tab_strip(a, ui, x, y, w, {tab_label(a, "Folder or disc image"), tab_label(a, "Beta / Prototype cars"), tab_label(a, "Custom cars")}, tab,
+                   "Your game disc, and the cars that race beside the game's: prototype cars from an early disc, and car mods. Left / "
+                   "right (or PageUp / PageDown, LT / RT) switch them.") + 18;
+    y = ui.list_start(y - 10) + 10;   // (launcherfit: the tabs stay)
+    if (tab == 1) {
+        a.content_h = page_game_beta(a, ui, x, y, w);
+        return;
+    }
+    if (tab == 2) {
+        a.content_h = page_game_custom(a, ui, x, y, w);
+        return;
+    }
     const float top = y;
+    const bool us_offer = us_disc_offer(a);   // discfix (D6)
     auto body = [&](bool draw_it) {
         float yy = top + 20;
         if (draw_it) section(a, "Folder or disc image", x + 24, yy);
@@ -5968,7 +6954,7 @@ void page_game(App& a, Ui& ui, float x, float y, float w) {
                 if (i.found) D::check(ix + 9, iy + 11, 16, 2.4f, c);
                 else D::cross(ix + 9, iy + 11, 16, 2.4f, c);
                 const float nw = text(a, i.name, ix + 28, iy, kBody, a.game.exists ? col::text : col::faint, true);
-                text(a, i.what + (i.required ? "" : " (optional)"), ix + 28 + nw + 9, iy, kBody, col::dim);
+                text(a, verbatim(i.required ? ltr(a, i.what) : say(a, "{} (optional)", {ltr(a, i.what)})), ix + 28 + nw + 9, iy, kBody, col::dim);   // (langfix)
             }
         }
         yy += float((a.game.items.size() + 1) / 2) * 32 + 6;
@@ -5989,6 +6975,14 @@ void page_game(App& a, Ui& ui, float x, float y, float w) {
             if (draw_it) paragraph(a, a.game_note, x + 46, yy, w - 70, kSmall, col::dim);
             yy += float(a.text->wrap(a.game_note, kSmall, w - 70).size()) * a.text->line_height(kSmall) + 6;
         }
+        if (us_offer) {   // discfix (D6)
+            const std::string t = "Your European disc cannot be read (its drive or image file is gone, or the image is damaged). Your US disc is ready: you can play from it again.";
+            if (draw_it) {
+                D::disc(x + 30, yy + 11, 5, col::accent);
+                paragraph(a, t, x + 46, yy, w - 70, kBody, col::text);
+            }
+            yy += float(a.text->wrap(t, kBody, w - 70).size()) * a.text->line_height(kBody) + 8;
+        }
         return yy + 10;
     };
     const float end = body(false);
@@ -5997,41 +6991,43 @@ void page_game(App& a, Ui& ui, float x, float y, float w) {
     y = end + 22;
     // iso1: a row that wraps when the next button does not fit (settingsui: each as wide as its label needs)
     Flow flow(ui, x, y, w, 48);
-    flow.button(230, "Choose folder...", Style::kPrimary, true,
-           "The folder you copied the disc's files into (SYSTEM.CNF, SLUS_210.50, DATA, TRACKS, ...). With a controller: the launcher's own folder list.",
+    if (us_offer)   // discfix (D6): first, so it has the first focus
+        flow.button(180, "Back to the US disc", Style::kPrimary, true, "The game starts from your US disc again, as before.",
+                    [&a]() { back_to_us_disc(a); });
+    flow.button(180, "Choose folder...", Style::kPrimary, true,   // (launcherfit: the five in one row)
+           "The folder you copied the disc's files into (SYSTEM.CNF, the program file, DATA, TRACKS, ...). With a controller: the launcher's own folder list.",
            [&a]() { open_dialog(a, DialogKind::kGameFolder, utf8_of(a.game_dir)); });
-    flow.button(250, "Choose disc image...", Style::kPrimary, true,
+    flow.button(200, "Choose disc image...", Style::kPrimary, true,
            "Your disc's image file (.iso, or a raw .bin), read in place: nothing is extracted. A .chd image of the disc works too. "
            "With a controller: the launcher's own file list.",   // chd1: the sentence on .chd
            [&a]() { open_dialog(a, DialogKind::kGameImage, utf8_of(a.game_dir)); });
-    flow.button(190, "Type a path...", Style::kNormal, true, "Type or paste the folder's or the disc image's path instead. With a controller: an on-screen keyboard.",
+    flow.button(150, "Type a path...", Style::kNormal, true, "Type or paste the folder's or the disc image's path instead. With a controller: an on-screen keyboard.",
            [&a]() { ask_path(a, DialogKind::kGameFolder, "Game data folder or disc image", utf8_of(a.game_dir)); });
-    flow.button(170, "Search again", Style::kNormal, true,
+    flow.button(150, "Search again", Style::kNormal, true,
            "Looks in the usual places again: game or data/game beside the launcher, and the folder it was started from.",
            [&a]() {
                const fs::path f = find_game_folder("", a.exe_dir, a.cwd);
                if (f.empty()) a.game_note = "Not found in the usual places: choose the folder.";
                else {
+                   disc_chosen_by_hand(a);   // eusw
                    set_game_dir(a, f, true);
-                   a.game_note = "Found and remembered: " + utf8_of(f);
+                   a.game_note = say(a, "Found and remembered: {}", {utf8_of(f)});
                    load_look(a);
                }
            });
-    flow.button(130, "Open", Style::kNormal, a.game.exists, "Opens the folder (a disc image: the folder it is in) in the file manager.",
+    flow.button(100, "Open", Style::kNormal, a.game.exists, "Opens the folder (a disc image: the folder it is in) in the file manager.",
            [&a]() {
                std::error_code ec;   // iso1: a disc image's folder; never create anything for it
                if (fs::is_regular_file(a.game_dir, ec)) open_folder(a.game_dir.parent_path(), &a.game_note);
                else open_folder(a.game_dir, &a.game_note);
            });
     y = flow.end() + 22;
-    y += paragraph(a, "You need your own copy of Burnout 3: Takedown (USA, SLUS-21050). The port includes no game data. Choose "
+    y += paragraph(a, "You need your own Burnout 3: Takedown disc: the US, European, Japanese or Korean one. The port includes no game data. Choose "
                       "your disc's image (a .iso as disc dumping tools make it, or a raw .bin), or copy everything on the disc "
                       "into one folder and choose that folder. A .chd image of the disc works too. The game reads its files "
                       "from it each start (native_play --game). Nothing in it is changed.",
                    x + 4, y, w - 8, kSmall, col::faint);
-    y = page_game_beta(a, ui, x, y + 26, w);
-    y = page_game_custom(a, ui, x, y, w);   // customseries: Custom cars, after Beta / Prototype cars
-    a.content_h = y;
+    a.content_h = y;   // (launcherfit: the BETA and CUSTOM cars on their tabs)
 }
 
 // ---- the SAVES page ----
@@ -6039,14 +7035,15 @@ void page_game(App& a, Ui& ui, float x, float y, float w) {
 void confirm_import(App& a, bool folder) {
     const int slot = b3native::save::read_active_slot(saves_root(a));
     Modal m;
-    m.title = "Replace file " + std::to_string(slot) + "?";
-    m.text = "The save you choose replaces file " + std::to_string(slot) + " (profile-" + std::to_string(slot) +
-             ".sav); the old one is kept beside it as profile-" + std::to_string(slot) +
-             ".sav.bak. A .sav, a PS2 save (.psu, .max) or a PCSX2 memory card (.ps2, or a folder card).";
+    const std::string n = std::to_string(slot);   // (langfix: each sentence whole)
+    m.title = say(a, "Replace file {}?", {n});
+    m.text = say(a, "The save you choose replaces file {} (profile-{}.sav); the old one is kept beside it as profile-{}.sav.bak.", {n, n, n}) + " " +
+             ltr(a, "A .sav, a PS2 save (.psu, .max, .xps) or a PCSX2 memory card (.ps2, or a folder card).") + " " +
+             ltr(a, "Xbox and Takedawn saves work too: a profile file (Profile 1, Profile_1), the Xbox save folder, or a .zip of it.");   // xboxsave
     // 1.1: which PCSX2 file (the dialog starts in PCSX2's memcards folder when there is one)
     m.text += folder ? " From PCSX2: the folder card's folder, in PCSX2's memcards folder."
                      : " From PCSX2: its memory card, usually Mcd001.ps2 in its memcards folder.";
-    if (const auto f = pcsx2_folders(a); !f.empty()) m.text += " Found: " + utf8_of(f.front().path);
+    if (const auto f = pcsx2_folders(a); !f.empty()) m.text += " " + say(a, "Found: {}", {utf8_of(f.front().path)});
     m.buttons = {{folder ? "Choose a folder card" : "Choose a file", [&a, folder]() {
                       open_dialog(a, folder ? DialogKind::kImportFolder : DialogKind::kImportFile, "");
                   }},
@@ -6089,25 +7086,24 @@ void use_saves_folder(App& a, const fs::path& to, bool copy) {
     if (copy) {
         std::string err;
         if (b3native::save::copy_saves(from, to, &err) < 0) {
-            a.save_note = "COPY FAILED: " + err + ". The save folder is not changed.";
+            a.save_note = say(a, "COPY FAILED: {}.", {reason(a, err)}) + " " + ltr(a, "The save folder is not changed.");
             refresh(a);
             return;
         }
-        note = "Your saves were copied there. ";
+        note = ltr(a, "Your saves were copied there.") + " ";
     }
     const std::string kept = a.cfg.saves_dir;
     a.cfg.saves_dir = to_default ? std::string() : utf8_of(to);
     std::string why;
-    if (!save_config(config_file(a.pref), a.cfg, &why)) {
+    if (!save_cfg(a, nullptr, &why)) {
         a.cfg.saves_dir = kept;
-        a.save_note = note + "Cannot remember the folder: " + why;
+        a.save_note = note + say(a, "Cannot remember the folder: {}", {reason(a, why)});
         refresh(a);
         return;
     }
     a.save_note_bad = false;
-    a.save_note = note + (to_default ? "The default save folder is used from the next start."
-                                     : "This save folder is used from the next start.");
-    if (!copy && b3native::save::has_saves(from)) a.save_note += " The saves in the old folder stay there.";
+    a.save_note = note + ltr(a, to_default ? "The default save folder is used from the next start." : "This save folder is used from the next start.");
+    if (!copy && b3native::save::has_saves(from)) a.save_note += " " + ltr(a, "The saves in the old folder stay there.");
     refresh(a);
 }
 
@@ -6134,8 +7130,7 @@ void choose_saves_folder(App& a, const fs::path& to) {
     }
     Modal m;
     m.title = "Copy your saves there?";
-    m.text = "The folder you chose has no saves yet. Copy the saves in use into it (" + utf8_of(to) +
-             ")? Nothing is deleted or replaced: the old folder keeps its files.";
+    m.text = say(a, "The folder you chose has no saves yet. Copy the saves in use into it ({})? Nothing is deleted or replaced: the old folder keeps its files.", {utf8_of(to)});
     m.buttons = {{"Copy and use it", [&a, to]() { use_saves_folder(a, to, true); }},
                  {"Use it empty", [&a, to]() { use_saves_folder(a, to, false); }},
                  {"Cancel", nullptr}};
@@ -6147,16 +7142,17 @@ void choose_saves_folder(App& a, const fs::path& to) {
 void confirm_set_aside(App& a, int slot, const std::string& problem) {
     const std::string n = std::to_string(slot);
     Modal m;
-    m.title = "Set aside file " + n + "?";
-    m.text = "The game can't play profile-" + n + ".sav. Why: " + problem + ". It is renamed in the save folder (kept, not deleted) "
-             "and the file starts empty: the game makes a new profile at its first save. Quit the game first if it is running.";
+    m.title = say(a, "Set aside file {}?", {n});
+    m.text = say(a, "The game can't play profile-{}.sav. Why: {}.", {n, reason(a, problem)}) + " " +
+             ltr(a, "It is renamed in the save folder (kept, not deleted) and the file starts empty: the game makes a new profile at its first save. "
+                    "Quit the game first if it is running. Its records and achievements are kept with it and come back if you import it again.");   // saves160 (L2)
     m.buttons = {{"Set aside", [&a, slot]() {
                       std::string err;
                       const auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
                       fs::path to;
                       if (saves_ready(a, &err)) to = b3native::save::set_aside_profile(saves_root(a), slot, now, &err);
-                      a.save_note = !to.empty() ? "Set aside as " + utf8_of(to.filename()) + ". The game starts this file fresh."
-                                                : "Cannot set it aside: " + err;
+                      a.save_note = !to.empty() ? say(a, "Set aside as {}.", {utf8_of(to.filename())}) + " " + ltr(a, "The game starts this file fresh.")
+                                                : say(a, "Cannot set it aside: {}", {reason(a, err)});
                       a.save_note_bad = to.empty();
                       refresh(a);
                   }, true},
@@ -6179,25 +7175,26 @@ void leave_unsaved(App& a, const fs::path& path) {
     std::vector<std::string> keep;
     std::error_code ec;
     for (const std::string& n : a.cfg.unsaved_left)
-        if (fs::exists(saves_root(a) / path_from_utf8(n), ec)) keep.push_back(n);
+        if (fs::exists(saves_root(a) / path_from_utf8(n), ec) || fs::exists(b3native::save::exit_copies_dir(a.pref) / path_from_utf8(n), ec))
+            keep.push_back(n);   // (langfix: or a copy made at the game's end)
     keep.push_back(utf8_of(path.filename()));
     a.cfg.unsaved_left = keep;
-    save_config(config_file(a.pref), a.cfg);
+    save_cfg(a);
     refresh(a);
 }
 
 // saveflow: "Use it": asks, then the save beside the file becomes profile-N.sav (save_store.h use_unsaved)
-void confirm_use_unsaved(App& a, int slot, const fs::path& path, const std::string& when) {
+void confirm_use_unsaved(App& a, int slot, const fs::path& path, const std::string& when, bool older = false) {
     const std::string n = std::to_string(slot);
     Modal m;
-    m.title = "Use the progress from " + when + "?";
-    m.text = "It replaces profile-" + n + ".sav. The current one is kept as profile-" + n + ".sav.bak and in backups. "
-             "Quit the game first if it is running.";
+    m.title = say(a, "Use the progress from {}?", {when});
+    m.text = say(a, "It replaces profile-{}.sav. The current one is kept as profile-{}.sav.bak and in backups.", {n, n}) + " " +
+             (older ? ltr(a, "It is older than this file's current save.") + " " : std::string()) + ltr(a, "Quit the game first if it is running.");
     m.buttons = {{"Use it", [&a, slot, path, when]() {
                       std::string err;
                       const auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
                       const bool ok = saves_ready(a, &err) && b3native::save::use_unsaved(saves_root(a), slot, path, now, &err);
-                      a.save_note = ok ? "Now using the progress from " + when + "." : "Cannot use it: " + err;
+                      a.save_note = ok ? say(a, "Now using the progress from {}.", {when}) : say(a, "Cannot use it: {}", {reason(a, err)});
                       a.save_note_bad = !ok;
                       if (ok) leave_unsaved(a, path);   // (used: its line goes)
                       else refresh(a);
@@ -6217,10 +7214,134 @@ void page_saves(App& a, Ui& ui, float x, float y, float w) {
            [&a, root]() {
                std::string why;   // fsrobust: a chosen folder that is not there is not made by opening it
                if (saves_ready(a, &why)) open_folder(root, &a.save_note);
-               else a.save_note = "Cannot open the folder: " + why;
+               else a.save_note = say(a, "Cannot open the folder: {}", {reason(a, why)});
            });
     y += 46;
-    // 1.1: the save folder of the player's choice (a cloud or network folder two computers share)
+    for (const SaveSlot& s : a.slots) {
+        Widget wd;
+        constexpr float kSlotH = 50;   // settingsui: a 56 px pitch (was 66): the five files and the buttons in one window
+        wd.r = SDL_FRect{x, y, w, kSlotH};
+        const int n = s.slot;
+        wd.desc = say(a, "Press to use file {} from the next start.", {std::to_string(n)}) + " " + ltr(a, "Each file holds three profiles of its own.");
+        wd.activate = [&a, n]() {
+            std::string err;
+            if (saves_ready(a, &err) && b3native::save::write_active_slot(saves_root(a), n, &err)) a.save_note = say(a, "File {} is used from the next start.", {std::to_string(n)});
+            else a.save_note = say(a, "Cannot write active-slot.txt: {}", {reason(a, err)});
+            a.save_note_bad = !err.empty();
+            refresh(a);
+        };
+        const int i = ui.add(std::move(wd));
+        const bool f = ui.focused(i), hv = ui.hovered(i);
+        const SDL_FRect r{x, y, w, kSlotH};
+        D::round_rect(r, 10, f ? col::panel3 : hv ? col::panel2 : col::panel);
+        if (s.active) D::round_rect_outline(r, 10, 1.5f, D::alpha(col::accent, 0.8f));
+        if (f) D::rect(SDL_FRect{x, y + 8, 3, kSlotH - 16}, col::accent);
+        // the slot's radio mark
+        D::ring(x + 28, y + kSlotH * 0.5f, 10, 2, s.active ? col::accent : col::faint);
+        if (s.active) D::disc(x + 28, y + kSlotH * 0.5f, 5, col::accent);
+        text(a, verbatim(say(a, "File {}", {std::to_string(s.slot)})), x + 52, y + 4, 18, col::text, true);
+        std::string sub;
+        if (s.sav) sub = verbatim(b3settings::fill("profile-{}.sav", {std::to_string(s.slot)}) + "   |   " + format_bytes(s.bytes) + (s.modified ? "   |   " + ltrf(a, "saved {}", format_time(*s.modified)) : ""));
+        else if (s.legacy) sub = verbatim(ltrf(a, "An older profile-{} folder (read; saved as a .sav at the first save)", std::to_string(s.slot)));
+        else sub = "Empty: the game makes it at its first save";
+        if (!s.problem.empty()) sub = "Can't be played: damaged or unreadable";   // saveflow
+        text(a, a.text->elide(sub, kSmall, w - 52 - 110), x + 52, y + 28, kSmall, s.problem.empty() ? col::dim : col::bad);
+        if (s.active) {
+            const float bw = a.text->width("IN USE", kSmall, true) + 20;
+            D::round_rect(SDL_FRect{x + w - bw - 16, y + (kSlotH - 24) * 0.5f, bw, 24}, 12, col::accent);
+            text_center(a, "IN USE", x + w - bw * 0.5f - 16, y + (kSlotH - 24) * 0.5f + (24 - a.text->line_height(kSmall)) * 0.5f, kSmall, col::ink, true);
+        }
+        y += kSlotH + 6;
+    }
+    y += 14;
+    const int act = b3native::save::read_active_slot(root);
+    const SaveSlot* cur = nullptr;
+    for (const SaveSlot& s : a.slots)
+        if (s.slot == act) cur = &s;
+    const bool has = cur && (cur->sav || cur->legacy);
+    Flow f(ui, x, y, w, 46);   // settingsui: each button as wide as its label needs; the row wraps
+    f.button(230, verbatim(say(a, "Export file {}...", {std::to_string(act)})), Style::kNormal, has,
+           has ? "Writes the file in use to a .sav file of your choice (a copy: the game keeps using its own)." : "The file in use is empty: nothing to export.",
+           [&a, act]() { open_dialog(a, DialogKind::kExport, "Burnout3-file-" + std::to_string(act) + ".sav"); });
+    f.button(250, verbatim(say(a, "Import into file {}...", {std::to_string(act)})), Style::kNormal, true,
+           "Replaces the file in use with a saved game: a .sav, a PS2 save (.psu, .max, .xps) or a PCSX2 memory card (.ps2). "
+           "PCSX2's card is usually Mcd001.ps2 in its memcards folder. Xbox and Takedawn saves work too: a profile file (Profile 1, Profile_1), the Xbox save folder, or a .zip of it. Asks first.",   // xboxsave
+           [&a]() { confirm_import(a, false); });
+    f.button(250, "Import a folder card...", Style::kNormal, true,
+             "Replaces the file in use with the Burnout 3 save on a PCSX2 folder memory card. Asks first.", [&a]() { confirm_import(a, true); });
+    y = f.end() + 16;
+    // xboxsave: Takedawn's saves on this computer, offered for import (its folder only read)
+    for (const App::TakedawnFound& t : a.takedawn) {
+        const std::string label = verbatim(say(a, "Import Takedawn saves into file {}...", {std::to_string(act)}));
+        const float bw = std::max(230.0f, button_need(a, label, Style::kNormal, 38)), bx = x + w - bw;
+        const float th = paragraph(a, say(a, "Takedawn saves found: {}.", {takedawn_names(t)}), x + 4, y, bx - x - 16, kSmall, col::text);
+        const fs::path folder = t.folder;
+        button(ui, SDL_FRect{bx, y - 4, bw, 38}, label, Style::kNormal, true,
+               "Replaces the file in use with these saves (up to three profiles). Takedawn's folder is only read. Asks first.",
+               [&a, folder]() { confirm_takedawn(a, folder); });
+        y += std::max(th, 38.0f) + 14;
+    }
+    // saveflow: a file in use the game cannot play (unreadable, or a save it calls corrupt): kept aside, the file starts fresh
+    if (cur && !cur->problem.empty()) {
+        const std::string label = verbatim(say(a, "Set aside file {} and start fresh...", {std::to_string(act)}));
+        const std::string problem = cur->problem;
+        button(ui, SDL_FRect{x, y, std::min(w, std::max(360.0f, button_need(a, label, Style::kDanger, 46))), 46}, label, Style::kDanger, true,
+               say(a, "Renames profile-{}.sav in the save folder (kept, not deleted) so that the game starts this file empty.", {std::to_string(act)}) + " " + ltr(a, "Asks first."),
+               [&a, act, problem]() { confirm_set_aside(a, act, problem); });
+        y += 46 + 16;
+    }
+    // saveflow: progress a game saved beside a file because the file changed while it ran (or a save was imported in it):
+    // the newest such save of each file not yet used or left, with Use it / Leave it
+    for (const SaveSlot& s : a.slots) {
+        const SaveSlot::Unsaved* u = pending_unsaved(a, s);
+        if (!u) continue;
+        const std::string when = u->modified ? format_time(*u->modified) : utf8_of(u->path.filename());
+        const float tw = text(a, verbatim(say(a, "File {}", {std::to_string(s.slot)})), x + 4, y, kBody, col::text, true) + 14;
+        // settingsui: the two buttons as wide as their labels need
+        const float bw = std::max({120.0f, button_need(a, "Use it", Style::kNormal, 38), button_need(a, "Leave it", Style::kNormal, 38)}), bx = x + w - 2 * bw - 12;
+        // langfix (review): a copy of no known save folder said as such; one older than the file's save said too (using it
+        // would go back in progress)
+        const bool older = s.older(*u);   // (by the dates inside the saves)
+        std::string row = u->unknown_origin ? say(a, "Progress from {} from an unknown save folder could not be written when the game closed. A copy was kept.", {when})
+                          : u->at_exit      ? say(a, "Progress from {} could not be written to the save folder when the game closed. A copy was kept.", {when})
+                                            : say(a, "Progress from {} was saved beside it, because the file changed while the game was running.", {when});
+        if (older) row += " " + ltr(a, "It is older than this file's current save.");
+        const float th = paragraph(a, verbatim(row), x + 4 + tw, y, bx - (x + 4 + tw) - 12, kSmall, col::warn);
+        const int slot = s.slot;
+        const fs::path path = u->path;
+        button(ui, SDL_FRect{bx, y - 4, bw, 38}, "Use it", Style::kNormal, true,
+               "Makes it this file's save; the current one is kept as a backup (.bak and backups). Asks first.",
+               [&a, slot, path, when, older]() { confirm_use_unsaved(a, slot, path, when, older); });
+        button(ui, SDL_FRect{bx + bw + 12, y - 4, bw, 38}, "Leave it", Style::kNormal, true,
+               "Hides this line; the file stays in the save folder.", [&a, path]() { leave_unsaved(a, path); });
+        y += std::max(th, 38.0f) + 14;
+    }
+    // saves160: the progress kept aside with saves that left a file (records, achievements, rivals): how much, and
+    // Remove (asked first) -- never removed by itself
+    if (a.aside.folders > 0) {
+        const std::string kb = std::to_string((a.aside.bytes + 1023) / 1024);
+        const float bw = std::max(140.0f, button_need(a, "Remove...", Style::kNormal, 38)), bx = x + w - bw;
+        const float th = paragraph(a, ltrf(a, "Records and achievements from saves you replaced: {} KB. They come back if you import that save again.", kb),
+                                   x + 4, y, bx - x - 16, kSmall, col::dim);
+        button(ui, SDL_FRect{bx, y - 4, bw, 38}, "Remove...", Style::kNormal, true,
+               "Deletes the records and achievements kept aside with saves that are no longer in a file. Asks first.", [&a, root]() {
+                   Modal m;
+                   m.title = "Remove the old progress?";
+                   m.text = ltr(a, "Delete these records and achievements? They won't come back, even if you import their save again.");
+                   m.buttons = {{"Remove", [&a, root]() {
+                                     std::string err;
+                                     a.save_note_bad = !b3native::save::remove_aside(root, &err);
+                                     a.save_note = a.save_note_bad ? say(a, "Cannot remove it: {}", {reason(a, err)}) : ltr(a, "The old progress was removed.");
+                                     refresh(a);
+                                 }, true},
+                                {"Cancel", nullptr}};
+                   m.focus = 1;
+                   a.modal = m;
+               });
+        y += std::max(th, 38.0f) + 14;
+    }
+    // 1.1: the save folder of the player's choice (a cloud or network folder two computers share); launcherfit: under the
+    // files and their buttons (a choice made once: the files are what the page is used for)
     {
         Flow f(ui, x, y, w, 42);   // settingsui: each button as wide as its label needs; the row wraps
         f.button(230, "Choose save folder...", Style::kNormal, true,
@@ -6240,89 +7361,6 @@ void page_saves(App& a, Ui& ui, float x, float y, float w) {
         text(a, a.text->elide(chosen ? "Your chosen folder" : "The default folder", kSmall, x + w - bx), bx,
              y + (42 - a.text->line_height(kSmall)) * 0.5f, kSmall, chosen ? col::accent : col::faint);
         y += 42 + 14;
-    }
-    for (const SaveSlot& s : a.slots) {
-        Widget wd;
-        constexpr float kSlotH = 50;   // settingsui: a 56 px pitch (was 66): the five files and the buttons in one window
-        wd.r = SDL_FRect{x, y, w, kSlotH};
-        const int n = s.slot;
-        wd.desc = "Press to use file " + std::to_string(n) + " from the next start. Each file holds three profiles of its own.";
-        wd.activate = [&a, n]() {
-            std::string err;
-            if (saves_ready(a, &err) && b3native::save::write_active_slot(saves_root(a), n, &err)) a.save_note = "File " + std::to_string(n) + " is used from the next start.";
-            else a.save_note = "Cannot write active-slot.txt: " + err;
-            a.save_note_bad = !err.empty();
-            refresh(a);
-        };
-        const int i = ui.add(std::move(wd));
-        const bool f = ui.focused(i), hv = ui.hovered(i);
-        const SDL_FRect r{x, y, w, kSlotH};
-        D::round_rect(r, 10, f ? col::panel3 : hv ? col::panel2 : col::panel);
-        if (s.active) D::round_rect_outline(r, 10, 1.5f, D::alpha(col::accent, 0.8f));
-        if (f) D::rect(SDL_FRect{x, y + 8, 3, kSlotH - 16}, col::accent);
-        // the slot's radio mark
-        D::ring(x + 28, y + kSlotH * 0.5f, 10, 2, s.active ? col::accent : col::faint);
-        if (s.active) D::disc(x + 28, y + kSlotH * 0.5f, 5, col::accent);
-        text(a, "File " + std::to_string(s.slot), x + 52, y + 4, 18, col::text, true);
-        std::string sub;
-        if (s.sav) sub = verbatim("profile-" + std::to_string(s.slot) + ".sav   |   " + format_bytes(s.bytes) + (s.modified ? "   |   " + ltrf(a, "saved {}", format_time(*s.modified)) : ""));
-        else if (s.legacy) sub = verbatim(ltrf(a, "An older profile-{} folder (read; saved as a .sav at the first save)", std::to_string(s.slot)));
-        else sub = "Empty: the game makes it at its first save";
-        if (!s.problem.empty()) sub = "Can't be played: damaged or unreadable";   // saveflow
-        text(a, a.text->elide(sub, kSmall, w - 52 - 110), x + 52, y + 28, kSmall, s.problem.empty() ? col::dim : col::bad);
-        if (s.active) {
-            const float bw = a.text->width("IN USE", kSmall, true) + 20;
-            D::round_rect(SDL_FRect{x + w - bw - 16, y + (kSlotH - 24) * 0.5f, bw, 24}, 12, col::accent);
-            text_center(a, "IN USE", x + w - bw * 0.5f - 16, y + (kSlotH - 24) * 0.5f + (24 - a.text->line_height(kSmall)) * 0.5f, kSmall, col::ink, true);
-        }
-        y += kSlotH + 6;
-    }
-    y += 14;
-    const int act = b3native::save::read_active_slot(root);
-    const SaveSlot* cur = nullptr;
-    for (const SaveSlot& s : a.slots)
-        if (s.slot == act) cur = &s;
-    const bool has = cur && (cur->sav || cur->legacy);
-    Flow f(ui, x, y, w, 46);   // settingsui: each button as wide as its label needs; the row wraps
-    f.button(230, "Export file " + std::to_string(act) + "...", Style::kNormal, has,
-           has ? "Writes the file in use to a .sav file of your choice (a copy: the game keeps using its own)." : "The file in use is empty: nothing to export.",
-           [&a, act]() { open_dialog(a, DialogKind::kExport, "Burnout3-file-" + std::to_string(act) + ".sav"); });
-    f.button(250, "Import into file " + std::to_string(act) + "...", Style::kNormal, true,
-           "Replaces the file in use with a saved game: a .sav, a PS2 save (.psu, .max) or a PCSX2 memory card (.ps2). "
-           "PCSX2's card is usually Mcd001.ps2 in its memcards folder. Asks first.",
-           [&a]() { confirm_import(a, false); });
-    f.button(250, "Import a folder card...", Style::kNormal, true,
-             "Replaces the file in use with the Burnout 3 save on a PCSX2 folder memory card. Asks first.", [&a]() { confirm_import(a, true); });
-    y = f.end() + 16;
-    // saveflow: a file in use the game cannot play (unreadable, or a save it calls corrupt): kept aside, the file starts fresh
-    if (cur && !cur->problem.empty()) {
-        const std::string label = "Set aside file " + std::to_string(act) + " and start fresh...";
-        const std::string problem = cur->problem;
-        button(ui, SDL_FRect{x, y, std::min(w, std::max(360.0f, button_need(a, label, Style::kDanger, 46))), 46}, label, Style::kDanger, true,
-               "Renames profile-" + std::to_string(act) + ".sav in the save folder (kept, not deleted) so that the game starts this "
-               "file empty. Asks first.",
-               [&a, act, problem]() { confirm_set_aside(a, act, problem); });
-        y += 46 + 16;
-    }
-    // saveflow: progress a game saved beside a file because the file changed while it ran (or a save was imported in it):
-    // the newest such save of each file not yet used or left, with Use it / Leave it
-    for (const SaveSlot& s : a.slots) {
-        const SaveSlot::Unsaved* u = pending_unsaved(a, s);
-        if (!u) continue;
-        const std::string when = u->modified ? format_time(*u->modified) : utf8_of(u->path.filename());
-        const float tw = text(a, "File " + std::to_string(s.slot), x + 4, y, kBody, col::text, true) + 14;
-        // settingsui: the two buttons as wide as their labels need
-        const float bw = std::max({120.0f, button_need(a, "Use it", Style::kNormal, 38), button_need(a, "Leave it", Style::kNormal, 38)}), bx = x + w - 2 * bw - 12;
-        const float th = paragraph(a, "Progress from " + when + " was saved beside it, because the file changed while the game was running.",
-                                   x + 4 + tw, y, bx - (x + 4 + tw) - 12, kSmall, col::warn);
-        const int slot = s.slot;
-        const fs::path path = u->path;
-        button(ui, SDL_FRect{bx, y - 4, bw, 38}, "Use it", Style::kNormal, true,
-               "Makes it this file's save; the current one is kept as a backup (.bak and backups). Asks first.",
-               [&a, slot, path, when]() { confirm_use_unsaved(a, slot, path, when); });
-        button(ui, SDL_FRect{bx + bw + 12, y - 4, bw, 38}, "Leave it", Style::kNormal, true,
-               "Hides this line; the file stays in the save folder.", [&a, path]() { leave_unsaved(a, path); });
-        y += std::max(th, 38.0f) + 14;
     }
     if (!a.save_note.empty()) y += paragraph(a, a.save_note, x + 4, y, w - 8, kBody, a.save_note_bad ? col::bad : col::ok) + 6;
     y += paragraph(a, "The game saves by itself to the file in use (its three profiles inside). Choose another file to keep "
@@ -6345,6 +7383,150 @@ void progress_bar(const SDL_FRect& r, double frac, SDL_FColor fill) {
 }
 
 std::string metres(float m) { return b3native::save::group_digits(std::uint64_t(std::lround(double(m)))) + " m"; }
+
+// records4 (checks): made-up records when the check's save folder has none -- the card's and a board, the first track open
+void made_up_records(App& a) {
+    if (!a.records.empty()) return;
+    b3launcher::records::FileRecords f;
+    f.slot = 1;
+    f.card.assign(b3native::kBoardTablesBytes, 0);
+    for (int tr = 0; tr < b3launcher::records::kTracks; ++tr)
+        for (int k = 0; k < 4; ++k)
+            for (int i = 0; i < 5; ++i) {
+                std::uint8_t* q = f.card.data() + tr * 0x230 + k * 0x8C + i * 0x1C;
+                const char* nm = "WALKER";
+                for (int c = 0; nm[c]; ++c) q[2 * c] = std::uint8_t(nm[c]);
+                q[0x12] = std::uint8_t((tr + i) % 67);
+                q[0x14] = 0xFF;
+                const float v = k == 0 ? 95.0f + 3.5f * float(i) : 1234.5f - 100.0f * float(i);
+                const std::uint32_t iv = std::uint32_t(20 - i);
+                std::memcpy(q + 0x18, k == 1 ? static_cast<const void*>(&iv) : static_cast<const void*>(&v), 4);
+            }
+    f.boards.emplace_back("options-traffic-off-laps-1", f.card);
+    a.records.push_back(std::move(f));
+    a.records_open = 0;
+}
+
+// records4: STATS > RECORDS -- the save file's records, or one of its records boards (the races kept apart: each set of
+// options its own), in the game's tables: RACING, each track's top lap times, takedowns, drift and oncoming; CRASH, each
+// junction's crash damage and TEAM CRUSH. A track or junction opens to its five entries. Read only.
+void page_stats_records(App& a, Ui& ui, float x, float y, float w, int slot) {
+    namespace R = b3launcher::records;
+    const R::FileRecords* f = nullptr;
+    for (const R::FileRecords& r : a.records) if (r.slot == slot) f = &r;
+    // the board picker: your records, then each board
+    std::vector<std::string> labels = {"Your records"};
+    if (f)
+        for (const auto& [name, t] : f->boards) labels.push_back(verbatim(b3native::board_title(name)));
+    if (a.records_board >= labels.size()) a.records_board = 0;
+    // (Up / Down between the profiles' buttons, the tab strip and the board picker: the strip, the last widget added, is
+    // their way; nearest by centre a single "Your records" would be skipped over to the profiles' row)
+    const int strip = int(ui.out.size()) - 1, first_pick = int(ui.out.size());
+    float bx = x;
+    for (std::size_t k = 0; k < labels.size(); ++k) {
+        const std::string l = k == 0 ? ltr(a, labels[k]) : labels[k];
+        const float bw = a.text->width(l, kBody, true) + 40;
+        if (bx > x && bx + bw > x + w) { bx = x; y += 40 + 8; }
+        button(ui, SDL_FRect{bx, y, bw, 40}, k == 0 ? labels[k] : l, k == a.records_board ? Style::kPrimary : Style::kNormal, true,
+               k == 0 ? "The records in this save file, as the game's RECORDS page shows them."
+                      : "The records board of the races with these options (kept apart from your records: SETTINGS > EXTRAS > "
+                        "RECORDS WITH EXTRAS). In the game: DRIVER DETAILS > RECORDS, the Boards button.",
+               [&a, k]() { a.records_board = k; a.records_open = -1; });
+        bx += bw + 10;
+    }
+    if (strip >= 0 && first_pick < int(ui.out.size())) {
+        for (int k = std::max(0, strip - int(a.stats.size())); k < strip; ++k) ui.out[std::size_t(k)].down = strip;   // (the profiles')
+        ui.out[std::size_t(strip)].down = first_pick;
+        ui.out[std::size_t(first_pick)].up = strip;
+    }
+    y += 40 + 10;
+    // Racing / Crash
+    {
+        const float bw = 150;
+        button(ui, SDL_FRect{x, y, bw, 36}, "Racing", a.records_kind == 0 ? Style::kPrimary : Style::kNormal, true,
+               "Each track's top lap times, takedowns, longest drift and longest oncoming.", [&a]() { a.records_kind = 0; a.records_open = -1; });
+        button(ui, SDL_FRect{x + bw + 10, y, bw, 36}, "Crash", a.records_kind == 1 ? Style::kPrimary : Style::kNormal, true,
+               "Each crash junction's top crash damage and TEAM CRUSH.", [&a]() { a.records_kind = 1; a.records_open = -1; });
+        y += 36 + 12;
+    }
+    y = ui.list_start(y - 6) + 6;
+    const std::vector<std::uint8_t>* t = !f ? nullptr : a.records_board == 0 ? &f->card : &f->boards[a.records_board - 1].second;
+    if (!t || t->empty()) {
+        y += paragraph(a, "These records could not be read. If the game is running and saving, try again in a moment.", x + 4, y, w - 8, kBody, col::dim);
+        if (f) for (const std::string& n : f->notes) y += 6 + paragraph(a, verbatim(n), x + 4, y + 6, w - 8, kSmall, col::bad);
+        a.content_h = y;
+        return;
+    }
+    const b3native::BoardNames& names = a.records_names;
+    const bool racing = a.records_kind == 0;
+    const int rows = racing ? R::kTracks : R::kCrashes;
+    // the columns: the name, then the tables' top entries
+    const float name_w = racing ? w * 0.27f : w * 0.32f;
+    const int cols = racing ? 4 : 2;
+    const float col_w = (w - name_w - 24) / float(cols);
+    const char* const heads_racing[4] = {"Top lap time", "Top takedowns", "Longest drift", "Longest oncoming"};
+    const char* const heads_crash[2] = {"Crash damage", "Team crush"};
+    for (int c = 0; c < cols; ++c)
+        text(a, a.text->elide(verbatim(upper(ltr(a, racing ? heads_racing[c] : heads_crash[c]))), kSmall, col_w - 8, true),
+             x + 12 + name_w + float(c) * col_w, y, kSmall, col::accent, true);
+    y += a.text->line_height(kSmall) + 6;
+    const auto table = [&](int r, int c) { return racing ? R::track_table(*t, names, r, c) : R::crash_table(*t, names, r, c == 1); };
+    const float rh = 34;
+    for (int r = 0; r < rows; ++r) {
+        const bool open = a.records_open == r;
+        std::string title = racing ? R::track_name(names, r) : R::crash_name(names, r);
+        if (title == (racing ? "Track " : "Junction ") + std::to_string(r + 1))   // (langfix: no name yet: ours, translated)
+            title = ltrf(a, racing ? "Track {}" : "Junction {}", std::to_string(r + 1));
+        Widget wd;
+        wd.r = SDL_FRect{x, y, w, rh};
+        wd.desc = ltrv(a, open ? "{}: open (its five entries below). Enter closes it." : "{}. Enter opens its five entries.", {title});   // (langfix: whole)
+        wd.activate = [&a, r]() { a.records_open = a.records_open == r ? -1 : r; };
+        const int i = ui.add(std::move(wd));
+        const bool fo = ui.focused(i), hv = ui.hovered(i);
+        D::round_rect(SDL_FRect{x, y, w, rh}, 8, fo ? col::panel3 : hv || open ? col::panel2 : col::panel);
+        if (fo) focus_ring(SDL_FRect{x, y, w, rh}, 8);
+        const float ty = y + (rh - a.text->line_height(kBody)) * 0.5f;
+        text(a, a.text->elide(verbatim(upper(title)), kBody, name_w - 8, true), x + 12, ty, kBody, col::text, true);
+        for (int c = 0; c < cols; ++c) {
+            const std::vector<R::Entry> e = table(r, c);
+            const std::string v = e.empty() || e[0].empty ? std::string("-") : e[0].value + "  " + e[0].name;
+            text(a, a.text->elide(verbatim(v), kBody, col_w - 10), x + 12 + name_w + float(c) * col_w, ty, kBody,
+                 e.empty() || e[0].empty ? col::faint : col::dim);
+        }
+        y += rh + 4;
+        if (open) {   // its tables, five entries each: value and name, the car's full name under them
+            const float pad = 12, lh = a.text->line_height(kSmall) + 6, ch2 = a.text->line_height(kSmall - 1) + 4;
+            const float eh = lh + ch2;   // (an entry's two lines)
+            const float ph = pad * 2 + lh + eh * 5;
+            D::round_rect(SDL_FRect{x + 8, y, w - 16, ph}, 8, D::alpha(col::panel, 0.7f));
+            const float tw = (w - 16 - pad * 2) / float(cols);
+            for (int c = 0; c < cols; ++c) {
+                const float cx = x + 8 + pad + float(c) * tw;
+                text(a, a.text->elide(verbatim(upper(ltr(a, racing ? heads_racing[c] : heads_crash[c]))), kSmall, tw - 10, true), cx, y + pad, kSmall, col::accent, true);
+                const std::vector<R::Entry> e = table(r, c);
+                for (std::size_t k = 0; k < e.size(); ++k) {
+                    const float ey = y + pad + lh + eh * float(k);
+                    if (e[k].empty) { text(a, "-", cx, ey, kSmall, col::faint); continue; }
+                    const std::string who = e[k].name2.empty() ? e[k].name : e[k].name + " & " + e[k].name2;
+                    const std::string car = e[k].car2.empty() || e[k].car2 == e[k].car ? e[k].car : e[k].car + ", " + e[k].car2;
+                    text(a, verbatim(std::to_string(k + 1) + "."), cx, ey, kSmall, col::faint);
+                    const float vw = text(a, verbatim(e[k].value), cx + 22, ey, kSmall, col::text, true);
+                    text(a, a.text->elide(verbatim(who), kSmall, tw - 22 - vw - 18), cx + 22 + vw + 8, ey, kSmall, col::dim);
+                    // (the car on its own line: the whole name, the column's width -- the longest the game has fits)
+                    text(a, a.text->elide(verbatim(car), kSmall - 1, tw - 22 - 10), cx + 22, ey + lh - 2, kSmall - 1, col::faint);
+                }
+            }
+            y += ph + 8;
+        }
+    }
+    y += 6;
+    y += paragraph(a, names.tracks.empty() ? "The tracks' and cars' names show once the game has run with this save folder (it writes them for this page). "
+                                             "Read from the save file and its records boards as the game wrote them: this page never changes them."
+                                           : "Read from the save file and its records boards as the game wrote them: this page never changes them.",
+                   x + 4, y, w - 8, kSmall, col::faint);
+    if (f) for (const std::string& n : f->notes) y += 6 + paragraph(a, verbatim(n), x + 4, y + 6, w - 8, kSmall, col::bad);
+    a.content_h = y;
+}
 
 void page_stats(App& a, Ui& ui, float x, float y, float w) {
     namespace S = b3native::save;
@@ -6381,68 +7563,84 @@ void page_stats(App& a, Ui& ui, float x, float y, float w) {
     for (std::size_t k = 0; k < a.stats.size(); ++k) {
         const App::StatsEntry& e = a.stats[k];
         // settingsui: "FILE" in the language shown, the profile's name as the player typed it
-        const std::string label = verbatim(a.text->translated("FILE") + " " + std::to_string(e.slot) + "   " +
-                                           (e.p.name.empty() ? utf8_upper(a.text->translated("Profile " + std::to_string(e.p.index + 1))) : upper(e.p.name)));
+        const std::string label = verbatim(ltr(a, "FILE") + " " + std::to_string(e.slot) + "   " +
+                                           (e.p.name.empty() ? utf8_upper(say(a, "Profile {}", {std::to_string(e.p.index + 1)})) : upper(e.p.name)));
         const float bw = a.text->width(label, kBody, true) + 44;
         if (bx > x && bx + bw > x + w) {
             bx = x;
             y += 42 + 10;
         }
         button(ui, SDL_FRect{bx, y, bw, 42}, label, k == a.stats_sel ? Style::kPrimary : Style::kNormal, true,
-               "Shows the stats of profile " + std::to_string(e.p.index + 1) + " in file " + std::to_string(e.slot) +
-                   (e.active ? " (the file in use)." : "."),
+               say(a, e.active ? "Shows the stats of profile {} in file {} (the file in use)." : "Shows the stats of profile {} in file {}.",
+                   {std::to_string(e.p.index + 1), std::to_string(e.slot)}),
                [&a, k]() { a.stats_sel = k; });
         bx += bw + 12;
     }
-    y += 42 + 20;
+    y += 42 + 14;
 
     const App::StatsEntry& e = a.stats[a.stats_sel];
     const S::ProfileStats& p = e.p;
-    const std::vector<S::Achievement> list = S::achievements(p);
-    int done = 0;
-    for (const S::Achievement& c : list) done += c.unlocked();
-
-    // the summary
+    // records5: one list -- the 13 the save's stats give (save_stats.h: no date, the save keeps none), then the port's
+    // (achievement_rules.h; the profile's file: the day each was unlocked)
+    struct AchItem {
+        std::string title, description, when, group;
+        bool on = false;
+        std::uint64_t progress = 0, target = 0;   // (target 0: no bar)
+    };
+    std::vector<AchItem> list;
+    for (const S::Achievement& c : S::achievements(p))
+        list.push_back({c.title, c.description, std::string(), "From your save", c.unlocked(), c.progress, c.target});
     {
-        const float h = 104;
-        D::round_rect(SDL_FRect{x, y, w, h}, 12, col::panel);
-        D::gradient(SDL_FRect{x + 12, y, w * 0.55f, h}, D::alpha(col::accent, 0.22f), D::alpha(col::accent, 0.0f), D::alpha(col::accent, 0.10f),
-                    D::alpha(col::accent, 0.0f));
-        D::rect(SDL_FRect{x, y + 14, 4, h - 28}, col::accent);
-        const float rw = std::min(320.0f, w * 0.38f);
-        text(a, a.text->elide(p.name.empty() ? "Profile " + std::to_string(p.index + 1) : verbatim(p.name), 28, w - rw - 60, true), x + 28, y + 16, 28, col::text, true);
-        text(a, "File " + std::to_string(e.slot) + ", profile " + std::to_string(p.index + 1) + (e.active ? ", the file in use" : ""), x + 30,
-             y + 16 + a.text->line_height(28) + 4, kSmall, col::dim);
-        const float rx = x + w - rw - 24;
-        text(a, "ACHIEVEMENTS", rx, y + 16, kSection + 1, col::accent, true);
-        text_right(a, std::to_string(done) + " / " + std::to_string(list.size()), rx + rw, y + 10, 26, done == int(list.size()) ? gold : col::text, true);
-        progress_bar(SDL_FRect{rx, y + 56, rw, 10}, list.empty() ? 0.0 : double(done) / double(list.size()), gold);
-        text(a, done == int(list.size()) ? "Every one unlocked." : std::to_string(int(list.size()) - done) + " still to unlock.", rx, y + 74, kSmall, col::dim);
-        y += h + 16;
+        static const b3native::AchProgress none;
+        const auto it = a.ach.find(e.slot * 8 + p.index);
+        const b3native::AchProgress& pr = it == a.ach.end() ? none : it->second;
+        for (const b3native::AchRule& r : b3native::ach_rules()) {
+            AchItem item{r.title, r.description, std::string(), r.group == b3native::AchGroup::kBase ? "Base" : "Extras", false, 0, 0};
+            if (const auto u = pr.unlocked.find(r.id); u != pr.unlocked.end()) { item.on = true; item.when = u->second; }
+            if (std::string(r.id) == "traffic_warden") { item.progress = std::min<std::uint64_t>(pr.traffic_takedowns, 10); item.target = 10; }
+            if (std::string(r.id) == "board_collector") { item.progress = std::min<std::uint64_t>(pr.boards.size(), 5); item.target = 5; }
+            if (std::string(r.id) == "grudge_match") { item.progress = std::min<std::uint64_t>(std::uint64_t(std::max(pr.nemesis_streak, 0)), 3); item.target = 3; }
+            list.push_back(item);
+        }
     }
+    int done = 0;
+    for (const AchItem& c : list) done += c.on;
+    // launcherfit: two tabs (the page was twice the window's height): the totals, and the achievements' cards (a list)
+    std::size_t& tab = a.page_tab[kStats];
+    y += tab_strip(a, ui, x, y, w, {tab_label(a, "Overview"), tab_label(a, "ACHIEVEMENTS"), tab_label(a, "RECORDS")}, tab,
+                   "This profile's totals, its local achievements, and its save file's records (and the records boards of races "
+                   "kept apart). Left / right (or PageUp / PageDown, LT / RT) switch them.") + 18;
+    if (tab == 2) {   // records4: the board picker and Racing / Crash above the list (they stay at the top)
+        page_stats_records(a, ui, x, y, w, e.slot);
+        return;
+    }
+    y = ui.list_start(y - 10) + 10;
 
-    // three tiles: the World Tour's medals, the signature takedowns, the headlines
-    {
-        const float gap = 14, tw = (w - 2 * gap) / 3, th = 104;
+    // (launcherfit: the summary banner went: its achievements are the first tile below, the profile's name is on its button above)
+    // four tiles: the achievements, the World Tour's medals, the signature takedowns, the headlines (launcherfit: the OVERVIEW tab)
+    if (tab == 0) {
+        const float gap = 14, tw = (w - 3 * gap) / 4, th = 104;
         const S::MedalCounts all = p.all();
         struct Tile {
             const char* title;
             int have, of;
             std::string line;
         };
-        const Tile tiles[3] = {
+        const Tile tiles[4] = {
+            {"ACHIEVEMENTS", done, int(list.size()),
+             done == int(list.size()) ? std::string("Every one unlocked.") : b3settings::fill("{} still to unlock.", {std::to_string(int(list.size()) - done)})},
             {"World Tour medals", all.medals(), S::kEvents,
              verbatim(S::group_digits(std::uint64_t(all.gold)) + " " + ltr(a, "gold") + ", " + S::group_digits(std::uint64_t(all.silver)) + " " +
                       ltr(a, "silver") + ", " + S::group_digits(std::uint64_t(all.bronze)) + " " + ltr(a, "bronze"))},
             {"Signature takedowns", p.signature_takedowns, S::kSignatureTakedowns, "Each one done at least once"},
             {"Crash headlines", p.headlines, S::kHeadlines, "Crash damage big enough for the news"},
         };
-        for (int k = 0; k < 3; ++k) {
+        for (int k = 0; k < 4; ++k) {
             const Tile& t = tiles[k];
             const float tx = x + float(k) * (tw + gap);
             D::round_rect(SDL_FRect{tx, y, tw, th}, 10, col::panel);
             if (a.look.on) D::round_rect_outline(SDL_FRect{tx, y, tw, th}, 10, 1.0f, D::alpha(col::edge, 0.6f));
-            text(a, a.text->elide(upper(a.text->translated(t.title)), kSection + 1, tw - 32, true), tx + 16, y + 12, kSection + 1, col::accent, true);
+            text(a, a.text->elide(upper(ltr(a, t.title)), kSection + 1, tw - 32, true), tx + 16, y + 12, kSection + 1, col::accent, true);
             const bool full = t.have >= t.of;
             const float vw = text(a, std::to_string(t.have), tx + 16, y + 32, 26, full ? gold : col::text, true);
             text(a, "/ " + std::to_string(t.of), tx + 16 + vw + 8, y + 32 + (a.text->line_height(26) - a.text->line_height(kBody)) * 0.7f, kBody, col::dim);
@@ -6453,11 +7651,11 @@ void page_stats(App& a, Ui& ui, float x, float y, float w) {
     }
 
     // the career totals, two columns
-    {
+    if (tab == 0) {
         y += section(a, "Career", x, y);
         const auto n = [](std::uint64_t v) { return S::group_digits(v); };
         const auto split = [&](std::uint64_t off, std::uint64_t on) {
-            return n(off + on) + (on ? "   (" + n(on) + " online)" : std::string());
+            return on ? say(a, "{}   ({} online)", {n(off + on), n(on)}) : n(off + on);
         };
         const std::pair<std::string, std::string> rows[] = {
             {"Takedowns", split(p.takedowns_offline, p.takedowns_online)},
@@ -6474,7 +7672,7 @@ void page_stats(App& a, Ui& ui, float x, float y, float w) {
             {"Events played", n(p.events_played())},
         };
         const int count = int(sizeof rows / sizeof rows[0]), half = (count + 1) / 2;
-        const float gap = 28, cw = (w - gap) / 2, rh = 34;
+        const float gap = 28, cw = (w - gap) / 2, rh = 31;   // (launcherfit: 34 before)
         D::round_rect(SDL_FRect{x, y, w, float(half) * rh + 16}, 12, col::panel);
         for (int k = 0; k < count; ++k) {
             const float cx = x + (k < half ? 0 : cw + gap) + 18, ry = y + 8 + float(k % half) * rh;
@@ -6482,21 +7680,45 @@ void page_stats(App& a, Ui& ui, float x, float y, float w) {
             text(a, rows[k].first, cx, ry + (rh - a.text->line_height(kBody)) * 0.5f, kBody, col::dim);
             text_right(a, rows[k].second, cx + cw - 36, ry + (rh - a.text->line_height(kBody)) * 0.5f, kBody, col::text, true);
         }
-        y += float(half) * rh + 16 + 22;
+        y += float(half) * rh + 16;
+        a.content_h = y;
+        return;
     }
 
-    // the achievements
-    y += section(a, "Achievements (local: from the save's stats, nothing online)", x, y);
+    // the achievements (launcherfit: the ACHIEVEMENTS tab, its cards a list; records5: three groups, the port's with dates)
+    y += section(a, "Achievements (local: nothing online)", x, y);
     {
-        const float gap = 14, cw = (w - gap) / 2, ch = 86;
+        // achl10n: the description on up to two lines (its translations run longer than the English), the card taller for it
+        const float gap = 14, cw = (w - gap) / 2, ch = 104;
+        std::string group;
+        std::size_t col = 0;
         for (std::size_t k = 0; k < list.size(); ++k) {
-            const S::Achievement& c = list[k];
-            const float cx = x + float(k % 2) * (cw + gap), cy = y + float(k / 2) * (ch + 12);
+            const AchItem& c = list[k];
+            if (c.group != group) {   // a group's heading on its own row
+                if (col % 2) y += ch + 12;
+                col = 0;
+                group = c.group;
+                int got = 0, of = 0;
+                for (const AchItem& o : list) if (o.group == group) { ++of; got += o.on; }
+                y += section(a, verbatim(ltr(a, group) + "   " + std::to_string(got) + " / " + std::to_string(of)), x, y + 4) + 4;
+            }
+            const float cx = x + float(col % 2) * (cw + gap), cy = y;
+            if (col % 2 == 1) y += ch + 12;
+            ++col;
             const SDL_FRect r{cx, cy, cw, ch};
-            const bool on = c.unlocked();
+            const bool on = c.on;
             Widget wd;
             wd.r = r;
-            wd.desc = std::string(c.title) + ": " + c.description + (on ? "  Unlocked." : "  Progress: " + S::group_digits(c.progress) + " of " + S::group_digits(c.target) + ".");
+            {   // achl10n: each part in the language (the title with its description is no sentence of the tables)
+                std::string state;
+                if (on) state = c.when.empty() ? ltr(a, "Unlocked.") : ltrf(a, "Unlocked on {}.", c.when);
+                else if (c.target) {
+                    state = ltr(a, "Progress: {} of {}.");
+                    for (const std::string& v : {S::group_digits(c.progress), S::group_digits(c.target)})
+                        if (const std::size_t at = state.find("{}"); at != std::string::npos) state.replace(at, 2, v);
+                } else state = ltr(a, "Locked.");
+                wd.desc = verbatim(ltr(a, c.title) + ": " + ltr(a, c.description) + "  " + state);
+            }
             const int i = ui.add(std::move(wd));
             const bool f = ui.focused(i), hv = ui.hovered(i);
             D::round_rect(r, 10, f ? col::panel3 : hv ? col::panel2 : on ? col::panel : D::alpha(col::panel, 0.6f));
@@ -6515,15 +7737,40 @@ void page_stats(App& a, Ui& ui, float x, float y, float w) {
             const std::string badge = on ? "UNLOCKED" : "LOCKED";
             const float bwid = a.text->width(badge, kSmall - 1, true) + 16;
             text(a, a.text->elide(c.title, kBody + 1, tw - bwid - 10, true), tx, cy + 12, kBody + 1, on ? col::text : col::dim, true);
+            if (std::getenv("B3LAUNCHER_ACH_FIT") && a.text->width(c.title, kBody + 1, true) > tw - bwid - 10)   // oldbugs (checks)
+                std::printf("[ach-fit] %s card %.0f wide: the title \"%s\" elided\n", ui_lang(a).empty() ? "EN" : ui_lang(a).c_str(),
+                            double(tw), c.title.c_str());
             D::round_rect(SDL_FRect{cx + cw - bwid - 14, cy + 13, bwid, 20}, 10, on ? gold : D::alpha(col::faint, 0.35f));
             text_center(a, badge, cx + cw - bwid * 0.5f - 14, cy + 13 + (20 - a.text->line_height(kSmall - 1)) * 0.5f, kSmall - 1, on ? col::ink : col::dim, true);
-            text(a, a.text->elide(c.description, kSmall, tw), tx, cy + 38, kSmall, col::dim);
-            const std::string prog = S::group_digits(c.progress) + " / " + S::group_digits(c.target);
-            const float pw = a.text->width(prog, kSmall - 1);
-            progress_bar(SDL_FRect{tx, cy + 66, tw - pw - 12, 6}, c.target ? double(c.progress) / double(c.target) : 0.0, on ? gold : col::accent);
-            text_right(a, prog, tx + tw, cy + 59, kSmall - 1, on ? col::text : col::faint);
+            {   // achl10n: two lines at most, the second elided
+                const std::vector<std::string> lines = a.text->wrap(c.description, kSmall, tw);
+                // oldbugs (checks): B3LAUNCHER_ACH_FIT=1 logs each card whose description needs more lines than it shows
+                static const int fit_log = [] { const char* e = std::getenv("B3LAUNCHER_ACH_FIT"); return e ? std::atoi(e) : 0; }();
+                if ((fit_log == 1 && lines.size() > 2) || fit_log == 2)   // (2: every card)
+                    std::printf("[ach-fit] %s card %.0f wide: \"%s\" needs %zu lines (2 shown)\n", ui_lang(a).empty() ? "EN" : ui_lang(a).c_str(),
+                                double(tw), c.title.c_str(), lines.size());
+                const auto plain = [](const std::string& s) { return is_verbatim(s) ? s.substr(1) : s; };
+                for (std::size_t l = 0; l < lines.size() && l < 2; ++l) {
+                    std::string line = lines[l];
+                    if (l == 1 && lines.size() > 2) {   // (the rest on the second line, elided)
+                        std::string rest = plain(lines[1]);
+                        for (std::size_t m = 2; m < lines.size(); ++m) rest += " " + plain(lines[m]);
+                        line = a.text->elide(verbatim(rest), kSmall, tw);
+                    }
+                    text(a, line, tx, cy + 36 + float(l) * a.text->line_height(kSmall), kSmall, col::dim);
+                }
+            }
+            if (c.target) {   // a count: its bar
+                const std::string prog = S::group_digits(c.progress) + " / " + S::group_digits(c.target);
+                const float pw = a.text->width(prog, kSmall - 1);
+                progress_bar(SDL_FRect{tx, cy + ch - 20, tw - pw - 12, 6}, double(c.progress) / double(c.target), on ? gold : col::accent);
+                text_right(a, prog, tx + tw, cy + ch - 27, kSmall - 1, on ? col::text : col::faint);
+            } else {   // (records5) the day it was unlocked
+                text(a, on ? (c.when.empty() ? ltr(a, "Unlocked") : verbatim(ltrf(a, "Unlocked {}", c.when))) : ltr(a, "Locked"),
+                     tx, cy + ch - 26, kSmall - 1, on ? gold : col::faint);
+            }
         }
-        y += float((list.size() + 1) / 2) * (ch + 12);
+        if (col % 2) y += ch + 12;
     }
     y += 6;
     y += paragraph(a, "Read from the profile files as the game saved them (this page never changes a save). Values the game "
@@ -6540,11 +7787,40 @@ void page_stats(App& a, Ui& ui, float x, float y, float w) {
 // first, Open folder shows them. RECORD REPLAYS (PC SETTINGS > GAME > MODES) is shown and switched here too.
 
 // Whether this port plays it: "" (yes), or why not
-std::string replay_verdict(const b3native::replay::Entry& e, b3native::replay::Compat* out = nullptr) {
-    if (!e.replay) return "This file " + e.error + ".";
-    const b3native::replay::Compat c = b3native::replay::compatible(*e.replay, {kProgramSize, kProgramFnv, b3port::version()});
-    if (out) *out = c;
-    return c.verdict == b3native::replay::Compat::kRefuse ? c.text : std::string();
+// eusw (1.6.0): the release of a disc the launcher knows ("US", "EU", "KR"; "" when it is not one the game runs from),
+// looked up once (the page asks every frame; a disc image is read for it)
+std::string known_disc_release(const App& a, const std::string& dir) {
+    if (dir.empty()) return {};
+    if (const auto it = a.disc_releases.find(dir); it != a.disc_releases.end()) return it->second;
+    const fs::path p = b3io::u8path(dir);
+    const GameCheck g = check_game_folder(p);
+    const std::string r = g.ok && g.warning.empty() ? b3asset::usprogram::release_of(b3asset::usprogram::program_on(p)) : std::string();
+    a.disc_releases[dir] = r;
+    return r;
+}
+// Whether this port plays it: "" (yes), or why not. eusw: a replay plays from a disc of the release it was recorded on
+// (replay_file.h compatible): the game disc, else the US disc it played from before the move to the European one
+// (Config::us_disc) or the European disc imported from (language_disc); `disc` gets the one it plays from
+std::string replay_verdict(const App& a, const b3native::replay::Entry& e, b3native::replay::Compat* out = nullptr, fs::path* disc = nullptr) {
+    if (!e.replay) return "This file " + e.error + ".";   // (a sentence of the tables: "This file is not a replay file.")
+    b3native::replay::Compat first;
+    bool have_first = false;
+    for (const std::string& d : {utf8_of(a.game_dir), a.cfg.us_disc, a.cfg.language_disc}) {
+        if (d.empty()) continue;
+        const bool game = d == utf8_of(a.game_dir);
+        const std::string rel = known_disc_release(a, d);   // (cached: the page asks every frame)
+        if (!game && rel.empty()) continue;
+        const b3native::replay::Compat c = b3native::replay::compatible(*e.replay, {kProgramSize, kProgramFnv, b3port::version(), rel});
+        if (!have_first) { first = c; have_first = true; }
+        if (c.verdict != b3native::replay::Compat::kRefuse) {
+            if (out) *out = c;
+            if (disc) *disc = game ? fs::path() : b3io::u8path(d);
+            return {};
+        }
+    }
+    if (!have_first) first = b3native::replay::compatible(*e.replay, {kProgramSize, kProgramFnv, b3port::version(), std::string()});
+    if (out) *out = first;
+    return first.verdict == b3native::replay::Compat::kRefuse ? first.text : std::string();
 }
 
 void play_replay(App& a, const b3native::replay::Entry& e) {
@@ -6559,7 +7835,10 @@ void play_replay(App& a, const b3native::replay::Entry& e) {
         message(a, "Cannot play this replay", "Its file name has letters the game cannot be given on this system. Rename it (letters A-Z, digits) and try again.");
         return;
     }
-    start_game(a, false, {"--replay", arg});
+    fs::path disc;   // eusw: another disc of the replay's release (replay_verdict)
+    replay_verdict(a, e, nullptr, &disc);
+    if (!disc.empty()) a.replay_note = ltrf(a, "Played from {}: the disc of the release it was recorded on.", utf8_of(disc));
+    start_game(a, false, {"--replay", arg}, disc);
 }
 
 void confirm_delete_replay(App& a, std::size_t k) {
@@ -6567,11 +7846,11 @@ void confirm_delete_replay(App& a, std::size_t k) {
     const fs::path p = a.replays[k].path;
     Modal m;
     m.title = "Delete this replay?";
-    m.text = utf8_of(p.filename()) + " is deleted for good.";
+    m.text = ltrv(a, "{} is deleted for good.", {utf8_of(p.filename())});   // (langfix: whole)
     m.buttons = {{"Delete", [&a, p]() {
                       std::error_code ec;
                       const bool ok = fs::remove(p, ec);
-                      a.replay_note = ok ? "Deleted " + utf8_of(p.filename()) + "." : "Cannot delete it: " + ec.message();
+                      a.replay_note = ok ? say(a, "Deleted {}.", {utf8_of(p.filename())}) : say(a, "Cannot delete it: {}", {ec.message()});
                       a.replay_note_bad = !ok;
                       load_replays(a);
                   }, true},
@@ -6622,12 +7901,12 @@ void page_replays(App& a, Ui& ui, float x, float y, float w) {
     if (a.replay_sel >= a.replays.size()) a.replay_sel = 0;
     for (std::size_t k = 0; k < a.replays.size(); ++k) {
         const R::Entry& e = a.replays[k];
-        const std::string bad = replay_verdict(e);
+        const std::string bad = replay_verdict(a, e);
         Widget wd;
         wd.r = SDL_FRect{x, y, w, 58};
         wd.desc = bad.empty() ? "Press to choose this replay, then Play below (or press again to play it)." : bad;
         wd.activate = [&a, k]() {
-            if (a.replay_sel == k && k < a.replays.size() && replay_verdict(a.replays[k]).empty() && a.game.ok) play_replay(a, a.replays[k]);
+            if (a.replay_sel == k && k < a.replays.size() && replay_verdict(a, a.replays[k]).empty() && a.game.ok) play_replay(a, a.replays[k]);
             a.replay_sel = k;
         };
         const int i = ui.add(std::move(wd));
@@ -6643,7 +7922,7 @@ void page_replays(App& a, Ui& ui, float x, float y, float w) {
         text(a, title, x + 52, y + 8, 18, bad.empty() ? col::text : col::faint, true);
         std::string sub = utf8_of(e.path.filename()) + "   |   " + format_bytes(e.bytes);
         if (e.replay) {
-            if (const std::string* d = e.replay->info_value("driving")) sub += "   |   driving: " + *d;
+            if (const std::string* d = e.replay->info_value("driving")) sub += "   |   " + say(a, "driving: {}", {*d});
             sub += "   |   " + e.replay->version;
         }
         text(a, a.text->elide(verbatim(sub), kSmall, w - 52 - 150), x + 52, y + 32, kSmall, col::dim);   // (a file name, a version)
@@ -6658,7 +7937,7 @@ void page_replays(App& a, Ui& ui, float x, float y, float w) {
         y += 14;
         const R::Entry& e = a.replays[a.replay_sel];
         R::Compat c;
-        const std::string bad = replay_verdict(e, &c);
+        const std::string bad = replay_verdict(a, e, &c);
         const bool can = bad.empty() && a.game.ok;
         const float pw = std::max(230.0f, button_need(a, "Play", Style::kPrimary, 50));
         button(ui, SDL_FRect{x, y, pw, 50}, "Play", Style::kPrimary, can,
@@ -6670,11 +7949,16 @@ void page_replays(App& a, Ui& ui, float x, float y, float w) {
                [&a]() { confirm_delete_replay(a, a.replay_sel); });
         y += 50 + 14;
         if (e.replay) {
-            std::string about = "Recorded " + format_time(e.replay->started) + " by " + e.replay->version;
-            if (const std::string* h = e.replay->info_value("host")) about += " on " + *h;
-            if (const std::string* end = e.replay->info_value("end")) about += "; it ended with " + *end;
-            about += ". " + std::string(e.replay->card ? "It starts from the save of file " + std::to_string(e.replay->card_slot) + " as it was then."
-                                                       : "It started without a memory card.");
+            // (langfix: one pattern for each way the recording is described; the values as recorded)
+            const std::string* h = e.replay->info_value("host");
+            const std::string* end = e.replay->info_value("end");
+            const std::string when = format_time(e.replay->started), by = e.replay->version;
+            std::string about = h && end ? say(a, "Recorded {} by {} on {}; it ended with {}.", {when, by, *h, *end})
+                                : h      ? say(a, "Recorded {} by {} on {}.", {when, by, *h})
+                                : end    ? say(a, "Recorded {} by {}; it ended with {}.", {when, by, *end})
+                                         : say(a, "Recorded {} by {}.", {when, by});
+            about += " " + (e.replay->card ? say(a, "It starts from the save of file {} as it was then.", {std::to_string(e.replay->card_slot)})
+                                           : ltr(a, "It started without a memory card."));
             if (c.verdict == R::Compat::kWarn) about += " " + c.text;
             y += paragraph(a, about, x + 4, y, w - 8, kSmall, col::faint) + 6;
         }
@@ -6845,18 +8129,34 @@ void controls_load(App& a) {
     std::vector<std::string> warnings;
     a.controls_note.clear();
     if (!b3native::input::load_controls(utf8_of(controls_file(a.pref)), a.controls, &warnings)) a.controls = b3native::input::default_controls();
-    if (!warnings.empty()) a.controls_note = "controls.ini read with notes: " + warnings.front() + (warnings.size() > 1 ? " (and more)" : "");
+    std::string text;
+    a.controls_unread = b3io::read_text(controls_file(a.pref), text) == b3io::ReadText::kFailed;
+    if (!warnings.empty()) a.controls_note = say(a, warnings.size() > 1 ? "controls.ini read with notes: {} (and more)" : "controls.ini read with notes: {}", {warnings.front()});
     a.keys.set_map(b3native::input::key_map(a.controls.player[0]));
 }
 
 // polish122: the note in the launcher's language. `what` comes translated (ctl_tr: the port's words; the key and button
 // names stay), the rest here
-std::string ctl_tr(const App& a, const std::string& s) { return a.text->translated(s); }
-std::string ctl_player_tr(const App& a, std::size_t player) { return ctl_tr(a, "Player " + std::to_string(player + 1)); }
+std::string ctl_tr(const App& a, const std::string& s) { return ltr(a, s); }
+std::string ctl_player_tr(const App& a, std::size_t player) { return say(a, "Player {}", {std::to_string(player + 1)}); }
+std::string lower_words(std::string s);
+// langfix: whose inputs a dialog is about ("Player 1, controller while driving"), whole in the language shown
+std::string ctl_who(const App& a, bool shortcuts, int player, bool pad, bool driving) {
+    if (shortcuts) return verbatim(ctl_tr(a, pad ? "Shortcuts, controller" : "Shortcuts, keyboard"));
+    const char* p = pad ? (driving ? "Player {}, controller while driving" : "Player {}, controller in menus")
+                        : (driving ? "Player {}, keyboard while driving" : "Player {}, keyboard in menus");
+    return ltrv(a, p, {std::to_string(player + 1)});
+}
+// langfix: an action's or shortcut's name in the language shown, in the rows' case ("Photo: Look Left"), as shown
+std::string ctl_name(const App& a, const std::string& label) { return verbatim(lower_words(ltr(a, label))); }
 
 void controls_save(App& a, const std::string& what) {
     std::string why;
     a.keys.set_map(b3native::input::key_map(a.controls.player[0]));
+    if (a.controls_unread) {   // saves160 (L4): the defaults and this change would replace every binding in it
+        a.controls_note = ltr(a, "Cannot save the controls: controls.ini could not be read when the launcher started (left as it is)");
+        return;
+    }
     if (b3native::input::save_controls(utf8_of(controls_file(a.pref)), a.controls, &why)) {
         std::string t = ctl_tr(a, "{}: saved (the game reads it at its next start).");   // the language's form, {} kept
         const std::size_t at = t.find("{}");
@@ -6932,18 +8232,19 @@ void flow_modal(App& a) {
     namespace in = b3native::input;
     using S = in::RebindFlow::State;
     const in::RebindFlow& f = a.flow;
-    const std::string act = lower_words(f.is_port() ? in::port_label(f.port_action()) : in::action_label(f.action()));
-    const std::string who = f.is_port() ? std::string("Shortcuts, ") + (f.device() == in::Device::Gamepad ? "controller" : "keyboard")
-                                        : "Player " + std::to_string(f.player() + 1) +
-                                              (f.device() == in::Device::Gamepad ? (f.view() == in::KeyCtx::Menu ? ", controller in menus" : ", controller while driving")
-                                                                                 : f.view() == in::KeyCtx::Drive ? ", keyboard while driving" : ", keyboard in menus");
+    // (langfix: each text whole in the language shown, its values put in: the pieces glued in English were never found)
+    const std::string act = ctl_name(a, f.is_port() ? in::port_label(f.port_action()) : in::action_label(f.action())).substr(1);
+    const bool pad = f.device() == in::Device::Gamepad;
+    const std::string who = ctl_who(a, f.is_port(), f.player(), pad, pad ? f.view() != in::KeyCtx::Menu : f.view() == in::KeyCtx::Drive).substr(1);
     if (f.state() == S::Waiting) {
         Modal m;
-        m.title = f.device() == in::Device::Keyboard ? "Press a key for " + act : "Press a controller input for " + act;
-        m.text = who + ". " + (f.device() == in::Device::Keyboard ? "Press the key now" : "Press a button, or push a stick or trigger, on any controller") +
-                 ". Esc cancels (" + std::to_string(std::max(1, int(std::ceil(f.remaining())))) + " s).";
+        m.title = ltrv(a, pad ? "Press a controller input for {}" : "Press a key for {}", {act});
+        const std::string secs = std::to_string(std::max(1, int(std::ceil(f.remaining()))));
+        m.text = pad ? ltrv(a, "{}. Press a button, or push a stick or trigger, on any controller. Esc cancels ({} s).", {who, secs})
+                     : ltrv(a, "{}. Press the key now. Esc cancels ({} s).", {who, secs});
         if (f.refused())   // todrace: an input the track pages use themselves
-            m.text = in::input_label(*f.refused(), pad_style_of(a)) + " is one the track pages use themselves (confirm, back, the D-pad): choose another. " + m.text;
+            m.text = ltrv(a, "{} is one the track pages use themselves (confirm, back, the D-pad): choose another.", {in::input_label(*f.refused(), pad_style_of(a))}) +
+                     " " + m.text.substr(1);
         m.buttons = {{"Cancel", [&a]() { a.flow.cancel(); }}};
         a.modal = m;
         return;
@@ -6953,17 +8254,17 @@ void flow_modal(App& a) {
         std::string list;
         for (const in::Use& u : f.conflicts()) {
             if (!list.empty()) list += ", ";
-            if (u.port) list += lower_words(in::port_label(u.port_action));
-            else {
-                if (f.is_port() || u.player != f.player()) list += "player " + std::to_string(u.player + 1) + " ";
-                list += lower_words(in::action_label(u.action));
-            }
+            if (u.port) list += ctl_name(a, in::port_label(u.port_action)).substr(1);
+            else if (f.is_port() || u.player != f.player())
+                list += ltrv(a, "player {}: {}", {std::to_string(u.player + 1), ctl_name(a, in::action_label(u.action)).substr(1)}).substr(1);
+            else list += ctl_name(a, in::action_label(u.action)).substr(1);
         }
         Modal m;
-        m.title = inl + " is in use";
-        const std::string swap = f.swap_input() ? "Swap: they get " + in::input_label(*f.swap_input(), pad_style_of(a)) + " (" + act + "'s before)" : "Swap: they lose it";
-        m.text = who + ": " + inl + " also drives " + list + ". " + swap + ". Clear: they lose " + inl +
-                 ". Keep both: " + inl + " drives all of them.";
+        m.title = ltrv(a, "{} is in use", {inl});
+        const std::string swap = f.swap_input() ? ltrv(a, "Swap: they get {} (what {} had before).", {in::input_label(*f.swap_input(), pad_style_of(a)), act})
+                                                : ltrv(a, "Swap: they lose it.", {});
+        m.text = ltrv(a, "{}: {} also drives {}.", {who, inl, list}) + " " + swap.substr(1) + " " + ltrv(a, "Clear: they lose {}.", {inl}).substr(1) + " " +
+                 ltrv(a, "Keep both: {} drives all of them.", {inl}).substr(1);
         auto pick = [&a](int c) {
             return [&a, c]() {
                 a.flow.set_choice(c);
@@ -7071,7 +8372,7 @@ void flow_poll(App& a) {
         }
     if (a.flow.state() == S::Cancelled) {
         a.modal.reset();
-        a.controls_note = "Rebinding cancelled (no input in " + std::to_string(int(in::RebindFlow::kTimeout)) + " s).";
+        a.controls_note = say(a, "Rebinding cancelled (no input in {} s).", {std::to_string(int(in::RebindFlow::kTimeout))});
     } else if (a.flow.state() == S::Waiting && int(std::ceil(a.flow.remaining())) != before) {
         flow_modal(a);   // the countdown
     }
@@ -7226,6 +8527,7 @@ float controls_editor(App& a, Ui& ui, float x, float y, float w) {
     const in::Device dev = ctl_device(a);
     const in::KeyCtx view = ctl_view(a);
     const in::PadStyle style = pad_style_of(a);
+    yy = ui.list_start(yy - 6) + 6;   // launcherfit: the player / device / layout choices stay, the rows scroll under them
     // the rows: a game button of the player, or a shortcut (rebind2); one list, two columns
     struct Row {
         std::string label, desc, value;
@@ -7241,8 +8543,8 @@ float controls_editor(App& a, Ui& ui, float x, float y, float w) {
             const in::PortAction act = in::PortAction(pa);
             if (!in::port_listed(act) || (dev == in::Device::Gamepad && !in::port_has_pad(act))) continue;   // 1.3.0: TIME OF DAY held back
             Row r;
-            r.label = lower_words(a.text->translated(in::port_label(act)));   // 1.2.1: in the player's language
-            r.desc = std::string(in::port_use(act)) + " " + hint + (dev == in::Device::Gamepad ? " A controller shortcut is every input of it held together." : "");
+            r.label = ctl_name(a, in::port_label(act));   // 1.2.1: in the player's language (langfix: as shown)
+            r.desc = std::string(in::port_use(act)) + " " + hint + (dev == in::Device::Gamepad ? " " + ltr(a, "A controller shortcut is every input of it held together.") : "");
             r.value = in::bound_port_text(a.controls, act, dev, style);
             r.moved = dev == in::Device::Keyboard ? a.controls.port.keys[std::size_t(act)] != in::default_port().keys[std::size_t(act)]
                                                   : a.controls.port.pad[std::size_t(act)] != in::default_port().pad[std::size_t(act)];
@@ -7267,9 +8569,9 @@ float controls_editor(App& a, Ui& ui, float x, float y, float w) {
     } else {
         for (const in::Ds2 act : in::action_order()) {
             Row r;
-            r.label = lower_words(a.text->translated(in::action_label(act)));
+            r.label = ctl_name(a, in::action_label(act));
             const std::string drive = in::action_use(act, true), menus = in::action_use(act, false);
-            r.desc = std::string(drive.empty() ? "" : "Driving: " + drive + ". ") + (menus.empty() ? "" : "Menus: " + menus + ". ") + hint;
+            r.desc = std::string(drive.empty() ? "" : b3settings::fill("Driving: {}.", {drive}) + " ") + (menus.empty() ? "" : b3settings::fill("Menus: {}.", {menus}) + " ") + hint;
             r.value = in::bound_text(a.controls, int(ctl_pl(a)), dev, act, view, style);
             r.moved = in::moved(a.controls, int(ctl_pl(a)), dev, act, view);   // padlayout: per view, against the layout's
             r.activate = [&a, act]() { flow_begin(a, act, false); };
@@ -7308,10 +8610,10 @@ float controls_editor(App& a, Ui& ui, float x, float y, float w) {
         wd.alt = [&a, label = r.label, value = r.value, act = r.activate, add = r.add, rem = r.remove, rst = r.reset]() {   // launcherux1: all of it as buttons
             Modal m;
             m.title = label;
-            m.text = (ctl_shortcuts(a) ? std::string("Shortcuts") : "Player " + std::to_string(ctl_pl(a) + 1)) +
-                     (ctl_device(a) == b3native::input::Device::Gamepad ? (ctl_shortcuts(a) ? ", controller" : ctl_view(a) == b3native::input::KeyCtx::Drive ? ", controller while driving" : ", controller in menus")
-                      : ctl_shortcuts(a) ? ", keyboard" : ctl_view(a) == b3native::input::KeyCtx::Drive ? ", keyboard while driving" : ", keyboard in menus") +
-                     ": " + value + ". Change it to a new input, add one more, remove the last one, or put it back to the default.";
+            const bool pad = ctl_device(a) == b3native::input::Device::Gamepad;   // (langfix: one sentence, whole)
+            m.text = ltrv(a, "{}: {}. Change it to a new input, add one more, remove the last one, or put it back to the default.",
+                          {ctl_who(a, ctl_shortcuts(a), int(ctl_pl(a)), pad, ctl_view(a) == b3native::input::KeyCtx::Drive).substr(1),
+                           ltr(a, value)});
             m.buttons = {{"Change", act}, {"Add one more", add}, {"Remove the last", rem}, {"Back to default", rst}, {"Cancel", nullptr}};
             m.focus = 4;
             a.modal = m;
@@ -7339,9 +8641,9 @@ float controls_editor(App& a, Ui& ui, float x, float y, float w) {
         const float gw = (w - 2 * 12) / 3.0f;
         std::vector<std::string> sens, dz, rc;
         for (int v = 25; v <= 300; v += 25) sens.push_back(std::to_string(v) + "%");
-        for (int v = 0; v <= 10; ++v) dz.push_back(std::to_string(v) + " deg");
+        for (int v = 0; v <= 10; ++v) dz.push_back(b3settings::fill("{} deg", {std::to_string(v)}));
         const auto& ch = in::gyro_recentre_choices();
-        for (in::PadInput p : ch) rc.push_back(p == in::PadInput::None ? "None" : lower_words(in::pad_input_label(p, style)));
+        for (in::PadInput p : ch) rc.push_back(p == in::PadInput::None ? "None" : ctl_name(a, in::pad_input_label(p, style)));
         const auto set = [&a](const char* what, auto apply) {   // what: "gyro steering", ... (polish122: translated)
             return [&a, what, apply](std::size_t v) {
                 in::GyroControls& gc = a.controls.player[ctl_pl(a)].gyro;
@@ -7397,7 +8699,7 @@ float controls_editor(App& a, Ui& ui, float x, float y, float w) {
                a.modal = m;
            });
     ui.chain(first, int(ui.out.size()) - 1);
-    text(a, a.text->elide(a.controls_note.empty() ? "Controls file: " + utf8_of(controls_file(a.pref)) : a.controls_note, kSmall, w - rb1 - rb2 - 40), x + rb1 + rb2 + 36,
+    text(a, a.text->elide(a.controls_note.empty() ? say(a, "Controls file: {}", {utf8_of(controls_file(a.pref))}) : a.controls_note, kSmall, w - rb1 - rb2 - 40), x + rb1 + rb2 + 36,
          yy + (40 - a.text->line_height(kSmall)) * 0.5f, kSmall, col::faint);
     yy += 40 + 10;
     return yy - y;
@@ -7411,6 +8713,7 @@ void page_pads(App& a, Ui& ui, float x, float y, float w) {
                                      "before: only the input behind each one changes. Saved in controls.ini; the game reads it at its start "
                                      "(in the game: SETTINGS > CONTROLS > BINDINGS)."
                                    : "Connected controllers, live, and the keyboard as the game maps it.") + 18;
+    if (a.pads_tab != 1) y = ui.list_start(y - 10) + 10;   // launcherfit: the tabs stay (TEST: what is under them scrolls, if it must)
     if (a.pads_tab == 1) {
         float ky = y;
         ky += controls_editor(a, ui, x, ky, w);
@@ -7440,8 +8743,10 @@ void page_pads(App& a, Ui& ui, float x, float y, float w) {
         if (sel) D::round_rect_outline(SDL_FRect{x, ly, lw, 64}, 10, 1.5f, D::alpha(col::accent, 0.8f));
         const char* nm = SDL_GetGamepadName(g);
         text(a, a.text->elide(nm ? verbatim(nm) : std::string("Controller"), kBody, lw - 32, true), x + 16, ly + 10, kBody, col::text, true);
-        text(a, pad_type_name(SDL_GetGamepadType(g)) + (pad_rumbles(g) ? "   |   rumble" : "") + (SDL_GamepadHasSensor(g, SDL_SENSOR_GYRO) ? "   |   gyro" : "") +
-                    (SDL_GetGamepadType(g) == SDL_GAMEPAD_TYPE_PS5 ? "   |   adaptive triggers" : ""),
+        // (langfix: each part in the language shown, then put together)
+        text(a, verbatim(ltr(a, pad_type_name(SDL_GetGamepadType(g))) + (pad_rumbles(g) ? "   |   " + ltr(a, "rumble") : "") +
+                         (SDL_GamepadHasSensor(g, SDL_SENSOR_GYRO) ? "   |   " + ltr(a, "gyro") : "") +
+                         (SDL_GetGamepadType(g) == SDL_GAMEPAD_TYPE_PS5 ? "   |   " + ltr(a, "adaptive triggers") : "")),
              x + 16, ly + 36, kSmall, col::dim);
         ly += 64 + 8;
     }
@@ -7477,8 +8782,8 @@ void page_pads(App& a, Ui& ui, float x, float y, float w) {
                                                             pd::trigger_vibrate(pd::kBoostHz, pd::scaled(pd::kBoostAmpMax, pct), 0));
                const bool ok = SDL_SendGamepadEffect(sel, b.data(), int(b.size()));
                if (ok) { a.trig_test_pad = SDL_GetGamepadID(sel); a.trig_test_until = a.now() + 3.0; }
-               a.trig_note = ok ? "Trigger test: pull both triggers (" + std::to_string(pct) + "%, TRIGGER STRENGTH)."
-                                : std::string("No trigger effect: ") + SDL_GetError();
+               a.trig_note = ok ? say(a, "Trigger test: pull both triggers ({}%, TRIGGER STRENGTH).", {std::to_string(pct)})
+                                : say(a, "No trigger effect: {}", {SDL_GetError()});
            });
     ly += 44 + 8;
     if (!a.trig_note.empty()) {
@@ -7531,7 +8836,7 @@ void page_pads(App& a, Ui& ui, float x, float y, float w) {
         in::apply_gyro(st, a.gyro, gy, true, false, a.gyro_recentre_held);
         const float steer = (float(in::gamepad_sample(st, a.controls.player[ctl_pl(a)], pad_tuning(a), in::KeyCtx::Drive,
                                                       in::pad_family(int(SDL_GetGamepadType(sel))))[4]) - 128.0f) / (st.gyro_steer >= 0 ? 127.0f : 128.0f);
-        ry += section(a, "Gyro steering (player " + std::to_string(ctl_pl(a) + 1) + ", while driving)", rx, ry);
+        ry += section(a, verbatim(say(a, "Gyro steering (player {}, while driving)", {std::to_string(ctl_pl(a) + 1)})), rx, ry);
         char buf[160];
         std::snprintf(buf, sizeof buf, "%s %+.1f deg   gyro %+.2f   the game's steering %+.2f%s", gy.axis ? "Turn" : "Tilt",
                       double(a.gyro.angle(b3native::pad::GyroAxis(gy.axis)) * 180.0f / b3native::pad::kPi), double(st.gyro_steer),
@@ -7552,7 +8857,7 @@ void page_pads(App& a, Ui& ui, float x, float y, float w) {
 // The car list again when the game folder changed; the GPU device on the first visit
 void showroom_refresh(App& a) {
     auto& s = a.show;
-    const std::string key = utf8_of(a.game_dir) + (a.game.ok ? "|ok" : "|no") + "|" + (a.text ? a.text->language() : std::string());   // (showpages: the pages' names)
+    const std::string key = utf8_of(a.game_dir) + (a.game.ok ? "|ok" : "|no") + "|" + (a.text ? ui_lang(a) : std::string());   // (showpages: the pages' names)
     if (s.listed_for == key) return;
     s.listed_for = key;
     s.cars.clear();
@@ -7566,7 +8871,7 @@ void showroom_refresh(App& a) {
     s.left_out.clear();
     for (showroom::CarEntry& c : showroom::list_more_cars(a.game_dir, custom_cars_folder(a), a.pref / "cars" / "beta", &s.left_out))
         s.cars.push_back(std::move(c));
-    s.series = showroom::group_series(s.cars, strings, a.text ? a.text->language() : std::string());
+    s.series = showroom::group_series(s.cars, strings, a.text ? ui_lang(a) : std::string());
     // showroom2: the remembered series (else the first), on its first car
     s.series_i = 0;
     for (std::size_t k = 0; k < s.series.size(); ++k)
@@ -7608,6 +8913,8 @@ void showroom_load(App& a) {
     auto& s = a.show;
     if (s.cars.empty()) return;
     if (!s.view) s.view = std::make_unique<showroom::View>();
+    if (s.view->set_msaa(a.settings.msaa)) s.loaded_index = std::size_t(-1);   // showroomaa: the game's ANTI-ALIASING
+    b3asset::set_hd_disc_program(b3asset::usprogram::program_on(a.game_dir));   // pcsx2mods: the disc's PCSX2 serial folder first
     if (s.view->set_hd(showroom_hd_folders(a), a.hd_gen)) s.loaded_index = std::size_t(-1);
     {   // padpaint: player 1's custom paint and finish (PC SETTINGS > CAR > CAR PAINT Custom), as the game draws it
         showroom::View::Paint p;
@@ -7692,19 +8999,19 @@ void page_showroom(App& a, Ui& ui, float x, float y, float w) {
             SDL_RenderTexture(a.ren, s.tex, nullptr, &vr);
         }
     } else {
-        const std::string msg = !why.empty() ? "No 3D view: " + why : !s.error.empty() ? "Cannot show this car: " + s.error : "Loading...";
+        const std::string msg = !why.empty() ? say(a, "No 3D view: {}", {reason(a, why)}) : !s.error.empty() ? say(a, "Cannot show this car: {}", {reason(a, s.error)}) : ltr(a, "Loading...");
         paragraph(a, msg, x + 24, y + view_h * 0.5f - 12, w - 48, kBody, col::dim);
     }
     // the car's name over the view's bottom left, its class and file
     const showroom::CarEntry& c = s.cars[s.sel];
     D::gradient(SDL_FRect{vr.x, vr.y + vr.h - 70, vr.w, 70}, D::alpha(col::bg, 0), D::alpha(col::bg, 0), D::alpha(col::bg, 0.75f), D::alpha(col::bg, 0.75f));
-    text(a, upper(c.name), x + 22, y + view_h - 62, 24, col::text, true);
+    text(a, verbatim(upper(c.name)), x + 22, y + view_h - 62, 24, col::text, true);   // (the disc's name, as it is)
     // showroom2: the place in its series, and where it is from
     const auto& in = s.series[s.series_i].cars;
     std::size_t at = 0;
     for (std::size_t k = 0; k < in.size(); ++k) if (in[k] == s.sel) at = k;
-    const std::string sub = verbatim(a.text->translated(c.kind) + "   " + std::to_string(at + 1) + " " + a.text->translated("of") + " " +
-                                     std::to_string(in.size()) + "   " + c.label);
+    const std::string sub = verbatim(ltr(a, c.kind) + "   " + ltrv(a, "{} of {}", {std::to_string(at + 1), std::to_string(in.size())}).substr(1) +
+                                     "   " + c.label);
     text(a, sub, x + 24, y + view_h - 28, kSmall, col::dim);
     float ly = y + view_h + 12;
     // showroom2: the series (left / right), SELECT CAR's grouping and names; the cars below are that series'
@@ -7776,8 +9083,8 @@ void page_showroom(App& a, Ui& ui, float x, float y, float w) {
            "The turntable turning by itself, on or off. Up: the paint.", [&a]() { a.show.tt.spin = !a.show.tt.spin; });
     ui.chain(ci, int(ui.out.size()) - 1);   // launcherux1: up / down car -> paint -> turning (left / right change the first two)
     ly += 44 + 10;
-    ly += paragraph(a, "Every player car on your disc, in the game's own car model, then the traffic vehicles and your custom and "
-                       "prototype cars as SELECT CAR offers them. Looking here changes nothing: it unlocks nothing and the save files are not read." +
+    ly += paragraph(a, ltr(a, "Every player car on your disc, in the game's own car model, then the traffic vehicles and your custom and "
+                              "prototype cars as SELECT CAR offers them. Looking here changes nothing: it unlocks nothing and the save files are not read.") +
                            (s.note.empty() ? std::string() : "  (" + s.note + ")"),
                     x + 4, ly, w - 8, kSmall, col::faint);
     for (const std::string& l : s.left_out)   // customseries: an extra car file the game leaves out, with why
@@ -7832,7 +9139,7 @@ void game_header(App& a) {
         blit(a, logo, SDL_FRect{10, 10, 236, 59}, D::rgba(0xFFFFFF));
     }
     // the page title as the menus' headings ("SELECT OPTION"): HeadFont's italic capitals, right-aligned
-    const std::string t = utf8_upper(a.text->translated(kPageNames[a.page]));
+    const std::string t = utf8_upper(ltr(a, kPageNames[a.page]));
     const float size = 30;
     const float tw = a.text->head(t, 0, 0, size, col::text, true);
     a.text->head(t, a.W - 44 - tw, 16 + (kHeaderH - 26 - a.text->line_height(size)) * 0.5f, size, D::rgba(0xD8E6F6), false);
@@ -7841,19 +9148,28 @@ void game_header(App& a) {
 // The sidebar's rows fit above its footer (the author, the version, the settings folder): the row step shrinks to fit
 // (50 down to 32 px; getmods: 32, so 13 pages leave the version in view at 720 px), and when even that is too tall the
 // footer keeps only the author and the version, then the author
-float side_step(float footer_top) { return std::min(50.0f, std::max(32.0f, (footer_top - 10 - kSideTop - 4 * kGroupGap) / float(kPageCount))); }
+// (online: 20 more units kept for the footer's lines, with the ONLINE page's row in the list)
+float side_step(float footer_top) { return std::min(50.0f, std::max(30.0f, (footer_top - 30 - kSideTop - 4 * kGroupGap) / float(kPageCount))); }
 void side_footer(App& a, float by, float rows_end) {
-    const std::string ver = a.text->elide(std::string("Version ") + b3port::version(), kSmall - 1, kSideW - 40);
+    // langfix: each line within the side bar's column in every language: a smaller size first (down to 3 points less),
+    // then cut with "..." (a long German line ran out of the column into the page)
+    const float room = kSideW - 40;
+    const auto line = [&](const std::string& s, float y, SDL_FColor c) {
+        float size = kSmall - 1;
+        while (size > kSmall - 4 && a.text->width(s, size) > room) size -= 0.5f;
+        text(a, a.text->elide(s, size, room), 22, y + (kSmall - 1 - size) * 0.5f, size, c);
+    };
+    const std::string ver = ltrf(a, "Version {}", b3port::version());
     if (rows_end <= by - 50) {
-        text(a, "Native PC port by u0rhs", 22, by - 44, kSmall - 1, col::dim);   // the author (2026-11-10)
-        text(a, ver, 22, by - 22, kSmall - 1, col::faint);
-        text(a, "Settings, saves and logs in", 22, by, kSmall - 1, col::faint);
-        text(a, a.text->elide(verbatim(utf8_of(a.pref)), kSmall - 1, kSideW - 40), 22, by + 20, kSmall - 1, col::faint);
+        line("Native PC port by u0rhs", by - 44, col::dim);   // the author (2026-11-10)
+        line(verbatim(ver), by - 22, col::faint);
+        line("Settings, saves and logs in", by, col::faint);
+        text(a, a.text->elide(verbatim(utf8_of(a.pref)), kSmall - 1, room), 22, by + 20, kSmall - 1, col::faint);
     } else if (rows_end <= by - 6) {
-        text(a, "Native PC port by u0rhs", 22, by, kSmall - 1, col::dim);
-        text(a, ver, 22, by + 20, kSmall - 1, col::faint);
+        line("Native PC port by u0rhs", by, col::dim);
+        line(verbatim(ver), by + 20, col::faint);
     } else {
-        text(a, "Native PC port by u0rhs", 22, by + 20, kSmall - 1, col::dim);
+        line("Native PC port by u0rhs", by + 20, col::dim);
     }
 }
 
@@ -7872,7 +9188,7 @@ void game_sidebar(App& a) {
         a.side_widgets.push_back(w);
         const bool sel = p == a.page;
         const bool hv = a.mouse_on && !a.modal && a.mouse_x >= r.x && a.mouse_x < r.x + r.w && a.mouse_y >= r.y && a.mouse_y < r.y + r.h;
-        const std::string up = utf8_upper(a.text->translated(kPageNames[p]));
+        const std::string up = utf8_upper(ltr(a, kPageNames[p]));
         const float size = sel ? 24.0f : 20.0f;
         const float ty = r.y + (r.h - a.text->line_height(size)) * 0.5f;
         const SDL_FColor c = sel ? (a.in_content ? D::rgba(0xDCE8F8) : col::text) : hv ? col::accent_hi : col::dim;
@@ -7930,10 +9246,61 @@ float prompt_glyph(App& a, b3replay::PromptDevice d, b3replay::PadButton b, floa
         it = a.look.prompts.emplace(key, std::make_pair(make_texture(a.ren, im), gw)).first;
     }
     const float w = it->second.second / a.scale;
-    if (SDL_Texture* t = it->second.first) {
-        blit(a, t, SDL_FRect{x, y, float(int(std::ceil(it->second.second))) / a.scale, float(px) / a.scale}, D::rgba(0xFFFFFF, alpha));
+    if (SDL_Texture* t = it->second.first) {   // glyphs (2026-12-17): on whole window pixels, one texel a pixel
+        const float sx = std::round(x * a.scale) / a.scale, sy = std::round(y * a.scale) / a.scale;
+        blit(a, t, SDL_FRect{sx, sy, float(int(std::ceil(it->second.second))) / a.scale, float(px) / a.scale}, D::rgba(0xFFFFFF, alpha));
     }
     return w;
+}
+
+// promptstyle: a picture painted by the prompts' painter (prompts.h: the arrow keys, the d-pad, the mouse), `h` units high
+// at (x, y), cached as the button glyphs are (kind 1000 + `kind`, `which`); returns its width
+float painted_glyph(App& a, int kind, int which, float x, float y, float h,
+                    float (*paint)(b3replay::glyph::Canvas&, float, float, float, int)) {
+    const int px = std::max(8, int(std::lround(h * a.scale)));
+    // keyweights: the arrow keys (kind 0) drawn kArrowClusterScale times the line, centred on it: room above and below
+    const int pad = kind == 0 ? int(std::ceil(float(px) * (b3replay::kArrowClusterScale - 1.0f) * 0.5f)) : 0;
+    const auto key = std::make_tuple(1000 + kind, which, px);
+    auto it = a.look.prompts.find(key);
+    if (it == a.look.prompts.end()) {
+        b3replay::glyph::Canvas c(px * 3, px + 2 * pad);
+        const float gw = std::min(float(c.w), paint(c, 0, float(pad), float(px), which));
+        std::vector<std::uint8_t> rgba(std::size_t(c.w) * std::size_t(c.h) * 4);
+        c.store(rgba.data(), c.w, 0, 0);
+        ArtImage im;
+        im.w = std::max(1, int(std::ceil(gw)));
+        im.h = c.h;
+        im.rgba.resize(std::size_t(im.w) * std::size_t(im.h) * 4);
+        for (int row = 0; row < im.h; ++row)
+            std::memcpy(&im.rgba[std::size_t(row) * std::size_t(im.w) * 4], &rgba[std::size_t(row) * std::size_t(c.w) * 4], std::size_t(im.w) * 4);
+        it = a.look.prompts.emplace(key, std::make_pair(make_texture(a.ren, im), gw)).first;
+    }
+    if (SDL_Texture* t = it->second.first)   // glyphs: on whole window pixels
+        blit(a, t, SDL_FRect{std::round(x * a.scale) / a.scale, (std::round(y * a.scale) - float(pad)) / a.scale, float(int(std::ceil(it->second.second))) / a.scale,
+                             float(px + 2 * pad) / a.scale}, D::rgba(0xFFFFFF, 1.0f));
+    return it->second.second / a.scale;
+}
+
+// promptstyle: the pictures of a hint's key ("Arrows", "Enter", "PgUp / PgDn", "Mouse", "LB / RB" ...) at (x, y), `h`
+// high; returns their width (0: none -- the key's words are drawn instead)
+float hint_glyphs(App& a, const std::string& key, float x, float y, float h) {
+    using b3replay::PadButton;
+    const b3replay::PromptDevice d = prompt_device(a), kb = b3replay::PromptDevice::kKeyboard;
+    const float x0 = x;
+    const auto button = [&](b3replay::PromptDevice dev, PadButton b) { x += prompt_glyph(a, dev, b, x, y, h) + 3; };
+    if (key == "Arrows") x += painted_glyph(a, 0, 15, x, y, h, [](b3replay::glyph::Canvas& c, float px, float py, float ph, int w) { return b3replay::paint_arrow_keys(c, px, py, ph, unsigned(w)); });
+    else if (key == "D-pad / stick") x += painted_glyph(a, 1, 15, x, y, h, [](b3replay::glyph::Canvas& c, float px, float py, float ph, int w) { return b3replay::paint_dpad(c, px, py, ph, unsigned(w)); });
+    else if (key == "Mouse" || key == "Drag") x += painted_glyph(a, 2, 0, x, y, h, [](b3replay::glyph::Canvas& c, float px, float py, float ph, int w) { return b3replay::paint_mouse(c, px, py, ph, w); });
+    else if (key == "Enter") button(kb, PadButton::kCross);
+    else if (key == "Esc") button(kb, PadButton::kCircle);
+    else if (key == "Tab") button(kb, PadButton::kL1);
+    else if (key == "PgUp / PgDn") { button(kb, PadButton::kL2); button(kb, PadButton::kR2); }
+    else if (key == "LB / RB") { button(d, PadButton::kL1); button(d, PadButton::kR1); }
+    else if (key == "LT / RT") { button(d, PadButton::kL2); button(d, PadButton::kR2); }
+    else if (key == "R stick") button(d, PadButton::kR3);
+    else if (key == "A" || key == "Cross" || (key == "B" && d == b3replay::PromptDevice::kNintendo)) button(d, PadButton::kCross);
+    else if (key == "B" || key == "Circle") button(d, PadButton::kCircle);
+    return x == x0 ? 0.0f : x - x0 - 3;
 }
 
 void game_prompts(App& a, float y, float h) {
@@ -8039,12 +9406,12 @@ std::vector<std::pair<std::string, std::string>> hint_text(App& a) {
             else if (l == SDL_GAMEPAD_BUTTON_LABEL_B) { ok = "B"; back = "A"; }
         }
         h = {{"D-pad / stick", "move"}, {ok, "select"}, {back, "back"}, {"LB / RB", "pages"}};
-        if (a.page == kSettings) h.push_back({"LT / RT", "tabs"});
+        if (a.page == kSettings || a.page == kPads || page_tabs(a, a.page) > 1) h.push_back({"LT / RT", "tabs"});   // (launcherfit: every tabbed page)
         if (a.page == kShowroom) h.push_back({"LT / RT", "cars"}), h.push_back({"R stick", "turn"});
         return h;
     }
     h = {{"Arrows", "move"}, {"Enter", "select"}, {"Esc", "back"}, {"Tab", "pages"}};
-    if (a.page == kSettings) h.push_back({"PgUp / PgDn", "tabs"});
+    if (a.page == kSettings || a.page == kPads || page_tabs(a, a.page) > 1) h.push_back({"PgUp / PgDn", "tabs"});
     if (a.page == kShowroom) h.push_back({"PgUp / PgDn", "cars"}), h.push_back({"Drag", "turn"});
     h.push_back({"Mouse", a.page == kPads ? "click, right-click, wheel" : "click, wheel"});
     return h;
@@ -8108,13 +9475,14 @@ void draw_field(App& a, Modal& m, const SDL_FRect& f) {
     const float tx = f.x + 12, avail = f.w - 12 - 64;
     const std::string_view sv(s);
     if (m.view > cur) m.view = cur;
-    while (m.view < cur && a.text->width(sv.substr(m.view, cur - m.view), kBody) > avail - 4) m.view = utf8_next(s, m.view);
-    while (m.view > 0 && a.text->width(sv.substr(utf8_prev(s, m.view)), kBody) <= avail) m.view = utf8_prev(s, m.view);
+    // (langfix: the player's own text, measured and drawn as it is: never looked up)
+    while (m.view < cur && a.text->width(verbatim(sv.substr(m.view, cur - m.view)), kBody) > avail - 4) m.view = utf8_next(s, m.view);
+    while (m.view > 0 && a.text->width(verbatim(sv.substr(utf8_prev(s, m.view))), kBody) <= avail) m.view = utf8_prev(s, m.view);
     const SDL_Rect clip{int(tx - 2), int(f.y + 2), int(avail + 4), int(f.h - 4)};
     SDL_SetRenderClipRect(a.ren, &clip);
     const float ty = f.y + (f.h - a.text->line_height(kBody)) * 0.5f;
-    text(a, sv.substr(m.view), tx, ty, kBody, col::text);
-    const float cx = tx + a.text->width(sv.substr(m.view, cur - m.view), kBody);
+    text(a, verbatim(sv.substr(m.view)), tx, ty, kBody, col::text);
+    const float cx = tx + a.text->width(verbatim(sv.substr(m.view, cur - m.view)), kBody);
     if (m.osk || int(a.now() * 2) % 2 == 0) D::rect(SDL_FRect{cx + 1, f.y + 11, 2, f.h - 22}, col::accent);
     SDL_SetRenderClipRect(a.ren, nullptr);
     if (m.view > 0) D::gradient(SDL_FRect{tx - 2, f.y + 2, 16, f.h - 4}, col::bg, D::alpha(col::bg, 0), col::bg, D::alpha(col::bg, 0));
@@ -8170,6 +9538,7 @@ void draw_osk_modal(App& a) {
         if (on) D::rect(SDL_FRect{r.x + r.w * 0.3f, r.y + r.h - 7, r.w * 0.4f, 3}, focus ? col::ink : m.osk_st.caps ? col::warn : col::ok);
         std::string label = osk_label(key, m.osk_st.layer);
         if (key.kind == OskKind::kShift && m.osk_st.caps) label = "Caps";
+        if (key.kind == OskKind::kChar) label = verbatim(label);   // (langfix: a character, as it is)
         float size = key.kind == OskKind::kChar ? kBody + 5 : kBody;
         if (a.text->width(label, size, true) > r.w - 10) size = kSmall;
         label = a.text->elide(label, size, r.w - 8, true);
@@ -8306,7 +9675,7 @@ void draw_browser(App& a) {
     const float by = y + h - 18 - 44;
     const float hint_h = pad && w < 1000 ? 60.0f : 30.0f, hy = by - 8 - hint_h;
     const float top = yy, bottom = hy - 10;
-    const std::string choose_label = b.kind == DialogKind::kExport ? "Save here" : "Choose this folder";
+    const std::string choose_label = browse_saves(b.kind) ? "Save here" : "Choose this folder";
     // the places
     const float px = x + 24, pw = std::min(250.0f, w * 0.26f), row_h = 40;
     text(a, "PLACES", px + 4, top, kSection, col::accent, true);
@@ -8348,7 +9717,7 @@ void draw_browser(App& a) {
     b.first = std::clamp(b.first, 0, std::max(0, n - b.rows_shown));
     b.row_rects.assign(std::size_t(n), SDL_FRect{});
     if (n == 0) {
-        const std::string empty = b.list.other_files ? "No folders here (" + std::to_string(b.list.other_files) + " other files)." : "This folder is empty.";
+        const std::string empty = b.list.other_files ? say(a, "No folders here ({} other files).", {std::to_string(b.list.other_files)}) : ltr(a, "This folder is empty.");
         text(a, empty, lx + 18, top + 16, kBody, col::dim);
     }
     for (int k = b.first; k < n && k < b.first + b.rows_shown; ++k) {
@@ -8381,7 +9750,7 @@ void draw_browser(App& a) {
         pad_hints(a, hints, x + 24, hy, inner, false);
     } else {
         // settingsui: each key's word in the language shown (the line as one string had no translation)
-        const auto t = [&a](const std::string& s) { return a.text->translated(s); };
+        const auto t = [&a](const std::string& s) { return ltr(a, s); };
         std::string keys = "Enter: " + t("Open") + "   Backspace: " + t("Up a folder") + "   ";
         if (b.pick_folder) keys += "Space: " + t(choose_label) + "   ";
         keys += "Tab: " + t("Places") + "   Esc: " + t("Cancel") + "   " + t("Click a row twice to open it");
@@ -8409,6 +9778,32 @@ void draw_browser(App& a) {
 float page_top(const App&) { return kHeaderH + 6; }
 float page_bottom(const App& a) { return a.H - kFooterH - 6; }
 
+std::size_t page_tabs(const App& a, int page) {
+    switch (page) {
+    case kGame: return 3;                          // GAME DISC, BETA CARS, CUSTOM CARS
+    case kHd: return 3;                            // FOLDER, GET THE HD PACK, XBOX TEXTURES
+    case kStats: return a.stats.empty() ? 0 : 3;   // OVERVIEW, ACHIEVEMENTS, RECORDS (records4)
+    case kMusic: return 3;                         // MUSIC FOLDER, OTHER MUSIC APPS, SONGS
+    default: return 0;
+    }
+}
+
+// launcherfit: the pages whose list scrolls under a fixed top (tabs, buttons) instead of the whole page: they call
+// Ui::list_start where the list begins
+// (What's new and Credits are one text, one list, with nothing fixed above them: they scroll as a whole, under the title)
+bool list_page(int page) {
+    return page == kSettings || page == kMods || page == kGetMods || page == kPads || page == kGame || page == kHd || page == kMusic || page == kStats;
+}
+
+float Ui::list_start(float y) {
+    if (!list_page(a.page) || a.list_first >= 0) return y;
+    a.list_top = y;
+    a.list_first = int(out.size());
+    const SDL_Rect clip{int(kSideW + 1), int(y), int(a.W - kSideW - 1), int(std::max(0.0f, page_bottom(a) - y))};
+    SDL_SetRenderClipRect(a.ren, &clip);
+    return y - a.scroll[a.page];
+}
+
 // The footer's description as drawn in its band (kFooterH - 44 high) `w` wide: two lines of kBody; a longer one
 // (textfit, 1.4.1) three lines of a smaller size (12, else 11: the band holds three of 12); one longer still: its last
 // line ends in "..." (`cut`)
@@ -8421,6 +9816,13 @@ FooterLines footer_lines(App& a, const std::string& desc, float w) {
         o.size = size;
         o.lines = a.text->wrap(desc, o.size, w, a.look.on);
         if (o.lines.size() <= 3) return o;
+    }
+    if (!a.look.on) {   // langfix: the plain look's footer reaches down to its hint bar: room for a fourth, smaller line
+        o.size = 10.0f;   // (the longest translated descriptions, EXTRAS' in French or Spanish, need it)
+        o.lines = a.text->wrap(desc, o.size, w, false);
+        if (o.lines.size() <= 4) return o;
+        o.size = 11.0f;
+        o.lines = a.text->wrap(desc, o.size, w, false);
     }
     const auto plain = [](const std::string& l) { return is_verbatim(l) ? l.substr(1) : l; };
     std::string rest = plain(o.lines[2]);
@@ -8439,19 +9841,32 @@ std::string footer_text(const App& a) {
         for (std::size_t k = 0; k < a.widgets.size(); ++k) {
             const SDL_FRect& r = a.widgets[k].r;
             if (a.mouse_x >= r.x && a.mouse_x < r.x + r.w && a.mouse_y >= r.y && a.mouse_y < r.y + r.h && a.mouse_y > page_top(a) &&
-                a.mouse_y < page_bottom(a))
+                a.mouse_y < page_bottom(a) && a.mouse_y >= a.widgets[k].clip_top)
                 desc = a.widgets[k].desc;
         }
     if (desc.empty() && a.in_content && a.focus < int(a.widgets.size())) desc = a.widgets[std::size_t(a.focus)].desc;
-    if (desc.empty() && !a.in_content) desc = std::string(kPageSubtitles[a.page]) + "  Press Enter / A (or click) to go into the page.";
+    if (desc.empty() && !a.in_content) desc = std::string(kPageSubtitles[a.page]) + "  " + ltr(a, "Press Enter / A (or click) to go into the page.");
     return desc;
 }
 
+std::string g_shot_language;   // langfix: B3LAUNCHER_SHOT_LANGUAGE, for every frame a screenshot run draws
 void render(App& a) {
     if (a.text) {   // 1.1: the launcher's words in the chosen language when it is imported (English otherwise)
         b3settings::Env env;
         env.languages = a.languages;
-        a.text->set_language(b3settings::ui_language(a.settings, env));
+        const std::string lang = g_shot_language.empty() ? b3settings::ui_language(a.settings, env) : g_shot_language;
+        // langfix: the notes shown inside the settings' rows (the last import's result) are made in the language of the
+        // moment; another language shown from now on: they go (a German line in a Japanese page otherwise)
+        static std::string shown_lang = lang;
+        if (lang != shown_lang) {
+            if (!g_keep_notes) {
+                a.language_note.clear();
+                a.dj.note.clear();
+            }
+            shown_lang = lang;
+        }
+        g_keep_notes = false;
+        a.text->set_language(lang);
     }
     int pw = 0, ph = 0;
     SDL_GetCurrentRenderOutputSize(a.ren, &pw, &ph);
@@ -8480,10 +9895,15 @@ void render(App& a) {
     SDL_SetRenderClipRect(a.ren, &clip);
     std::vector<Widget> ws;
     Ui ui{a, ws};
-    const float y0 = top + 10 - a.scroll[a.page];
+    // launcherfit: a list page draws its top where it is (its list scrolls: Ui::list_start); the others scroll as a whole
+    a.list_first = -1;
+    a.list_top = top;
+    const bool listed_page = list_page(a.page);
+    const float y0 = top + 10 - (listed_page ? 0.0f : a.scroll[a.page]);
     a.content_h = y0;
     switch (a.page) {
     case kPlay: page_play(a, ui, cx, y0, cw); break;
+    case kOnline: page_online(a, ui, cx, y0, cw); break;   // online
     case kSettings: page_settings(a, ui, cx, y0, cw); break;
     case kHd: page_hd(a, ui, cx, y0, cw); break;
     case kMusic: page_music(a, ui, cx, y0, cw); break;
@@ -8500,22 +9920,37 @@ void render(App& a) {
     default: break;
     }
     SDL_SetRenderClipRect(a.ren, nullptr);
-    const float full = a.content_h - y0 + 20;   // the page's height
-    const float view = bottom - top;
-    // keep the focused widget in view; clamp the scroll
     float& sc = a.scroll[a.page];
-    if (a.reveal_focus && a.in_content && a.focus >= 0 && a.focus < int(ws.size())) {
+    const float sc_drawn = sc;   // (launcherfit: the scroll the page was drawn at, before the reveal and the clamp below)
+    // launcherfit: a list page scrolls from its list's top (none started: nothing of it scrolls)
+    const bool listed = a.list_first >= 0;
+    const float vtop = listed ? a.list_top : top;
+    const float full = listed ? a.content_h + sc - a.list_top + 10 : listed_page ? 0.0f : a.content_h - y0 + 20;   // the page's height
+                                                                                                                     // (both: its end 10 px above the bottom)
+    const float view = bottom - vtop;
+    // keep the focused widget in view (a list page: a widget of its list); clamp the scroll
+    if (a.reveal_focus && a.in_content && a.focus >= 0 && a.focus < int(ws.size()) && (!listed_page || (listed && a.focus >= a.list_first))) {
         const SDL_FRect& r = ws[std::size_t(a.focus)].r;
-        if (r.y < top + 8) sc -= (top + 8 - r.y);
+        // (launcherfit: from its card's top when it has one and the card fits the view; else from its own top)
+        const float rt = ws[std::size_t(a.focus)].reveal_top, top_y = rt < r.y && r.y + r.h - rt <= bottom - vtop - 16 ? rt : r.y;
+        if (top_y < vtop + 8) sc -= (vtop + 8 - top_y);
         else if (r.y + r.h > bottom - 8) sc += (r.y + r.h - (bottom - 8));
     }
     sc = std::clamp(sc, 0.0f, std::max(0.0f, full - view));
-    if (full > view) {   // the scroll bar
-        const float bh = std::max(40.0f, view * view / full), by = top + (view - bh) * (sc / std::max(1.0f, full - view));
-        D::round_rect(SDL_FRect{a.W - 10, by, 4, bh}, 2, a.look.on ? col::accent : col::panel3);
+    // launcherfit: a list page's widgets where the clamped scroll puts them (drawn at a scroll past the end -- the End key,
+    // Down past the last row -- their rects would lie a page away from its fixed top, and Up / Down would pick the tabs)
+    if (listed && sc != sc_drawn)
+        for (std::size_t k = std::size_t(a.list_first); k < ws.size(); ++k) {
+            ws[k].r.y += sc_drawn - sc;
+            if (ws[k].reveal_top < 1e29f) ws[k].reveal_top += sc_drawn - sc;
+        }
+    if (full > view) {   // the scroll bar (launcherfit: on a faint track the list's height, 6 px wide, so it reads as one)
+        const float bh = std::max(40.0f, view * view / full), by = vtop + (view - bh) * (sc / std::max(1.0f, full - view));
+        D::round_rect(SDL_FRect{a.W - 12, vtop, 6, view}, 3, D::alpha(col::panel3, 0.45f));
+        D::round_rect(SDL_FRect{a.W - 12, by, 6, bh}, 3, a.look.on ? col::accent : col::dim);
         // fades at the cut edges (the plain look's flat background)
         if (a.look.on) {
-        } else if (sc > 1) D::gradient(SDL_FRect{kSideW + 1, top, a.W - kSideW - 1, 18}, col::bg, col::bg, D::alpha(col::bg, 0), D::alpha(col::bg, 0));
+        } else if (sc > 1) D::gradient(SDL_FRect{kSideW + 1, vtop, a.W - kSideW - 1, 18}, col::bg, col::bg, D::alpha(col::bg, 0), D::alpha(col::bg, 0));
         if (sc < full - view - 1)
             D::gradient(SDL_FRect{kSideW + 1, bottom - 18, a.W - kSideW - 1, 18}, D::alpha(col::bg, 0), D::alpha(col::bg, 0), col::bg, col::bg);
     }
@@ -8546,10 +9981,25 @@ void render(App& a) {
     if (!a.look.on) {
         float hx = cx;
         const float hy = a.H - 38 + (38 - a.text->line_height(kSmall)) * 0.5f;
+        // promptstyle (2026-12-16): the keys as the game's prompts draw them (the same painted glyphs: the
+        // arrow keys' inverted T, Enter, Esc, Tab, PgUp / PgDn, the mouse; a controller's d-pad and buttons), then the words
+        const float gh = 20, gy = a.H - 38 + (38 - gh) * 0.5f;
         for (const auto& [key, what] : hint_text(a)) {
             if (hx > a.W - 80) break;
-            hx += text(a, key, hx, hy, kSmall, col::dim, true) + 7;
-            if (!what.empty()) hx += text(a, what, hx, hy, kSmall, col::faint) + 22;
+            const float gx = hx;
+            hx += hint_glyphs(a, key, hx, gy, gh);
+            if (hx == gx) hx += text(a, key, hx, hy, kSmall, col::dim, true) + 7;   // (no picture: the words, as before)
+            else hx += 6;
+            // (in sentence case, as the game's prompt words; langfix: translated first, then its first letter a capital:
+            // "Move" is not the table's "move")
+            std::string w = ltr(a, what);
+            if (!w.empty() && a.pad_test && a.page == kPads) hx += text(a, verbatim(w), hx, hy, kSmall, col::dim) + 22;   // ("or": mid-sentence)
+            else if (!w.empty()) {
+                const unsigned char lead = static_cast<unsigned char>(w[0]);
+                const std::size_t n = lead < 0x80 ? 1 : lead < 0xE0 ? 2 : lead < 0xF0 ? 3 : 4;   // (its first character)
+                const std::string first = utf8_upper(w.substr(0, std::min(n, w.size())));
+                hx += text(a, verbatim(first + w.substr(std::min(n, w.size()))), hx, hy, kSmall, col::dim) + 22;
+            }
         }
     }
 
@@ -8686,6 +10136,9 @@ void modal_nav(App& a, Nav n) {
         }
         return;
     }
+    // R21: a working dialog with no button (an import's, a move's): nothing to move to, choose or close -- it goes when its
+    // work does (and buttons[focus] of an empty list read past it)
+    if (!m.input && m.buttons.empty()) return;
     if (n == Nav::Left || n == Nav::Up) m.focus = m.focus > 0 ? m.focus - 1 : 0;
     else if (n == Nav::Right || n == Nav::Down) m.focus = std::min(m.focus + 1, m.buttons.size() - 1);
     else if (n == Nav::Confirm) {
@@ -8730,6 +10183,10 @@ void nav(App& a, Nav n) {
             a.settings_tab = (a.settings_tab + (n == Nav::PrevTab ? count - 1 : 1)) % count;
         }
         if (a.page == kPads && !a.pad_test) a.pads_tab = 1 - std::min<std::size_t>(a.pads_tab, 1);   // settingsui: TEST / BINDINGS
+        if (const std::size_t tc = page_tabs(a, a.page); tc > 1) {   // launcherfit
+            std::size_t& t = a.page_tab[a.page];
+            t = (std::min(t, tc - 1) + (n == Nav::PrevTab ? tc - 1 : 1)) % tc;
+        }
         if (a.page == kShowroom) showroom_step(a, n == Nav::PrevTab ? -1 : 1);
         return;
     }
@@ -8852,7 +10309,7 @@ void click(App& a, float x, float y) {
     if (y < kHeaderH || y > a.H - kFooterH) return;
     for (std::size_t k = 0; k < a.widgets.size(); ++k) {
         Widget& w = a.widgets[k];
-        if (x >= w.r.x && x < w.r.x + w.r.w && y >= w.r.y && y < w.r.y + w.r.h) {
+        if (x >= w.r.x && x < w.r.x + w.r.w && y >= w.r.y && y < w.r.y + w.r.h && y >= w.clip_top) {   // (launcherfit: not under the fixed top)
             a.in_content = true;
             a.focus = int(k);
             if (w.click) w.click(x, y);
@@ -8871,7 +10328,7 @@ void right_click(App& a, float x, float y) {
     }
     for (std::size_t k = 0; k < a.widgets.size(); ++k) {
         Widget& w = a.widgets[k];
-        if (x >= w.r.x && x < w.r.x + w.r.w && y >= w.r.y && y < w.r.y + w.r.h) {
+        if (x >= w.r.x && x < w.r.x + w.r.w && y >= w.r.y && y < w.r.y + w.r.h && y >= w.clip_top) {
             a.in_content = true;
             a.focus = int(k);
             if (w.alt) w.alt();
@@ -8959,6 +10416,32 @@ bool launcher_focused(const App& a) {
     return a.pads_unfocused || (a.win && (SDL_GetWindowFlags(a.win) & SDL_WINDOW_INPUT_FOCUS) != 0);
 }
 
+// R26: the renderer's device was reset (Windows: a graphics driver update or reset, a GPU timeout while the game ran):
+// SDL has dropped every texture's pixels and says so. Every picture of ours made again -- the text's glyphs, the
+// game's look and its button glyphs, the B3 icon, the showroom's view -- or the launcher shows plain shapes with no text
+// until it is restarted.
+void render_reset(App& a) {
+    std::printf("b3launcher: the graphics device was reset: every picture made again\n");
+    if (a.text) a.text->drop_textures();
+    for (auto& [key, t] : a.look.prompts)
+        if (t.first) SDL_DestroyTexture(t.first);
+    a.look.prompts.clear();
+    a.look.loaded_for.clear();   // (load_look makes the look's textures and fonts again: it frees the old ones first)
+    load_look(a);
+    if (a.show.tex) SDL_DestroyTexture(std::exchange(a.show.tex, nullptr));   // (the showroom's next frame makes it)
+    if (a.icon) {
+        SDL_DestroyTexture(std::exchange(a.icon, nullptr));
+        std::error_code ec;
+        for (const fs::path& f : icon_files(a))
+            if (!a.icon && fs::exists(f, ec))
+                if (SDL_Surface* s = SDL_LoadPNG(utf8_of(f).c_str())) {
+                    a.icon = SDL_CreateTextureFromSurface(a.ren, s);
+                    if (a.icon) SDL_SetTextureScaleMode(a.icon, SDL_SCALEMODE_LINEAR);
+                    SDL_DestroySurface(s);
+                }
+    }
+}
+
 void event(App& a, const SDL_Event& in) {
     SDL_Event e = in;
     SDL_ConvertEventToRenderCoordinates(a.ren, &e);
@@ -8982,6 +10465,10 @@ void event(App& a, const SDL_Event& in) {
     if (flow_event(a, in)) return;                   // remap1: a rebind takes the next key / pad input
     switch (e.type) {
     case SDL_EVENT_QUIT: a.quit = true; break;
+    case SDL_EVENT_RENDER_DEVICE_RESET: render_reset(a); break;   // R26
+    case SDL_EVENT_RENDER_DEVICE_LOST:   // (R26: no device to make them again on: said in the log; a restart brings it back)
+        std::fprintf(stderr, "b3launcher: the graphics device was lost: restart the launcher if its pictures are gone\n");
+        break;
     case SDL_EVENT_WINDOW_FOCUS_GAINED: refresh(a); break;
     case SDL_EVENT_MOUSE_MOTION:
         a.mouse_x = e.motion.x;
@@ -9531,7 +11018,7 @@ int text_fit_check(App& a, const fs::path& dir) {
                     if (f.what == "description") std::snprintf(num, sizeof num, "+%.1f\tpast 3 lines", double(f.w));
                     else std::snprintf(num, sizeof num, "%.1f\t%.1f", double(f.w), double(f.room));
                     const std::string line = (code.empty() ? std::string("EN") : code) + "\t" + (lk == 0 ? "game" : "plain") + "\t" + tname +
-                                             "\t" + f.what + "\t" + num + "\t" + a.text->translated(f.text);
+                                             "\t" + f.what + "\t" + num + "\t" + ltr(a, f.text);
                     if (seen.insert(line).second) over.push_back(line);
                 }
             }
@@ -9543,7 +11030,7 @@ int text_fit_check(App& a, const fs::path& dir) {
                 const FooterLines fl = footer_lines(a, d, dw);
                 if (!fl.cut) continue;
                 const std::string line = (code.empty() ? std::string("EN") : code) + "\t" + (lk == 0 ? "game" : "plain") +
-                                         "\tGAME DATA\tdescription\tpast 3 lines\t" + a.text->translated(d);
+                                         "\tGAME DATA\tdescription\tpast 3 lines\t" + ltr(a, d);
                 if (seen.insert(line).second) over.push_back(line);
             }
         }
@@ -9644,7 +11131,9 @@ int verbatim_check(App& a) {
     const std::vector<std::string> mods = shown(kMods, false);
     report(has(mods, "gold", false) && has(mods, "Version 2", false) && !has(mods, "oro", false) && !has(mods, "Versione 2", true),
            "the Mods page: the mod's name and description as written");
+    a.page_tab[kMusic] = 2;   // launcherfit: the songs are on the SONGS tab
     const std::vector<std::string> songs = shown(kMusic, false);
+    a.page_tab[kMusic] = 0;
     report(has(songs, "gold", false) && !has(songs, "oro", false), "the Music page: the song's title as its file names it");
     const std::vector<std::string> reps = shown(kReplays, false);
     report(has(reps, "Paint Pack.b3replay", true) && !has(reps, "Vernice", true), "the Replays page: the file's name as it is");
@@ -9767,7 +11256,7 @@ int walk_checks(App& a, SDL_JoystickID& vj) {
     };
     auto in_view = [&](int k) {
         const SDL_FRect& r = a.widgets[std::size_t(k)].r;
-        const float t = page_top(a), b = page_bottom(a);
+        const float t = std::max(page_top(a), a.widgets[std::size_t(k)].clip_top), b = page_bottom(a);   // (launcherfit: a list's)
         if (r.h > b - t - 16) return r.y < b && r.y + r.h > t;
         return r.y >= t - 1 && r.y + r.h <= b + 1;
     };
@@ -9834,14 +11323,23 @@ int walk_checks(App& a, SDL_JoystickID& vj) {
         for (std::size_t t = 0; t <= tabs.size(); ++t)   // settingsui: and LAUNCHER, the last
             pages.push_back({"Settings > " + (t < tabs.size() ? tabs[t].label : std::string("LAUNCHER")), [&a, t]() { go_page(a, kSettings); a.settings_tab = t; }});
     }
-    pages.push_back({"HD Textures", [&]() { go_page(a, kHd); }});
-    pages.push_back({"Music", [&]() { go_page(a, kMusic); }});
+    pages.push_back({"Online", [&]() { go_page(a, kOnline); }});   // online
+    for (std::size_t t = 0; t < 3; ++t)   // launcherfit: its tabs
+        pages.push_back({std::string("HD Textures > ") + (t == 0 ? "GET THE HD PACK" : t == 1 ? "FOLDER" : "XBOX TEXTURES"),
+                         [&a, t]() { go_page(a, kHd); a.page_tab[kHd] = t; }});
+    for (std::size_t t = 0; t < 3; ++t)   // launcherfit: its tabs
+        pages.push_back({std::string("Music > ") + (t == 0 ? "MUSIC FOLDER" : t == 1 ? "OTHER MUSIC APPS" : "SONGS"),
+                         [&a, t]() { go_page(a, kMusic); a.page_tab[kMusic] = t; }});
     pages.push_back({"Mods", [&]() { go_page(a, kMods); }});
     pages.push_back({"Get Mods", [&]() { go_page(a, kGetMods); }});   // getmods
-    pages.push_back({"Game Data", [&]() { go_page(a, kGame); }});
+    for (std::size_t t = 0; t < 3; ++t)   // launcherfit: its tabs
+        pages.push_back({std::string("Game Data > ") + (t == 0 ? "FOLDER OR DISC IMAGE" : t == 1 ? "BETA / PROTOTYPE CARS" : "CUSTOM CARS"),
+                         [&a, t]() { go_page(a, kGame); a.page_tab[kGame] = t; }});
     pages.push_back({"Saves", [&]() { go_page(a, kSaves); }});
-    pages.push_back({"Stats", [&]() {
+    for (std::size_t t = 0; t < 3; ++t)   // launcherfit: its tabs (records4: RECORDS)
+    pages.push_back({std::string("Stats > ") + (t == 0 ? "OVERVIEW" : t == 1 ? "ACHIEVEMENTS" : "RECORDS"), [&a, t]() {
                          go_page(a, kStats);
+                         a.page_tab[kStats] = t;
                          if (a.stats.empty())   // (no saves in the check's folder: three made-up profiles)
                              for (int k = 0; k < 3; ++k) {
                                  App::StatsEntry e;
@@ -9851,6 +11349,7 @@ int walk_checks(App& a, SDL_JoystickID& vj) {
                                  e.p.name = "Walk " + std::to_string(k + 1);
                                  a.stats.push_back(e);
                              }
+                         if (t == 2) made_up_records(a);   // records4
                      }});
     pages.push_back({"Showroom", [&]() { go_page(a, kShowroom); a.show.tt.spin = false; }});
     pages.push_back({"Replays", [&]() { go_page(a, kReplays); }});
@@ -9982,7 +11481,8 @@ int walk_checks(App& a, SDL_JoystickID& vj) {
             if (!in_view(k)) settle();   // (scrolled to it)
             const SDL_FRect r = a.widgets[std::size_t(k)].r;
             const float cx = r.x + r.w * 0.5f;
-            const float cy = std::clamp(r.y + r.h * 0.5f, std::max(r.y + 1, page_top(a) + 2), std::min(r.y + r.h - 1, page_bottom(a) - 2));
+            const float cy = std::clamp(r.y + r.h * 0.5f, std::max(r.y + 1, std::max(page_top(a), a.widgets[std::size_t(k)].clip_top) + 2),
+                                        std::min(r.y + r.h - 1, page_bottom(a) - 2));
             int hit = -1;
             for (int j = 0; j < count && hit < 0; ++j) {
                 const SDL_FRect& o = a.widgets[std::size_t(j)].r;
@@ -10004,8 +11504,9 @@ int walk_checks(App& a, SDL_JoystickID& vj) {
             if (!key_desc && mnote.empty()) mnote = "after a key the footer still describes the widget under the pointer";
         }
         const bool mouse_ok = clickable == count && hover == count && key_desc;
-        // the wheel
-        a.in_content = true;
+        // the wheel (from the page's top, nothing focused: a page whose first widget is far down -- What's new's first link,
+        // in an earlier release's notes -- would otherwise start scrolled to it; launcherfit)
+        a.in_content = false;
         a.focus = 0;
         a.scroll[a.page] = 0;
         a.reveal_focus = true;
@@ -10039,6 +11540,8 @@ int walk_checks(App& a, SDL_JoystickID& vj) {
                     ps.name.c_str(), ok ? "PASS" : "FAIL", drive_text(K).c_str(), drive_text(P).c_str(), mouse_ok ? "PASS" : "FAIL", clickable,
                     count, hover, mnote.empty() ? "" : "; ", mnote.c_str(), wheel.c_str());
     }
+
+    for (std::size_t& t : a.page_tab) t = 0;   // launcherfit: the pages' first tabs again (the shots and checks after count on them)
 
     // the dialogs: every button by left / right (the keys; the pad), Back closes; the mouse: a button drawn for each
     struct ModalCase {
@@ -10549,7 +12052,7 @@ int saves_folder_checks(App& a, const fs::path& shots) {
     a.pcsx2_homes.reset();
     if (a.cfg.saves_dir != kept) {
         a.cfg.saves_dir = kept;
-        save_config(config_file(a.pref), a.cfg);
+        save_cfg(a);
     }
     a.save_note.clear();
     a.save_note_bad = false;
@@ -10681,6 +12184,7 @@ int osk_checks(App& a, SDL_JoystickID& vj, const fs::path& shots) {
         a.modal.reset();
         a.browser.reset();
         go_page(a, kMusic);
+        a.page_tab[kMusic] = 0;   // launcherfit: the folder's tab
         const bool found = focus_widget("Type or paste");
         tap(SDL_GAMEPAD_BUTTON_SOUTH);
         const bool opened = found && a.modal && a.modal->input && a.modal->osk;
@@ -10778,6 +12282,7 @@ int osk_checks(App& a, SDL_JoystickID& vj, const fs::path& shots) {
         a.modal.reset();
         a.browser.reset();
         go_page(a, kHd);
+        a.page_tab[kHd] = 1;   // launcherfit: the FOLDER tab
         const bool found = focus_widget("The folder of a PCSX2 texture pack");
         tap(SDL_GAMEPAD_BUTTON_SOUTH);
         const bool opened = found && a.browser && same(a.browser->dir, broot / "Alpha");
@@ -10811,6 +12316,7 @@ int osk_checks(App& a, SDL_JoystickID& vj, const fs::path& shots) {
         const bool had_cfg = fs::exists(config_file(a.pref), ec);
         a.game_dir = broot / "disc.iso";
         go_page(a, kGame);
+        a.page_tab[kGame] = 0;   // launcherfit: the disc's tab
         const bool found2 = focus_widget("Your disc's image file");
         tap(SDL_GAMEPAD_BUTTON_SOUTH);
         const bool img_open = found2 && a.browser && same(a.browser->dir, broot) && sel_name() == "disc.iso";
@@ -10821,7 +12327,7 @@ int osk_checks(App& a, SDL_JoystickID& vj, const fs::path& shots) {
         a.browser.reset();
         a.game_dir = old_game;
         a.cfg = old_cfg;
-        if (had_cfg) save_config(config_file(a.pref), a.cfg);
+        if (had_cfg) save_cfg(a);
         else fs::remove(config_file(a.pref), ec);
         a.game = check_game_folder(a.game_dir);
         a.game_note.clear();
@@ -10864,7 +12370,8 @@ int hdpack_check(App& a, int step) {
     a.modal.reset();
     go_page(a, kHd);
     a.in_content = false;
-    a.scroll[kHd] = 1e6f;   // (the section is the page's last)
+    a.page_tab[kHd] = 0;    // launcherfit: GET THE HD PACK, its own tab (the first)
+    a.scroll[kHd] = 1e6f;
     const fs::path inst = hdpack_install(a), packdir = hdpack::pack_dir(inst);
     auto made_up = [&](const hdpack::Progress& p, bool done, const hdpack::Result& r) {
         auto job = std::make_shared<App::HdPackJob>();
@@ -10937,7 +12444,8 @@ int xbox_check(App& a, const fs::path& dir, int step) {
     a.modal.reset();
     go_page(a, kHd);
     a.in_content = false;
-    a.scroll[kHd] = 1e6f;   // (the section is under the folder's)
+    a.page_tab[kHd] = 2;    // launcherfit: XBOX TEXTURES, its own tab
+    a.scroll[kHd] = 1e6f;
     const fs::path folder = xbox_folder(a);
     if (step == 0) {
         check(!a.xbox.status.present, "no import at the start");
@@ -11053,12 +12561,45 @@ int portable_check(App& a, const fs::path& dir, int step) {
         a.pref = home;
         reload_data_folder(a);
         u.data_writable = true;
+        // R22/R25: the HD pack installed in the default place, its install place and a music folder inside the data folder
+        fs::create_directories(home / "hd-pack" / "SLUS-21050", ec);
+        fs::create_directories(home / "music", ec);
+        a.settings.hd_pack_dir = utf8_of(home / "hd-pack");
+        a.settings.music_folder = utf8_of(home / "music");
+        a.cfg.hd_pack_install = utf8_of(home / "hd-pack");
+        save_settings(a);
+        save_cfg(a);
         check(!portable_status(a).on && portable_status(a).usable, "the row: off, usable");
+        a.hdp.job = std::make_shared<App::HdPackJob>();   // N11: the HD pack downloading: the move refused, the download named
+        portable_toggle(a, true);
+        check(a.modal && a.modal->title == "Portable mode" && a.modal->text.find("HD") != std::string::npos, "not while the HD pack downloads");
+        a.hdp.job.reset();
+        a.modal.reset();
+        a.inst.job = std::make_shared<App::InstallJob>();   // (review: nor while an update installs or the update check runs)
+        portable_toggle(a, true);
+        check(a.modal && a.modal->title == "Portable mode" && a.modal->text.find("update is being installed") != std::string::npos,
+              "not while an update installs");
+        a.inst.job.reset();
+        a.modal.reset();
+        a.upd.job = std::make_shared<App::UpdateJob>();
+        portable_toggle(a, true);
+        check(a.modal && a.modal->title == "Portable mode" && a.modal->text.find("checking for an update") != std::string::npos,
+              "not while the update check runs");
+        a.upd.job.reset();
+        a.modal.reset();
         show();
     } else if (step == 1) {   // the game's row asked for it: the launcher's next start asks
         check(b3io::write_portable_request(a.pref, true), "the game's request written");
         a.have_run = false;
+        // read2 [8]: the start's update check still running: the request kept, nothing asked; asked once it ends
+        a.upd.job = std::make_shared<App::UpdateJob>();
         portable_start_checks(a);
+        check(!a.modal && a.portable.request_waits && b3io::read_portable_request(a.pref), "the request kept while the update check runs");
+        portable_after_update(a);
+        check(!a.modal && a.portable.request_waits, "not asked while the check runs");
+        a.upd.job.reset();
+        portable_after_update(a);
+        check(!a.portable.request_waits, "asked once the check has ended");
         check(a.modal && a.modal->title == "Turn portable mode on?" && a.modal->buttons.size() == 2 && a.modal->focus == 1,
               "the request asks first (Cancel focused)");
         check(!b3io::read_portable_request(a.pref), "the request taken");
@@ -11087,6 +12628,14 @@ int portable_check(App& a, const fs::path& dir, int step) {
         c.marker = fs::is_directory(b3io::portable_root(install), ec);
         c.platform = home;
         check(b3io::resolve_user_dir(c).dir == now, "the game's rule finds the same folder");
+        b3settings::Settings on_disk;   // R22/R25: the folders inside the data folder moved with it, in the files too
+        b3settings::load_file(utf8_of(settings_file(a.pref)), on_disk);
+        Config cfg_disk;
+        load_config(config_file(a.pref), cfg_disk);
+        check(a.settings.hd_pack_dir == utf8_of(now / "hd-pack") && on_disk.hd_pack_dir == a.settings.hd_pack_dir &&
+                  a.settings.music_folder == utf8_of(now / "music") && on_disk.music_folder == a.settings.music_folder &&
+                  a.cfg.hd_pack_install == utf8_of(now / "hd-pack") && cfg_disk.hd_pack_install == a.cfg.hd_pack_install,
+              "the HD pack, its install place and the music folder moved with the data");
     } else if (step == 9) {   // a write-protected stick: the Play page says so at the start
         a.modal.reset();
         u.data_writable = false;
@@ -11112,6 +12661,9 @@ int portable_check(App& a, const fs::path& dir, int step) {
         check(press("Move it back"), "Move it back pressed");
         wait();
         check(a.pref == home && !portable_status(a).on && fs::exists(home / "saves" / "profile-3.sav"), "off: this computer's folder in use");
+        check(a.settings.hd_pack_dir == utf8_of(home / "hd-pack") && a.settings.music_folder == utf8_of(home / "music") &&
+                  a.cfg.hd_pack_install == utf8_of(home / "hd-pack"),
+              "off: the HD pack, its install place and the music folder moved back too");
         check(fs::is_directory(install / "appdata.moved-20261120-130000") && !fs::exists(install / "appdata"), "the appdata folder kept, dated");
         check(a.modal && a.modal->title == "Portable mode is off", "the result");
         show();
@@ -11226,7 +12778,7 @@ int getmods_checks(App& a, const fs::path& dir) {
         result("offline: the shipped list", came && a.gm.source == 2 && !a.gm.off && a.gm.list.entries.size() >= 4 &&
                                                 a.gm.why.find("no requests") != std::string::npos,
                std::to_string(a.gm.list.entries.size()) + " mods; " + (a.gm.why.empty() ? std::string("no reason") : a.gm.why));
-        a.focus = 3;   // the first mod's Install
+        a.focus = 0;   // the first mod's Install (launcherfit: the list first, the buttons after it)
         shoot("getmods_offline");
     }
 
@@ -11427,7 +12979,7 @@ int getmods_checks(App& a, const fs::path& dir) {
         const bool came = put_list(true);
         const bool shows = came && status(ids[0]) == getmods::Status::kUpdate;
         a.scroll[kGetMods] = 0;
-        a.focus = 3;
+        a.focus = 0;
         shoot("getmods_update");
         const bool pressed = press("Downloads the listed version");
         const bool done = wait([&]() { return poll_getmod(a); });
@@ -11481,7 +13033,7 @@ int getmods_checks(App& a, const fs::path& dir) {
         result("Uninstall on an installed mod's card", button, button ? "shown" : "NOT SHOWN");
         confirm_and_check("uninstall on GET MODS", ids[0], "getmods_uninstall_confirm");
         const bool again = status(ids[0]) == getmods::Status::kNotInstalled;
-        a.focus = 3;
+        a.focus = 0;
         shoot("getmods_uninstalled");
         result("Install offered again", again, again ? "NOT INSTALLED" : "STILL INSTALLED");
     }
@@ -11499,6 +13051,32 @@ int getmods_checks(App& a, const fs::path& dir) {
         confirm_and_check("uninstall on the Mods page", ids[1], "mods_uninstall_confirm");
         go_page(a, kGetMods);
     }
+    {   // read2 [9]: mods.ini unreadable at an uninstall: the mod goes, mods.ini is not written over (R41 as save_mods)
+        const fs::path dir = mods / "r2-uninstall-check", order = b3mod::order_file(a.pref);
+        fs::create_directories(dir, ec);
+        std::ofstream(dir / "mod.ini") << "[mod]\nid = r2-uninstall-check\nname = Read2 check\nversion = 1.0\napi = 1\n";
+        refresh_mods(a);
+        for (b3mod::OrderEntry& e : a.mod_order.entries) e.enabled = true;   // (the player's switches: on -- an order made from
+        std::string unused;                                                  // nothing would have them off)
+        save_mod_order(a, &unused);
+        std::string before, probe;
+        b3io::read_text(order, before);
+        fs::permissions(order, fs::perms::none, ec);
+        if (b3io::read_text(order, probe) != b3io::ReadText::kFailed) {   // (a system that reads it anyway: Windows, root)
+            fs::permissions(order, fs::perms::owner_read | fs::perms::owner_write, ec);
+            result("uninstall with mods.ini unreadable", true, "not testable here (the file still reads)");
+        } else {
+            a.mods_note.clear();
+            uninstall_mod(a, dir, "Read2 check");
+            fs::permissions(order, fs::perms::owner_read | fs::perms::owner_write, ec);
+            std::string after;
+            b3io::read_text(order, after);
+            const bool kept = after == before;
+            result("uninstall with mods.ini unreadable", kept && !fs::exists(dir, ec) && a.mods_note_bad && a.mods_note.find("cannot read") != std::string::npos,
+                   std::string(kept ? "mods.ini kept" : "MODS.INI WRITTEN OVER") + "; " + a.mods_note);
+        }
+        refresh_mods(a);
+    }
     {   // an answer that comes after ONLINE LIST was turned off is dropped (the signed list asked for, then off)
         online_list_start(tl::kList, tl::kSig);
         a.cfg.mod_catalogue = false;
@@ -11512,7 +13090,8 @@ int getmods_checks(App& a, const fs::path& dir) {
         load_config(config_file(a.pref), back);
         result("online list off", pressed && !a.cfg.mod_catalogue && !back.mod_catalogue && a.gm.source == 2 && a.gm.off && !catalogue_asking(a),
                std::string("launcher.ini mod_catalogue = ") + (back.mod_catalogue ? "1" : "0") + ", " + std::to_string(a.gm.list.entries.size()) + " mods");
-        a.focus = 1;
+        for (std::size_t k = 0; k < a.widgets.size(); ++k)   // (launcherfit: Online list, after the list)
+            if (a.widgets[k].desc.rfind("On: opening this page asks GitHub", 0) == 0) a.focus = int(k);
         shoot("getmods_off");
     }
     // back as it was
@@ -11693,7 +13272,7 @@ int update_checks(App& a, const fs::path& dir) {
     }
     a.cfg.update = keep;
     a.upd.file = keep_file;
-    save_config(config_file(a.pref), a.cfg);
+    save_cfg(a);
     std::printf("b3launcher: update checks %s (%d failed)\n", fails ? "FAIL" : "PASS", fails);
     return fails;
 }
@@ -11914,6 +13493,26 @@ void dj_check_begin(App& a, DjCheck& c) {
                     "the disc's two DJ voices and one language's training videos offered (" + std::to_string(a.dj.rows.size()) + " rows)");
     dj_check_focus(a);
 }
+// (the DJ check in any language: the language checks run it in each one) whether `text` says `pattern` in the language
+// shown: the translated pattern's pieces in their order, from the start, the values between them
+bool says(const App& a, std::string text, const char* pattern) {
+    std::string t = ltr(a, pattern);
+    if (!t.empty() && t[0] == '\x01') t.erase(0, 1);   // (verbatim's mark)
+    if (!text.empty() && text[0] == '\x01') text.erase(0, 1);
+    std::size_t at = 0;
+    for (std::size_t from = 0;;) {
+        const std::size_t ph = t.find("{}", from);
+        const std::string piece = t.substr(from, ph == std::string::npos ? std::string::npos : ph - from);
+        if (!piece.empty()) {
+            const std::size_t f = text.find(piece, at);
+            if (f == std::string::npos || (from == 0 && f != 0)) return false;
+            at = f + piece.size();
+        }
+        if (ph == std::string::npos) return true;
+        from = ph + 2;
+    }
+}
+
 void dj_check_import(App& a, DjCheck& c) {
     namespace L = b3asset::language;
     action_row(a, b3settings::kActionDjFirst + 1);   // German: Import
@@ -11923,7 +13522,7 @@ void dj_check_import(App& a, DjCheck& c) {
     part += ".part";
     std::error_code ec;
     dj_check_report(c, started && done && L::dj_imported_bytes(a.pref, "GE") == a.dj.found[0].bytes && !fs::exists(part, ec) &&
-                           a.dj.note.rfind("Imported", 0) == 0 && !a.dj.rows.empty() && a.dj.rows[0].imported_bytes > 0,
+                           says(a, a.dj.note, "Imported: the DJ in {} (in {} s).") && !a.dj.rows.empty() && a.dj.rows[0].imported_bytes > 0,
                     "German imported on the worker thread (" + a.dj.note + ")");
     action_row(a, b3settings::kActionTrainingFirst + 1);   // German training videos: Import
     const bool tdone = a.dj.job && dj_check_wait(a);
@@ -11940,7 +13539,7 @@ void dj_check_cancel(App& a, DjCheck& c) {
     fs::path part = L::dj_root(a.pref, "IT");
     part += ".part";
     std::error_code ec;
-    const bool cancelled = a.dj.note.find("cancelled") != std::string::npos;
+    const bool cancelled = says(a, a.dj.note, "Import cancelled: nothing was kept.");
     const bool nothing = !fs::exists(L::dj_root(a.pref, "IT"), ec) && !fs::exists(part, ec);
     // (a stand-in bank this small can finish before the press is seen: then it is simply imported)
     dj_check_report(c, started && done && (cancelled ? nothing : L::dj_imported_bytes(a.pref, "IT") > 0),
@@ -11952,13 +13551,13 @@ void dj_check_cancel(App& a, DjCheck& c) {
 void dj_check_remove(App& a, DjCheck& c) {
     namespace L = b3asset::language;
     action_row(a, b3settings::kActionDjFirst + 1);   // German imported: Remove asks first
-    const bool asked = a.modal && a.modal->title.find("Remove the DJ") == 0 && !a.modal->buttons.empty();
+    const bool asked = a.modal && says(a, a.modal->title, "Remove the DJ in {}?") && !a.modal->buttons.empty();
     if (asked && a.modal->buttons[0].fn) {
         auto fn = a.modal->buttons[0].fn;
         a.modal.reset();
         fn();
     }
-    dj_check_report(c, asked && L::dj_imported_bytes(a.pref, "GE") == 0 && a.dj.note.rfind("Removed", 0) == 0, "German removed (" + a.dj.note + ")");
+    dj_check_report(c, asked && L::dj_imported_bytes(a.pref, "GE") == 0 && says(a, a.dj.note, "Removed: the DJ in {}."), "German removed (" + a.dj.note + ")");
     dj_check_focus(a);
 }
 void dj_check_end(App& a, DjCheck& c) {
@@ -12088,9 +13687,102 @@ int news_checks(App& a, const fs::path& dir) {
     return fails;
 }
 
+// ---- langfix: the language check (B3LAUNCHER_LANG_CHECK=<file> with --screenshot) ----
+// Every text the shots draw in a language (B3LAUNCHER_SHOT_LANGUAGE, or the languages a shot's own check goes through)
+// that is still English: a label or sentence looked up that the table lacks ("missing"), and a text drawn as it is,
+// never looked up (verbatim: a status put together with a value), that reads as English ("raw": a sentence the
+// table has, or one with English words in it). Written as "<language>\t<kind>\t<text>\t<first shot>" lines;
+// tools/native/launcher_lang_check.sh runs it in each language and holds the result against its list of names.
+struct LangCheck {
+    std::vector<std::string> missing, raw;
+    std::map<std::string, std::string> found;   // "<language>\t<kind>\t<text>" -> the first shot that drew it
+    void take(const std::string& shot);
+    void descriptions(App& a);
+};
+bool english_words(const std::string& s) {
+    // words of English that none of the tables' languages writes (not "in", "is", "was", "on", "an", "will", "of", "has":
+    // Dutch, German, French, Spanish have those)
+    static const std::set<std::string> words = {"the", "and", "are", "not", "your", "you", "with", "from", "this", "that", "which",
+                                                "been", "have", "its", "it's", "to", "for", "at", "can", "cannot", "into",
+                                                "when", "there", "they", "only", "it", "isn't", "doesn't", "don't", "can't", "nothing",
+                                                "here", "then", "than", "what", "where", "these", "those", "until", "after", "before"};
+    std::string w;
+    bool lower = false;
+    std::size_t from = s.rfind("...", 0) == 0 ? s.find(' ') : 0;   // (a text cut at its start: its first word is a piece)
+    if (from == std::string::npos) return false;   // (a word in capitals is a code or a name: "IT", "SLUS"; a heading in capitals is a table key)
+    for (std::size_t i = from; i <= s.size(); ++i) {
+        const char ch = i < s.size() ? s[i] : ' ';
+        if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '\'') {
+            lower = lower || (ch >= 'a' && ch <= 'z');
+            w += char(std::tolower(static_cast<unsigned char>(ch)));
+            continue;
+        }
+        if (!w.empty() && lower && words.count(w)) return true;
+        w.clear();
+        lower = false;
+    }
+    return false;
+}
+void LangCheck::take(const std::string& shot) {
+    const auto put = [&](const std::string& lang, const char* kind, const std::string& text) {
+        found.emplace(lang + "\t" + kind + "\t" + text, shot);
+    };
+    std::set<std::string> lacking;   // (this frame's misses: a raw line inside one is the same text, wrapped)
+    for (const std::string& e : missing) {
+        const std::size_t tab = e.find('\t');
+        const std::string lang = e.substr(0, tab), text = e.substr(tab + 1);
+        if (text.find_first_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos) continue;   // a code, a number, CAPS that are names
+        bool translated = false;   // translated already (looked up again as it is drawn), in this language or another
+        for (const std::string& code : b3settings::translation_codes())   // (a shot that made its text in another language)
+            translated = translated || b3settings::is_translation(text, code);
+        if (translated) continue;
+        lacking.insert(text);
+        put(lang, "missing", text);
+    }
+    for (const std::string& e : raw) {
+        const std::size_t tab = e.find('\t');
+        const std::string lang = e.substr(0, tab), text = e.substr(tab + 1);
+        bool inside = false;
+        for (const std::string& m : lacking) inside = inside || m.find(text) != std::string::npos;
+        if (inside || b3settings::is_translation(text, lang)) continue;
+        bool english = english_words(text);
+        for (std::size_t from = 0; !english && from < text.size();) {   // a sentence of it the table has
+            std::size_t end = text.find(". ", from);
+            end = end == std::string::npos ? text.size() : end + 1;
+            std::string one = text.substr(from, end - from);
+            english = b3settings::translate_text(one, lang) != one;
+            if (!english && !one.empty() && one[0] >= 'A' && one[0] <= 'Z' && one.find(' ') == std::string::npos) {   // "Move": "move"
+                one[0] = char(one[0] - 'A' + 'a');
+                english = b3settings::translate_text(one, lang) != one;
+            }
+            from = end;
+            while (from < text.size() && text[from] == ' ') ++from;
+        }
+        if (english) put(lang, "raw", text);
+    }
+    missing.clear();
+    raw.clear();
+}
+// Every widget's description too (the footer shows the focused one's only), looked up as the footer would
+void LangCheck::descriptions(App& a) {
+    const std::string lang = ui_lang(a);
+    if (lang.empty()) return;
+    for (const Widget& wd : a.widgets) {
+        if (wd.desc.empty()) continue;
+        if (is_verbatim(wd.desc)) raw.push_back(lang + "\t" + wd.desc.substr(1));
+        else (void)ltr(a, wd.desc);
+    }
+}
+std::unique_ptr<LangCheck> g_lang_check;   // (on with B3LAUNCHER_LANG_CHECK)
+
 int screenshots(App& a, const fs::path& dir) {
     std::error_code ec;
     fs::create_directories(dir, ec);
+    const char* lang_check_file = std::getenv("B3LAUNCHER_LANG_CHECK");   // langfix
+    if (lang_check_file && *lang_check_file) {
+        g_lang_check = std::make_unique<LangCheck>();
+        a.text->record_language_into(&g_lang_check->missing, &g_lang_check->raw);
+    }
     // update1: the pages as with no update check answer yet (the data folder's launcher.ini is put back at the end)
     const update::Cache update_kept = a.cfg.update;
     a.cfg.update = update::Cache{};
@@ -12098,6 +13790,7 @@ int screenshots(App& a, const fs::path& dir) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) event(a, e);
         poll_dialogs(a);
+        poll_gpu_probe(a);   // olddriver (B3LAUNCHER_FAKE_GPU in a check)
         for (int k = 0; k < 3; ++k) render(a);   // the scroll settles
     };
     struct Shot { const char* name; std::function<void()> setup; };
@@ -12107,6 +13800,8 @@ int screenshots(App& a, const fs::path& dir) {
     SteamCheck steam_check;   // issue #8
     DjCheck dj_check;         // 1.3.0
     bool beta_made = false;   // betaimport: game_beta made two car folders (removed at the next shot)
+    fs::path keep_game_dir;                 // langfix: the hidden states' shots put these back
+    std::string keep_music, keep_hd;
     a.steam_ui.checks = true;
     auto steam_shot = [&]() {   // Settings with Add to Steam focused (the page scrolled to it)
         a.modal.reset();
@@ -12118,9 +13813,37 @@ int screenshots(App& a, const fs::path& dir) {
         a.reveal_focus = false;   // the page's end in view: the whole Steam part
         a.scroll[kSettings] = 1e6f;
     };
+    auto shot_key = [&]() {   // online M7: a fixed player key (never the data folder's), so the tag is the same each time
+        for (int i = 0; i < 32; ++i) a.online_key.seed[i] = static_cast<std::uint8_t>(i + 1);
+        b3launcher::sign::ed25519_public(a.online_key.seed.data(), a.online_key.pub.data());
+        a.online_key_state = 1;
+        a.online_note.clear();
+        if (a.cfg.online_name.empty()) a.cfg.online_name = "b3player";
+    };
     const std::vector<Shot> shots = {
         {"play", [&]() { go_page(a, kPlay); a.in_content = true; a.focus = 0; }},
         {"settings_display", [&]() { go_page(a, kSettings); a.settings_tab = 0; a.in_content = true; a.focus = 3; }},
+        {"langask", [&]() {   // langask: LANGUAGE picked on a language that is not imported (French): the question
+             go_page(a, kSettings);
+             a.in_content = true;
+             a.languages.clear();
+             a.settings.language.clear();
+             settings_edit(a, b3settings::kRowLanguage, 1);   // (nothing imported: the first value after English is French)
+         }},
+        {"langask_ge", [&]() {   // the same in German (German imported and chosen; French picked)
+             a.modal.reset();
+             go_page(a, kSettings);
+             a.in_content = true;
+             a.languages = {{"GE", b3asset::language::name_of("GE")}};
+             a.settings.language = "GE";
+             settings_edit(a, b3settings::kRowLanguage, 2);   // (English, Deutsch, then French: the first not imported)
+         }},
+        {"langask_done", [&]() {   // and its end: Cancel (the language stays)
+             a.modal.reset();
+             a.languages.clear();
+             a.settings.language.clear();
+             go_page(a, kSettings);
+         }},
         {"settings_graphics", [&]() { a.settings_tab = 1; a.focus = 2; }},
         {"settings_effects", [&]() { a.settings_tab = 2; a.focus = 2; a.scroll[kSettings] = 0; }},
         {"settings_extras", [&]() {   // extras: the EXTRAS tab (all off: the game as it shipped)
@@ -12130,6 +13853,27 @@ int screenshots(App& a, const fs::path& dir) {
              a.in_content = true;
              a.focus = 0;
              a.scroll[kSettings] = 0;
+         }},
+        {"settings_extras_party", [&]() {   // achl10n: the EXTRAS tab at PARTY MODES PROGRESS (found by its description)
+             const auto tabs = settings_content(a.settings, "", false, a.languages, a.language_note, a.xbox.status.present, a.dj.rows, a.dj.note).tabs;
+             for (std::size_t t = 0; t < tabs.size(); ++t) if (tabs[t].label == "EXTRAS") a.settings_tab = t;
+             go_page(a, kSettings);
+             a.in_content = true;
+             a.scroll[kSettings] = 0;
+             render(a);
+             for (std::size_t k = 0; k < a.widgets.size(); ++k)
+                 if (a.widgets[k].desc.find("races with PARTY MODES count") != std::string::npos ||
+                     a.widgets[k].desc.find("PARTY MODES PROGRESS") != std::string::npos) { a.focus = int(k); break; }
+         }},
+        {"settings_extras_rain", [&]() {   // rainwet: the EXTRAS tab at RAIN STRENGTH (with RAIN on in the check's settings)
+             const auto tabs = settings_content(a.settings, "", false, a.languages, a.language_note, a.xbox.status.present, a.dj.rows, a.dj.note).tabs;
+             for (std::size_t t = 0; t < tabs.size(); ++t) if (tabs[t].label == "EXTRAS") a.settings_tab = t;
+             go_page(a, kSettings);
+             a.in_content = true;
+             a.scroll[kSettings] = 0;
+             render(a);
+             for (std::size_t k = 0; k < a.widgets.size(); ++k)
+                 if (a.widgets[k].desc.find("How hard it rains") != std::string::npos) { a.focus = int(k); break; }
          }},
         {"settings_reset_confirm", [&]() { confirm_reset(a); }},
         // issue #8: Add to Steam into a made-up Steam folder: added, again (with the player's own pictures), Steam
@@ -12143,7 +13887,7 @@ int screenshots(App& a, const fs::path& dir) {
              a.cfg.steam_cover.clear();
              a.cfg.steam_hero.clear();
              a.cfg.steam_logo.clear();
-             save_config(config_file(a.pref), a.cfg);
+             save_cfg(a);
              a.steam_ui.places.reset();
              a.steam_ui.running.reset();
              a.steam_ui.note.clear();
@@ -12166,7 +13910,32 @@ int screenshots(App& a, const fs::path& dir) {
             }
             fs::remove_all(check, ec);
         }},
-        {"hd", [&]() { a.modal.reset(); go_page(a, kHd); a.in_content = true; a.focus = 0; }},   // (closes the question above)
+        {"hd", [&]() { a.modal.reset(); go_page(a, kHd); a.page_tab[kHd] = 1; a.in_content = true; a.focus = 1; }},   // (closes the question above; FOLDER, 1: Choose folder, under the tabs)
+        // hdoff: a pack folder chosen with HD TEXTURES Off: the question (choosing it offers the switch), the page's status,
+        // and Settings > GRAPHICS' rows (a folder of the check's own with one synthetic replacement name)
+        {"hdoff_ask", [&]() {
+             a.modal.reset();
+             const fs::path pack = a.pref / ".hdoff-check" / "SLUS-21050" / "replacements";
+             std::error_code ec;
+             fs::create_directories(pack, ec);
+             std::ofstream(pack / "dbf01590921cadcd-582cccff900bb621-00002213.png", std::ios::binary) << "x";
+             a.settings.hd_textures = false;
+             go_page(a, kHd);
+             a.page_tab[kHd] = 1;
+             a.in_content = true;
+             handle_path(a, DialogKind::kHdFolder, utf8_of(pack.parent_path()));
+             if (!a.modal || a.modal->title != "HD TEXTURES") { std::printf("[b3launcher] check: no HD TEXTURES question\n"); ++bad_checks; }
+         }},
+        {"hdoff_page", [&]() { a.modal.reset(); go_page(a, kHd); a.page_tab[kHd] = 1; a.in_content = true; }},
+        {"hdoff_settings", [&]() {   // GRAPHICS at HD TEXTURES (found by its description)
+             go_page(a, kSettings);
+             a.settings_tab = 1;
+             a.in_content = true;
+             a.scroll[kSettings] = 0;
+             render(a);
+             for (std::size_t k = 0; k < a.widgets.size(); ++k)
+                 if (a.widgets[k].desc.find("HD TEXTURES is Off") != std::string::npos) { a.focus = int(k); break; }
+         }},
         // xboximport: Import Xbox textures (the section, its progress, a refused file, an import, Remove)
         {"hd_xbox", [&]() { bad_checks += xbox_check(a, dir, 0); }},
         {"hd_xbox_progress", [&]() { bad_checks += xbox_check(a, dir, 1); }},
@@ -12191,8 +13960,9 @@ int screenshots(App& a, const fs::path& dir) {
         {"settings_portable_keep", [&]() { bad_checks += portable_check(a, dir, 6); }},
         {"settings_portable_disabled", [&]() { bad_checks += portable_check(a, dir, 7); }},
         {"settings_portable_end", [&]() { bad_checks += portable_check(a, dir, 8); }},
-        {"music", [&]() { go_page(a, kMusic); a.in_content = true; a.focus = 0; }},
-        {"music_playlist", [&]() { go_page(a, kMusic); a.in_content = true; a.focus = 4; }},
+        // (launcherfit: the MUSIC FOLDER tab: the tabs are widget 0, Choose folder 1, PLAYLIST 5)
+        {"music", [&]() { go_page(a, kMusic); a.page_tab[kMusic] = 0; a.in_content = true; a.focus = 1; }},
+        {"music_playlist", [&]() { go_page(a, kMusic); a.page_tab[kMusic] = 0; a.in_content = true; a.focus = 5; }},
         {"mods", [&]() { go_page(a, kMods); a.in_content = true; a.focus = 2; }},   // modkit1
         {"mods_last", [&]() { go_page(a, kMods); a.in_content = true; a.focus = 17; }},   // the fourth card (errors / notes; modkit1b: after Add mod; sdk2b: and Developer mods; moduninst: 4 buttons a card)
         {"getmods", [&]() {   // getmods: GET MODS (getmods_checks: canned answers, no request), then its page with the shipped list
@@ -12209,7 +13979,141 @@ int screenshots(App& a, const fs::path& dir) {
              a.in_content = true;
              a.focus = 3;
          }},
-        {"game", [&]() { go_page(a, kGame); a.in_content = false; }},
+        {"game", [&]() { go_page(a, kGame); a.page_tab[kGame] = 0; a.in_content = false; }},
+        // langfix: the hidden states a player meets, for the language check too: a game folder that is not there (a disc on
+        // a drive not connected), a file that is not a disc image, music and HD folders that are gone, the set-aside
+        // question; each put back after
+        {"game_missing", [&]() {
+             keep_game_dir = a.game_dir;
+             set_game_dir(a, a.pref / "gone" / "Burnout 3 (Europe).iso", false);
+             go_page(a, kGame);
+             a.page_tab[kGame] = 0;
+             a.in_content = false;
+         }},
+        {"game_not_image", [&]() {
+             std::ofstream(a.pref / "not-a-disc.iso", std::ios::binary) << std::string(4096, 'x');
+             set_game_dir(a, a.pref / "not-a-disc.iso", false);
+         }},
+        {"music_hd_missing", [&]() {
+             std::error_code e2;
+             fs::remove(a.pref / "not-a-disc.iso", e2);
+             set_game_dir(a, keep_game_dir, false);
+             keep_music = a.settings.music_folder;
+             keep_hd = a.settings.hd_pack_dir;
+             a.settings.music_folder = utf8_of(a.pref / "gone-music");
+             a.settings.hd_pack_dir = utf8_of(a.pref / "gone-hd");
+             refresh_music(a, true);
+             refresh_hd(a, true);
+             go_page(a, kMusic);
+             a.page_tab[kMusic] = 0;
+             a.in_content = false;
+         }},
+        {"hd_missing", [&]() { go_page(a, kHd); a.page_tab[kHd] = 1; a.in_content = false; }},
+        {"saves_set_aside_ask", [&]() {
+             a.settings.music_folder = keep_music;
+             a.settings.hd_pack_dir = keep_hd;
+             refresh_music(a, true);
+             refresh_hd(a, true);
+             go_page(a, kSaves);
+             confirm_set_aside(a, 1, "the game's save is damaged (its checksum does not match)");
+         }},
+        {"controls_waiting", [&]() {   // the rebind's question while it waits for a key
+             a.modal.reset();
+             go_page(a, kPads);
+             a.flow.begin(0, b3native::input::Device::Keyboard, b3native::input::Ds2::Cross, b3native::input::KeyCtx::Drive, false);
+             flow_modal(a);
+         }},
+        {"modal_working", [&]() {   // R21: a working dialog with no button (the prototype import's): A / Enter and the arrows on it do nothing
+             a.flow.cancel();
+             a.modal.reset();
+             go_page(a, kGame);
+             Modal m;
+             m.title = "Importing prototype cars";
+             a.modal = m;
+             for (Nav n : {Nav::Confirm, Nav::Right, Nav::Down, Nav::Left, Nav::Up, Nav::Confirm}) nav(a, n);
+             if (!a.modal || !a.modal->buttons.empty() || a.modal->focus != 0) {
+                 std::printf("b3launcher: working dialog check: FAIL the dialog with no button changed\n");
+                 ++bad_checks;
+             } else {
+                 std::printf("b3launcher: working dialog check: PASS A / Enter and the arrows on a dialog with no button do nothing\n");
+             }
+         }},
+        {"start_asked", [&]() {   // R24: the question as the player sees it (the HD pack downloading; the next shot clears it)
+             a.flow.cancel();
+             a.modal.reset();
+             go_page(a, kPlay);
+             a.hdp.job = std::make_shared<App::HdPackJob>();
+             start_game(a, false);
+         }},
+        {"start_during_download", [&]() {   // R24: START GAME while the HD pack downloads: asked first (Wait focused), not stopped
+             a.hdp.job.reset();
+             a.flow.cancel();
+             a.modal.reset();
+             go_page(a, kPlay);
+             a.hdp.job = std::make_shared<App::HdPackJob>();   // (a made-up download: nothing runs)
+             start_game(a, false);
+             const bool asked = a.modal && a.modal->title == "Start the game now?" && a.modal->buttons.size() == 2 && a.modal->focus == 1;
+             if (a.modal && a.modal->buttons.size() == 2) {
+                 a.modal->focus = 1;   // Wait
+                 modal_nav(a, Nav::Confirm);
+             }
+             const bool waited = !a.modal && !a.child;
+             a.hdp.job.reset();
+             std::printf("b3launcher: start during a download check: %s\n", asked && waited ? "PASS asked first, Wait does nothing" : "FAIL not asked");
+             if (!(asked && waited)) ++bad_checks;
+         }},
+        {"mods_code_kept", [&]() {   // N10: the Mods page drawn with a code mod on it hashes its libraries once, not each frame
+             a.flow.cancel();
+             a.modal.reset();
+             const fs::path md = b3mod::mods_folder(a.pref) / "codecheck";
+             std::error_code ec;
+             fs::create_directories(md / "bin", ec);
+             std::ofstream(md / "mod.ini") << "[mod]\nid = codecheck\nname = Code check\nversion = 1\napi = 2\n[code]\nwindows = bin/x.dll\n"
+                                              "linux = bin/x.so\nmacos = bin/x.dylib\n";
+             for (const char* lib : {"x.dll", "x.so", "x.dylib"}) std::ofstream(md / "bin" / lib, std::ios::binary) << std::string(1 << 20, 'L');
+             refresh_mods(a);
+             go_page(a, kMods);
+             a.in_content = true;
+             for (std::size_t k = 0; k < a.widgets.size() + 1 && k < 8; ++k) {   // (the code mod's row focused, its card shown)
+                 a.focus = int(k);
+                 render(a);
+             }
+             const std::size_t before = g_code_digests;
+             for (int k = 0; k < 3; ++k) render(a);
+             const std::size_t frames = g_code_digests - before;
+             const b3mod::Mod* cm = b3mod::find_mod(a.mods, "codecheck");
+             const bool read = cm && cm->manifest.code.present && !code_library(*cm).empty() && fs::exists(code_library(*cm), ec) && before > 0;
+             std::printf("b3launcher: mods page code check: %s (its code hashed %zu times in 3 frames; %zu mods, the code mod %s)\n",
+                         read && frames == 0 ? "PASS" : "FAIL", frames, a.mods.size(),
+                         !cm ? "not read" : !cm->manifest.code.present ? "read without code" : read ? "read, hashed when first drawn" : "read, never hashed");
+             if (!read || frames != 0) ++bad_checks;
+             fs::remove_all(md, ec);
+             refresh_mods(a);
+         }},
+        {"render_reset", [&]() {   // R26: a graphics device reset: every picture made again, the window drawn as before it
+             a.flow.cancel();
+             a.modal.reset();
+             go_page(a, kPlay);
+             auto grab = [&]() {
+                 render(a);
+                 SDL_Surface* sf = SDL_RenderReadPixels(a.ren, nullptr);
+                 std::vector<std::uint8_t> px;
+                 if (sf) {
+                     px.assign(static_cast<const std::uint8_t*>(sf->pixels), static_cast<const std::uint8_t*>(sf->pixels) + std::size_t(sf->pitch) * std::size_t(sf->h));
+                     SDL_DestroySurface(sf);
+                 }
+                 return px;
+             };
+             const std::vector<std::uint8_t> before = grab();
+             SDL_Event e{};
+             e.type = SDL_EVENT_RENDER_DEVICE_RESET;
+             event(a, e);
+             const std::vector<std::uint8_t> after = grab();
+             const bool same = !before.empty() && before == after && a.icon;
+             std::printf("b3launcher: render reset check: %s\n", same ? "PASS the window drawn as before, its pictures made again" : "FAIL");
+             if (!same) ++bad_checks;
+         }},
+        {"game_back", [&]() { a.flow.cancel(); a.modal.reset(); go_page(a, kGame); a.in_content = false; }},
         // betaimport: Prototype cars with two made-up imported cars (two car folders, made only when there are none, read
         // by refresh_beta and removed at the next shot), scrolled to it
         {"game_beta", [&]() {
@@ -12229,9 +14133,11 @@ int screenshots(App& a, const fs::path& dir) {
                      ++bad_checks;
                  }
              }
-             a.beta.note = "2 cars imported from the June 21, 2004 PS2 demo. They are the BETA series on SELECT CAR (SINGLE EVENT) from the next start.";
+             a.beta.note = say(a, "{} cars imported from {}.", {"2", ltr(a, "the June 21, 2004 PS2 demo")}) + " " +   // (as import_beta says it)
+                           ltr(a, "They are the BETA series on SELECT CAR (SINGLE EVENT) from the next start.");
              a.beta.level = 1;
              go_page(a, kGame);
+             a.page_tab[kGame] = 1;   // launcherfit: BETA / PROTOTYPE CARS
              a.in_content = false;
              a.scroll[kGame] = 1e6f;
          }},
@@ -12254,8 +14160,106 @@ int screenshots(App& a, const fs::path& dir) {
                  a.beta.note.clear();
                  beta_made = false;
              }
-             go_page(a, kSaves); a.in_content = true; a.focus = 4;
+             go_page(a, kSaves); a.in_content = true; a.focus = 2;   // (launcherfit: File 2, after Open save folder and File 1)
          }},   // (1.1: after Choose save folder... and Use the default folder: File 2)
+        {"saves_import_eu", [&]() {   // saveconv: a European save (a made-up one: BESLES-52585, one profile) imported
+             namespace sv = b3native::save;
+             std::vector<std::uint8_t> b(61772, 0);
+             auto put = [&b](std::size_t o, std::uint32_t v) { for (int i = 0; i < 4; ++i) b[o + i] = std::uint8_t(v >> (8 * i)); };
+             put(0, 0x10);
+             const char* name = "DRIVER";
+             for (std::size_t k = 0; name[k]; ++k) b[0xE374 + 8 + 2 * k] = std::uint8_t(name[k]);
+             b[0xE374 + 0x49C + 0x49B] = b[0xE374 + 2 * 0x49C + 0x49B] = 1;   // (profiles 2 and 3 empty)
+             std::uint32_t sum = 0;
+             for (std::size_t o = 0; o < 0xF148; o += 4) sum += std::uint32_t(b[o]) | std::uint32_t(b[o + 1]) << 8 | std::uint32_t(b[o + 2]) << 16 | std::uint32_t(b[o + 3]) << 24;
+             put(0xF148, sum);
+             sv::CardSaveDirectory d;
+             d.name = "BESLES-52585";
+             sv::CardFile f;
+             f.name = "BESLES-52585";
+             f.content = b;
+             d.files = {f};
+             const fs::path from = a.pref / "eu-save-check.psu";
+             {
+                 const auto bytes = sv::write_psu(d);
+                 std::ofstream(from, std::ios::binary).write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
+             }
+             handle_path(a, DialogKind::kImportFile, utf8_of(from));
+             std::error_code e2;
+             fs::remove(from, e2);
+             if (a.save_note_bad || a.save_note.find("A European save (BESLES-52585), imported as this game's save.") != 0 ||
+                 a.save_note.find("Its profiles: DRIVER.") == std::string::npos) {
+                 std::printf("b3launcher: saves_import_eu FAILED: %s\n", a.save_note.c_str());
+                 ++bad_checks;
+             }
+         }},
+        {"saves_import_xbox", [&]() {   // xboxsave: an Xbox profile file (a made-up one: Profile_1, profile RACER) imported
+             std::vector<std::uint8_t> b(0xEA00, 0);
+             auto put = [&b](std::size_t o, std::uint32_t v) { for (int i = 0; i < 4; ++i) b[o + i] = std::uint8_t(v >> (8 * i)); };
+             put(0, 0x10);
+             const char* name = "RACER";
+             for (std::size_t k = 0; name[k]; ++k) b[0xE374 + 8 + 2 * k] = std::uint8_t(name[k]);
+             std::uint32_t sum = 0;
+             for (std::size_t o = 0; o < 0xE810; o += 4) sum += std::uint32_t(b[o]) | std::uint32_t(b[o + 1]) << 8 | std::uint32_t(b[o + 2]) << 16 | std::uint32_t(b[o + 3]) << 24;
+             put(0xE810, sum);
+             const fs::path from = a.pref / "Profile_1";
+             std::ofstream(from, std::ios::binary).write(reinterpret_cast<const char*>(b.data()), std::streamsize(b.size()));
+             handle_path(a, DialogKind::kImportFile, utf8_of(from));
+             std::error_code e2;
+             fs::remove(from, e2);
+             if (a.save_note_bad || a.save_note.find("An Xbox or Takedawn save, imported as this game's save.") != 0 ||
+                 a.save_note.find("Its profiles: RACER.") == std::string::npos) {
+                 std::printf("b3launcher: saves_import_xbox FAILED: %s\n", a.save_note.c_str());
+                 ++bad_checks;
+             }
+         }},
+        {"saves_takedawn_found", [&]() {   // xboxsave: Takedawn's folder (a made-up one in a made-up %APPDATA%) offered
+             std::vector<std::uint8_t> b(0xEA00, 0);
+             auto put = [&b](std::size_t o, std::uint32_t v) { for (int i = 0; i < 4; ++i) b[o + i] = std::uint8_t(v >> (8 * i)); };
+             put(0, 0x10);
+             const char* name = "DRIVER";
+             for (std::size_t k = 0; name[k]; ++k) b[0xE374 + 8 + 2 * k] = std::uint8_t(name[k]);
+             std::uint32_t sum = 0;
+             for (std::size_t o = 0; o < 0xE810; o += 4) sum += std::uint32_t(b[o]) | std::uint32_t(b[o + 1]) << 8 | std::uint32_t(b[o + 2]) << 16 | std::uint32_t(b[o + 3]) << 24;
+             put(0xE810, sum);
+             const fs::path appdata = a.pref / "takedawn-check" / "Roaming";
+             const fs::path save = appdata / "Takedawn" / "UDATA" / "4541005b" / "57BD267AFF58";
+             std::error_code e2;
+             fs::create_directories(save, e2);
+             std::ofstream(save / "Profile 1", std::ios::binary).write(reinterpret_cast<const char*>(b.data()), std::streamsize(b.size()));
+             const std::string meta = "Name=Profile 1\r\nNoCopy=1\r\n";
+             std::string wide = "\xFF\xFE";
+             for (char ch : meta) { wide.push_back(ch); wide.push_back('\0'); }
+             std::ofstream(save / "SaveMeta.xbx", std::ios::binary) << wide;
+             b3native::save::XboxSaveHomes h;
+             h.appdata = appdata;
+             a.xbox_homes = h;
+             refresh(a);
+             go_page(a, kSaves);
+             if (a.takedawn.size() != 1 || takedawn_names(a.takedawn[0]) != "Profile 1 (DRIVER)") {
+                 std::printf("b3launcher: saves_takedawn_found FAILED: %zu folders (%s)\n", a.takedawn.size(),
+                             a.takedawn.empty() ? "" : takedawn_names(a.takedawn[0]).c_str());
+                 ++bad_checks;
+             }
+         }},
+        {"saves_takedawn_imported", [&]() {   // ... imported through the page's offer; its folder left as it was
+             const fs::path root = a.pref / "takedawn-check";
+             const fs::path folder = a.takedawn.empty() ? fs::path() : a.takedawn[0].folder;
+             std::error_code e2;
+             const auto before = fs::last_write_time(folder / "57BD267AFF58" / "Profile 1", e2);
+             handle_path(a, DialogKind::kImportFolder, utf8_of(folder));
+             std::size_t files = 0;
+             for (fs::recursive_directory_iterator it(root, e2), end; !e2 && it != end; it.increment(e2)) files += it->is_regular_file();
+             if (folder.empty() || a.save_note_bad || a.save_note.find("An Xbox or Takedawn save, imported as this game's save.") != 0 ||
+                 a.save_note.find("Its profiles: DRIVER.") == std::string::npos || files != 2 ||
+                 fs::last_write_time(folder / "57BD267AFF58" / "Profile 1", e2) != before) {
+                 std::printf("b3launcher: saves_takedawn_imported FAILED: %s (%zu files)\n", a.save_note.c_str(), files);
+                 ++bad_checks;
+             }
+             fs::remove_all(root, e2);
+             a.xbox_homes = b3native::save::XboxSaveHomes{};   // the rest of the checks: no Takedawn folder
+             refresh(a);
+         }},
         // 1.3.0 DJ VOICE: offered, importing (the progress as drawn), imported, a cancel, the removal question, removed
         {"settings_dj_offer", [&]() { dj_check_begin(a, dj_check); }},
         {"settings_dj_importing", [&]() {   // (after the page is shown: going to it refreshes the rows)
@@ -12267,10 +14271,102 @@ int screenshots(App& a, const fs::path& dir) {
         {"settings_dj_remove_confirm", [&]() { dj_check_focus(a); confirm_dj_remove(a, "GE"); }},
         {"settings_dj_removed", [&]() { a.modal.reset(); dj_check_remove(a, dj_check); }},
         {"settings_dj_end", [&]() { dj_check_end(a, dj_check); bad_checks += dj_check.bad; go_page(a, kSettings); a.settings_tab = dj_check_tab(a); a.focus = 0; }},
-        {"saves_folder", [&]() { if (saves_folder_checks(a, dir)) ++bad_checks; go_page(a, kSaves); a.in_content = true; a.focus = 1; }},   // 1.1
+        {"saves_aside", [&]() {   // saves160: old progress kept aside with a save (made up: one record, a save's stand-in)
+             a.modal.reset();
+             const fs::path d = saves_root(a) / b3native::save::kProgressAside / "1-20261222-120000";
+             std::error_code e2;
+             fs::create_directories(d / "records", e2);
+             { std::ofstream(d / "records" / "x.b3rec", std::ios::binary) << std::string(3000, 'x'); }
+             { std::ofstream(d / "save.sav", std::ios::binary) << std::string(64000, 's'); }
+             refresh(a);
+             go_page(a, kSaves);
+             render(a);
+             a.in_content = true;
+             for (std::size_t k = 0; k < a.widgets.size(); ++k)
+                 if (a.widgets[k].desc.rfind("Deletes the records and achievements kept aside", 0) == 0) a.focus = int(k);
+         }},
+        {"saves_aside_remove", [&]() {   // ... and its question (Cancel focused)
+             for (std::size_t k = 0; k < a.widgets.size(); ++k)
+                 if (a.widgets[k].desc.rfind("Deletes the records and achievements kept aside", 0) == 0 && a.widgets[k].activate) a.widgets[k].activate();
+         }},
+        {"saves_folder", [&]() {   // 1.1 (launcherfit: Choose save folder..., under the files: found by its description)
+             a.modal.reset();
+             { std::error_code e2; fs::remove_all(saves_root(a) / b3native::save::kProgressAside, e2); refresh(a); }   // (saves_aside's)
+             if (saves_folder_checks(a, dir)) ++bad_checks;
+             go_page(a, kSaves);
+             render(a);
+             a.in_content = true;
+             for (std::size_t k = 0; k < a.widgets.size(); ++k)
+                 if (a.widgets[k].desc.rfind("Keeps the saves in another folder", 0) == 0) a.focus = int(k);
+         }},
+        {"online", [&]() { shot_key(); a.cfg.online_lan = false; a.cfg.online_join.clear(); go_page(a, kOnline); a.in_content = false; }},
+        {"online_key_import", [&]() {   // online M7: a key file chosen: the question before it replaces this one
+             shot_key();
+             b3native::online::PlayerKey k;
+             for (int i = 0; i < 32; ++i) k.seed[i] = static_cast<std::uint8_t>(200 - i);
+             b3launcher::sign::ed25519_public(k.seed.data(), k.pub.data());
+             const fs::path f = dir / "online_key_import.txt";
+             { std::ofstream o(f, std::ios::binary | std::ios::trunc); o << b3native::online::key_file_text(k); }
+             go_page(a, kOnline); a.in_content = true; a.focus = 1;
+             handle_path(a, DialogKind::kKeyImport, utf8_of(f));
+             std::error_code ec;
+             fs::remove(f, ec);
+         }},
+        {"overwrite_ask", [&]() {   // saves160 (L5): a name completed after the dialog that is another file: asked first
+             a.modal.reset();
+             confirm_overwrite(a, dir / "burnout3-player-key.txt", [] {});
+         }},
+        {"online_notice", [&]() {   // online M7: the game's note after a host its invite code does not pin
+             shot_key();
+             { std::ofstream o(a.pref / b3native::online::kNoticeFile, std::ios::binary); o << "host-key\n192.168.1.20:47100\nEve#A49X\nDF3P\n"; }
+             a.online_notice_read = false;
+             go_page(a, kOnline); a.in_content = false;
+         }},
+        {"online_key_imported", [&]() { a.modal.reset(); shot_key(); a.online_note = verbatim(ltrf(a, "Player key saved to {}.", "/home/player/Documents/burnout3-player-key.txt")); }},
         {"stats", [&]() { go_page(a, kStats); a.in_content = false; a.scroll[kStats] = 0; }},
-        {"stats_achievements", [&]() { go_page(a, kStats); a.in_content = true; a.focus = int(a.stats.size()) + 6; }},
+        {"stats_achievements", [&]() {   // (launcherfit: the ACHIEVEMENTS tab; the profiles' buttons, the tabs, then card 6)
+             go_page(a, kStats);
+             a.page_tab[kStats] = 1;
+             a.in_content = true;
+             a.focus = int(a.stats.size()) + 1 + 6;
+         }},
+        {"stats_achievements_port", [&]() {   // records5: the ACHIEVEMENTS tab at the port's own (Base), their dates
+             go_page(a, kStats);
+             a.page_tab[kStats] = 1;
+             a.in_content = true;
+             a.focus = int(a.stats.size()) + 1 + 13 + 2;   // (the profiles' buttons, the tabs, the save's 13, then Base's third)
+         }},
+        {"stats_achievements_extras", [&]() {   // records6: the end of Extras (the NEMESIS ones)
+             go_page(a, kStats);
+             a.page_tab[kStats] = 1;
+             a.in_content = true;
+             a.focus = int(a.stats.size()) + 1 + 13 + int(b3native::ach_rules().size()) - 2;   // (Grudge Match)
+         }},
         {"replays", [&]() { go_page(a, kReplays); a.in_content = true; a.focus = std::min(2, int(a.replays.size()) + 1); }},
+        {"stats_records", [&]() {   // records4: the RECORDS tab (made-up records if the check's saves have none), the first track open
+             go_page(a, kStats);
+             a.page_tab[kStats] = 2;
+             if (a.stats.empty()) {   // (no saves in the check's folder: a made-up profile)
+                 App::StatsEntry e;
+                 e.slot = 1;
+                 e.active = true;
+                 e.p.name = "Walk 1";
+                 a.stats.push_back(e);
+             }
+             made_up_records(a);
+             a.records_open = 0;
+             a.in_content = true;
+             a.focus = int(a.stats.size()) + 1;
+         }},
+        {"stats_records_board", [&]() {   // records4: the first board, its fourth track (Downtown Northbound) open
+             go_page(a, kStats);
+             a.page_tab[kStats] = 2;
+             a.records_board = 1;
+             a.records_kind = 0;
+             a.records_open = 3;
+             a.in_content = true;
+             a.focus = int(a.stats.size()) + 2;
+         }},
         {"stats_new", [&]() {   // the second profile found (a new one in the check's saves: nothing unlocked)
              go_page(a, kStats);
              a.stats_sel = a.stats.size() > 1 ? 1 : 0;
@@ -12334,10 +14430,11 @@ int screenshots(App& a, const fs::path& dir) {
              a.show.tt.yaw = 0.6f;
              a.focus = 0;
          }},
-        {"game_custom", [&]() { go_page(a, kGame); a.in_content = false; a.scroll[kGame] = 1e6f; }},
+        {"game_custom", [&]() { go_page(a, kGame); a.page_tab[kGame] = 2; a.in_content = false; a.scroll[kGame] = 1e6f; }},
         // carsetup: with car files without a car.ini in the --pref's cars/custom, Set up all's question, then its answer
         {"game_custom_setup", [&]() {
              go_page(a, kGame);
+             a.page_tab[kGame] = 2;   // launcherfit: CUSTOM CARS
              a.in_content = false;
              a.scroll[kGame] = 1e6f;
              if (!a.custom_cars.loose.empty()) confirm_custom_setup(a, a.custom_cars.loose);
@@ -12347,6 +14444,7 @@ int screenshots(App& a, const fs::path& dir) {
              if (ours && !a.modal->buttons.empty() && a.modal->buttons[0].fn) a.modal->buttons[0].fn();
              if (ours) a.modal.reset();
              go_page(a, kGame);
+             a.page_tab[kGame] = 2;   // launcherfit: CUSTOM CARS
              a.in_content = false;
              a.scroll[kGame] = 1e6f;
          }},
@@ -12354,12 +14452,14 @@ int screenshots(App& a, const fs::path& dir) {
         {"game_carpack", [&]() {
              if (const char* e = std::getenv("B3LAUNCHER_SHOT_CARPACK"); e && *e) read_car_pack(a, path_from_utf8(e));
              go_page(a, kGame);
+             a.page_tab[kGame] = 2;   // launcherfit: CUSTOM CARS
              a.in_content = false;
              a.scroll[kGame] = 1e6f;
          }},
         {"game_carpack_done", [&]() {
              import_car_pack(a);
              go_page(a, kGame);
+             a.page_tab[kGame] = 2;   // launcherfit: CUSTOM CARS
              a.in_content = false;
              a.scroll[kGame] = 1e6f;
          }},
@@ -12414,7 +14514,7 @@ int screenshots(App& a, const fs::path& dir) {
         {"credits", [&]() { go_page(a, kCredits); a.in_content = true; a.focus = 0; }},
         // credits140: the thank-yous further down (the mods' authors, then the end), each language's wrapping
         {"credits_mid", [&]() { go_page(a, kCredits); a.in_content = true; a.focus = 0; a.reveal_focus = false; a.scroll[kCredits] = 520.0f; }},
-        {"credits_mods", [&]() { go_page(a, kCredits); a.in_content = true; a.focus = 0; a.reveal_focus = false; a.scroll[kCredits] = 860.0f; }},
+        {"credits_mods", [&]() { go_page(a, kCredits); a.in_content = true; a.focus = 0; a.reveal_focus = false; a.scroll[kCredits] = 1120.0f; }},
         {"credits_end", [&]() { go_page(a, kCredits); a.in_content = true; a.focus = 0; a.reveal_focus = false; a.scroll[kCredits] = 1e6f; }},
         {"controllers_pad", [&]() {
              go_page(a, kPads);
@@ -12833,16 +14933,39 @@ int screenshots(App& a, const fs::path& dir) {
     // padpaint: B3LAUNCHER_SHOT_ONLY=<name>,... takes those shots alone (in the list's order)
     const char* only = std::getenv("B3LAUNCHER_SHOT_ONLY");
     const std::string only_list = only && *only ? "," + std::string(only) + "," : "";
+    // records5: B3LAUNCHER_SHOT_LANGUAGE=<code> (one of i18n.h's: FR, GE, ...): the shots in that language, as if imported
+    // (the tables need no disc; text_fit_check does the same for the Settings page)
+    const char* shot_lang = std::getenv("B3LAUNCHER_SHOT_LANGUAGE");
+    // langfix: the language of every frame, the setups' too (a check that resets the imported languages makes its
+    // dialog in it all the same); the text-fit and verbatim checks set their own languages and are left to them
+    const auto shot_language = [&](bool on) { g_shot_language = on && shot_lang ? shot_lang : ""; };
     for (const Shot& s : shots) {
         if (!only_list.empty() && only_list.find("," + std::string(s.name) + ",") == std::string::npos) continue;
+        const auto force_language = [&]() {
+            if (!shot_lang || !*shot_lang) return;
+            a.languages.clear();
+            for (const std::string& code : b3settings::translation_codes()) a.languages.push_back({code, b3asset::language::name_of(code)});
+            a.settings.language = shot_lang;
+            if (a.text) a.text->set_language(shot_lang);
+        };
+        force_language();   // (langfix: before the setup too, so that a dialog it makes is in the language)
+        const std::string sn = s.name;
+        shot_language(sn != "textfit" && sn != "verbatim");
         s.setup();
+        shot_language(true);
+        force_language();
         frame();
         SDL_UpdateJoysticks();
         render(a);
+        if (g_lang_check) {   // langfix: what this shot (and its setup) drew
+            g_lang_check->descriptions(a);
+            g_lang_check->take(s.name);
+        }
         const fs::path to = dir / (std::string(s.name) + ".png");
         if (!save_shot(a, to)) { std::fprintf(stderr, "b3launcher: cannot write %s: %s\n", utf8_of(to).c_str(), SDL_GetError()); ++bad; }
         else std::printf("b3launcher: %s\n", utf8_of(to).c_str());
     }
+    shot_language(false);
     // settingsui: B3LAUNCHER_SHOT_TOUR=1: every page and every Settings tab, from the top down a window at a time
     // (tour_<NN>_<page>[_<tab>]_<k>.png; B3LAUNCHER_SHOT_ONLY=tour takes these alone): the layout checks' pictures
     if (const char* tour = std::getenv("B3LAUNCHER_SHOT_TOUR"); tour && tour[0] == '1') {
@@ -12863,6 +14986,10 @@ int screenshots(App& a, const fs::path& dir) {
             frame();
             for (int k = 0; k < 12; ++k) {
                 render(a);
+                if (g_lang_check) {   // langfix
+                    g_lang_check->descriptions(a);
+                    g_lang_check->take(name);
+                }
                 const fs::path to = dir / (name + "_" + std::to_string(k) + ".png");
                 if (!save_shot(a, to)) ++bad;
                 else std::printf("b3launcher: %s\n", utf8_of(to).c_str());
@@ -12924,9 +15051,21 @@ int screenshots(App& a, const fs::path& dir) {
             else std::printf("b3launcher: %s\n", utf8_of(to).c_str());
         }
     }
+    if (g_lang_check) {   // langfix
+        a.text->record_language_into(nullptr, nullptr);
+        std::ofstream o(path_from_utf8(lang_check_file), std::ios::binary);
+        for (const auto& [what, shot] : g_lang_check->found) {
+            std::string one = what;   // (one line each: a text's own line breaks as \n)
+            for (std::size_t at = 0; (at = one.find('\n', at)) != std::string::npos; at += 2) one.replace(at, 1, "\\n");
+            o << one << "\t" << shot << "\n";
+        }
+        std::printf("b3launcher: language check: %zu texts still English (%s)\n", g_lang_check->found.size(), lang_check_file);
+        if (!o) ++bad;
+        g_lang_check.reset();
+    }
     if (vj) SDL_DetachVirtualJoystick(vj);
     a.cfg.update = update_kept;   // update1
-    save_config(config_file(a.pref), a.cfg);
+    save_cfg(a);
     return bad || bad_checks ? 1 : 0;
 }
 
@@ -13004,14 +15143,13 @@ int portable_cli(const std::string& want, const std::string& keep_arg) {
     const fs::path in_use = b3io::user_dir();
     unlock.roots.push_back(in_use / "saves");
     if (!r.old_kept.empty()) unlock.roots.push_back(r.old_kept / "saves"), unlock.roots.push_back(r.old_kept / "native" / "saves");
-    Config moved;   // (a save folder chosen inside the data folder moved with it)
-    if (load_config(config_file(in_use), moved)) {
-        const std::string sd = pm::rebase_saves_dir(moved.saves_dir, p->from, p->to);
-        if (sd != moved.saves_dir) {
-            moved.saves_dir = sd;
-            save_config(config_file(in_use), moved);
-        }
-    }
+    Config moved;   // (every folder chosen inside the data folder moved with it, R22/R25: in both files)
+    b3settings::Settings moved_settings;
+    const bool have_cfg = load_config(config_file(in_use), moved);
+    const bool have_settings = b3settings::load_file(utf8_of(settings_file(in_use)), moved_settings);
+    const DataPathsMoved m = move_data_paths(moved, moved_settings, p->from, p->to);
+    if (have_cfg && m.config) save_config(config_file(in_use), moved);
+    if (have_settings && m.settings) b3settings::save_file(utf8_of(settings_file(in_use)), moved_settings);
     pm::Record rec;
     rec.old_kept = r.old_kept;
     rec.aside = r.aside;
@@ -13289,6 +15427,7 @@ int getmods_cli(const std::string& dir_arg) {
 int main(int argc, char** argv) {
     // robust2: Steam's Flatpak sandbox: the host's data folder when it is reachable (save_store.h; before any thread)
     const b3native::save::SandboxData sandbox = b3native::save::use_host_data_in_sandbox();
+    b3native::save::use_zip_reader();   // xboxsave: a zipped Xbox save imports as its folder does
     // fsrobust: the arguments (--pref) as UTF-8 from the wide command line, as native_play's (SDL's own entry point
     // builds them from it too on Windows; this says so in one place, whatever SDL's entry does)
     b3io::utf8_args(argc, argv);
@@ -13304,6 +15443,15 @@ int main(int argc, char** argv) {
         else if (s == "--keep") keep_arg = next();
         else if (s == "--screenshot") shot_dir = next();
         else if (s == "--getmods-check") return getmods_cli(next());   // getmods: the install path against GitHub, no window
+        else if (s == "--last-run") {   // robust (tools/native/unclean_check.sh): the Play page's "Last run" line of a run_state.ini, no window
+            const std::string f = next();
+            std::error_code ec;
+            const RunSummary rs = summarize_run(b3settings::load_run_state(f), std::filesystem::exists(b3io::u8path(f), ec));
+            std::printf("b3launcher: last run: %s %s\n",
+                        rs.kind == LastRun::kSafeNext ? "safe-next" : rs.kind == LastRun::kUnclean ? "unclean" : rs.kind == LastRun::kClean ? "clean" : "none",
+                        rs.text.c_str());
+            return 0;
+        }
         else if (s == "--hdpack-check") {   // hdpackdl: the HD pack's Download and install, no window
             const std::string d = next();
             return hdpack_cli(d, next());
@@ -13314,7 +15462,7 @@ int main(int argc, char** argv) {
             size_given = std::sscanf(v.c_str(), "%dx%d", &win_w, &win_h) == 2;
             if (!size_given) { win_w = 1280; win_h = 720; }
         } else {
-            std::fprintf(stderr, "usage: b3launcher [--pref DIR] [--size WxH] [--launcher] [--screenshot DIR] [--portable on|off [--keep portable|this]] [--getmods-check DIR] [--hdpack-check DIR URL]\n");
+            std::fprintf(stderr, "usage: b3launcher [--pref DIR] [--size WxH] [--launcher] [--screenshot DIR] [--portable on|off [--keep portable|this]] [--getmods-check DIR] [--hdpack-check DIR URL] [--last-run RUN_STATE_INI]\n");
             return 2;
         }
     }
@@ -13387,7 +15535,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "b3launcher: Flatpak sandbox: the host's data folder %s is used; the settings in the sandbox's own %s "
                      "(no save) are left there\n", utf8_of(a.pref).c_str(), utf8_of(sandbox.left).c_str());
     fs::create_directories(a.pref, ec);
-    const bool had_config = load_config(config_file(a.pref), a.cfg);
+    const bool had_config = load_config(config_file(a.pref), a.cfg, &a.cfg_unread);
     load_settings(a);
     controls_load(a);   // remap1
     {
@@ -13399,6 +15547,7 @@ int main(int argc, char** argv) {
         }
     }
     refresh(a);
+    apply_disc_switch(a);   // eusw: the player's European disc (before the window: the look is loaded with it)
     portable_init(a, pref_override);   // portable mode (1.3.0): a move cut short cleaned, the old copy's record read
     // update1: the update check's test hook (an answer file instead of the request) and the day's check, in the
     // background; a --screenshot run never makes a request (its checks feed canned answers)
@@ -13407,6 +15556,7 @@ int main(int argc, char** argv) {
     a.pads_unfocused = !shot_dir.empty();   // robust2: the checks' virtual pad drives a hidden window
     if (!shot_dir.empty()) a.upd.net = false;
     else if (update::due(a.cfg.update, unix_now())) start_update_check(a);
+    start_gpu_probe(a, !shot_dir.empty());   // olddriver
     if (!a.game.ok) a.page = kGame;   // the first thing to set
     a.in_content = true;              // its first button focused (START GAME, or Choose folder)
     if (sandbox_note)   // robust2
@@ -13436,6 +15586,8 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "b3launcher: window: %s\n", SDL_GetError());
         return 1;
     }
+    // hdr (GitHub #44): DISPLAY > HDR says why it cannot be turned on when the window's display has no HDR
+    set_display_hdr(SDL_GetBooleanProperty(SDL_GetDisplayProperties(SDL_GetDisplayForWindow(a.win)), SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN, false) ? 1 : 0);
     {   // settingsui: the size for the display the window is on (larger with room for it: the same 16:9 canvas, sharper),
         // never larger than its usable area; the minimum 1024x576 (body text 0.8 x, the sidebar's footer clear) or less
         // on a display smaller than that
@@ -13489,7 +15641,7 @@ int main(int argc, char** argv) {
     if (shot_dir.empty()) portable_start_checks(a);   // portable mode: the game's request, the old copy's removal (a question)
     if (shot_dir.empty()) {   // launchskip1: the game at once, unless one of skip_launcher's exceptions holds
         a.skip_block = skip_launcher(skip_input(a, launcher_arg, skip_held(a)));
-        if (a.skip_block == SkipBlock::kNone && a.modal && a.portable.ask) a.skip_block = SkipBlock::kPortable;
+        if (a.skip_block == SkipBlock::kNone && ((a.modal && a.portable.ask) || a.portable.request_waits)) a.skip_block = SkipBlock::kPortable;
         if (a.skip_block == SkipBlock::kNone) {
             std::printf("b3launcher: OPEN THE LAUNCHER AT START is off: starting the game (hold Shift or Back / Select for the launcher)\n");
             begin_skip(a);
@@ -13521,6 +15673,8 @@ int main(int argc, char** argv) {
             skip_poll(a);   // launchskip1
             poll_child(a);
             poll_update(a);   // update1
+            portable_after_update(a);   // read2 [8]: the game's PORTABLE MODE request, once the update check has ended
+            poll_gpu_probe(a);   // olddriver
             poll_install(a);  // 1.1 one-click updates
             getmods_tick(a);     // getmods
             poll_catalogue(a);
@@ -13555,6 +15709,7 @@ int main(int argc, char** argv) {
         if (step >= 5) a.inst.th.join();   // installing (a few renames) or done
         else a.inst.th.detach();           // a stalled request: left to time out on its own (it owns all it touches)
     }
+    close_netcode(a);   // online: the router's ports the launcher opened, unless a hosting game took them
     for (SDL_Gamepad* g : a.pads) SDL_CloseGamepad(g);
     if (a.show.tex) SDL_DestroyTexture(a.show.tex);   // photo2
     a.show.view.reset();

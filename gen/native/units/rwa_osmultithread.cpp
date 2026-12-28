@@ -192,30 +192,38 @@ using namespace b3gen_rwa_osmultithread;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002A1F80(b3host::gp<void> a0) { RwaThreadTerminate(a0.cast<UnkStruct_002A2010>()); }
 static const bool b3reg_0_002A1F80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A2010 *) -> decltype(RwaThreadTerminate(std::declval<UnkStruct_002A2010 *>()))>(&RwaThreadTerminate)), 0x002A1F80u);   // native2: callback address
+void b3direct_002A1F80(const void* a0_d) { b3host::hp a0{a0_d}; RwaThreadTerminate(a0.cast<UnkStruct_002A2010>()); }
 b3host::gp<void> b3gen_002A1FC0(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(_RwaThreadStart(a0.cast<UnkStruct_002A2010>(), a1)); }
 static const bool b3reg_0_002A1FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A2010 *, RwUInt32) -> decltype(_RwaThreadStart(std::declval<UnkStruct_002A2010 *>(), std::declval<RwUInt32>()))>(&_RwaThreadStart)), 0x002A1FC0u);   // native2: callback address
+const void* b3direct_002A1FC0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(_RwaThreadStart(a0.cast<UnkStruct_002A2010>(), a1)); }
 b3host::gp<void> b3gen_002A2010(b3host::gp<void> a0, std::uint64_t a1, unsigned int a2, unsigned int a3) { return b3host::gp<void>(_RwaThreadCreate(a0.cast<UnkStruct_002A2010>(), b3host::by_value<UnkFn_002A2110>(a1), a2, a3)); }
 static const bool b3reg_0_002A2010 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A2010 *, UnkFn_002A2110, RwUInt32, RwUInt32) -> decltype(_RwaThreadCreate(std::declval<UnkStruct_002A2010 *>(), std::declval<UnkFn_002A2110>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaThreadCreate)), 0x002A2010u);   // native2: callback address
+const void* b3direct_002A2010(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::hptr(_RwaThreadCreate(a0.cast<UnkStruct_002A2010>(), b3host::by_value<UnkFn_002A2110>(a1), a2, a3)); }
 void b3gen_002A2110(b3host::gp<void> a0) { _RwaThreadFunc(a0.cast<UnkStruct_002A2010>()); }
 static const bool b3reg_0_002A2110 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A2010 *) -> decltype(_RwaThreadFunc(std::declval<UnkStruct_002A2010 *>()))>(&_RwaThreadFunc)), 0x002A2110u);   // native2: callback address
+void b3direct_002A2110(const void* a0_d) { b3host::hp a0{a0_d}; _RwaThreadFunc(a0.cast<UnkStruct_002A2010>()); }
 int b3gen_002A2170(b3host::gp<void> a0) { return _rwaSemaphorePoll(a0.cast<RwInt32>()); }
 static const bool b3reg_0_002A2170 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwInt32 *) -> decltype(_rwaSemaphorePoll(std::declval<RwInt32 *>()))>(&_rwaSemaphorePoll)), 0x002A2170u);   // native2: callback address
+std::uint64_t b3direct_002A2170(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_rwaSemaphorePoll(a0.cast<RwInt32>()))); }
 b3host::gp<void> b3gen_002A21D0(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(RwaSemaphoreCreate(a0.cast<RwInt32>(), a1, a2)); }
 static const bool b3reg_0_002A21D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwInt32 *, RwInt32, RwInt32) -> decltype(RwaSemaphoreCreate(std::declval<RwInt32 *>(), std::declval<RwInt32>(), std::declval<RwInt32>()))>(&RwaSemaphoreCreate)), 0x002A21D0u);   // native2: callback address
+const void* b3direct_002A21D0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(RwaSemaphoreCreate(a0.cast<RwInt32>(), a1, a2)); }
 int b3gen_002A2220(b3host::gp<void> a0, int a1) { return _rwaLockedCountCompare(a0.cast<RwInt32>(), a1); }
 static const bool b3reg_0_002A2220 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwInt32 *, RwInt32) -> decltype(_rwaLockedCountCompare(std::declval<RwInt32 *>(), std::declval<RwInt32>()))>(&_rwaLockedCountCompare)), 0x002A2220u);   // native2: callback address
+std::uint64_t b3direct_002A2220(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(_rwaLockedCountCompare(a0.cast<RwInt32>(), a1))); }
 b3host::gp<void> b3gen_002A22A0(b3host::gp<void> a0, int a1) { return b3host::gp<void>(_rwaLockedCountCreate(a0.cast<RwInt32>(), a1)); }
 static const bool b3reg_0_002A22A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwInt32 *, RwInt32) -> decltype(_rwaLockedCountCreate(std::declval<RwInt32 *>(), std::declval<RwInt32>()))>(&_rwaLockedCountCreate)), 0x002A22A0u);   // native2: callback address
+const void* b3direct_002A22A0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(_rwaLockedCountCreate(a0.cast<RwInt32>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_osmultithread[] = {
-    B3_NATIVE_ROW("RwaThreadTerminate", 0x002A1F80u, 64u, b3gen_002A1F80, rwa),
-    B3_NATIVE_ROW("_RwaThreadStart", 0x002A1FC0u, 68u, b3gen_002A1FC0, rwa),
-    B3_NATIVE_ROW("_RwaThreadCreate", 0x002A2010u, 252u, b3gen_002A2010, rwa),
-    B3_NATIVE_ROW("_RwaThreadFunc", 0x002A2110u, 92u, b3gen_002A2110, rwa),
-    B3_NATIVE_ROW("_rwaSemaphorePoll", 0x002A2170u, 88u, b3gen_002A2170, rwa),
-    B3_NATIVE_ROW("RwaSemaphoreCreate", 0x002A21D0u, 76u, b3gen_002A21D0, rwa),
-    B3_NATIVE_ROW("_rwaLockedCountCompare", 0x002A2220u, 116u, b3gen_002A2220, rwa),
-    B3_NATIVE_ROW("_rwaLockedCountCreate", 0x002A22A0u, 116u, b3gen_002A22A0, rwa),
+    B3_NATIVE_ROW_D("RwaThreadTerminate", 0x002A1F80u, 64u, b3gen_002A1F80, rwa, b3direct_002A1F80, "P:V"),
+    B3_NATIVE_ROW_D("_RwaThreadStart", 0x002A1FC0u, 68u, b3gen_002A1FC0, rwa, b3direct_002A1FC0, "GI:P"),
+    B3_NATIVE_ROW_D("_RwaThreadCreate", 0x002A2010u, 252u, b3gen_002A2010, rwa, b3direct_002A2010, "GIII:P"),
+    B3_NATIVE_ROW_D("_RwaThreadFunc", 0x002A2110u, 92u, b3gen_002A2110, rwa, b3direct_002A2110, "P:V"),
+    B3_NATIVE_ROW_D("_rwaSemaphorePoll", 0x002A2170u, 88u, b3gen_002A2170, rwa, b3direct_002A2170, "P:I"),
+    B3_NATIVE_ROW_D("RwaSemaphoreCreate", 0x002A21D0u, 76u, b3gen_002A21D0, rwa, b3direct_002A21D0, "GII:P"),
+    B3_NATIVE_ROW_D("_rwaLockedCountCompare", 0x002A2220u, 116u, b3gen_002A2220, rwa, b3direct_002A2220, "PI:I"),
+    B3_NATIVE_ROW_D("_rwaLockedCountCreate", 0x002A22A0u, 116u, b3gen_002A22A0, rwa, b3direct_002A22A0, "GI:P"),
 };

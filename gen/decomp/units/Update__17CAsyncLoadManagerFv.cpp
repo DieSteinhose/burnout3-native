@@ -108,11 +108,12 @@ using namespace b3gen_Update__17CAsyncLoadManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013D250(b3host::gp<void> self) { self.cast<b3gen_Update__17CAsyncLoadManagerFv::CAsyncLoadManager>()->Update(); }
+void b3direct_0013D250(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__17CAsyncLoadManagerFv::CAsyncLoadManager>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__17CAsyncLoadManagerFv::CGTFileSystem::Open(char const* p0, unsigned int p1) -> decltype(Open(p0, p1)) { return b3host::call_guest<decltype(Open(p0, p1))>(0x00212890u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Open__13CGTFileSystemFPCcUi
-inline auto b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1::vfunc_10(int p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_this<decltype(vfunc_10(p0, p1))>(this, offsetof(b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x10
-inline auto b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_Update__17CAsyncLoadManagerFv::CGTFileSystem::Open(char const* p0, unsigned int p1) -> decltype(Open(p0, p1)) { return b3host::guest_fn<decltype(Open(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00212890u>::call(this, p0, p1); }   // Open__13CGTFileSystemFPCcUi
+inline auto b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1::vfunc_10(int p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_10(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1, b3_vptr), 0x10u, p0, p1); }   // T13 virtual, slot 0x10
+inline auto b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Update__17CAsyncLoadManagerFv::UnkStruct_0013D410_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24

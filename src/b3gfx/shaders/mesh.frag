@@ -245,7 +245,7 @@ void main() {
         vec3 c = textured ? min(t.rgb * vc, vec3(1.0)) : min(vc * (128.0 / 255.0), vec3(1.0));
         if (surf_night.w > 0.0) c = mix(c, vec3(luma(c)) * vec3(0.96, 0.98, 1.02), surf_night.w);   // weather: the overcast sky
         float a = textured ? floor(t.a * 128.0 * v_color.a) : floor(v_color.a * 128.0);  // GS alpha byte
-        if (night_alpha.y > 0.5) a = 128.0;   // (nightlights6: the owner's opacity at night)
+        if (night_alpha.y > 0.5) a = 128.0;   // (nightlights6: the lights file's opacity at night)
         else if (night_alpha.x > 0.0) a = min(128.0, floor(a * night_alpha.x));
         // TEST_1: ATE bit 0, ATST bits 1-3, AREF bits 4-11, AFAIL bits 12-13 (0 = keep: the pixel is dropped).
         uint test = uint(gs.x);

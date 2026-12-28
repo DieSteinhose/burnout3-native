@@ -180,12 +180,13 @@ using namespace b3gen_func_00422960;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00422960(b3host::gp<void> a0, int a1) { func_00422960(a0.cast<UnkStruct_00422960>(), a1); }
 static const bool b3reg_0_00422960 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00422960 *, int) -> decltype(func_00422960(std::declval<UnkStruct_00422960 *>(), std::declval<int>()))>(&func_00422960)), 0x00422960u);   // native2: callback address
+void b3direct_00422960(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00422960(a0.cast<UnkStruct_00422960>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00422960::CMemoryDevicePS2::GetFileSize(char const* p0) -> decltype(GetFileSize(p0)) { return b3host::call_guest<decltype(GetFileSize(p0))>(0x0030A7D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetFileSize__16CMemoryDevicePS2FPCc
-inline auto b3gen_func_00422960::CMemoryDevicePS2::GetFreeSpace() -> decltype(GetFreeSpace()) { return b3host::call_guest<decltype(GetFreeSpace())>(0x0030A7B0u, b3host::ptr_arg(this)); }   // GetFreeSpace__16CMemoryDevicePS2Fv
-inline auto b3gen_func_00422960::CMemoryDevicePS2::Sync(b3gen_func_00422960::EMemDevPollOrWait p0, int* p1) -> decltype(Sync(p0, p1)) { return b3host::call_guest<decltype(Sync(p0, p1))>(0x0030A130u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Sync__16CMemoryDevicePS2F17EMemDevPollOrWaitPi
-inline auto b3gen_func_00422960::CMemoryCardFileBase::GetFullFilename() -> decltype(GetFullFilename()) { return b3host::call_guest<decltype(GetFullFilename())>(0x004216A0u, b3host::ptr_arg(this)); }   // GetFullFilename__19CMemoryCardFileBaseFv
-inline auto b3gen_func_00422960::UnkStruct_D_01EB5D00::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_func_00422960::UnkStruct_D_01EB5D00, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_func_00422960::CMemoryDevicePS2::GetFileSize(char const* p0) -> decltype(GetFileSize(p0)) { return b3host::guest_fn<decltype(GetFileSize(p0))(decltype(this), decltype(p0)), 0x0030A7D0u>::call(this, p0); }   // GetFileSize__16CMemoryDevicePS2FPCc
+inline auto b3gen_func_00422960::CMemoryDevicePS2::GetFreeSpace() -> decltype(GetFreeSpace()) { return b3host::guest_fn<decltype(GetFreeSpace())(decltype(this)), 0x0030A7B0u>::call(this); }   // GetFreeSpace__16CMemoryDevicePS2Fv
+inline auto b3gen_func_00422960::CMemoryDevicePS2::Sync(b3gen_func_00422960::EMemDevPollOrWait p0, int* p1) -> decltype(Sync(p0, p1)) { return b3host::guest_fn<decltype(Sync(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0030A130u>::call(this, p0, p1); }   // Sync__16CMemoryDevicePS2F17EMemDevPollOrWaitPi
+inline auto b3gen_func_00422960::CMemoryCardFileBase::GetFullFilename() -> decltype(GetFullFilename()) { return b3host::guest_fn<decltype(GetFullFilename())(decltype(this)), 0x004216A0u>::call(this); }   // GetFullFilename__19CMemoryCardFileBaseFv
+inline auto b3gen_func_00422960::UnkStruct_D_01EB5D00::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_00422960::UnkStruct_D_01EB5D00, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14

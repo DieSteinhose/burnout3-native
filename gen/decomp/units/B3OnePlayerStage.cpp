@@ -119,7 +119,10 @@ using namespace b3gen_B3OnePlayerStage;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00135170() { return func_00135170(); }
 static const bool b3reg_0_00135170 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_00135170())>(&func_00135170)), 0x00135170u);   // native2: callback address
+std::uint64_t b3direct_00135170() { return b3host::detail::image_of<int>(static_cast<int>(func_00135170())); }
 void b3gen_001353A0() { func_001353A0(); }
 static const bool b3reg_0_001353A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001353A0())>(&func_001353A0)), 0x001353A0u);   // native2: callback address
+void b3direct_001353A0() { func_001353A0(); }
 void b3gen_001349A0(int a0) { func_001349A0(a0); }
 static const bool b3reg_0_001349A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(func_001349A0(std::declval<int>()))>(&func_001349A0)), 0x001349A0u);   // native2: callback address
+void b3direct_001349A0(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); func_001349A0(a0); }

@@ -43,6 +43,23 @@ struct Core {
     } stats;
 };
 
+// perfvu0 (2026-12-16): what a generated program works on -- the macro-mode registers (VF, VI, ACC, I, Q, R) through
+// pointers, the unit's own state (MAC, STATUS, CLIP, P, TPC, the counters) in a Core. Vu0Unit's launch points the
+// registers at the EE's own (b3asm::State, in place: nothing is copied in or out; the launch sets the stored VF0 / VI0
+// it reads); otherwise at the Core's own (the check, a capture, vu0_replay). The program copies the pointers into
+// locals at entry (the native code is compiled -fno-strict-aliasing: a member would be reloaded after every store) and
+// never names the Core's own registers. The values and the order of every read and write are a Core's.
+struct View {
+    std::uint32_t (*vf)[4];
+    std::uint16_t* vi;
+    std::uint32_t* acc;
+    std::uint32_t *I, *Q, *R;
+    Core* k;
+    explicit View(Core& c) : vf(c.vf), vi(c.vi), acc(c.acc), I(&c.I), Q(&c.Q), R(&c.R), k(&c) {}
+    View(Core& c, std::uint32_t (*vf_)[4], std::uint16_t* vi_, std::uint32_t* acc_, std::uint32_t* I_, std::uint32_t* Q_, std::uint32_t* R_)
+        : vf(vf_), vi(vi_), acc(acc_), I(I_), Q(Q_), R(R_), k(&c) {}
+};
+
 namespace fr4 = b3fp::vufast4;   // vu0lanes: the dest lanes at once (ps2float_hw.h)
 namespace fr = b3fp::vufast;   // rt1: hw under Ps2FloatEnv (Vu0Unit sets it), or ref with B3_VU0_FLOAT=ref (ps2float_hw.h)
 
@@ -154,6 +171,8 @@ inline std::uint32_t itof(std::uint32_t b, int frac) { return fr::chop(double(st
 
 struct Rt {
     Core& c;
+    std::uint16_t* const vi;   // perfvu0: the View's registers Rt touches
+    std::uint32_t& Q;
     std::uint32_t* mem;   // VU0 data memory, 256 qwords
     std::uint64_t flag_commits = 0;
     struct Flag { bool v; std::uint32_t mac; } fl[4] = {};   // vu0fast: STATUS's Z S U O from the MAC at the commit
@@ -161,14 +180,16 @@ struct Rt {
     bool qp = false, pp = false;
     std::uint64_t qr = 0, pr = 0;
     std::uint32_t qn = 0, qs = 0, pn = 0;
+    // vu0viring (2026-12-19): the last 8 VI writes as a ring (vh[(head - 1 - k) & 7] is the k-th newest, nvh of them):
+    // the same entries in the same order as the shifted array it was, without a 7-entry memmove per write once full
     struct ViWrite { std::uint64_t cycle; std::uint8_t reg; std::uint16_t before; bool eligible; } vh[8] = {};
-    unsigned nvh = 0;
+    unsigned nvh = 0, head = 0;
 
-    Rt(Core& core, std::uint32_t* data) : c(core), mem(data) {}
+    Rt(const View& v, std::uint32_t* data) : c(*v.k), vi(v.vi), Q(*v.Q), mem(data) {}
 
     std::uint32_t* qw(std::uint32_t a) { return mem + (a & 255u) * 4; }
     void commit_q() {
-        c.Q = qn;
+        Q = qn;
         c.status = (c.status & ~0x30u) | qs | (qs << 6);
         qp = false;
     }
@@ -208,7 +229,7 @@ struct Rt {
     // vu0flags: a VI write no conditional branch within 4 pairs can look behind (Rt::branch_vi): no history entry
     void set_vi(int r, std::uint16_t v, bool) {
         r &= 15;
-        if (r != 0) c.vi[r] = v;
+        if (r != 0) vi[r] = v;
     }
     void push_flags(std::uint64_t now, std::uint32_t m) { fl[now & 3] = {true, m}; }
     void push_clip(std::uint64_t now, std::uint32_t bits) { cl[now & 3] = {true, bits}; }
@@ -237,28 +258,30 @@ struct Rt {
     void write_vi(std::uint64_t now, int r, std::uint16_t v, bool eligible) {
         r &= 15;
         if (r == 0) return;
-        if (nvh == 8) { std::memmove(vh, vh + 1, 7 * sizeof vh[0]); --nvh; }
-        vh[nvh++] = {now, std::uint8_t(r), c.vi[r], eligible};
-        c.vi[r] = v;
+        vh[head] = {now, std::uint8_t(r), vi[r], eligible};
+        head = (head + 1) & 7u;
+        if (nvh < 8) ++nvh;
+        vi[r] = v;
     }
     std::uint16_t branch_vi(std::uint64_t now, int r, bool in_delay) {
         r &= 15;
-        std::uint16_t v = c.vi[r];
+        std::uint16_t v = vi[r];
         if (r == 0 || in_delay || nvh == 0) return v;
-        const ViWrite& n = vh[nvh - 1];
+        const ViWrite& n = vh[(head - 1u) & 7u];
         if (n.cycle + 1 != now || n.reg != r || !n.eligible) return v;
-        for (unsigned k = nvh; k-- > 0;) {
-            if (now - vh[k].cycle > 4) break;
-            if (vh[k].reg == r) {
-                if (!vh[k].eligible) break;
-                v = vh[k].before;
+        for (unsigned k = 0; k < nvh; ++k) {
+            const ViWrite& w = vh[(head - 1u - k) & 7u];
+            if (now - w.cycle > 4) break;
+            if (w.reg == r) {
+                if (!w.eligible) break;
+                v = w.before;
             }
         }
-        if (v != c.vi[r]) ++c.stats.branch_vi_backup;
+        if (v != vi[r]) ++c.stats.branch_vi_backup;
         return v;
     }
     void flag_read(std::uint64_t base) { if (flag_commits == base) ++c.stats.flag_reads_prelaunch; }
-    std::uint32_t qread() { if (qp) ++c.stats.q_read_pending; return c.Q; }
+    std::uint32_t qread() { if (qp) ++c.stats.q_read_pending; return Q; }
 };
 
 // vu0fast: the VF / VI registers the pairs reachable from an entry name (bit r: VF r / VI r) and the ones they write;
@@ -275,9 +298,9 @@ struct Image {
     const char* name;
     std::uint32_t pairs;                 // pairs 0 .. pairs-1
     const char* sha256;                  // 64 lower-case hex digits
-    bool (*run)(Core& c, std::uint32_t* data, std::uint32_t entry);   // false: entry outside the image
+    bool (*run)(const View& v, std::uint32_t* data, std::uint32_t entry);   // false: entry outside the image
     const RegMask* masks;                // per entry pair (0 .. pairs-1)
-    bool (*run_safe)(Core& c, std::uint32_t* data, std::uint32_t entry);   // vu0fast: the form every entry may run
+    bool (*run_safe)(const View& v, std::uint32_t* data, std::uint32_t entry);   // vu0fast: the form every entry may run
                                                                            // (run takes it for an entry retail never uses)
 };
 const Image* images(unsigned* n);   // gen/native/vu0/vu0_aot_gen.cpp

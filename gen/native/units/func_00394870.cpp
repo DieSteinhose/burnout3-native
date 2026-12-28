@@ -131,7 +131,7 @@ extern "C" int func_00394870(CB3HUDLapTimer *self, int p0, EHUDAlign p1, int p2,
         self->field_28 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, layer1, self->field_8);
         self->field_2C = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, layer1, self->field_8);
         self->field_30 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, layer1, self->field_8);
-        Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(self->field_30, CGtV2d(-30.0f, self->field_D0), CGtV2d(0.0f, 0.5f), CGtV2d(200.0f, 27.0f), mgr->field_10, 2);
+        b3host::Seq{mgr->field_10, CGtV2d(200.0f, 27.0f), CGtV2d(0.0f, 0.5f), CGtV2d(-30.0f, self->field_D0), self->field_30}([&](auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), 2); });
         self->field_D0 += 31.0f;
     } else {
         self->field_28 = 0;
@@ -141,7 +141,7 @@ extern "C" int func_00394870(CB3HUDLapTimer *self, int p0, EHUDAlign p1, int p2,
     for (int i = 0; i < 3; i++) {
         self->field_C0[i] = mapIconTextures__15CB3HUDComponent[D_004C98B0[i]];
     }
-    Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(self->field_24, CGtV2d(-30.0f, self->field_D0), CGtV2d(0.0f, 0.5f), CGtV2d(200.0f, 27.0f), mgr->field_10, 2);
+    b3host::Seq{mgr->field_10, CGtV2d(200.0f, 27.0f), CGtV2d(0.0f, 0.5f), CGtV2d(-30.0f, self->field_D0), self->field_24}([&](auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return Prepare__24CB3HUDBackground2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dUi(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), 2); });
     ps2f t = func_00155280(self->field_34->field_2C8);
     self->field_38 = t;
     UnkStruct_D_0066A4C0 * const col = &D_0066A4C0;
@@ -165,8 +165,7 @@ extern "C" int func_00394870(CB3HUDLapTimer *self, int p0, EHUDAlign p1, int p2,
     ps2f y = (36.0f + o->field_0.marValues[1]) - 22.0f;
     ps2f k_t0 = 0.25f;
     c = GtMathPs2::Interpolate(col->field_60, col->field_30, k_t0);
-    func_003824D0(self->field_20, CGtV2d(x, y),
-                  CGtV2d(0.0f, 0.5f), 30.0f, c, col->field_30, self->field_40, 0x61, 1.25f, 3.402823466e+38f);
+    b3host::Seq{self->field_40, col->field_30, c, CGtV2d(0.0f, 0.5f), b3host::Seq{y, x}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }), self->field_20}([&](auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), 30.0f, static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), 0x61, 1.25f, 3.402823466e+38f); });
     if (self->field_CC) {
         func_00394280(self);
     }
@@ -179,9 +178,10 @@ using namespace b3gen_func_00394870;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00394870(b3host::gp<void> a0, int a1, int a2, int a3, bool a4, bool a5) { return func_00394870(a0.cast<CB3HUDLapTimer>(), a1, static_cast<EHUDAlign>(a2), a3, a4, a5); }
 static const bool b3reg_0_00394870 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3HUDLapTimer *, int, EHUDAlign, int, bool, bool) -> decltype(func_00394870(std::declval<CB3HUDLapTimer *>(), std::declval<int>(), std::declval<EHUDAlign>(), std::declval<int>(), std::declval<bool>(), std::declval<bool>()))>(&func_00394870)), 0x00394870u);   // native2: callback address
+std::uint64_t b3direct_00394870(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); const bool a5 = b3host::detail::from_image<bool>(a5_d); return b3host::detail::image_of<int>(static_cast<int>(func_00394870(a0.cast<CB3HUDLapTimer>(), a1, static_cast<EHUDAlign>(a2), a3, a4, a5))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00394870[] = {
-    B3_NATIVE_ROW("func_00394870", 0x00394870u, 956u, b3gen_00394870, nonmatching),
+    B3_NATIVE_ROW_D("func_00394870", 0x00394870u, 956u, b3gen_00394870, nonmatching, b3direct_00394870, "PIIIII:I"),
 };

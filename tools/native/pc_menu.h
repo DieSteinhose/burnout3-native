@@ -22,6 +22,14 @@
 // row) and the count one higher. The Update wrapper takes Confirm on the PHOTO MODE row (photo mode: b3r_photo_enter, as P),
 // and for the rows after it shows the game's Update the index one lower (its slot tables are the page's own).
 // Not shown in the 2-player split screen (CB3Game::Is2PlayerSplitScreen, func_00131CA0): photo mode is one view's.
+// nfsrow (1.6.0, owner): DRIVER DETAILS > EXTRAS without its first row, PLAY NFS:UNDERGROUND 2 DEMO (a separate game on
+// the US and European discs that the port cannot run: the game shut itself down for it; the Korean disc has none). The
+// page (D_01E95BD8; Prepare func_00456E60, Update func_00456D30, action handler func_00456900) builds 9 rows (+0x10, 8
+// bytes each: the text, +4 disabled) with its selection data at +0xC (+0xC the current row, +0xE the count) and hands
+// them to the selection component. The selection Prepare wrapper moves rows 1..8 down over row 0 in the page itself and
+// makes the count 8, so the page's Update (it reads its rows at the selected index and keeps the index at +4) and the
+// component agree on the 8 rows; the action handler wrapper shows the game's switch (row 0: the demo) the index one
+// higher, then the index as it was. B3NATIVE_NFS_ROW=1: the row as retail.
 // B3NATIVE_PC_ROW=0 leaves both menus as retail.
 #ifndef B3NATIVE_PC_MENU_H
 #define B3NATIVE_PC_MENU_H
@@ -55,6 +63,14 @@ public:
     // Set by the Update wrapper; the caller acts on them (and clears them) once per VBlank.
     bool take_open_request() { const bool r = open_requested_; open_requested_ = false; return r; }
     bool quit_requested() const { return quit_requested_; }
+    // tidy160: a session's copies (online / two-player lockstep) run the same menu on the same inputs: each acts on the
+    // rows only when its own player (`port` 0 / 1; -1: no session, any) confirmed -- the game's own reaction (the row's
+    // Confirm taken, not the game's) stays the same on both, so the copies stay in step
+    void set_local_port(int port) { local_port_ = port; }
+    void not_here(const char* row, int by) const {
+        std::printf("native: %s confirmed by the other player (port %d): not acted on here\n", row, by + 1);
+        std::fflush(stdout);
+    }
     // photorow1: whether the pause menu gets the PHOTO MODE row now (called on the game thread by the pause page's selection
     // Prepare); unset: no row. The Update wrapper sets the request when Confirm is on the row; the caller acts on it.
     void set_photo_row_query(std::function<bool()> f) { photo_row_query_ = std::move(f); }
@@ -80,6 +96,8 @@ private:
     static void help_prepare(const b3host::CallArgs& a, b3host::CallResult& r);
     static void update(const b3host::CallArgs& a, b3host::CallResult& r);
     static void pause_update(const b3host::CallArgs& a, b3host::CallResult& r);
+    static void extras_action(const b3host::CallArgs& a, b3host::CallResult& r);   // nfsrow
+    static bool extras_prepare(const b3host::CallArgs& a);                         // nfsrow: the page's rows moved
     static void add_pause_row();
     static b3host::gaddr add_photo_row(PcMenu* p, std::uint32_t sp);
     bool ensure_strings();
@@ -88,14 +106,16 @@ private:
     void (*help_prepare_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*update_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*pause_update_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
+    void (*extras_action_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;   // nfsrow
+    bool nfs_row_ = false;   // nfsrow: B3NATIVE_NFS_ROW=1 (the retail row kept)
     bool strings_ = false, region_bad_ = false;
     bool open_requested_ = false, quit_requested_ = false, photo_requested_ = false;
+    int local_port_ = -1;   // tidy160 (set_local_port)
     std::function<bool()> photo_row_query_;
     std::string language_;                                            // 1.3.1: the help texts' LANGUAGE ("" English)
     void (*help_sink_)(b3host::gaddr, const std::u16string&) = nullptr;
     bool photo_shown_ = false;                    // the page's rows are in the private array with the PHOTO MODE row
     unsigned photo_idx_ = 0, photo_count_ = 0;    // its index, and the count the page holds with it
-    bool photo_logged_ = false;
     std::uint64_t pause_updates_ = 0;
 };
 
@@ -119,6 +139,9 @@ constexpr unsigned kPauseSlots = 7, kPauseSettingsAction = 6;   // its row slots
 constexpr b3host::gaddr kPauseLabel = kStrings + 0x180u;
 constexpr b3host::gaddr kPhotoLabel = kStrings + 0x1C0u, kPhotoRows = kRegion + 0x300u;   // photorow1: 8 rows x 8 (to +0x340)
 constexpr b3host::gaddr kIs2PlayerSplit = 0x00131CA0u, kGame = 0x004EE040u;   // CB3Game::Is2PlayerSplitScreen(&D_004EE040)
+// nfsrow: DRIVER DETAILS > EXTRAS [C func_00456E60 (Prepare), func_00456D30 (Update), func_00456900 (the action handler)]
+constexpr b3host::gaddr kExtrasPage = 0x01E95BD8u, kExtrasAction = 0x00456900u;
+constexpr unsigned kExtrasRows = 9;   // the page's rows; row 0 is PLAY NFS:UNDERGROUND 2 DEMO (string 3065)
 static_assert(kPhotoRows + 8u * 8u <= kRegionEnd && kPhotoRows >= kStrings + 0x200u, "the PHOTO MODE rows fit the region");
 
 inline b3host::gaddr write_utf16(b3host::gaddr at, const char* text) {
@@ -189,14 +212,20 @@ inline bool PcMenu::install(HookTable& hooks) {
                              {kHelpPrepare, HookLayer::kPort, &help_prepare, &help_prepare_},
                              {kUpdate, HookLayer::kPort, &update, &update_}};
     if (pp) set.push_back({kPauseUpdate, HookLayer::kPort, &pause_update, &pause_update_});
+    const char* nfs = std::getenv("B3NATIVE_NFS_ROW");
+    nfs_row_ = nfs && nfs[0] == '1' && nfs[1] == 0;
+    const bool ea = !nfs_row_ && hooks.has_row(kExtrasAction);
+    if (ea) set.push_back({kExtrasAction, HookLayer::kPort, &extras_action, &extras_action_});
+    else nfs_row_ = true;   // (the handler not native, or the row asked for: the page as retail)
     std::string error;
     if (!hooks.install("port:pc_menu", set, &error)) {
         std::fprintf(stderr, "pc_menu: %s: menu left as retail\n", error.c_str());
         return false;
     }
     instance() = this;
-    std::printf("pc_menu: main menu rows SETTINGS and QUIT GAME%s (B3NATIVE_PC_ROW=0: retail's menus)\n",
-                pp ? ", pause menu row SETTINGS" : " (the pause menu's Update is not native: no pause row)");
+    std::printf("pc_menu: main menu rows SETTINGS and QUIT GAME%s%s (B3NATIVE_PC_ROW=0: retail's menus)\n",
+                pp ? ", pause menu row SETTINGS" : " (the pause menu's Update is not native: no pause row)",
+                nfs_row_ ? "" : "; EXTRAS without PLAY NFS:UNDERGROUND 2 DEMO");
     return true;
 }
 
@@ -275,9 +304,50 @@ inline b3host::gaddr PcMenu::add_photo_row(PcMenu* p, std::uint32_t sp) {
 
 // Prepare__19CB3VSelectComponent(this, selection data, rows, f12 width): for the main menu's selection, our 7 rows; for
 // the race pause page's, its rows with SETTINGS added.
+// nfsrow: the EXTRAS page's selection: its rows 1..8 moved over row 0 (in the page), the count 8, the current row within
+// them. A second Prepare without the page's own finds the count 8 and leaves it.
+inline bool PcMenu::extras_prepare(const b3host::CallArgs& a) {
+    using namespace pc_menu_detail;
+    if ((a.gpr[0].w[0] & 0x01FFFFFFu) != kSelect || (a.gpr[1].w[0] & 0x01FFFFFFu) != kExtrasPage + 0xCu ||
+        (a.gpr[2].w[0] & 0x01FFFFFFu) != kExtrasPage + 0x10u || b3host::load<std::uint16_t>(kExtrasPage + 0xEu) != kExtrasRows)
+        return false;
+    const b3host::gaddr rows = kExtrasPage + 0x10u;
+    for (unsigned k = 0; k + 1 < kExtrasRows; ++k)
+        for (unsigned w = 0; w < 8; w += 4) b3host::store<std::uint32_t>(rows + 8u * k + w, b3host::load<std::uint32_t>(rows + 8u * (k + 1) + w));
+    for (unsigned w = 0; w < 8; w += 4) b3host::store<std::uint32_t>(rows + 8u * (kExtrasRows - 1) + w, 0);
+    b3host::store<std::uint16_t>(kExtrasPage + 0xEu, static_cast<std::uint16_t>(kExtrasRows - 1));
+    if (b3host::load<std::uint16_t>(kExtrasPage + 0xCu) >= kExtrasRows - 1)
+        b3host::store<std::uint16_t>(kExtrasPage + 0xCu, static_cast<std::uint16_t>(kExtrasRows - 2));
+    static bool said = false;
+    if (!said) {   // (race_check SCENARIO=nfsdemo reads it)
+        said = true;
+        std::printf("pc_menu: EXTRAS: %u rows, PLAY NFS:UNDERGROUND 2 DEMO not among them\n", kExtrasRows - 1);
+        std::fflush(stdout);
+    }
+    return true;
+}
+
+// nfsrow: the EXTRAS page's action handler (self, event, ., choice): a Confirm (event 5, choice 0 / 2, no box open: the
+// state's +0x10 clear) acts on the page's row +4 -- the game's switch counts the demo's row as 0, so it sees one more
+inline void PcMenu::extras_action(const b3host::CallArgs& a, b3host::CallResult& r) {
+    using namespace pc_menu_detail;
+    PcMenu* p = instance();
+    const b3host::gaddr self = a.gpr[0].w[0] & 0x01FFFFFFu;
+    const std::uint32_t event = a.gpr[1].w[0], choice = a.gpr[3].w[0];
+    if (event != 5 || (choice != 0 && choice != 2) || b3host::load<std::uint32_t>(self + 0x10u) != 0) {
+        p->extras_action_(a, r);
+        return;
+    }
+    const std::uint32_t row = b3host::load<std::uint32_t>(kExtrasPage + 4u);
+    b3host::store<std::uint32_t>(kExtrasPage + 4u, row + 1u);
+    p->extras_action_(a, r);
+    if (b3host::load<std::uint32_t>(kExtrasPage + 4u) == row + 1u) b3host::store<std::uint32_t>(kExtrasPage + 4u, row);
+}
+
 inline void PcMenu::select_prepare(const b3host::CallArgs& a, b3host::CallResult& r) {
     using namespace pc_menu_detail;
     PcMenu* p = instance();
+    if (!p->nfs_row_) extras_prepare(a);   // nfsrow (then as before: the EXTRAS page is none of the others)
     if ((a.gpr[0].w[0] & 0x01FFFFFFu) == kSelect && (a.gpr[1].w[0] & 0x01FFFFFFu) == kPausePage + 4u &&
         (a.gpr[2].w[0] & 0x01FFFFFFu) == kPausePage + 8u && p->pause_update_ && p->ensure_strings()) {
         add_pause_row();
@@ -350,8 +420,17 @@ inline void PcMenu::update(const b3host::CallArgs& a, b3host::CallResult& r) {
         b3host::CallResult cr{};
         b3host::detail::dispatch(kGetMenuConfirm, c, cr);
         if (cr.v0.w[0] & 0xFFu) {
-            if (row == kRowPcSettings) p->open_requested_ = true;
-            else p->quit_requested_ = true;
+            // (GetMenuConfirm keeps the port whose Confirm it took at the input manager's +0xFA0 [C CB3InputManager::
+            // GetMenuConfirm]: in a session, only the copy of that port's player acts)
+            // (its index is the port itself, locked players too: CB3InputManager::GetAvailableControllers puts port i's
+            // mapping at i)
+            const int by = b3host::load<std::int8_t>(kInputManager + 0xFA0u);
+            if (p->local_port_ < 0 || by == p->local_port_) {
+                if (row == kRowPcSettings) p->open_requested_ = true;
+                else p->quit_requested_ = true;
+            } else {
+                p->not_here(row == kRowPcSettings ? "SETTINGS" : "QUIT GAME", by);
+            }
             r.v0 = reg(1);
             return;
         }
@@ -370,13 +449,21 @@ inline void PcMenu::pause_update(const b3host::CallArgs& a, b3host::CallResult& 
         const unsigned sel = b3host::load<std::uint16_t>(kPausePage + 4u);
         const bool photo = p->photo_shown_ && b3host::load<std::uint16_t>(kPausePage + 6u) == p->photo_count_;
         const int page_idx = photo ? PhotoRows::page_index(sel, p->photo_idx_) : int(sel);
+        // tidy160: in a session only the copy of the player who paused acts on PHOTO MODE / SETTINGS (the game's reaction,
+        // the row's Confirm taken, the same on both). The page's input is the pausing player's port's controller mapping
+        // [C func_00341D30: &InputManager +0xD48 + port x 0x12C, port = D_004F6061[the pausing player]]
+        const b3host::gaddr maps = kInputManager + 0xD48u;
+        const int by = input >= maps && (input - maps) % 0x12Cu == 0 && (input - maps) / 0x12Cu < 2 ? int((input - maps) / 0x12Cu) : -1;
+        const bool mine = p->local_port_ < 0 || by < 0 || by == p->local_port_;
         if (page_idx < 0) {   // photorow1: Confirm on PHOTO MODE
-            p->photo_requested_ = true;
+            if (mine) p->photo_requested_ = true;
+            else p->not_here("PHOTO MODE", by);
             return;
         }
         const unsigned idx = unsigned(page_idx);   // the rows after it are the page's, one up
         if (idx < kPauseSlots && b3host::load<std::uint32_t>(kPausePage + 0x44u + 4u * idx) == kPauseSettingsAction) {
-            p->open_requested_ = true;
+            if (mine) p->open_requested_ = true;
+            else p->not_here("pause SETTINGS", by);
             return;
         }
         if (idx != sel) {   // the game's Update reads its tables at the index: the last row's slot

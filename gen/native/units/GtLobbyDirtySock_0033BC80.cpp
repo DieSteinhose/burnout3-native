@@ -92,9 +92,10 @@ using namespace b3gen_GtLobbyDirtySock_0033BC80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0033BC80(b3host::gp<void> self) { return self.cast<b3gen_GtLobbyDirtySock_0033BC80::CGtLobbyPS2DirtySock>()->CheckForPlayerListChange(); }
+std::uint64_t b3direct_0033BC80(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_GtLobbyDirtySock_0033BC80::CGtLobbyPS2DirtySock>()->CheckForPlayerListChange())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_0033BC80[] = {
-    B3_NATIVE_ROW("CheckForPlayerListChange__20CGtLobbyPS2DirtySockFv", 0x0033BC80u, 256u, b3gen_0033BC80, matched),
+    B3_NATIVE_ROW_D("CheckForPlayerListChange__20CGtLobbyPS2DirtySockFv", 0x0033BC80u, 256u, b3gen_0033BC80, matched, b3direct_0033BC80, "P:I"),
 };

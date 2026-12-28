@@ -55,9 +55,10 @@ using namespace b3gen_GtLogitechHeadset_002C2600;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002C2600(b3host::gp<void> self) { return self.cast<b3gen_GtLogitechHeadset_002C2600::CGtLogitechHeadset>()->HaveHeadsetsChanged(); }
+std::uint64_t b3direct_002C2600(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtLogitechHeadset_002C2600::CGtLogitechHeadset>()->HaveHeadsetsChanged())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLogitechHeadset_002C2600[] = {
-    B3_NATIVE_ROW("HaveHeadsetsChanged__18CGtLogitechHeadsetFv", 0x002C2600u, 188u, b3gen_002C2600, matched),
+    B3_NATIVE_ROW_D("HaveHeadsetsChanged__18CGtLogitechHeadsetFv", 0x002C2600u, 188u, b3gen_002C2600, matched, b3direct_002C2600, "G:I"),
 };

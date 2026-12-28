@@ -113,12 +113,12 @@ void CB3RoundedPanel2dObject::_Render(const CGt2dObject::CGt2dObjectSpace & spac
     else
         p[9] = space.mTopLeftPos + space.mSize;
     CGtV2d t3 = p[9] - uv;
-    p[2].Set(space.mTopLeftPos.X(), p[1].Y());
-    p[3].Set(p[1].X(), space.mTopLeftPos.Y() + space.mSize.Y());
-    p[4].Set(p[1].X(), space.mTopLeftPos.Y());
-    p[5].Set(t3.X(), space.mTopLeftPos.Y() + space.mSize.Y());
-    p[6].Set(t3.X(), space.mTopLeftPos.Y());
-    p[7].Set(space.mTopLeftPos.X() + space.mSize.X(), t3.Y());
+    b3host::Seq{p[2], p[1].Y(), space.mTopLeftPos.X()}([&](auto&& b3o0_o, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    b3host::Seq{p[3], space.mTopLeftPos.Y() + space.mSize.Y(), p[1].X()}([&](auto&& b3o1_o, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return b3o1_o.Set(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+    b3host::Seq{p[4], space.mTopLeftPos.Y(), p[1].X()}([&](auto&& b3o2_o, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return b3o2_o.Set(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
+    b3host::Seq{p[5], space.mTopLeftPos.Y() + space.mSize.Y(), t3.X()}([&](auto&& b3o3_o, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return b3o3_o.Set(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
+    b3host::Seq{p[6], space.mTopLeftPos.Y(), t3.X()}([&](auto&& b3o4_o, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return b3o4_o.Set(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
+    b3host::Seq{p[7], t3.Y(), space.mTopLeftPos.X() + space.mSize.X()}([&](auto&& b3o5_o, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return b3o5_o.Set(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
     p[8] = t3;
     CGtV2d * q = p + 10;
     if (data->field_8 & 1) {
@@ -148,12 +148,12 @@ void CB3RoundedPanel2dObject::_Render(const CGt2dObject::CGt2dObjectSpace & spac
     CGtV4d * col = b3host::pcast<CGtV4d>((v + 4));
     if (data->field_8 & 8) {
         if (data->field_8 & 1)
-            v[0].Set(p[2].X() - r1.X(), p[2].Y());
+            b3host::Seq{v[0], p[2].Y(), p[2].X() - r1.X()}([&](auto&& b3o6_o, auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return b3o6_o.Set(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
         else
-            v[0].Set(p[2].X() - r1.X(), p[0].Y() - r1.Y());
-        v[1].Set(v[0].X(), p[3].Y() + r1.Y());
-        v[2].Set(v[0].X() + r2.X(), v[0].Y());
-        v[3].Set(v[0].X() + r2.X(), p[3].Y() + r1.Y());
+            b3host::Seq{v[0], p[0].Y() - r1.Y(), p[2].X() - r1.X()}([&](auto&& b3o7_o, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return b3o7_o.Set(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); });
+        b3host::Seq{v[1], p[3].Y() + r1.Y(), v[0].X()}([&](auto&& b3o8_o, auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return b3o8_o.Set(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); });
+        b3host::Seq{v[2], v[0].Y(), v[0].X() + r2.X()}([&](auto&& b3o9_o, auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return b3o9_o.Set(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1)); });
+        b3host::Seq{v[3], p[3].Y() + r1.Y(), v[0].X() + r2.X()}([&](auto&& b3o10_o, auto&& b3o10_1, auto&& b3o10_0) -> decltype(auto) { return b3o10_o.Set(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1)); });
         col[0] = cB;
         col[1] = cA;
         col[2] = cB;
@@ -161,26 +161,26 @@ void CB3RoundedPanel2dObject::_Render(const CGt2dObject::CGt2dObjectSpace & spac
         Gt2dRenderer::RenderTriStripGouraudUntex(lOffset, 4, v, col);
     }
     if (data->field_8 & 0x10) {
-        v[0].Set(p[7].X() - r1.X(), p[6].Y() - r1.Y());
+        b3host::Seq{v[0], p[6].Y() - r1.Y(), p[7].X() - r1.X()}([&](auto&& b3o11_o, auto&& b3o11_1, auto&& b3o11_0) -> decltype(auto) { return b3o11_o.Set(static_cast<decltype(b3o11_0)&&>(b3o11_0), static_cast<decltype(b3o11_1)&&>(b3o11_1)); });
         if (data->field_8 & 2)
-            v[1].Set(v[0].X(), p[7].Y());
+            b3host::Seq{v[1], p[7].Y(), v[0].X()}([&](auto&& b3o12_o, auto&& b3o12_1, auto&& b3o12_0) -> decltype(auto) { return b3o12_o.Set(static_cast<decltype(b3o12_0)&&>(b3o12_0), static_cast<decltype(b3o12_1)&&>(b3o12_1)); });
         else
-            v[1].Set(v[0].X(), p[9].Y() + r1.Y());
-        v[2].Set(v[0].X() + r2.X(), v[0].Y());
-        v[3].Set(v[0].X() + r2.X(), v[1].Y());
+            b3host::Seq{v[1], p[9].Y() + r1.Y(), v[0].X()}([&](auto&& b3o13_o, auto&& b3o13_1, auto&& b3o13_0) -> decltype(auto) { return b3o13_o.Set(static_cast<decltype(b3o13_0)&&>(b3o13_0), static_cast<decltype(b3o13_1)&&>(b3o13_1)); });
+        b3host::Seq{v[2], v[0].Y(), v[0].X() + r2.X()}([&](auto&& b3o14_o, auto&& b3o14_1, auto&& b3o14_0) -> decltype(auto) { return b3o14_o.Set(static_cast<decltype(b3o14_0)&&>(b3o14_0), static_cast<decltype(b3o14_1)&&>(b3o14_1)); });
+        b3host::Seq{v[3], v[1].Y(), v[0].X() + r2.X()}([&](auto&& b3o15_o, auto&& b3o15_1, auto&& b3o15_0) -> decltype(auto) { return b3o15_o.Set(static_cast<decltype(b3o15_0)&&>(b3o15_0), static_cast<decltype(b3o15_1)&&>(b3o15_1)); });
         col[0] = cA;
         col[1] = cB;
         col[2] = cA;
         col[3] = cB;
         Gt2dRenderer::RenderTriStripGouraudUntex(lOffset, 4, v, col);
     }
-    v[0].Set(p[7].X() + r1.X(), p[6].Y() - r1.Y());
+    b3host::Seq{v[0], p[6].Y() - r1.Y(), p[7].X() + r1.X()}([&](auto&& b3o16_o, auto&& b3o16_1, auto&& b3o16_0) -> decltype(auto) { return b3o16_o.Set(static_cast<decltype(b3o16_0)&&>(b3o16_0), static_cast<decltype(b3o16_1)&&>(b3o16_1)); });
     if (data->field_8 & 1)
-        v[1].Set(p[4].X(), v[0].Y());
+        b3host::Seq{v[1], v[0].Y(), p[4].X()}([&](auto&& b3o17_o, auto&& b3o17_1, auto&& b3o17_0) -> decltype(auto) { return b3o17_o.Set(static_cast<decltype(b3o17_0)&&>(b3o17_0), static_cast<decltype(b3o17_1)&&>(b3o17_1)); });
     else
-        v[1].Set(p[0].X(), v[0].Y());
-    v[2].Set(v[0].X(), v[0].Y() + r2.Y());
-    v[3].Set(v[1].X(), v[0].Y() + r2.Y());
+        b3host::Seq{v[1], v[0].Y(), p[0].X()}([&](auto&& b3o18_o, auto&& b3o18_1, auto&& b3o18_0) -> decltype(auto) { return b3o18_o.Set(static_cast<decltype(b3o18_0)&&>(b3o18_0), static_cast<decltype(b3o18_1)&&>(b3o18_1)); });
+    b3host::Seq{v[2], v[0].Y() + r2.Y(), v[0].X()}([&](auto&& b3o19_o, auto&& b3o19_1, auto&& b3o19_0) -> decltype(auto) { return b3o19_o.Set(static_cast<decltype(b3o19_0)&&>(b3o19_0), static_cast<decltype(b3o19_1)&&>(b3o19_1)); });
+    b3host::Seq{v[3], v[0].Y() + r2.Y(), v[1].X()}([&](auto&& b3o20_o, auto&& b3o20_1, auto&& b3o20_0) -> decltype(auto) { return b3o20_o.Set(static_cast<decltype(b3o20_0)&&>(b3o20_0), static_cast<decltype(b3o20_1)&&>(b3o20_1)); });
     if (data->field_8 & 0x20) {
         col[0] = cA;
         col[1] = cM;
@@ -199,12 +199,12 @@ void CB3RoundedPanel2dObject::_Render(const CGt2dObject::CGt2dObjectSpace & spac
     }
     Gt2dRenderer::RenderTriStripGouraudUntex(lOffset, 4, v, col);
     if (data->field_8 & 2)
-        v[0].Set(p[5].X(), p[5].Y() - r1.Y());
+        b3host::Seq{v[0], p[5].Y() - r1.Y(), p[5].X()}([&](auto&& b3o21_o, auto&& b3o21_1, auto&& b3o21_0) -> decltype(auto) { return b3o21_o.Set(static_cast<decltype(b3o21_0)&&>(b3o21_0), static_cast<decltype(b3o21_1)&&>(b3o21_1)); });
     else
-        v[0].Set(p[9].X() + r1.X(), p[9].Y() - r1.Y());
-    v[1].Set(p[2].X() - r1.X(), v[0].Y());
-    v[2].Set(v[0].X(), v[0].Y() + r2.Y());
-    v[3].Set(v[1].X(), v[0].Y() + r2.Y());
+        b3host::Seq{v[0], p[9].Y() - r1.Y(), p[9].X() + r1.X()}([&](auto&& b3o22_o, auto&& b3o22_1, auto&& b3o22_0) -> decltype(auto) { return b3o22_o.Set(static_cast<decltype(b3o22_0)&&>(b3o22_0), static_cast<decltype(b3o22_1)&&>(b3o22_1)); });
+    b3host::Seq{v[1], v[0].Y(), p[2].X() - r1.X()}([&](auto&& b3o23_o, auto&& b3o23_1, auto&& b3o23_0) -> decltype(auto) { return b3o23_o.Set(static_cast<decltype(b3o23_0)&&>(b3o23_0), static_cast<decltype(b3o23_1)&&>(b3o23_1)); });
+    b3host::Seq{v[2], v[0].Y() + r2.Y(), v[0].X()}([&](auto&& b3o24_o, auto&& b3o24_1, auto&& b3o24_0) -> decltype(auto) { return b3o24_o.Set(static_cast<decltype(b3o24_0)&&>(b3o24_0), static_cast<decltype(b3o24_1)&&>(b3o24_1)); });
+    b3host::Seq{v[3], v[0].Y() + r2.Y(), v[1].X()}([&](auto&& b3o25_o, auto&& b3o25_1, auto&& b3o25_0) -> decltype(auto) { return b3o25_o.Set(static_cast<decltype(b3o25_0)&&>(b3o25_0), static_cast<decltype(b3o25_1)&&>(b3o25_1)); });
     if (data->field_8 & 0x20) {
         col[0] = cB;
         col[1] = cM;
@@ -230,19 +230,20 @@ using namespace b3gen__Render__23CB3RoundedPanel2dObjectFRCQ211CGt2dObject16CGt2
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A2850(b3host::gp<void> a0, b3host::gp<void> a1) { CB3RoundedPanel2dObject::_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 static const bool b3reg_0_003A2850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGt2dObject::CGt2dObjectSpace &, const void *) -> decltype(CB3RoundedPanel2dObject::_Render(std::declval<const CGt2dObject::CGt2dObjectSpace &>(), std::declval<const void *>()))>(&CB3RoundedPanel2dObject::_Render)), 0x003A2850u);   // native2: callback address
+void b3direct_003A2850(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; CB3RoundedPanel2dObject::_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00219C90u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__12Gt2dRendererFP10CGtTexture
+inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(p0)), 0x00219C90u>::call(p0); }   // SetTexture__12Gt2dRendererFP10CGtTexture
 static const bool b3reg_1_00219C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtTexture*) -> decltype(Gt2dRenderer::SetTexture(std::declval<CGtTexture*>()))>(&Gt2dRenderer::SetTexture)), 0x00219C90u);   // native2: callback address
-inline auto Gt2dRenderer::RenderSpritesTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderSpritesTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderSpritesTex(p0, p1, p2, p3, p4))>(0x00219830u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderSpritesTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderSpritesTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderSpritesTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderSpritesTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00219830u>::call(p0, p1, p2, p3, p4); }   // RenderSpritesTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
 static const bool b3reg_3_00219830 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderSpritesTex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderSpritesTex)), 0x00219830u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripGouraudUntex(GtMathPs2::CGtV2d const& p0, int p1, GtMathPs2::CGtV2d const* p2, GtMathPs2::CGtV4d const* p3) -> decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3)) { return b3host::call_guest<decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3))>(0x00217FC0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV4d
+inline auto Gt2dRenderer::RenderTriStripGouraudUntex(GtMathPs2::CGtV2d const& p0, int p1, GtMathPs2::CGtV2d const* p2, GtMathPs2::CGtV4d const* p3) -> decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(RenderTriStripGouraudUntex(p0, p1, p2, p3))(decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00217FC0u>::call(p0, p1, p2, p3); }   // RenderTriStripGouraudUntex__12Gt2dRendererFRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV4d
 static const bool b3reg_5_00217FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV4d const*) -> decltype(Gt2dRenderer::RenderTriStripGouraudUntex(std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV4d const*>()))>(&Gt2dRenderer::RenderTriStripGouraudUntex)), 0x00217FC0u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__Render__23CB3RoundedPanel2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv[] = {
-    B3_NATIVE_ROW("_Render__23CB3RoundedPanel2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x003A2850u, 2360u, b3gen_003A2850, nonmatching),
+    B3_NATIVE_ROW_D("_Render__23CB3RoundedPanel2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x003A2850u, 2360u, b3gen_003A2850, nonmatching, b3direct_003A2850, "PG:V"),
 };

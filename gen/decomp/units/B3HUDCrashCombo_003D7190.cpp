@@ -151,3 +151,4 @@ using namespace b3gen_B3HUDCrashCombo_003D7190;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003D7190(b3host::gp<void> self, int a0, int a1, int a2) { return self.cast<b3gen_B3HUDCrashCombo_003D7190::CB3HUDCrashCombo>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2); }
+std::uint64_t b3direct_003D7190(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3HUDCrashCombo_003D7190::CB3HUDCrashCombo>()->Prepare(a0, static_cast<EHUDAlign>(a1), a2))); }

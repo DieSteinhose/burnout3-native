@@ -544,60 +544,78 @@ using namespace b3gen_sce_libdbc;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00215F18() { return sceDbcGetModVersion(); }
 static const bool b3reg_0_00215F18 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceDbcGetModVersion())>(&sceDbcGetModVersion)), 0x00215F18u);   // native2: callback address
+std::uint64_t b3direct_00215F18() { return b3host::detail::image_of<int>(static_cast<int>(sceDbcGetModVersion())); }
 int b3gen_00215F70() { return sceDbcInit(); }
 static const bool b3reg_0_00215F70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceDbcInit())>(&sceDbcInit)), 0x00215F70u);   // native2: callback address
+std::uint64_t b3direct_00215F70() { return b3host::detail::image_of<int>(static_cast<int>(sceDbcInit())); }
 int b3gen_002161B0() { return sceDbcEnd(); }
 static const bool b3reg_0_002161B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceDbcEnd())>(&sceDbcEnd)), 0x002161B0u);   // native2: callback address
+std::uint64_t b3direct_002161B0() { return b3host::detail::image_of<int>(static_cast<int>(sceDbcEnd())); }
 int b3gen_002161F8(b3host::gp<void> a0) { return sceDbcSetWorkAddr(a0.cast<void>()); }
 static const bool b3reg_0_002161F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(sceDbcSetWorkAddr(std::declval<void *>()))>(&sceDbcSetWorkAddr)), 0x002161F8u);   // native2: callback address
+std::uint64_t b3direct_002161F8(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(sceDbcSetWorkAddr(a0.cast<void>()))); }
 int b3gen_00216268(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return sceDbcCreateSocket(a0.cast<unsigned int>(), a1.cast<void>(), a2.cast<void>()); }
 static const bool b3reg_0_00216268 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int *, void *, void *) -> decltype(sceDbcCreateSocket(std::declval<unsigned int *>(), std::declval<void *>(), std::declval<void *>()))>(&sceDbcCreateSocket)), 0x00216268u);   // native2: callback address
+std::uint64_t b3direct_00216268(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(sceDbcCreateSocket(a0.cast<unsigned int>(), a1.cast<void>(), a2.cast<void>()))); }
 int b3gen_00216340(int a0) { return sceDbcDeleteSocket(a0); }
 static const bool b3reg_0_00216340 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceDbcDeleteSocket(std::declval<int>()))>(&sceDbcDeleteSocket)), 0x00216340u);   // native2: callback address
+std::uint64_t b3direct_00216340(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceDbcDeleteSocket(a0))); }
 int b3gen_002163C8(int a0) { return sceDbcGetDepNumber(a0); }
 static const bool b3reg_0_002163C8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceDbcGetDepNumber(std::declval<int>()))>(&sceDbcGetDepNumber)), 0x002163C8u);   // native2: callback address
+std::uint64_t b3direct_002163C8(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceDbcGetDepNumber(a0))); }
 int b3gen_00216510(int a0) { return sceDbcGetConnection(a0); }
 static const bool b3reg_0_00216510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceDbcGetConnection(std::declval<int>()))>(&sceDbcGetConnection)), 0x00216510u);   // native2: callback address
+std::uint64_t b3direct_00216510(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceDbcGetConnection(a0))); }
 int b3gen_00216608(int a0) { return sceDbcInitSocket(a0); }
 static const bool b3reg_0_00216608 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceDbcInitSocket(std::declval<int>()))>(&sceDbcInitSocket)), 0x00216608u);   // native2: callback address
+std::uint64_t b3direct_00216608(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceDbcInitSocket(a0))); }
 int b3gen_00216678(int a0) { return sceDbcResetSocket(a0); }
 static const bool b3reg_0_00216678 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceDbcResetSocket(std::declval<int>()))>(&sceDbcResetSocket)), 0x00216678u);   // native2: callback address
+std::uint64_t b3direct_00216678(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceDbcResetSocket(a0))); }
 int b3gen_002166E8(int a0) { return sceDbcGetDeviceStatus(a0); }
 static const bool b3reg_0_002166E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceDbcGetDeviceStatus(std::declval<int>()))>(&sceDbcGetDeviceStatus)), 0x002166E8u);   // native2: callback address
+std::uint64_t b3direct_002166E8(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceDbcGetDeviceStatus(a0))); }
 int b3gen_00216758(b3host::gp<void> a0) { return sceDbcSearchPortSpecific(a0.cast<unsigned int>()); }
 static const bool b3reg_0_00216758 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int *) -> decltype(sceDbcSearchPortSpecific(std::declval<unsigned int *>()))>(&sceDbcSearchPortSpecific)), 0x00216758u);   // native2: callback address
+std::uint64_t b3direct_00216758(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(sceDbcSearchPortSpecific(a0.cast<unsigned int>()))); }
 int b3gen_002167E0(int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5) { return sceDbcSRData(a0, a1, a2.cast<int>(), a3.cast<unsigned char>(), a4.cast<int>(), a5.cast<unsigned char>()); }
 static const bool b3reg_0_002167E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int, int *, unsigned char *, int *, unsigned char *) -> decltype(sceDbcSRData(std::declval<int>(), std::declval<unsigned int>(), std::declval<int *>(), std::declval<unsigned char *>(), std::declval<int *>(), std::declval<unsigned char *>()))>(&sceDbcSRData)), 0x002167E0u);   // native2: callback address
+std::uint64_t b3direct_002167E0(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; return b3host::detail::image_of<int>(static_cast<int>(sceDbcSRData(a0, a1, a2.cast<int>(), a3.cast<unsigned char>(), a4.cast<int>(), a5.cast<unsigned char>()))); }
 int b3gen_00216928(int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3) { return sceDbcSendData(a0, a1, a2.cast<int>(), a3.cast<unsigned char>()); }
 static const bool b3reg_0_00216928 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int, int *, unsigned char *) -> decltype(sceDbcSendData(std::declval<int>(), std::declval<unsigned int>(), std::declval<int *>(), std::declval<unsigned char *>()))>(&sceDbcSendData)), 0x00216928u);   // native2: callback address
+std::uint64_t b3direct_00216928(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(sceDbcSendData(a0, a1, a2.cast<int>(), a3.cast<unsigned char>()))); }
 int b3gen_00216A58(int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3) { return sceDbcSendData2(a0, a1, a2.cast<int>(), a3.cast<unsigned char>()); }
 static const bool b3reg_0_00216A58 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int, int *, unsigned char *) -> decltype(sceDbcSendData2(std::declval<int>(), std::declval<unsigned int>(), std::declval<int *>(), std::declval<unsigned char *>()))>(&sceDbcSendData2)), 0x00216A58u);   // native2: callback address
+std::uint64_t b3direct_00216A58(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(sceDbcSendData2(a0, a1, a2.cast<int>(), a3.cast<unsigned char>()))); }
 int b3gen_00216BB8(int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3, unsigned int a4) { return sceDbcSendData3(a0, a1, a2.cast<int>(), a3.cast<unsigned char>(), a4); }
 static const bool b3reg_0_00216BB8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int, int *, unsigned char *, unsigned int) -> decltype(sceDbcSendData3(std::declval<int>(), std::declval<unsigned int>(), std::declval<int *>(), std::declval<unsigned char *>(), std::declval<unsigned int>()))>(&sceDbcSendData3)), 0x00216BB8u);   // native2: callback address
+std::uint64_t b3direct_00216BB8(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(sceDbcSendData3(a0, a1, a2.cast<int>(), a3.cast<unsigned char>(), a4))); }
 int b3gen_00216D20(int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3) { return sceDbcReceiveData(a0, a1, a2.cast<int>(), a3.cast<unsigned char>()); }
 static const bool b3reg_0_00216D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int, int *, unsigned char *) -> decltype(sceDbcReceiveData(std::declval<int>(), std::declval<unsigned int>(), std::declval<int *>(), std::declval<unsigned char *>()))>(&sceDbcReceiveData)), 0x00216D20u);   // native2: callback address
+std::uint64_t b3direct_00216D20(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(sceDbcReceiveData(a0, a1, a2.cast<int>(), a3.cast<unsigned char>()))); }
 void b3gen_00216E10(b3host::gp<void> a0, unsigned int a1) { DPRINT(a0.cast<const char>(), a1); }
 static const bool b3reg_0_00216E10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *, unsigned int) -> decltype(DPRINT(std::declval<const char *>(), std::declval<unsigned int>()))>(&DPRINT)), 0x00216E10u);   // native2: callback address
+void b3direct_00216E10(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); DPRINT(a0.cast<const char>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libdbc[] = {
-    B3_NATIVE_ROW("sceDbcGetModVersion", 0x00215F18u, 84u, b3gen_00215F18, sce),
-    B3_NATIVE_ROW("sceDbcInit", 0x00215F70u, 572u, b3gen_00215F70, sce),
-    B3_NATIVE_ROW("sceDbcEnd", 0x002161B0u, 72u, b3gen_002161B0, sce),
-    B3_NATIVE_ROW("sceDbcSetWorkAddr", 0x002161F8u, 108u, b3gen_002161F8, sce),
-    B3_NATIVE_ROW("sceDbcCreateSocket", 0x00216268u, 216u, b3gen_00216268, sce),
-    B3_NATIVE_ROW("sceDbcDeleteSocket", 0x00216340u, 136u, b3gen_00216340, sce),
-    B3_NATIVE_ROW("sceDbcGetDepNumber", 0x002163C8u, 328u, b3gen_002163C8, sce),
-    B3_NATIVE_ROW("sceDbcGetConnection", 0x00216510u, 244u, b3gen_00216510, sce),
-    B3_NATIVE_ROW("sceDbcInitSocket", 0x00216608u, 112u, b3gen_00216608, sce),
-    B3_NATIVE_ROW("sceDbcResetSocket", 0x00216678u, 112u, b3gen_00216678, sce),
-    B3_NATIVE_ROW("sceDbcGetDeviceStatus", 0x002166E8u, 112u, b3gen_002166E8, sce),
-    B3_NATIVE_ROW("sceDbcSearchPortSpecific", 0x00216758u, 136u, b3gen_00216758, sce),
-    B3_NATIVE_ROW("sceDbcSRData", 0x002167E0u, 328u, b3gen_002167E0, sce),
-    B3_NATIVE_ROW("sceDbcSendData", 0x00216928u, 300u, b3gen_00216928, sce),
-    B3_NATIVE_ROW("sceDbcSendData2", 0x00216A58u, 348u, b3gen_00216A58, sce),
-    B3_NATIVE_ROW("sceDbcSendData3", 0x00216BB8u, 356u, b3gen_00216BB8, sce),
-    B3_NATIVE_ROW("sceDbcReceiveData", 0x00216D20u, 236u, b3gen_00216D20, sce),
-    B3_NATIVE_ROW("DPRINT", 0x00216E10u, 40u, b3gen_00216E10, sce),
+    B3_NATIVE_ROW_D("sceDbcGetModVersion", 0x00215F18u, 84u, b3gen_00215F18, sce, b3direct_00215F18, ":I"),
+    B3_NATIVE_ROW_D("sceDbcInit", 0x00215F70u, 572u, b3gen_00215F70, sce, b3direct_00215F70, ":I"),
+    B3_NATIVE_ROW_D("sceDbcEnd", 0x002161B0u, 72u, b3gen_002161B0, sce, b3direct_002161B0, ":I"),
+    B3_NATIVE_ROW_D("sceDbcSetWorkAddr", 0x002161F8u, 108u, b3gen_002161F8, sce, b3direct_002161F8, "G:I"),
+    B3_NATIVE_ROW_D("sceDbcCreateSocket", 0x00216268u, 216u, b3gen_00216268, sce, b3direct_00216268, "GGG:I"),
+    B3_NATIVE_ROW_D("sceDbcDeleteSocket", 0x00216340u, 136u, b3gen_00216340, sce, b3direct_00216340, "I:I"),
+    B3_NATIVE_ROW_D("sceDbcGetDepNumber", 0x002163C8u, 328u, b3gen_002163C8, sce, b3direct_002163C8, "I:I"),
+    B3_NATIVE_ROW_D("sceDbcGetConnection", 0x00216510u, 244u, b3gen_00216510, sce, b3direct_00216510, "I:I"),
+    B3_NATIVE_ROW_D("sceDbcInitSocket", 0x00216608u, 112u, b3gen_00216608, sce, b3direct_00216608, "I:I"),
+    B3_NATIVE_ROW_D("sceDbcResetSocket", 0x00216678u, 112u, b3gen_00216678, sce, b3direct_00216678, "I:I"),
+    B3_NATIVE_ROW_D("sceDbcGetDeviceStatus", 0x002166E8u, 112u, b3gen_002166E8, sce, b3direct_002166E8, "I:I"),
+    B3_NATIVE_ROW_D("sceDbcSearchPortSpecific", 0x00216758u, 136u, b3gen_00216758, sce, b3direct_00216758, "P:I"),
+    B3_NATIVE_ROW_D("sceDbcSRData", 0x002167E0u, 328u, b3gen_002167E0, sce, b3direct_002167E0, "IIPPPP:I"),
+    B3_NATIVE_ROW_D("sceDbcSendData", 0x00216928u, 300u, b3gen_00216928, sce, b3direct_00216928, "IIPP:I"),
+    B3_NATIVE_ROW_D("sceDbcSendData2", 0x00216A58u, 348u, b3gen_00216A58, sce, b3direct_00216A58, "IIPP:I"),
+    B3_NATIVE_ROW_D("sceDbcSendData3", 0x00216BB8u, 356u, b3gen_00216BB8, sce, b3direct_00216BB8, "IIPPI:I"),
+    B3_NATIVE_ROW_D("sceDbcReceiveData", 0x00216D20u, 236u, b3gen_00216D20, sce, b3direct_00216D20, "IIPP:I"),
+    B3_NATIVE_ROW_D("DPRINT", 0x00216E10u, 40u, b3gen_00216E10, sce, b3direct_00216E10, "PI:V"),
 };

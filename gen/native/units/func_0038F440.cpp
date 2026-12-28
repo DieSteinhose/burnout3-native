@@ -142,15 +142,16 @@ using namespace b3gen_func_0038F440;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0038F440(b3host::gp<void> a0, b3host::gp<void> a1) { OnPreCrashReset__26CB3OnlineRoadRageRaceLogicFP17CB3RaceCarPhysics(a0.cast<UnkStruct_0038F440>(), a1.cast<UnkStruct_0038F440_a1>()); }
 static const bool b3reg_0_0038F440 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0038F440 *, UnkStruct_0038F440_a1 *) -> decltype(OnPreCrashReset__26CB3OnlineRoadRageRaceLogicFP17CB3RaceCarPhysics(std::declval<UnkStruct_0038F440 *>(), std::declval<UnkStruct_0038F440_a1 *>()))>(&OnPreCrashReset__26CB3OnlineRoadRageRaceLogicFP17CB3RaceCarPhysics)), 0x0038F440u);   // native2: callback address
+void b3direct_0038F440(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; OnPreCrashReset__26CB3OnlineRoadRageRaceLogicFP17CB3RaceCarPhysics(a0.cast<UnkStruct_0038F440>(), a1.cast<UnkStruct_0038F440_a1>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0038F440::UnkStruct_0038F440::vfunc_7C(b3gen_func_0038F440::UnkStruct_0038F440_4* p0) -> decltype(vfunc_7C(p0)) { return b3host::vcall_this<decltype(vfunc_7C(p0))>(this, offsetof(b3gen_func_0038F440::UnkStruct_0038F440, b3_vptr), 0x7Cu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x7C
-inline auto b3gen_func_0038F440::UnkStruct_0038F440::vfunc_108(b3gen_func_0038F440::UnkStruct_0038F440_1* p0, int p1, int p2) -> decltype(vfunc_108(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_108(p0, p1, p2))>(this, offsetof(b3gen_func_0038F440::UnkStruct_0038F440, b3_vptr), 0x108u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0x108
+inline auto b3gen_func_0038F440::UnkStruct_0038F440::vfunc_7C(b3gen_func_0038F440::UnkStruct_0038F440_4* p0) -> decltype(vfunc_7C(p0)) { return b3host::vcall_direct<decltype(vfunc_7C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_0038F440::UnkStruct_0038F440, b3_vptr), 0x7Cu, p0); }   // T13 virtual, slot 0x7C
+inline auto b3gen_func_0038F440::UnkStruct_0038F440::vfunc_108(b3gen_func_0038F440::UnkStruct_0038F440_1* p0, int p1, int p2) -> decltype(vfunc_108(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_108(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(b3gen_func_0038F440::UnkStruct_0038F440, b3_vptr), 0x108u, p0, p1, p2); }   // T13 virtual, slot 0x108
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0038F440[] = {
-    B3_NATIVE_ROW("OnPreCrashReset__26CB3OnlineRoadRageRaceLogicFP17CB3RaceCarPhysics", 0x0038F440u, 200u, b3gen_0038F440, matched),
+    B3_NATIVE_ROW_D("OnPreCrashReset__26CB3OnlineRoadRageRaceLogicFP17CB3RaceCarPhysics", 0x0038F440u, 200u, b3gen_0038F440, matched, b3direct_0038F440, "PP:V"),
 };

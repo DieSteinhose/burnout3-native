@@ -148,12 +148,14 @@ using namespace b3gen_rwa_rwalistener;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00298070() { return b3host::gp<void>(RwaListenerInterfaceRegister()); }
 static const bool b3reg_0_00298070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaListenerInterfaceRegister())>(&RwaListenerInterfaceRegister)), 0x00298070u);   // native2: callback address
+const void* b3direct_00298070() { return b3host::hptr(RwaListenerInterfaceRegister()); }
 void b3gen_00298420(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3, unsigned int a4) { _rwaListenerCalculateVoiceAttributes(a0.cast<RwaListener>(), a1.cast<UnkStruct_002AE520_in>(), a2.cast<UnkStruct_002AE520_out>(), a3, a4); }
 static const bool b3reg_0_00298420 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaListener *, UnkStruct_002AE520_in *, UnkStruct_002AE520_out *, RwUInt32, RwUInt32) -> decltype(_rwaListenerCalculateVoiceAttributes(std::declval<RwaListener *>(), std::declval<UnkStruct_002AE520_in *>(), std::declval<UnkStruct_002AE520_out *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_rwaListenerCalculateVoiceAttributes)), 0x00298420u);   // native2: callback address
+void b3direct_00298420(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); _rwaListenerCalculateVoiceAttributes(a0.cast<RwaListener>(), a1.cast<UnkStruct_002AE520_in>(), a2.cast<UnkStruct_002AE520_out>(), a3, a4); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwalistener[] = {
-    B3_NATIVE_ROW("RwaListenerInterfaceRegister", 0x00298070u, 112u, b3gen_00298070, rwa),
-    B3_NATIVE_ROW("_rwaListenerCalculateVoiceAttributes", 0x00298420u, 1208u, b3gen_00298420, rwa),
+    B3_NATIVE_ROW_D("RwaListenerInterfaceRegister", 0x00298070u, 112u, b3gen_00298070, rwa, b3direct_00298070, ":P"),
+    B3_NATIVE_ROW_D("_rwaListenerCalculateVoiceAttributes", 0x00298420u, 1208u, b3gen_00298420, rwa, b3direct_00298420, "GPPII:V"),
 };

@@ -386,35 +386,42 @@ using namespace b3gen_B3NetworkManager;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0026CBE0(b3host::gp<void> a0, b3host::gp<void> a1) { return func_0026CBE0(a0.cast<UnkStruct_0026CBE0>(), a1.cast<UnkStruct_0026CBE0_a1>()); }
 static const bool b3reg_0_0026CBE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0026CBE0 *, UnkStruct_0026CBE0_a1 *) -> decltype(func_0026CBE0(std::declval<UnkStruct_0026CBE0 *>(), std::declval<UnkStruct_0026CBE0_a1 *>()))>(&func_0026CBE0)), 0x0026CBE0u);   // native2: callback address
+std::uint64_t b3direct_0026CBE0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0026CBE0(a0.cast<UnkStruct_0026CBE0>(), a1.cast<UnkStruct_0026CBE0_a1>()))); }
 void b3gen_0026D260(b3host::gp<void> a0) { func_0026D260(a0.cast<UnkStruct_0026D260>()); }
 static const bool b3reg_0_0026D260 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0026D260 *) -> decltype(func_0026D260(std::declval<UnkStruct_0026D260 *>()))>(&func_0026D260)), 0x0026D260u);   // native2: callback address
+void b3direct_0026D260(const void* a0_d) { b3host::hp a0{a0_d}; func_0026D260(a0.cast<UnkStruct_0026D260>()); }
 void b3gen_0026EC50(b3host::gp<void> a0, int a1, b3host::gp<void> a2) { RaceReadyMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv(a0.cast<UnkStruct_0026EC50>(), a1, a2.cast<UnkStruct_0026EC50_a2>()); }
 static const bool b3reg_0_0026EC50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0026EC50 *, int, UnkStruct_0026EC50_a2 *) -> decltype(RaceReadyMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv(std::declval<UnkStruct_0026EC50 *>(), std::declval<int>(), std::declval<UnkStruct_0026EC50_a2 *>()))>(&RaceReadyMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv)), 0x0026EC50u);   // native2: callback address
+void b3direct_0026EC50(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; RaceReadyMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv(a0.cast<UnkStruct_0026EC50>(), a1, a2.cast<UnkStruct_0026EC50_a2>()); }
 void b3gen_0026ECC0(b3host::gp<void> a0) { RestNATStatusData__17CB3NetworkManagerFv(a0.cast<UnkStruct_0026ECC0>()); }
 static const bool b3reg_0_0026ECC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0026ECC0 *) -> decltype(RestNATStatusData__17CB3NetworkManagerFv(std::declval<UnkStruct_0026ECC0 *>()))>(&RestNATStatusData__17CB3NetworkManagerFv)), 0x0026ECC0u);   // native2: callback address
+void b3direct_0026ECC0(const void* a0_d) { b3host::hp a0{a0_d}; RestNATStatusData__17CB3NetworkManagerFv(a0.cast<UnkStruct_0026ECC0>()); }
 void b3gen_002709D0(b3host::gp<void> a0) { func_002709D0(a0.cast<UnkStruct_002709D0>()); }
 static const bool b3reg_0_002709D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002709D0 *) -> decltype(func_002709D0(std::declval<UnkStruct_002709D0 *>()))>(&func_002709D0)), 0x002709D0u);   // native2: callback address
+void b3direct_002709D0(const void* a0_d) { b3host::hp a0{a0_d}; func_002709D0(a0.cast<UnkStruct_002709D0>()); }
 int b3gen_00270AC0(b3host::gp<void> a0) { return func_00270AC0(a0.cast<UnkStruct_00270AC0>()); }
 static const bool b3reg_0_00270AC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00270AC0 *) -> decltype(func_00270AC0(std::declval<UnkStruct_00270AC0 *>()))>(&func_00270AC0)), 0x00270AC0u);   // native2: callback address
+std::uint64_t b3direct_00270AC0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00270AC0(a0.cast<UnkStruct_00270AC0>()))); }
 void b3gen_00270C90(b3host::gp<void> a0) { func_00270C90(a0.cast<UnkStruct_00270C90>()); }
 static const bool b3reg_0_00270C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00270C90 *) -> decltype(func_00270C90(std::declval<UnkStruct_00270C90 *>()))>(&func_00270C90)), 0x00270C90u);   // native2: callback address
+void b3direct_00270C90(const void* a0_d) { b3host::hp a0{a0_d}; func_00270C90(a0.cast<UnkStruct_00270C90>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3NetworkManager::UnkStruct_002709D0_1::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_this<decltype(vfunc_AC())>(this, offsetof(b3gen_B3NetworkManager::UnkStruct_002709D0_1, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
-inline auto b3gen_B3NetworkManager::UnkStruct_002709D0_1::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_this<decltype(vfunc_D8())>(this, offsetof(b3gen_B3NetworkManager::UnkStruct_002709D0_1, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
-inline auto b3gen_B3NetworkManager::UnkStruct_00270AC0_1::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_this<decltype(vfunc_AC())>(this, offsetof(b3gen_B3NetworkManager::UnkStruct_00270AC0_1, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
-inline auto b3gen_B3NetworkManager::UnkStruct_00270AC0_1::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_this<decltype(vfunc_D8())>(this, offsetof(b3gen_B3NetworkManager::UnkStruct_00270AC0_1, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
+inline auto b3gen_B3NetworkManager::UnkStruct_002709D0_1::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_direct<decltype(vfunc_AC()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3NetworkManager::UnkStruct_002709D0_1, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
+inline auto b3gen_B3NetworkManager::UnkStruct_002709D0_1::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_direct<decltype(vfunc_D8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3NetworkManager::UnkStruct_002709D0_1, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
+inline auto b3gen_B3NetworkManager::UnkStruct_00270AC0_1::vfunc_AC() -> decltype(vfunc_AC()) { return b3host::vcall_direct<decltype(vfunc_AC()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3NetworkManager::UnkStruct_00270AC0_1, b3_vptr), 0xACu); }   // T13 virtual, slot 0xAC
+inline auto b3gen_B3NetworkManager::UnkStruct_00270AC0_1::vfunc_D8() -> decltype(vfunc_D8()) { return b3host::vcall_direct<decltype(vfunc_D8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3NetworkManager::UnkStruct_00270AC0_1, b3_vptr), 0xD8u); }   // T13 virtual, slot 0xD8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager[] = {
-    B3_NATIVE_ROW("func_0026CBE0", 0x0026CBE0u, 140u, b3gen_0026CBE0, matched),
-    B3_NATIVE_ROW("func_0026D260", 0x0026D260u, 52u, b3gen_0026D260, matched),
-    B3_NATIVE_ROW("RaceReadyMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv", 0x0026EC50u, 100u, b3gen_0026EC50, matched),
-    B3_NATIVE_ROW("RestNATStatusData__17CB3NetworkManagerFv", 0x0026ECC0u, 132u, b3gen_0026ECC0, matched),
-    B3_NATIVE_ROW("func_002709D0", 0x002709D0u, 240u, b3gen_002709D0, matched),
-    B3_NATIVE_ROW("func_00270AC0", 0x00270AC0u, 456u, b3gen_00270AC0, matched),
-    B3_NATIVE_ROW("func_00270C90", 0x00270C90u, 104u, b3gen_00270C90, matched),
+    B3_NATIVE_ROW_D("func_0026CBE0", 0x0026CBE0u, 140u, b3gen_0026CBE0, matched, b3direct_0026CBE0, "PP:I"),
+    B3_NATIVE_ROW_D("func_0026D260", 0x0026D260u, 52u, b3gen_0026D260, matched, b3direct_0026D260, "P:V"),
+    B3_NATIVE_ROW_D("RaceReadyMessageArrivedCallback__17CB3NetworkManagerFP17CGtNetworkMessageiPv", 0x0026EC50u, 100u, b3gen_0026EC50, matched, b3direct_0026EC50, "PIP:V"),
+    B3_NATIVE_ROW_D("RestNATStatusData__17CB3NetworkManagerFv", 0x0026ECC0u, 132u, b3gen_0026ECC0, matched, b3direct_0026ECC0, "P:V"),
+    B3_NATIVE_ROW_D("func_002709D0", 0x002709D0u, 240u, b3gen_002709D0, matched, b3direct_002709D0, "G:V"),
+    B3_NATIVE_ROW_D("func_00270AC0", 0x00270AC0u, 456u, b3gen_00270AC0, matched, b3direct_00270AC0, "P:I"),
+    B3_NATIVE_ROW_D("func_00270C90", 0x00270C90u, 104u, b3gen_00270C90, matched, b3direct_00270C90, "G:V"),
 };

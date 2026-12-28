@@ -97,22 +97,21 @@ bool CB3TrafficAxle::IntersectLineSegment()
     p3 = &field_28[field_20[3]];
     p0 = &field_28[field_20[0]];
     p1 = &field_28[field_20[1]];
-    line.field_0 = IntersectLineSegment_inl1(field_0.Position(), field_10 * 10.0f);
-    line.field_10 = IntersectLineSegment_inl1(field_0.Position(), field_10 * -10.0f);
+    line.field_0 = b3host::Seq{field_10 * 10.0f, field_0.Position()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return IntersectLineSegment_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    line.field_10 = b3host::Seq{field_10 * -10.0f, field_0.Position()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return IntersectLineSegment_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     bool hit = IntersectLineTriangle__14GtIntersectionFRC7CGtLineQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPfPfPf(&line, p0, p1, p2, &t, &u, &v);
     if (!hit) {
         hit = IntersectLineTriangle__14GtIntersectionFRC7CGtLineQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPfPfPf(&line, p2, p1, p3, &t, &u, &v);
     }
     if (hit) {
         ps2f s = 10.0f + 2.0f * (-10.0f * t);
-        n = CrossProduct(IntersectLineSegment_inl1(IntersectLineSegment_inl5(*p2, *p0), IntersectLineSegment_inl5(*p3, *p1)),
-                         IntersectLineSegment_inl1(IntersectLineSegment_inl5(*p0, *p1), IntersectLineSegment_inl5(*p2, *p3)));
+        n = b3host::Seq{b3host::Seq{IntersectLineSegment_inl5(*p2, *p3), IntersectLineSegment_inl5(*p0, *p1)}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return IntersectLineSegment_inl1(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }), b3host::Seq{IntersectLineSegment_inl5(*p3, *p1), IntersectLineSegment_inl5(*p2, *p0)}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return IntersectLineSegment_inl1(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); })}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CrossProduct(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
         ps2f len = IntersectLineSegment_inl4(n);
         if (len == 0.0f) {
             n.Set(0.0f, 1.0f, 0.0f);
         }
         CGtV3d p = field_0.Position();
-        p.SetY(p.Y() + IntersectLineSegment_inl3(field_10.Y(), IntersectLineSegment_inl2(field_0.Radius(), s)));
+        p.SetY(p.Y() + b3host::Seq{IntersectLineSegment_inl2(field_0.Radius(), s), field_10.Y()}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return IntersectLineSegment_inl3(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); }));
         field_0.SetPosition(p);
         field_10 = n;
     }
@@ -124,9 +123,10 @@ using namespace b3gen_IntersectLineSegment__14CB3TrafficAxleFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0015F410(b3host::gp<void> self) { return self.cast<b3gen_IntersectLineSegment__14CB3TrafficAxleFv::CB3TrafficAxle>()->IntersectLineSegment(); }
+std::uint64_t b3direct_0015F410(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_IntersectLineSegment__14CB3TrafficAxleFv::CB3TrafficAxle>()->IntersectLineSegment())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectLineSegment__14CB3TrafficAxleFv[] = {
-    B3_NATIVE_ROW("IntersectLineSegment__14CB3TrafficAxleFv", 0x0015F410u, 572u, b3gen_0015F410, nonmatching),
+    B3_NATIVE_ROW_D("IntersectLineSegment__14CB3TrafficAxleFv", 0x0015F410u, 572u, b3gen_0015F410, nonmatching, b3direct_0015F410, "G:I"),
 };

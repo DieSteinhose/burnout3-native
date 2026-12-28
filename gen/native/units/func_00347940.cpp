@@ -176,17 +176,18 @@ using namespace b3gen_func_00347940;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00347940(b3host::gp<void> a0) { func_00347940(a0.cast<UnkStruct_Sel>()); }
 static const bool b3reg_0_00347940 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Sel *) -> decltype(func_00347940(std::declval<UnkStruct_Sel *>()))>(&func_00347940)), 0x00347940u);   // native2: callback address
+void b3direct_00347940(const void* a0_d) { b3host::hp a0{a0_d}; func_00347940(a0.cast<UnkStruct_Sel>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00347940::UnkStruct_D_01E3CD44::vfunc_88(char* p0) -> decltype(vfunc_88(p0)) { return b3host::vcall_this<decltype(vfunc_88(p0))>(this, offsetof(b3gen_func_00347940::UnkStruct_D_01E3CD44, b3_vptr), 0x88u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x88
-inline auto b3gen_func_00347940::UnkStruct_D_01E8961C::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00347940::UnkStruct_D_01E8961C, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00347940::UnkStruct_D_01E8D4F0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00347940::UnkStruct_D_01E8D4F0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00347940::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto b3gen_func_00347940::UnkStruct_D_01E3CD44::vfunc_88(char* p0) -> decltype(vfunc_88(p0)) { return b3host::vcall_direct<decltype(vfunc_88(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_00347940::UnkStruct_D_01E3CD44, b3_vptr), 0x88u, p0); }   // T13 virtual, slot 0x88
+inline auto b3gen_func_00347940::UnkStruct_D_01E8961C::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00347940::UnkStruct_D_01E8961C, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00347940::UnkStruct_D_01E8D4F0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00347940::UnkStruct_D_01E8D4F0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00347940::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00347940[] = {
-    B3_NATIVE_ROW("func_00347940", 0x00347940u, 2896u, b3gen_00347940, matched),
+    B3_NATIVE_ROW_D("func_00347940", 0x00347940u, 2896u, b3gen_00347940, matched, b3direct_00347940, "G:V"),
 };

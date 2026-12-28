@@ -37,19 +37,21 @@ void CB3HUDPrimaryMessage::Update(ps2f p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D8070(b3host::gp<void> self, bool a0, int a1, int a2) { self.cast<CB3HUDPrimaryMessage>()->StartTransition(a0, static_cast<EHUDMode>(a1), static_cast<EHUDMode>(a2)); }
+void b3direct_003D8070(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3HUDPrimaryMessage>()->StartTransition(a0, static_cast<EHUDMode>(a1), static_cast<EHUDMode>(a2)); }
 void b3gen_003D8230(b3host::gp<void> self, float a0) { self.cast<CB3HUDPrimaryMessage>()->Update(ps2f(a0)); }
+void b3direct_003D8230(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3HUDPrimaryMessage>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3HUDPrimaryMessage::UpdateMessage(b3host::ps2f p0) -> decltype(UpdateMessage(p0)) { return b3host::call_guest<decltype(UpdateMessage(p0))>(0x003D8280u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateMessage__20CB3HUDPrimaryMessageFf
-inline auto CB3HUDPrimaryMessage::UpdateCrashText(b3host::ps2f p0) -> decltype(UpdateCrashText(p0)) { return b3host::call_guest<decltype(UpdateCrashText(p0))>(0x003D8130u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateCrashText__20CB3HUDPrimaryMessageFf
-inline auto CB3HUDPrimaryMessageHandler::ClearMessage(bool p0) -> decltype(ClearMessage(p0)) { return b3host::call_guest<decltype(ClearMessage(p0))>(0x003D5510u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ClearMessage__27CB3HUDPrimaryMessageHandlerFb
-inline auto CB3HUDPrimaryMessageHandler::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x003D55B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__27CB3HUDPrimaryMessageHandlerFf
+inline auto CB3HUDPrimaryMessage::UpdateMessage(b3host::ps2f p0) -> decltype(UpdateMessage(p0)) { return b3host::guest_fn<decltype(UpdateMessage(p0))(decltype(this), decltype(p0)), 0x003D8280u>::call(this, p0); }   // UpdateMessage__20CB3HUDPrimaryMessageFf
+inline auto CB3HUDPrimaryMessage::UpdateCrashText(b3host::ps2f p0) -> decltype(UpdateCrashText(p0)) { return b3host::guest_fn<decltype(UpdateCrashText(p0))(decltype(this), decltype(p0)), 0x003D8130u>::call(this, p0); }   // UpdateCrashText__20CB3HUDPrimaryMessageFf
+inline auto CB3HUDPrimaryMessageHandler::ClearMessage(bool p0) -> decltype(ClearMessage(p0)) { return b3host::guest_fn<decltype(ClearMessage(p0))(decltype(this), decltype(p0)), 0x003D5510u>::call(this, p0); }   // ClearMessage__27CB3HUDPrimaryMessageHandlerFb
+inline auto CB3HUDPrimaryMessageHandler::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x003D55B0u>::call(this, p0); }   // Update__27CB3HUDPrimaryMessageHandlerFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDPrimaryMessage[] = {
-    B3_NATIVE_ROW("StartTransition__20CB3HUDPrimaryMessageFb8EHUDMode8EHUDMode", 0x003D8070u, 108u, b3gen_003D8070, matched),
-    B3_NATIVE_ROW("Update__20CB3HUDPrimaryMessageFf", 0x003D8230u, 72u, b3gen_003D8230, matched),
+    B3_NATIVE_ROW_D("StartTransition__20CB3HUDPrimaryMessageFb8EHUDMode8EHUDMode", 0x003D8070u, 108u, b3gen_003D8070, matched, b3direct_003D8070, "PIII:V"),
+    B3_NATIVE_ROW_D("Update__20CB3HUDPrimaryMessageFf", 0x003D8230u, 72u, b3gen_003D8230, matched, b3direct_003D8230, "PF:V"),
 };

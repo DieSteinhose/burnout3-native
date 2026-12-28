@@ -175,9 +175,10 @@ using namespace b3gen_func_002BE260;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002BE260(b3host::gp<void> a0, b3host::gp<void> a1) { return func_002BE260(*a0.cast<const CGtPolygonIntersectionResult>(), a1.cast<void>()); }
 static const bool b3reg_0_002BE260 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtPolygonIntersectionResult &, void *) -> decltype(func_002BE260(std::declval<const CGtPolygonIntersectionResult &>(), std::declval<void *>()))>(&func_002BE260)), 0x002BE260u);   // native2: callback address
+std::uint64_t b3direct_002BE260(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_002BE260(*a0.cast<const CGtPolygonIntersectionResult>(), a1.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002BE260[] = {
-    B3_NATIVE_ROW("func_002BE260", 0x002BE260u, 1284u, b3gen_002BE260, nonmatching),
+    B3_NATIVE_ROW_D("func_002BE260", 0x002BE260u, 1284u, b3gen_002BE260, nonmatching, b3direct_002BE260, "PG:I"),
 };

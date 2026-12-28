@@ -110,6 +110,10 @@ Port make_port(bool plugged) {
     return p;
 }
 Port g_ports[2] = {make_port(true), make_port(false)};   // a DualShock 2 in port 1, nothing in port 2
+Port g_latched[2] = {make_port(false), make_port(false)};   // B2: the ports as the last pad_vblank saw them
+std::uint64_t g_latch_serial = 0;
+int (*g_direct_pad_port)(int socket) = nullptr;   // B2 (pad_service.h)
+void (*g_latch_listener)() = nullptr;              // B2 (pad_service.h)
 
 bool valid(std::int32_t s) { return s >= 0 && s < 16 && g_sock[s].used; }
 bool pad_plugged(const Socket& s) { return s.used && s.type == kPad && s.port < 2 && g_ports[s.port].plugged; }
@@ -287,6 +291,15 @@ void dbc_get_connection(const CallArgs& a, CallResult& r) {
 // descriptor 0x0101800C): the newest report's state byte
 void dbc_receive_data(const CallArgs& a, CallResult& r) {
     const std::int32_t id = s32(a, 0);
+    // B2: a direct pad's socket (libvib's profile query, func_002174A0, the only caller besides libpad2): the device's
+    // state from the port's latch, as for one of libdbc's pad sockets
+    if (const int direct = g_direct_pad_port ? g_direct_pad_port(id) : -1; direct >= 0) {
+        rpc();
+        st(u32(a, 2), 1u);
+        b3host::store<std::uint8_t>(u32(a, 3), g_latched[direct].plugged ? 1 : 0);
+        ret(r, 1);
+        return;
+    }
     if (!valid(id) || !pad_plugged(g_sock[id]))
         stub_unexpected("sceDbcReceiveData", "socket " + std::to_string(id) + " is not a plugged-in pad");
     // pad2: before a new socket's first report (a pad plugged in while the game runs) the device's own state, 1
@@ -337,14 +350,15 @@ void dbc_send_data2(const CallArgs& a, CallResult& r) {
         ret(r, 1);
         return;
     }
-    // acknowledging: the request's motors to its port's pad
+    // acknowledging: the request's motors to its port's pad (B2: a direct pad's socket names its port itself)
     const std::int32_t id = s32(a, 0);
-    if (!valid(id) || g_sock[id].type != kPad || g_sock[id].port > 1)
+    const int direct = g_direct_pad_port ? g_direct_pad_port(id) : -1;
+    if (direct < 0 && (!valid(id) || g_sock[id].type != kPad || g_sock[id].port > 1))
         stub_unexpected("sceDbcSendData2", "socket " + std::to_string(id) + " is not a pad");
     if (size > 0x80u) stub_unexpected("sceDbcSendData2", "an actuator block of " + hex(size) + " bytes");
     std::uint8_t block[0x80];
     b3host::copy_from_guest(block, u32(a, 3), size);
-    const std::uint32_t port = g_sock[id].port;
+    const std::uint32_t port = direct >= 0 ? static_cast<std::uint32_t>(direct) : g_sock[id].port;
     pad::Motors m = g_motors[port];
     if (!pad::decode_actuator_request(block, size, m))
         stub_unexpected("sceDbcSendData2", "an actuator block libvib does not make for a DualShock 2 (descriptor " + hex(u32(a, 1)) + ")");
@@ -437,6 +451,18 @@ void set_pad_connected(int port, bool connected) {
     g_ports[port].plugged = connected;
 }
 const unsigned char* neutral_pad_sample() { return kNeutral; }
+bool pad_latched(int port, unsigned char report[32], std::uint64_t* serial) {
+    if (port < 0 || port > 1) b3host::fatal("platform: pad_latched port " + std::to_string(port));
+    if (report) std::memcpy(report, g_latched[port].report, 32);
+    if (serial) *serial = g_latch_serial;
+    return g_latched[port].plugged;
+}
+void set_direct_pad_port(int (*port_of)(int socket)) { g_direct_pad_port = port_of; }
+bool pad_plugged_now(int port) {
+    if (port < 0 || port > 1) b3host::fatal("platform: pad_plugged_now port " + std::to_string(port));
+    return g_ports[port].plugged;
+}
+void set_pad_latch_listener(void (*on_latch)()) { g_latch_listener = on_latch; }
 void set_actuator_ack(bool on) { g_actuator.set_ack(on, virtual_cycles(), kActuatorAckCycles); }
 bool actuator_ack() { return g_actuator.ack(); }
 void pad_motors(int port, unsigned char& small, unsigned char& large, std::uint32_t* serial) {
@@ -455,9 +481,8 @@ std::string save_card_flush(bool throwaway) {
     if (!p) return {};
     // (the local user data folder: a copy when the save folder fails; portable mode: this computer's own folder, so
     // that a removed or write-protected stick's save still lands somewhere -- the only write outside the stick)
-    const b3io::UserDirChoice in_use = b3io::user_dir_choice();
-    const std::filesystem::path data = in_use.kind == b3io::UserDirKind::kPortable ? b3io::platform_user_dir() : save::user_data_dir();
-    return p->flush_at_exit(data.empty() ? data : data / "unsaved", throwaway);
+    // (langfix: save::exit_copies_dir, where the launcher's Saves page finds them)
+    return p->flush_at_exit(save::exit_copies_dir(save::user_data_dir()), throwaway);
 }
 
 // The device manager's VBlank: the card inserted when its time comes, the profile's settled saves written, then every
@@ -471,6 +496,11 @@ void pad_vblank() {
     }
     if (save::ProfileCard* p = profile_card()) p->tick(vblank_count());
     if (!g_work) return;
+    // B2: the ports latched as a socket's DMA side gets them below (the direct pads read these)
+    g_latched[0] = g_ports[0];
+    g_latched[1] = g_ports[1];
+    ++g_latch_serial;
+    if (g_latch_listener) g_latch_listener();
     for (std::int32_t id = 0; id < 16; ++id) {
         Socket& s = g_sock[id];
         if (!s.used || s.type != kPad) continue;

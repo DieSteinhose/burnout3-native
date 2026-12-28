@@ -130,17 +130,18 @@ using namespace b3gen_B3OnlineLobbyPage_00314720;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00314720(b3host::gp<void> self) { self.cast<b3gen_B3OnlineLobbyPage_00314720::CB3OnlineLobbyPage>()->UpdateConfirmLeave(); }
+void b3direct_00314720(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineLobbyPage_00314720::CB3OnlineLobbyPage>()->UpdateConfirmLeave(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLobbyPage_00314720::CB3HUDSoundManager::FEBack() -> decltype(FEBack()) { return b3host::call_guest<decltype(FEBack())>(0x002852A0u, b3host::ptr_arg(this)); }   // FEBack__18CB3HUDSoundManagerFv
-inline auto b3gen_B3OnlineLobbyPage_00314720::CB3HUDSoundManager::FESelect() -> decltype(FESelect()) { return b3host::call_guest<decltype(FESelect())>(0x00285340u, b3host::ptr_arg(this)); }   // FESelect__18CB3HUDSoundManagerFv
-inline auto b3gen_B3OnlineLobbyPage_00314720::UnkStruct_D_01E3CD44::vfunc_3C() -> decltype(vfunc_3C()) { return b3host::vcall_this<decltype(vfunc_3C())>(this, offsetof(b3gen_B3OnlineLobbyPage_00314720::UnkStruct_D_01E3CD44, b3_vptr), 0x3Cu); }   // T13 virtual, slot 0x3C
-inline auto b3gen_B3OnlineLobbyPage_00314720::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineLobbyPage_00314720::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineLobbyPage_00314720::CB3HUDSoundManager::FEBack() -> decltype(FEBack()) { return b3host::guest_fn<decltype(FEBack())(decltype(this)), 0x002852A0u>::call(this); }   // FEBack__18CB3HUDSoundManagerFv
+inline auto b3gen_B3OnlineLobbyPage_00314720::CB3HUDSoundManager::FESelect() -> decltype(FESelect()) { return b3host::guest_fn<decltype(FESelect())(decltype(this)), 0x00285340u>::call(this); }   // FESelect__18CB3HUDSoundManagerFv
+inline auto b3gen_B3OnlineLobbyPage_00314720::UnkStruct_D_01E3CD44::vfunc_3C() -> decltype(vfunc_3C()) { return b3host::vcall_direct<decltype(vfunc_3C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineLobbyPage_00314720::UnkStruct_D_01E3CD44, b3_vptr), 0x3Cu); }   // T13 virtual, slot 0x3C
+inline auto b3gen_B3OnlineLobbyPage_00314720::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineLobbyPage_00314720::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00314720[] = {
-    B3_NATIVE_ROW("UpdateConfirmLeave__18CB3OnlineLobbyPageFv", 0x00314720u, 300u, b3gen_00314720, matched),
+    B3_NATIVE_ROW_D("UpdateConfirmLeave__18CB3OnlineLobbyPageFv", 0x00314720u, 300u, b3gen_00314720, matched, b3direct_00314720, "G:V"),
 };

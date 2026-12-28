@@ -28,8 +28,9 @@ struct SparkStats {
 // Returns false when nothing is drawn.
 // effects2: `level` (b3settings kLevel*: 3 High = every spark, the default; 2 Medium; 1 Low; 0 none) draws a share of them,
 // by particle_kept below. Drawn only: the captured state is read, never changed.
+// extraparticles: `clones` > 0 draws each spark that many more times, turned and moved (clone_blocks).
 bool build_sparks(const ContactFx& c, const std::uint32_t cam914[4], std::vector<b3gfx::Vertex>& verts, std::vector<std::uint32_t>& idx,
-                  SparkStats* stats = nullptr, int level = 3);
+                  SparkStats* stats = nullptr, int level = 3, int clones = 0);
 
 // effects2: the particle effects' levels. A particle's identity (its array, bank and slot in the game's ring: the same number
 // for as long as the particle lives, from tick to tick and frame to frame) is mixed into 2 bits; High keeps every one, Medium
@@ -41,6 +42,24 @@ bool particle_kept(int level, std::uint32_t id);
 // exactly: nothing is multiplied there). Low 1.6 for sparks / 1.3 for debris, Medium 1.25 / 1.12.
 float spark_width_scale(int level);
 float debris_size_scale(int level);
+
+// extraparticles (EXTRA PARTICLES, remaster-features §10; drawn only, off by default): more sparks, crash debris, smoke, dust,
+// glass and fire, as moved copies of the game's own particles, drawn with them by the same programs (the captured state is
+// never changed; the copies are made in the renderer's copy of the records). Each copy is fixed per particle (a hash of its
+// identity and the copy's number), so it follows its particle from tick to tick and frame to frame without flicker.
+constexpr int kExtraSparkClones = 1;     // the sparks drawn twice
+constexpr int kExtraPopcornClones = 2;   // the crash debris bits three times
+constexpr int kExtraParticleClones = 1;  // the smoke / dust / glass / fire arrays twice (and at the whole set: see particle_layer_level)
+constexpr float kCloneSpread = 0.45f;    // rad: a spark's / bit's copy flies off up to ~26 degrees from it (horizontally)
+constexpr float kCloneOffset = 0.05f;    // m: and starts up to 5 cm away
+constexpr float kCloneDebrisSpread = 0.15f, kCloneSmokeSpread = 0.45f;   // m: a particle array's copy spawns this far off
+// A unit value in [-1, 1] for particle `id`'s copy `clone`, lane `lane` (fixed: a hash).
+float clone_unit(std::uint32_t id, int clone, int lane);
+// The copy `clone` of `blocks` 0x90 record blocks (the sparks' and the popcorn's: four spawn times, then per particle its
+// position and velocity, w lanes the bounce): each live particle's horizontal velocity turned by up to kCloneSpread and scaled
+// by 0.8..1.2, its start moved by up to kCloneOffset in x and z; y and the bounce lanes stay the game's. `base` = the identity
+// of the first particle (the batch's).
+void clone_blocks(std::uint32_t* words, int blocks, std::uint32_t base, int clone);
 
 // Popcorn (fx2, §19.3): CB3PopcornArray::Render 0x365920 per array (RenderPostFogEffects 0x261E00 draws the four
 // only while the player's crash flag gWorld + 0x12C63A is set): one GS SPRITE per live particle at `now` (the displayed
@@ -55,7 +74,8 @@ struct PopcornDraw {
 };
 // effects2: `level` as build_sparks (the sprites of a thinned particle are left out; the others are drawn exactly as at High).
 int build_popcorn(const ContactFx& c, const Camera& game, const std::uint32_t trail_cam[10][4], float now, const Camera& view,
-                  std::vector<b3gfx::Vertex>& verts, std::vector<std::uint32_t>& idx, std::vector<PopcornDraw>& draws, int level = 3);
+                  std::vector<b3gfx::Vertex>& verts, std::vector<std::uint32_t>& idx, std::vector<PopcornDraw>& draws, int level = 3,
+                  int clones = 0);
 
 // Particles (effects3, docs/native-renderer.md §19.10): the 24 CB3ParticleArray (tyre / exhaust smoke, dust, gravel, snow, glass,
 // fire, explosions), CB3ParticleRenderer::EndRender 0x254580 / DispatchArray 0x254340 per array and bank, drawn from the
@@ -81,7 +101,7 @@ int particle_layer_level(int setting, bool full);
 
 bool build_particles(const ContactFx& c, bool crash, int smoke_level, int debris_level, b3asset::ParticleVu& vu,
                      std::vector<b3gfx::Vertex>& verts, std::vector<std::uint32_t>& idx, std::vector<ParticleDraw>& draws,
-                     ParticleBuildStats* stats = nullptr);
+                     ParticleBuildStats* stats = nullptr, int clones = 0);
 
 // The array whose raster EndRender 0x2636B0 binds (the first renderable one's; all six name "fxspark" [C params +0x68]).
 const char* spark_texture_name();

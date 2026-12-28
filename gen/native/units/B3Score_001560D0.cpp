@@ -25,9 +25,10 @@ using namespace b3gen_B3Score_001560D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001560D0(b3host::gp<void> a0, float a1) { return WasTradingPaintWithinTime__8CB3ScoreFf(a0.cast<UnkStruct_0015_a164_B>(), ps2f(a1)); }
 static const bool b3reg_0_001560D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0015_a164_B *, ps2f) -> decltype(WasTradingPaintWithinTime__8CB3ScoreFf(std::declval<UnkStruct_0015_a164_B *>(), std::declval<ps2f>()))>(&WasTradingPaintWithinTime__8CB3ScoreFf)), 0x001560D0u);   // native2: callback address
+std::uint64_t b3direct_001560D0(const void* a0_d, float a1) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(WasTradingPaintWithinTime__8CB3ScoreFf(a0.cast<UnkStruct_0015_a164_B>(), ps2f(a1)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_001560D0[] = {
-    B3_NATIVE_ROW("WasTradingPaintWithinTime__8CB3ScoreFf", 0x001560D0u, 68u, b3gen_001560D0, matched),
+    B3_NATIVE_ROW_D("WasTradingPaintWithinTime__8CB3ScoreFf", 0x001560D0u, 68u, b3gen_001560D0, matched, b3direct_001560D0, "PF:I"),
 };

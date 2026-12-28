@@ -103,14 +103,15 @@ using namespace b3gen_B3NetworkManager_0026E130;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026E130(bool a0, b3host::gp<void> a1, b3host::gp<void> a2) { GameModeStatusMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv(a0, a1.cast<UnkStruct_0026E130_m>(), a2.cast<void>()); }
 static const bool b3reg_0_0026E130 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool, UnkStruct_0026E130_m *, void *) -> decltype(GameModeStatusMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv(std::declval<bool>(), std::declval<UnkStruct_0026E130_m *>(), std::declval<void *>()))>(&GameModeStatusMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv)), 0x0026E130u);   // native2: callback address
+void b3direct_0026E130(std::uint64_t a0_d, const void* a1_d, const void* a2_d) { const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; GameModeStatusMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv(a0, a1.cast<UnkStruct_0026E130_m>(), a2.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3NetworkManager_0026E130::UnkStruct_0026E1A0_obj::vfunc_CC(int p0, int p1) -> decltype(vfunc_CC(p0, p1)) { return b3host::vcall_this<decltype(vfunc_CC(p0, p1))>(this, offsetof(b3gen_B3NetworkManager_0026E130::UnkStruct_0026E1A0_obj, b3_vptr), 0xCCu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0xCC
+inline auto b3gen_B3NetworkManager_0026E130::UnkStruct_0026E1A0_obj::vfunc_CC(int p0, int p1) -> decltype(vfunc_CC(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_CC(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3NetworkManager_0026E130::UnkStruct_0026E1A0_obj, b3_vptr), 0xCCu, p0, p1); }   // T13 virtual, slot 0xCC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager_0026E130[] = {
-    B3_NATIVE_ROW("GameModeStatusMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv", 0x0026E130u, 100u, b3gen_0026E130, matched),
+    B3_NATIVE_ROW_D("GameModeStatusMessageDeliveredCallback__17CB3NetworkManagerFbP17CGtNetworkMessagePv", 0x0026E130u, 100u, b3gen_0026E130, matched, b3direct_0026E130, "IPP:V"),
 };

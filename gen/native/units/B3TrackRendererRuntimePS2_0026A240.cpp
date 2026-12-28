@@ -173,15 +173,16 @@ using namespace b3gen_B3TrackRendererRuntimePS2_0026A240;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026A240(b3host::gp<void> self) { self.cast<b3gen_B3TrackRendererRuntimePS2_0026A240::CB3TrackRenderer>()->FlushInstances(); }
+void b3direct_0026A240(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TrackRendererRuntimePS2_0026A240::CB3TrackRenderer>()->FlushInstances(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TrackRendererRuntimePS2_0026A240::CB3TrackRenderer::ReallySetMaterial() -> decltype(ReallySetMaterial()) { return b3host::call_guest<decltype(ReallySetMaterial())>(0x0026B2F0u, b3host::ptr_arg(this)); }   // ReallySetMaterial__16CB3TrackRendererFv
-inline auto b3gen_B3TrackRendererRuntimePS2_0026A240::CB3TrackRenderer::ReallySetupCameraData() -> decltype(ReallySetupCameraData()) { return b3host::call_guest<decltype(ReallySetupCameraData())>(0x0026BAA0u, b3host::ptr_arg(this)); }   // ReallySetupCameraData__16CB3TrackRendererFv
+inline auto b3gen_B3TrackRendererRuntimePS2_0026A240::CB3TrackRenderer::ReallySetMaterial() -> decltype(ReallySetMaterial()) { return b3host::guest_fn<decltype(ReallySetMaterial())(decltype(this)), 0x0026B2F0u>::call(this); }   // ReallySetMaterial__16CB3TrackRendererFv
+inline auto b3gen_B3TrackRendererRuntimePS2_0026A240::CB3TrackRenderer::ReallySetupCameraData() -> decltype(ReallySetupCameraData()) { return b3host::guest_fn<decltype(ReallySetupCameraData())(decltype(this)), 0x0026BAA0u>::call(this); }   // ReallySetupCameraData__16CB3TrackRendererFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrackRendererRuntimePS2_0026A240[] = {
-    B3_NATIVE_ROW("FlushInstances__16CB3TrackRendererFv", 0x0026A240u, 976u, b3gen_0026A240, matched),
+    B3_NATIVE_ROW_D("FlushInstances__16CB3TrackRendererFv", 0x0026A240u, 976u, b3gen_0026A240, matched, b3direct_0026A240, "P:V"),
 };

@@ -169,9 +169,10 @@ using namespace b3gen_B3CameraAttribs_002F7E70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F7E70(b3host::gp<void> self) { self.cast<b3gen_B3CameraAttribs_002F7E70::CB3CameraAttribs>()->RegisterVariables(); }
+void b3direct_002F7E70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CameraAttribs_002F7E70::CB3CameraAttribs>()->RegisterVariables(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CameraAttribs_002F7E70[] = {
-    B3_NATIVE_ROW("RegisterVariables__16CB3CameraAttribsFv", 0x002F7E70u, 2556u, b3gen_002F7E70, matched),
+    B3_NATIVE_ROW_D("RegisterVariables__16CB3CameraAttribsFv", 0x002F7E70u, 2556u, b3gen_002F7E70, matched, b3direct_002F7E70, "G:V"),
 };

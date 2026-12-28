@@ -33,8 +33,9 @@ using namespace b3gen_func_0039AD20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0039AD20(b3host::gp<void> a0, float a1) { func_0039AD20(a0.cast<CB3ExplosionManager>(), ps2f(a1)); }
 static const bool b3reg_0_0039AD20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3ExplosionManager *, ps2f) -> decltype(func_0039AD20(std::declval<CB3ExplosionManager *>(), std::declval<ps2f>()))>(&func_0039AD20)), 0x0039AD20u);   // native2: callback address
+void b3direct_0039AD20(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_0039AD20(a0.cast<CB3ExplosionManager>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0039AD20::CB3ExplosionManager::UpdateExplosionTrails(b3host::ps2f p0) -> decltype(UpdateExplosionTrails(p0)) { return b3host::call_guest<decltype(UpdateExplosionTrails(p0))>(0x00399C30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateExplosionTrails__19CB3ExplosionManagerFf
+inline auto b3gen_func_0039AD20::CB3ExplosionManager::UpdateExplosionTrails(b3host::ps2f p0) -> decltype(UpdateExplosionTrails(p0)) { return b3host::guest_fn<decltype(UpdateExplosionTrails(p0))(decltype(this), decltype(p0)), 0x00399C30u>::call(this, p0); }   // UpdateExplosionTrails__19CB3ExplosionManagerFf

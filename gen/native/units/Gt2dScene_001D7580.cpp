@@ -23,9 +23,10 @@ CGt2dObject* CGt2dScene::ConstructObject(int layer, CGt2dFrame* frame)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_001D7580(b3host::gp<void> self, int a0, b3host::gp<void> a1) { return b3host::gp<void>(self.cast<CGt2dScene>()->ConstructObject(a0, a1.cast<CGt2dFrame>())); }
+const void* b3direct_001D7580(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::hptr(self.cast<CGt2dScene>()->ConstructObject(a0, a1.cast<CGt2dFrame>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dScene_001D7580[] = {
-    B3_NATIVE_ROW("ConstructObject__10CGt2dSceneFiP10CGt2dFrame", 0x001D7580u, 60u, b3gen_001D7580, matched),
+    B3_NATIVE_ROW_D("ConstructObject__10CGt2dSceneFiP10CGt2dFrame", 0x001D7580u, 60u, b3gen_001D7580, matched, b3direct_001D7580, "PIG:P"),
 };

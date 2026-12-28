@@ -28,9 +28,10 @@ using namespace b3gen_B3Score_0015A7D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0015A7D0(b3host::gp<void> self, int a0, int a1) { return self.cast<b3gen_B3Score_0015A7D0::CB3Score>()->GetRaceCheckpoint(a0, a1); }
+std::uint64_t b3direct_0015A7D0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3Score_0015A7D0::CB3Score>()->GetRaceCheckpoint(a0, a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_0015A7D0[] = {
-    B3_NATIVE_ROW("GetRaceCheckpoint__8CB3ScoreFii", 0x0015A7D0u, 20u, b3gen_0015A7D0, matched),
+    B3_NATIVE_ROW_D("GetRaceCheckpoint__8CB3ScoreFii", 0x0015A7D0u, 20u, b3gen_0015A7D0, matched, b3direct_0015A7D0, "PII:I"),
 };

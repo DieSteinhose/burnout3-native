@@ -156,9 +156,10 @@ using namespace b3gen_Update__22CB3SoundTrafficManagerFb;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00276D80(b3host::gp<void> self, bool a0) { self.cast<b3gen_Update__22CB3SoundTrafficManagerFb::CB3SoundTrafficManager>()->Update(a0); }
+void b3direct_00276D80(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<b3gen_Update__22CB3SoundTrafficManagerFb::CB3SoundTrafficManager>()->Update(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__22CB3SoundTrafficManagerFb[] = {
-    B3_NATIVE_ROW("Update__22CB3SoundTrafficManagerFb", 0x00276D80u, 1356u, b3gen_00276D80, nonmatching),
+    B3_NATIVE_ROW_D("Update__22CB3SoundTrafficManagerFb", 0x00276D80u, 1356u, b3gen_00276D80, nonmatching, b3direct_00276D80, "GI:V"),
 };

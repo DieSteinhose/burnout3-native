@@ -63,9 +63,10 @@ using namespace b3gen_B3VehicleRendererRuntimePS2_002204C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002204C0(b3host::gp<void> self) { self.cast<b3gen_B3VehicleRendererRuntimePS2_002204C0::CB3VehicleRenderer>()->EndVehicleRendering(); }
+void b3direct_002204C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3VehicleRendererRuntimePS2_002204C0::CB3VehicleRenderer>()->EndVehicleRendering(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehicleRendererRuntimePS2_002204C0[] = {
-    B3_NATIVE_ROW("EndVehicleRendering__18CB3VehicleRendererFv", 0x002204C0u, 120u, b3gen_002204C0, matched),
+    B3_NATIVE_ROW_D("EndVehicleRendering__18CB3VehicleRendererFv", 0x002204C0u, 120u, b3gen_002204C0, matched, b3direct_002204C0, "P:V"),
 };

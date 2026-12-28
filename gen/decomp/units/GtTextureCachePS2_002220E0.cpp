@@ -39,8 +39,9 @@ using namespace b3gen_GtTextureCachePS2_002220E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002220E0(b3host::gp<void> self) { self.cast<b3gen_GtTextureCachePS2_002220E0::CGtTextureCache>()->Destruct(); }
+void b3direct_002220E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtTextureCachePS2_002220E0::CGtTextureCache>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtTextureCachePS2_002220E0::CGtTextureCache::FlushCache() -> decltype(FlushCache()) { return b3host::call_guest<decltype(FlushCache())>(0x00221490u, b3host::ptr_arg(this)); }   // FlushCache__15CGtTextureCacheFv
+inline auto b3gen_GtTextureCachePS2_002220E0::CGtTextureCache::FlushCache() -> decltype(FlushCache()) { return b3host::guest_fn<decltype(FlushCache())(decltype(this)), 0x00221490u>::call(this); }   // FlushCache__15CGtTextureCacheFv

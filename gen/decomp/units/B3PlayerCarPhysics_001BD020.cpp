@@ -263,9 +263,10 @@ using namespace b3gen_B3PlayerCarPhysics_001BD020;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BD020(b3host::gp<void> a0) { GetDrivingControls__19CB3PlayerCarPhysicsFv(a0.cast<UnkStruct_GDP_self>()); }
 static const bool b3reg_0_001BD020 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_GDP_self *) -> decltype(GetDrivingControls__19CB3PlayerCarPhysicsFv(std::declval<UnkStruct_GDP_self *>()))>(&GetDrivingControls__19CB3PlayerCarPhysicsFv)), 0x001BD020u);   // native2: callback address
+void b3direct_001BD020(const void* a0_d) { b3host::hp a0{a0_d}; GetDrivingControls__19CB3PlayerCarPhysicsFv(a0.cast<UnkStruct_GDP_self>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PlayerCarPhysics_001BD020::UnkStruct_GDP_vt::vfunc_94() -> decltype(vfunc_94()) { return b3host::vcall_this<decltype(vfunc_94())>(this, offsetof(b3gen_B3PlayerCarPhysics_001BD020::UnkStruct_GDP_vt, b3_vptr), 0x94u); }   // T13 virtual, slot 0x94
-inline auto b3gen_B3PlayerCarPhysics_001BD020::UnkStruct_GDP_vt::vfunc_BC() -> decltype(vfunc_BC()) { return b3host::vcall_this<decltype(vfunc_BC())>(this, offsetof(b3gen_B3PlayerCarPhysics_001BD020::UnkStruct_GDP_vt, b3_vptr), 0xBCu); }   // T13 virtual, slot 0xBC
+inline auto b3gen_B3PlayerCarPhysics_001BD020::UnkStruct_GDP_vt::vfunc_94() -> decltype(vfunc_94()) { return b3host::vcall_direct<decltype(vfunc_94()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3PlayerCarPhysics_001BD020::UnkStruct_GDP_vt, b3_vptr), 0x94u); }   // T13 virtual, slot 0x94
+inline auto b3gen_B3PlayerCarPhysics_001BD020::UnkStruct_GDP_vt::vfunc_BC() -> decltype(vfunc_BC()) { return b3host::vcall_direct<decltype(vfunc_BC()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3PlayerCarPhysics_001BD020::UnkStruct_GDP_vt, b3_vptr), 0xBCu); }   // T13 virtual, slot 0xBC

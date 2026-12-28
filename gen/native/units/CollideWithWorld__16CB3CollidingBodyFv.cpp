@@ -147,7 +147,7 @@ void CB3CollidingBody::CollideWithWorld()
         return;
     }
     if (field_20C == 1 && D_004EB902 != 0) {
-        field_212 = func_002F2E70(&field_1D0, field_204, &field_70, field_200, &field_160, &field_170, &field_190, &field_1A0, &field_1B0, &keep);
+        field_212 = b3host::Seq{&keep, &field_1B0, &field_1A0, &field_190, &field_170, &field_160, field_200, &field_70, field_204, &field_1D0}([&](auto&& b3o0_9, auto&& b3o0_8, auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002F2E70(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), static_cast<decltype(b3o0_8)&&>(b3o0_8), static_cast<decltype(b3o0_9)&&>(b3o0_9)); });
     } else {
         // by its C-linkage name with &h: the whole 0x170-byte object is the callee's (a member call through the header's
         // smaller CB3ConvexHullCollide view would hand over only that much)
@@ -177,7 +177,7 @@ void CB3CollidingBody::CollideWithWorld()
     ps2f num = DotProduct(field_170, vel) * -(field_1F8 + 1.0f);
     CGtV3d rxn = CrossProduct(r, field_170);
     CGtV3d it = TransformVector(*b3host::pcast<const CGtMatrix3x3>(&field_40), rxn);
-    ps2f den = func_001AB6B0_addx(DotProduct(CrossProduct(it, r), field_170), b3host::ee_div(1.0f, field_1F0));
+    ps2f den = b3host::Seq{b3host::ee_div(1.0f, field_1F0), DotProduct(CrossProduct(it, r), field_170)}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001AB6B0_addx(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     ps2f j = b3host::ee_div(num, den);
     CGtV3d imp = field_170 * fabsf(j);
     if (j > 0.0f) {
@@ -242,9 +242,10 @@ using namespace b3gen_CollideWithWorld__16CB3CollidingBodyFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AB6B0(b3host::gp<void> self) { self.cast<b3gen_CollideWithWorld__16CB3CollidingBodyFv::CB3CollidingBody>()->CollideWithWorld(); }
+void b3direct_001AB6B0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_CollideWithWorld__16CB3CollidingBodyFv::CB3CollidingBody>()->CollideWithWorld(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CollideWithWorld__16CB3CollidingBodyFv[] = {
-    B3_NATIVE_ROW("CollideWithWorld__16CB3CollidingBodyFv", 0x001AB6B0u, 1824u, b3gen_001AB6B0, nonmatching),
+    B3_NATIVE_ROW_D("CollideWithWorld__16CB3CollidingBodyFv", 0x001AB6B0u, 1824u, b3gen_001AB6B0, nonmatching, b3direct_001AB6B0, "G:V"),
 };

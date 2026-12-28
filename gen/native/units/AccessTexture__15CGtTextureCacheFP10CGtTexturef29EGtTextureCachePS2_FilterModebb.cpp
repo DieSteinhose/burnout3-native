@@ -145,14 +145,15 @@ using namespace b3gen_AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextur
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00221A70(b3host::gp<void> self, b3host::gp<void> a0, float a1, int a2, bool a3, bool a4) { self.cast<b3gen_AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb::CGtTextureCache>()->AccessTexture(a0.cast<CGtTexture>(), ps2f(a1), static_cast<EGtTextureCachePS2_FilterMode>(a2), a3, a4); }
+void b3direct_00221A70(const void* self_d, const void* a0_d, float a1, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const bool a3 = b3host::detail::from_image<bool>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); self.cast<b3gen_AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb::CGtTextureCache>()->AccessTexture(a0.cast<CGtTexture>(), ps2f(a1), static_cast<EGtTextureCachePS2_FilterMode>(a2), a3, a4); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb::CGtTextureCache::AddRasterToCache(b3gen_AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb::RwRaster* p0, int p1) -> decltype(AddRasterToCache(p0, p1)) { return b3host::call_guest<decltype(AddRasterToCache(p0, p1))>(0x00221650u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // AddRasterToCache__15CGtTextureCacheFP8RwRasteri
+inline auto b3gen_AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb::CGtTextureCache::AddRasterToCache(b3gen_AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb::RwRaster* p0, int p1) -> decltype(AddRasterToCache(p0, p1)) { return b3host::guest_fn<decltype(AddRasterToCache(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00221650u>::call(this, p0, p1); }   // AddRasterToCache__15CGtTextureCacheFP8RwRasteri
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb[] = {
-    B3_NATIVE_ROW("AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb", 0x00221A70u, 1028u, b3gen_00221A70, nonmatching),
+    B3_NATIVE_ROW_D("AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb", 0x00221A70u, 1028u, b3gen_00221A70, nonmatching, b3direct_00221A70, "GGFIII:V"),
 };

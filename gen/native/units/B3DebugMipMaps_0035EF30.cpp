@@ -31,9 +31,10 @@ using namespace b3gen_B3DebugMipMaps_0035EF30;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035EF30(b3host::gp<void> self) { self.cast<b3gen_B3DebugMipMaps_0035EF30::CB3DebugMipMaps>()->Update(); }
+void b3direct_0035EF30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3DebugMipMaps_0035EF30::CB3DebugMipMaps>()->Update(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DebugMipMaps_0035EF30[] = {
-    B3_NATIVE_ROW("Update__15CB3DebugMipMapsFv", 0x0035EF30u, 72u, b3gen_0035EF30, matched),
+    B3_NATIVE_ROW_D("Update__15CB3DebugMipMapsFv", 0x0035EF30u, 72u, b3gen_0035EF30, matched, b3direct_0035EF30, "P:V"),
 };

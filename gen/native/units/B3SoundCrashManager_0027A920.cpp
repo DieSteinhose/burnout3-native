@@ -93,9 +93,10 @@ using namespace b3gen_B3SoundCrashManager_0027A920;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027A920(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3SoundCrashManager_0027A920::CB3SoundCrashManager>()->PlayCarAlarm(a0.cast<CB3VehiclePhysics>()); }
+void b3direct_0027A920(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundCrashManager_0027A920::CB3SoundCrashManager>()->PlayCarAlarm(a0.cast<CB3VehiclePhysics>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashManager_0027A920[] = {
-    B3_NATIVE_ROW("PlayCarAlarm__20CB3SoundCrashManagerFP17CB3VehiclePhysics", 0x0027A920u, 468u, b3gen_0027A920, matched),
+    B3_NATIVE_ROW_D("PlayCarAlarm__20CB3SoundCrashManagerFP17CB3VehiclePhysics", 0x0027A920u, 468u, b3gen_0027A920, matched, b3direct_0027A920, "GG:V"),
 };

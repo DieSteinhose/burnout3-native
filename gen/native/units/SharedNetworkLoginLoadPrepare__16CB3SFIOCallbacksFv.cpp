@@ -89,9 +89,10 @@ using namespace b3gen_SharedNetworkLoginLoadPrepare__16CB3SFIOCallbacksFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00361810() { return CB3SFIOCallbacks::SharedNetworkLoginLoadPrepare(); }
 static const bool b3reg_0_00361810 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3SFIOCallbacks::SharedNetworkLoginLoadPrepare())>(&CB3SFIOCallbacks::SharedNetworkLoginLoadPrepare)), 0x00361810u);   // native2: callback address
+std::uint64_t b3direct_00361810() { return b3host::detail::image_of<int>(static_cast<int>(CB3SFIOCallbacks::SharedNetworkLoginLoadPrepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SharedNetworkLoginLoadPrepare__16CB3SFIOCallbacksFv[] = {
-    B3_NATIVE_ROW("SharedNetworkLoginLoadPrepare__16CB3SFIOCallbacksFv", 0x00361810u, 236u, b3gen_00361810, nonmatching),
+    B3_NATIVE_ROW_D("SharedNetworkLoginLoadPrepare__16CB3SFIOCallbacksFv", 0x00361810u, 236u, b3gen_00361810, nonmatching, b3direct_00361810, ":I"),
 };

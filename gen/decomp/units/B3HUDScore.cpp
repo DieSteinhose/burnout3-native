@@ -20,9 +20,10 @@ void CB3HUDScore::Update(ps2f p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A2260(b3host::gp<void> self, float a0) { self.cast<CB3HUDScore>()->Update(ps2f(a0)); }
+void b3direct_001A2260(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3HUDScore>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3HUDScore::UpdateScoreObject(b3host::ps2f p0) -> decltype(UpdateScoreObject(p0)) { return b3host::call_guest<decltype(UpdateScoreObject(p0))>(0x001A1CD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateScoreObject__11CB3HUDScoreFf
-inline auto CB3HUDScore::UpdateSmallMessage(b3host::ps2f p0) -> decltype(UpdateSmallMessage(p0)) { return b3host::call_guest<decltype(UpdateSmallMessage(p0))>(0x001A2700u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateSmallMessage__11CB3HUDScoreFf
+inline auto CB3HUDScore::UpdateScoreObject(b3host::ps2f p0) -> decltype(UpdateScoreObject(p0)) { return b3host::guest_fn<decltype(UpdateScoreObject(p0))(decltype(this), decltype(p0)), 0x001A1CD0u>::call(this, p0); }   // UpdateScoreObject__11CB3HUDScoreFf
+inline auto CB3HUDScore::UpdateSmallMessage(b3host::ps2f p0) -> decltype(UpdateSmallMessage(p0)) { return b3host::guest_fn<decltype(UpdateSmallMessage(p0))(decltype(this), decltype(p0)), 0x001A2700u>::call(this, p0); }   // UpdateSmallMessage__11CB3HUDScoreFf

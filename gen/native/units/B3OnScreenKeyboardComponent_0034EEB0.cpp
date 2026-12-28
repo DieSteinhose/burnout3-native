@@ -128,9 +128,10 @@ template <> struct b3host::abi::lone_float<CB3OnScreenKeyboardCell> { static con
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034EEB0(b3host::gp<void> self, std::uint64_t a0, bool a1) { self.cast<b3gen_B3OnScreenKeyboardComponent_0034EEB0::CB3OnScreenKeyboardComponent>()->HighlightKey(b3host::by_value<CB3OnScreenKeyboardCell>(a0), a1); }
+void b3direct_0034EEB0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const std::uint64_t a0 = b3host::detail::from_image<std::uint64_t>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_B3OnScreenKeyboardComponent_0034EEB0::CB3OnScreenKeyboardComponent>()->HighlightKey(b3host::by_value<CB3OnScreenKeyboardCell>(a0), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_0034EEB0[] = {
-    B3_NATIVE_ROW("HighlightKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCellb", 0x0034EEB0u, 1100u, b3gen_0034EEB0, matched),
+    B3_NATIVE_ROW_D("HighlightKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCellb", 0x0034EEB0u, 1100u, b3gen_0034EEB0, matched, b3direct_0034EEB0, "GII:V"),
 };

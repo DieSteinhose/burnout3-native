@@ -477,15 +477,16 @@ using namespace b3gen_Prepare__20CB3SoundCrashManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00281C30(b3host::gp<void> self) { return self.cast<b3gen_Prepare__20CB3SoundCrashManagerFv::CB3SoundCrashManager>()->Prepare(); }
+std::uint64_t b3direct_00281C30(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__20CB3SoundCrashManagerFv::CB3SoundCrashManager>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__20CB3SoundCrashManagerFv::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::call_guest<decltype(LoadBank(p0, p1, p2, p3))>(0x003840C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
-inline auto b3gen_Prepare__20CB3SoundCrashManagerFv::CGtSoundBankManager::FindWave(b3host::ps2_ulong const& p0, bool p1) const -> decltype(FindWave(p0, p1)) { return b3host::call_guest<decltype(FindWave(p0, p1))>(0x00383F60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // FindWave__19CGtSoundBankManagerCFRCUlb
+inline auto b3gen_Prepare__20CB3SoundCrashManagerFv::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(LoadBank(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003840C0u>::call(this, p0, p1, p2, p3); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
+inline auto b3gen_Prepare__20CB3SoundCrashManagerFv::CGtSoundBankManager::FindWave(b3host::ps2_ulong const& p0, bool p1) const -> decltype(FindWave(p0, p1)) { return b3host::guest_fn<decltype(FindWave(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00383F60u>::call(this, p0, p1); }   // FindWave__19CGtSoundBankManagerCFRCUlb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__20CB3SoundCrashManagerFv[] = {
-    B3_NATIVE_ROW("Prepare__20CB3SoundCrashManagerFv", 0x00281C30u, 3320u, b3gen_00281C30, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__20CB3SoundCrashManagerFv", 0x00281C30u, 3320u, b3gen_00281C30, nonmatching, b3direct_00281C30, "G:I"),
 };

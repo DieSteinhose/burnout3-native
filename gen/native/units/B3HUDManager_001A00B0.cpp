@@ -93,15 +93,16 @@ using namespace b3gen_B3HUDManager_001A00B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A00B0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3HUDManager_001A00B0::CB3HUD>()->SetHUDMode(static_cast<EHUDMode>(a0)); }
+void b3direct_001A00B0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3HUDManager_001A00B0::CB3HUD>()->SetHUDMode(static_cast<EHUDMode>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3HUDManager_001A00B0::UnkStruct_001A00B0_m::vfunc_C(bool p0, int p1, int p2, b3host::ps2f p3) -> decltype(vfunc_C(p0, p1, p2, p3)) { return b3host::vcall_this<decltype(vfunc_C(p0, p1, p2, p3))>(this, offsetof(b3gen_B3HUDManager_001A00B0::UnkStruct_001A00B0_m, b3_vptr), 0xCu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3HUDManager_001A00B0::UnkStruct_001A00B0_m::vfunc_10(bool p0, int p1, int p2) -> decltype(vfunc_10(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_10(p0, p1, p2))>(this, offsetof(b3gen_B3HUDManager_001A00B0::UnkStruct_001A00B0_m, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0x10
+inline auto b3gen_B3HUDManager_001A00B0::UnkStruct_001A00B0_m::vfunc_C(bool p0, int p1, int p2, b3host::ps2f p3) -> decltype(vfunc_C(p0, p1, p2, p3)) { return b3host::vcall_direct<decltype(vfunc_C(p0, p1, p2, p3)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3)>(this, offsetof(b3gen_B3HUDManager_001A00B0::UnkStruct_001A00B0_m, b3_vptr), 0xCu, p0, p1, p2, p3); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3HUDManager_001A00B0::UnkStruct_001A00B0_m::vfunc_10(bool p0, int p1, int p2) -> decltype(vfunc_10(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_10(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(b3gen_B3HUDManager_001A00B0::UnkStruct_001A00B0_m, b3_vptr), 0x10u, p0, p1, p2); }   // T13 virtual, slot 0x10
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDManager_001A00B0[] = {
-    B3_NATIVE_ROW("SetHUDMode__6CB3HUDF8EHUDMode", 0x001A00B0u, 388u, b3gen_001A00B0, matched),
+    B3_NATIVE_ROW_D("SetHUDMode__6CB3HUDF8EHUDMode", 0x001A00B0u, 388u, b3gen_001A00B0, matched, b3direct_001A00B0, "GI:V"),
 };

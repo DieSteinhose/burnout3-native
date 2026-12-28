@@ -34,9 +34,10 @@ using namespace b3gen_B3SoundCrashManager_0027EF60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027EF60(b3host::gp<void> a0, b3host::gp<void> a1, float a2) { DeformRearBumper__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df(a0.cast<UnkStruct_a165_cm>(), *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2)); }
 static const bool b3reg_0_0027EF60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a165_cm *, CGtV3d, ps2f) -> decltype(DeformRearBumper__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df(std::declval<UnkStruct_a165_cm *>(), std::declval<CGtV3d>(), std::declval<ps2f>()))>(&DeformRearBumper__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df)), 0x0027EF60u);   // native2: callback address
+void b3direct_0027EF60(const void* a0_d, const void* a1_d, float a2) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; DeformRearBumper__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df(a0.cast<UnkStruct_a165_cm>(), *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCrashManager_0027EF60[] = {
-    B3_NATIVE_ROW("DeformRearBumper__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df", 0x0027EF60u, 48u, b3gen_0027EF60, matched),
+    B3_NATIVE_ROW_D("DeformRearBumper__20CB3SoundCrashManagerFQ29GtMathPs26CGtV3df", 0x0027EF60u, 48u, b3gen_0027EF60, matched, b3direct_0027EF60, "PPF:V"),
 };

@@ -52,9 +52,10 @@ using namespace b3gen_B3ConvexHullCollide_002B87E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B87E0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { CB3ConvexHullCollide::BuildClippedEdgeList(a0.cast<CGtV3d>(), a1.cast<unsigned>(), *a2.cast<::GtMathPs2::CGtV3d>(), a3.cast<const CB3ConvexHull>(), a4.cast<CGtV3d>()); }
 static const bool b3reg_0_002B87E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV3d *, unsigned *, CGtV3d, const CB3ConvexHull *, CGtV3d *) -> decltype(CB3ConvexHullCollide::BuildClippedEdgeList(std::declval<CGtV3d *>(), std::declval<unsigned *>(), std::declval<CGtV3d>(), std::declval<const CB3ConvexHull *>(), std::declval<CGtV3d *>()))>(&CB3ConvexHullCollide::BuildClippedEdgeList)), 0x002B87E0u);   // native2: callback address
+void b3direct_002B87E0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; CB3ConvexHullCollide::BuildClippedEdgeList(a0.cast<CGtV3d>(), a1.cast<unsigned>(), *a2.cast<::GtMathPs2::CGtV3d>(), a3.cast<const CB3ConvexHull>(), a4.cast<CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ConvexHullCollide_002B87E0[] = {
-    B3_NATIVE_ROW("BuildClippedEdgeList__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV3dPUiQ29GtMathPs26CGtV3dPC13CB3ConvexHullPQ29GtMathPs26CGtV3d", 0x002B87E0u, 308u, b3gen_002B87E0, matched),
+    B3_NATIVE_ROW_D("BuildClippedEdgeList__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV3dPUiQ29GtMathPs26CGtV3dPC13CB3ConvexHullPQ29GtMathPs26CGtV3d", 0x002B87E0u, 308u, b3gen_002B87E0, matched, b3direct_002B87E0, "PPPPP:V"),
 };

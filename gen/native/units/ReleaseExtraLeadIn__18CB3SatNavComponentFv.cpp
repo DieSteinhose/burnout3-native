@@ -101,9 +101,10 @@ using namespace b3gen_ReleaseExtraLeadIn__18CB3SatNavComponentFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A99E0(b3host::gp<void> a0) { ReleaseExtraLeadIn__18CB3SatNavComponentFv(a0.cast<UnkStruct_ReleaseExtraLeadIn>()); }
 static const bool b3reg_0_003A99E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_ReleaseExtraLeadIn *) -> decltype(ReleaseExtraLeadIn__18CB3SatNavComponentFv(std::declval<UnkStruct_ReleaseExtraLeadIn *>()))>(&ReleaseExtraLeadIn__18CB3SatNavComponentFv)), 0x003A99E0u);   // native2: callback address
+void b3direct_003A99E0(const void* a0_d) { b3host::hp a0{a0_d}; ReleaseExtraLeadIn__18CB3SatNavComponentFv(a0.cast<UnkStruct_ReleaseExtraLeadIn>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ReleaseExtraLeadIn__18CB3SatNavComponentFv[] = {
-    B3_NATIVE_ROW("ReleaseExtraLeadIn__18CB3SatNavComponentFv", 0x003A99E0u, 396u, b3gen_003A99E0, matched),
+    B3_NATIVE_ROW_D("ReleaseExtraLeadIn__18CB3SatNavComponentFv", 0x003A99E0u, 396u, b3gen_003A99E0, matched, b3direct_003A99E0, "G:V"),
 };

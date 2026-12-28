@@ -57,13 +57,16 @@ bool CGtSoundVirtualVoice::IsPlaying()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003872D0(b3host::gp<void> self) { self.cast<CGtSoundVirtualVoice>()->IgnoreGlobalPitch(); }
+void b3direct_003872D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundVirtualVoice>()->IgnoreGlobalPitch(); }
 void b3gen_003872E0(b3host::gp<void> self, float a0) { self.cast<CGtSoundVirtualVoice>()->ForgetMe(ps2f(a0)); }
+void b3direct_003872E0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CGtSoundVirtualVoice>()->ForgetMe(ps2f(a0)); }
 bool b3gen_00387980(b3host::gp<void> self) { return self.cast<CGtSoundVirtualVoice>()->IsPlaying(); }
+std::uint64_t b3direct_00387980(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CGtSoundVirtualVoice>()->IsPlaying())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundVirtualVoice[] = {
-    B3_NATIVE_ROW("IgnoreGlobalPitch__20CGtSoundVirtualVoiceFv", 0x003872D0u, 16u, b3gen_003872D0, matched),
-    B3_NATIVE_ROW("ForgetMe__20CGtSoundVirtualVoiceFf", 0x003872E0u, 24u, b3gen_003872E0, matched),
-    B3_NATIVE_ROW("IsPlaying__20CGtSoundVirtualVoiceFv", 0x00387980u, 192u, b3gen_00387980, matched),
+    B3_NATIVE_ROW_D("IgnoreGlobalPitch__20CGtSoundVirtualVoiceFv", 0x003872D0u, 16u, b3gen_003872D0, matched, b3direct_003872D0, "P:V"),
+    B3_NATIVE_ROW_D("ForgetMe__20CGtSoundVirtualVoiceFf", 0x003872E0u, 24u, b3gen_003872E0, matched, b3direct_003872E0, "PF:V"),
+    B3_NATIVE_ROW_D("IsPlaying__20CGtSoundVirtualVoiceFv", 0x00387980u, 192u, b3gen_00387980, matched, b3direct_00387980, "P:I"),
 };

@@ -82,9 +82,10 @@ using namespace b3gen_B3GamePS2_001D45B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D45B0(b3host::gp<void> self) { self.cast<b3gen_B3GamePS2_001D45B0::CB3Game>()->ConstructHardware(); }
+void b3direct_001D45B0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3GamePS2_001D45B0::CB3Game>()->ConstructHardware(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GamePS2_001D45B0[] = {
-    B3_NATIVE_ROW("ConstructHardware__7CB3GameFv", 0x001D45B0u, 200u, b3gen_001D45B0, matched),
+    B3_NATIVE_ROW_D("ConstructHardware__7CB3GameFv", 0x001D45B0u, 200u, b3gen_001D45B0, matched, b3direct_001D45B0, "G:V"),
 };

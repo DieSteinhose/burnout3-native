@@ -1051,81 +1051,106 @@ using namespace b3gen_sce_libcdvd;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_0011E3A0(unsigned int a0) { return func_0011E3A0(a0); }
 static const bool b3reg_0_0011E3A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(func_0011E3A0(std::declval<unsigned int>()))>(&func_0011E3A0)), 0x0011E3A0u);   // native2: callback address
+std::uint64_t b3direct_0011E3A0(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_0011E3A0(a0))); }
 void b3gen_0011E408(b3host::gp<void> a0) { func_0011E408(a0.cast<int>()); }
 static const bool b3reg_0_0011E408 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int *) -> decltype(func_0011E408(std::declval<int *>()))>(&func_0011E408)), 0x0011E408u);   // native2: callback address
+void b3direct_0011E408(const void* a0_d) { b3host::hp a0{a0_d}; func_0011E408(a0.cast<int>()); }
 void b3gen_0011E4A8() { func_0011E4A8(); }
 static const bool b3reg_0_0011E4A8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_0011E4A8())>(&func_0011E4A8)), 0x0011E4A8u);   // native2: callback address
+void b3direct_0011E4A8() { func_0011E4A8(); }
 void b3gen_0011E648(b3host::gp<void> a0) { func_0011E648(a0.cast<UnkStruct_CdCbPacket>()); }
 static const bool b3reg_0_0011E648 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_CdCbPacket *) -> decltype(func_0011E648(std::declval<UnkStruct_CdCbPacket *>()))>(&func_0011E648)), 0x0011E648u);   // native2: callback address
+void b3direct_0011E648(const void* a0_d) { b3host::hp a0{a0_d}; func_0011E648(a0.cast<UnkStruct_CdCbPacket>()); }
 void b3gen_0011E700() { cmd_sem_init(); }
 static const bool b3reg_0_0011E700 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(cmd_sem_init())>(&cmd_sem_init)), 0x0011E700u);   // native2: callback address
+void b3direct_0011E700() { cmd_sem_init(); }
 int b3gen_0011E7B8() { return cdvd_exit(); }
 static const bool b3reg_0_0011E7B8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(cdvd_exit())>(&cdvd_exit)), 0x0011E7B8u);   // native2: callback address
+std::uint64_t b3direct_0011E7B8() { return b3host::detail::image_of<int>(static_cast<int>(cdvd_exit())); }
 unsigned int b3gen_0011E858(unsigned int a0, unsigned int a1) { return sceCdPOffCallback(a0, a1); }
 static const bool b3reg_0_0011E858 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int) -> decltype(sceCdPOffCallback(std::declval<unsigned int>(), std::declval<unsigned int>()))>(&sceCdPOffCallback)), 0x0011E858u);   // native2: callback address
+std::uint64_t b3direct_0011E858(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(sceCdPOffCallback(a0, a1))); }
 void b3gen_0011E8D8() { _sceCd_Poff_Intr(); }
 static const bool b3reg_0_0011E8D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_sceCd_Poff_Intr())>(&_sceCd_Poff_Intr)), 0x0011E8D8u);   // native2: callback address
+void b3direct_0011E8D8() { _sceCd_Poff_Intr(); }
 int b3gen_0011E930() { return PowerOffCB(); }
 static const bool b3reg_0_0011E930 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(PowerOffCB())>(&PowerOffCB)), 0x0011E930u);   // native2: callback address
+std::uint64_t b3direct_0011E930() { return b3host::detail::image_of<int>(static_cast<int>(PowerOffCB())); }
 int b3gen_0011E9A8(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { return sceCdLayerSearchFile(a0.cast<UnkStruct_CdFile>(), a1.cast<const char>(), a2); }
 static const bool b3reg_0_0011E9A8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_CdFile *, const char *, int) -> decltype(sceCdLayerSearchFile(std::declval<UnkStruct_CdFile *>(), std::declval<const char *>(), std::declval<int>()))>(&sceCdLayerSearchFile)), 0x0011E9A8u);   // native2: callback address
+std::uint64_t b3direct_0011E9A8(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(sceCdLayerSearchFile(a0.cast<UnkStruct_CdFile>(), a1.cast<const char>(), a2))); }
 int b3gen_0011ECC0(b3host::gp<void> a0, b3host::gp<void> a1) { return sceCdSearchFile(a0.cast<UnkStruct_CdFile>(), a1.cast<const char>()); }
 static const bool b3reg_0_0011ECC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_CdFile *, const char *) -> decltype(sceCdSearchFile(std::declval<UnkStruct_CdFile *>(), std::declval<const char *>()))>(&sceCdSearchFile)), 0x0011ECC0u);   // native2: callback address
+std::uint64_t b3direct_0011ECC0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(sceCdSearchFile(a0.cast<UnkStruct_CdFile>(), a1.cast<const char>()))); }
 int b3gen_0011ECE0(int a0) { return _sceCd_ncmd_prechk(a0); }
 static const bool b3reg_0_0011ECE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(_sceCd_ncmd_prechk(std::declval<int>()))>(&_sceCd_ncmd_prechk)), 0x0011ECE0u);   // native2: callback address
+std::uint64_t b3direct_0011ECE0(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(_sceCd_ncmd_prechk(a0))); }
 int b3gen_0011EE50() { return sceCdNcmdDiskReady(); }
 static const bool b3reg_0_0011EE50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceCdNcmdDiskReady())>(&sceCdNcmdDiskReady)), 0x0011EE50u);   // native2: callback address
+std::uint64_t b3direct_0011EE50() { return b3host::detail::image_of<int>(static_cast<int>(sceCdNcmdDiskReady())); }
 int b3gen_0011EEE8(int a0) { return sceCdSync(a0); }
 static const bool b3reg_0_0011EEE8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceCdSync(std::declval<int>()))>(&sceCdSync)), 0x0011EEE8u);   // native2: callback address
+std::uint64_t b3direct_0011EEE8(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceCdSync(a0))); }
 int b3gen_0011EF88(int a0) { return sceCdSyncS(a0); }
 static const bool b3reg_0_0011EF88 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceCdSyncS(std::declval<int>()))>(&sceCdSyncS)), 0x0011EF88u);   // native2: callback address
+std::uint64_t b3direct_0011EF88(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceCdSyncS(a0))); }
 int b3gen_0011EFF8(int a0) { return _sceCd_scmd_prechk(a0); }
 static const bool b3reg_0_0011EFF8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(_sceCd_scmd_prechk(std::declval<int>()))>(&_sceCd_scmd_prechk)), 0x0011EFF8u);   // native2: callback address
+std::uint64_t b3direct_0011EFF8(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(_sceCd_scmd_prechk(a0))); }
 int b3gen_0011F168(int a0, b3host::gp<void> a1) { return func_0011F168(a0, a1.cast<unsigned int>()); }
 static const bool b3reg_0_0011F168 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int *) -> decltype(func_0011F168(std::declval<int>(), std::declval<unsigned int *>()))>(&func_0011F168)), 0x0011F168u);   // native2: callback address
+std::uint64_t b3direct_0011F168(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0011F168(a0, a1.cast<unsigned int>()))); }
 int b3gen_0011F218(int a0) { return sceCdInit(a0); }
 static const bool b3reg_0_0011F218 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceCdInit(std::declval<int>()))>(&sceCdInit)), 0x0011F218u);   // native2: callback address
+std::uint64_t b3direct_0011F218(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceCdInit(a0))); }
 int b3gen_0011F4F8(int a0) { return sceCdDiskReady_old(a0); }
 static const bool b3reg_0_0011F4F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceCdDiskReady_old(std::declval<int>()))>(&sceCdDiskReady_old)), 0x0011F4F8u);   // native2: callback address
+std::uint64_t b3direct_0011F4F8(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceCdDiskReady_old(a0))); }
 int b3gen_0011F6F0(int a0) { return sceCdDiskReady(a0); }
 static const bool b3reg_0_0011F6F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceCdDiskReady(std::declval<int>()))>(&sceCdDiskReady)), 0x0011F6F0u);   // native2: callback address
+std::uint64_t b3direct_0011F6F0(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceCdDiskReady(a0))); }
 int b3gen_0011F8F8() { return sceCdGetDiskType(); }
 static const bool b3reg_0_0011F8F8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceCdGetDiskType())>(&sceCdGetDiskType)), 0x0011F8F8u);   // native2: callback address
+std::uint64_t b3direct_0011F8F8() { return b3host::detail::image_of<int>(static_cast<int>(sceCdGetDiskType())); }
 int b3gen_0011F990(b3host::gp<void> a0) { return func_0011F990(a0.cast<int>()); }
 static const bool b3reg_0_0011F990 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int *) -> decltype(func_0011F990(std::declval<int *>()))>(&func_0011F990)), 0x0011F990u);   // native2: callback address
+std::uint64_t b3direct_0011F990(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0011F990(a0.cast<int>()))); }
 int b3gen_0011FA48(int a0) { return sceCdMmode(a0); }
 static const bool b3reg_0_0011FA48 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(sceCdMmode(std::declval<int>()))>(&sceCdMmode)), 0x0011FA48u);   // native2: callback address
+std::uint64_t b3direct_0011FA48(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(sceCdMmode(a0))); }
 int b3gen_0011FB18(b3host::gp<void> a0) { return sceCdReadClock(a0.cast<unsigned char>()); }
 static const bool b3reg_0_0011FB18 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned char *) -> decltype(sceCdReadClock(std::declval<unsigned char *>()))>(&sceCdReadClock)), 0x0011FB18u);   // native2: callback address
+std::uint64_t b3direct_0011FB18(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(sceCdReadClock(a0.cast<unsigned char>()))); }
 int b3gen_0011FC10(int a0, b3host::gp<void> a1) { return func_0011FC10(a0, a1.cast<int>()); }
 static const bool b3reg_0_0011FC10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int *) -> decltype(func_0011FC10(std::declval<int>(), std::declval<int *>()))>(&func_0011FC10)), 0x0011FC10u);   // native2: callback address
+std::uint64_t b3direct_0011FC10(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0011FC10(a0, a1.cast<int>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libcdvd[] = {
-    B3_NATIVE_ROW("func_0011E3A0", 0x0011E3A0u, 104u, b3gen_0011E3A0, sce),
-    B3_NATIVE_ROW("func_0011E408", 0x0011E408u, 160u, b3gen_0011E408, sce),
-    B3_NATIVE_ROW("func_0011E4A8", 0x0011E4A8u, 412u, b3gen_0011E4A8, sce),
-    B3_NATIVE_ROW("func_0011E648", 0x0011E648u, 184u, b3gen_0011E648, sce),
-    B3_NATIVE_ROW("cmd_sem_init", 0x0011E700u, 184u, b3gen_0011E700, sce),
-    B3_NATIVE_ROW("cdvd_exit", 0x0011E7B8u, 160u, b3gen_0011E7B8, sce),
-    B3_NATIVE_ROW("sceCdPOffCallback", 0x0011E858u, 128u, b3gen_0011E858, sce),
-    B3_NATIVE_ROW("_sceCd_Poff_Intr", 0x0011E8D8u, 84u, b3gen_0011E8D8, sce),
-    B3_NATIVE_ROW("PowerOffCB", 0x0011E930u, 120u, b3gen_0011E930, sce),
-    B3_NATIVE_ROW("sceCdLayerSearchFile", 0x0011E9A8u, 788u, b3gen_0011E9A8, sce),
-    B3_NATIVE_ROW("sceCdSearchFile", 0x0011ECC0u, 28u, b3gen_0011ECC0, sce),
-    B3_NATIVE_ROW("_sceCd_ncmd_prechk", 0x0011ECE0u, 368u, b3gen_0011ECE0, sce),
-    B3_NATIVE_ROW("sceCdNcmdDiskReady", 0x0011EE50u, 152u, b3gen_0011EE50, sce),
-    B3_NATIVE_ROW("sceCdSync", 0x0011EEE8u, 160u, b3gen_0011EEE8, sce),
-    B3_NATIVE_ROW("sceCdSyncS", 0x0011EF88u, 108u, b3gen_0011EF88, sce),
-    B3_NATIVE_ROW("_sceCd_scmd_prechk", 0x0011EFF8u, 368u, b3gen_0011EFF8, sce),
-    B3_NATIVE_ROW("func_0011F168", 0x0011F168u, 176u, b3gen_0011F168, sce),
-    B3_NATIVE_ROW("sceCdInit", 0x0011F218u, 736u, b3gen_0011F218, sce),
-    B3_NATIVE_ROW("sceCdDiskReady_old", 0x0011F4F8u, 504u, b3gen_0011F4F8, sce),
-    B3_NATIVE_ROW("sceCdDiskReady", 0x0011F6F0u, 516u, b3gen_0011F6F0, sce),
-    B3_NATIVE_ROW("sceCdGetDiskType", 0x0011F8F8u, 152u, b3gen_0011F8F8, sce),
-    B3_NATIVE_ROW("func_0011F990", 0x0011F990u, 180u, b3gen_0011F990, sce),
-    B3_NATIVE_ROW("sceCdMmode", 0x0011FA48u, 208u, b3gen_0011FA48, sce),
-    B3_NATIVE_ROW("sceCdReadClock", 0x0011FB18u, 248u, b3gen_0011FB18, sce),
-    B3_NATIVE_ROW("func_0011FC10", 0x0011FC10u, 236u, b3gen_0011FC10, sce),
+    B3_NATIVE_ROW_D("func_0011E3A0", 0x0011E3A0u, 104u, b3gen_0011E3A0, sce, b3direct_0011E3A0, "I:I"),
+    B3_NATIVE_ROW_D("func_0011E408", 0x0011E408u, 160u, b3gen_0011E408, sce, b3direct_0011E408, "P:V"),
+    B3_NATIVE_ROW_D("func_0011E4A8", 0x0011E4A8u, 412u, b3gen_0011E4A8, sce, b3direct_0011E4A8, ":V"),
+    B3_NATIVE_ROW_D("func_0011E648", 0x0011E648u, 184u, b3gen_0011E648, sce, b3direct_0011E648, "P:V"),
+    B3_NATIVE_ROW_D("cmd_sem_init", 0x0011E700u, 184u, b3gen_0011E700, sce, b3direct_0011E700, ":V"),
+    B3_NATIVE_ROW_D("cdvd_exit", 0x0011E7B8u, 160u, b3gen_0011E7B8, sce, b3direct_0011E7B8, ":I"),
+    B3_NATIVE_ROW_D("sceCdPOffCallback", 0x0011E858u, 128u, b3gen_0011E858, sce, b3direct_0011E858, "II:I"),
+    B3_NATIVE_ROW_D("_sceCd_Poff_Intr", 0x0011E8D8u, 84u, b3gen_0011E8D8, sce, b3direct_0011E8D8, ":V"),
+    B3_NATIVE_ROW_D("PowerOffCB", 0x0011E930u, 120u, b3gen_0011E930, sce, b3direct_0011E930, ":I"),
+    B3_NATIVE_ROW_D("sceCdLayerSearchFile", 0x0011E9A8u, 788u, b3gen_0011E9A8, sce, b3direct_0011E9A8, "GPI:I"),
+    B3_NATIVE_ROW_D("sceCdSearchFile", 0x0011ECC0u, 28u, b3gen_0011ECC0, sce, b3direct_0011ECC0, "GG:I"),
+    B3_NATIVE_ROW_D("_sceCd_ncmd_prechk", 0x0011ECE0u, 368u, b3gen_0011ECE0, sce, b3direct_0011ECE0, "I:I"),
+    B3_NATIVE_ROW_D("sceCdNcmdDiskReady", 0x0011EE50u, 152u, b3gen_0011EE50, sce, b3direct_0011EE50, ":I"),
+    B3_NATIVE_ROW_D("sceCdSync", 0x0011EEE8u, 160u, b3gen_0011EEE8, sce, b3direct_0011EEE8, "I:I"),
+    B3_NATIVE_ROW_D("sceCdSyncS", 0x0011EF88u, 108u, b3gen_0011EF88, sce, b3direct_0011EF88, "I:I"),
+    B3_NATIVE_ROW_D("_sceCd_scmd_prechk", 0x0011EFF8u, 368u, b3gen_0011EFF8, sce, b3direct_0011EFF8, "I:I"),
+    B3_NATIVE_ROW_D("func_0011F168", 0x0011F168u, 176u, b3gen_0011F168, sce, b3direct_0011F168, "IP:I"),
+    B3_NATIVE_ROW_D("sceCdInit", 0x0011F218u, 736u, b3gen_0011F218, sce, b3direct_0011F218, "I:I"),
+    B3_NATIVE_ROW_D("sceCdDiskReady_old", 0x0011F4F8u, 504u, b3gen_0011F4F8, sce, b3direct_0011F4F8, "I:I"),
+    B3_NATIVE_ROW_D("sceCdDiskReady", 0x0011F6F0u, 516u, b3gen_0011F6F0, sce, b3direct_0011F6F0, "I:I"),
+    B3_NATIVE_ROW_D("sceCdGetDiskType", 0x0011F8F8u, 152u, b3gen_0011F8F8, sce, b3direct_0011F8F8, ":I"),
+    B3_NATIVE_ROW_D("func_0011F990", 0x0011F990u, 180u, b3gen_0011F990, sce, b3direct_0011F990, "P:I"),
+    B3_NATIVE_ROW_D("sceCdMmode", 0x0011FA48u, 208u, b3gen_0011FA48, sce, b3direct_0011FA48, "I:I"),
+    B3_NATIVE_ROW_D("sceCdReadClock", 0x0011FB18u, 248u, b3gen_0011FB18, sce, b3direct_0011FB18, "P:I"),
+    B3_NATIVE_ROW_D("func_0011FC10", 0x0011FC10u, 236u, b3gen_0011FC10, sce, b3direct_0011FC10, "IP:I"),
 };

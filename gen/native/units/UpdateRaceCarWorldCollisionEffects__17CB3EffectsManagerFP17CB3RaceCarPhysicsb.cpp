@@ -292,9 +292,10 @@ using namespace b3gen_UpdateRaceCarWorldCollisionEffects__17CB3EffectsManagerFP1
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002594C0(b3host::gp<void> self, b3host::gp<void> a0, bool a1) { self.cast<b3gen_UpdateRaceCarWorldCollisionEffects__17CB3EffectsManagerFP17CB3RaceCarPhysicsb::CB3EffectsManager>()->UpdateRaceCarWorldCollisionEffects(a0.cast<CB3RaceCarPhysics>(), a1); }
+void b3direct_002594C0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<b3gen_UpdateRaceCarWorldCollisionEffects__17CB3EffectsManagerFP17CB3RaceCarPhysicsb::CB3EffectsManager>()->UpdateRaceCarWorldCollisionEffects(a0.cast<CB3RaceCarPhysics>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateRaceCarWorldCollisionEffects__17CB3EffectsManagerFP17CB3RaceCarPhysicsb[] = {
-    B3_NATIVE_ROW("UpdateRaceCarWorldCollisionEffects__17CB3EffectsManagerFP17CB3RaceCarPhysicsb", 0x002594C0u, 6000u, b3gen_002594C0, nonmatching),
+    B3_NATIVE_ROW_D("UpdateRaceCarWorldCollisionEffects__17CB3EffectsManagerFP17CB3RaceCarPhysicsb", 0x002594C0u, 6000u, b3gen_002594C0, nonmatching, b3direct_002594C0, "GGI:V"),
 };

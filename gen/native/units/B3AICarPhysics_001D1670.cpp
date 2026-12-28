@@ -107,9 +107,10 @@ using namespace b3gen_B3AICarPhysics_001D1670;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D1670(b3host::gp<void> self) { self.cast<b3gen_B3AICarPhysics_001D1670::CB3AICarPhysics>()->UpdateStickySpeedMatch(); }
+void b3direct_001D1670(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AICarPhysics_001D1670::CB3AICarPhysics>()->UpdateStickySpeedMatch(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AICarPhysics_001D1670[] = {
-    B3_NATIVE_ROW("UpdateStickySpeedMatch__15CB3AICarPhysicsFv", 0x001D1670u, 308u, b3gen_001D1670, matched),
+    B3_NATIVE_ROW_D("UpdateStickySpeedMatch__15CB3AICarPhysicsFv", 0x001D1670u, 308u, b3gen_001D1670, matched, b3direct_001D1670, "G:V"),
 };

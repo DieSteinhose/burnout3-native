@@ -63,9 +63,9 @@ static inline XAxisType func_001AD380_inl13(ps2f f) {
 // [G] stand-in for CB3Tensor::GetTranspose() (B3O0PCH 0x1A5230)
 static inline UnkStruct_001AD380_m33 func_001AD380_inl6(const UnkStruct_001AD380_m33& m) {
     UnkStruct_001AD380_m33 t;
-    func_001AD380_inl3(t.mRight, m.mRight.X(), m.mUp.X(), m.mAt.X());
-    func_001AD380_inl4(t.mUp, m.mRight.Y(), m.mUp.Y(), m.mAt.Y());
-    func_001AD380_inl5(t.mAt, m.mRight.Z(), m.mUp.Z(), m.mAt.Z());
+    b3host::Seq{m.mAt.X(), m.mUp.X(), m.mRight.X(), t.mRight}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001AD380_inl3(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3)); });
+    b3host::Seq{m.mAt.Y(), m.mUp.Y(), m.mRight.Y(), t.mUp}([&](auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_001AD380_inl4(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3)); });
+    b3host::Seq{m.mAt.Z(), m.mUp.Z(), m.mRight.Z(), t.mAt}([&](auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_001AD380_inl5(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3)); });
     return t;
 }
 struct UnkStruct_001AD380_200 { int field_0; };
@@ -133,9 +133,9 @@ extern "C" bool func_001AD380(UnkStruct_001AD380 *self)
     memset(&lRot, 0, sizeof(lRot));
     // [C] retail sets the identity rows in VU registers, one read-modify-write per row (w kept): 0x1AD3B0 / 0x1AD3CC /
     // 0x1AD3D4 lqc2 rows, 0x1AD3D8..0x1AD3F8 vaddx.x/.y/.z from vf5 = 1.0 / vf4 = 0.0, 0x1AD3FC..0x1AD408 sqc2 (port lane vu0)
-    func_001AD380_inl3(lRot.mRight, func_001AD380_inl13(1.0f), func_001AD380_inl13(0.0f), func_001AD380_inl13(0.0f));
-    func_001AD380_inl3(lRot.mUp, func_001AD380_inl13(0.0f), func_001AD380_inl13(1.0f), func_001AD380_inl13(0.0f));
-    func_001AD380_inl3(lRot.mAt, func_001AD380_inl13(0.0f), func_001AD380_inl13(0.0f), func_001AD380_inl13(1.0f));
+    b3host::Seq{func_001AD380_inl13(0.0f), func_001AD380_inl13(0.0f), func_001AD380_inl13(1.0f), lRot.mRight}([&](auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_001AD380_inl3(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3)); });
+    b3host::Seq{func_001AD380_inl13(0.0f), func_001AD380_inl13(1.0f), func_001AD380_inl13(0.0f), lRot.mUp}([&](auto&& b3o4_3, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_001AD380_inl3(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), static_cast<decltype(b3o4_3)&&>(b3o4_3)); });
+    b3host::Seq{func_001AD380_inl13(1.0f), func_001AD380_inl13(0.0f), func_001AD380_inl13(0.0f), lRot.mAt}([&](auto&& b3o5_3, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_001AD380_inl3(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), static_cast<decltype(b3o5_3)&&>(b3o5_3)); });
     memset(&self->field_10, 0, sizeof(self->field_10));
     memset(&self->field_40, 0, sizeof(self->field_40));
     self->field_40 = func_001AD380_inl2(func_001AD380_inl6(lRot), self->field_10);
@@ -145,7 +145,7 @@ extern "C" bool func_001AD380(UnkStruct_001AD380 *self)
     self->field_B0.Zero();
     // [C] retail 0x1AD6F0 lqc2 $vf4, 0xC0(s0); 0x1AD6F8 vaddx.x / 0x1AD6FC vaddx.y $vf4, $vf0, $vf6x (0.0); 0x1AD700 vaddx.z $vf4, $vf0,
     // $vf5x (1.0); 0x1AD704 sqc2 $vf4, 0xC0(s0): one register read-modify-write, so field_C0.w stays (port VU binding)
-    func_001AD380_inl3(self->field_C0, func_001AD380_inl13(0.0f), func_001AD380_inl13(0.0f), func_001AD380_inl13(1.0f));
+    b3host::Seq{func_001AD380_inl13(1.0f), func_001AD380_inl13(0.0f), func_001AD380_inl13(0.0f), self->field_C0}([&](auto&& b3o6_3, auto&& b3o6_2, auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_001AD380_inl3(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1), static_cast<decltype(b3o6_2)&&>(b3o6_2), static_cast<decltype(b3o6_3)&&>(b3o6_3)); });
     self->field_D0.Zero();
     self->field_E0.Zero();
     self->field_F0.Zero();
@@ -155,7 +155,7 @@ extern "C" bool func_001AD380(UnkStruct_001AD380 *self)
     self->field_130.Zero();
     // [C] retail 0x1AD738 lqc2 $vf1, 0x140(s0); 0x1AD73C vaddx.x $vf1, $vf0, $vf5x (1.0) / 0x1AD740 vaddx.y and 0x1AD744 vaddx.z
     // $vf1, $vf0, $vf6x (0.0); 0x1AD748 sqc2 $vf1, 0x140(s0): one register read-modify-write, so field_140.w stays (port VU binding)
-    func_001AD380_inl3(self->field_140, func_001AD380_inl13(1.0f), func_001AD380_inl13(0.0f), func_001AD380_inl13(0.0f));
+    b3host::Seq{func_001AD380_inl13(0.0f), func_001AD380_inl13(0.0f), func_001AD380_inl13(1.0f), self->field_140}([&](auto&& b3o7_3, auto&& b3o7_2, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_001AD380_inl3(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), static_cast<decltype(b3o7_2)&&>(b3o7_2), static_cast<decltype(b3o7_3)&&>(b3o7_3)); });
     self->field_204 = 0;
     memset(&self->field_160, 0, sizeof(self->field_160));
     self->field_160.field_0.Zero();
@@ -197,9 +197,10 @@ using namespace b3gen_func_001AD380;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001AD380(b3host::gp<void> a0) { return func_001AD380(a0.cast<UnkStruct_001AD380>()); }
 static const bool b3reg_0_001AD380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001AD380 *) -> decltype(func_001AD380(std::declval<UnkStruct_001AD380 *>()))>(&func_001AD380)), 0x001AD380u);   // native2: callback address
+std::uint64_t b3direct_001AD380(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_001AD380(a0.cast<UnkStruct_001AD380>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001AD380[] = {
-    B3_NATIVE_ROW("func_001AD380", 0x001AD380u, 1220u, b3gen_001AD380, nonmatching),
+    B3_NATIVE_ROW_D("func_001AD380", 0x001AD380u, 1220u, b3gen_001AD380, nonmatching, b3direct_001AD380, "G:I"),
 };

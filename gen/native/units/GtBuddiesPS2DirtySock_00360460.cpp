@@ -48,9 +48,10 @@ using namespace b3gen_GtBuddiesPS2DirtySock_00360460;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00360460(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return self.cast<b3gen_GtBuddiesPS2DirtySock_00360460::CGtBuddiesPS2DirtySock>()->IsBuddyIgnored(a0.cast<char>(), a1.cast<bool>()); }
+std::uint64_t b3direct_00360460(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtBuddiesPS2DirtySock_00360460::CGtBuddiesPS2DirtySock>()->IsBuddyIgnored(a0.cast<char>(), a1.cast<bool>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtBuddiesPS2DirtySock_00360460[] = {
-    B3_NATIVE_ROW("IsBuddyIgnored__22CGtBuddiesPS2DirtySockFPcPb", 0x00360460u, 84u, b3gen_00360460, matched),
+    B3_NATIVE_ROW_D("IsBuddyIgnored__22CGtBuddiesPS2DirtySockFPcPb", 0x00360460u, 84u, b3gen_00360460, matched, b3direct_00360460, "PPP:I"),
 };

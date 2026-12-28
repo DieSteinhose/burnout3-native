@@ -319,12 +319,14 @@ using namespace b3gen_B3SatNavComponent;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003AB2E0(b3host::gp<void> a0, float a1) { func_003AB2E0(a0.cast<UnkStruct_003AB2E0>(), ps2f(a1)); }
 static const bool b3reg_0_003AB2E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003AB2E0 *, ps2f) -> decltype(func_003AB2E0(std::declval<UnkStruct_003AB2E0 *>(), std::declval<ps2f>()))>(&func_003AB2E0)), 0x003AB2E0u);   // native2: callback address
+void b3direct_003AB2E0(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_003AB2E0(a0.cast<UnkStruct_003AB2E0>(), ps2f(a1)); }
 void b3gen_003AE920(b3host::gp<void> a0) { func_003AE920(a0.cast<UnkStruct_003AE920>()); }
 static const bool b3reg_0_003AE920 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003AE920 *) -> decltype(func_003AE920(std::declval<UnkStruct_003AE920 *>()))>(&func_003AE920)), 0x003AE920u);   // native2: callback address
+void b3direct_003AE920(const void* a0_d) { b3host::hp a0{a0_d}; func_003AE920(a0.cast<UnkStruct_003AE920>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SatNavComponent[] = {
-    B3_NATIVE_ROW("func_003AB2E0", 0x003AB2E0u, 336u, b3gen_003AB2E0, matched),
-    B3_NATIVE_ROW("func_003AE920", 0x003AE920u, 836u, b3gen_003AE920, matched),
+    B3_NATIVE_ROW_D("func_003AB2E0", 0x003AB2E0u, 336u, b3gen_003AB2E0, matched, b3direct_003AB2E0, "PF:V"),
+    B3_NATIVE_ROW_D("func_003AE920", 0x003AE920u, 836u, b3gen_003AE920, matched, b3direct_003AE920, "P:V"),
 };

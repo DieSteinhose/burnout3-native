@@ -70,11 +70,15 @@ void CB3CrashCombo::Construct()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00364270(b3host::gp<void> a0) { func_00364270(a0.cast<UnkStruct_00364270>()); }
 static const bool b3reg_0_00364270 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00364270 *) -> decltype(func_00364270(std::declval<UnkStruct_00364270 *>()))>(&func_00364270)), 0x00364270u);   // native2: callback address
+void b3direct_00364270(const void* a0_d) { b3host::hp a0{a0_d}; func_00364270(a0.cast<UnkStruct_00364270>()); }
 void b3gen_003642C0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3CrashCombo>()->Prepare(a0.cast<CB3RaceCar>()); }
+void b3direct_003642C0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3CrashCombo>()->Prepare(a0.cast<CB3RaceCar>()); }
 void b3gen_003642F0(b3host::gp<void> self) { self.cast<CB3CrashCombo>()->Construct(); }
+void b3direct_003642F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashCombo>()->Construct(); }
 void b3gen_003642B0(b3host::gp<void> self) { self.cast<CB3CrashCombo>()->Release(); }
+void b3direct_003642B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashCombo>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3CrashCombo::ResetData() -> decltype(ResetData()) { return b3host::call_guest<decltype(ResetData())>(0x003640C0u, b3host::ptr_arg(this)); }   // ResetData__13CB3CrashComboFv
+inline auto CB3CrashCombo::ResetData() -> decltype(ResetData()) { return b3host::guest_fn<decltype(ResetData())(decltype(this)), 0x003640C0u>::call(this); }   // ResetData__13CB3CrashComboFv

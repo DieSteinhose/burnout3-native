@@ -109,7 +109,7 @@ extern "C" void CollideWheelWithWorld__18CB3BodyPartPhysicsFv(UnkStruct_00333150
                 lWorldPoint += lNormal * func_00333150_inl2(lSphere.Radius()) + lSphere.Position();
                 XAxisType d = DotProduct(lSphere.Position() - self->field_200->field_4[lnTri].field_0, lNormal);
                 ps2f lrValue = func_00333150_inl3(lSphere.Radius(), d);
-                self->field_130 += lNormal * GtMath::Max(lrMostPenetration, lrValue);
+                self->field_130 += lNormal * b3host::Seq{lrValue, lrMostPenetration}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
                 self->field_190 = self->field_200->field_8[lnTri];
                 lnNumContacts++;
             }
@@ -133,8 +133,8 @@ extern "C" void CollideWheelWithWorld__18CB3BodyPartPhysicsFv(UnkStruct_00333150
     CGtV3d lN = self->field_170;
     ps2f num = DotProduct(lN, lVel) * -(1.0f + self->field_1F8);
     CGtV3d r = self->field_160 - self->field_204->field_30;
-    CGtV3d it = TransformVector(*b3host::pcast<const CGtMatrix3x4>(&self->field_40), CrossProduct(r, lN));
-    ps2f den = func_00333150_inl5(DotProduct(CrossProduct(it, r), lN), b3host::ee_div(1.0f, self->field_1F0));
+    CGtV3d it = b3host::Seq{CrossProduct(r, lN), *b3host::pcast<const CGtMatrix3x4>(&self->field_40)}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return TransformVector(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+    ps2f den = b3host::Seq{b3host::ee_div(1.0f, self->field_1F0), DotProduct(CrossProduct(it, r), lN)}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_00333150_inl5(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     ps2f lrImpulse = b3host::ee_div(num, den);
     CGtV3d lImpulse = lN * fabsf(lrImpulse);
     if (lrImpulse > 0.0f) {
@@ -164,9 +164,10 @@ using namespace b3gen_CollideWheelWithWorld__18CB3BodyPartPhysicsFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00333150(b3host::gp<void> a0) { CollideWheelWithWorld__18CB3BodyPartPhysicsFv(a0.cast<UnkStruct_00333150>()); }
 static const bool b3reg_0_00333150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00333150 *) -> decltype(CollideWheelWithWorld__18CB3BodyPartPhysicsFv(std::declval<UnkStruct_00333150 *>()))>(&CollideWheelWithWorld__18CB3BodyPartPhysicsFv)), 0x00333150u);   // native2: callback address
+void b3direct_00333150(const void* a0_d) { b3host::hp a0{a0_d}; CollideWheelWithWorld__18CB3BodyPartPhysicsFv(a0.cast<UnkStruct_00333150>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CollideWheelWithWorld__18CB3BodyPartPhysicsFv[] = {
-    B3_NATIVE_ROW("CollideWheelWithWorld__18CB3BodyPartPhysicsFv", 0x00333150u, 1508u, b3gen_00333150, nonmatching),
+    B3_NATIVE_ROW_D("CollideWheelWithWorld__18CB3BodyPartPhysicsFv", 0x00333150u, 1508u, b3gen_00333150, nonmatching, b3direct_00333150, "G:V"),
 };

@@ -756,12 +756,13 @@ TEST(verify_exports_patches_textures) {
     write(mod / "patches" / "notes.txt", "x");
     write(mod / "extra" / "Y.BIN.b3patch", str(make_patch(src, dst)));
     write(mod / "textures" / "UI" / "1a2b-3c4d-00002213.dds", "dds");
+    write(mod / "textures" / "UI" / "5e6f-7a8b-00002213.png", "png");   // (R51: a PNG replacement counts, as the renderer reads it)
     write(mod / "textures" / "readme.txt", "x");
     VerifyReport rp;
-    CHECK(verify_mod(mod.string(), "", rp) && rp.errors.empty() && rp.patches == 1 && rp.textures == 1);
+    CHECK(verify_mod(mod.string(), "", rp) && rp.errors.empty() && rp.patches == 1 && rp.textures == 2);
     CHECK(has(rp.warnings, "extra/Y.BIN.b3patch: a b3patch outside patches/"));
     CHECK(has(rp.warnings, "patches/notes.txt: not a .b3patch file"));
-    CHECK(has(rp.notes, "textures/readme.txt: not a replacement texture") && has(rp.notes, "1 replacement textures"));
+    CHECK(has(rp.notes, "textures/readme.txt: not a replacement texture") && has(rp.notes, "2 replacement textures"));
     CHECK(!has(rp.notes, "not applied by the loader"));
     // another patches folder
     write(mod / "mod.ini", "[mod]\nid = ex\nversion = 1\napi = 1\n[files]\npatches = deltas\n");

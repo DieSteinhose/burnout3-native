@@ -83,8 +83,7 @@ bool CB3ScrollBarComponent::Prepare(const CGtV2d & pos, const CGtV2d & size, ps2
     } else {
         c0 = cols[2];
     }
-    CGt2dObjectImage_Prepare(field_14, CGtV2d(field_20.X(), 8.0f + field_20.Y()), CGtV2d(0.0f, 0.5f), CGtV2d(10.0f, 10.0f), c0,
-                             D_01EA46B0[0], *b3host::pcast<const CGtV2d>((b3host::pcast<char>(&D_01EA4790) + 0xF0)), *b3host::pcast<const CGtV2d>((b3host::pcast<char>(&D_01EA4790) + 0xF8)), 0);
+    b3host::Seq{*b3host::pcast<const CGtV2d>((b3host::pcast<char>(&D_01EA4790) + 0xF8)), *b3host::pcast<const CGtV2d>((b3host::pcast<char>(&D_01EA4790) + 0xF0)), D_01EA46B0[0], c0, CGtV2d(10.0f, 10.0f), CGtV2d(0.0f, 0.5f), b3host::Seq{8.0f + field_20.Y(), field_20.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), field_14}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), 0); });
     CGtV4d c1;
     CB3MenuPageManager * const q = &D_01E90240;
     if (field_C->field_0 != field_C->field_2 - 1) {
@@ -92,17 +91,14 @@ bool CB3ScrollBarComponent::Prepare(const CGtV2d & pos, const CGtV2d & size, ps2
     } else {
         c1 = q->field_0[2];
     }
-    CGt2dObjectImage_Prepare(field_18, CGtV2d(field_20.X(), (field_20.Y() + field_28.Y()) - 8.0f), CGtV2d(0.0f, 0.5f), CGtV2d(10.0f, 10.0f), c1,
-                             D_01EA46B0[0], *b3host::pcast<const CGtV2d>((b3host::pcast<char>(&D_01EA4790) + 0x100)), *b3host::pcast<const CGtV2d>((b3host::pcast<char>(&D_01EA4790) + 0x108)), 0);
+    b3host::Seq{*b3host::pcast<const CGtV2d>((b3host::pcast<char>(&D_01EA4790) + 0x108)), *b3host::pcast<const CGtV2d>((b3host::pcast<char>(&D_01EA4790) + 0x100)), D_01EA46B0[0], c1, CGtV2d(10.0f, 10.0f), CGtV2d(0.0f, 0.5f), b3host::Seq{(field_20.Y() + field_28.Y()) - 8.0f, field_20.X()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }), field_18}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7), 0); });
     ps2f h = b3host::ee_div((field_28.Y() - 32.0f), (ps2f)field_34);
     field_38 = h;
     if (h < 10.0f) {
         h = 10.0f;
         field_38 = field_38 - b3host::ee_div(10.0f, (ps2f)field_34);
     }
-    Prepare__14CGt2dObjectBoxFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(
-        field_10, CGtV2d(field_20.X(), 0.0f + (16.0f + field_20.Y()) + field_38 * (ps2f)field_C->field_0), CGtV2d(0.0f, 0.0f), CGtV2d(10.0f, h),
-        mgr->field_0[2]);
+    b3host::Seq{mgr->field_0[2], CGtV2d(10.0f, h), CGtV2d(0.0f, 0.0f), b3host::Seq{0.0f + (16.0f + field_20.Y()) + field_38 * (ps2f)field_C->field_0, field_20.X()}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); }), field_10}([&](auto&& b3o4_4, auto&& b3o4_3, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return Prepare__14CGt2dObjectBoxFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), static_cast<decltype(b3o4_3)&&>(b3o4_3), static_cast<decltype(b3o4_4)&&>(b3o4_4)); });
     return true;
 }
 
@@ -111,9 +107,10 @@ using namespace b3gen_Prepare__21CB3ScrollBarComponentFRCQ29GtMathPs26CGtV2dRCQ2
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0041ED50(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, float a2, b3host::gp<void> a3) { return self.cast<b3gen_Prepare__21CB3ScrollBarComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26C_cb4d2667::CB3ScrollBarComponent>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), ps2f(a2), a3.cast<const CB3MenuComponentSelectionData>()); }
+std::uint64_t b3direct_0041ED50(const void* self_d, const void* a0_d, const void* a1_d, float a2, const void* a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__21CB3ScrollBarComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26C_cb4d2667::CB3ScrollBarComponent>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), ps2f(a2), a3.cast<const CB3MenuComponentSelectionData>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__21CB3ScrollBarComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26C_cb4d2667[] = {
-    B3_NATIVE_ROW("Prepare__21CB3ScrollBarComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfPC29CB3MenuComponentSelectionData", 0x0041ED50u, 856u, b3gen_0041ED50, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__21CB3ScrollBarComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfPC29CB3MenuComponentSelectionData", 0x0041ED50u, 856u, b3gen_0041ED50, nonmatching, b3direct_0041ED50, "GGGFG:I"),
 };

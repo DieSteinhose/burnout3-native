@@ -87,6 +87,9 @@ public:
     std::function<std::uint64_t()> clock;
     std::function<bool(unsigned)> has_dmac_handler;
     static constexpr std::uint64_t kDmacCompletionDelay = 32;
+    // logsched: the logical schedule (platform_time.cpp; the default, B3_SCHEDULE=cycle: off): queued completions are taken whatever
+    // their ready time while flush_all is set (the platform sets it at the dispatched call after the kick)
+    static inline bool flush_all = false;
     // the delay per channel: SPR transfers (8 / 9) queue with 0, the others 32 (ee-kernel.md §8)
     static std::uint64_t completion_delay(unsigned c);
     // vu0 (SPR DMA, boot2-agreed): the scratchpad buffer for fromSPR / toSPR (with write_ram above); unset: no data moves

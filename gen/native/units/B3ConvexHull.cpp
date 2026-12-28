@@ -79,18 +79,23 @@ void CB3ConvexHull::Fixup()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B9640(b3host::gp<void> self) { self.cast<CB3ConvexHullBodyPart>()->Initialise(); }
+void b3direct_002B9640(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ConvexHullBodyPart>()->Initialise(); }
 void b3gen_002B9670(b3host::gp<void> self) { self.cast<CB3ConvexHullProp>()->Initialise(); }
+void b3direct_002B9670(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ConvexHullProp>()->Initialise(); }
 void b3gen_002B96A0(b3host::gp<void> self) { self.cast<CB3ConvexHullVehicle>()->Initialise(); }
+void b3direct_002B96A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ConvexHullVehicle>()->Initialise(); }
 void b3gen_002BAEE0(b3host::gp<void> a0) { func_002BAEE0(a0.cast<UnkStruct_002BAEE0>()); }
 static const bool b3reg_0_002BAEE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002BAEE0 *) -> decltype(func_002BAEE0(std::declval<UnkStruct_002BAEE0 *>()))>(&func_002BAEE0)), 0x002BAEE0u);   // native2: callback address
+void b3direct_002BAEE0(const void* a0_d) { b3host::hp a0{a0_d}; func_002BAEE0(a0.cast<UnkStruct_002BAEE0>()); }
 void b3gen_002BAEF0(b3host::gp<void> self) { self.cast<CB3ConvexHull>()->Fixup(); }
+void b3direct_002BAEF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3ConvexHull>()->Fixup(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ConvexHull[] = {
-    B3_NATIVE_ROW("Initialise__21CB3ConvexHullBodyPartFv", 0x002B9640u, 44u, b3gen_002B9640, matched),
-    B3_NATIVE_ROW("Initialise__17CB3ConvexHullPropFv", 0x002B9670u, 44u, b3gen_002B9670, matched),
-    B3_NATIVE_ROW("Initialise__20CB3ConvexHullVehicleFv", 0x002B96A0u, 44u, b3gen_002B96A0, matched),
-    B3_NATIVE_ROW("func_002BAEE0", 0x002BAEE0u, 16u, b3gen_002BAEE0, matched),
-    B3_NATIVE_ROW("Fixup__13CB3ConvexHullFv", 0x002BAEF0u, 64u, b3gen_002BAEF0, matched),
+    B3_NATIVE_ROW_D("Initialise__21CB3ConvexHullBodyPartFv", 0x002B9640u, 44u, b3gen_002B9640, matched, b3direct_002B9640, "G:V"),
+    B3_NATIVE_ROW_D("Initialise__17CB3ConvexHullPropFv", 0x002B9670u, 44u, b3gen_002B9670, matched, b3direct_002B9670, "G:V"),
+    B3_NATIVE_ROW_D("Initialise__20CB3ConvexHullVehicleFv", 0x002B96A0u, 44u, b3gen_002B96A0, matched, b3direct_002B96A0, "G:V"),
+    B3_NATIVE_ROW_D("func_002BAEE0", 0x002BAEE0u, 16u, b3gen_002BAEE0, matched, b3direct_002BAEE0, "P:V"),
+    B3_NATIVE_ROW_D("Fixup__13CB3ConvexHullFv", 0x002BAEF0u, 64u, b3gen_002BAEF0, matched, b3direct_002BAEF0, "G:V"),
 };

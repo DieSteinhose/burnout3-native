@@ -58,14 +58,15 @@ using namespace b3gen_B3AILane_00146A70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00146A70(b3host::gp<void> self, b3host::gp<void> b3_arg_a0, int a1) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ return b3host::gp<void>(self.cast<b3gen_B3AILane_00146A70::CB3AILane>()->FindNoGo(a0.cast<unsigned short>(), static_cast<EAISegmentLinkType>(a1))); }
+const void* b3direct_00146A70(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(self.cast<b3gen_B3AILane_00146A70::CB3AILane>()->FindNoGo(a0.cast<unsigned short>(), static_cast<EAISegmentLinkType>(a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AILane_00146A70::CB3AILane::FindNoGo(unsigned short p0, b3gen_B3AILane_00146A70::EAISegmentLinkType p1, unsigned char* p2, unsigned short* p3, bool p4) -> decltype(FindNoGo(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(FindNoGo(p0, p1, p2, p3, p4))>(0x00146AC0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // FindNoGo__9CB3AILaneFUs18EAISegmentLinkTypePUcPUsb
+inline auto b3gen_B3AILane_00146A70::CB3AILane::FindNoGo(unsigned short p0, b3gen_B3AILane_00146A70::EAISegmentLinkType p1, unsigned char* p2, unsigned short* p3, bool p4) -> decltype(FindNoGo(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(FindNoGo(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00146AC0u>::call(this, p0, p1, p2, p3, p4); }   // FindNoGo__9CB3AILaneFUs18EAISegmentLinkTypePUcPUsb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AILane_00146A70[] = {
-    B3_NATIVE_ROW("FindNoGo__9CB3AILaneFPUs18EAISegmentLinkType", 0x00146A70u, 72u, b3gen_00146A70, matched),
+    B3_NATIVE_ROW_D("FindNoGo__9CB3AILaneFPUs18EAISegmentLinkType", 0x00146A70u, 72u, b3gen_00146A70, matched, b3direct_00146A70, "GGI:P"),
 };

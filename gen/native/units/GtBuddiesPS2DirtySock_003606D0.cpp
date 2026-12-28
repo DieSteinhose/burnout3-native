@@ -20,9 +20,10 @@ using namespace b3gen_GtBuddiesPS2DirtySock_003606D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003606D0(b3host::gp<void> a0) { return GetNumBuddies__22CGtBuddiesPS2DirtySockFv(a0.cast<UnkStruct_a166_bd>()); }
 static const bool b3reg_0_003606D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a166_bd *) -> decltype(GetNumBuddies__22CGtBuddiesPS2DirtySockFv(std::declval<UnkStruct_a166_bd *>()))>(&GetNumBuddies__22CGtBuddiesPS2DirtySockFv)), 0x003606D0u);   // native2: callback address
+std::uint64_t b3direct_003606D0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(GetNumBuddies__22CGtBuddiesPS2DirtySockFv(a0.cast<UnkStruct_a166_bd>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtBuddiesPS2DirtySock_003606D0[] = {
-    B3_NATIVE_ROW("GetNumBuddies__22CGtBuddiesPS2DirtySockFv", 0x003606D0u, 8u, b3gen_003606D0, matched),
+    B3_NATIVE_ROW_D("GetNumBuddies__22CGtBuddiesPS2DirtySockFv", 0x003606D0u, 8u, b3gen_003606D0, matched, b3direct_003606D0, "P:I"),
 };

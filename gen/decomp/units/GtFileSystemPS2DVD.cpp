@@ -67,6 +67,10 @@ void * CGtFileSystemPS2DVD::GetFileObject(unsigned int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001D3050(b3host::gp<void> self, int a0) { return self.cast<CGtFilePS2DVD>()->Sync(a0); }
+std::uint64_t b3direct_001D3050(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtFilePS2DVD>()->Sync(a0))); }
 int b3gen_001D2F80(b3host::gp<void> self) { return self.cast<CGtFileSystemPS2DVD>()->GetStatus(); }
+std::uint64_t b3direct_001D2F80(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtFileSystemPS2DVD>()->GetStatus())); }
 int b3gen_001D3820(b3host::gp<void> self) { return self.cast<CGtFilePS2DVD>()->GetStatus(); }
+std::uint64_t b3direct_001D3820(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtFilePS2DVD>()->GetStatus())); }
 b3host::gp<void> b3gen_001D3830(b3host::gp<void> self, unsigned int a0) { return b3host::gp<void>(self.cast<CGtFileSystemPS2DVD>()->GetFileObject(a0)); }
+const void* b3direct_001D3830(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::hptr(self.cast<CGtFileSystemPS2DVD>()->GetFileObject(a0)); }

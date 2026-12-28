@@ -90,14 +90,14 @@ extern "C" void func_0025EA70(UnkStruct_0025EA70_this *self, CGtV3d b3_arg_p1, C
     do { /* decomp2host P6: asm translated by eeasm.py */ auto& _S = b3asm::state(); (void)_S; b3asm::Q _o0 = b3asm::vf_in(seed); /* vrinit $R, %0x */ _S.r = b3asm::r_init(_o0.w[0]); } while (0);
     // [C] retail 0x25ED84..0x25EEA4: four randomisers (A = maximum, B = maximum - minimum, as CV3dRandomiser)
     CGtV3d vA, vA2;
-    vA.Set(fb * e->field_28, -e->field_18, e->field_20);
-    vA2.Set(fb * e->field_2C, e->field_18, e->field_24);
+    b3host::Seq{vA, e->field_20, -e->field_18, fb * e->field_28}([&](auto&& b3o0_o, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
+    b3host::Seq{vA2, e->field_24, e->field_18, fb * e->field_2C}([&](auto&& b3o1_o, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return b3o1_o.Set(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
     CV3dRandomiser rA;                       // sp+0x340/0x350
     rA.mVecA = vA2;
     rA.mVecB = vA2 - vA;
     CGtV3d vB, vB2;
-    vB.Set(t1[1], 1.0f, D_004E1180 * e->field_C);
-    vB2.Set(t1[1] * 0.5f, 0.0f, e->field_C * 0.75f);
+    b3host::Seq{vB, D_004E1180 * e->field_C, t1[1]}([&](auto&& b3o2_o, auto&& b3o2_2, auto&& b3o2_0) -> decltype(auto) { return b3o2_o.Set(static_cast<decltype(b3o2_0)&&>(b3o2_0), 1.0f, static_cast<decltype(b3o2_2)&&>(b3o2_2)); });
+    b3host::Seq{vB2, e->field_C * 0.75f, t1[1] * 0.5f}([&](auto&& b3o3_o, auto&& b3o3_2, auto&& b3o3_0) -> decltype(auto) { return b3o3_o.Set(static_cast<decltype(b3o3_0)&&>(b3o3_0), 0.0f, static_cast<decltype(b3o3_2)&&>(b3o3_2)); });
     CV3dRandomiser rB;                       // sp+0x320/0x330
     rB.mVecA = vB;
     rB.mVecB = vB - vB2;
@@ -105,22 +105,22 @@ extern "C" void func_0025EA70(UnkStruct_0025EA70_this *self, CGtV3d b3_arg_p1, C
     rC.mVecA = p3;
     rC.mVecB = p3 - p2;
     CGtV3d vD0, vD1;
-    vD0.Set(e->field_10, e->field_14, e->field_10);
-    vD1.Set(-e->field_10, 0.0f, -e->field_10);
+    b3host::Seq{vD0, e->field_10, e->field_14, e->field_10}([&](auto&& b3o4_o, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return b3o4_o.Set(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2)); });
+    b3host::Seq{vD1, -e->field_10, -e->field_10}([&](auto&& b3o5_o, auto&& b3o5_2, auto&& b3o5_0) -> decltype(auto) { return b3o5_o.Set(static_cast<decltype(b3o5_0)&&>(b3o5_0), 0.0f, static_cast<decltype(b3o5_2)&&>(b3o5_2)); });
     CV3dRandomiser rD;                       // sp+0x380/0x390
     rD.mVecA = vD0;
     rD.mVecB = vD0 - vD1;
     ps2f lim = D_004E1170;
     int i = n0 + n1;
     while (i-- > 0) {
-        CGtV3d a = rA.RandomiseXYZ();
+        b3host::GuestLocal<CGtV3d> b3_esc_a(b3host::copy_init, rA.RandomiseXYZ()); CGtV3d &a = *b3_esc_a; /* decomp2host T31: escapes into guest memory */
         if ((b3host::pcast<ps2f>(&a))[0] <= lim) continue;
-        CGtV3d b = rB.RandomiseXYZ();
+        b3host::GuestLocal<CGtV3d> b3_esc_b(b3host::copy_init, rB.RandomiseXYZ()); CGtV3d &b = *b3_esc_b; /* decomp2host T31: escapes into guest memory */
         CGtV3d c = rC.RandomInterpolate() * (b3host::pcast<ps2f>(&b))[2];
         b3host::GuestLocal<CGtV3d> b3_esc_out(b3host::copy_init, c + rD.RandomiseXYZ()); CGtV3d &out = *b3_esc_out; /* decomp2host T31: escapes into guest memory */
         // [C] retail 0x25F000..0x25F068: f12 = self+0x1F848, f13 = b.y * (t1[1] - b.x) + t1[0], f14 = b.x, f15 = a.z,
         // f16 = a.x, f17 = a.y; a0 = the particle bank (self + 0x170 + type * 0x150)
-        func_00254A90(obj, &p1, &out, t3, n0 < i, self->field_1F848, (b3host::pcast<ps2f>(&b))[1] * (t1[1] - (b3host::pcast<ps2f>(&b))[0]) + t1[0], (b3host::pcast<ps2f>(&b))[0], (b3host::pcast<ps2f>(&a))[2], (b3host::pcast<ps2f>(&a))[0], (b3host::pcast<ps2f>(&a))[1]);
+        b3host::Seq{(b3host::pcast<ps2f>(&a))[1], (b3host::pcast<ps2f>(&a))[0], (b3host::pcast<ps2f>(&a))[2], (b3host::pcast<ps2f>(&b))[0], (b3host::pcast<ps2f>(&b))[1] * (t1[1] - (b3host::pcast<ps2f>(&b))[0]) + t1[0], self->field_1F848, n0 < i, t3, &out, &p1, obj}([&](auto&& b3o6_10, auto&& b3o6_9, auto&& b3o6_8, auto&& b3o6_7, auto&& b3o6_6, auto&& b3o6_5, auto&& b3o6_4, auto&& b3o6_3, auto&& b3o6_2, auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_00254A90(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1), static_cast<decltype(b3o6_2)&&>(b3o6_2), static_cast<decltype(b3o6_3)&&>(b3o6_3), static_cast<decltype(b3o6_4)&&>(b3o6_4), static_cast<decltype(b3o6_5)&&>(b3o6_5), static_cast<decltype(b3o6_6)&&>(b3o6_6), static_cast<decltype(b3o6_7)&&>(b3o6_7), static_cast<decltype(b3o6_8)&&>(b3o6_8), static_cast<decltype(b3o6_9)&&>(b3o6_9), static_cast<decltype(b3o6_10)&&>(b3o6_10)); });
     }
 }
 
@@ -132,9 +132,10 @@ using namespace b3gen_func_0025EA70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0025EA70(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4, float a5, float a6, b3host::gp<void> a7, b3host::gp<void> a8, bool a9, bool a10) { func_0025EA70(a0.cast<UnkStruct_0025EA70_this>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), a4, ps2f(a5), ps2f(a6), a7.cast<ps2f>(), a8.cast<unsigned char>(), a9, a10); }
 static const bool b3reg_0_0025EA70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0025EA70_this *, CGtV3d, CGtV3d, CGtV3d, int, ps2f, ps2f, ps2f *, unsigned char *, bool, bool) -> decltype(func_0025EA70(std::declval<UnkStruct_0025EA70_this *>(), std::declval<CGtV3d>(), std::declval<CGtV3d>(), std::declval<CGtV3d>(), std::declval<int>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f *>(), std::declval<unsigned char *>(), std::declval<bool>(), std::declval<bool>()))>(&func_0025EA70)), 0x0025EA70u);   // native2: callback address
+void b3direct_0025EA70(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d, float a5, float a6, const void* a7_d, const void* a8_d, std::uint64_t a9_d, std::uint64_t a10_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const int a4 = b3host::detail::from_image<int>(a4_d); b3host::hp a7{a7_d}; b3host::hp a8{a8_d}; const bool a9 = b3host::detail::from_image<bool>(a9_d); const bool a10 = b3host::detail::from_image<bool>(a10_d); func_0025EA70(a0.cast<UnkStruct_0025EA70_this>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), a4, ps2f(a5), ps2f(a6), a7.cast<ps2f>(), a8.cast<unsigned char>(), a9, a10); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0025EA70[] = {
-    B3_NATIVE_ROW("func_0025EA70", 0x0025EA70u, 1616u, b3gen_0025EA70, nonmatching),
+    B3_NATIVE_ROW_D("func_0025EA70", 0x0025EA70u, 1616u, b3gen_0025EA70, nonmatching, b3direct_0025EA70, "GPPPIFFPGII:V"),
 };

@@ -92,10 +92,11 @@ using namespace b3gen_B3OnScreenKeyboardComponent_0034D910;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034D910(b3host::gp<void> self, unsigned short a0) { self.cast<b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent>()->AddCharToString(a0); }
+void b3direct_0034D910(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); self.cast<b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent>()->AddCharToString(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3MenuFlowFSM::ApplyEvent(unsigned int p0, void* p1) -> decltype(ApplyEvent(p0, p1)) { return b3host::call_guest<decltype(ApplyEvent(p0, p1))>(0x0030ED70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ApplyEvent__14CB3MenuFlowFSMFUiPv
-inline auto b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent::MoveCursorLeft() -> decltype(MoveCursorLeft()) { return b3host::call_guest<decltype(MoveCursorLeft())>(0x0034D1F0u, b3host::ptr_arg(this)); }   // MoveCursorLeft__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent::MoveCursorRight() -> decltype(MoveCursorRight()) { return b3host::call_guest<decltype(MoveCursorRight())>(0x0034D040u, b3host::ptr_arg(this)); }   // MoveCursorRight__28CB3OnScreenKeyboardComponentFv
+inline auto CB3MenuFlowFSM::ApplyEvent(unsigned int p0, void* p1) -> decltype(ApplyEvent(p0, p1)) { return b3host::guest_fn<decltype(ApplyEvent(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0030ED70u>::call(this, p0, p1); }   // ApplyEvent__14CB3MenuFlowFSMFUiPv
+inline auto b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent::MoveCursorLeft() -> decltype(MoveCursorLeft()) { return b3host::guest_fn<decltype(MoveCursorLeft())(decltype(this)), 0x0034D1F0u>::call(this); }   // MoveCursorLeft__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnScreenKeyboardComponent_0034D910::CB3OnScreenKeyboardComponent::MoveCursorRight() -> decltype(MoveCursorRight()) { return b3host::guest_fn<decltype(MoveCursorRight())(decltype(this)), 0x0034D040u>::call(this); }   // MoveCursorRight__28CB3OnScreenKeyboardComponentFv

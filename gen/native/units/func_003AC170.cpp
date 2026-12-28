@@ -451,15 +451,16 @@ using namespace b3gen_func_003AC170;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003AC170(b3host::gp<void> a0) { func_003AC170(a0.cast<UnkStruct_003AC170>()); }
 static const bool b3reg_0_003AC170 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003AC170 *) -> decltype(func_003AC170(std::declval<UnkStruct_003AC170 *>()))>(&func_003AC170)), 0x003AC170u);   // native2: callback address
+void b3direct_003AC170(const void* a0_d) { b3host::hp a0{a0_d}; func_003AC170(a0.cast<UnkStruct_003AC170>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003AC170::CGt2dScene::DestructObject(int p0, b3gen_func_003AC170::CGt2dObject* p1) -> decltype(DestructObject(p0, p1)) { return b3host::call_guest<decltype(DestructObject(p0, p1))>(0x001D7560u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // DestructObject__10CGt2dSceneFiP11CGt2dObject
-inline auto b3gen_func_003AC170::CGt2dScene::ConstructObject(int p0, b3gen_func_003AC170::CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::call_guest<decltype(ConstructObject(p0, p1))>(0x001D7580u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame
+inline auto b3gen_func_003AC170::CGt2dScene::DestructObject(int p0, b3gen_func_003AC170::CGt2dObject* p1) -> decltype(DestructObject(p0, p1)) { return b3host::guest_fn<decltype(DestructObject(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001D7560u>::call(this, p0, p1); }   // DestructObject__10CGt2dSceneFiP11CGt2dObject
+inline auto b3gen_func_003AC170::CGt2dScene::ConstructObject(int p0, b3gen_func_003AC170::CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::guest_fn<decltype(ConstructObject(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001D7580u>::call(this, p0, p1); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003AC170[] = {
-    B3_NATIVE_ROW("func_003AC170", 0x003AC170u, 4708u, b3gen_003AC170, nonmatching),
+    B3_NATIVE_ROW_D("func_003AC170", 0x003AC170u, 4708u, b3gen_003AC170, nonmatching, b3direct_003AC170, "G:V"),
 };

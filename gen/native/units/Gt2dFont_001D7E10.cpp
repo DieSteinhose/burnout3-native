@@ -101,9 +101,10 @@ after:
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_001D7E10(b3host::gp<void> self, b3host::gp<void> a0, float a1, b3host::gp<void> a2, b3host::gp<void> a3, bool a4) { return static_cast<float>(self.cast<const CGt2dFont>()->GetStringStartAndEnd(a0.cast<const unsigned short>(), ps2f(a1), a2.cast<b3host::gp<const unsigned short>>(), a3.cast<b3host::gp<const unsigned short>>(), a4)); }
+float b3direct_001D7E10(const void* self_d, const void* a0_d, float a1, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const bool a4 = b3host::detail::from_image<bool>(a4_d); return static_cast<float>(self.cast<const CGt2dFont>()->GetStringStartAndEnd(a0.cast<const unsigned short>(), ps2f(a1), a2.cast<b3host::gp<const unsigned short>>(), a3.cast<b3host::gp<const unsigned short>>(), a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dFont_001D7E10[] = {
-    B3_NATIVE_ROW("GetStringStartAndEnd__9CGt2dFontCFPCUsfPPCUsPPCUsb", 0x001D7E10u, 648u, b3gen_001D7E10, matched),
+    B3_NATIVE_ROW_D("GetStringStartAndEnd__9CGt2dFontCFPCUsfPPCUsPPCUsb", 0x001D7E10u, 648u, b3gen_001D7E10, matched, b3direct_001D7E10, "PGFPGI:F"),
 };

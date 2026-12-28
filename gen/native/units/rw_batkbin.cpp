@@ -50,9 +50,10 @@ using namespace b3gen_rw_batkbin;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001DD6E8(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { return _rwPluginRegistryAddPluginStream(a0.cast<UnkStruct_TKList>(), a1, a2.cast<void>(), a3.cast<void>(), a4.cast<void>()); }
 static const bool b3reg_0_001DD6E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_TKList *, unsigned int, void *, void *, void *) -> decltype(_rwPluginRegistryAddPluginStream(std::declval<UnkStruct_TKList *>(), std::declval<unsigned int>(), std::declval<void *>(), std::declval<void *>(), std::declval<void *>()))>(&_rwPluginRegistryAddPluginStream)), 0x001DD6E8u);   // native2: callback address
+std::uint64_t b3direct_001DD6E8(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::detail::image_of<int>(static_cast<int>(_rwPluginRegistryAddPluginStream(a0.cast<UnkStruct_TKList>(), a1, a2.cast<void>(), a3.cast<void>(), a4.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_batkbin[] = {
-    B3_NATIVE_ROW("_rwPluginRegistryAddPluginStream", 0x001DD6E8u, 60u, b3gen_001DD6E8, rw),
+    B3_NATIVE_ROW_D("_rwPluginRegistryAddPluginStream", 0x001DD6E8u, 60u, b3gen_001DD6E8, rw, b3direct_001DD6E8, "PIGGG:I"),
 };

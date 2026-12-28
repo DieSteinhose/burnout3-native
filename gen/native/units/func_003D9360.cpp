@@ -45,18 +45,18 @@ extern "C" void func_003D9360(UnkStruct_003D9360 *self, CGtV3d *pts)
     ps2f m = -0.3f;
     int i;
     for (i = 0; i < 16; i++)
-        m = GtMath::Max(m, self->field_0[i].field_0.Y());
+        m = b3host::Seq{self->field_0[i].field_0.Y(), m}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     for (i = 0; i < 8; i++)
-        m = GtMath::Max(m, pts[i].Y());
+        m = b3host::Seq{pts[i].Y(), m}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     ps2f c = 0.03f;
     pts[8] = self->field_0[12].field_0;
     pts[10] = self->field_0[13].field_0;
     pts[9] = self->field_0[14].field_0;
     pts[11] = self->field_0[15].field_0;
-    pts[8].SetZ(GtMath::Min(pts[8].Z(), pts[0].Z() - c));
-    pts[10].SetZ(GtMath::Min(pts[10].Z(), pts[2].Z() - c));
-    pts[9].SetZ(GtMath::Max(pts[9].Z(), pts[1].Z() + c));
-    pts[11].SetZ(GtMath::Max(pts[11].Z(), pts[3].Z() + c));
+    pts[8].SetZ(b3host::Seq{pts[0].Z() - c, pts[8].Z()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }));
+    pts[10].SetZ(b3host::Seq{pts[2].Z() - c, pts[10].Z()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }));
+    pts[9].SetZ(b3host::Seq{pts[1].Z() + c, pts[9].Z()}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); }));
+    pts[11].SetZ(b3host::Seq{pts[3].Z() + c, pts[11].Z()}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); }));
     pts[8].SetY(m);
     pts[9].SetY(m);
     pts[10].SetY(m);
@@ -102,9 +102,10 @@ using namespace b3gen_func_003D9360;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D9360(b3host::gp<void> a0, b3host::gp<void> a1) { func_003D9360(a0.cast<UnkStruct_003D9360>(), a1.cast<CGtV3d>()); }
 static const bool b3reg_0_003D9360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003D9360 *, CGtV3d *) -> decltype(func_003D9360(std::declval<UnkStruct_003D9360 *>(), std::declval<CGtV3d *>()))>(&func_003D9360)), 0x003D9360u);   // native2: callback address
+void b3direct_003D9360(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_003D9360(a0.cast<UnkStruct_003D9360>(), a1.cast<CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003D9360[] = {
-    B3_NATIVE_ROW("func_003D9360", 0x003D9360u, 988u, b3gen_003D9360, nonmatching),
+    B3_NATIVE_ROW_D("func_003D9360", 0x003D9360u, 988u, b3gen_003D9360, nonmatching, b3direct_003D9360, "PP:V"),
 };

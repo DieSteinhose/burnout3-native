@@ -187,16 +187,17 @@ using namespace b3gen_B3OnlineGameCreatePage_00326FC0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00326FC0(b3host::gp<void> a0) { Update__23CB3OnlineGameCreatePageFv(a0.cast<UnkStruct_GCP>()); }
 static const bool b3reg_0_00326FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_GCP *) -> decltype(Update__23CB3OnlineGameCreatePageFv(std::declval<UnkStruct_GCP *>()))>(&Update__23CB3OnlineGameCreatePageFv)), 0x00326FC0u);   // native2: callback address
+void b3direct_00326FC0(const void* a0_d) { b3host::hp a0{a0_d}; Update__23CB3OnlineGameCreatePageFv(a0.cast<UnkStruct_GCP>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Dlg::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Dlg, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Net::vfunc_38(b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Lp* p0) -> decltype(vfunc_38(p0)) { return b3host::vcall_this<decltype(vfunc_38(p0))>(this, offsetof(b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Net, b3_vptr), 0x38u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x38
-inline auto b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Net::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_this<decltype(vfunc_58())>(this, offsetof(b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Net, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
+inline auto b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Dlg::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Dlg, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Net::vfunc_38(b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Lp* p0) -> decltype(vfunc_38(p0)) { return b3host::vcall_direct<decltype(vfunc_38(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Net, b3_vptr), 0x38u, p0); }   // T13 virtual, slot 0x38
+inline auto b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Net::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_direct<decltype(vfunc_58()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineGameCreatePage_00326FC0::UnkStruct_Net, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineGameCreatePage_00326FC0[] = {
-    B3_NATIVE_ROW("Update__23CB3OnlineGameCreatePageFv", 0x00326FC0u, 840u, b3gen_00326FC0, matched),
+    B3_NATIVE_ROW_D("Update__23CB3OnlineGameCreatePageFv", 0x00326FC0u, 840u, b3gen_00326FC0, matched, b3direct_00326FC0, "G:V"),
 };

@@ -306,20 +306,21 @@ using namespace b3gen_func_003530F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003530F0(b3host::gp<void> a0) { Update__11CB3DNASPageFv(a0.cast<UnkStruct_003530F0>()); }
 static const bool b3reg_0_003530F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003530F0 *) -> decltype(Update__11CB3DNASPageFv(std::declval<UnkStruct_003530F0 *>()))>(&Update__11CB3DNASPageFv)), 0x003530F0u);   // native2: callback address
+void b3direct_003530F0(const void* a0_d) { b3host::hp a0{a0_d}; Update__11CB3DNASPageFv(a0.cast<UnkStruct_003530F0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003530F0::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::call_guest<decltype(GetMenuBack(p0))>(0x0022CF60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuBack__15CB3InputManagerFSc
-inline auto b3gen_func_003530F0::UnkStruct_D_01E3CD44::vfunc_18(int p0, void* p1, void* p2, void* p3, void* p4, int p5) -> decltype(vfunc_18(p0, p1, p2, p3, p4, p5)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1, p2, p3, p4, p5))>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E3CD44, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5)); }   // T13 virtual, slot 0x18
-inline auto b3gen_func_003530F0::UnkStruct_D_01E88A80::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E88A80, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_003530F0::UnkStruct_D_01E89788::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E89788, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_003530F0::UnkStruct_D_01E89800::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E89800, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_003530F0::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_003530F0::UnkStruct_D_01E8D4B0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E8D4B0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_003530F0::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::guest_fn<decltype(GetMenuBack(p0))(decltype(this), decltype(p0)), 0x0022CF60u>::call(this, p0); }   // GetMenuBack__15CB3InputManagerFSc
+inline auto b3gen_func_003530F0::UnkStruct_D_01E3CD44::vfunc_18(int p0, void* p1, void* p2, void* p3, void* p4, int p5) -> decltype(vfunc_18(p0, p1, p2, p3, p4, p5)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1, p2, p3, p4, p5)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5)>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E3CD44, b3_vptr), 0x18u, p0, p1, p2, p3, p4, p5); }   // T13 virtual, slot 0x18
+inline auto b3gen_func_003530F0::UnkStruct_D_01E88A80::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E88A80, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_003530F0::UnkStruct_D_01E89788::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E89788, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_003530F0::UnkStruct_D_01E89800::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E89800, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_003530F0::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_003530F0::UnkStruct_D_01E8D4B0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003530F0::UnkStruct_D_01E8D4B0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003530F0[] = {
-    B3_NATIVE_ROW("Update__11CB3DNASPageFv", 0x003530F0u, 1064u, b3gen_003530F0, matched),
+    B3_NATIVE_ROW_D("Update__11CB3DNASPageFv", 0x003530F0u, 1064u, b3gen_003530F0, matched, b3direct_003530F0, "P:V"),
 };

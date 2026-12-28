@@ -92,9 +92,10 @@ using namespace b3gen_Update__21CB3ScrollBarComponentFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0041EB70(b3host::gp<void> self, float a0) { self.cast<b3gen_Update__21CB3ScrollBarComponentFf::CB3ScrollBarComponent>()->Update(ps2f(a0)); }
+void b3direct_0041EB70(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_Update__21CB3ScrollBarComponentFf::CB3ScrollBarComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__21CB3ScrollBarComponentFf[] = {
-    B3_NATIVE_ROW("Update__21CB3ScrollBarComponentFf", 0x0041EB70u, 472u, b3gen_0041EB70, matched),
+    B3_NATIVE_ROW_D("Update__21CB3ScrollBarComponentFf", 0x0041EB70u, 472u, b3gen_0041EB70, matched, b3direct_0041EB70, "GF:V"),
 };

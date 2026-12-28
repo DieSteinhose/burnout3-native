@@ -55,9 +55,11 @@ void CB3SoundDSPDataBlock::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FC0E0(b3host::gp<void> self) { self.cast<CB3SoundDSPDataBlock>()->Reset(); }
+void b3direct_002FC0E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundDSPDataBlock>()->Reset(); }
 void b3gen_002FC160(b3host::gp<void> self) { self.cast<CB3SoundDSPDataBlock>()->Construct(); }
+void b3direct_002FC160(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundDSPDataBlock>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3SoundDSPDataBlock::CalculateHighShelfCoefficients(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2) -> decltype(CalculateHighShelfCoefficients(p0, p1, p2)) { return b3host::call_guest<decltype(CalculateHighShelfCoefficients(p0, p1, p2))>(0x002FBB30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CalculateHighShelfCoefficients__20CB3SoundDSPDataBlockFfff
+inline auto CB3SoundDSPDataBlock::CalculateHighShelfCoefficients(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2) -> decltype(CalculateHighShelfCoefficients(p0, p1, p2)) { return b3host::guest_fn<decltype(CalculateHighShelfCoefficients(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x002FBB30u>::call(this, p0, p1, p2); }   // CalculateHighShelfCoefficients__20CB3SoundDSPDataBlockFfff

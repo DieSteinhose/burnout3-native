@@ -116,9 +116,10 @@ using namespace b3gen_PrepareRenderStatesForRenderingTrack__16CB3TrackRendererFv
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026B8E0(b3host::gp<void> self) { self.cast<b3gen_PrepareRenderStatesForRenderingTrack__16CB3TrackRendererFv::CB3TrackRenderer>()->PrepareRenderStatesForRenderingTrack(); }
+void b3direct_0026B8E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_PrepareRenderStatesForRenderingTrack__16CB3TrackRendererFv::CB3TrackRenderer>()->PrepareRenderStatesForRenderingTrack(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PrepareRenderStatesForRenderingTrack__16CB3TrackRendererFv[] = {
-    B3_NATIVE_ROW("PrepareRenderStatesForRenderingTrack__16CB3TrackRendererFv", 0x0026B8E0u, 444u, b3gen_0026B8E0, nonmatching),
+    B3_NATIVE_ROW_D("PrepareRenderStatesForRenderingTrack__16CB3TrackRendererFv", 0x0026B8E0u, 444u, b3gen_0026B8E0, nonmatching, b3direct_0026B8E0, "G:V"),
 };

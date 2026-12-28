@@ -47,9 +47,10 @@ using namespace b3gen_func_00399E20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00399E20(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { AddExplosionTrail__19CB3ExplosionManagerFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d(a0.cast<UnkStruct_00399E20_row>(), a1.cast<const UnkStruct_00399E20_q>(), a2.cast<const UnkStruct_00399E20_q>()); }
 static const bool b3reg_0_00399E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00399E20_row *, const UnkStruct_00399E20_q *, const UnkStruct_00399E20_q *) -> decltype(AddExplosionTrail__19CB3ExplosionManagerFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d(std::declval<UnkStruct_00399E20_row *>(), std::declval<const UnkStruct_00399E20_q *>(), std::declval<const UnkStruct_00399E20_q *>()))>(&AddExplosionTrail__19CB3ExplosionManagerFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d)), 0x00399E20u);   // native2: callback address
+void b3direct_00399E20(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; AddExplosionTrail__19CB3ExplosionManagerFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d(a0.cast<UnkStruct_00399E20_row>(), a1.cast<const UnkStruct_00399E20_q>(), a2.cast<const UnkStruct_00399E20_q>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00399E20[] = {
-    B3_NATIVE_ROW("AddExplosionTrail__19CB3ExplosionManagerFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d", 0x00399E20u, 148u, b3gen_00399E20, matched),
+    B3_NATIVE_ROW_D("AddExplosionTrail__19CB3ExplosionManagerFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d", 0x00399E20u, 148u, b3gen_00399E20, matched, b3direct_00399E20, "GPP:V"),
 };

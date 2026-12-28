@@ -10,7 +10,9 @@
 //   +0xF148 u32 checksum: the 32-bit sum of the 0x3C52 words before it
 // One profile (offsets in the profile; the decomp's placeholder field names; the game's own STATS page,
 // func_003F1490, shows each value through the getter named) [C unless marked]:
-//   +0x000 f32   save stamp (GetTimeStamp / SetTimeStamp, func_0013A560 / func_0013A570)
+//   +0x000 u32   save stamp, seconds since 2000 (GetTimeStamp / SetTimeStamp, func_0013A560 / func_0013A570: the date
+//                 from func_00436460 / func_00436270, written as the profile is saved, func_00421AF0)
+//   +0x004 f32   play time, seconds (func_00421AF0 adds the session's time as it saves)
 //   +0x008 u16[9] the name, UTF-16, NUL-terminated (func_0013B730 / func_0013B740: CopyN 9)
 //   +0x040 u32   Burnout points (STATS row 1: func_0013B660; also event unlock thresholds, func_00138530)
 //   +0x044 u32   crash damage total, clamped to 1,999,999,999 (row 2: func_0013B570 / func_0013B580)
@@ -69,6 +71,7 @@ struct MedalCounts {
 struct ProfileStats {
     int index = 0;                 // 0..2 in the save
     std::string name;              // UTF-8
+    std::uint32_t stamp = 0;       // the save stamp, seconds since 2000 (+0x000; 0: none)
     std::uint32_t burnout_points = 0, crash_damage = 0;
     std::uint32_t takedowns_offline = 0, takedowns_online = 0;
     std::uint32_t slams_offline = 0, slams_online = 0;
@@ -92,8 +95,15 @@ struct ProfileStats {
 std::optional<std::vector<ProfileStats>> decode_game_save(const std::uint8_t* bytes, std::size_t size, std::string* error = nullptr);
 // The same from card directories (the game's save among them: save_formats.h game_save).
 std::optional<std::vector<ProfileStats>> decode_game_save(const Directories& dirs, std::string* error = nullptr);
+// records4: the game save's bytes from a loaded card, checked as decode_game_save checks them (its size, version and
+// checksum: a file being written reads as damaged); its records tables are at +0x0004 (src/b3launcher/records_tab.h)
+std::optional<std::vector<std::uint8_t>> game_save_bytes(const Directories& dirs, std::string* error = nullptr);
 // From any file or folder save_formats.h read_any takes (.sav, .psu, .max, a card image, a folder card).
 std::optional<std::vector<ProfileStats>> read_profile_stats(const std::filesystem::path& p, std::string* error = nullptr);
+// The date a save file's progress was saved by the game: its newest profile's save stamp, as Unix seconds (the stamp's
+// seconds since 2000 are the game's local clock). nullopt: not the game's save, or no profile with a stamp. The
+// launcher compares saves by this, not by the files' times (a restored or imported file has the time it was copied).
+std::optional<std::int64_t> saved_at(const std::filesystem::path& p);
 
 // ---- local achievements: worked out from the stats alone ----
 struct Achievement {

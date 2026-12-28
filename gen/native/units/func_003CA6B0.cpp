@@ -143,15 +143,16 @@ using namespace b3gen_func_003CA6B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003CA6B0(b3host::gp<void> a0) { func_003CA6B0(a0.cast<UnkStruct_003CA6B0>()); }
 static const bool b3reg_0_003CA6B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003CA6B0 *) -> decltype(func_003CA6B0(std::declval<UnkStruct_003CA6B0 *>()))>(&func_003CA6B0)), 0x003CA6B0u);   // native2: callback address
+void b3direct_003CA6B0(const void* a0_d) { b3host::hp a0{a0_d}; func_003CA6B0(a0.cast<UnkStruct_003CA6B0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003CA6B0::CB3InputManager::GetLockedPlayersPort(signed char p0) -> decltype(GetLockedPlayersPort(p0)) { return b3host::call_guest<decltype(GetLockedPlayersPort(p0))>(0x0022D070u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetLockedPlayersPort__15CB3InputManagerFSc
-inline auto b3gen_func_003CA6B0::CB3InputManager::AreLockedPlayersConnected() -> decltype(AreLockedPlayersConnected()) { return b3host::call_guest<decltype(AreLockedPlayersConnected())>(0x0022D0A0u, b3host::ptr_arg(this)); }   // AreLockedPlayersConnected__15CB3InputManagerFv
+inline auto b3gen_func_003CA6B0::CB3InputManager::GetLockedPlayersPort(signed char p0) -> decltype(GetLockedPlayersPort(p0)) { return b3host::guest_fn<decltype(GetLockedPlayersPort(p0))(decltype(this), decltype(p0)), 0x0022D070u>::call(this, p0); }   // GetLockedPlayersPort__15CB3InputManagerFSc
+inline auto b3gen_func_003CA6B0::CB3InputManager::AreLockedPlayersConnected() -> decltype(AreLockedPlayersConnected()) { return b3host::guest_fn<decltype(AreLockedPlayersConnected())(decltype(this)), 0x0022D0A0u>::call(this); }   // AreLockedPlayersConnected__15CB3InputManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003CA6B0[] = {
-    B3_NATIVE_ROW("func_003CA6B0", 0x003CA6B0u, 872u, b3gen_003CA6B0, matched),
+    B3_NATIVE_ROW_D("func_003CA6B0", 0x003CA6B0u, 872u, b3gen_003CA6B0, matched, b3direct_003CA6B0, "G:V"),
 };

@@ -161,3 +161,4 @@ using namespace b3gen_UpdateAttachState__16CB3VehicleDeformFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E0FE0(b3host::gp<void> a0) { UpdateAttachState__16CB3VehicleDeformFv(a0.cast<UnkStruct_003E0FE0>()); }
 static const bool b3reg_0_003E0FE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003E0FE0 *) -> decltype(UpdateAttachState__16CB3VehicleDeformFv(std::declval<UnkStruct_003E0FE0 *>()))>(&UpdateAttachState__16CB3VehicleDeformFv)), 0x003E0FE0u);   // native2: callback address
+void b3direct_003E0FE0(const void* a0_d) { b3host::hp a0{a0_d}; UpdateAttachState__16CB3VehicleDeformFv(a0.cast<UnkStruct_003E0FE0>()); }

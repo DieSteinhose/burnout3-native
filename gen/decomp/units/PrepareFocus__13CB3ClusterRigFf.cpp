@@ -196,3 +196,4 @@ using namespace b3gen_PrepareFocus__13CB3ClusterRigFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035A700(b3host::gp<void> self, float a0) { self.cast<b3gen_PrepareFocus__13CB3ClusterRigFf::CB3ClusterRig>()->PrepareFocus(ps2f(a0)); }
+void b3direct_0035A700(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_PrepareFocus__13CB3ClusterRigFf::CB3ClusterRig>()->PrepareFocus(ps2f(a0)); }

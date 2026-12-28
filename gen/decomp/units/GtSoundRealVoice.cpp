@@ -33,4 +33,6 @@ void CGtSoundRealVoice::MuteDryVoice(int p0, bool p1)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00385240(b3host::gp<void> self) { self.cast<CGtSoundRealVoice>()->IgnoreGlobalPitch(); }
+void b3direct_00385240(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundRealVoice>()->IgnoreGlobalPitch(); }
 void b3gen_00385250(b3host::gp<void> self, int a0, bool a1) { self.cast<CGtSoundRealVoice>()->MuteDryVoice(a0, a1); }
+void b3direct_00385250(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<CGtSoundRealVoice>()->MuteDryVoice(a0, a1); }

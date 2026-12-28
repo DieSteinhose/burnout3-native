@@ -40,7 +40,7 @@ constexpr gaddr kA = 0x00100000u, kB = 0x00100010u, kPlat = 0x00100020u;
 int gen_a(int x) { return x * 3; }
 int gen_b(int x) { return x + 100; }
 int plat(int x) { return x; }
-std::atomic<bool> g_on{true};
+b3host::RowFlag g_on{true};
 std::atomic<std::uint64_t> g_nested{0};
 const NativeOverride kRows[] = {
     {kA, &traced_entry<kA, &native_entry<&gen_a>>, 4, &g_on, &g_nested},
@@ -301,6 +301,18 @@ TEST(settings_rows_values_and_files) {
     CHECK(!b3mod::trusted(pref, "m", d) && b3mod::add_trust(pref, d, "m", "1.0") && b3mod::trusted(pref, "m", d));
     CHECK(!b3mod::trusted(pref, "m", std::string(64, '0')) && b3mod::add_trust(pref, d, "m", "1.0"));
     CHECK(!b3mod::trusted(pref, "other", d));   // the record is the mod id's: another mod with the same bytes is asked
+    // R41: a trust list that is there but cannot be read now (a folder in its place here) is never replaced by a new list
+    // holding one mod; the save of a mod's values goes through replace_file (no .tmp left behind)
+    const fs::path pref2 = fs::path(B3_TESTMODS_DIR) / "pref-unreadable";
+    fs::remove_all(pref2);
+    fs::create_directories(b3mod::trust_file(pref2));
+    std::string why;
+    CHECK(!b3mod::add_trust(pref2, d, "m", "1.0", &why) && why.find("cannot read") == 0 && fs::is_directory(b3mod::trust_file(pref2)));
+    CHECK(b3mod::save_values(b3mod::settings_file(pref2, "m"), "m", v));
+    bool tmp_left = false;
+    for (const auto& e : fs::recursive_directory_iterator(pref2)) tmp_left = tmp_left || e.path().extension() == ".tmp";
+    CHECK(!tmp_left);
+    fs::remove_all(pref2);
 }
 
 TEST(trust_covers_every_library_in_the_mod) {
@@ -406,6 +418,39 @@ TEST(settings_change_at_vblank_boundaries_and_replay_the_same) {
     }
     b3mod::SettingSet x;
     CHECK(!b3mod::set_from_line("set x m.flag On", x) && !b3mod::set_from_line("rumble 3 1", x));
+}
+
+// readfix (R14): a mod id with a dot ("author.mymod": valid_id allows it, the modding docs say so) -- its settings
+// changed from the page ("<mod>.<key>=<value>", split at the first dot by the callers), by a script, and from a
+// recording all reach its row; the changes carry its whole id (its settings file, the replay's "mod.<id>.<key>")
+TEST(settings_of_a_mod_id_with_a_dot) {
+    b3mod::LiveSettings l;
+    l.add(row("author.mymod", "speed", b3mod::SettingKind::kSlider, 11, 5));
+    l.add(row("author", "flag", b3mod::SettingKind::kToggle, 2, 0));
+    // the page's queued "author.mymod.speed=7", split at the first dot as native_play does
+    CHECK(l.request("author", "mymod.speed", "7"));
+    auto b = l.boundary(1);
+    auto one = [&](const char* mod) { return b.size() == 1 && b[0].mod == mod; };
+    CHECK(one("author.mymod") && b[0].mod == "author.mymod" && b[0].key == "speed" && b[0].value == "7" && l.value(0) == 7);
+    CHECK(l.request("author", "flag", "On"));   // the shorter id's own row still its own
+    b = l.boundary(2);
+    CHECK(one("author") && b[0].key == "flag" && l.value(1) == 1);
+    CHECK(!l.request("author", "mymod.nope", "1"));
+    // a script (--mod-set) and a recording's line
+    std::vector<b3mod::SettingSet> sets;
+    CHECK(b3mod::parse_set_spec("10:author.mymod.speed=3", sets) && sets.size() == 1);
+    l.schedule(sets);
+    b = l.boundary(10);
+    CHECK(one("author.mymod") && l.value(0) == 3 && b3mod::set_line(b[0]) == "set 10 author.mymod.speed 3");
+    b3mod::SettingSet s;
+    CHECK(b3mod::set_from_line("set 20 author.mymod.speed 9", s));
+    b3mod::LiveSettings p;
+    p.add(row("author.mymod", "speed", b3mod::SettingKind::kSlider, 11, 5));
+    p.play({s});
+    p.boundary(19);
+    CHECK(p.value(0) == 5);
+    p.boundary(20);
+    CHECK(p.value(0) == 9);
 }
 
 // ---------------------------------------------------------------------------------------------------- manifest, order, hash, record

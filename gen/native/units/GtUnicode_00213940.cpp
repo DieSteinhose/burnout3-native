@@ -52,9 +52,10 @@ using namespace b3gen_GtUnicode_00213940;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00213940(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(Append__10CGtUnicodeFPUsPCUs(a0.cast<UnkUChar>(), a1.cast<const UnkUChar>())); }
 static const bool b3reg_0_00213940 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkUChar *, const UnkUChar *) -> decltype(Append__10CGtUnicodeFPUsPCUs(std::declval<UnkUChar *>(), std::declval<const UnkUChar *>()))>(&Append__10CGtUnicodeFPUsPCUs)), 0x00213940u);   // native2: callback address
+const void* b3direct_00213940(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(Append__10CGtUnicodeFPUsPCUs(a0.cast<UnkUChar>(), a1.cast<const UnkUChar>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtUnicode_00213940[] = {
-    B3_NATIVE_ROW("Append__10CGtUnicodeFPUsPCUs", 0x00213940u, 84u, b3gen_00213940, matched),
+    B3_NATIVE_ROW_D("Append__10CGtUnicodeFPUsPCUs", 0x00213940u, 84u, b3gen_00213940, matched, b3direct_00213940, "GG:P"),
 };

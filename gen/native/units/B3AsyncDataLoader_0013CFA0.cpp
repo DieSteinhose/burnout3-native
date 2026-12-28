@@ -118,14 +118,15 @@ using namespace b3gen_B3AsyncDataLoader_0013CFA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_0013CFA0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3) { return self.cast<b3gen_B3AsyncDataLoader_0013CFA0::CAsyncLoadManager>()->QueueLoadRequest(a0.cast<const char>(), a1.cast<bool>(), a2.cast<void>(), a3); }
+std::uint64_t b3direct_0013CFA0(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(self.cast<b3gen_B3AsyncDataLoader_0013CFA0::CAsyncLoadManager>()->QueueLoadRequest(a0.cast<const char>(), a1.cast<bool>(), a2.cast<void>(), a3))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AsyncDataLoader_0013CFA0::CAsyncLoadManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x0013D250u, b3host::ptr_arg(this)); }   // Update__17CAsyncLoadManagerFv
+inline auto b3gen_B3AsyncDataLoader_0013CFA0::CAsyncLoadManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x0013D250u>::call(this); }   // Update__17CAsyncLoadManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AsyncDataLoader_0013CFA0[] = {
-    B3_NATIVE_ROW("QueueLoadRequest__17CAsyncLoadManagerFPCcPbPvUi", 0x0013CFA0u, 676u, b3gen_0013CFA0, matched),
+    B3_NATIVE_ROW_D("QueueLoadRequest__17CAsyncLoadManagerFPCcPbPvUi", 0x0013CFA0u, 676u, b3gen_0013CFA0, matched, b3direct_0013CFA0, "GPGGI:I"),
 };

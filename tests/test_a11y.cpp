@@ -307,6 +307,33 @@ TEST(explosion_flash_curve) {
     }
 }
 
+TEST(effects_fade_curves) {
+    // issue #17 (func_00255C90): state 0 / others nothing; the time at or past the duration nothing
+    CHECK(!effects_fade(0, 0.1f, 0.5f, false).on && !effects_fade(3, 0.1f, 0.5f, false).on);
+    CHECK(!effects_fade(1, 0.5f, 0.5f, false).on && !effects_fade(2, 0.6f, 0.6f, false).on);
+    // state 1 (func_00255EA0: 0.5 s): white 127, alpha 0.8 x a tent, the top at half time (0.8 x 128.9 = 103.12)
+    const ExplosionFlash w = effects_fade(1, 0.25f, 0.5f, false);
+    CHECK(w.on && w.r == 127 && w.g == 127 && w.b == 127 && w.a == 103);
+    CHECK(effects_fade(1, 0.125f, 0.5f, false).a == 51 && effects_fade(1, 0.375f, 0.5f, false).a == 51);
+    CHECK(!effects_fade(1, 0.0f, 0.5f, false).on);
+    // state 2 (func_00255E60: the Signature Takedown camera's flash): (127, 204, 255), full for 0.125 s, then cubic
+    const ExplosionFlash b = effects_fade(2, 0.05f, 1.0f, false);
+    CHECK(b.on && b.r == 127 && b.g == 204 && b.b == 255 && b.a == 128);
+    CHECK(effects_fade(2, 0.5f, 1.0f, false).a == 16);   // 0.5^3 x 128.9
+    float prev = 1000;
+    for (float t = 0.125f; t < 1.0f; t += 0.01f) {
+        const ExplosionFlash f = effects_fade(2, t, 1.0f, false);
+        CHECK(f.a <= prev);
+        prev = f.a;
+    }
+    // Reduced: within kFlashCap of white, the same colour
+    for (float t = 0.0f; t < 1.0f; t += 0.01f) {
+        const ExplosionFlash full = effects_fade(2, t, 1.0f, false), red = effects_fade(2, t, 1.0f, true);
+        CHECK(red.a <= full.a && red.b == full.b);
+        CHECK(double(red.b) * double(red.a) / 128.0 / 255.0 <= double(kFlashCap) + 1e-9);
+    }
+}
+
 TEST(explosion_flash_reduced) {
     // Reduced: never more than kFlashCap of white (Cs As / 128, the brightest channel 255), the same window and colour
     for (float e = 0.025f; e < 0.144f; e += 0.002f) {

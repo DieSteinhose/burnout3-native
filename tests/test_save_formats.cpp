@@ -1,11 +1,15 @@
 // save1 (remaster-features §8): the port's .sav, the PS2 / PCSX2 import formats (src/native/save_formats.h), the save
 // folder (src/native/save_store.h) and the card's write-back to the profile file (ProfileCard). Synthetic saves only:
 // every image here is built by the test (no game save is read or committed).
+#include "b3port/spawn.h"   // audit22
+#include <chrono>
+#include <thread>
 #include "pcsx2_cards.h"
 #include "save_formats.h"
 #include "save_store.h"
 #include "test.h"
 #include "b3port/fileio.h"
+#include "save_stats.h"   // saves160: same_profile names
 #include <sys/stat.h>
 
 #include <algorithm>
@@ -336,6 +340,24 @@ TEST(replace_file_keeps_the_old_one) {
 }
 
 // i25lang review: a temporary name no other process (or call) picks, beside the file, and a replace through it
+// saves160 (L4): a player's file read whole for a read-modify-write: there and read, not there, there but not readable
+TEST(read_text_tells_missing_from_unreadable) {
+    Temp t("readtext");
+    std::string text;
+    CHECK(b3io::read_text(t.root / "none.ini", text) == b3io::ReadText::kMissing && text.empty());
+    write_bytes(t.root / "a.ini", Bytes{'x', '=', '1', '\n'});
+    CHECK(b3io::read_text(t.root / "a.ini", text) == b3io::ReadText::kRead && text == "x=1\n");
+    write_bytes(t.root / "empty.ini", Bytes{});
+    CHECK(b3io::read_text(t.root / "empty.ini", text) == b3io::ReadText::kRead && text.empty());
+    if (::geteuid() != 0) {
+        fs::permissions(t.root / "a.ini", fs::perms::none);
+        CHECK(b3io::read_text(t.root / "a.ini", text) == b3io::ReadText::kFailed);
+        fs::permissions(t.root / "a.ini", fs::perms::owner_read | fs::perms::owner_write);
+    }
+    fs::create_directories(t.root / "dir.ini");
+    CHECK(b3io::read_text(t.root / "dir.ini", text) == b3io::ReadText::kFailed);
+}
+
 TEST(tmp_unique_names) {
     const fs::path p = fs::path("build") / "test_save_formats.d" / "tmpu" / "GLOBALFR.BIN";
     std::error_code ec;
@@ -655,13 +677,21 @@ TEST(profile_card_not_saved_at_exit) {
         const std::string said = card.flush_at_exit(rescue);
         CHECK(said.find("could not be written") != std::string::npos && said.find(b3io::u8string(rescue)) != std::string::npos);
         CHECK(card.status().text.find("NOT SAVED AT EXIT") != std::string::npos);
-        std::size_t copies = 0;
+        std::size_t copies = 0, origins = 0;
         for (const auto& e : fs::directory_iterator(rescue)) {
+            if (e.path().extension() == ".txt") {   // langfix: the copy's origin note beside it (save_store.h exit_copy_origin)
+                ++origins;
+                continue;
+            }
             ++copies;
+            const b3native::save::ExitCopyOrigin origin = b3native::save::exit_copy_origin(e.path());
+            CHECK(origin.known && origin.saves == saves);
+            CHECK(b3native::save::exit_copy_place(origin, saves, "") == b3native::save::CopyPlace::kHere);
+            CHECK(b3native::save::exit_copy_place(origin, t.root, "") == b3native::save::CopyPlace::kElsewhere);   // (another folder, there)
             auto kept = read_sav_file(e.path(), &err);
             CHECK(kept && kept->size() == 1 && (*kept)[0] == game_like_save(8));
         }
-        CHECK(copies == 1);
+        CHECK(copies == 1 && origins == 1);
     }
     ::chmod(saves.c_str(), 0755);
 }
@@ -705,6 +735,74 @@ TEST(profile_card_exit_mid_save) {
     CHECK(!card.writing() && card.flush_at_exit(t.root / "unsaved").empty());
     auto stored = read_sav_file(profile_file(t.root, 1), &err);
     CHECK(stored && stored->size() == 1 && (*stored)[0] == game_like_save(9));
+}
+
+TEST(profile_card_async_write) {
+    // audit22: the settled save's disk work on a worker -- the same profile-N.sav bytes as on the game's thread, the
+    // result (SAVED) taken at a later tick, two saves close together (the newer one last on the disk), a quit straight
+    // after a save (flush_at_exit waits for the write), and a refused thread (the write done on the asking thread)
+    setenv("B3NATIVE_CARD_PERSIST", "1", 1);
+    unsetenv("B3NATIVE_CARD_FILE_TIME");
+    unsetenv("B3NATIVE_CARD_CLOCK");
+    unsetenv("B3NATIVE_CARD_ASYNC");
+    std::string err;
+    auto write_all = [](ProfileCard& card, const Bytes& img) {
+        for (std::uint32_t pg = 0; pg < kPageCount; pg += 16)
+            if (std::memcmp(&img[std::size_t{pg} * 512], &card.device().image()[std::size_t{pg} * 512], 16 * 512) != 0)
+                card.device().write_pages(pg, &img[std::size_t{pg} * 512], 16 * 512);
+    };
+    auto settle = [](ProfileCard& card, std::uint64_t v) {   // ticks until the write on the disk is taken
+        for (int i = 0; i < 2000 && card.write_in_flight(); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            card.tick(++v);
+        }
+        return v;
+    };
+    const Bytes s8 = build_card_image({game_like_save(8)}, &err), s9 = build_card_image({game_like_save(9)}, &err);
+    Temp a("cardsync"), b("cardasync");
+    ProfileCard sync(a.root), async(b.root);
+    CHECK(!sync.async() && !async.async());
+    async.set_async(true);
+    CHECK(sync.attach(1, &err) && async.attach(1, &err));
+    for (ProfileCard* c : {&sync, &async}) {
+        write_all(*c, s8);
+        c->tick(1000);
+        c->tick(1000 + ProfileCard::kSettleVBlanks);
+    }
+    CHECK(!sync.write_in_flight() && sync.status().ok && sync.status().text == ProfileCard::kSaved);
+    CHECK(async.write_in_flight() && async.status().serial == 0);   // (its result at a later tick)
+    CHECK(!async.writing());                                        // (settled: a quit is not held for the disk)
+    settle(async, 1000 + ProfileCard::kSettleVBlanks);
+    CHECK(!async.write_in_flight() && async.status().ok && async.status().text == ProfileCard::kSaved);
+    CHECK(read_bytes(profile_file(a.root, 1)) == read_bytes(profile_file(b.root, 1)));   // the same bytes
+    // two saves close together: the second settles while the first may still be on the disk
+    write_all(async, s9);
+    async.tick(2000);
+    async.tick(2000 + ProfileCard::kSettleVBlanks);
+    write_all(async, s8);
+    async.tick(2001 + ProfileCard::kSettleVBlanks);
+    async.tick(2001 + 2 * ProfileCard::kSettleVBlanks);
+    CHECK(async.flush_at_exit(b.root / "unsaved").empty() && !async.write_in_flight());
+    auto stored = read_sav_file(profile_file(b.root, 1), &err);
+    CHECK(stored && stored->size() == 1 && (*stored)[0] == game_like_save(8));
+    // a quit straight after a save: the write finished by flush_at_exit
+    write_all(async, s9);
+    async.tick(3000);
+    async.tick(3000 + ProfileCard::kSettleVBlanks);
+    CHECK(async.write_in_flight());
+    CHECK(async.flush_at_exit(b.root / "unsaved").empty() && !async.write_in_flight());
+    stored = read_sav_file(profile_file(b.root, 1), &err);
+    CHECK(stored && stored->size() == 1 && (*stored)[0] == game_like_save(9));
+    // the system refuses the thread: the write runs when the next tick asks for it
+    b3port::spawn_fail_for_tests(true);
+    write_all(async, s8);
+    async.tick(4000);
+    async.tick(4000 + ProfileCard::kSettleVBlanks);
+    async.tick(4001 + ProfileCard::kSettleVBlanks);
+    b3port::spawn_fail_for_tests(false);
+    CHECK(!async.write_in_flight());
+    stored = read_sav_file(profile_file(b.root, 1), &err);
+    CHECK(stored && stored->size() == 1 && (*stored)[0] == game_like_save(8));
 }
 
 TEST(profile_card_exit_throwaway) {
@@ -816,6 +914,21 @@ TEST(profile_card_writes_back) {
         card.tick(0);
         card.tick(1000);
         CHECK(read_bytes(profile_file(u.root, 1)).size() == 10);
+        // R6: an in-game IMPORT SAVE in that session: the import is profile-1.sav, and the game's later saves go to the
+        // side file its notice names (they were announced there and not written)
+        write_bytes(u.root / "in.psu", write_psu(game_like_save(9)));
+        card.post(ProfileCard::Request::kImport, u.root / "in.psu");
+        card.tick(2000);
+        CHECK(card.status().ok && card.persist() && !card.side_file().empty());
+        for (std::uint32_t pg = 0; pg < kPageCount; pg += 16)   // (the game's whole save written to its card)
+            if (std::memcmp(&written[std::size_t{pg} * 512], &card.device().image()[std::size_t{pg} * 512], 16 * 512) != 0)
+                CHECK(card.device().write_pages(pg, &written[std::size_t{pg} * 512], 16 * 512));
+        card.tick(2000 + 2 * ProfileCard::kSettleVBlanks);
+        card.tick(2000 + 4 * ProfileCard::kSettleVBlanks);
+        auto now = read_sav_file(profile_file(u.root, 1), &err);
+        CHECK(now && same_files((*now)[0], game_like_save(9)));
+        CHECK(fs::exists(card.side_file()));
+        CHECK(!card.status().ok && card.status().text.find("SAVED TO " ) != std::string::npos);
     }
     // without B3NATIVE_CARD_PERSIST=1 (proof tools): writes stay in the image
     {
@@ -873,6 +986,454 @@ TEST(chosen_save_folder) {
     CHECK(fs::exists(profile_file(from, 3)) && read_active_slot(from) == 3);   // the old folder keeps its files
     // again: everything there already
     CHECK(copy_saves(from, to, &err, &kept) == 0 && kept == 6);
+    // saves160 (L1): the records, achievements, rivals, progress put aside and saves kept beside a file go too (never
+    // over a file there); game.lock does not
+    write_bytes(from / "records" / "1" / "default.b3rec", Bytes{1});
+    write_bytes(from / "records" / "names.txt", Bytes{2});
+    write_bytes(from / "achievements" / "1-p1.json", Bytes{3});
+    write_bytes(from / "nemesis.txt", Bytes{4});
+    write_bytes(from / kProgressAside / "2-20261201-101010" / "save.sav", Bytes{5});
+    write_bytes(from / "profile-1-set-aside-20261201-101010.sav", Bytes{6});
+    write_bytes(from / "profile-4-set-aside-20261201-101010" / "BASLUS-21050" / "x", Bytes{7});
+    write_bytes(from / "profile-1-unsaved-20261201-101010.sav", Bytes{8});
+    write_bytes(from / "profile-1-unreadable-20261201-101010.sav", Bytes{9});
+    write_bytes(from / "game.lock", Bytes{10});
+    write_bytes(to / "nemesis.txt", Bytes{44});
+    CHECK(copy_saves(from, to, &err, &kept) == 8 && kept == 7);
+    CHECK(read_bytes(to / "records" / "1" / "default.b3rec") == Bytes{1} && read_bytes(to / "records" / "names.txt") == Bytes{2});
+    CHECK(read_bytes(to / "achievements" / "1-p1.json") == Bytes{3} && read_bytes(to / "nemesis.txt") == Bytes{44});
+    CHECK(read_bytes(to / kProgressAside / "2-20261201-101010" / "save.sav") == Bytes{5});
+    CHECK(read_bytes(to / "profile-1-set-aside-20261201-101010.sav") == Bytes{6} &&
+          read_bytes(to / "profile-4-set-aside-20261201-101010" / "BASLUS-21050" / "x") == Bytes{7});
+    CHECK(read_bytes(to / "profile-1-unsaved-20261201-101010.sav") == Bytes{8} && read_bytes(to / "profile-1-unreadable-20261201-101010.sav") == Bytes{9});
+    CHECK(!fs::exists(to / "game.lock"));
+}
+
+// saves160 (L2): a file's records and achievements go aside with its save when another profile's save takes the file,
+// and come back with it; a later save of the same profile keeps them
+TEST(progress_goes_with_its_save) {
+    Temp t("progress");
+    std::string err;
+    // a save of one named profile, its bytes varied by `seed` (a later save of it: another seed)
+    auto named = [](const char* name, std::uint8_t seed, std::int64_t created) {
+        CardSaveDirectory d = game_like_save(seed);
+        d.created = card_timestamp_from_unix(created);
+        Bytes b(kGameSaveBytes, 0);
+        auto put = [&b](std::size_t o, std::uint32_t v) { for (int i = 0; i < 4; ++i) b[o + i] = static_cast<std::uint8_t>(v >> (8 * i)); };
+        put(0, kGameSaveVersion);
+        b[0x100] = seed;
+        for (int i = 0; i < kProfilesPerSave; ++i) {
+            const std::size_t at = kProfilesOffset + std::size_t(i) * kProfileBytes;
+            for (int c = 0; name[c]; ++c) b[at + 8 + 2 * std::size_t(c)] = static_cast<std::uint8_t>(name[c]);
+            std::memset(&b[at + 0x386], 0xFF, kRaceEvents + kCrashEvents);
+            b[at + 0x49B] = i == 0 ? 0 : 1;
+        }
+        std::uint32_t sum = 0;
+        for (std::size_t o = 0; o < kChecksumOffset; o += 4) sum += std::uint32_t{b[o]} | std::uint32_t{b[o + 1]} << 8 | std::uint32_t{b[o + 2]} << 16 | std::uint32_t{b[o + 3]} << 24;
+        put(kChecksumOffset, sum);
+        d.files[2].content = b;
+        return d;
+    };
+    const CardSaveDirectory a = named("RACER", 1, 1173398683);
+    CHECK(store_profile(t.root, 1, {a}, &err));
+    const Bytes a_bytes = read_bytes(profile_file(t.root, 1));
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{1, 1});
+    write_bytes(t.root / "achievements" / "1-p1.json", Bytes{2});
+    write_bytes(t.root / "achievements" / "1-p2.json", Bytes{3});
+    write_bytes(t.root / "achievements" / "2-p1.json", Bytes{4});   // (another file's: stays)
+    {
+        const std::string nem = "d 1 a1 3 RACER\nn 1 a1 0 RACER\nd 2 b2 1 OTHER\n";
+        write_bytes(t.root / "nemesis.txt", Bytes(nem.begin(), nem.end()));
+    }
+    // a later save of the same profile (its directory made at the same moment, the same name): the progress stays
+    const CardSaveDirectory a2 = named("RACER", 2, 1173398683);
+    CHECK(same_profile({a}, {a2}));
+    // a console's default date proves nothing, and another name is another profile
+    CHECK(!same_profile({named("RACER", 1, 946684800)}, {named("RACER", 2, 946684800)}));
+    CHECK(!same_profile({a}, {named("OTHER", 2, 1173398683)}));
+    write_bytes(t.root / "later.psu", write_psu(a2));
+    fs::path aside;
+    CHECK(import_profile(t.root, 1, t.root / "later.psu", 1793762859, &err, nullptr, &aside) && aside.empty());
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == (Bytes{1, 1}) && fs::exists(t.root / "achievements" / "1-p1.json"));
+    // another profile's save (its directory made at another time): the progress goes aside, with a copy of its save
+    const Bytes a2_bytes = read_bytes(profile_file(t.root, 1));
+    const CardSaveDirectory b = named("SOMEONE", 5, 1273398683);
+    CHECK(!same_profile({a}, {b}));
+    write_bytes(t.root / "other.psu", write_psu(b));
+    CHECK(import_profile(t.root, 1, t.root / "other.psu", 1793762900, &err, nullptr, &aside) && !aside.empty());
+    std::printf("  aside: %s\n", aside.filename().string().c_str());
+    CHECK(!fs::exists(t.root / "records" / "1") && !fs::exists(t.root / "achievements" / "1-p1.json") && !fs::exists(t.root / "achievements" / "1-p2.json"));
+    CHECK(read_bytes(t.root / "achievements" / "2-p1.json") == Bytes{4});
+    CHECK(read_bytes(aside / "records" / "default.b3rec") == (Bytes{1, 1}) && read_bytes(aside / "achievements" / "p2.json") == Bytes{3});
+    CHECK(read_bytes(aside / "save.sav") == a2_bytes && aside.parent_path().filename() == kProgressAside);
+    auto text_of = [](const fs::path& p) { const Bytes b = read_bytes(p); return std::string(b.begin(), b.end()); };
+    CHECK(text_of(t.root / "nemesis.txt") == "d 2 b2 1 OTHER\n" && text_of(aside / "nemesis.txt") == "d 1 a1 3 RACER\nn 1 a1 0 RACER\n");
+    // the new profile plays and makes its own records; then the old save (the .bak) is imported again: each has its own
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{9});
+    CHECK(read_bytes(t.root / "profile-1.sav.bak") == a2_bytes);
+    fs::copy_file(t.root / "profile-1.sav.bak", t.root / "restore.sav");
+    fs::path aside2;
+    CHECK(import_profile(t.root, 1, t.root / "restore.sav", 1793763000, &err, nullptr, &aside2) && !aside2.empty());
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == (Bytes{1, 1}) && read_bytes(t.root / "achievements" / "1-p2.json") == Bytes{3});
+    CHECK(!fs::exists(aside) && read_bytes(aside2 / "records" / "default.b3rec") == Bytes{9});
+    CHECK(text_of(t.root / "nemesis.txt").find("d 1 a1 3 RACER\n") != std::string::npos);   // (the rivals came back too)
+    // a file whose progress cannot be moved (a file where the aside folder goes): the import changes nothing
+    const Bytes now = read_bytes(profile_file(t.root, 1));
+    fs::remove_all(t.root / kProgressAside);
+    write_bytes(t.root / kProgressAside, Bytes{1});
+    CHECK(!import_profile(t.root, 1, t.root / "other.psu", 1793763100, &err) && err.find("progress") != std::string::npos);
+    CHECK(read_bytes(profile_file(t.root, 1)) == now && read_bytes(t.root / "records" / "1" / "default.b3rec") == (Bytes{1, 1}));
+    fs::remove(t.root / kProgressAside);
+    // Set aside: the progress goes with the save (under the set-aside's stamp); the file starts fresh with none
+    const fs::path to = set_aside_profile(t.root, 1, 1793763200, &err);
+    CHECK(!to.empty() && !fs::exists(profile_file(t.root, 1)) && !fs::exists(t.root / "records" / "1"));
+    bool found = false;
+    for (const auto& e : fs::directory_iterator(t.root / kProgressAside))
+        found = found || (e.path().filename().string().find("1-set-aside-") == 0 && read_bytes(e.path() / "save.sav") == read_bytes(to));
+    CHECK(found);
+    // and back with it when it is imported again
+    CHECK(import_profile(t.root, 1, to, 1793763300, &err));
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == (Bytes{1, 1}));
+    // P4 (review): an older save of the same profile (another backup of it) brings its progress back too
+    fs::path aside3;
+    CHECK(import_profile(t.root, 1, t.root / "other.psu", 1793763400, &err, nullptr, &aside3) && !aside3.empty() && !fs::exists(t.root / "records" / "1"));
+    write_bytes(t.root / "older.psu", write_psu(named("RACER", 7, 1173398683)));
+    CHECK(import_profile(t.root, 1, t.root / "older.psu", 1793763500, &err));
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == (Bytes{1, 1}) && !fs::exists(aside3));
+    // nothing of a player's is dropped to keep the folder small; only an exact duplicate goes
+    const AsideInfo before = aside_info(t.root);
+    const fs::path d1 = aside_progress(t.root, 1, "20270101-000001", profile_file(t.root, 1), &err);
+    CHECK(!d1.empty() && aside_info(t.root).folders == before.folders + 1);
+    for (const auto& e : fs::recursive_directory_iterator(d1 / "records"))   // (the very same progress made again)
+        if (e.is_regular_file()) write_bytes(t.root / "records" / "1" / fs::relative(e.path(), d1 / "records"), read_bytes(e.path()));
+    for (const auto& e : fs::directory_iterator(d1 / "achievements")) write_bytes(t.root / "achievements" / ("1-" + e.path().filename().string()), read_bytes(e.path()));
+    {
+        Bytes n = fs::exists(t.root / "nemesis.txt") ? read_bytes(t.root / "nemesis.txt") : Bytes{};
+        const Bytes m = fs::exists(d1 / "nemesis.txt") ? read_bytes(d1 / "nemesis.txt") : Bytes{};
+        n.insert(n.end(), m.begin(), m.end());
+        write_bytes(t.root / "nemesis.txt", n);
+    }
+    const fs::path d2 = aside_progress(t.root, 1, "20270101-000002", profile_file(t.root, 1), &err);
+    CHECK(!d2.empty() && !fs::exists(d1) && aside_info(t.root).folders == before.folders + 1);   // (the duplicate gone, one kept)
+    std::printf("  aside kept: %zu folders, %llu bytes\n", aside_info(t.root).folders, static_cast<unsigned long long>(aside_info(t.root).bytes));
+    CHECK(remove_aside(t.root, &err) && aside_info(t.root).folders == 0);
+}
+
+// R5: a damaged profile-N.sav is judged by the newest intact backup of its slot made since its profile came into the
+// slot (newer than the backup equal to profile-N.sav.bak, and than the slot's newest set-aside); never by an older one,
+// which is the profile that was in the slot before
+namespace {
+CardSaveDirectory named_profile(const char* name, std::uint8_t seed, std::int64_t created) {
+    CardSaveDirectory d = game_like_save(seed);
+    d.created = card_timestamp_from_unix(created);
+    Bytes b(kGameSaveBytes, 0);
+    auto put = [&b](std::size_t o, std::uint32_t v) { for (int i = 0; i < 4; ++i) b[o + i] = static_cast<std::uint8_t>(v >> (8 * i)); };
+    put(0, kGameSaveVersion);
+    b[0x100] = seed;
+    for (int i = 0; i < kProfilesPerSave; ++i) {
+        const std::size_t at = kProfilesOffset + std::size_t(i) * kProfileBytes;
+        for (int c = 0; name[c]; ++c) b[at + 8 + 2 * std::size_t(c)] = static_cast<std::uint8_t>(name[c]);
+        std::memset(&b[at + 0x386], 0xFF, kRaceEvents + kCrashEvents);
+        b[at + 0x49B] = i == 0 ? 0 : 1;
+    }
+    std::uint32_t sum = 0;
+    for (std::size_t o = 0; o < kChecksumOffset; o += 4) sum += std::uint32_t{b[o]} | std::uint32_t{b[o + 1]} << 8 | std::uint32_t{b[o + 2]} << 16 | std::uint32_t{b[o + 3]} << 24;
+    put(kChecksumOffset, sum);
+    d.files[2].content = b;
+    return d;
+}
+void damage(const fs::path& p) {   // (a byte flipped: the .sav's own check fails, it does not read)
+    Bytes bad = read_bytes(p);
+    bad[bad.size() / 2] ^= 0xFF;
+    write_bytes(p, bad);
+}
+bool some_aside_holds(const fs::path& root, const Bytes& save, const Bytes& records) {
+    std::error_code ec;
+    for (const auto& e : fs::directory_iterator(root / kProgressAside, ec))
+        if (read_bytes(e.path() / "save.sav") == save && read_bytes(e.path() / "records" / "default.b3rec") == records) return true;
+    return false;
+}
+}  // namespace
+
+// a damaged file with a backup of its own profile: a later save of that profile imported over it keeps the progress
+TEST(damaged_save_progress_comes_back) {
+    Temp t("damagedprogress");
+    std::string err;
+    CHECK(store_profile(t.root, 1, {named_profile("RACER", 1, 1173398683)}, &err));
+    const fs::path good = backup_profile(t.root, 1, 1793762000);
+    CHECK(!good.empty());
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{1, 1});
+    write_bytes(t.root / "achievements" / "1-p1.json", Bytes{2});
+    damage(profile_file(t.root, 1));
+    CHECK(!read_sav_file(profile_file(t.root, 1)));
+    write_bytes(t.root / "later.psu", write_psu(named_profile("RACER", 2, 1173398683)));
+    fs::path aside;
+    CHECK(import_profile(t.root, 1, t.root / "later.psu", 1793762859, &err, nullptr, &aside) && aside.empty());
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == (Bytes{1, 1}) && fs::exists(t.root / "achievements" / "1-p1.json"));
+}
+
+// review's order: A in the slot, B imported over it, B damaged before it has a backup of its own, then A imported
+// again: A's own progress comes back, and B's is kept aside under B's (damaged) file -- never taken as A's
+TEST(damaged_save_is_not_judged_as_the_profile_before_it) {
+    Temp t("damagedorder");
+    std::string err;
+    const CardSaveDirectory a = named_profile("ALPHA", 1, 1173398683), b = named_profile("BRAVO", 5, 1273398683);
+    CHECK(store_profile(t.root, 1, {a}, &err));
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{0xA});
+    write_bytes(t.root / "a.psu", write_psu(a));
+    write_bytes(t.root / "b.psu", write_psu(b));
+    fs::path aside;
+    CHECK(import_profile(t.root, 1, t.root / "b.psu", 1793762000, &err, nullptr, &aside) && !aside.empty());   // A's progress aside
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{0xB});   // B plays
+    damage(profile_file(t.root, 1));
+    const Bytes damaged_b = read_bytes(profile_file(t.root, 1));
+    CHECK(import_profile(t.root, 1, t.root / "a.psu", 1793762100, &err, nullptr, &aside) && !aside.empty());
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == Bytes{0xA});   // A's own records back
+    CHECK(some_aside_holds(t.root, damaged_b, Bytes{0xB}));                     // B's kept aside with B's file
+}
+
+// B with one backup of its own (a game save since its import), then damaged: B imported again keeps B's progress
+TEST(damaged_save_judged_by_its_own_backup_after_an_import) {
+    Temp t("damagedownbackup");
+    std::string err;
+    const CardSaveDirectory a = named_profile("ALPHA", 1, 1173398683), b = named_profile("BRAVO", 5, 1273398683);
+    CHECK(store_profile(t.root, 1, {a}, &err));
+    write_bytes(t.root / "b.psu", write_psu(b));
+    CHECK(import_profile(t.root, 1, t.root / "b.psu", 1793762000, &err));
+    CHECK(store_profile(t.root, 1, {named_profile("BRAVO", 6, 1273398683)}, &err));   // the game saves B: B's first own backup
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{0xB});
+    damage(profile_file(t.root, 1));
+    fs::path aside;
+    CHECK(import_profile(t.root, 1, t.root / "b.psu", 1793762200, &err, nullptr, &aside) && aside.empty());
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == Bytes{0xB});
+}
+
+// set aside and a fresh start: the fresh profile, damaged before its own backup, is not judged as the set-aside one
+// (older backups); with a backup of its own it is, and its progress comes back with that backup
+TEST(damaged_save_after_a_set_aside) {
+    Temp t("damagedsetaside");
+    std::string err;
+    const CardSaveDirectory a = named_profile("ALPHA", 1, 1173398683), c = named_profile("CHARLIE", 7, 1373398683);
+    CHECK(store_profile(t.root, 1, {a}, &err));
+    CHECK(!backup_profile(t.root, 1, 1793762000).empty());   // A's own backup, before the set-aside
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{0xA});
+    write_bytes(t.root / "a.psu", write_psu(a));
+    CHECK(!set_aside_profile(t.root, 1, 1793762100, &err).empty());   // A's progress aside with A
+    CHECK(store_profile(t.root, 1, {c}, &err));                        // the fresh start: C
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{0xC});
+    damage(profile_file(t.root, 1));
+    const Bytes damaged_c = read_bytes(profile_file(t.root, 1));
+    fs::path aside;
+    CHECK(import_profile(t.root, 1, t.root / "a.psu", 1793762200, &err, nullptr, &aside) && !aside.empty());
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == Bytes{0xA});   // A's back, C's not taken as A's
+    CHECK(some_aside_holds(t.root, damaged_c, Bytes{0xC}));
+    // C again, now with a backup of its own (a game save after the set-aside): damaged, then C imported: C's progress stays
+    write_bytes(t.root / "c.psu", write_psu(c));
+    CHECK(import_profile(t.root, 1, t.root / "c.psu", 1793762300, &err));   // (A's progress aside again)
+    CHECK(store_profile(t.root, 1, {named_profile("CHARLIE", 8, 1373398683)}, &err));   // C's first own backup
+    write_bytes(t.root / "records" / "1" / "default.b3rec", Bytes{0xC});
+    damage(profile_file(t.root, 1));
+    CHECK(import_profile(t.root, 1, t.root / "c.psu", 1793762400, &err, nullptr, &aside) && aside.empty());
+    CHECK(read_bytes(t.root / "records" / "1" / "default.b3rec") == Bytes{0xC});
+}
+
+// saves160 (review P1 P3 P5): every step of putting progress aside, bringing it back and copying a save folder fails in
+// turn (and the undo too, and a "crash" between the steps): nothing is lost, and a second try finishes the job
+TEST(progress_steps_fail_nothing_lost) {
+    Temp t("progressfail");
+    std::string err;
+    auto named = [](const char* name, std::uint8_t seed, std::int64_t created) {
+        CardSaveDirectory d = game_like_save(seed);
+        d.created = card_timestamp_from_unix(created);
+        Bytes b(kGameSaveBytes, 0);
+        auto put = [&b](std::size_t o, std::uint32_t v) { for (int i = 0; i < 4; ++i) b[o + i] = static_cast<std::uint8_t>(v >> (8 * i)); };
+        put(0, kGameSaveVersion);
+        b[0x100] = seed;
+        for (int i = 0; i < kProfilesPerSave; ++i) {
+            const std::size_t at = kProfilesOffset + std::size_t(i) * kProfileBytes;
+            for (int c = 0; name[c]; ++c) b[at + 8 + 2 * std::size_t(c)] = static_cast<std::uint8_t>(name[c]);
+            std::memset(&b[at + 0x386], 0xFF, kRaceEvents + kCrashEvents);
+            b[at + 0x49B] = i == 0 ? 0 : 1;
+        }
+        std::uint32_t sum = 0;
+        for (std::size_t o = 0; o < kChecksumOffset; o += 4) sum += std::uint32_t{b[o]} | std::uint32_t{b[o + 1]} << 8 | std::uint32_t{b[o + 2]} << 16 | std::uint32_t{b[o + 3]} << 24;
+        put(kChecksumOffset, sum);
+        d.files[2].content = b;
+        return d;
+    };
+    auto text = [](const std::string& x) { return Bytes(x.begin(), x.end()); };
+    // the file's progress, as a fingerprint of every piece
+    auto progress = [&]() {
+        std::string f;
+        for (const char* p : {"records/1/a.b3rec", "records/1/sub/b.b3rec", "achievements/1-p1.json", "achievements/1-p2.json"}) {
+            const Bytes b = read_bytes(t.root / p);
+            f += std::string(p) + "=" + std::string(b.begin(), b.end()) + ";";
+        }
+        const Bytes nb = read_bytes(t.root / "nemesis.txt");   // (its lines in any order)
+        std::istringstream in(std::string(nb.begin(), nb.end()));
+        std::vector<std::string> lines;
+        for (std::string l; std::getline(in, l);) lines.push_back(l);
+        std::sort(lines.begin(), lines.end());
+        for (const std::string& l : lines) f += "nemesis:" + l + ";";
+        return f;
+    };
+    auto make_progress = [&] {
+        write_bytes(t.root / "records" / "1" / "a.b3rec", text("A"));
+        write_bytes(t.root / "records" / "1" / "sub" / "b.b3rec", text("B"));
+        write_bytes(t.root / "achievements" / "1-p1.json", text("P1"));
+        write_bytes(t.root / "achievements" / "1-p2.json", text("P2"));
+        write_bytes(t.root / "nemesis.txt", text("d 1 a1 3 RACER\nd 2 b2 1 OTHER\n"));
+    };
+    CHECK(store_profile(t.root, 1, {named("RACER", 1, 1173398683)}, &err));
+    const Bytes a_save = read_bytes(profile_file(t.root, 1));
+    make_progress();
+    const std::string full = progress();
+    write_bytes(t.root / "other.psu", write_psu(named("SOMEONE", 5, 1273398683)));
+    std::size_t aside_dirs = 0;
+    auto count_aside = [&] { std::size_t n = 0; std::error_code ec; for (fs::directory_iterator it(t.root / kProgressAside, ec), e; !ec && it != e; it.increment(ec)) ++n; return n; };
+    // each step of the move fails: the import is refused, the file keeps its save and every piece, no folder left
+    for (const char* step : {"aside.mkdir", "aside.copy", "aside.records", "aside.achievement", "aside.nemesis", "aside.nemesis.replace"}) {
+        set_save_fault([step](const std::string& s) { return s == step; });
+        CHECK(!import_profile(t.root, 1, t.root / "other.psu", 1793762900, &err));
+        set_save_fault(nullptr);
+        const bool ok = read_bytes(profile_file(t.root, 1)) == a_save && progress() == full && count_aside() == aside_dirs;
+        if (!ok) std::printf("  step %s: %s\n", step, err.c_str());
+        CHECK(ok);
+    }
+    // a step fails and so does its undo (P1): the import is refused, the folder stays (named), nothing is deleted; the next
+    // look at the file (P3: the launcher's refresh, the game's start) brings every piece back
+    set_save_fault([](const std::string& s) { return s == "aside.nemesis" || s == "undo.rename"; });
+    CHECK(!import_profile(t.root, 1, t.root / "other.psu", 1793762901, &err) && err.find("kept in") != std::string::npos);
+    set_save_fault(nullptr);
+    std::printf("  undo failed: %s\n", err.c_str());
+    CHECK(count_aside() == 1 && read_bytes(profile_file(t.root, 1)) == a_save && progress() != full);
+    std::string note;
+    CHECK(!recover_progress(t.root, 1, &note).empty() && progress() == full && count_aside() == 0);
+    // a "crash" between the move and the save's write (P3): the progress aside, the old save still in the file
+    CHECK(!aside_progress(t.root, 1, "20270101-000000", profile_file(t.root, 1), &err).empty() && progress() != full);
+    {
+        const fs::path r = recover_progress(t.root, 1, &note);
+        if (!(!r.empty() && progress() == full && count_aside() == 0))
+            std::printf("  crash case: back from '%s' (%s), %zu left, progress %s\n", r.string().c_str(), note.c_str(), count_aside(), progress().c_str());
+        CHECK(!r.empty() && progress() == full && count_aside() == 0);
+    }
+    // the import, then its bringing back fails at each step (the old save imported again): the save comes, the pieces
+    // that did not move stay in the folder; a second look finishes it
+    CHECK(import_profile(t.root, 1, t.root / "other.psu", 1793762902, &err) && count_aside() == 1);
+    for (const char* step : {"restore.records", "restore.achievement", "restore.nemesis"}) {
+        fs::copy_file(t.root / "profile-1.sav.bak", t.root / "back.sav", fs::copy_options::overwrite_existing);
+        set_save_fault([step](const std::string& s) { return s == step; });
+        CHECK(import_profile(t.root, 1, t.root / "back.sav", 1793762903, &err));
+        set_save_fault(nullptr);
+        CHECK(read_bytes(profile_file(t.root, 1)) == a_save && progress() != full);   // (partly back)
+        {
+            const fs::path r = recover_progress(t.root, 1, &note);
+            if (!(!r.empty() && progress() == full)) std::printf("  %s: back from '%s' (%s), progress %s\n", step, r.string().c_str(), note.c_str(), progress().c_str());
+            CHECK(!r.empty() && progress() == full);    // (and finished)
+        }
+        // the other profile again, for the next step
+        CHECK(import_profile(t.root, 1, t.root / "other.psu", 1793762904, &err));
+    }
+    // P5: a copy of the save folder cut short is finished by the next one (the files it made: copied, not "kept")
+    const fs::path to = t.root.parent_path() / (t.root.filename().string() + "_to");
+    fs::remove_all(to);
+    int n = 0;
+    set_save_fault([&n](const std::string& s) { return s == "copy.file" && ++n == 4; });
+    CHECK(copy_saves(t.root, to, &err) == -1);
+    set_save_fault(nullptr);
+    int kept = -1;
+    const int got = copy_saves(t.root, to, &err, &kept);
+    std::printf("  copy finished: %d copied, %d kept\n", got, kept);
+    CHECK(got > 3 && kept == 0 && !fs::exists(to / ".b3-copy-unfinished"));
+    CHECK(read_bytes(to / "nemesis.txt") == read_bytes(t.root / "nemesis.txt") && read_bytes(profile_file(to, 1)) == read_bytes(profile_file(t.root, 1)));
+    for (const auto& e : fs::recursive_directory_iterator(to)) CHECK(e.path().filename().string().find(".tmp") == std::string::npos);
+    fs::remove_all(to);
+}
+
+Bytes text_bytes(const std::string& x) { return Bytes(x.begin(), x.end()); }
+
+// saves160 (review T1-T5): recovery takes only its own file's folders by the save's bytes; launcher.ini that does not read
+// is said, never "none chosen"; a file that does not read never compares equal; a failed copy is not listed; the
+// unfinished save goes with a new save folder
+TEST(review_t1_to_t5) {
+    Temp t("t1t5");
+    std::string err;
+    auto named = [](const char* name, std::uint8_t seed, std::int64_t created) {
+        CardSaveDirectory d = game_like_save(seed);
+        d.created = card_timestamp_from_unix(created);
+        Bytes b(kGameSaveBytes, 0);
+        auto put = [&b](std::size_t o, std::uint32_t v) { for (int i = 0; i < 4; ++i) b[o + i] = static_cast<std::uint8_t>(v >> (8 * i)); };
+        put(0, kGameSaveVersion);
+        b[0x100] = seed;
+        for (int i = 0; i < kProfilesPerSave; ++i) {
+            const std::size_t at = kProfilesOffset + std::size_t(i) * kProfileBytes;
+            for (int c = 0; name[c]; ++c) b[at + 8 + 2 * std::size_t(c)] = static_cast<std::uint8_t>(name[c]);
+            std::memset(&b[at + 0x386], 0xFF, kRaceEvents + kCrashEvents);
+            b[at + 0x49B] = i == 0 ? 0 : 1;
+        }
+        std::uint32_t sum = 0;
+        for (std::size_t o = 0; o < kChecksumOffset; o += 4) sum += std::uint32_t{b[o]} | std::uint32_t{b[o + 1]} << 8 | std::uint32_t{b[o + 2]} << 16 | std::uint32_t{b[o + 3]} << 24;
+        put(kChecksumOffset, sum);
+        d.files[2].content = b;
+        return d;
+    };
+    // T1: the same profile in files 1 and 2; file 1 set aside: file 2 never takes file 1's records by recovery
+    CHECK(store_profile(t.root, 1, {named("RACER", 1, 1173398683)}, &err) && store_profile(t.root, 2, {named("RACER", 2, 1173398683)}, &err));
+    write_bytes(t.root / "records" / "1" / "a.b3rec", Bytes{1});
+    CHECK(!set_aside_profile(t.root, 1, 1793762859, &err).empty() && !fs::exists(t.root / "records" / "1"));
+    CHECK(recover_progress(t.root, 2).empty() && !fs::exists(t.root / "records" / "2"));
+    // (an explicit import of that profile into file 2 still brings it: same_profile is for imports)
+    // recovery of file 1 by the exact save: a move of its own cut short
+    fs::remove_all(t.root / kProgressAside);
+    CHECK(store_profile(t.root, 1, {named("RACER", 1, 1173398683)}, &err));
+    write_bytes(t.root / "records" / "1" / "a.b3rec", Bytes{1});
+    CHECK(!aside_progress(t.root, 1, "20270101-000000", profile_file(t.root, 1), &err).empty());
+    CHECK(recover_progress(t.root, 2).empty() && !recover_progress(t.root, 1).empty() && read_bytes(t.root / "records" / "1" / "a.b3rec") == Bytes{1});
+    if (::geteuid() != 0) {
+        // T3: a piece the file has that does not read, against the aside copy: "differs" (the copy kept, said)
+        const fs::path d = aside_progress(t.root, 1, "20270101-000001", profile_file(t.root, 1), &err);
+        CHECK(!d.empty());
+        write_bytes(t.root / "records" / "1" / "a.b3rec", Bytes{1});
+        fs::permissions(t.root / "records" / "1" / "a.b3rec", fs::perms::none);
+        std::string note;
+        CHECK(!recover_progress(t.root, 1, &note).empty() && fs::exists(d / "records" / "a.b3rec") && !note.empty());
+        fs::permissions(t.root / "records" / "1" / "a.b3rec", fs::perms::owner_read | fs::perms::owner_write);
+        CHECK(!recover_progress(t.root, 1, &note).empty() && !fs::exists(d));   // (readable again: the same: done)
+        // ... and an aside save that does not read matches nothing
+        const fs::path d2 = aside_progress(t.root, 1, "20270101-000002", profile_file(t.root, 1), &err);
+        fs::permissions(d2 / "save.sav", fs::perms::none);
+        CHECK(recover_progress(t.root, 1, &note).empty() && fs::exists(d2 / "records" / "a.b3rec"));
+        fs::permissions(d2 / "save.sav", fs::perms::owner_read | fs::perms::owner_write);
+        CHECK(!recover_progress(t.root, 1).empty() && !fs::exists(d2));
+        // T2: launcher.ini there but not read: said (after its tries), never "none chosen"
+        write_bytes(t.root / "launcher.ini", text_bytes("saves_dir = /cloud/B3\n"));
+        bool unread = false;
+        CHECK(chosen_saves_root(t.root, &unread) == path_from_utf8("/cloud/B3") && !unread);
+        fs::permissions(t.root / "launcher.ini", fs::perms::none);
+        CHECK(chosen_saves_root(t.root, &unread).empty() && unread);
+        fs::permissions(t.root / "launcher.ini", fs::perms::owner_read | fs::perms::owner_write);
+        fs::remove(t.root / "launcher.ini");
+        CHECK(chosen_saves_root(t.root, &unread).empty() && !unread);
+    }
+    // T4: a copy that fails is not listed as this copy's: the next call copies it, the rest counted as copied
+    // T5: profile-N.sav.unfinished goes too
+    write_bytes(t.root / "profile-1.sav.unfinished", Bytes{7, 7});
+    const fs::path to = t.root.parent_path() / (t.root.filename().string() + "_to");
+    fs::remove_all(to);
+    int n = 0;
+    std::string failed;
+    set_save_fault([&n](const std::string& s) { return s == "copy.file" && ++n == 2; });
+    CHECK(copy_saves(t.root, to, &err) == -1);
+    set_save_fault(nullptr);
+    const Bytes marker = read_bytes(to / ".b3-copy-unfinished");
+    const std::string listed(marker.begin(), marker.end());
+    std::size_t lines = 0;
+    for (char c : listed) lines += c == '\n';
+    std::printf("  marker after the failed copy: %zu name(s)\n", lines);
+    CHECK(lines == 1);   // (the first file only: the second failed)
+    int kept = -1;
+    CHECK(copy_saves(t.root, to, &err, &kept) > 1 && kept == 0 && read_bytes(to / "profile-1.sav.unfinished") == (Bytes{7, 7}));
+    fs::remove_all(to);
 }
 
 // 1.1: PCSX2's memory card folders (pcsx2_cards.h) per system, only those there
@@ -956,6 +1517,307 @@ TEST(game_save_intact_synthetic) {
     CHECK(game_save_intact({tail}, &why));
 }
 
+// saveconv: a SharkPort / X-Port export (.xps / .sps) as the format lays it out, made here (synthetic bytes)
+Bytes xps_of(const CardSaveDirectory& d) {
+    Bytes b;
+    auto u32 = [&b](std::uint32_t v) { for (int i = 0; i < 4; ++i) b.push_back(static_cast<std::uint8_t>(v >> (8 * i))); };
+    auto str = [&](const std::string& s) { u32(std::uint32_t(s.size())); b.insert(b.end(), s.begin(), s.end()); };
+    str("SharkPortSave");
+    u32(0);
+    str("Burnout 3");
+    str("Save 01/01/2005");
+    str("");
+    u32(0);   // (the size of the rest: not read)
+    auto entry = [&](const std::string& name, std::uint32_t size, std::uint16_t mode, const CardTimestamp& c, const CardTimestamp& m) {
+        Bytes e(0xFA, 0);
+        e[0] = 0xFA;
+        std::memcpy(e.data() + 2, name.data(), name.size());
+        for (int i = 0; i < 4; ++i) e[66 + i] = static_cast<std::uint8_t>(size >> (8 * i));
+        e[78] = static_cast<std::uint8_t>(mode >> 8);
+        e[79] = static_cast<std::uint8_t>(mode);
+        const std::uint8_t tc[8] = {0, c.second, c.minute, c.hour, c.day, c.month, std::uint8_t(c.year), std::uint8_t(c.year >> 8)};
+        const std::uint8_t tm[8] = {0, m.second, m.minute, m.hour, m.day, m.month, std::uint8_t(m.year), std::uint8_t(m.year >> 8)};
+        std::memcpy(e.data() + 82, tc, 8);
+        std::memcpy(e.data() + 90, tm, 8);
+        b.insert(b.end(), e.begin(), e.end());
+    };
+    entry(d.name, std::uint32_t(d.files.size() + 2), 0x8427, d.created, d.modified);
+    for (const CardFile& f : d.files) {
+        entry(f.name, std::uint32_t(f.content.size()), 0x8497, f.created, f.modified);
+        b.insert(b.end(), f.content.begin(), f.content.end());
+    }
+    return b;
+}
+
+TEST(other_releases_saves) {
+    // saveconv: a European / Japanese release's save (the same 61,772-byte save under its serial) is this game's save:
+    // the folder and its main file renamed, every byte as it was; the release said
+    std::string err, release;
+    for (const char* serial : {"BESLES-52584", "BESLES-52585", "BISLPM-65719", "BKSLKA-25206"}) {
+        CardSaveDirectory eu = game_like_save(7);
+        eu.name = serial;
+        for (CardFile& f : eu.files)
+            if (f.name == kGameSaveDirectory) f.name = serial;
+        const auto game = game_save({other_save(), eu}, &err, &release);
+        CHECK(game && game->size() == 1 && (*game)[0].name == kGameSaveDirectory && release == serial);
+        CHECK(game && game_save_intact(*game, &err));
+        CHECK(game && (*game)[0].files.size() == 3 && (*game)[0].files[2].name == kGameSaveDirectory &&
+              (*game)[0].files[2].content == eu.files[2].content && (*game)[0].files[0].name == "icon.sys");
+        CHECK(game_release(serial) && std::string(game_release(serial)->what).find(serial[1] == 'I' ? "Japanese" : serial[1] == 'K' ? "Korean" : "European") != std::string::npos);
+    }
+    // the US save first when a card holds both
+    CardSaveDirectory eu = game_like_save(9);
+    eu.name = "BESLES-52585";
+    const auto both = game_save({eu, game_like_save(3)}, &err, &release);
+    CHECK(both && release == kGameSaveDirectory && (*both)[0].files[2].content == game_like_save(3).files[2].content);
+    CHECK(!game_release("BESLES-00000") && !game_save({other_save()}, &err));
+}
+
+TEST(xps_reads) {
+    // saveconv: .xps / .sps (SharkPort, X-Port): read as a .psu is, by read_any whatever the name
+    Temp t("xps");
+    CardSaveDirectory eu = game_like_save(5);
+    eu.name = "BESLES-52585";
+    for (CardFile& f : eu.files)
+        if (f.name == kGameSaveDirectory) f.name = "BESLES-52585";
+    const Bytes x = xps_of(eu);
+    std::string err;
+    const auto d = read_xps(x, &err);
+    CHECK(d && *d == eu);
+    write_bytes(t.root / "save.sps", x);
+    const auto all = read_any(t.root / "save.sps", &err);
+    CHECK(all && all->size() == 1 && (*all)[0] == eu);
+    std::string release;
+    const auto imported = import_game_save(t.root / "save.sps", 1793762859, &err, &release);
+    CHECK(imported && release == "BESLES-52585" && (*imported)[0].name == kGameSaveDirectory && game_save_intact(*imported, &err));
+    // cut short / not one
+    Bytes cut = x;
+    cut.resize(x.size() - 100);
+    CHECK(!read_xps(cut, &err) && err.find("truncated") != std::string::npos);
+    CHECK(!read_xps(Bytes(64, 0), &err));
+    // a damaged European save is refused as a US one is
+    CardSaveDirectory bad = eu;
+    bad.files[2].content[0x2000] ^= 1;
+    write_bytes(t.root / "bad.xps", xps_of(bad));
+    Temp s("xps_slot");
+    CHECK(!import_profile(s.root, 1, t.root / "bad.xps", 1793762859, &err) && err.find("damaged") != std::string::npos);
+}
+
+// xboxsave: a synthetic Xbox profile file (save_formats.h): version, record-table bytes and options from `seed`, one
+// profile named `name` with save stamp `stamp`, the checksum, padding and a made-up signature
+Bytes xbox_profile(std::uint8_t seed, const char* name, std::uint32_t stamp, std::size_t size = kXboxProfileBytes) {
+    Bytes b(size, 0);
+    b[0] = 0x10;
+    for (std::size_t o = 4; o < 0xE374; o += 7) b[o] = static_cast<std::uint8_t>(seed + o);
+    for (int i = 0; i < 4; ++i) b[0xE374 + i] = static_cast<std::uint8_t>(stamp >> (8 * i));
+    for (std::size_t i = 0; name[i] && i < 8; ++i) b[0xE37C + 2 * i] = static_cast<std::uint8_t>(name[i]);
+    for (std::size_t o = 0xE3C0; o < 0xE810; o += 5) b[o] = static_cast<std::uint8_t>(seed * 3 + o);
+    b[0xE374 + 0x49B] = 0;   // in use
+    std::uint32_t sum = 0;
+    for (std::size_t o = 0; o < 0xE810; o += 4) sum += std::uint32_t(b[o]) | std::uint32_t(b[o + 1]) << 8 | std::uint32_t(b[o + 2]) << 16 | std::uint32_t(b[o + 3]) << 24;
+    for (int i = 0; i < 4; ++i) b[0xE810 + i] = static_cast<std::uint8_t>(sum >> (8 * i));
+    for (std::size_t o = 0xE9EC; o < size; ++o) b[o] = static_cast<std::uint8_t>(o * 37);
+    return b;
+}
+
+// the converted save's bytes (read_any's one directory, its one file)
+const Bytes* converted(const std::optional<Directories>& d) {
+    if (!d || d->size() != 1 || (*d)[0].name != kXboxRelease || (*d)[0].files.size() != 1) return nullptr;
+    return &(*d)[0].files[0].content;
+}
+
+bool profile_is(const Bytes& game, int slot, const Bytes& xbox) {
+    return std::equal(xbox.begin() + 0xE374, xbox.begin() + 0xE810, game.begin() + 0xE374 + slot * 0x49C);
+}
+
+TEST(xbox_profile_files) {
+    // xboxsave: the Xbox game's profile file (and the PC versions' Profile_N, the same file): read by content, converted
+    // to the game's save (records and options of the newest, the profiles in Profile N order, empty slots, the checksum)
+    Temp t("xbox");
+    std::string err, release;
+    const Bytes a = xbox_profile(1, "ALPHA", 1000), b = xbox_profile(2, "BRAVO", 3000), c = xbox_profile(3, "CHARLIE", 2000);
+    CHECK(is_xbox_profile(a.data(), a.size()));
+    CHECK(is_xbox_profile(a.data(), 0xE814));                       // cut after its checksum
+    CHECK(!is_xbox_profile(a.data(), 0xE813));
+    Bytes bad = a;
+    bad[0x3000] ^= 1;
+    CHECK(!is_xbox_profile(bad.data(), bad.size()));                 // the sum does not match
+    Bytes v = a;
+    v[0] = 0x11;
+    CHECK(!is_xbox_profile(v.data(), v.size()));                     // another version
+    // one file, any name
+    write_bytes(t.root / "single" / "Profile_1", a);
+    const auto one = read_any(t.root / "single" / "Profile_1", &err);
+    const Bytes* g = converted(one);
+    std::optional<Directories> keep;   // what g points into, kept alive
+    CHECK(g && g->size() == 61772);
+    CHECK(g && std::equal(a.begin(), a.begin() + 0xE374, g->begin()) && profile_is(*g, 0, a));
+    // the empty slots as the game's profile reset leaves one
+    for (int s = 1; g && s < 3; ++s) {
+        const std::uint8_t* p = g->data() + 0xE374 + s * 0x49C;
+        CHECK(p[0x8] == 'B' && p[0xA] == 'U' && p[0x14] == 'T' && p[0x16] == 0 && p[0x1A] == 'G' && p[0x1C] == '1' && p[0x2C] == 'G' && p[0x2E] == '2');
+        CHECK(p[0x380] == 0xFF && p[0x383] == 0xFF && p[0x384] == 0 && p[0x386] == 0xFF && p[0x386 + 172] == 0xFF && p[0x386 + 173] == 0);
+        CHECK(p[0x494] == 0xFF && p[0x499] == 0xFF && p[0x49A] == 1 && p[0x49B] == 1 && p[0] == 0 && p[0x40] == 0);
+    }
+    const auto imported = import_game_save(t.root / "single" / "Profile_1", 1793762859, &err, &release);
+    CHECK(imported && release == kXboxRelease && (*imported)[0].name == kGameSaveDirectory &&
+          (*imported)[0].files[0].name == kGameSaveDirectory && game_save_intact(*imported, &err));
+    CHECK(game_release(kXboxRelease) && std::string(game_release(kXboxRelease)->what).find("Xbox") != std::string::npos);
+    // an Xbox save folder layout: UDATA/4541005b/<save>/"Profile N" with SaveMeta.xbx (UTF-16, a BOM) saying its name
+    auto meta = [](const char* text) {
+        Bytes m{0xFF, 0xFE};
+        for (const char* q = text; *q; ++q) { m.push_back(static_cast<std::uint8_t>(*q)); m.push_back(0); }
+        return m;
+    };
+    const fs::path u = t.root / "UDATA" / "4541005b";
+    write_bytes(u / "TitleMeta.xbx", meta("TitleName=Burnout 3\r\n"));
+    write_bytes(u / "AAAA00000001" / "Profile 1", c);                 // named Profile 1, but its SaveMeta says 3
+    write_bytes(u / "AAAA00000001" / "SaveMeta.xbx", meta("Name=Profile 3\r\nNoCopy=1\r\n"));
+    write_bytes(u / "BBBB00000002" / "Profile 2", b);
+    write_bytes(u / "CCCC00000003" / "Profile 1", a);
+    write_bytes(u / "CCCC00000003" / "SaveMeta.xbx", meta("Name=Profile 1\r\n"));
+    for (const fs::path& from : {t.root / "UDATA", fs::path(u)}) {
+        const auto all = read_any(from, &err);
+        g = converted(all);
+        CHECK(g && profile_is(*g, 0, a) && profile_is(*g, 1, b) && profile_is(*g, 2, c));   // Profile 1, 2, 3
+        CHECK(g && std::equal(b.begin() + 4, b.begin() + 0xE374, g->begin() + 4));          // BRAVO's records: the newest
+        CHECK(all && game_save_intact(*game_save(*all, &err), &err));
+    }
+    // one save folder picked, or its file
+    keep = read_any(u / "BBBB00000002", &err);
+    g = converted(keep);
+    CHECK(g && profile_is(*g, 0, b) && (*g)[0xE374 + 0x49C + 0x49B] == 1);
+    keep = read_any(u / "AAAA00000001" / "Profile 1", &err);
+    g = converted(keep);
+    CHECK(g && profile_is(*g, 0, c));
+    // more than three: the first three by number
+    write_bytes(t.root / "more" / "Profile_4", xbox_profile(4, "DELTA", 9000));
+    write_bytes(t.root / "more" / "Profile_2", b);
+    write_bytes(t.root / "more" / "Profile_1", a);
+    write_bytes(t.root / "more" / "Profile_3", c);
+    keep = read_any(t.root / "more", &err);
+    g = converted(keep);
+    CHECK(g && profile_is(*g, 0, a) && profile_is(*g, 1, b) && profile_is(*g, 2, c));
+    CHECK(g && std::equal(b.begin() + 4, b.begin() + 0xE374, g->begin() + 4));   // the newest of the three taken
+    // a damaged one is not an Xbox profile: the folder holds no save
+    write_bytes(t.root / "damaged" / "Profile_1", bad);
+    keep = read_any(t.root / "damaged", &err);
+    CHECK(!keep || !converted(keep));
+    // a .zip: refused without a reader (save_tool, the tests), read through one (the launcher, native_play)
+    Bytes zip{'P', 'K', 3, 4};
+    zip.resize(64, 0);
+    write_bytes(t.root / "save.zip", zip);
+    set_archive_reader(nullptr);
+    CHECK(!read_any(t.root / "save.zip", &err) && err.find("unzip it first") != std::string::npos);
+    set_archive_reader([](const fs::path&, std::uint64_t max_file, std::vector<ArchiveFile>& out, std::string*) {
+        const Bytes m{0xFF, 0xFE, 'N', 0, 'a', 0, 'm', 0, 'e', 0, '=', 0, 'P', 0, 'r', 0, 'o', 0, 'f', 0, 'i', 0, 'l', 0, 'e', 0, ' ', 0, '2', 0};
+        out.push_back({"UDATA/4541005b/X1/SaveMeta.xbx", m});
+        out.push_back({"UDATA/4541005b/X1/Profile 1", xbox_profile(2, "BRAVO", 3000)});   // SaveMeta: Profile 2
+        out.push_back({"UDATA/4541005b/X2/Profile 1", xbox_profile(1, "ALPHA", 1000)});
+        out.push_back({"UDATA/4541005b/TitleImage.xbx", Bytes(100, 7)});
+        return max_file == kXboxProfileBytes;
+    });
+    keep = read_any(t.root / "save.zip", &err);
+    g = converted(keep);
+    CHECK(g && profile_is(*g, 0, a) && profile_is(*g, 1, b) && (*g)[0xE374 + 2 * 0x49C + 0x49B] == 1);
+    set_archive_reader([](const fs::path&, std::uint64_t, std::vector<ArchiveFile>& out, std::string*) {
+        out.push_back({"readme.txt", Bytes(10, 'x')});
+        return true;
+    });
+    CHECK(!read_any(t.root / "save.zip", &err) && err.find("no Burnout 3 Xbox profile") != std::string::npos);
+    set_archive_reader(nullptr);
+    // the profile number: SaveMeta first, then the file's name
+    CHECK(xbox_profile_number("Profile_2", {}) == 2 && xbox_profile_number("Profile 3", {}) == 3 && xbox_profile_number("Profile", {}) == 0);
+    CHECK(xbox_profile_number("Profile 1", meta("Name=Profile 2\r\n")) == 2 && xbox_profile_number("save.bin", {}) == 0);
+}
+
+TEST(takedawn_folders_found) {
+    // xboxsave: Takedawn's own save folders (the Xbox layout) on Windows, in a Wine prefix and in a Steam Proton prefix;
+    // their profiles listed (SaveMeta.xbx's Name, the player's name), read only
+    Temp t("takedawn");
+    XboxSaveHomes h;
+    h.appdata = t.root / "AppData" / "Roaming";
+    h.home = t.root / "home";
+    h.user = "player";
+    CHECK(takedawn_save_folders(h, true).empty());                                    // nothing there yet
+    const auto win = takedawn_save_folders(h, true, false);
+    CHECK(win.size() == 1 && win[0] == h.appdata / "Takedawn" / "UDATA" / "4541005b");
+    const fs::path wine = h.home / ".wine" / "drive_c" / "users" / "player" / "AppData" / "Roaming" / "Takedawn" / "UDATA" / "4541005b";
+    const fs::path proton = h.home / ".local" / "share" / "Steam" / "steamapps" / "compatdata" / "1234" / "pfx" / "drive_c" / "users" /
+                            "steamuser" / "AppData" / "Roaming" / "Takedawn" / "UDATA" / "4541005b";
+    fs::create_directories(wine);
+    fs::create_directories(proton);
+    fs::create_directories(h.home / ".steam");
+    std::error_code ec;
+    fs::create_directory_symlink(h.home / ".local" / "share" / "Steam", h.home / ".steam" / "steam", ec);   // as Steam links it
+    const auto other = takedawn_save_folders(h, false);
+    CHECK(other.size() == 2 && std::count(other.begin(), other.end(), wine) == 1);   // the linked Steam folder counted once
+    CHECK(takedawn_save_folders(h, true).empty());                                    // Windows looks in %APPDATA% only
+    // its profiles, in Profile N order, with their names
+    auto meta = [](const char* text) {
+        Bytes m{0xFF, 0xFE};
+        for (const char* q = text; *q; ++q) { m.push_back(static_cast<std::uint8_t>(*q)); m.push_back(0); }
+        return m;
+    };
+    write_bytes(wine / "B2" / "Profile 1", xbox_profile(2, "BRAVO", 3000));
+    write_bytes(wine / "B2" / "SaveMeta.xbx", meta("Name=Profile 2\r\n"));
+    write_bytes(wine / "A1" / "Profile 1", xbox_profile(1, "ALPHA", 1000));
+    write_bytes(wine / "A1" / "SaveMeta.xbx", meta("Name=Profile 1\r\nNoCopy=1\r\n"));
+    const auto before = fs::last_write_time(wine / "A1" / "Profile 1");
+    const auto found = xbox_profiles_in(wine);
+    CHECK(found.size() == 2 && found[0].save_name == "Profile 1" && found[0].player == "ALPHA" && found[1].save_name == "Profile 2" &&
+          found[1].player == "BRAVO" && found[0].file == wine / "A1" / "Profile 1");
+    CHECK(xbox_profiles_in(proton).empty());
+    // imported as any Xbox save folder; Takedawn's folder left as it was
+    Temp s("takedawn_slot");
+    std::string err, release;
+    CHECK(import_profile(s.root, 1, wine, 1793762859, &err, &release) && release == kXboxRelease);
+    CHECK(fs::last_write_time(wine / "A1" / "Profile 1") == before && fs::exists(wine / "B2" / "SaveMeta.xbx"));
+    std::size_t n = 0;
+    for (fs::recursive_directory_iterator it(wine), end; it != end; ++it) n += it->is_regular_file();
+    CHECK(n == 4);
+    // the messages show no title id for an Xbox save; the other releases their serials
+    CHECK(release_shown(kXboxRelease).empty() && release_shown("BESLES-52585") == "BESLES-52585" && release_shown(kGameSaveDirectory) == kGameSaveDirectory);
+}
+
+TEST(save_icons_completed) {
+    // xboxsave: a save folder without icon.sys / view.ico (a converted Xbox save) gets the game's own: icon.sys built,
+    // view.ico the disc's DATA/SAVEICON.ICN (a fake disc here); without a disc it is left as it was
+    const Bytes icon = game_icon_sys();
+    CHECK(icon.size() == 964 && std::memcmp(icon.data(), "PS2D", 4) == 0 && icon[6] == 18 && icon[0xC0] == 0x82 && icon[0xC1] == 0x61);
+    CHECK(std::memcmp(icon.data() + 0x104, "view.ico", 9) == 0 && std::memcmp(icon.data() + 0x184, "view.ico", 9) == 0);
+    float amb = 0;
+    std::memcpy(&amb, icon.data() + 0xB0, 4);
+    CHECK(amb == 0.5f);
+    CardSaveDirectory d;
+    d.name = kGameSaveDirectory;
+    CardFile f;
+    f.name = kGameSaveDirectory;
+    f.mode = 0x8417;
+    f.modified = card_timestamp_from_unix(1793762859);
+    f.content = Bytes(61772, 1);
+    d.files.push_back(f);
+    Directories dirs{other_save(), d};
+    std::string why;
+    set_disc_reader(nullptr);
+    Directories none = dirs;
+    CHECK(!complete_game_save_icons(none, &why) && why.find("SAVEICON.ICN") != std::string::npos && none == dirs);
+    set_disc_reader([](const std::string& p, Bytes& out) {
+        if (p != kSaveIconOnDisc) return false;
+        out.assign(15234, 0x5A);
+        return true;
+    });
+    CHECK(complete_game_save_icons(dirs, &why));
+    const CardSaveDirectory& g = dirs[1];
+    CHECK(g.files.size() == 3 && g.files[0].name == "icon.sys" && g.files[0].content == icon && g.files[1].name == "view.ico" &&
+          g.files[1].content == Bytes(15234, 0x5A) && g.files[2].content == f.content);
+    CHECK(g.files[0].mode == f.mode && g.files[1].modified == f.modified);
+    CHECK(dirs[0] == other_save());                          // other saves untouched
+    const Directories again = dirs;
+    CHECK(complete_game_save_icons(dirs, &why) && dirs == again);   // nothing missing: as it was
+    set_disc_reader(nullptr);
+}
+
 TEST(game_save_intact_real_saves) {
     // every real save there is (B3_REAL_SAVES: paths separated by ':' -- a .sav, .psu, .max, a PCSX2 card or folder
     // card, the port's save folder's profile folder -- read only, never written): each the game takes, and each with
@@ -980,6 +1842,9 @@ TEST(game_save_intact_real_saves) {
         auto game = game_save(*all, &err);
         CHECK(game.has_value());
         if (!game) { std::printf("  %s: no game save: %s\n", p.string().c_str(), err.c_str()); continue; }
+        for (const auto& dd : *game)   // xboxsave: the game's own icon.sys is what game_icon_sys builds
+            for (const auto& ff : dd.files)
+                if (ff.name == "icon.sys") CHECK(ff.content == game_icon_sys());
         const bool ok = game_save_intact(*game, &why);
         std::printf("  %s: %s%s\n", p.string().c_str(), ok ? "intact" : "DAMAGED: ", ok ? "" : why.c_str());
         CHECK(ok);
@@ -1081,7 +1946,7 @@ TEST(changed_on_disk_not_overwritten) {
 }
 
 TEST(held_file_never_redirects) {
-    // Fable: a read of profile-1.sav that fails or comes back short (a sync client or a scanner holding it) is not a
+    // review: a read of profile-1.sav that fails or comes back short (a sync client or a scanner holding it) is not a
     // change: the save fails into the SAVE FAILED retry, nothing goes to -unsaved-, and the retry writes profile-1.sav
     Temp t("held");
     setenv("B3NATIVE_CARD_PERSIST", "1", 1);
@@ -1326,4 +2191,4 @@ TEST(flatpak_sandbox_decision_table) {
     fs::remove_all(d, ec);
 }
 
-TEST_MAIN("save formats: .sav, card images, .psu, .max, folder cards, the save folder, the card's write-back, the game's own check, the folder's lock, the Flatpak data folder")
+TEST_MAIN("save formats: .sav, card images, .psu, .max, folder cards, Xbox profile files, the save folder, the card's write-back, the game's own check, the folder's lock, the Flatpak data folder")

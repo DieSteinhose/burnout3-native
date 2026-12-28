@@ -202,3 +202,4 @@ using namespace b3gen_GtInputDevicePS2DualShock2_00214CD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00214CD0(b3host::gp<void> a0) { Update__27CGtInputDevicePS2DualShock2Fv(a0.cast<UnkStruct_DS2_self>()); }
 static const bool b3reg_0_00214CD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_DS2_self *) -> decltype(Update__27CGtInputDevicePS2DualShock2Fv(std::declval<UnkStruct_DS2_self *>()))>(&Update__27CGtInputDevicePS2DualShock2Fv)), 0x00214CD0u);   // native2: callback address
+void b3direct_00214CD0(const void* a0_d) { b3host::hp a0{a0_d}; Update__27CGtInputDevicePS2DualShock2Fv(a0.cast<UnkStruct_DS2_self>()); }

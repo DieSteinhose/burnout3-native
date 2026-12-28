@@ -115,6 +115,20 @@ TEST(round_trip) {
     CHECK(encode(*back) == b);
 }
 
+TEST(records_boards_round_trip) {
+    // records3: the card's records boards (BRDS) come back byte for byte; a replay without them writes no section
+    Replay r = sample_replay();
+    const Bytes without = encode(r);
+    r.boards = {{"options-mirror", Bytes(58180, 0x5A)}, {"options-trafficcars", Bytes{1, 2, 3}}};
+    const Bytes b = encode(r);
+    CHECK(b.size() > without.size() + 58180);
+    const auto back = decode(b);
+    CHECK(back && *back == r && back->boards.size() == 2 && back->boards[0].first == "options-mirror");
+    CHECK(back && back->boards[0].second.size() == 58180 && back->boards[1].second == (Bytes{1, 2, 3}));
+    const auto old = decode(without);
+    CHECK(old && old->boards.empty());
+}
+
 TEST(empty_and_no_card) {
     Replay r;
     r.version = "0.1.0-test";
@@ -198,6 +212,38 @@ TEST(compatibility) {
     h.version = "0.2.0+1a2b3c4d";
     const Compat other = compatible(r, h);
     CHECK(other.verdict == Compat::kRefuse && other.text.find("version 0.1.0-test+1a2b3c4d") != std::string::npos);
+    {   // the old-replay library (B3NATIVE_REPLAY_ANY_RELEASE=1): another release's replay played with a warning
+        const Compat any = compatible(r, h, true);
+        CHECK(any.verdict == Compat::kWarn && any.text.find("B3NATIVE_REPLAY_ANY_RELEASE") != std::string::npos);
+        Host other_disc = h;
+        other_disc.program_fnv ^= 1;
+        CHECK(compatible(r, other_disc, true).verdict == Compat::kRefuse);   // another disc: still refused
+    }
+    {   // eusw: the release of the disc and of the crash damage (none: the US disc, as every replay before 1.6)
+        Replay q = r;
+        Host us{kSize, kFnv, r.version, "US"}, eu{kSize, kFnv, r.version, "EU"}, kr{kSize, kFnv, r.version, "KR"};
+        const Host plain{kSize, kFnv, r.version};
+        CHECK(compatible(q, us).verdict == Compat::kExact);
+        CHECK(compatible(q, eu).verdict == Compat::kRefuse && compatible(q, eu).text.find("US disc") != std::string::npos);
+        CHECK(compatible(q, kr).verdict == Compat::kRefuse);
+        CHECK(compatible(q, plain).verdict == Compat::kExact);   // (a host that does not say: not checked)
+        q.options.emplace_back("release", "EU");
+        CHECK(compatible(q, eu).verdict == Compat::kExact && compatible(q, us).verdict == Compat::kRefuse);
+        Replay s2 = r;   // a two-player session's, recorded on a European disc, its US host's crash damage
+        s2.options = {{"release", "EU"}, {"rig", "US"}};
+        CHECK(compatible(s2, eu).verdict == Compat::kRefuse && compatible(s2, eu).text.find("two-player") != std::string::npos);
+        CHECK(compatible(s2, us).verdict == Compat::kRefuse);   // (the US disc: not the disc it was recorded on)
+        Replay s3 = r;   // recorded on a Korean disc, its US host's damage: the Korean disc has the US cars
+        s3.options = {{"release", "KR"}, {"rig", "US"}};
+        CHECK(compatible(s3, kr).verdict == Compat::kExact);
+        // discfix (D5): a Japanese disc's replay is refused on the US disc by its own name, not the US one's
+        Replay j = r;
+        j.options = {{"release", "JP"}};
+        const Compat jc = compatible(j, us);
+        CHECK(jc.verdict == Compat::kRefuse && jc.text.find("from the Japanese disc") != std::string::npos &&
+              jc.text.find("from a Japanese disc") != std::string::npos);
+        CHECK(release_name("JP") == "Japanese" && release_name("KR") == "Korean" && release_name("EU") == "European" && release_name("US") == "US");
+    }
     h.version = r.version;
     h.program_fnv ^= 1;
     const Compat disc = compatible(r, h);

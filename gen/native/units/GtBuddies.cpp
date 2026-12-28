@@ -51,11 +51,13 @@ int CGtBuddies::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035F0A0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<CGtBuddies>()->SetPresenceDetail(a0.cast<char>(), a1.cast<char>(), a2.cast<char>()); }
+void b3direct_0035F0A0(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<CGtBuddies>()->SetPresenceDetail(a0.cast<char>(), a1.cast<char>(), a2.cast<char>()); }
 int b3gen_0035F100(b3host::gp<void> self) { return self.cast<CGtBuddies>()->Prepare(); }
+std::uint64_t b3direct_0035F100(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtBuddies>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtBuddies[] = {
-    B3_NATIVE_ROW("SetPresenceDetail__10CGtBuddiesFPcPcPc", 0x0035F0A0u, 96u, b3gen_0035F0A0, matched),
-    B3_NATIVE_ROW("Prepare__10CGtBuddiesFv", 0x0035F100u, 136u, b3gen_0035F100, matched),
+    B3_NATIVE_ROW_D("SetPresenceDetail__10CGtBuddiesFPcPcPc", 0x0035F0A0u, 96u, b3gen_0035F0A0, matched, b3direct_0035F0A0, "GGGG:V"),
+    B3_NATIVE_ROW_D("Prepare__10CGtBuddiesFv", 0x0035F100u, 136u, b3gen_0035F100, matched, b3direct_0035F100, "G:I"),
 };

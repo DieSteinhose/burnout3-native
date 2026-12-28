@@ -96,9 +96,10 @@ using namespace b3gen_B3GraphicsManagerPS2_002260D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 u_long128 b3gen_002260D0(b3host::gp<void> self, b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return self.cast<b3gen_B3GraphicsManagerPS2_002260D0::CB3GraphicsManager>()->CopyTextureAs32Bit(a0.cast<CGtTexture>(), a1, a2); }
+u_long128 b3direct_002260D0(const void* self_d, const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return self.cast<b3gen_B3GraphicsManagerPS2_002260D0::CB3GraphicsManager>()->CopyTextureAs32Bit(a0.cast<CGtTexture>(), a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GraphicsManagerPS2_002260D0[] = {
-    B3_NATIVE_ROW("CopyTextureAs32Bit__18CB3GraphicsManagerFP10CGtTextureUiUi", 0x002260D0u, 836u, b3gen_002260D0, matched),
+    B3_NATIVE_ROW_D("CopyTextureAs32Bit__18CB3GraphicsManagerFP10CGtTextureUiUi", 0x002260D0u, 836u, b3gen_002260D0, matched, b3direct_002260D0, "GPII:Q"),
 };

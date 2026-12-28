@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace b3native {
 
@@ -41,13 +42,14 @@ public:
     bool exempt = true;   // the current movie is a menu background (unknown until a Prepare is seen: not skipped)
     // At Prepare's entry for kDecoder: the file name's guest address
     void prepared(std::uint32_t name) {
-        char n[8] = {};
-        for (int i = 0; i < 7 && load8; ++i) {
+        char n[48] = {};
+        for (int i = 0; i < 47 && load8; ++i) {
             const std::uint8_t c = load8(name + static_cast<std::uint32_t>(i));
             if (!c) break;
             n[i] = static_cast<char>(c >= 'A' && c <= 'Z' ? c + 32 : c == '/' ? '\\' : c);
         }
-        exempt = std::string(n).rfind("tracks\\", 0) == 0;
+        name_ = n;
+        exempt = name_.rfind("tracks\\", 0) == 0;
         ++prepares_;
         if (exempt) ++exempt_prepares_;
     }
@@ -69,6 +71,16 @@ public:
 
     // Once per VBlank with the report the pad model is about to get (masked in place while the skip press is held).
     // True when this call skipped a movie.
+    // eu2p (session_movies.h): once per VBlank in a session, on both copies alike (not tied to a pad report): a film the
+    // other copy would play at another length ends as it starts. True when this call ended one.
+    bool session_apply() {
+        if (session_skip.empty() || exempt || !store8 || !load8 || load8(kDecoder + kPlaying) == 0 || load8(kDecoder + kLoop) != 0 ||
+            load8(kDecoder + kAbort) != 0 || std::find(session_skip.begin(), session_skip.end(), name_) == session_skip.end())
+            return false;
+        store8(kDecoder + kAbort, 1);   // CGtVideoDecoder::Abort
+        ++session_skips_;
+        return true;
+    }
     bool apply(unsigned char* s) {
         const bool down = start(s) || cross(s);
         const bool edge = down && !was_down_;
@@ -91,6 +103,9 @@ public:
         return skipped;
     }
     std::uint64_t skips() const { return skips_; }
+    // eu2p: the films a session ends as they start (session_movies.h differing: "ovid\\englis30.m2v"), and how many it did
+    std::vector<std::string> session_skip;
+    std::uint64_t session_skips() const { return session_skips_; }
     // gamemods1 (boot_boost.h, START AT): end the movie playing now through the same Abort, without a press (the boot's
     // films, while START AT is not the game's start). True when it ended one.
     bool abort_now() {
@@ -103,6 +118,8 @@ public:
 private:
     bool was_down_ = false, masking_ = false;
     std::uint64_t skips_ = 0, prepares_ = 0, exempt_prepares_ = 0;
+    std::uint64_t session_skips_ = 0;   // eu2p
+    std::string name_;                   // the prepared film's name (lower case, backslashes)
 };
 
 // The on-screen hint's opacity (mac5, remaster-features §2: "a small skip hint in a screen corner ... it may fade in

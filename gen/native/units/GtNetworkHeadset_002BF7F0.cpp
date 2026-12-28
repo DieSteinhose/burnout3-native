@@ -66,9 +66,10 @@ using namespace b3gen_GtNetworkHeadset_002BF7F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BF7F0(b3host::gp<void> self, int a0, int a1) { self.cast<b3gen_GtNetworkHeadset_002BF7F0::CGtNetworkHeadset>()->SetStatusToSend(static_cast<EHeadsetTalkControlStatus>(a0), a1); }
+void b3direct_002BF7F0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_GtNetworkHeadset_002BF7F0::CGtNetworkHeadset>()->SetStatusToSend(static_cast<EHeadsetTalkControlStatus>(a0), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtNetworkHeadset_002BF7F0[] = {
-    B3_NATIVE_ROW("SetStatusToSend__17CGtNetworkHeadsetF25EHeadsetTalkControlStatusi", 0x002BF7F0u, 424u, b3gen_002BF7F0, matched),
+    B3_NATIVE_ROW_D("SetStatusToSend__17CGtNetworkHeadsetF25EHeadsetTalkControlStatusi", 0x002BF7F0u, 424u, b3gen_002BF7F0, matched, b3direct_002BF7F0, "PII:V"),
 };

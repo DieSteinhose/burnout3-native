@@ -87,9 +87,10 @@ using namespace b3gen_B3SoundAICar_0028BA20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028BA20(b3host::gp<void> self, b3host::ps2_ulong a0) { self.cast<b3gen_B3SoundAICar_0028BA20::CB3SoundAICar>()->Register(a0); }
+void b3direct_0028BA20(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); self.cast<b3gen_B3SoundAICar_0028BA20::CB3SoundAICar>()->Register(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundAICar_0028BA20[] = {
-    B3_NATIVE_ROW("Register__13CB3SoundAICarFUl", 0x0028BA20u, 160u, b3gen_0028BA20, matched),
+    B3_NATIVE_ROW_D("Register__13CB3SoundAICarFUl", 0x0028BA20u, 160u, b3gen_0028BA20, matched, b3direct_0028BA20, "GI:V"),
 };

@@ -52,9 +52,10 @@ void CB3TrafficLanesStruct::Fixup(unsigned int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00269F10(b3host::gp<void> self, unsigned int a0) { self.cast<CB3TrafficLanesStruct>()->Fixup(a0); }
+void b3direct_00269F10(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<CB3TrafficLanesStruct>()->Fixup(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficLaneStruct[] = {
-    B3_NATIVE_ROW("Fixup__21CB3TrafficLanesStructFUi", 0x00269F10u, 132u, b3gen_00269F10, matched),
+    B3_NATIVE_ROW_D("Fixup__21CB3TrafficLanesStructFUi", 0x00269F10u, 132u, b3gen_00269F10, matched, b3direct_00269F10, "GI:V"),
 };

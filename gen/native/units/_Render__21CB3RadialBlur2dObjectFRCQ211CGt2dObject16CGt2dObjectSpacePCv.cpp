@@ -118,19 +118,20 @@ using namespace b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dO
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D2FD0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3RadialBlur2dObject>()->_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
+void b3direct_003D2FD0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3RadialBlur2dObject>()->_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::Resume() -> decltype(Resume()) { return b3host::call_guest<decltype(Resume())>(0x00219CA0u); }   // Resume__12Gt2dRendererFv
+inline auto Gt2dRenderer::Resume() -> decltype(Resume()) { return b3host::guest_fn<decltype(Resume())(), 0x00219CA0u>::call(); }   // Resume__12Gt2dRendererFv
 static const bool b3reg_1_00219CA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Gt2dRenderer::Resume())>(&Gt2dRenderer::Resume)), 0x00219CA0u);   // native2: callback address
-inline auto b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3RadialBlur::Render() -> decltype(Render()) { return b3host::call_guest<decltype(Render())>(0x002FA9A0u, b3host::ptr_arg(this)); }   // Render__13CB3RadialBlurFv
-inline auto b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3GraphicsManager::OpenViewport(b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::EB3ViewportSelection p0) -> decltype(OpenViewport(p0)) { return b3host::call_guest<decltype(OpenViewport(p0))>(0x00227360u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // OpenViewport__18CB3GraphicsManagerF20EB3ViewportSelection
-inline auto b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3GraphicsManager::BuildCustomCameraData(int p0) -> decltype(BuildCustomCameraData(p0)) { return b3host::call_guest<decltype(BuildCustomCameraData(p0))>(0x00223130u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // BuildCustomCameraData__18CB3GraphicsManagerFi
-inline auto b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3GraphicsManagerBase::CloseViewport() -> decltype(CloseViewport()) { return b3host::call_guest<decltype(CloseViewport())>(0x0019EA30u, b3host::ptr_arg(this)); }   // CloseViewport__22CB3GraphicsManagerBaseFv
+inline auto b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3RadialBlur::Render() -> decltype(Render()) { return b3host::guest_fn<decltype(Render())(decltype(this)), 0x002FA9A0u>::call(this); }   // Render__13CB3RadialBlurFv
+inline auto b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3GraphicsManager::OpenViewport(b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::EB3ViewportSelection p0) -> decltype(OpenViewport(p0)) { return b3host::guest_fn<decltype(OpenViewport(p0))(decltype(this), decltype(p0)), 0x00227360u>::call(this, p0); }   // OpenViewport__18CB3GraphicsManagerF20EB3ViewportSelection
+inline auto b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3GraphicsManager::BuildCustomCameraData(int p0) -> decltype(BuildCustomCameraData(p0)) { return b3host::guest_fn<decltype(BuildCustomCameraData(p0))(decltype(this), decltype(p0)), 0x00223130u>::call(this, p0); }   // BuildCustomCameraData__18CB3GraphicsManagerFi
+inline auto b3gen__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv::CB3GraphicsManagerBase::CloseViewport() -> decltype(CloseViewport()) { return b3host::guest_fn<decltype(CloseViewport())(decltype(this)), 0x0019EA30u>::call(this); }   // CloseViewport__22CB3GraphicsManagerBaseFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv[] = {
-    B3_NATIVE_ROW("_Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x003D2FD0u, 232u, b3gen_003D2FD0, nonmatching),
+    B3_NATIVE_ROW_D("_Render__21CB3RadialBlur2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x003D2FD0u, 232u, b3gen_003D2FD0, nonmatching, b3direct_003D2FD0, "PPP:V"),
 };

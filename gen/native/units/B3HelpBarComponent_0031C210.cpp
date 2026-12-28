@@ -47,8 +47,7 @@ bool CB3HelpBarComponent::AwardPrepare(const unsigned short *text)
     field_10 = 0;
     field_6D = -1;
     field_6E = 3;
-    func_003D0710(field_14, CGtV2d(320.0f, 400.0f), CGtV2d(0.5f, 0.5f), D_01E90240.field_110, 1, 1, 0,
-                  D_00665ED0.pFont, 28.0f, 3.402823466e+38f, text, 0);  // FLT_MAX: a shared .lit4 entry (D_004E0C14)
+    b3host::Seq{text, D_00665ED0.pFont, D_01E90240.field_110, CGtV2d(0.5f, 0.5f), CGtV2d(320.0f, 400.0f), field_14}([&](auto&& b3o0_10, auto&& b3o0_7, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), 1, 1, 0, static_cast<decltype(b3o0_7)&&>(b3o0_7), 28.0f, 3.402823466e+38f, static_cast<decltype(b3o0_10)&&>(b3o0_10), 0); });  // FLT_MAX: a shared .lit4 entry (D_004E0C14)
     return true;
 }
 
@@ -101,21 +100,25 @@ bool CB3HelpBarComponent::Prepare(const unsigned short *text, bool b, ps2f f)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0031C470(b3host::gp<void> self) { return self.cast<CB3HelpBarComponent>()->Prepare(); }
+std::uint64_t b3direct_0031C470(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3HelpBarComponent>()->Prepare())); }
 bool b3gen_0031C520(b3host::gp<void> self, b3host::gp<void> a0, bool a1, float a2) { return self.cast<CB3HelpBarComponent>()->Prepare(a0.cast<const unsigned short>(), a1, ps2f(a2)); }
+std::uint64_t b3direct_0031C520(const void* self_d, const void* a0_d, std::uint64_t a1_d, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3HelpBarComponent>()->Prepare(a0.cast<const unsigned short>(), a1, ps2f(a2)))); }
 bool b3gen_0031C210(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3HelpBarComponent>()->AwardPrepare(a0.cast<const unsigned short>()); }
+std::uint64_t b3direct_0031C210(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3HelpBarComponent>()->AwardPrepare(a0.cast<const unsigned short>()))); }
 bool b3gen_0031C350(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, bool a2, float a3) { return self.cast<CB3HelpBarComponent>()->Prepare(a0.cast<const CB3MenuComponentSelectionData>(), a1.cast<const CB3ScrollingTextData>(), a2, ps2f(a3)); }
+std::uint64_t b3direct_0031C350(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d, float a3) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3HelpBarComponent>()->Prepare(a0.cast<const CB3MenuComponentSelectionData>(), a1.cast<const CB3ScrollingTextData>(), a2, ps2f(a3)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::call_guest<decltype(ConstructChild())>(0x001D5D60u, b3host::ptr_arg(this)); }   // ConstructChild__10CGt2dFrameFv
-inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::call_guest<decltype(SetIdentity())>(0x001D5DC0u, b3host::ptr_arg(this)); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
+inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::guest_fn<decltype(ConstructChild())(decltype(this)), 0x001D5D60u>::call(this); }   // ConstructChild__10CGt2dFrameFv
+inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::guest_fn<decltype(SetIdentity())(decltype(this)), 0x001D5DC0u>::call(this); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HelpBarComponent_0031C210[] = {
-    B3_NATIVE_ROW("Prepare__19CB3HelpBarComponentFv", 0x0031C470u, 164u, b3gen_0031C470, matched),
-    B3_NATIVE_ROW("Prepare__19CB3HelpBarComponentFPCUsbf", 0x0031C520u, 100u, b3gen_0031C520, matched),
-    B3_NATIVE_ROW("AwardPrepare__19CB3HelpBarComponentFPCUs", 0x0031C210u, 312u, b3gen_0031C210, matched),
-    B3_NATIVE_ROW("Prepare__19CB3HelpBarComponentFPC29CB3MenuComponentSelectionDataPC20CB3ScrollingTextDatabf", 0x0031C350u, 288u, b3gen_0031C350, matched),
+    B3_NATIVE_ROW_D("Prepare__19CB3HelpBarComponentFv", 0x0031C470u, 164u, b3gen_0031C470, matched, b3direct_0031C470, "G:I"),
+    B3_NATIVE_ROW_D("Prepare__19CB3HelpBarComponentFPCUsbf", 0x0031C520u, 100u, b3gen_0031C520, matched, b3direct_0031C520, "GPIF:I"),
+    B3_NATIVE_ROW_D("AwardPrepare__19CB3HelpBarComponentFPCUs", 0x0031C210u, 312u, b3gen_0031C210, matched, b3direct_0031C210, "GP:I"),
+    B3_NATIVE_ROW_D("Prepare__19CB3HelpBarComponentFPC29CB3MenuComponentSelectionDataPC20CB3ScrollingTextDatabf", 0x0031C350u, 288u, b3gen_0031C350, matched, b3direct_0031C350, "GGGIF:I"),
 };

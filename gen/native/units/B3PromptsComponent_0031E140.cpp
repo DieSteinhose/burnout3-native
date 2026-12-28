@@ -23,9 +23,10 @@ using namespace b3gen_B3PromptsComponent_0031E140;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031E140(b3host::gp<void> a0, b3host::ps2_ulong a1, unsigned int a2) { SetCurrentPrompts__19CB3PromptsComponentFUiUi(a0.cast<CB3PromptsComponent>(), a1, a2); }
 static const bool b3reg_0_0031E140 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3PromptsComponent *, b3host::ps2_ulong, unsigned int) -> decltype(SetCurrentPrompts__19CB3PromptsComponentFUiUi(std::declval<CB3PromptsComponent *>(), std::declval<b3host::ps2_ulong>(), std::declval<unsigned int>()))>(&SetCurrentPrompts__19CB3PromptsComponentFUiUi)), 0x0031E140u);   // native2: callback address
+void b3direct_0031E140(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); SetCurrentPrompts__19CB3PromptsComponentFUiUi(a0.cast<CB3PromptsComponent>(), a1, a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PromptsComponent_0031E140[] = {
-    B3_NATIVE_ROW("SetCurrentPrompts__19CB3PromptsComponentFUiUi", 0x0031E140u, 96u, b3gen_0031E140, matched),
+    B3_NATIVE_ROW_D("SetCurrentPrompts__19CB3PromptsComponentFUiUi", 0x0031E140u, 96u, b3gen_0031E140, matched, b3direct_0031E140, "PII:V"),
 };

@@ -86,9 +86,10 @@ using namespace b3gen_rwa_osstreamcontain;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B4900(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { _rwaOsStreamContainerStateUpdateCurrentStatus(a0.cast<UnkStruct_002B4900>(), a1, a2.cast<UnkStruct_002B4900_status>()); }
 static const bool b3reg_0_002B4900 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002B4900 *, RwUInt32, UnkStruct_002B4900_status *) -> decltype(_rwaOsStreamContainerStateUpdateCurrentStatus(std::declval<UnkStruct_002B4900 *>(), std::declval<RwUInt32>(), std::declval<UnkStruct_002B4900_status *>()))>(&_rwaOsStreamContainerStateUpdateCurrentStatus)), 0x002B4900u);   // native2: callback address
+void b3direct_002B4900(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; _rwaOsStreamContainerStateUpdateCurrentStatus(a0.cast<UnkStruct_002B4900>(), a1, a2.cast<UnkStruct_002B4900_status>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_osstreamcontain[] = {
-    B3_NATIVE_ROW("_rwaOsStreamContainerStateUpdateCurrentStatus", 0x002B4900u, 244u, b3gen_002B4900, rwa),
+    B3_NATIVE_ROW_D("_rwaOsStreamContainerStateUpdateCurrentStatus", 0x002B4900u, 244u, b3gen_002B4900, rwa, b3direct_002B4900, "PIP:V"),
 };

@@ -94,9 +94,10 @@ using namespace b3gen_B3PopcornRendererPS2_00366160;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00366160(b3host::gp<void> self, int a0) { self.cast<b3gen_B3PopcornRendererPS2_00366160::CB3PopcornArray>()->Construct(static_cast<EPopcornArrayID>(a0)); }
+void b3direct_00366160(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3PopcornRendererPS2_00366160::CB3PopcornArray>()->Construct(static_cast<EPopcornArrayID>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PopcornRendererPS2_00366160[] = {
-    B3_NATIVE_ROW("Construct__15CB3PopcornArrayF15EPopcornArrayID", 0x00366160u, 656u, b3gen_00366160, matched),
+    B3_NATIVE_ROW_D("Construct__15CB3PopcornArrayF15EPopcornArrayID", 0x00366160u, 656u, b3gen_00366160, matched, b3direct_00366160, "GI:V"),
 };

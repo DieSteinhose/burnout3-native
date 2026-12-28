@@ -45,7 +45,8 @@ const char* float_path() {
 #if defined(B3HOST_HAVE_PS2_FLOAT_ENV)
     if (b3fp::vufast::kHw) fenv.emplace();
 #endif
-    return (safe ? img.run_safe : img.run)(c, data, entry);
+    vu0aot::View v(c);   // perfvu0: the program works through a view (here of the Core's own registers)
+    return (safe ? img.run_safe : img.run)(v, data, entry);
 }
 
 // vu0fast: the safe form (every clamp, as run takes for an entry retail never uses) on the record

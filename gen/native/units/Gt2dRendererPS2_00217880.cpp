@@ -59,9 +59,10 @@ using namespace b3gen_Gt2dRendererPS2_00217880;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217880(float a0, float a1, float a2) { SetZ__12Gt2dRendererFfff(ps2f(a0), ps2f(a1), ps2f(a2)); }
 static const bool b3reg_0_00217880 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f, ps2f, ps2f) -> decltype(SetZ__12Gt2dRendererFfff(std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&SetZ__12Gt2dRendererFfff)), 0x00217880u);   // native2: callback address
+void b3direct_00217880(float a0, float a1, float a2) { SetZ__12Gt2dRendererFfff(ps2f(a0), ps2f(a1), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dRendererPS2_00217880[] = {
-    B3_NATIVE_ROW("SetZ__12Gt2dRendererFfff", 0x00217880u, 92u, b3gen_00217880, matched),
+    B3_NATIVE_ROW_D("SetZ__12Gt2dRendererFfff", 0x00217880u, 92u, b3gen_00217880, matched, b3direct_00217880, "FFF:V"),
 };

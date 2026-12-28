@@ -66,9 +66,10 @@ using namespace b3gen_B3HUDBoostBar_001A56D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A56D0(b3host::gp<void> self) { self.cast<b3gen_B3HUDBoostBar_001A56D0::CB3HUDBoostBar::CBoostBarObjectData>()->Prepare(); }
+void b3direct_001A56D0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3HUDBoostBar_001A56D0::CB3HUDBoostBar::CBoostBarObjectData>()->Prepare(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDBoostBar_001A56D0[] = {
-    B3_NATIVE_ROW("Prepare__Q214CB3HUDBoostBar19CBoostBarObjectDataFv", 0x001A56D0u, 112u, b3gen_001A56D0, matched),
+    B3_NATIVE_ROW_D("Prepare__Q214CB3HUDBoostBar19CBoostBarObjectDataFv", 0x001A56D0u, 112u, b3gen_001A56D0, matched, b3direct_001A56D0, "P:V"),
 };

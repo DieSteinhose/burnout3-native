@@ -148,16 +148,17 @@ using namespace b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B7F30(b3host::gp<void> self) { self.cast<b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::CB3PhysicsManager>()->UpdateActiveBodyList(); }
+void b3direct_001B7F30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::CB3PhysicsManager>()->UpdateActiveBodyList(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::CB3PhysicsManager::ExtractActiveBody(int p0) -> decltype(ExtractActiveBody(p0)) { return b3host::call_guest<decltype(ExtractActiveBody(p0))>(0x001B7C00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ExtractActiveBody__17CB3PhysicsManagerFi
-inline auto b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::UnkStruct_001B7F30_obj::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::UnkStruct_001B7F30_obj, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::UnkStruct_001B7F30_obj::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::UnkStruct_001B7F30_obj, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::CB3PhysicsManager::ExtractActiveBody(int p0) -> decltype(ExtractActiveBody(p0)) { return b3host::guest_fn<decltype(ExtractActiveBody(p0))(decltype(this), decltype(p0)), 0x001B7C00u>::call(this, p0); }   // ExtractActiveBody__17CB3PhysicsManagerFi
+inline auto b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::UnkStruct_001B7F30_obj::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::UnkStruct_001B7F30_obj, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::UnkStruct_001B7F30_obj::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_UpdateActiveBodyList__17CB3PhysicsManagerFv::UnkStruct_001B7F30_obj, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateActiveBodyList__17CB3PhysicsManagerFv[] = {
-    B3_NATIVE_ROW("UpdateActiveBodyList__17CB3PhysicsManagerFv", 0x001B7F30u, 948u, b3gen_001B7F30, nonmatching),
+    B3_NATIVE_ROW_D("UpdateActiveBodyList__17CB3PhysicsManagerFv", 0x001B7F30u, 948u, b3gen_001B7F30, nonmatching, b3direct_001B7F30, "G:V"),
 };

@@ -20,9 +20,10 @@ void CGt2dScene::DestructObject(int layer, CGt2dObject* object)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D7560(b3host::gp<void> self, int a0, b3host::gp<void> a1) { self.cast<CGt2dScene>()->DestructObject(a0, a1.cast<CGt2dObject>()); }
+void b3direct_001D7560(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<CGt2dScene>()->DestructObject(a0, a1.cast<CGt2dObject>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dScene_001D7560[] = {
-    B3_NATIVE_ROW("DestructObject__10CGt2dSceneFiP11CGt2dObject", 0x001D7560u, 24u, b3gen_001D7560, matched),
+    B3_NATIVE_ROW_D("DestructObject__10CGt2dSceneFiP11CGt2dObject", 0x001D7560u, 24u, b3gen_001D7560, matched, b3direct_001D7560, "PIG:V"),
 };

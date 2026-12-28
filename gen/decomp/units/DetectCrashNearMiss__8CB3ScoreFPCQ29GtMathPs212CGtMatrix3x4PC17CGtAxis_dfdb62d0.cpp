@@ -172,3 +172,4 @@ using namespace b3gen_DetectCrashNearMiss__8CB3ScoreFPCQ29GtMathPs212CGtMatrix3x
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00158260(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, int a2) { return self.cast<b3gen_DetectCrashNearMiss__8CB3ScoreFPCQ29GtMathPs212CGtMatrix3x4PC17CGtAxis_dfdb62d0::CB3Score>()->DetectCrashNearMiss(a0.cast<const CGtMatrix3x4>(), a1.cast<const CGtAxisAlignedBox>(), a2); }
+std::uint64_t b3direct_00158260(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_DetectCrashNearMiss__8CB3ScoreFPCQ29GtMathPs212CGtMatrix3x4PC17CGtAxis_dfdb62d0::CB3Score>()->DetectCrashNearMiss(a0.cast<const CGtMatrix3x4>(), a1.cast<const CGtAxisAlignedBox>(), a2))); }

@@ -1,5 +1,6 @@
 // getmods.cpp -- see getmods.h
 #include "getmods.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include "sign.h"            // review: the online list's signature (the one-click update's checker)
 #include "b3port/fileio.h"   // fsrobust: UTF-8 paths, the download written wide
@@ -196,7 +197,7 @@ bool parse_catalogue(std::string_view text, Catalogue& c, std::string* why) {
         return false;
     }
     if (c.format > kFormat) {
-        if (why) *why = "the mod list is format " + std::to_string(c.format) + ", newer than this launcher reads (" + std::to_string(kFormat) + "): update the port";
+        if (why) *why = b3settings::fill("the mod list is format {}, newer than this launcher reads ({}): update the port", {std::to_string(c.format), std::to_string(kFormat)});
         return false;
     }
     for (const Raw& r : raws) {
@@ -222,7 +223,7 @@ bool verify_catalogue(std::string_view text, std::string_view sig, std::string_v
     if (sig.empty()) return no("it is not signed");
     std::string w;
     if (!sign::verify_sshsig(sig, text, kSignatureNamespace, k, &w)) {
-        if (why) *why = "its signature is not valid (" + w + ")";
+        if (why) *why = b3settings::fill("its signature is not valid ({})", {w});
         return false;
     }
     return true;
@@ -230,8 +231,7 @@ bool verify_catalogue(std::string_view text, std::string_view sig, std::string_v
 
 std::string older_than_shipped(const Catalogue& online, const Catalogue& shipped) {
     if (online.serial >= shipped.serial) return {};
-    return "it is older than the list that came with this version (serial " + std::to_string(online.serial) + ", this version's " +
-           std::to_string(shipped.serial) + ")";
+    return b3settings::fill("it is older than the list that came with this version (serial {}, this version's {})", {std::to_string(online.serial), std::to_string(shipped.serial)});
 }
 
 std::string host_of(std::string_view url) {
@@ -277,7 +277,7 @@ update::Response get_checked(const std::string& url, std::size_t max_bytes, cons
         update::Response r;
         if (!allowed(u)) {
             const std::string h = host_of(u);
-            r.error = h.empty() ? "not an https address" : "the address leads to " + h + ", which is not GitHub";
+            r.error = h.empty() ? std::string("not an https address") : b3settings::fill("the address leads to {}, which is not GitHub", {h});
             return r;
         }
         r = fetch(u, max_bytes);
@@ -307,11 +307,11 @@ bool changes_gameplay(const b3mod::Manifest& m) {
 }
 
 std::string check_manifest(const Entry& e, const b3mod::Manifest& m) {
-    if (m.id != e.id) return "the download is the mod " + m.id + ", not " + e.id + " as the mod list says";
+    if (m.id != e.id) return b3settings::fill("the download is the mod {}, not {} as the mod list says", {m.id, e.id});
     if (b3mod::compare_versions(m.version, e.version) != 0)
-        return "the download is version " + m.version + " of " + e.id + ", the mod list names version " + e.version;
+        return b3settings::fill("the download is version {} of {}, the mod list names version {}", {m.version, e.id, e.version});
     if (kind_of(m) != e.kind)
-        return std::string("the download is a ") + kind_name(kind_of(m)) + " mod, the mod list says " + kind_name(e.kind);
+        return b3settings::fill("the download is a {} mod, the mod list says {}", {kind_name(kind_of(m)), kind_name(e.kind)});
     if (changes_gameplay(m) && !e.gameplay) return "the download changes gameplay, the mod list says it does not";
     return {};
 }
@@ -325,11 +325,11 @@ Fetched download(const Entry& e, std::string_view system, const Fetch& fetch) {
     }
     update::Response r = get_checked(d->url, kDownloadMax, fetch);
     if (!r.ok) {
-        f.why = "could not download it (" + (r.error.empty() ? std::string("no answer") : r.error) + ")";
+        f.why = b3settings::fill("could not download it ({})", {r.error.empty() ? std::string("no answer") : r.error});
         return f;
     }
     if (r.status != 200) {
-        f.why = "could not download it (HTTP " + std::to_string(r.status) + ")";
+        f.why = b3settings::fill("could not download it (HTTP {})", {std::to_string(r.status)});
         return f;
     }
     if (sha256_hex(r.body.data(), r.body.size()) != d->sha256) {
@@ -344,7 +344,7 @@ Fetched download(const Entry& e, std::string_view system, const Fetch& fetch) {
 b3mod::InstallResult install_bytes(const Entry& e, const std::string& bytes, const fs::path& work, const fs::path& mods_root, bool replace) {
     b3mod::InstallResult r;
     if (!b3mod::valid_id(e.id)) {   // (the file's name below is the id)
-        r.errors.push_back("not a valid mod id: " + e.id);
+        r.errors.push_back(b3settings::fill("not a valid mod id: {}", {e.id}));
         return r;
     }
     std::error_code ec;
@@ -352,7 +352,7 @@ b3mod::InstallResult install_bytes(const Entry& e, const std::string& bytes, con
     const fs::path file = work / b3io::u8path(e.id + ".zip");
     std::string why;
     if (!b3io::write_synced(file, bytes, &why, false)) {
-        r.errors.push_back("could not write the download: " + why);
+        r.errors.push_back(b3settings::fill("could not write the download: {}", {why}));
         return r;
     }
     b3mod::InstallOptions opt;

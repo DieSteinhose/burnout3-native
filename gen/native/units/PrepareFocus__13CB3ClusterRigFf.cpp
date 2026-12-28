@@ -111,7 +111,7 @@ void CB3ClusterRig::PrepareFocus(ps2f aspect)
         CGtMatrix3x4 * target = field_84->field_40->field_204;
         b3host::GuestLocal<CGtV3d> b3_esc_d(b3host::copy_init, target->mPos - field_40.mPos); CGtV3d &d = *b3_esc_d; /* decomp2host T31: escapes into guest memory */
         ps2f len = d.GetLength();
-        ps2f angleY = D_004E069C * func_0011E358(d.X(), d.Z());
+        ps2f angleY = D_004E069C * b3host::Seq{d.Z(), d.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         ps2f s = b3host::ee_div(d.Y(), len);
         ps2f angleX;
         if (func_0035A700_inl5(1.0f - GtMath::Abs(s)))
@@ -126,7 +126,7 @@ void CB3ClusterRig::PrepareFocus(ps2f aspect)
             else
                 width = krWidthFOVHard;
             (target->mPos - field_40.mPos).GetLength();
-            ps2f fov = GtMath::Min(GtMath::Max(D_004E069C * atanf(b3host::ee_div(width, (ps2f)(target->mPos - field_40.mPos).GetLength())), krMinFOV), krMaxFOV);  // [C] retail FPU form, not a VU lane op: 0x35ABC0..0x35AD54 div.s (the cast keeps the port's PS2 float model)
+            ps2f fov = b3host::Seq{krMaxFOV, b3host::Seq{krMinFOV, D_004E069C * atanf(b3host::ee_div(width, (ps2f)(target->mPos - field_40.mPos).GetLength()))}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); })}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });  // [C] retail FPU form, not a VU lane op: 0x35ABC0..0x35AD54 div.s (the cast keeps the port's PS2 float model)
             field_B8 = field_B8 + krInterpFOV * (fov - field_B8);
         }
         ps2f horiz, vert;
@@ -196,9 +196,10 @@ using namespace b3gen_PrepareFocus__13CB3ClusterRigFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035A700(b3host::gp<void> self, float a0) { self.cast<b3gen_PrepareFocus__13CB3ClusterRigFf::CB3ClusterRig>()->PrepareFocus(ps2f(a0)); }
+void b3direct_0035A700(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_PrepareFocus__13CB3ClusterRigFf::CB3ClusterRig>()->PrepareFocus(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PrepareFocus__13CB3ClusterRigFf[] = {
-    B3_NATIVE_ROW("PrepareFocus__13CB3ClusterRigFf", 0x0035A700u, 4388u, b3gen_0035A700, nonmatching),
+    B3_NATIVE_ROW_D("PrepareFocus__13CB3ClusterRigFf", 0x0035A700u, 4388u, b3gen_0035A700, nonmatching, b3direct_0035A700, "PF:V"),
 };
