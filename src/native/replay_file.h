@@ -86,7 +86,8 @@ inline constexpr const char* kGameEnv[] = {
     "B3NATIVE_DATE_FORMAT", "B3NATIVE_SPEED_UNITS", "B3NATIVE_MOVIE_STANDIN", "B3NATIVE_IPU_STANDIN", "B3NATIVE_MOVIE_IPU", "B3NATIVE_EXPLORE_RETAIL",
     "B3NATIVE_EXPLORE_RETURN", "B3NATIVE_GTFS_FAIL", "B3NATIVE_OSD_CONFIG", "B3NATIVE_NET_ADAPTER", "B3NATIVE_MIXER",
     "B3NATIVE_DEBUG_HEALTH", "B3NATIVE_VFSET", "B3NATIVE_STACKSET", "B3_VU0_AOT", "B3_VU0_FLOAT", "B3_VU0_TIMING",
-    "B3_RWA_INSTANT_UPLOAD", "B3NATIVE_MORE_RIVALS",
+    "B3_RWA_INSTANT_UPLOAD", "B3NATIVE_MORE_RIVALS", "B3NATIVE_TEST_SAVE_FAIL",
+    "B3NATIVE_NFS_ROW",   // nfsrow (pc_menu.h): EXTRAS's retail demo row kept (a replay's "extras_rows" decides it, below)
 };
 
 struct PadOp {
@@ -127,6 +128,10 @@ struct Replay {
     bool card = false;
     int card_slot = 1;
     Bytes card_sav;                 // write_sav bytes (empty without a card)
+    // BRDS (records3, optional: a reader without it skips the section): the card's records boards at the recording's start
+    // (tools/native/records_board.h: <saves root>/records/<slot>/<name>.b3rec), each its name and the file's bytes; the
+    // playback's throwaway card has them, so the RECORDS page and a race's board update play as recorded
+    std::vector<std::pair<std::string, Bytes>> boards;
     // PADS, TEXT, SETS, CHKS
     Report neutral{};
     std::vector<PadOp> pads;
@@ -323,6 +328,16 @@ inline Bytes encode(const Replay& r) {
         }
     }
     section("CHKS", b);
+    if (!r.boards.empty()) {   // records3
+        b.clear();
+        u32(b, std::uint32_t(r.boards.size()));
+        for (const auto& [name, bytes] : r.boards) {
+            str(b, name);
+            u32(b, std::uint32_t(bytes.size()));
+            b.insert(b.end(), bytes.begin(), bytes.end());
+        }
+        section("BRDS", b);
+    }
     for (int i = 0; i < 4; ++i) out[12 + std::size_t(i)] = std::uint8_t(sections >> (8 * i));
     u32(out, b3native::save::crc32(out.data(), out.size()));
     return out;
@@ -447,6 +462,17 @@ inline std::optional<Replay> decode(const Bytes& bytes, std::string* error = nul
         }
         if (!s->ok) return fail("is damaged (CHKS)");
     }
+    if (auto s = reader("BRDS")) {   // records3
+        const std::uint32_t n = s->u32();
+        for (std::uint32_t k = 0; k < n && s->ok; ++k) {
+            std::string name = s->str();
+            const std::uint32_t size = s->u32();
+            if (!s->need(size)) break;
+            r.boards.emplace_back(std::move(name), Bytes(s->p + s->at, s->p + s->at + size));
+            s->at += size;
+        }
+        if (!s->ok) return fail("is damaged (BRDS)");
+    }
     return r;
 }
 
@@ -488,13 +514,29 @@ inline bool write_file(const fs::path& p, const Replay& r, std::string* error = 
 struct Host {
     std::uint64_t program_size = 0, program_fnv = 0;
     std::string version;   // b3port::version()
+    // eusw (1.6.0): the release of the disc it would play from ("US", "EU", "KR": usprogram release_of); empty: not
+    // checked (the tests' and tools' own hosts)
+    std::string release;
 };
+// eusw: a replay's disc and the cars' crash damage it raced with. Every disc gives the same US program image, so the
+// program check above passes a replay from any of them; the race is the same only from a disc of the same release
+// (each release's text, art and films are in the game's memory -- the checkpoints -- and the European one tuned the
+// crash damage), and with the crash damage it raced with: a two-player session's is its host's disc's (dmgrig.h),
+// which a copy has only on its own release's disc. The options "release" (the recording disc's) and "rig" (the damage's
+// release; absent: the same); a replay without them (every one before 1.6) was recorded from the US disc.
+inline std::string release_name(const std::string& r) {
+    return r == "EU" ? "European" : r == "KR" ? "Korean" : r == "JP" ? "Japanese" : "US";   // (discfix D5: the Japanese disc's own name)
+}
+inline std::string rig_class(const std::string& r) { return r == "EU" ? "EU" : "US"; }   // (the Korean disc has the US cars)
 struct Compat {
     enum Verdict { kExact, kWarn, kRefuse } verdict = kExact;
     std::string text;      // empty for kExact
 };
 inline std::string_view version_base(std::string_view v) { return v.substr(0, v.find('+')); }
-inline Compat compatible(const Replay& r, const Host& h) {
+// any_release (B3NATIVE_REPLAY_ANY_RELEASE=1, a test option: the behaviour golden's old-replay library, architecture audit
+// §8.2 item 4): another port release's replay played, with a warning, so a later release can be checked against what an
+// earlier one recorded; another disc is still refused
+inline Compat compatible(const Replay& r, const Host& h, bool any_release = false) {
     char a[64], b[64];
     if (r.program_size != h.program_size || r.program_fnv != h.program_fnv) {
         std::snprintf(a, sizeof a, "%llu bytes, %016llx", static_cast<unsigned long long>(r.program_size), static_cast<unsigned long long>(r.program_fnv));
@@ -502,6 +544,23 @@ inline Compat compatible(const Replay& r, const Host& h) {
         return {Compat::kRefuse, std::string("It was recorded with another game disc (its program SLUS_210.50: ") + a + "; this one: " + b +
                                      "). A replay plays only with the disc that recorded it."};
     }
+    if (!h.release.empty()) {   // eusw
+        const std::string* rel = r.option("release");
+        const std::string* rig = r.option("rig");
+        const std::string recorded = rel && !rel->empty() ? *rel : std::string("US");
+        const std::string damage = rig && !rig->empty() ? *rig : recorded;
+        if (recorded != h.release)
+            return {Compat::kRefuse, "It was recorded from the " + release_name(recorded) + " disc, and this is the " + release_name(h.release) +
+                                         " one: it would not play the same (each release has its own game data, and the European one tuned "
+                                         "the cars' crash damage). Play it from a " + release_name(recorded) + " disc."};
+        if (rig_class(damage) != rig_class(h.release))
+            return {Compat::kRefuse, "It was recorded in a two-player game whose host played from the " + release_name(damage) +
+                                         " disc: the cars' crash damage was that disc's, which this disc does not have, so it would not "
+                                         "play the same."};
+    }
+    if (version_base(r.version) != version_base(h.version) && any_release)
+        return {Compat::kWarn, "It was recorded by version " + r.version + " of the port, and this is " + h.version +
+                                   "; played anyway (B3NATIVE_REPLAY_ANY_RELEASE=1, a test option): the checkpoints tell whether it parts."};
     if (version_base(r.version) != version_base(h.version))
         return {Compat::kRefuse, "It was recorded by version " + r.version + " of the port, and this is " + h.version +
                                      ". A replay plays only on the release that recorded it."};

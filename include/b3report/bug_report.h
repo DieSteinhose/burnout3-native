@@ -6,7 +6,8 @@
 //   pc_settings.ini, launcher.ini, run_state.ini, mods.ini (the mods' load order)   from the user data folder, when there
 //   logs/run-*.log, logs/run-*.pads.txt              the newest `runs` runs (run_logs.h): output and pad recordings
 //   save/profile-N.sav    only when the user asked for it (`save_file`)
-// No other save, no game data. A file larger than `max_file_bytes` goes in as its head and tail with a note between.
+// No other save, no game data, never the online files (player_key.txt, friends.txt, presence_owed.txt: the key, the friends'
+// keys and presence ids -- a presence id finds its player online). A file larger than `max_file_bytes` goes in as its head and tail with a note between.
 // Standard library + zip.h; the launcher (its button) and b3render (F10 in the game) make them.
 #ifndef B3REPORT_BUG_REPORT_H
 #define B3REPORT_BUG_REPORT_H
@@ -48,6 +49,9 @@ std::string cap_bytes(const std::string& bytes, std::uintmax_t max);
 // home folder, either slash, any case) -> "~", and the folder after a `Users` / `home` path part (C:\Users\<name>,
 // /Users/<name>, /home/<name>, /mnt/c/Users/<name>) -> "<user>". Anything else is unchanged.
 std::string redact_paths(const std::string& text, const std::vector<std::string>& homes = {});
+// An ini text without the lines of `keys` ("key = value", any spacing, CR LF too): the launcher.ini copy in a bug report
+// leaves out online_join, the last join code or address typed (a key to someone's game). Other lines are unchanged.
+std::string ini_without_keys(const std::string& text, const std::vector<std::string>& keys);
 // The home folders redact_paths takes out: HOME and USERPROFILE (those that are set, 3 or more characters).
 std::vector<std::string> home_folders();
 

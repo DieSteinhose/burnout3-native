@@ -25,7 +25,7 @@ class AsmError(Exception):
     pass
 
 
-# vu0flags (Fable): EE code that reads VU0's MAC / STATUS / CLIP flags (cfc2 from $vi16 / $vi17 / $vi18) would see what the
+# vu0flags (review): EE code that reads VU0's MAC / STATUS / CLIP flags (cfc2 from $vi16 / $vi17 / $vi18) would see what the
 # generated VU0 programs no longer keep up (tools/native/vu0_aot.py: only the observable flag pushes are made). None does
 # (a census of every function, 2026-11-23); if one ever appears the whole generation stops here -- never a dropped unit:
 # a BaseException, so decomp2host's keep-going (except Exception) cannot swallow it

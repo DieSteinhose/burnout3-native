@@ -24,11 +24,13 @@ void CGt2dObject::Prepare(const CGtV2d& pos, const CGtV2d& size, const CGtV4d co
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D5E00(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<CGt2dObject>()->SetPos(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>()); }
+void b3direct_001D5E00(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<CGt2dObject>()->SetPos(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>()); }
 void b3gen_001D5E70(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3, unsigned int a4, unsigned int a5) { self.cast<CGt2dObject>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), *a2.cast<::GtMathPs2::CGtV4d>(), CGt2dObject::UnkFn_RenderCallback::from_raw(a3), a4, a5); }
+void b3direct_001D5E70(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); self.cast<CGt2dObject>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), *a2.cast<::GtMathPs2::CGtV4d>(), CGt2dObject::UnkFn_RenderCallback::from_raw(a3), a4, a5); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dObject[] = {
-    B3_NATIVE_ROW("SetPos__11CGt2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d", 0x001D5E00u, 108u, b3gen_001D5E00, matched),
-    B3_NATIVE_ROW("Prepare__11CGt2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_vUiUi", 0x001D5E70u, 48u, b3gen_001D5E70, matched),
+    B3_NATIVE_ROW_D("SetPos__11CGt2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d", 0x001D5E00u, 108u, b3gen_001D5E00, matched, b3direct_001D5E00, "PGG:V"),
+    B3_NATIVE_ROW_D("Prepare__11CGt2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_vUiUi", 0x001D5E70u, 48u, b3gen_001D5E70, matched, b3direct_001D5E70, "PGGPIII:V"),
 };

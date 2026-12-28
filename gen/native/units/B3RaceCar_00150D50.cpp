@@ -57,9 +57,10 @@ using namespace b3gen_B3RaceCar_00150D50;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00150D50(b3host::gp<void> self) { self.cast<b3gen_B3RaceCar_00150D50::CB3RaceCar>()->UpdateLastPositions(); }
+void b3direct_00150D50(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3RaceCar_00150D50::CB3RaceCar>()->UpdateLastPositions(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCar_00150D50[] = {
-    B3_NATIVE_ROW("UpdateLastPositions__10CB3RaceCarFv", 0x00150D50u, 208u, b3gen_00150D50, matched),
+    B3_NATIVE_ROW_D("UpdateLastPositions__10CB3RaceCarFv", 0x00150D50u, 208u, b3gen_00150D50, matched, b3direct_00150D50, "P:V"),
 };

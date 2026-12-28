@@ -22,6 +22,9 @@ struct NativeRow {
     const char* name;
     const char* source;
     char ret;
+    const void* direct = nullptr;   // perfA: the direct entry (b3direct_ADDR), its plan code and guest-pointer mask
+    std::uint64_t plan = 0;
+    std::uint32_t gmask = 0;
 };
 
 template <class R>
@@ -43,5 +46,10 @@ constexpr char native_ret_of() { return native_ret_kind<typename detail::fn_trai
 // One generated game function's row: what native_table.cpp's B3N_GAME made of a B3PORT_GAME_OVERRIDES entry.
 #define B3_NATIVE_ROW(nm, addr, bytes, fn, track) \
     {addr, &b3host::traced_entry<addr, &b3host::native_entry<&fn>>, (bytes) / 4u, nm, "game:" #track, b3host::native_ret_of<&fn>()}
+// perfA (batch A): the same with the function's direct entry; `plan` is its canonical signature as decomp2host wrote it
+// ("PGIF:V": b3host::plan_code checks it against the entry's own type at compile time), gmask its G slots
+#define B3_NATIVE_ROW_D(nm, addr, bytes, fn, track, dfn, plan) \
+    {addr, &b3host::traced_entry<addr, &b3host::native_entry<&fn>>, (bytes) / 4u, nm, "game:" #track, b3host::native_ret_of<&fn>(), \
+     b3host::direct_entry_checked<plan>(&dfn), b3host::plan_code(plan), b3host::plan_gmask(plan)}
 
 #endif

@@ -328,7 +328,7 @@ extern "C" void func_003B9880(UnkStruct_003B9880 * self)
     self->field_8 = CGtV2d(180.0f, 95.0f);
     self->field_10 = CGtV2d(0.0f, 0.0f);
     self->field_18 = CGtV2d(430.0f, 305);
-    func_0033FF10(&D_01E8D450, CGtV2d(180.0f, 95.0f), CGtV2d(0.0f, 0.0f), CGtV2d(430.0f, 305), 0, &D_01EA5630, &D_01EA6B40, 0);
+    b3host::Seq{&D_01EA6B40, &D_01EA5630, CGtV2d(430.0f, 305), CGtV2d(0.0f, 0.0f), CGtV2d(180.0f, 95.0f), &D_01E8D450}([&](auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0033FF10(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), 0, static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), 0); });
     D_01E8D450.RecalculateSize();
     func_003B90E0(self, 1);
 }
@@ -339,14 +339,15 @@ using namespace b3gen_func_003B9880;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003B9880(b3host::gp<void> a0) { func_003B9880(a0.cast<UnkStruct_003B9880>()); }
 static const bool b3reg_0_003B9880 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003B9880 *) -> decltype(func_003B9880(std::declval<UnkStruct_003B9880 *>()))>(&func_003B9880)), 0x003B9880u);   // native2: callback address
+void b3direct_003B9880(const void* a0_d) { b3host::hp a0{a0_d}; func_003B9880(a0.cast<UnkStruct_003B9880>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003B9880::CB3TableComponent::RecalculateSize() -> decltype(RecalculateSize()) { return b3host::call_guest<decltype(RecalculateSize())>(0x0033F260u, b3host::ptr_arg(this)); }   // RecalculateSize__17CB3TableComponentFv
+inline auto b3gen_func_003B9880::CB3TableComponent::RecalculateSize() -> decltype(RecalculateSize()) { return b3host::guest_fn<decltype(RecalculateSize())(decltype(this)), 0x0033F260u>::call(this); }   // RecalculateSize__17CB3TableComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003B9880[] = {
-    B3_NATIVE_ROW("func_003B9880", 0x003B9880u, 732u, b3gen_003B9880, nonmatching),
+    B3_NATIVE_ROW_D("func_003B9880", 0x003B9880u, 732u, b3gen_003B9880, nonmatching, b3direct_003B9880, "P:V"),
 };

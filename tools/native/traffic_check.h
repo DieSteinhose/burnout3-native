@@ -52,7 +52,7 @@
 //     its ShowScore 0x1A2030 not made: the sign's number is the chain's, not the mode's score);
 //   - each event: its boost (CB3Burn::AddBurn 0x14E2D0; a check half gmrNearMissBurnValue 0x4E1498, the shots 40 / 60 / 80);
 //   - records: the post-race records call (0x3D1090) through records_guard.h (no record kinds), the profile's "this race
-//     counts" (0x136F30) no;
+//     counts" (0x136F30) no before records1 (records_router.h: counts now);
 //   - the signs: ours only while the pending award is the one we made (its value and time), so a PERFECT LAP the game
 //     awards meanwhile shows as the game's.
 // The option is the host's (native_play: the row's choice, the setting, a replay's; $B3NATIVE_TRAFFIC_CHECK=0/1/2 overrides).
@@ -63,7 +63,7 @@
 #include "b3host/call.h"
 #include "b3host/host.h"
 #include "hook_table.h"
-#include "records_guard.h"
+#include "records_router.h"   // records1
 #include "traffic_check_rules.h"
 
 #include <array>
@@ -104,6 +104,17 @@ public:
     };
     const Counts& counts() const { return counts_; }
     static int env_override();   // $B3NATIVE_TRAFFIC_CHECK 0 / 1 (Revenge) / 2 (Extreme), or -1 when not set
+    // trafficboom (traffic_explosions.h): the checker (its CB3RaceCar) of a checked car still its checker's now (the
+    // checked car itself, not its chain's), 0: none
+    b3host::gaddr checker_now(b3host::gaddr wreck) {
+        refresh();
+        const Owned* o = latched() ? owned(wreck) : nullptr;
+        return o && o->depth == 0 ? o->checker : 0u;
+    }
+
+    // wreckcontact (game_options.h): whether a BodyBodyResponse pair is this option's to answer: the check under way, or a
+    // human player's car able to check touching a wreck traffic_wreck_touch gives it (its own, its chain's, Extreme's)
+    bool answers(b3host::gaddr pair);
 
 private:
     using Entry = void (*)(const b3host::CallArgs&, b3host::CallResult&);
@@ -117,8 +128,6 @@ private:
     static void update_message(const b3host::CallArgs& a, b3host::CallResult& r);
     static void get_string(const b3host::CallArgs& a, b3host::CallResult& r);
     static void show_score(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void records(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void profile_counts(const b3host::CallArgs& a, b3host::CallResult& r);
 
     bool active();   // the option latched in this race now, and not Crash mode (a guest call)
     bool region_ok();
@@ -161,7 +170,6 @@ private:
 
     Entry vehicle_traffic_ = nullptr, start_crashing_ = nullptr, body_body_ = nullptr, crash_traffic_ = nullptr;
     Entry post_effects_ = nullptr, messages_update_ = nullptr, update_message_ = nullptr, get_string_ = nullptr, show_score_ = nullptr;
-    Entry records_ = nullptr, profile_counts_ = nullptr;
     bool world_tour_ = false;
     std::function<unsigned()> query_;
     std::function<std::string()> language_;
@@ -217,7 +225,7 @@ constexpr std::uint32_t kDriver = 0x1580u, kAiDriven = 0x27C8u;   // CB3PlayerCa
 constexpr std::uint32_t kWreckCategory = 0x2420u, kWreckLinked = 0x2424u;
 constexpr std::uint32_t kMatAt = 0x20u, kMatPos = 0x30u;
 // the traffic vehicle (a type 3 body's object): its unit heading, its category
-constexpr std::uint32_t kTrafficHeading = 0x90u, kTrafficCategory = 0x173u;
+constexpr std::uint32_t kTrafficHeading = 0x90u, kTrafficCategory = 0x173u, kTrafficSpeed = 0xC4u;
 // CB3RaceCar: its score (+0xC the clock, +0xCC the burn, +0x124 the bonus, +0x418 the near-miss category), its takedown
 // table, its state
 constexpr std::uint32_t kScore = 0x10C0u, kClock = 0x10CCu, kBurn = 0x118Cu, kFinish = 0x133Cu;
@@ -314,9 +322,7 @@ inline bool TrafficCheck::install(HookTable& hooks) {
                                    {kMessagesUpdate, HookLayer::kPort, &messages_update, &messages_update_},
                                    {kUpdateMessage, HookLayer::kPort, &update_message, &update_message_},
                                    {kGetString, HookLayer::kPort, &get_string, &get_string_},
-                                   {kShowScore, HookLayer::kPort, &show_score, &show_score_},
-                                   {kRecords, HookLayer::kPort, &records, &records_},
-                                   {kProfileCounts, HookLayer::kPort, &profile_counts, &profile_counts_}};
+                                   {kShowScore, HookLayer::kPort, &show_score, &show_score_}};
     for (const Hook& h : set)
         if (!hooks.has_row(h.address)) {
             std::fprintf(stderr, "traffic_check: %08X is not native: TRAFFIC CHECKING off\n", h.address);
@@ -328,6 +334,24 @@ inline bool TrafficCheck::install(HookTable& hooks) {
         return false;
     }
     instance() = this;
+    // records1 (records_router.h): a race with the option keeps its records apart (wttraffic: World Tour's count; extrascount)
+    RecordsRule rule;
+    rule.name = "traffic_check";
+    rule.apart = [this] { refresh(); return latch_.latched() && !world_tour_ && !extras_count(); };
+    rule.kept = [this](std::uint64_t kinds, const b3host::CallResult&) {
+        ++counts_.records_skipped;
+        std::printf("traffic_check: a race with TRAFFIC CHECKING: the record kinds %llu not written (no records kept)\n",
+                    static_cast<unsigned long long>(kinds));
+        std::fflush(stdout);
+    };
+    rule.held_old = rule.apart;
+    rule.held_log = [this] {
+        if (counts_.profile_skipped++ == 0) {
+            std::printf("traffic_check: a race with TRAFFIC CHECKING: the profile's totals and unlocks left as they were\n");
+            std::fflush(stdout);
+        }
+    };
+    RecordsRouter::get().add(std::move(rule));
     return true;
 }
 
@@ -542,7 +566,7 @@ inline void TrafficCheck::vehicle_traffic(const b3host::CallArgs& a, b3host::Cal
         const b3host::gaddr car = body_object(ba), m = ptr(car + kMatrix);
         const int cat = b3host::load<std::int8_t>(tv + kTrafficCategory);
         const bool same = m && traffic_checkable(p->latch_.mode(), cat, f32(m + kMatAt), f32(m + kMatAt + 8u), f32(tv + kTrafficHeading),
-                                                 f32(tv + kTrafficHeading + 8u));
+                                                 f32(tv + kTrafficHeading + 8u), f32(tv + kTrafficSpeed));   // tcfix: standing traffic too
         // (the trace's reason: the rule that keeps this hit from being a check, should the game make it fatal)
         const char* why = !same ? (p->latch_.mode() == kTcRevenge && !traffic_checkable_category(cat) ? "vehicle (heavy / special)" : "direction")
                           : !traffic_check_speed_ok(p->latch_.mode(), f32(car + kSpeed)) ? "speed below 75 mph"
@@ -562,11 +586,26 @@ inline void TrafficCheck::vehicle_traffic(const b3host::CallArgs& a, b3host::Cal
             p->pending_ = Pending{};
             if (!d.checked) {   // the game's shunt: a check from 75 mph (E)
                 if (traffic_check_shunt_ok(p->latch_.mode(), f32(car + kSpeed)) && b3host::load<std::uint8_t>(pair + 0x2Cu) != 0 &&
-                    body_type(bb) == 3 && b3host::load<std::uint8_t>(car + kCrashing) == 0 && free_wreck_slots() >= 2)
+                    body_type(bb) == 3 && b3host::load<std::uint8_t>(car + kCrashing) == 0 && free_wreck_slots() >= 2) {
+                    static const bool trace = std::getenv("B3_TRAFFIC_CHECK_TRACE") != nullptr;
+                    if (trace && m)   // tcfix: the shunt check's speeds and facing (the trace's proof)
+                        std::printf("traffic_check: TRACE shunt check: car %.1f mph, traffic %.1f mph (category %d), heading dot %.2f%s%s\n",
+                                    double(f32(car + kSpeed) * 2.236936f), double(f32(tv + kTrafficSpeed) * 2.236936f), cat,
+                                    double(f32(m + kMatAt) * f32(tv + kTrafficHeading) + f32(m + kMatAt + 8u) * f32(tv + kTrafficHeading + 8u)),
+                                    f32(car + kSpeed) < kTcMinSpeed ? ", under 75 mph" : "", f32(tv + kTrafficSpeed) <= kTcStopped ? ", standing" : "");
                     p->check_shunt(pair, car, bb);
+                }
                 return;
             }
             b3host::store<std::uint8_t>(car + kHit, d.c211);
+            {   // tcfix: what the check was (the trace's proof of the Revenge rules: the speeds, the facing)
+                static const bool trace = std::getenv("B3_TRAFFIC_CHECK_TRACE") != nullptr;
+                if (trace && m)
+                    std::printf("traffic_check: TRACE check: car %.1f mph, traffic %.1f mph (category %d), heading dot %.2f%s%s\n",
+                                double(f32(car + kSpeed) * 2.236936f), double(f32(tv + kTrafficSpeed) * 2.236936f), cat,
+                                double(f32(m + kMatAt) * f32(tv + kTrafficHeading) + f32(m + kMatAt + 8u) * f32(tv + kTrafficHeading + 8u)),
+                                f32(car + kSpeed) < kTcMinSpeed ? ", under 75 mph" : "", f32(tv + kTrafficSpeed) <= kTcStopped ? ", standing" : "");
+            }
             const b3host::gaddr wreck = body_type(bb) == 4 ? body_object(bb) : 0;
             const b3host::gaddr rc = ptr(car + kRaceCar);
             if (wreck) p->set_owner(wreck, rc);
@@ -704,8 +743,10 @@ inline void TrafficCheck::push(b3host::gaddr pair) {
     const float rvx = f32(car + kVel) - f32(wreck + kVel), rvz = f32(car + kVel + 8u) - f32(wreck + kVel + 8u);
     const float closing = rvx * nx + rvz * nz;
     const float mw_ = f32(wreck + kMass), mc_ = f32(car + kMass);
-    // its velocity becomes kLaunch times the car's (Revenge's launch) plus kSide along the normal
-    const float vx = kLaunch * f32(car + kVel) + kSide * nx, vz = kLaunch * f32(car + kVel + 8u) + kSide * nz;
+    // its velocity becomes kLaunch times the car's (Revenge's launch) plus the sideways part along the normal (tcfix: Revenge's
+    // scaled with the car's speed, traffic_side_push: a slow check parts the cars gently)
+    const float side = traffic_side_push(latch_.mode(), f32(car + kSpeed));
+    const float vx = kLaunch * f32(car + kVel) + side * nx, vz = kLaunch * f32(car + kVel + 8u) + side * nz;
     const float jx = mw_ * (vx - f32(wreck + kVel)), jz = mw_ * (vz - f32(wreck + kVel + 8u));
     const float s = std::sqrt(vx * vx + vz * vz);
     add_f32(wreck + kLinear, jx);
@@ -841,6 +882,19 @@ inline void TrafficCheck::body_body(const b3host::CallArgs& a, b3host::CallResul
     ++p->counts_.takedowns;
     std::printf("traffic_check: a checked car took out race car %d (the takedown credited to car %08X)\n", k, checker);
     std::fflush(stdout);
+}
+
+inline bool TrafficCheck::answers(b3host::gaddr pair) {
+    using namespace traffic_check_detail;
+    refresh();
+    if (!latched() || !pair) return false;
+    if (pending_.pair == pair && pending_.checked) return true;
+    const b3host::gaddr ba = ptr(pair + 0x24u), bb = ptr(pair + 0x28u);
+    if (!ba || !bb || body_type(ba) != 2 || body_type(bb) != 4 || !checker_ok(ba) || !active()) return false;
+    const b3host::gaddr rcar = ptr(body_object(ba) + kRaceCar), wreck = body_object(bb);
+    const Owned* any = checked(wreck);
+    const Owned* now = owned(wreck);
+    return traffic_wreck_touch(latch_.mode(), any && any->checker == rcar, now && now->checker != rcar && now->depth == 0) != TcWreckTouch::kGame;
 }
 
 inline TrafficCheck::Owned* TrafficCheck::test_owned(b3host::gaddr wreck) {
@@ -1066,7 +1120,8 @@ inline void TrafficCheck::update_message(const b3host::CallArgs& a, b3host::Call
             const Queued q = c->queue.front();
             c->queue.erase(c->queue.begin());
             if (p->award_sign(*c, q.sign, q.value)) {
-                const TcWords& w = traffic_check_words(p->language_ ? p->language_() : std::string());
+                const std::string language = p->language_ ? p->language_() : std::string();   // (a named string: the words are static)
+                const TcWords& w = traffic_check_words(language);
                 write_utf16(p->sign_slot(*c), w.sign[unsigned(q.sign)], kSignBytes);
             }
         }
@@ -1108,36 +1163,7 @@ inline void TrafficCheck::show_score(const b3host::CallArgs& a, b3host::CallResu
     p->show_score_(a, r);
 }
 
-// CB3Records::Update 0x3D1090(records, kinds, p1) [C func_003D1090; as game_options.h / race_options.h]: in a race with
-// the option the kinds (a1) are 0, then the last update set as an update that set no record leaves it
-inline void TrafficCheck::records(const b3host::CallArgs& a, b3host::CallResult& r) {
-    using namespace traffic_check_detail;
-    TrafficCheck* p = instance();
-    p->refresh();
-    if (!p->latch_.latched() || p->world_tour_ || extras_count()) {   // (wttraffic: World Tour's records count; extrascount)
-        p->records_(a, r);
-        return;
-    }
-    const std::uint64_t kinds = records_without_kinds(p->records_, a, r);   // (records_guard.h)
-    ++p->counts_.records_skipped;
-    std::printf("traffic_check: a race with TRAFFIC CHECKING: the record kinds %llu not written (no records kept)\n",
-                static_cast<unsigned long long>(kinds));
-    std::fflush(stdout);
-}
 
-// 0x136F30 (whether the race counts for the profile): not with the option
-inline void TrafficCheck::profile_counts(const b3host::CallArgs& a, b3host::CallResult& r) {
-    TrafficCheck* p = instance();
-    p->profile_counts_(a, r);
-    if ((r.v0.w[0] & 0xFFu) == 0) return;
-    p->refresh();
-    if (!p->latch_.latched() || p->world_tour_ || extras_count()) return;   // (wttraffic: World Tour's progress counts; extrascount)
-    if (p->counts_.profile_skipped++ == 0) {
-        std::printf("traffic_check: a race with TRAFFIC CHECKING: the profile's totals and unlocks left as they were\n");
-        std::fflush(stdout);
-    }
-    r.v0 = u_long128{};
-}
 
 }  // namespace b3native
 

@@ -1,17 +1,19 @@
 #!/bin/bash
-# package_linux.sh -- the Linux test build for testers, as one tarball:
+# package_linux.sh -- the Linux package, as one tarball:
 #   build/release/burnout3-native-<version>-linux-x86_64.tar.gz ($REL, default build/release) holding
 #     burnout3-native-<version>-linux-x86_64/
 #       b3launcher  native_play  libb3render.so  libSDL3.so.0  b3-icon.png  mod-catalogue.ini  icons/hicolor/  b3modtool
 #       Blender add-on/  b3_car_tools.zip (the Blender add-on for car mods, a front end on b3modtool:
 #                        tools/blender/make_addon_zip.py; not to be unzipped) and README.txt (README-blender-addon.txt)
-#       burnout3-native.desktop  add-to-menu.sh  README-TESTERS.txt  KNOWN-ISSUES.txt  VERSION.txt  WHATS-NEW.md  WHATS-NEW/
+#       burnout3-native.desktop  add-to-menu.sh  README.txt  KNOWN-ISSUES.txt  VERSION.txt  WHATS-NEW.md  WHATS-NEW/
 #       LICENSES/  (THIRD-PARTY-NOTICES.txt and the license texts: SDL3, stb_truetype, dr_libs, minimp3, stb_vorbis, Lua,
 #                   libchdr with LZMA SDK / miniz / zstd, the GCC runtime exception)
 #   No developer tools, no game data, no saves.
 #
 #   tools/release/package_linux.sh        builds first: the portable SDL3 (tools/release/build_sdl3_linux.sh), then
 #                                         make BUILD=build/linux-release LINUX_RELEASE=1 play launcher (JOBS, default 16)
+#                                         native_play with LTO=1 PGO=use: PGO_DIR=<profile folder> (PGO_TRAIN=1 makes it
+#                                         first; NO_PGO=1 none), docs/pgo.md
 #   OUT=<build dir> SDL3_DIR=<prefix> tools/release/package_linux.sh
 #                                         packages a finished LINUX_RELEASE=1 build (native_play, libb3render.so,
 #                                         b3launcher in OUT) with the libSDL3.so.0 of SDL3_DIR/lib
@@ -23,11 +25,11 @@
 # LINUX_RELEASE: include/b3compat/glibc_compat.h, static libstdc++ / libgcc, $ORIGIN RPATH) and SDL3 built for it.
 # Each packaged program is checked for that (its GLIBC_ versions, no GLIBCXX, its NEEDED libraries and RPATH); one
 # that fails stops the packaging. NONPORTABLE=1 packages anyway (e.g. with Ubuntu's own SDL3: SDL3_DIR=
-# ../ext/sdl3-3.4.2/usr), named *-linux-x86_64-nonportable: for checks on this machine only, never for testers.
+# ../ext/sdl3-3.4.2/usr), named *-linux-x86_64-nonportable: for checks on this machine only, never for players.
 # The version is the one compiled into the programs (tools/release/version_info.sh's string; all three must carry the
 # same); a "-dirty" build (uncommitted changes) is refused (ALLOW_DIRTY=1: a test package, it says so).
 # The copies are stripped; the symbols go to $REL/debug/<name>/*.debug (a crash report's "#k +0x..." offsets: keep
-# them, or rebuild that commit, while testers use the build).
+# them, or rebuild that commit, while players use the build).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PORT=$(cd "$HERE/../.." && pwd)
@@ -53,7 +55,21 @@ if [ -z "${OUT:-}" ]; then
     echo "package_linux: building into $OUT (make LINUX_RELEASE=1 play launcher) ..."
     B=$(realpath --relative-to="$PORT" "$OUT")   # the Makefile's BUILD: relative to the repo (its object paths)
     MK=(make -C "$PORT" -j"${JOBS:-16}" BUILD="$B" LINUX_RELEASE=1 SDL3_PREFIX="$SDL3_DIR" SDL3_LIBDIR="$SDL3_DIR/lib")
-    "${MK[@]}" play > "$OUT/release-build.log" 2>&1 || { tail -20 "$OUT/release-build.log" >&2; die "make play failed ($OUT/release-build.log)"; }
+    # r7 (docs/pgo.md): native_play link-time and profile-guided optimised. PGO_DIR=<profile folder> (kept outside git);
+    # PGO_TRAIN=1 makes the profile first, with this build's own flags and folder (needs B3_GAME_DIR and SAVES);
+    # NO_PGO=1: LTO only (a package without a profile, e.g. a check build)
+    PLAY=(LTO=1)
+    if [ "${NO_PGO:-0}" != 1 ]; then
+        [ -n "${PGO_DIR:-}" ] || die "PGO_DIR=<the profile folder> (PGO_TRAIN=1 to make it now; NO_PGO=1: none)"
+        if [ "${PGO_TRAIN:-0}" = 1 ]; then
+            echo "package_linux: training the profile into $PGO_DIR (make pgo-train) ..."
+            # (the training runs the build in place: its SDL3 is not beside it yet)
+            LD_LIBRARY_PATH="$SDL3_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "${MK[@]}" LTO=1 PGO_DIR="$PGO_DIR" pgo-train > "$OUT/release-pgo-train.log" 2>&1 || { tail -20 "$OUT/release-pgo-train.log" >&2; die "make pgo-train failed ($OUT/release-pgo-train.log)"; }
+        fi
+        ls "$PGO_DIR"/*.gcda > /dev/null 2>&1 || die "no profile in $PGO_DIR (PGO_TRAIN=1 to make it)"
+        PLAY+=(PGO=use PGO_DIR="$PGO_DIR")
+    fi
+    "${MK[@]}" "${PLAY[@]}" play > "$OUT/release-build.log" 2>&1 || { tail -20 "$OUT/release-build.log" >&2; die "make play failed ($OUT/release-build.log)"; }
     "${MK[@]}" launcher >> "$OUT/release-build.log" 2>&1 || { tail -20 "$OUT/release-build.log" >&2; die "make launcher failed"; }
     "${MK[@]}" modtool >> "$OUT/release-build.log" 2>&1 || { tail -20 "$OUT/release-build.log" >&2; die "make modtool failed"; }
 fi
@@ -133,6 +149,7 @@ chmod 755 "$ST/b3launcher" "$ST/native_play" "$ST/b3modtool"
 chmod 644 "$ST/libb3render.so"
 cp -L "$SDLLIB" "$ST/libSDL3.so.0"; chmod 644 "$ST/libSDL3.so.0"
 cp "$PORT/assets/b3-icon.png" "$ST/"
+mkdir -p "$ST/fonts" && cp "$PORT/assets/fonts/NotoSansJP-JIS0208.otf" "$PORT/assets/fonts/OFL.txt" "$ST/fonts/"   # jpdisc: the launcher's Japanese face (Noto Sans JP subset, OFL)
 cp "$PORT/mods/catalogue.ini" "$ST/mod-catalogue.ini"; chmod 644 "$ST/mod-catalogue.ini"   # getmods: the GET MODS list shipped with the release
 python3 -I "$PORT/tools/release/make_icons.py" --check > /dev/null || die "the icon files are out of date: run tools/release/make_icons.py"
 mkdir -p "$ST/icons" && cp -r "$PORT/assets/icon/hicolor" "$ST/icons/"   # the hicolor tree; add-to-menu.sh installs it
@@ -140,8 +157,8 @@ find "$ST/icons" -type d -exec chmod 755 {} + && find "$ST/icons" -type f -exec 
 mkdir -p "$ST/Blender add-on"   # (in a folder with its README: players unzipped the zip beside the game)
 python3 -I "$PORT/tools/blender/make_addon_zip.py" "$ST/Blender add-on/b3_car_tools.zip" > /dev/null || die "make_addon_zip failed"   # blender1
 chmod 644 "$ST/Blender add-on/b3_car_tools.zip"
-cp -r "$PORT/lights" "$ST/lights"   # nightlights2: the port's night lights files (<region>/<place>.lights, docs/modding/night-lights.md)
-find "$ST/lights" -type d -exec chmod 755 {} + && find "$ST/lights" -type f -exec chmod 644 {} +
+# lightsbake: no lights folder in the package -- the port's night lights are built into the renderer (src/b3replay/lights_baked.h);
+# a lights folder beside the program replaces them (the lights editor's way to try its files in the game)
 install -m 644 "$HERE/linux/burnout3-native.desktop" "$ST/burnout3-native.desktop"
 chmod 755 "$ST/burnout3-native.desktop"   # a launcher file managers may start (after "Allow Launching")
 install -m 755 "$HERE/linux/add-to-menu.sh" "$ST/add-to-menu.sh"
@@ -149,7 +166,7 @@ install -m 755 "$HERE/linux/add-to-menu.sh" "$ST/add-to-menu.sh"
 # the texts: @VERSION@ / @SDL_VERSION@ filled in
 SDLV=$(sed -n 's/^Version: *//p' "$SDL3_DIR"/lib/pkgconfig/sdl3.pc "$SDL3_DIR"/lib/x86_64-linux-gnu/pkgconfig/sdl3.pc 2>/dev/null | head -1 || true)
 text() { sed -e "s/@VERSION@/$VER/g" -e "s/@SDL_VERSION@/${SDLV:-3}/g" "$1" > "$2"; }
-text "$HERE/README-TESTERS-linux.txt" "$ST/README-TESTERS.txt"
+text "$HERE/README-linux.txt" "$ST/README.txt"
 text "$HERE/KNOWN-ISSUES.txt" "$ST/KNOWN-ISSUES.txt"
 text "$HERE/README-blender-addon.txt" "$ST/Blender add-on/README.txt"
 # whatsnew: this version's release notes, read by the launcher's WHAT'S NEW page (none: it links GitHub's releases)
@@ -163,11 +180,8 @@ for n in "$PORT"/docs/release/notes-*.md; do
     [ "$v" != "$BASE" ] && [ "$(printf '%s\n%s\n' "$v" "$BASE" | sort -V | head -1)" = "$v" ] || continue
     cp "$n" "$ST/WHATS-NEW/"; chmod 644 "$ST/WHATS-NEW/$(basename "$n")"
 done
-grep -q '^- Mac and Linux builds (Windows only for now)\.$' "$ST/KNOWN-ISSUES.txt" \
-    || die "KNOWN-ISSUES.txt: its 'Not in this build' platform line changed: update package_linux.sh"
-sed -i 's/^- Mac and Linux builds (Windows only for now)\.$/- A Mac build (Windows and Linux for now)./' "$ST/KNOWN-ISSUES.txt"
 text "$HERE/THIRD-PARTY-NOTICES-linux.txt" "$ST/LICENSES/THIRD-PARTY-NOTICES.txt"
-printf 'Burnout 3 native port %s\ntest build for Linux (x86-64, glibc 2.35 or newer), packaged %s\n' "$VER" "$(date -u +%Y-%m-%d)" > "$ST/VERSION.txt"
+printf 'Burnout 3 native port %s\nfor Linux (x86-64, glibc 2.35 or newer), packaged %s\n' "$VER" "$(date -u +%Y-%m-%d)" > "$ST/VERSION.txt"
 [ -n "$SUFFIX" ] && printf 'NOT PORTABLE: for checks on the build machine only (%s)\n' "${bad#; }" >> "$ST/VERSION.txt"
 lic() { [ -f "$1" ] || die "no license file $1"; install -m 644 "$1" "$ST/LICENSES/$2"; }
 SDLLIC=""
@@ -182,12 +196,14 @@ lic "$PORT/src/native/third_party/LICENSE-dr_libs.txt" dr_libs-LICENSE.txt
 lic "$PORT/src/native/third_party/LICENSE-minimp3.txt" minimp3-LICENSE.txt
 lic "$PORT/src/native/third_party/LICENSE-stb_vorbis.txt" stb_vorbis-LICENSE.txt
 lic "$PORT/src/third_party/lua-5.4.9/LICENSE.txt" Lua-LICENSE.txt   # lua6: script mods (src/native/script_mods.h)
+lic "$PORT/src/third_party/monocypher-4.0.3/LICENCE.md" Monocypher-LICENSE.txt   # netstack: online's encryption, the signatures
 # chd1: .chd disc images (src/native/third_party/libchdr: libchdr and the LZMA SDK, miniz and zstd decoders in it)
 lic "$PORT/src/native/third_party/libchdr/LICENSE-libchdr.txt" libchdr-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-lzma.txt" lzma-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-miniz.txt" miniz-LICENSE.txt
 lic "$PORT/src/native/third_party/libchdr/LICENSE-zstd.txt" zstd-LICENSE.txt
 lic "$HERE/licenses/GCC-RUNTIME-LIBRARY-EXCEPTION.txt" GCC-RUNTIME-LIBRARY-EXCEPTION.txt
+lic "$PORT/assets/fonts/OFL.txt" NotoSansJP-OFL.txt   # jpdisc
 
 # ---- privacy: no trace of the build machine's user (its account name or home folder) in anything packaged ----
 privacy_scan() {   # $1: the staged folder

@@ -63,14 +63,15 @@ using namespace b3gen_B3CameraAttribs_002F8BD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002F8BD0(b3host::ps2_ulong a0) { return b3host::gp<void>(CB3CameraAttribsCar::Prepare(a0)); }
 static const bool b3reg_0_002F8BD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(CB3CameraAttribsCar::Prepare(std::declval<b3host::ps2_ulong>()))>(&CB3CameraAttribsCar::Prepare)), 0x002F8BD0u);   // native2: callback address
+const void* b3direct_002F8BD0(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::hptr(CB3CameraAttribsCar::Prepare(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3CameraAttribs_002F8BD0::CB3CameraAttribsCar::RegisterVariables() -> decltype(RegisterVariables()) { return b3host::call_guest<decltype(RegisterVariables())>(0x002F8870u, b3host::ptr_arg(this)); }   // RegisterVariables__19CB3CameraAttribsCarFv
+inline auto b3gen_B3CameraAttribs_002F8BD0::CB3CameraAttribsCar::RegisterVariables() -> decltype(RegisterVariables()) { return b3host::guest_fn<decltype(RegisterVariables())(decltype(this)), 0x002F8870u>::call(this); }   // RegisterVariables__19CB3CameraAttribsCarFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CameraAttribs_002F8BD0[] = {
-    B3_NATIVE_ROW("Prepare__19CB3CameraAttribsCarFUl", 0x002F8BD0u, 128u, b3gen_002F8BD0, matched),
+    B3_NATIVE_ROW_D("Prepare__19CB3CameraAttribsCarFUl", 0x002F8BD0u, 128u, b3gen_002F8BD0, matched, b3direct_002F8BD0, "I:P"),
 };

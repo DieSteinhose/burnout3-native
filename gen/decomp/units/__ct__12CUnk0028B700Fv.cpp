@@ -23,3 +23,4 @@ using namespace b3gen___ct__12CUnk0028B700Fv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0028B700(b3host::gp<void> self) { ::new (static_cast<void*>(self.cast<b3gen___ct__12CUnk0028B700Fv::CUnk0028B700>().get())) b3gen___ct__12CUnk0028B700Fv::CUnk0028B700(); return self; }
+const void* b3direct_0028B700(const void* self_d) { b3host::hp self{self_d}; ::new (static_cast<void*>(self.cast<b3gen___ct__12CUnk0028B700Fv::CUnk0028B700>().get())) b3gen___ct__12CUnk0028B700Fv::CUnk0028B700(); return self; }

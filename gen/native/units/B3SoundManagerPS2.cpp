@@ -65,11 +65,13 @@ void CB3SoundManager::OpenRenderWare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00276990(b3host::gp<void> self) { self.cast<CB3SoundManager>()->OpenRenderWare(); }
+void b3direct_00276990(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundManager>()->OpenRenderWare(); }
 void b3gen_00276980(b3host::gp<void> self) { self.cast<CB3SoundManager>()->CloseRenderWare(); }
+void b3direct_00276980(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundManager>()->CloseRenderWare(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundManagerPS2[] = {
-    B3_NATIVE_ROW("OpenRenderWare__15CB3SoundManagerFv", 0x00276990u, 120u, b3gen_00276990, matched),
-    B3_NATIVE_ROW("CloseRenderWare__15CB3SoundManagerFv", 0x00276980u, 8u, b3gen_00276980, matched),
+    B3_NATIVE_ROW_D("OpenRenderWare__15CB3SoundManagerFv", 0x00276990u, 120u, b3gen_00276990, matched, b3direct_00276990, "G:V"),
+    B3_NATIVE_ROW_D("CloseRenderWare__15CB3SoundManagerFv", 0x00276980u, 8u, b3gen_00276980, matched, b3direct_00276980, "P:V"),
 };

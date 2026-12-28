@@ -212,16 +212,17 @@ using namespace b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0030BB70(b3host::gp<void> self) { return b3host::gp<void>(self.cast<b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::CB3MenuChoices>()->RequestOnlineGameMode()); }
+const void* b3direct_0030BB70(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::CB3MenuChoices>()->RequestOnlineGameMode()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::call_guest<decltype(GetTrackIndexFromID(p0))>(0x002518E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetTrackIndexFromID__12CB3TrackListFUl
-inline auto b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::call_guest<decltype(CreateTrackPathFromIndex(p0, p1, p2))>(0x00251A30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
-inline auto b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::UnkStruct_0030BB70_obj::vfunc_D4() -> decltype(vfunc_D4()) { return b3host::vcall_this<decltype(vfunc_D4())>(this, offsetof(b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::UnkStruct_0030BB70_obj, b3_vptr), 0xD4u); }   // T13 virtual, slot 0xD4
+inline auto b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::guest_fn<decltype(GetTrackIndexFromID(p0))(decltype(this), decltype(p0)), 0x002518E0u>::call(this, p0); }   // GetTrackIndexFromID__12CB3TrackListFUl
+inline auto b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::guest_fn<decltype(CreateTrackPathFromIndex(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00251A30u>::call(this, p0, p1, p2); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
+inline auto b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::UnkStruct_0030BB70_obj::vfunc_D4() -> decltype(vfunc_D4()) { return b3host::vcall_direct<decltype(vfunc_D4()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_RequestOnlineGameMode__14CB3MenuChoicesFv::UnkStruct_0030BB70_obj, b3_vptr), 0xD4u); }   // T13 virtual, slot 0xD4
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RequestOnlineGameMode__14CB3MenuChoicesFv[] = {
-    B3_NATIVE_ROW("RequestOnlineGameMode__14CB3MenuChoicesFv", 0x0030BB70u, 676u, b3gen_0030BB70, nonmatching),
+    B3_NATIVE_ROW_D("RequestOnlineGameMode__14CB3MenuChoicesFv", 0x0030BB70u, 676u, b3gen_0030BB70, nonmatching, b3direct_0030BB70, "G:P"),
 };

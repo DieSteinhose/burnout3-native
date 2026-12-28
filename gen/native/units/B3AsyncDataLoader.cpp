@@ -65,19 +65,21 @@ void CAsyncLoadManager::Init()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013D4D0(b3host::gp<void> self) { self.cast<CAsyncLoadManager>()->Init(); }
+void b3direct_0013D4D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CAsyncLoadManager>()->Init(); }
 void b3gen_0013D410(b3host::gp<void> self) { self.cast<CAsyncLoadManager>()->Shutdown(); }
+void b3direct_0013D410(const void* self_d) { b3host::hp self{self_d}; self.cast<CAsyncLoadManager>()->Shutdown(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_0013D410_1::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_0013D410_1, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_0013D410_1::vfunc_1C(int p0) -> decltype(vfunc_1C(p0)) { return b3host::vcall_this<decltype(vfunc_1C(p0))>(this, offsetof(UnkStruct_0013D410_1, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x1C
-inline auto UnkStruct_0013D410_1::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_this<decltype(vfunc_20())>(this, offsetof(UnkStruct_0013D410_1, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
-inline auto UnkStruct_0013D410_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(UnkStruct_0013D410_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto UnkStruct_0013D410_1::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_0013D410_1, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_0013D410_1::vfunc_1C(int p0) -> decltype(vfunc_1C(p0)) { return b3host::vcall_direct<decltype(vfunc_1C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(UnkStruct_0013D410_1, b3_vptr), 0x1Cu, p0); }   // T13 virtual, slot 0x1C
+inline auto UnkStruct_0013D410_1::vfunc_20() -> decltype(vfunc_20()) { return b3host::vcall_direct<decltype(vfunc_20()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_0013D410_1, b3_vptr), 0x20u); }   // T13 virtual, slot 0x20
+inline auto UnkStruct_0013D410_1::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_0013D410_1, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AsyncDataLoader[] = {
-    B3_NATIVE_ROW("Init__17CAsyncLoadManagerFv", 0x0013D4D0u, 84u, b3gen_0013D4D0, matched),
-    B3_NATIVE_ROW("Shutdown__17CAsyncLoadManagerFv", 0x0013D410u, 180u, b3gen_0013D410, matched),
+    B3_NATIVE_ROW_D("Init__17CAsyncLoadManagerFv", 0x0013D4D0u, 84u, b3gen_0013D4D0, matched, b3direct_0013D4D0, "P:V"),
+    B3_NATIVE_ROW_D("Shutdown__17CAsyncLoadManagerFv", 0x0013D410u, 180u, b3gen_0013D410, matched, b3direct_0013D410, "P:V"),
 };

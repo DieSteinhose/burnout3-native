@@ -56,9 +56,10 @@ using namespace b3gen_GtSoundRealVoice_003855F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003855F0(b3host::gp<void> self) { return self.cast<const b3gen_GtSoundRealVoice_003855F0::CGtSoundRealVoice>()->IsPlaying(); }
+std::uint64_t b3direct_003855F0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<const b3gen_GtSoundRealVoice_003855F0::CGtSoundRealVoice>()->IsPlaying())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundRealVoice_003855F0[] = {
-    B3_NATIVE_ROW("IsPlaying__17CGtSoundRealVoiceCFv", 0x003855F0u, 136u, b3gen_003855F0, matched),
+    B3_NATIVE_ROW_D("IsPlaying__17CGtSoundRealVoiceCFv", 0x003855F0u, 136u, b3gen_003855F0, matched, b3direct_003855F0, "P:I"),
 };

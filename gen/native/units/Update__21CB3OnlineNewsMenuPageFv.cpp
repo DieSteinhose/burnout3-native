@@ -296,14 +296,15 @@ using namespace b3gen_Update__21CB3OnlineNewsMenuPageFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003799E0(b3host::gp<void> a0) { Update__21CB3OnlineNewsMenuPageFv(a0.cast<UnkStruct_a169>()); }
 static const bool b3reg_0_003799E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a169 *) -> decltype(Update__21CB3OnlineNewsMenuPageFv(std::declval<UnkStruct_a169 *>()))>(&Update__21CB3OnlineNewsMenuPageFv)), 0x003799E0u);   // native2: callback address
+void b3direct_003799E0(const void* a0_d) { b3host::hp a0{a0_d}; Update__21CB3OnlineNewsMenuPageFv(a0.cast<UnkStruct_a169>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__21CB3OnlineNewsMenuPageFv::UnkStruct_D_vt::vfunc_C(void* p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_this<decltype(vfunc_C(p0))>(this, offsetof(b3gen_Update__21CB3OnlineNewsMenuPageFv::UnkStruct_D_vt, b3_vptr), 0xCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xC
+inline auto b3gen_Update__21CB3OnlineNewsMenuPageFv::UnkStruct_D_vt::vfunc_C(void* p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_direct<decltype(vfunc_C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_Update__21CB3OnlineNewsMenuPageFv::UnkStruct_D_vt, b3_vptr), 0xCu, p0); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__21CB3OnlineNewsMenuPageFv[] = {
-    B3_NATIVE_ROW("Update__21CB3OnlineNewsMenuPageFv", 0x003799E0u, 2000u, b3gen_003799E0, nonmatching),
+    B3_NATIVE_ROW_D("Update__21CB3OnlineNewsMenuPageFv", 0x003799E0u, 2000u, b3gen_003799E0, nonmatching, b3direct_003799E0, "G:V"),
 };

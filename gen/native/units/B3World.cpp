@@ -66,25 +66,30 @@ extern "C" void *__ct__Q29GtMathPs212CGtMatrix3x3Fv(void *self) { return self; }
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00199DC0() { UpdateSound__8CB3WorldFv(); }
 static const bool b3reg_0_00199DC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(UpdateSound__8CB3WorldFv())>(&UpdateSound__8CB3WorldFv)), 0x00199DC0u);   // native2: callback address
+void b3direct_00199DC0() { UpdateSound__8CB3WorldFv(); }
 int b3gen_00199D90(b3host::gp<void> a0, b3host::gp<void> a1) { return func_00199D90(a0.cast<UnkStruct_00199D90>(), a1.cast<UnkStruct_00199D90_a1>()); }
 static const bool b3reg_0_00199D90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00199D90 *, UnkStruct_00199D90_a1 *) -> decltype(func_00199D90(std::declval<UnkStruct_00199D90 *>(), std::declval<UnkStruct_00199D90_a1 *>()))>(&func_00199D90)), 0x00199D90u);   // native2: callback address
+std::uint64_t b3direct_00199D90(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00199D90(a0.cast<UnkStruct_00199D90>(), a1.cast<UnkStruct_00199D90_a1>()))); }
 b3host::gp<void> b3gen_0019B6B0(b3host::gp<void> self) { ::new (static_cast<void*>(self.cast<CB3TrailEmitterData>().get())) CB3TrailEmitterData(); return self; }
+const void* b3direct_0019B6B0(const void* self_d) { b3host::hp self{self_d}; ::new (static_cast<void*>(self.cast<CB3TrailEmitterData>().get())) CB3TrailEmitterData(); return self; }
 b3host::gp<void> b3gen_0019B6C0(b3host::gp<void> a0) { return b3host::gp<void>(__ct__Q29GtMathPs26CGtV3dFv(a0.cast<void>())); }
 static const bool b3reg_0_0019B6C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(__ct__Q29GtMathPs26CGtV3dFv(std::declval<void *>()))>(&__ct__Q29GtMathPs26CGtV3dFv)), 0x0019B6C0u);   // native2: callback address
+const void* b3direct_0019B6C0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(__ct__Q29GtMathPs26CGtV3dFv(a0.cast<void>())); }
 b3host::gp<void> b3gen_0019B6D0(b3host::gp<void> a0) { return b3host::gp<void>(__ct__Q29GtMathPs212CGtMatrix3x3Fv(a0.cast<void>())); }
 static const bool b3reg_0_0019B6D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(__ct__Q29GtMathPs212CGtMatrix3x3Fv(std::declval<void *>()))>(&__ct__Q29GtMathPs212CGtMatrix3x3Fv)), 0x0019B6D0u);   // native2: callback address
+const void* b3direct_0019B6D0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(__ct__Q29GtMathPs212CGtMatrix3x3Fv(a0.cast<void>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3SoundGameModeManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00289BF0u, b3host::ptr_arg(this)); }   // Update__23CB3SoundGameModeManagerFv
+inline auto CB3SoundGameModeManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00289BF0u>::call(this); }   // Update__23CB3SoundGameModeManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3World[] = {
-    B3_NATIVE_ROW("UpdateSound__8CB3WorldFv", 0x00199DC0u, 64u, b3gen_00199DC0, matched),
-    B3_NATIVE_ROW("func_00199D90", 0x00199D90u, 40u, b3gen_00199D90, matched),
-    B3_NATIVE_ROW("__ct__19CB3TrailEmitterDataFv", 0x0019B6B0u, 8u, b3gen_0019B6B0, matched),
-    B3_NATIVE_ROW("__ct__Q29GtMathPs26CGtV3dFv", 0x0019B6C0u, 8u, b3gen_0019B6C0, matched),
-    B3_NATIVE_ROW("__ct__Q29GtMathPs212CGtMatrix3x3Fv", 0x0019B6D0u, 8u, b3gen_0019B6D0, matched),
+    B3_NATIVE_ROW_D("UpdateSound__8CB3WorldFv", 0x00199DC0u, 64u, b3gen_00199DC0, matched, b3direct_00199DC0, ":V"),
+    B3_NATIVE_ROW_D("func_00199D90", 0x00199D90u, 40u, b3gen_00199D90, matched, b3direct_00199D90, "PP:I"),
+    B3_NATIVE_ROW_D("__ct__19CB3TrailEmitterDataFv", 0x0019B6B0u, 8u, b3gen_0019B6B0, matched, b3direct_0019B6B0, "P:P"),
+    B3_NATIVE_ROW_D("__ct__Q29GtMathPs26CGtV3dFv", 0x0019B6C0u, 8u, b3gen_0019B6C0, matched, b3direct_0019B6C0, "G:P"),
+    B3_NATIVE_ROW_D("__ct__Q29GtMathPs212CGtMatrix3x3Fv", 0x0019B6D0u, 8u, b3gen_0019B6D0, matched, b3direct_0019B6D0, "G:P"),
 };

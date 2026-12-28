@@ -54,15 +54,19 @@ void CGtSoundListener::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003849F0(b3host::gp<void> self) { self.cast<CGtSoundListener>()->Construct(); }
+void b3direct_003849F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundListener>()->Construct(); }
 void b3gen_00384970(b3host::gp<void> self) { self.cast<CGtSoundListener>()->Release(); }
+void b3direct_00384970(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundListener>()->Release(); }
 int b3gen_00384920(b3host::gp<void> self) { return self.cast<CGtSoundListener>()->GetRWAListener(); }
+std::uint64_t b3direct_00384920(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtSoundListener>()->GetRWAListener())); }
 void b3gen_00384930(b3host::gp<void> self) { self.cast<CGtSoundListener>()->Destruct(); }
+void b3direct_00384930(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundListener>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundListener[] = {
-    B3_NATIVE_ROW("Construct__16CGtSoundListenerFv", 0x003849F0u, 60u, b3gen_003849F0, matched),
-    B3_NATIVE_ROW("Release__16CGtSoundListenerFv", 0x00384970u, 8u, b3gen_00384970, matched),
-    B3_NATIVE_ROW("GetRWAListener__16CGtSoundListenerFv", 0x00384920u, 8u, b3gen_00384920, matched),
-    B3_NATIVE_ROW("Destruct__16CGtSoundListenerFv", 0x00384930u, 60u, b3gen_00384930, matched),
+    B3_NATIVE_ROW_D("Construct__16CGtSoundListenerFv", 0x003849F0u, 60u, b3gen_003849F0, matched, b3direct_003849F0, "P:V"),
+    B3_NATIVE_ROW_D("Release__16CGtSoundListenerFv", 0x00384970u, 8u, b3gen_00384970, matched, b3direct_00384970, "P:V"),
+    B3_NATIVE_ROW_D("GetRWAListener__16CGtSoundListenerFv", 0x00384920u, 8u, b3gen_00384920, matched, b3direct_00384920, "P:I"),
+    B3_NATIVE_ROW_D("Destruct__16CGtSoundListenerFv", 0x00384930u, 60u, b3gen_00384930, matched, b3direct_00384930, "P:V"),
 };

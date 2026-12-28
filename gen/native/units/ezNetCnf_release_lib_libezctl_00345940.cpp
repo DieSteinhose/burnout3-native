@@ -42,9 +42,10 @@ using namespace b3gen_ezNetCnf_release_lib_libezctl_00345940;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00345940() { return ezNetCtlUpInterface(); }
 static const bool b3reg_0_00345940 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(ezNetCtlUpInterface())>(&ezNetCtlUpInterface)), 0x00345940u);   // native2: callback address
+std::uint64_t b3direct_00345940() { return b3host::detail::image_of<int>(static_cast<int>(ezNetCtlUpInterface())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ezNetCnf_release_lib_libezctl_00345940[] = {
-    B3_NATIVE_ROW("ezNetCtlUpInterface", 0x00345940u, 132u, b3gen_00345940, matched),
+    B3_NATIVE_ROW_D("ezNetCtlUpInterface", 0x00345940u, 132u, b3gen_00345940, matched, b3direct_00345940, ":I"),
 };

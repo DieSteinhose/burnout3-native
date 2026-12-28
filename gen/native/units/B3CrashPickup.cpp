@@ -48,15 +48,18 @@ void CB3CrashPickup::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A17E0(b3host::gp<void> self) { self.cast<CB3CrashPickup>()->Construct(); }
+void b3direct_003A17E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashPickup>()->Construct(); }
 void b3gen_003A0FF0(b3host::gp<void> a0) { Release__14CB3CrashPickupFv(a0.cast<UnkStruct_003A0FF0>()); }
 static const bool b3reg_0_003A0FF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003A0FF0 *) -> decltype(Release__14CB3CrashPickupFv(std::declval<UnkStruct_003A0FF0 *>()))>(&Release__14CB3CrashPickupFv)), 0x003A0FF0u);   // native2: callback address
+void b3direct_003A0FF0(const void* a0_d) { b3host::hp a0{a0_d}; Release__14CB3CrashPickupFv(a0.cast<UnkStruct_003A0FF0>()); }
 void b3gen_003A0FE0(b3host::gp<void> a0) { func_003A0FE0(a0.cast<void>()); }
 static const bool b3reg_0_003A0FE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_003A0FE0(std::declval<void *>()))>(&func_003A0FE0)), 0x003A0FE0u);   // native2: callback address
+void b3direct_003A0FE0(const void* a0_d) { b3host::hp a0{a0_d}; func_003A0FE0(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashPickup[] = {
-    B3_NATIVE_ROW("Construct__14CB3CrashPickupFv", 0x003A17E0u, 24u, b3gen_003A17E0, matched),
-    B3_NATIVE_ROW("Release__14CB3CrashPickupFv", 0x003A0FF0u, 24u, b3gen_003A0FF0, matched),
-    B3_NATIVE_ROW("func_003A0FE0", 0x003A0FE0u, 8u, b3gen_003A0FE0, matched),
+    B3_NATIVE_ROW_D("Construct__14CB3CrashPickupFv", 0x003A17E0u, 24u, b3gen_003A17E0, matched, b3direct_003A17E0, "P:V"),
+    B3_NATIVE_ROW_D("Release__14CB3CrashPickupFv", 0x003A0FF0u, 24u, b3gen_003A0FF0, matched, b3direct_003A0FF0, "P:V"),
+    B3_NATIVE_ROW_D("func_003A0FE0", 0x003A0FE0u, 8u, b3gen_003A0FE0, matched, b3direct_003A0FE0, "P:V"),
 };

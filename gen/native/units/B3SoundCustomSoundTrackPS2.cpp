@@ -18,9 +18,10 @@ void CB3SoundCustomSoundtrack::Pause()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0042B4D0(b3host::gp<void> self) { self.cast<CB3SoundCustomSoundtrack>()->Pause(); }
+void b3direct_0042B4D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundCustomSoundtrack>()->Pause(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundCustomSoundTrackPS2[] = {
-    B3_NATIVE_ROW("Pause__24CB3SoundCustomSoundtrackFv", 0x0042B4D0u, 8u, b3gen_0042B4D0, matched),
+    B3_NATIVE_ROW_D("Pause__24CB3SoundCustomSoundtrackFv", 0x0042B4D0u, 8u, b3gen_0042B4D0, matched, b3direct_0042B4D0, "P:V"),
 };

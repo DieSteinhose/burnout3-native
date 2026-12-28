@@ -115,9 +115,10 @@ using namespace b3gen_IntersectSphereTriangle__14GtIntersectionFQ29GtMathPs29CGt
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00275D20(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { return GtIntersection::IntersectSphereTriangle(*a0.cast<::GtMathPs2::CGtSphere>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), a4.cast<CGtV3d>()); }
 static const bool b3reg_0_00275D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtSphere, CGtV3d, CGtV3d, CGtV3d, CGtV3d *) -> decltype(GtIntersection::IntersectSphereTriangle(std::declval<CGtSphere>(), std::declval<CGtV3d>(), std::declval<CGtV3d>(), std::declval<CGtV3d>(), std::declval<CGtV3d *>()))>(&GtIntersection::IntersectSphereTriangle)), 0x00275D20u);   // native2: callback address
+std::uint64_t b3direct_00275D20(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::detail::image_of<bool>(static_cast<bool>(GtIntersection::IntersectSphereTriangle(*a0.cast<::GtMathPs2::CGtSphere>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), a4.cast<CGtV3d>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectSphereTriangle__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtM_5a60be36[] = {
-    B3_NATIVE_ROW("IntersectSphereTriangle__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d", 0x00275D20u, 384u, b3gen_00275D20, nonmatching),
+    B3_NATIVE_ROW_D("IntersectSphereTriangle__14GtIntersectionFQ29GtMathPs29CGtSphereQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d", 0x00275D20u, 384u, b3gen_00275D20, nonmatching, b3direct_00275D20, "PPPPP:I"),
 };

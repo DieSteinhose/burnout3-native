@@ -120,6 +120,10 @@ void add_crash_pickup(const CrashScene& cs, const float pos[3], int type, const 
     if (type < 0 || type >= 9) return;
     b3gfx::DrawItem d = cs.pickup;
     d.texture = cs.pickup_tex[type];
+    // pickupglow (Ronnie's report, the decision: the $ / multiplier / heartbreaker pickups were hard to see at night,
+    // as the road boards were): a game marker, as the finish / check signs are (checkglow) -- at night drawn after the
+    // grade in its day colours; by day unchanged
+    d.night_glow = true;
     // local x = the camera right row, y = world up (kPickupUp), both x 1.4; column-major
     const float h = b3asset::kCrashPickupHalf;
     const float m[16] = {right[0] * h, right[1] * h, right[2] * h, 0, 0, h, 0, 0, 0, 0, 1, 0, pos[0], pos[1], pos[2], 1};

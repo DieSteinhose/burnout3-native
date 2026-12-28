@@ -43,14 +43,15 @@ using namespace b3gen_B3SoundDSPBlock_002FC070;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FC070(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3SoundDSPBlock_002FC070::CB3SoundDSPDataBlock>()->Process(a0.cast<short>(), a1.cast<short>()); }
+void b3direct_002FC070(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3SoundDSPBlock_002FC070::CB3SoundDSPDataBlock>()->Process(a0.cast<short>(), a1.cast<short>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundDSPBlock_002FC070::CB3SoundDSPDataBlock::ProcessB2Distortion(short* p0, short* p1) -> decltype(ProcessB2Distortion(p0, p1)) { return b3host::call_guest<decltype(ProcessB2Distortion(p0, p1))>(0x002FBE20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ProcessB2Distortion__20CB3SoundDSPDataBlockFPsPs
+inline auto b3gen_B3SoundDSPBlock_002FC070::CB3SoundDSPDataBlock::ProcessB2Distortion(short* p0, short* p1) -> decltype(ProcessB2Distortion(p0, p1)) { return b3host::guest_fn<decltype(ProcessB2Distortion(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002FBE20u>::call(this, p0, p1); }   // ProcessB2Distortion__20CB3SoundDSPDataBlockFPsPs
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDSPBlock_002FC070[] = {
-    B3_NATIVE_ROW("Process__20CB3SoundDSPDataBlockFPsPs", 0x002FC070u, 100u, b3gen_002FC070, matched),
+    B3_NATIVE_ROW_D("Process__20CB3SoundDSPDataBlockFPsPs", 0x002FC070u, 100u, b3gen_002FC070, matched, b3direct_002FC070, "PPP:V"),
 };

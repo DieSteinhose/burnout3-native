@@ -79,9 +79,10 @@ using namespace b3gen_GtScreenCentre_002210A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002210A0(b3host::gp<void> self, float a0, float a1) { self.cast<b3gen_GtScreenCentre_002210A0::CGtScreenCentre>()->MoveScreen(ps2f(a0), ps2f(a1)); }
+void b3direct_002210A0(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; self.cast<b3gen_GtScreenCentre_002210A0::CGtScreenCentre>()->MoveScreen(ps2f(a0), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtScreenCentre_002210A0[] = {
-    B3_NATIVE_ROW("MoveScreen__15CGtScreenCentreFff", 0x002210A0u, 848u, b3gen_002210A0, matched),
+    B3_NATIVE_ROW_D("MoveScreen__15CGtScreenCentreFff", 0x002210A0u, 848u, b3gen_002210A0, matched, b3direct_002210A0, "PFF:V"),
 };

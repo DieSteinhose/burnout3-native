@@ -252,9 +252,10 @@ using namespace b3gen_GtSphereTree_0035BD80;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035BD80(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<b3gen_GtSphereTree_0035BD80::CGtSphereTree>()->RecursiveFrustumTestResult(a0.cast<const CGtSphereTreeSphere>(), static_cast<EGtIntersectionResult>(a1)); }
+void b3direct_0035BD80(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_GtSphereTree_0035BD80::CGtSphereTree>()->RecursiveFrustumTestResult(a0.cast<const CGtSphereTreeSphere>(), static_cast<EGtIntersectionResult>(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSphereTree_0035BD80[] = {
-    B3_NATIVE_ROW("RecursiveFrustumTestResult__13CGtSphereTreeFPC19CGtSphereTreeSphere21EGtIntersectionResult", 0x0035BD80u, 1608u, b3gen_0035BD80, matched),
+    B3_NATIVE_ROW_D("RecursiveFrustumTestResult__13CGtSphereTreeFPC19CGtSphereTreeSphere21EGtIntersectionResult", 0x0035BD80u, 1608u, b3gen_0035BD80, matched, b3direct_0035BD80, "GGI:V"),
 };

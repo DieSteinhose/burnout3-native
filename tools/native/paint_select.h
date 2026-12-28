@@ -16,7 +16,7 @@
 //   So a change of it with the series (+0x258) and the row (+0x244) unchanged is the player's colour choice.
 // - The multiplayer car selects (G1 / G2 SELECT CAR) are the same page object, its player 0 or 1.
 //
-// The rule (owner, 2026-11-21): the game's colour choice on SELECT CAR is the paint the player wants: that player's CAR
+// The rule (2026-11-21): the game's colour choice on SELECT CAR is the paint the player wants: that player's CAR
 // PAINT goes back to Game (b3r_paint_game: PC SETTINGS > CAR > CAR PAINT / P2 CAR PAINT, saved), so the small preview
 // and the car always agree. A custom colour is used only when chosen in the panel (or in PC SETTINGS), and it stays
 // saved until the player changes the colour on SELECT CAR again. A car with one livery has no colour choice: Square

@@ -37,11 +37,13 @@ int CB3TrafficLight::Prepare(CB3TrafficLightPositionStruct* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00265C60(b3host::gp<void> self, float a0) { self.cast<CB3TrafficLight>()->UseNewTimingsData(ps2f(a0)); }
+void b3direct_00265C60(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3TrafficLight>()->UseNewTimingsData(ps2f(a0)); }
 int b3gen_00266260(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3TrafficLight>()->Prepare(a0.cast<CB3TrafficLightPositionStruct>()); }
+std::uint64_t b3direct_00266260(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3TrafficLight>()->Prepare(a0.cast<CB3TrafficLightPositionStruct>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficLight[] = {
-    B3_NATIVE_ROW("UseNewTimingsData__15CB3TrafficLightFf", 0x00265C60u, 28u, b3gen_00265C60, matched),
-    B3_NATIVE_ROW("Prepare__15CB3TrafficLightFP29CB3TrafficLightPositionStruct", 0x00266260u, 72u, b3gen_00266260, matched),
+    B3_NATIVE_ROW_D("UseNewTimingsData__15CB3TrafficLightFf", 0x00265C60u, 28u, b3gen_00265C60, matched, b3direct_00265C60, "PF:V"),
+    B3_NATIVE_ROW_D("Prepare__15CB3TrafficLightFP29CB3TrafficLightPositionStruct", 0x00266260u, 72u, b3gen_00266260, matched, b3direct_00266260, "PG:I"),
 };

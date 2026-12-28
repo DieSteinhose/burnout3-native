@@ -76,9 +76,10 @@ using namespace b3gen_B3TrailRenderPS2_002F3A60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F3A60(b3host::gp<void> self) { self.cast<b3gen_B3TrailRenderPS2_002F3A60::CB3TrailRenderer>()->Construct(); }
+void b3direct_002F3A60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TrailRenderPS2_002F3A60::CB3TrailRenderer>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrailRenderPS2_002F3A60[] = {
-    B3_NATIVE_ROW("Construct__16CB3TrailRendererFv", 0x002F3A60u, 248u, b3gen_002F3A60, matched),
+    B3_NATIVE_ROW_D("Construct__16CB3TrailRendererFv", 0x002F3A60u, 248u, b3gen_002F3A60, matched, b3direct_002F3A60, "G:V"),
 };

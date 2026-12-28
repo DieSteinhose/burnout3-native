@@ -145,9 +145,10 @@ using namespace b3gen_UpdateBodyPartDustTrail__17CB3EffectsManagerFP18CB3BodyPar
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00257E10(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_UpdateBodyPartDustTrail__17CB3EffectsManagerFP18CB3BodyPartPhysics::CB3EffectsManager>()->UpdateBodyPartDustTrail(a0.cast<CB3BodyPartPhysics>()); }
+void b3direct_00257E10(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_UpdateBodyPartDustTrail__17CB3EffectsManagerFP18CB3BodyPartPhysics::CB3EffectsManager>()->UpdateBodyPartDustTrail(a0.cast<CB3BodyPartPhysics>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateBodyPartDustTrail__17CB3EffectsManagerFP18CB3BodyPartPhysics[] = {
-    B3_NATIVE_ROW("UpdateBodyPartDustTrail__17CB3EffectsManagerFP18CB3BodyPartPhysics", 0x00257E10u, 444u, b3gen_00257E10, nonmatching),
+    B3_NATIVE_ROW_D("UpdateBodyPartDustTrail__17CB3EffectsManagerFP18CB3BodyPartPhysics", 0x00257E10u, 444u, b3gen_00257E10, nonmatching, b3direct_00257E10, "GG:V"),
 };

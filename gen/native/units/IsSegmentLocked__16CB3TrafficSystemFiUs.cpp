@@ -29,9 +29,10 @@ using namespace b3gen_IsSegmentLocked__16CB3TrafficSystemFiUs;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00163240(b3host::gp<void> self, int a0, unsigned short a1) { return self.cast<b3gen_IsSegmentLocked__16CB3TrafficSystemFiUs::CB3TrafficSystem>()->IsSegmentLocked(a0, a1); }
+std::uint64_t b3direct_00163240(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_IsSegmentLocked__16CB3TrafficSystemFiUs::CB3TrafficSystem>()->IsSegmentLocked(a0, a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IsSegmentLocked__16CB3TrafficSystemFiUs[] = {
-    B3_NATIVE_ROW("IsSegmentLocked__16CB3TrafficSystemFiUs", 0x00163240u, 128u, b3gen_00163240, matched),
+    B3_NATIVE_ROW_D("IsSegmentLocked__16CB3TrafficSystemFiUs", 0x00163240u, 128u, b3gen_00163240, matched, b3direct_00163240, "GII:I"),
 };

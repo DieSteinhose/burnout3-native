@@ -69,23 +69,27 @@ extern "C" void ResetCarDamage__13CB3StageLogicFP10CB3RaceCar(void *n0_, UnkStru
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00395920(b3host::gp<void> self, int a0) { return self.cast<CB3StageLogic>()->AssignStartPositionIndex(a0); }
+std::uint64_t b3direct_00395920(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3StageLogic>()->AssignStartPositionIndex(a0))); }
 void b3gen_003959E0() { func_003959E0(); }
 static const bool b3reg_0_003959E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003959E0())>(&func_003959E0)), 0x003959E0u);   // native2: callback address
+void b3direct_003959E0() { func_003959E0(); }
 void b3gen_003959F0(int a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3) { func_003959F0(a0, a1, a2.cast<UnkStruct_003959F0_a2>(), a3.cast<UnkStruct_003959F0_a3>()); }
 static const bool b3reg_0_003959F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, UnkStruct_003959F0_a2 *, UnkStruct_003959F0_a3 *) -> decltype(func_003959F0(std::declval<int>(), std::declval<int>(), std::declval<UnkStruct_003959F0_a2 *>(), std::declval<UnkStruct_003959F0_a3 *>()))>(&func_003959F0)), 0x003959F0u);   // native2: callback address
+void b3direct_003959F0(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; func_003959F0(a0, a1, a2.cast<UnkStruct_003959F0_a2>(), a3.cast<UnkStruct_003959F0_a3>()); }
 void b3gen_00395A00(b3host::gp<void> a0, b3host::gp<void> a1) { ResetCarDamage__13CB3StageLogicFP10CB3RaceCar(a0.cast<void>(), a1.cast<UnkStruct_00395A00_a1>()); }
 static const bool b3reg_0_00395A00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_00395A00_a1 *) -> decltype(ResetCarDamage__13CB3StageLogicFP10CB3RaceCar(std::declval<void *>(), std::declval<UnkStruct_00395A00_a1 *>()))>(&ResetCarDamage__13CB3StageLogicFP10CB3RaceCar)), 0x00395A00u);   // native2: callback address
+void b3direct_00395A00(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; ResetCarDamage__13CB3StageLogicFP10CB3RaceCar(a0.cast<void>(), a1.cast<UnkStruct_00395A00_a1>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00150E20_3::vfunc_14(UnkStruct_00395A00_a1* p0, signed char p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(UnkStruct_00150E20_3, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto UnkStruct_00150E20_3::vfunc_14(UnkStruct_00395A00_a1* p0, signed char p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(UnkStruct_00150E20_3, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StageLogic[] = {
-    B3_NATIVE_ROW("AssignStartPositionIndex__13CB3StageLogicFi", 0x00395920u, 8u, b3gen_00395920, matched),
-    B3_NATIVE_ROW("func_003959E0", 0x003959E0u, 8u, b3gen_003959E0, matched),
-    B3_NATIVE_ROW("func_003959F0", 0x003959F0u, 12u, b3gen_003959F0, matched),
-    B3_NATIVE_ROW("ResetCarDamage__13CB3StageLogicFP10CB3RaceCar", 0x00395A00u, 56u, b3gen_00395A00, matched),
+    B3_NATIVE_ROW_D("AssignStartPositionIndex__13CB3StageLogicFi", 0x00395920u, 8u, b3gen_00395920, matched, b3direct_00395920, "PI:I"),
+    B3_NATIVE_ROW_D("func_003959E0", 0x003959E0u, 8u, b3gen_003959E0, matched, b3direct_003959E0, ":V"),
+    B3_NATIVE_ROW_D("func_003959F0", 0x003959F0u, 12u, b3gen_003959F0, matched, b3direct_003959F0, "IIPP:V"),
+    B3_NATIVE_ROW_D("ResetCarDamage__13CB3StageLogicFP10CB3RaceCar", 0x00395A00u, 56u, b3gen_00395A00, matched, b3direct_00395A00, "GP:V"),
 };

@@ -22,8 +22,9 @@ using namespace b3gen_func_001631E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001631E0(b3host::gp<void> a0) { func_001631E0(a0.cast<CB3TrafficParam>()); }
 static const bool b3reg_0_001631E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3TrafficParam *) -> decltype(func_001631E0(std::declval<CB3TrafficParam *>()))>(&func_001631E0)), 0x001631E0u);   // native2: callback address
+void b3direct_001631E0(const void* a0_d) { b3host::hp a0{a0_d}; func_001631E0(a0.cast<CB3TrafficParam>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3TrafficParam::ResetMemberVariables() -> decltype(ResetMemberVariables()) { return b3host::call_guest<decltype(ResetMemberVariables())>(0x00160E50u, b3host::ptr_arg(this)); }   // ResetMemberVariables__15CB3TrafficParamFv
+inline auto CB3TrafficParam::ResetMemberVariables() -> decltype(ResetMemberVariables()) { return b3host::guest_fn<decltype(ResetMemberVariables())(decltype(this)), 0x00160E50u>::call(this); }   // ResetMemberVariables__15CB3TrafficParamFv

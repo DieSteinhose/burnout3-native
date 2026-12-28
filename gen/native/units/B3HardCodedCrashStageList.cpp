@@ -158,24 +158,30 @@ loop0_test:
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003E9490(int a0, int a1) { return func_003E9490(a0, a1); }
 static const bool b3reg_0_003E9490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_003E9490(std::declval<int>(), std::declval<int>()))>(&func_003E9490)), 0x003E9490u);   // native2: callback address
+std::uint64_t b3direct_003E9490(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_003E9490(a0, a1))); }
 int b3gen_003E9540(b3host::ps2_ulong a0) { return CB3HardCodedCrashStageList::FindCrashStage(a0); }
 static const bool b3reg_0_003E9540 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(CB3HardCodedCrashStageList::FindCrashStage(std::declval<b3host::ps2_ulong>()))>(&CB3HardCodedCrashStageList::FindCrashStage)), 0x003E9540u);   // native2: callback address
+std::uint64_t b3direct_003E9540(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(CB3HardCodedCrashStageList::FindCrashStage(a0))); }
 b3host::ps2_ulong b3gen_003E8FC0(b3host::ps2_ulong a0) { return CB3HardCodedCrashStageList::GetCrashStageTrackID(a0); }
 static const bool b3reg_0_003E8FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(CB3HardCodedCrashStageList::GetCrashStageTrackID(std::declval<b3host::ps2_ulong>()))>(&CB3HardCodedCrashStageList::GetCrashStageTrackID)), 0x003E8FC0u);   // native2: callback address
+std::uint64_t b3direct_003E8FC0(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(CB3HardCodedCrashStageList::GetCrashStageTrackID(a0))); }
 bool b3gen_003E9240(int a0, int a1) { return IsCorrectRegion__26CB3HardCodedCrashStageListF14EB3TrackRegioni(a0, a1); }
 static const bool b3reg_0_003E9240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(IsCorrectRegion__26CB3HardCodedCrashStageListF14EB3TrackRegioni(std::declval<int>(), std::declval<int>()))>(&IsCorrectRegion__26CB3HardCodedCrashStageListF14EB3TrackRegioni)), 0x003E9240u);   // native2: callback address
+std::uint64_t b3direct_003E9240(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(IsCorrectRegion__26CB3HardCodedCrashStageListF14EB3TrackRegioni(a0, a1))); }
 int b3gen_003E94C0(b3host::ps2_ulong a0) { return FindCrashStageName__26CB3HardCodedCrashStageListFUl(a0); }
 static const bool b3reg_0_003E94C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(FindCrashStageName__26CB3HardCodedCrashStageListFUl(std::declval<b3host::ps2_ulong>()))>(&FindCrashStageName__26CB3HardCodedCrashStageListFUl)), 0x003E94C0u);   // native2: callback address
+std::uint64_t b3direct_003E94C0(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(FindCrashStageName__26CB3HardCodedCrashStageListFUl(a0))); }
 b3host::ps2_ulong b3gen_003E9520(int a0) { return CB3HardCodedCrashStageList::GetCrashStageGtID(a0); }
 static const bool b3reg_0_003E9520 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(CB3HardCodedCrashStageList::GetCrashStageGtID(std::declval<int>()))>(&CB3HardCodedCrashStageList::GetCrashStageGtID)), 0x003E9520u);   // native2: callback address
+std::uint64_t b3direct_003E9520(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(CB3HardCodedCrashStageList::GetCrashStageGtID(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HardCodedCrashStageList[] = {
-    B3_NATIVE_ROW("func_003E9490", 0x003E9490u, 48u, b3gen_003E9490, matched),
-    B3_NATIVE_ROW("FindCrashStage__26CB3HardCodedCrashStageListFUl", 0x003E9540u, 64u, b3gen_003E9540, matched),
-    B3_NATIVE_ROW("GetCrashStageTrackID__26CB3HardCodedCrashStageListFUl", 0x003E8FC0u, 112u, b3gen_003E8FC0, matched),
-    B3_NATIVE_ROW("IsCorrectRegion__26CB3HardCodedCrashStageListF14EB3TrackRegioni", 0x003E9240u, 144u, b3gen_003E9240, matched),
-    B3_NATIVE_ROW("FindCrashStageName__26CB3HardCodedCrashStageListFUl", 0x003E94C0u, 84u, b3gen_003E94C0, matched),
-    B3_NATIVE_ROW("GetCrashStageGtID__26CB3HardCodedCrashStageListFi", 0x003E9520u, 24u, b3gen_003E9520, matched),
+    B3_NATIVE_ROW_D("func_003E9490", 0x003E9490u, 48u, b3gen_003E9490, matched, b3direct_003E9490, "II:I"),
+    B3_NATIVE_ROW_D("FindCrashStage__26CB3HardCodedCrashStageListFUl", 0x003E9540u, 64u, b3gen_003E9540, matched, b3direct_003E9540, "I:I"),
+    B3_NATIVE_ROW_D("GetCrashStageTrackID__26CB3HardCodedCrashStageListFUl", 0x003E8FC0u, 112u, b3gen_003E8FC0, matched, b3direct_003E8FC0, "I:I"),
+    B3_NATIVE_ROW_D("IsCorrectRegion__26CB3HardCodedCrashStageListF14EB3TrackRegioni", 0x003E9240u, 144u, b3gen_003E9240, matched, b3direct_003E9240, "II:I"),
+    B3_NATIVE_ROW_D("FindCrashStageName__26CB3HardCodedCrashStageListFUl", 0x003E94C0u, 84u, b3gen_003E94C0, matched, b3direct_003E94C0, "I:I"),
+    B3_NATIVE_ROW_D("GetCrashStageGtID__26CB3HardCodedCrashStageListFi", 0x003E9520u, 24u, b3gen_003E9520, matched, b3direct_003E9520, "I:I"),
 };

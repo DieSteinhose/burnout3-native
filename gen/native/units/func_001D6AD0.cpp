@@ -59,9 +59,10 @@ using namespace b3gen_func_001D6AD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D6AD0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, float a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6, b3host::gp<void> a7, int a8) { func_001D6AD0(a0.cast<CGt2dObjectText>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), ps2f(a3), *a4.cast<::GtMathPs2::CGtV4d>(), a5.cast<const CGt2dFont>(), a6.cast<const unsigned short>(), *a7.cast<const CGtV2d>(), a8); }
 static const bool b3reg_0_001D6AD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGt2dObjectText *, const CGtV2d &, const CGtV2d &, ps2f, const CGtV4d, const CGt2dFont *, const unsigned short *, const CGtV2d &, int) -> decltype(func_001D6AD0(std::declval<CGt2dObjectText *>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<ps2f>(), std::declval<const CGtV4d>(), std::declval<const CGt2dFont *>(), std::declval<const unsigned short *>(), std::declval<const CGtV2d &>(), std::declval<int>()))>(&func_001D6AD0)), 0x001D6AD0u);   // native2: callback address
+void b3direct_001D6AD0(const void* a0_d, const void* a1_d, const void* a2_d, float a3, const void* a4_d, const void* a5_d, const void* a6_d, const void* a7_d, std::uint64_t a8_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; b3host::hp a7{a7_d}; const int a8 = b3host::detail::from_image<int>(a8_d); func_001D6AD0(a0.cast<CGt2dObjectText>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), ps2f(a3), *a4.cast<::GtMathPs2::CGtV4d>(), a5.cast<const CGt2dFont>(), a6.cast<const unsigned short>(), *a7.cast<const CGtV2d>(), a8); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001D6AD0[] = {
-    B3_NATIVE_ROW("func_001D6AD0", 0x001D6AD0u, 368u, b3gen_001D6AD0, matched),
+    B3_NATIVE_ROW_D("func_001D6AD0", 0x001D6AD0u, 368u, b3gen_001D6AD0, matched, b3direct_001D6AD0, "GGGFPGGPI:V"),
 };

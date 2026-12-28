@@ -42,6 +42,18 @@ struct GridQuad {
 };
 
 // Point in the quad's ground-plane outline (two triangles), and its height there (the four points' mean)
+// The stage profile a rival past the stage's table drives with (CB3AIDriver::GenerateProfile 0x144970 reads the table
+// D_0064D350 at the car's slot, its count *D_0064D360; past it, the AI's default profile: aggression 0, the catch-up
+// cap from the first frame). An extra rival drives the car of the rival 3 slots before it (MoreRivals::stage_setup:
+// AI car k takes AI car k - 3's car; AI car k is slot k + 1), so it takes that twin's profile; else the rivals' in
+// turn (6 -> 1, 7 -> 2). -1: the slot is in the table (the game's own), or the table has no rival entry.
+inline int extra_profile_slot(int slot, int count) {
+    if (slot < count || count < 2) return -1;
+    const int twin = slot - 3;
+    if (twin >= 1 && twin < count) return twin;
+    return 1 + (slot - count) % (count - 1);
+}
+
 inline bool grid_in_triangle(float px, float pz, const GridV3& a, const GridV3& b, const GridV3& c) {
     const float d1 = (px - b.x) * (a.z - b.z) - (a.x - b.x) * (pz - b.z);
     const float d2 = (px - c.x) * (b.z - c.z) - (b.x - c.x) * (pz - c.z);

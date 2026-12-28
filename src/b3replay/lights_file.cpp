@@ -32,7 +32,7 @@ std::string trim(const std::string& s) {
     return s.substr(a, b - a);
 }
 
-// n comma-separated numbers, each finite as a float and within [lo, hi] (Fable: a mod's file is not trusted: 1e300 is
+// n comma-separated numbers, each finite as a float and within [lo, hi] (review: a mod's file is not trusted: 1e300 is
 // finite as a double, inf as a float)
 bool floats(const std::string& v, float* out, int n, float lo = -kMaxCoord, float hi = kMaxCoord) {
     const char* p = v.c_str();
@@ -105,7 +105,7 @@ bool parse_lights(const std::string& text, LightsFile& out) {
     out = LightsFile{};
     int per_kind[5] = {0, 0, 0, 0, 0}, textures = 0, errors = 0, cell_lines = 0, generated = 0, farglows = 0;
     bool capped[7] = {false, false, false, false, false, false, false};
-    // (Fable's review: a file's parsed size bounded as a whole -- its lines, its rectangles, the lines kept as written)
+    // (review: a file's parsed size bounded as a whole -- its lines, its rectangles, the lines kept as written)
     bool full_lines = false, full_rects = false, full_kept = false, full_global = false;
     std::size_t rect_entries = 0;
     const auto keep = [&](const std::string& s) {
@@ -358,7 +358,7 @@ bool parse_lights(const std::string& text, LightsFile& out) {
                 else ok = false;
             }
             if (!ok) { bad("generated takes off, or lamps / floods / halos (a list) then off"); continue; }
-            if (++generated > kMaxGlobalLines) {   // (Fable's review: a few a file; more change nothing)
+            if (++generated > kMaxGlobalLines) {   // (review: a few a file; more change nothing)
                 if (!full_global) out.errors.push_back("line " + std::to_string(n) + ": more than " + std::to_string(kMaxGlobalLines) + " generated / farglow lines: the rest left out");
                 full_global = true;
                 keep(raw);
@@ -418,7 +418,7 @@ bool parse_lights(const std::string& text, LightsFile& out) {
                 }
                 if (!ok) break;
                 text.pop_back();
-                l.label = text.substr(0, kMaxLabel);   // (Fable: cut at 64 characters)
+                l.label = text.substr(0, kMaxLabel);   // (review: cut at 64 characters)
                 continue;
             }
             if (tok[0] == '@') {
@@ -557,7 +557,7 @@ std::string write_lights(const LightsFile& f) {
             if (l.has & LightLine::kWinLevel) s += " level=" + f1(l.win_level, "%.3f");
             if (l.has & LightLine::kWinSeed) s += " seed=" + std::to_string(l.win_seed);
             if (l.has & LightLine::kWinGrid) s += " grid=" + std::to_string(l.win_grid[0]) + "," + std::to_string(l.win_grid[1]);
-            // (an emptied list written as none: read back, it clears a lower layer's -- Fable's review)
+            // (an emptied list written as none: read back, it clears a lower layer's -- review)
             if (l.has & LightLine::kWinRects) s += " rects=" + (l.win_rects.empty() ? std::string("none") : rects_text(l.win_rects, l.win_rect_shapes));
             if (l.has & LightLine::kWinSigns) s += " signs=" + (l.win_signs.empty() ? std::string("none") : rects_text(l.win_signs, l.win_sign_shapes));
             if (l.has & LightLine::kNotWindows) s += " nowin=" + (l.not_windows.empty() ? std::string("none") : rects_text(l.not_windows, {}));
@@ -707,6 +707,7 @@ std::string merge_key(const LightLine& l, bool& has_place, float p[3]) {
         return "cells " + (sz == std::string::npos ? t : t.substr(0, sz)) + " " + l.only;
     }
     case LightLine::kFarGlow: return "farglow " + l.only;
+    case LightLine::kGenerated: break;   // (its line as written, below)
     }
     return line_text(l);
 }

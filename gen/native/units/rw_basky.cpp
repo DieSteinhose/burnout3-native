@@ -1062,30 +1062,38 @@ using namespace b3gen_rw_basky;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001FC638() { return SkyOpen(); }
 static const bool b3reg_0_001FC638 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SkyOpen())>(&SkyOpen)), 0x001FC638u);   // native2: callback address
+std::uint64_t b3direct_001FC638() { return b3host::detail::image_of<int>(static_cast<int>(SkyOpen())); }
 int b3gen_001FD138() { return skyCustomModeIsOk(); }
 static const bool b3reg_0_001FD138 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(skyCustomModeIsOk())>(&skyCustomModeIsOk)), 0x001FD138u);   // native2: callback address
+std::uint64_t b3direct_001FD138() { return b3host::detail::image_of<int>(static_cast<int>(skyCustomModeIsOk())); }
 void b3gen_001FC4C0() { setInitialRenderState(); }
 static const bool b3reg_0_001FC4C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(setInitialRenderState())>(&setInitialRenderState)), 0x001FC4C0u);   // native2: callback address
+void b3direct_001FC4C0() { setInitialRenderState(); }
 int b3gen_001FD490() { return SkyStart(); }
 static const bool b3reg_0_001FD490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SkyStart())>(&SkyStart)), 0x001FD490u);   // native2: callback address
+std::uint64_t b3direct_001FD490() { return b3host::detail::image_of<int>(static_cast<int>(SkyStart())); }
 b3host::gp<void> b3gen_001FF360() { return b3host::gp<void>(_rwDeviceGetHandle()); }
 static const bool b3reg_0_001FF360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwDeviceGetHandle())>(&_rwDeviceGetHandle)), 0x001FF360u);   // native2: callback address
+const void* b3direct_001FF360() { return b3host::hptr(_rwDeviceGetHandle()); }
 int b3gen_001FF370() { return _rpSkyDestroyFrameBufferRasters(); }
 static const bool b3reg_0_001FF370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rpSkyDestroyFrameBufferRasters())>(&_rpSkyDestroyFrameBufferRasters)), 0x001FF370u);   // native2: callback address
+std::uint64_t b3direct_001FF370() { return b3host::detail::image_of<int>(static_cast<int>(_rpSkyDestroyFrameBufferRasters())); }
 int b3gen_001FC928() { return SkyFinalizeStart(); }
 static const bool b3reg_0_001FC928 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SkyFinalizeStart())>(&SkyFinalizeStart)), 0x001FC928u);   // native2: callback address
+std::uint64_t b3direct_001FC928() { return b3host::detail::image_of<int>(static_cast<int>(SkyFinalizeStart())); }
 int b3gen_001FE1A0(int a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3) { return SkySystem(a0, a1.cast<void>(), a2.cast<void>(), a3); }
 static const bool b3reg_0_001FE1A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, void *, void *, int) -> decltype(SkySystem(std::declval<int>(), std::declval<void *>(), std::declval<void *>(), std::declval<int>()))>(&SkySystem)), 0x001FE1A0u);   // native2: callback address
+std::uint64_t b3direct_001FE1A0(std::uint64_t a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(SkySystem(a0, a1.cast<void>(), a2.cast<void>(), a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_basky[] = {
-    B3_NATIVE_ROW("SkyOpen", 0x001FC638u, 752u, b3gen_001FC638, rw),
-    B3_NATIVE_ROW("skyCustomModeIsOk", 0x001FD138u, 852u, b3gen_001FD138, rw),
-    B3_NATIVE_ROW("setInitialRenderState", 0x001FC4C0u, 376u, b3gen_001FC4C0, rw),
-    B3_NATIVE_ROW("SkyStart", 0x001FD490u, 3344u, b3gen_001FD490, rw),
-    B3_NATIVE_ROW("_rwDeviceGetHandle", 0x001FF360u, 12u, b3gen_001FF360, rw),
-    B3_NATIVE_ROW("_rpSkyDestroyFrameBufferRasters", 0x001FF370u, 88u, b3gen_001FF370, rw),
-    B3_NATIVE_ROW("SkyFinalizeStart", 0x001FC928u, 236u, b3gen_001FC928, rw),
-    B3_NATIVE_ROW("SkySystem", 0x001FE1A0u, 928u, b3gen_001FE1A0, rw),
+    B3_NATIVE_ROW_D("SkyOpen", 0x001FC638u, 752u, b3gen_001FC638, rw, b3direct_001FC638, ":I"),
+    B3_NATIVE_ROW_D("skyCustomModeIsOk", 0x001FD138u, 852u, b3gen_001FD138, rw, b3direct_001FD138, ":I"),
+    B3_NATIVE_ROW_D("setInitialRenderState", 0x001FC4C0u, 376u, b3gen_001FC4C0, rw, b3direct_001FC4C0, ":V"),
+    B3_NATIVE_ROW_D("SkyStart", 0x001FD490u, 3344u, b3gen_001FD490, rw, b3direct_001FD490, ":I"),
+    B3_NATIVE_ROW_D("_rwDeviceGetHandle", 0x001FF360u, 12u, b3gen_001FF360, rw, b3direct_001FF360, ":P"),
+    B3_NATIVE_ROW_D("_rpSkyDestroyFrameBufferRasters", 0x001FF370u, 88u, b3gen_001FF370, rw, b3direct_001FF370, ":I"),
+    B3_NATIVE_ROW_D("SkyFinalizeStart", 0x001FC928u, 236u, b3gen_001FC928, rw, b3direct_001FC928, ":I"),
+    B3_NATIVE_ROW_D("SkySystem", 0x001FE1A0u, 928u, b3gen_001FE1A0, rw, b3direct_001FE1A0, "IGGI:I"),
 };

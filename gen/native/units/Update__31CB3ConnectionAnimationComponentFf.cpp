@@ -142,9 +142,10 @@ using namespace b3gen_Update__31CB3ConnectionAnimationComponentFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003525A0(b3host::gp<void> self, float a0) { self.cast<b3gen_Update__31CB3ConnectionAnimationComponentFf::CB3ConnectionAnimationComponent>()->Update(ps2f(a0)); }
+void b3direct_003525A0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_Update__31CB3ConnectionAnimationComponentFf::CB3ConnectionAnimationComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__31CB3ConnectionAnimationComponentFf[] = {
-    B3_NATIVE_ROW("Update__31CB3ConnectionAnimationComponentFf", 0x003525A0u, 996u, b3gen_003525A0, nonmatching),
+    B3_NATIVE_ROW_D("Update__31CB3ConnectionAnimationComponentFf", 0x003525A0u, 996u, b3gen_003525A0, nonmatching, b3direct_003525A0, "GF:V"),
 };

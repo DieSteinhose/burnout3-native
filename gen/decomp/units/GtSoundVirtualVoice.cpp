@@ -34,4 +34,6 @@ void CGtSoundVirtualVoice::ForgetMe(ps2f p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003872D0(b3host::gp<void> self) { self.cast<CGtSoundVirtualVoice>()->IgnoreGlobalPitch(); }
+void b3direct_003872D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundVirtualVoice>()->IgnoreGlobalPitch(); }
 void b3gen_003872E0(b3host::gp<void> self, float a0) { self.cast<CGtSoundVirtualVoice>()->ForgetMe(ps2f(a0)); }
+void b3direct_003872E0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CGtSoundVirtualVoice>()->ForgetMe(ps2f(a0)); }

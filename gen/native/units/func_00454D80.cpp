@@ -107,9 +107,9 @@ int func_00454D80(UnkStruct_00454D80 *self, bool p1, int p2, b3host::ps2_ulong p
         self->field_10[0].field_4 = 0;
     }
     for (i = 0; i < 100; i++, n++) {
-        unsigned short *name = func_00271A00(D_0051BA44, func_003E9490(i, 0));
-        unsigned short *s = AllocUTF16String__19CB3MenuStringBufferFi(D_01E90438, Length__10CGtUnicodeFPCUs(name) + 6);
-        Append__10CGtUnicodeFPUsPCUs(Append__10CGtUnicodeFPUsPCUs(PrintInt__10CGtUnicodeFPUsii(s, i + 1, 0, 0), D_004D3410), name);
+        unsigned short *name = b3host::Seq{func_003E9490(i, 0), D_0051BA44}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+        unsigned short *s = b3host::Seq{Length__10CGtUnicodeFPCUs(name) + 6, D_01E90438}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return AllocUTF16String__19CB3MenuStringBufferFi(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+        Append__10CGtUnicodeFPUsPCUs(b3host::Seq{D_004D3410, PrintInt__10CGtUnicodeFPUsii(s, i + 1, 0, 0)}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return Append__10CGtUnicodeFPUsPCUs(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }), name);
         self->field_338[n] = s;
         int r = func_0013AD70(b3host::pcast<void>((s7)), i, 0);
         self->field_10[n].field_0 = self->field_338[n];
@@ -130,7 +130,7 @@ int func_00454D80(UnkStruct_00454D80 *self, bool p1, int p2, b3host::ps2_ulong p
         }
     } else {
         unsigned short *fmt = func_00271A00(D_0051BA44, 0xB39);
-        unsigned short *s = AllocUTF16String__19CB3MenuStringBufferFi(D_01E90438, Length__10CGtUnicodeFPCUs(fmt) + 4);
+        unsigned short *s = b3host::Seq{Length__10CGtUnicodeFPCUs(fmt) + 4, D_01E90438}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return AllocUTF16String__19CB3MenuStringBufferFi(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
         int v = p2 + 1;
         func_001A3AA0(s, fmt, &v);
         Prepare__19CB3HeadingComponentFPCUsQ219CB3HeadingComponent12EHeadingType(D_01E89518, s, 14);
@@ -150,9 +150,10 @@ using namespace b3gen_func_00454D80;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00454D80(b3host::gp<void> a0, bool a1, int a2, b3host::ps2_ulong a3) { return func_00454D80(a0.cast<UnkStruct_00454D80>(), a1, a2, a3); }
 static const bool b3reg_0_00454D80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00454D80 *, bool, int, b3host::ps2_ulong) -> decltype(func_00454D80(std::declval<UnkStruct_00454D80 *>(), std::declval<bool>(), std::declval<int>(), std::declval<b3host::ps2_ulong>()))>(&func_00454D80)), 0x00454D80u);   // native2: callback address
+std::uint64_t b3direct_00454D80(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const b3host::ps2_ulong a3 = b3host::detail::from_image<b3host::ps2_ulong>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(func_00454D80(a0.cast<UnkStruct_00454D80>(), a1, a2, a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00454D80[] = {
-    B3_NATIVE_ROW("func_00454D80", 0x00454D80u, 712u, b3gen_00454D80, nonmatching),
+    B3_NATIVE_ROW_D("func_00454D80", 0x00454D80u, 712u, b3gen_00454D80, nonmatching, b3direct_00454D80, "GIII:I"),
 };

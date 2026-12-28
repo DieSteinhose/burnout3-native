@@ -116,8 +116,9 @@ using namespace b3gen_B3PlayerCar_00150640;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00150640(b3host::gp<void> self) { self.cast<b3gen_B3PlayerCar_00150640::CB3PlayerCar>()->StopCrashing(); }
+void b3direct_00150640(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PlayerCar_00150640::CB3PlayerCar>()->StopCrashing(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PlayerCar_00150640::UnkStruct_0640_row::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_B3PlayerCar_00150640::UnkStruct_0640_row, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3PlayerCar_00150640::UnkStruct_0640_row::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3PlayerCar_00150640::UnkStruct_0640_row, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14

@@ -139,9 +139,10 @@ void CB3HelpBarComponent::Update(ps2f dt)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031B860(b3host::gp<void> self, float a0) { self.cast<CB3HelpBarComponent>()->Update(ps2f(a0)); }
+void b3direct_0031B860(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3HelpBarComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__19CB3HelpBarComponentFf[] = {
-    B3_NATIVE_ROW("Update__19CB3HelpBarComponentFf", 0x0031B860u, 1272u, b3gen_0031B860, nonmatching),
+    B3_NATIVE_ROW_D("Update__19CB3HelpBarComponentFf", 0x0031B860u, 1272u, b3gen_0031B860, nonmatching, b3direct_0031B860, "PF:V"),
 };

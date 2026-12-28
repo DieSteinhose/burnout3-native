@@ -48,3 +48,4 @@ using namespace b3gen_func_003EA2D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003EA2D0(b3host::ps2_ulong a0, int a1) { return FindLocalStageIndex__25CB3HardCodedRaceStageListFUli(a0, a1); }
 static const bool b3reg_0_003EA2D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong, int) -> decltype(FindLocalStageIndex__25CB3HardCodedRaceStageListFUli(std::declval<b3host::ps2_ulong>(), std::declval<int>()))>(&FindLocalStageIndex__25CB3HardCodedRaceStageListFUli)), 0x003EA2D0u);   // native2: callback address
+std::uint64_t b3direct_003EA2D0(std::uint64_t a0_d, std::uint64_t a1_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(FindLocalStageIndex__25CB3HardCodedRaceStageListFUli(a0, a1))); }

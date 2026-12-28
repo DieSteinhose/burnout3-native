@@ -63,9 +63,10 @@ void CB3PromptsComponent::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031E1A0(b3host::gp<void> self) { self.cast<CB3PromptsComponent>()->Release(); }
+void b3direct_0031E1A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PromptsComponent>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PromptsComponent_0031E1A0[] = {
-    B3_NATIVE_ROW("Release__19CB3PromptsComponentFv", 0x0031E1A0u, 340u, b3gen_0031E1A0, matched),
+    B3_NATIVE_ROW_D("Release__19CB3PromptsComponentFv", 0x0031E1A0u, 340u, b3gen_0031E1A0, matched, b3direct_0031E1A0, "G:V"),
 };

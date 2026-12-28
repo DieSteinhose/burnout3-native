@@ -117,3 +117,4 @@ using namespace b3gen_GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CG
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00149EC0(b3host::gp<void> self, b3host::gp<void> a0) { return static_cast<float>(self.cast<const b3gen_GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d::CB3AITargetSpline>()->GetDesiredDirection(a0.cast<GtMathPs2::CGtV3d>())); }
+float b3direct_00149EC0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return static_cast<float>(self.cast<const b3gen_GetDesiredDirection__17CB3AITargetSplineCFPQ29GtMathPs26CGtV3d::CB3AITargetSpline>()->GetDesiredDirection(a0.cast<GtMathPs2::CGtV3d>())); }

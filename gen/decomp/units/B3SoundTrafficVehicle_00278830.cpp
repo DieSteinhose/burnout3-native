@@ -75,8 +75,9 @@ using namespace b3gen_B3SoundTrafficVehicle_00278830;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00278830(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, float a2) { self.cast<b3gen_B3SoundTrafficVehicle_00278830::CB3SoundTrafficVehicle>()->UpdateDoppler(a0.cast<ps2f>(), a1.cast<ps2f>(), ps2f(a2)); }
+void b3direct_00278830(const void* self_d, const void* a0_d, const void* a1_d, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3SoundTrafficVehicle_00278830::CB3SoundTrafficVehicle>()->UpdateDoppler(a0.cast<ps2f>(), a1.cast<ps2f>(), ps2f(a2)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTrafficVehicle_00278830::CB3SoundDoppler::Update(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2, b3host::ps2f p3, b3host::ps2f* p4, b3host::ps2f* p5) -> decltype(Update(p0, p1, p2, p3, p4, p5)) { return b3host::call_guest<decltype(Update(p0, p1, p2, p3, p4, p5))>(0x002F4EA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5)); }   // Update__15CB3SoundDopplerFffffPfPf
+inline auto b3gen_B3SoundTrafficVehicle_00278830::CB3SoundDoppler::Update(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2, b3host::ps2f p3, b3host::ps2f* p4, b3host::ps2f* p5) -> decltype(Update(p0, p1, p2, p3, p4, p5)) { return b3host::guest_fn<decltype(Update(p0, p1, p2, p3, p4, p5))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5)), 0x002F4EA0u>::call(this, p0, p1, p2, p3, p4, p5); }   // Update__15CB3SoundDopplerFffffPfPf

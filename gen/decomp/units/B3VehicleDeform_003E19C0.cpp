@@ -210,3 +210,4 @@ using namespace b3gen_B3VehicleDeform_003E19C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E19C0(b3host::gp<void> self, float a0, float a1) { self.cast<b3gen_B3VehicleDeform_003E19C0::CB3VehicleDeform>()->UpdateFlyingBitsBones(ps2f(a0), ps2f(a1)); }
+void b3direct_003E19C0(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; self.cast<b3gen_B3VehicleDeform_003E19C0::CB3VehicleDeform>()->UpdateFlyingBitsBones(ps2f(a0), ps2f(a1)); }

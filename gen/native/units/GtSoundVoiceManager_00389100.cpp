@@ -181,9 +181,10 @@ using namespace b3gen_GtSoundVoiceManager_00389100;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00389100(b3host::gp<void> self, float a0, float a1, float a2, float a3) { self.cast<b3gen_GtSoundVoiceManager_00389100::CGtSoundVoiceManager>()->Update(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3)); }
+void b3direct_00389100(const void* self_d, float a0, float a1, float a2, float a3) { b3host::hp self{self_d}; self.cast<b3gen_GtSoundVoiceManager_00389100::CGtSoundVoiceManager>()->Update(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundVoiceManager_00389100[] = {
-    B3_NATIVE_ROW("Update__20CGtSoundVoiceManagerFffff", 0x00389100u, 640u, b3gen_00389100, matched),
+    B3_NATIVE_ROW_D("Update__20CGtSoundVoiceManagerFffff", 0x00389100u, 640u, b3gen_00389100, matched, b3direct_00389100, "GFFFF:V"),
 };

@@ -57,5 +57,7 @@ using namespace b3gen_GtHiResSystemTimerPS2;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003753B0(int a0, int a1) { return Prepare__19CGtHiResSystemTimerFbi(a0, a1); }
 static const bool b3reg_0_003753B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(Prepare__19CGtHiResSystemTimerFbi(std::declval<int>(), std::declval<int>()))>(&Prepare__19CGtHiResSystemTimerFbi)), 0x003753B0u);   // native2: callback address
+std::uint64_t b3direct_003753B0(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(Prepare__19CGtHiResSystemTimerFbi(a0, a1))); }
 void b3gen_003753D0() { Construct__19CGtHiResSystemTimerFv(); }
 static const bool b3reg_0_003753D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Construct__19CGtHiResSystemTimerFv())>(&Construct__19CGtHiResSystemTimerFv)), 0x003753D0u);   // native2: callback address
+void b3direct_003753D0() { Construct__19CGtHiResSystemTimerFv(); }

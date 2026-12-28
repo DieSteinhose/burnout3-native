@@ -39,13 +39,16 @@ void CGtCamera::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021B4D0(b3host::gp<void> self) { self.cast<CGtCamera>()->Construct(); }
+void b3direct_0021B4D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtCamera>()->Construct(); }
 void b3gen_0021B4C0(b3host::gp<void> self) { self.cast<CGtCamera>()->Destruct(); }
+void b3direct_0021B4C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtCamera>()->Destruct(); }
 void b3gen_0021B000(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<CGtCamera>()->SetBehaviours(a0.cast<CGtCameraBehaviourDef>(), a1); }
+void b3direct_0021B000(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<CGtCamera>()->SetBehaviours(a0.cast<CGtCameraBehaviourDef>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtCamera[] = {
-    B3_NATIVE_ROW("Construct__9CGtCameraFv", 0x0021B4D0u, 16u, b3gen_0021B4D0, matched),
-    B3_NATIVE_ROW("Destruct__9CGtCameraFv", 0x0021B4C0u, 8u, b3gen_0021B4C0, matched),
-    B3_NATIVE_ROW("SetBehaviours__9CGtCameraFP21CGtCameraBehaviourDefi", 0x0021B000u, 12u, b3gen_0021B000, matched),
+    B3_NATIVE_ROW_D("Construct__9CGtCameraFv", 0x0021B4D0u, 16u, b3gen_0021B4D0, matched, b3direct_0021B4D0, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__9CGtCameraFv", 0x0021B4C0u, 8u, b3gen_0021B4C0, matched, b3direct_0021B4C0, "P:V"),
+    B3_NATIVE_ROW_D("SetBehaviours__9CGtCameraFP21CGtCameraBehaviourDefi", 0x0021B000u, 12u, b3gen_0021B000, matched, b3direct_0021B000, "PGI:V"),
 };

@@ -100,3 +100,4 @@ using namespace b3gen_B3OfflineRoadRageLogic_0038C3F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0038C3F0(b3host::gp<void> a0) { OnWorldPrepared__23CB3OfflineRoadRageLogicFv(a0.cast<UnkStruct_0038C3F0>()); }
 static const bool b3reg_0_0038C3F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0038C3F0 *) -> decltype(OnWorldPrepared__23CB3OfflineRoadRageLogicFv(std::declval<UnkStruct_0038C3F0 *>()))>(&OnWorldPrepared__23CB3OfflineRoadRageLogicFv)), 0x0038C3F0u);   // native2: callback address
+void b3direct_0038C3F0(const void* a0_d) { b3host::hp a0{a0_d}; OnWorldPrepared__23CB3OfflineRoadRageLogicFv(a0.cast<UnkStruct_0038C3F0>()); }

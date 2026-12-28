@@ -109,9 +109,10 @@ using namespace b3gen_B3AILane_00148140;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00148140(b3host::gp<void> self, unsigned short a0, unsigned short a1) { return static_cast<float>(self.cast<const b3gen_B3AILane_00148140::CB3AILane>()->GetTotalWidth(a0, a1)); }
+float b3direct_00148140(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return static_cast<float>(self.cast<const b3gen_B3AILane_00148140::CB3AILane>()->GetTotalWidth(a0, a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AILane_00148140[] = {
-    B3_NATIVE_ROW("GetTotalWidth__9CB3AILaneCFUsUs", 0x00148140u, 756u, b3gen_00148140, matched),
+    B3_NATIVE_ROW_D("GetTotalWidth__9CB3AILaneCFUsUs", 0x00148140u, 756u, b3gen_00148140, matched, b3direct_00148140, "PII:F"),
 };

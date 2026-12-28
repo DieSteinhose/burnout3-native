@@ -63,9 +63,10 @@ using namespace b3gen_B3VehicleRendererRuntimePS2_00220270;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00220270(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3VehicleRendererRuntimePS2_00220270::CB3VehicleRenderer>()->FrustumTestUndamagedVehicle(a0.cast<CB3VehicleEssentialParams>()); }
+void b3direct_00220270(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3VehicleRendererRuntimePS2_00220270::CB3VehicleRenderer>()->FrustumTestUndamagedVehicle(a0.cast<CB3VehicleEssentialParams>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehicleRendererRuntimePS2_00220270[] = {
-    B3_NATIVE_ROW("FrustumTestUndamagedVehicle__18CB3VehicleRendererFP25CB3VehicleEssentialParams", 0x00220270u, 88u, b3gen_00220270, matched),
+    B3_NATIVE_ROW_D("FrustumTestUndamagedVehicle__18CB3VehicleRendererFP25CB3VehicleEssentialParams", 0x00220270u, 88u, b3gen_00220270, matched, b3direct_00220270, "GP:V"),
 };

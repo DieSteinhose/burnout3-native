@@ -99,14 +99,15 @@ using namespace b3gen_Update__19CB3BehaviourClusterFP9CGtCameraf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00357B90(b3host::gp<void> self, b3host::gp<void> a0, float a1) { self.cast<b3gen_Update__19CB3BehaviourClusterFP9CGtCameraf::CB3BehaviourCluster>()->Update(a0.cast<CGtCamera>(), ps2f(a1)); }
+void b3direct_00357B90(const void* self_d, const void* a0_d, float a1) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Update__19CB3BehaviourClusterFP9CGtCameraf::CB3BehaviourCluster>()->Update(a0.cast<CGtCamera>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__19CB3BehaviourClusterFP9CGtCameraf::CB3ClusterRig::UpdateFocus(b3host::ps2f p0) -> decltype(UpdateFocus(p0)) { return b3host::call_guest<decltype(UpdateFocus(p0))>(0x00358850u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateFocus__13CB3ClusterRigFf
+inline auto b3gen_Update__19CB3BehaviourClusterFP9CGtCameraf::CB3ClusterRig::UpdateFocus(b3host::ps2f p0) -> decltype(UpdateFocus(p0)) { return b3host::guest_fn<decltype(UpdateFocus(p0))(decltype(this), decltype(p0)), 0x00358850u>::call(this, p0); }   // UpdateFocus__13CB3ClusterRigFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__19CB3BehaviourClusterFP9CGtCameraf[] = {
-    B3_NATIVE_ROW("Update__19CB3BehaviourClusterFP9CGtCameraf", 0x00357B90u, 1312u, b3gen_00357B90, nonmatching),
+    B3_NATIVE_ROW_D("Update__19CB3BehaviourClusterFP9CGtCameraf", 0x00357B90u, 1312u, b3gen_00357B90, nonmatching, b3direct_00357B90, "GPF:V"),
 };

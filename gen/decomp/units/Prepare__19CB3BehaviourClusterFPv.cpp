@@ -132,3 +132,4 @@ using namespace b3gen_Prepare__19CB3BehaviourClusterFPv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003582A0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_Prepare__19CB3BehaviourClusterFPv::CB3BehaviourCluster>()->Prepare(a0.cast<void>()); }
+std::uint64_t b3direct_003582A0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Prepare__19CB3BehaviourClusterFPv::CB3BehaviourCluster>()->Prepare(a0.cast<void>()))); }

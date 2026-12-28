@@ -233,9 +233,10 @@ using namespace b3gen_Update__14CB3CrashPickupFf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A1010(b3host::gp<void> a0, float a1) { Update__14CB3CrashPickupFf(a0.cast<UnkStruct_003A1010_p>(), ps2f(a1)); }
 static const bool b3reg_0_003A1010 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003A1010_p *, ps2f) -> decltype(Update__14CB3CrashPickupFf(std::declval<UnkStruct_003A1010_p *>(), std::declval<ps2f>()))>(&Update__14CB3CrashPickupFf)), 0x003A1010u);   // native2: callback address
+void b3direct_003A1010(const void* a0_d, float a1) { b3host::hp a0{a0_d}; Update__14CB3CrashPickupFf(a0.cast<UnkStruct_003A1010_p>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__14CB3CrashPickupFf[] = {
-    B3_NATIVE_ROW("Update__14CB3CrashPickupFf", 0x003A1010u, 1936u, b3gen_003A1010, nonmatching),
+    B3_NATIVE_ROW_D("Update__14CB3CrashPickupFf", 0x003A1010u, 1936u, b3gen_003A1010, nonmatching, b3direct_003A1010, "PF:V"),
 };

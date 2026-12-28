@@ -88,15 +88,16 @@ using namespace b3gen_B3EffectsManager_00260DB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00260DB0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3EffectsManager_00260DB0::CB3EffectsManager>()->UpdateCrashingTrafficEffects(a0.cast<CB3VehiclePhysics>()); }
+void b3direct_00260DB0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3EffectsManager_00260DB0::CB3EffectsManager>()->UpdateCrashingTrafficEffects(a0.cast<CB3VehiclePhysics>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3EffectsManager_00260DB0::CB3EffectsManager::UpdateCrashingVehicleEffectsPoints(b3gen_B3EffectsManager_00260DB0::CB3VehiclePhysics* p0, b3gen_B3EffectsManager_00260DB0::CB3EffectsManager::CLighting const& p1) -> decltype(UpdateCrashingVehicleEffectsPoints(p0, p1)) { return b3host::call_guest<decltype(UpdateCrashingVehicleEffectsPoints(p0, p1))>(0x0025F950u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // UpdateCrashingVehicleEffectsPoints__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3EffectsManager9CLighting
-inline auto b3gen_B3EffectsManager_00260DB0::CB3SoundTrafficManager::CrashingTraffic(b3gen_B3EffectsManager_00260DB0::CB3VehiclePhysics* p0) -> decltype(CrashingTraffic(p0)) { return b3host::call_guest<decltype(CrashingTraffic(p0))>(0x00276C20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CrashingTraffic__22CB3SoundTrafficManagerFP17CB3VehiclePhysics
+inline auto b3gen_B3EffectsManager_00260DB0::CB3EffectsManager::UpdateCrashingVehicleEffectsPoints(b3gen_B3EffectsManager_00260DB0::CB3VehiclePhysics* p0, b3gen_B3EffectsManager_00260DB0::CB3EffectsManager::CLighting const& p1) -> decltype(UpdateCrashingVehicleEffectsPoints(p0, p1)) { return b3host::guest_fn<decltype(UpdateCrashingVehicleEffectsPoints(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0025F950u>::call(this, p0, p1); }   // UpdateCrashingVehicleEffectsPoints__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3EffectsManager9CLighting
+inline auto b3gen_B3EffectsManager_00260DB0::CB3SoundTrafficManager::CrashingTraffic(b3gen_B3EffectsManager_00260DB0::CB3VehiclePhysics* p0) -> decltype(CrashingTraffic(p0)) { return b3host::guest_fn<decltype(CrashingTraffic(p0))(decltype(this), decltype(p0)), 0x00276C20u>::call(this, p0); }   // CrashingTraffic__22CB3SoundTrafficManagerFP17CB3VehiclePhysics
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EffectsManager_00260DB0[] = {
-    B3_NATIVE_ROW("UpdateCrashingTrafficEffects__17CB3EffectsManagerFP17CB3VehiclePhysics", 0x00260DB0u, 384u, b3gen_00260DB0, matched),
+    B3_NATIVE_ROW_D("UpdateCrashingTrafficEffects__17CB3EffectsManagerFP17CB3VehiclePhysics", 0x00260DB0u, 384u, b3gen_00260DB0, matched, b3direct_00260DB0, "GG:V"),
 };

@@ -171,31 +171,31 @@ extern "C" void Update__18CB3BehaviourOffsetFP9CGtCameraf(UnkStruct_002E2730 * s
         break;
     }
     case 0:
-        m.mPos = TransformPoint(*self->field_30, self->field_C->field_0);
+        m.mPos = b3host::Seq{self->field_C->field_0, *self->field_30}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return TransformPoint(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         cam->field_4 = 90.0f + 25.0f * func_0030A970(D_0064D388[self->field_28] + 0x118C);
         break;
     case 2:
-        m = func_002E2730_inl1(func_002E2730_tp(*self->field_30, self->field_C->field_0), func_002E2730_tp(*self->field_30, self->field_C->field_10));
+        m = b3host::Seq{b3host::Seq{self->field_C->field_10, *self->field_30}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_002E2730_tp(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }), b3host::Seq{self->field_C->field_0, *self->field_30}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_002E2730_tp(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); })}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_002E2730_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
         break;
     case 3:
-        m = func_002E2730_inl1(m.mPos + self->field_C->field_0, TransformPoint(*self->field_30, self->field_C->field_10));
+        m = b3host::Seq{b3host::Seq{self->field_C->field_10, *self->field_30}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return TransformPoint(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); }), m.mPos + self->field_C->field_0}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_002E2730_inl1(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
         break;
     case 5: {
         UnkStruct_002E2730_body * body = D_0055EFEC[self->field_28].field_0;
         CGtV3d p[2] = { body->field_1D0, body->field_1E0 };   // [G] unused: retail keeps the two dead lq/sq copies (only an array kept them)
-        m = func_002E2730_inl1(func_002E2730_tp(*self->field_30, D_004C37A0[self->field_8].field_0[0]), func_002E2730_tp(*self->field_30, D_004C39E0[self->field_8].field_0[0]));
+        m = b3host::Seq{b3host::Seq{D_004C39E0[self->field_8].field_0[0], *self->field_30}([&](auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_002E2730_tp(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); }), b3host::Seq{D_004C37A0[self->field_8].field_0[0], *self->field_30}([&](auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return func_002E2730_tp(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); })}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_002E2730_inl1(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
         break;
     }
     case 6: {
         UnkStruct_002E2730_body * body = D_0055EFEC[self->field_28].field_0;
         CGtV3d p[2] = { body->field_1D0, body->field_1E0 };   // [G] unused: retail keeps the two dead lq/sq copies (only an array kept them)
-        m = func_002E2730_inl1(func_002E2730_tp(*self->field_30, D_004C37A0[self->field_8].field_0[1]), func_002E2730_tp(*self->field_30, D_004C39E0[self->field_8].field_0[1]));
+        m = b3host::Seq{b3host::Seq{D_004C39E0[self->field_8].field_0[1], *self->field_30}([&](auto&& b3o10_1, auto&& b3o10_0) -> decltype(auto) { return func_002E2730_tp(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1)); }), b3host::Seq{D_004C37A0[self->field_8].field_0[1], *self->field_30}([&](auto&& b3o11_1, auto&& b3o11_0) -> decltype(auto) { return func_002E2730_tp(static_cast<decltype(b3o11_0)&&>(b3o11_0), static_cast<decltype(b3o11_1)&&>(b3o11_1)); })}([&](auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return func_002E2730_inl1(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1)); });
         break;
     }
     case 7: {
         UnkStruct_002E2730_body * body = D_0055EFEC[self->field_28].field_0;
         CGtV3d p[2] = { body->field_1D0, body->field_1E0 };   // [G] unused: retail keeps the two dead lq/sq copies (only an array kept them)
-        m = func_002E2730_inl1(func_002E2730_tp(*self->field_30, D_004C37A0[self->field_8].field_0[2]), func_002E2730_tp(*self->field_30, D_004C39E0[self->field_8].field_0[2]));
+        m = b3host::Seq{b3host::Seq{D_004C39E0[self->field_8].field_0[2], *self->field_30}([&](auto&& b3o13_1, auto&& b3o13_0) -> decltype(auto) { return func_002E2730_tp(static_cast<decltype(b3o13_0)&&>(b3o13_0), static_cast<decltype(b3o13_1)&&>(b3o13_1)); }), b3host::Seq{D_004C37A0[self->field_8].field_0[2], *self->field_30}([&](auto&& b3o14_1, auto&& b3o14_0) -> decltype(auto) { return func_002E2730_tp(static_cast<decltype(b3o14_0)&&>(b3o14_0), static_cast<decltype(b3o14_1)&&>(b3o14_1)); })}([&](auto&& b3o12_1, auto&& b3o12_0) -> decltype(auto) { return func_002E2730_inl1(static_cast<decltype(b3o12_0)&&>(b3o12_0), static_cast<decltype(b3o12_1)&&>(b3o12_1)); });
         break;
     }
     }
@@ -208,9 +208,10 @@ using namespace b3gen_Update__18CB3BehaviourOffsetFP9CGtCameraf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E2730(b3host::gp<void> a0, b3host::gp<void> a1, float a2) { Update__18CB3BehaviourOffsetFP9CGtCameraf(a0.cast<UnkStruct_002E2730>(), a1.cast<UnkStruct_002E2730_cam>(), ps2f(a2)); }
 static const bool b3reg_0_002E2730 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002E2730 *, UnkStruct_002E2730_cam *, ps2f) -> decltype(Update__18CB3BehaviourOffsetFP9CGtCameraf(std::declval<UnkStruct_002E2730 *>(), std::declval<UnkStruct_002E2730_cam *>(), std::declval<ps2f>()))>(&Update__18CB3BehaviourOffsetFP9CGtCameraf)), 0x002E2730u);   // native2: callback address
+void b3direct_002E2730(const void* a0_d, const void* a1_d, float a2) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; Update__18CB3BehaviourOffsetFP9CGtCameraf(a0.cast<UnkStruct_002E2730>(), a1.cast<UnkStruct_002E2730_cam>(), ps2f(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__18CB3BehaviourOffsetFP9CGtCameraf[] = {
-    B3_NATIVE_ROW("Update__18CB3BehaviourOffsetFP9CGtCameraf", 0x002E2730u, 2980u, b3gen_002E2730, nonmatching),
+    B3_NATIVE_ROW_D("Update__18CB3BehaviourOffsetFP9CGtCameraf", 0x002E2730u, 2980u, b3gen_002E2730, nonmatching, b3direct_002E2730, "PPF:V"),
 };

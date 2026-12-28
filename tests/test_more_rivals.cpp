@@ -75,4 +75,15 @@ TEST(record_word) {
 
 }  // namespace
 
-TEST_MAIN("MORE RIVALS: the start spots past the game's six, the record word")
+TEST(extra_rivals_profiles) {
+    // rivals past the stage's 6 profile slots take their twin's (the rival whose car they drive: AI car k drives AI car
+    // k - 3's, slot = AI index + 1) -- slots 6 and 7 -> 3 and 4; the game's own slots untouched; else the rivals in turn
+    using b3native::extra_profile_slot;
+    for (int s = 0; s < 6; ++s) CHECK(extra_profile_slot(s, 6) == -1);
+    CHECK(extra_profile_slot(6, 6) == 3 && extra_profile_slot(7, 6) == 4);
+    CHECK(extra_profile_slot(5, 4) == 2 && extra_profile_slot(4, 4) == 1);   // a smaller table: twins still inside it
+    CHECK(extra_profile_slot(3, 2) == 1 && extra_profile_slot(4, 2) == 1);   // twin outside the table: the rivals in turn
+    CHECK(extra_profile_slot(6, 1) == -1 && extra_profile_slot(6, 0) == -1);   // no rival entry: the game's default
+}
+
+TEST_MAIN("MORE RIVALS: the start spots past the game's six, the record word, the extra rivals' profiles")

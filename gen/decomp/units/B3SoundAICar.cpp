@@ -86,10 +86,13 @@ void CB3SoundAICar::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028BF40(b3host::gp<void> self) { self.cast<CB3SoundAICar>()->Construct(); }
+void b3direct_0028BF40(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundAICar>()->Construct(); }
 void b3gen_0028B9D0(b3host::gp<void> self) { self.cast<CB3SoundAICar>()->Unregister(); }
+void b3direct_0028B9D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundAICar>()->Unregister(); }
 void b3gen_0028BB30(b3host::gp<void> self) { self.cast<CB3SoundAICar>()->Release(); }
+void b3direct_0028BB30(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundAICar>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtSoundBankManager::UnloadBank(CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::call_guest<decltype(UnloadBank(p0))>(0x00383FF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
+inline auto CGtSoundBankManager::UnloadBank(CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::guest_fn<decltype(UnloadBank(p0))(decltype(this), decltype(p0)), 0x00383FF0u>::call(this, p0); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank

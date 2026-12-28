@@ -132,14 +132,15 @@ using namespace b3gen_Construct__17CB3EffectsManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00262CD0(b3host::gp<void> self) { self.cast<b3gen_Construct__17CB3EffectsManagerFv::CB3EffectsManager>()->Construct(); }
+void b3direct_00262CD0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Construct__17CB3EffectsManagerFv::CB3EffectsManager>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Construct__17CB3EffectsManagerFv::CB3TrailSystem::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x002BD9A0u, b3host::ptr_arg(this)); }   // Construct__14CB3TrailSystemFv
+inline auto b3gen_Construct__17CB3EffectsManagerFv::CB3TrailSystem::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x002BD9A0u>::call(this); }   // Construct__14CB3TrailSystemFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Construct__17CB3EffectsManagerFv[] = {
-    B3_NATIVE_ROW("Construct__17CB3EffectsManagerFv", 0x00262CD0u, 1056u, b3gen_00262CD0, nonmatching),
+    B3_NATIVE_ROW_D("Construct__17CB3EffectsManagerFv", 0x00262CD0u, 1056u, b3gen_00262CD0, nonmatching, b3direct_00262CD0, "G:V"),
 };

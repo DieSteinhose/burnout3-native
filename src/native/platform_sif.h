@@ -90,6 +90,17 @@ void set_pad_sample(int port, const unsigned char sample[32]);
 // Port 0 starts with a DualShock 2 plugged in, port 1 empty.
 void set_pad_connected(int port, bool connected);
 const unsigned char* neutral_pad_sample();   // the 32 neutral bytes
+// batch B (B2, tools/native/pad_service.h): each port's connection and report as the last pad_vblank latched them (what
+// the old path writes into a pad socket's DMA side then), and the latches' count (one per pad_vblank once libdbc's work
+// area is set). false: the port was empty at that latch.
+bool pad_latched(int port, unsigned char report[32], std::uint64_t* serial);
+// B2: the direct pads' socket -> port (libpad2's socket ids, no libdbc socket behind them): libvib's actuator requests
+// (sceDbcSendData2) on such a socket go to that port. -1: not a direct pad's socket.
+void set_direct_pad_port(int (*port_of)(int socket));
+// B2: the port's pad as set now (set_pad_connected; libdbc's rows test this one), and a function pad_vblank calls right
+// after each latch (the direct sockets' DMA side writes, as pad_vblank makes them for libdbc's).
+bool pad_plugged_now(int port);
+void set_pad_latch_listener(void (*on_latch)());
 // rumble1 (remaster-features §3; src/native/pad_actuator.h): the pads' actuator requests (sceDbcSendData2, libvib).
 // Off (the default): the first request is taken and left pending, every later one finds the channel busy -- the port
 // before rumble1, no motor driven. On (PC SETTINGS > RUMBLE): the device manager answers each request (its RPC reply,

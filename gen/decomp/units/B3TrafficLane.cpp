@@ -36,4 +36,6 @@ void * CB3TrafficLane::Prepare(int p0, unsigned char p1)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00160590(b3host::gp<void> self, int a0, unsigned char a1) { return b3host::gp<void>(self.cast<CB3TrafficLane>()->Prepare(a0, a1)); }
+const void* b3direct_00160590(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); return b3host::hptr(self.cast<CB3TrafficLane>()->Prepare(a0, a1)); }
 void b3gen_00160570(b3host::gp<void> self) { self.cast<CB3TrafficLane>()->Release(); }
+void b3direct_00160570(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficLane>()->Release(); }

@@ -239,7 +239,7 @@ extern "C" int func_00329330(CB3OnlineJoinGamePage *self)
             if (D_01E8D45A.field_0 != 0) (b3host::pcast<UnkStruct_00329330_vc>(&D_01E8D450))->vfunc_C();
             if (D_01E8D49A.field_0 != 0) (b3host::pcast<UnkStruct_00329330_vc>(&D_01E8D490))->vfunc_C();
             if (D_01E8EB02.field_0 != 0) (b3host::pcast<UnkStruct_00329330_vc>(&D_01E8EAF8))->vfunc_C();
-            func_00351F00(&D_01E8D4B0, &krTextPosition, &krTextHandle, &krTextBackgroundPosition, &krTextBackgroundHandle, &krTextBackgroundSize, 0x64, 3, 0, 1, 0, 32.0f, 400.0f);
+            b3host::Seq{&krTextBackgroundSize, &krTextBackgroundHandle, &krTextBackgroundPosition, &krTextHandle, &krTextPosition, &D_01E8D4B0}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00351F00(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), 0x64, 3, 0, 1, 0, 32.0f, 400.0f); });
             SetCurrentPrompts__19CB3PromptsComponentFUiUi(&D_01E89800, 0x41, 0);
         }
         for (i = 0; i < 9; i++) {
@@ -266,10 +266,10 @@ extern "C" int func_00329330(CB3OnlineJoinGamePage *self)
     if (D_01E8D4BA.field_0 != 0) {
         (b3host::pcast<UnkStruct_00329330_vc>(&D_01E8D4B0))->vfunc_C();
         b3host::GuestLocal<CGtV2d> b3_esc_va; CGtV2d &va = *b3_esc_va; /* decomp2host T31: escapes into guest memory */ b3host::GuestLocal<CGtV2d> b3_esc_vb; CGtV2d &vb = *b3_esc_vb; /* decomp2host T31: escapes into guest memory */ b3host::GuestLocal<CGtV2d> b3_esc_vc; CGtV2d &vc = *b3_esc_vc; /* decomp2host T31: escapes into guest memory */
-        Prepare__17CB3TableComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPC20CGt2dObjectTableDatabb(&D_01E8D450, (va.Set(48.0f, 112.0f), va), (vb.Set(0.0f, 0.0f), vb), (vc.Set(544.0f, 256.0f), vc), self->field_1278, true, false);
-        Prepare__23CB3TableSelectComponentFiP16CGt2dObjectTablePC29CB3MenuComponentSelectionData(&D_01E8D490, 1, b3host::pcast<void>((D_01E8D45C.field_0)), &SEL(self));
+        b3host::Seq{self->field_1278, (vc.Set(544.0f, 256.0f), vc), (vb.Set(0.0f, 0.0f), vb), (va.Set(48.0f, 112.0f), va), &D_01E8D450}([&](auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return Prepare__17CB3TableComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPC20CGt2dObjectTableDatabb(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), true, false); });
+        b3host::Seq{&SEL(self), b3host::pcast<void>((D_01E8D45C.field_0)), &D_01E8D490}([&](auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_0) -> decltype(auto) { return Prepare__23CB3TableSelectComponentFiP16CGt2dObjectTablePC29CB3MenuComponentSelectionData(static_cast<decltype(b3o2_0)&&>(b3o2_0), 1, static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3)); });
         RecalculateSize__17CB3TableComponentFv(&D_01E8D450);
-        Prepare__21CB3ScrollBarComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfPC29CB3MenuComponentSelectionData(&D_01E8EAF8, &D_004C5568, &D_004C5570, 256.0f, &SEL(self).field_4);
+        b3host::Seq{&SEL(self).field_4, &D_004C5570, &D_004C5568, &D_01E8EAF8}([&](auto&& b3o3_4, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return Prepare__21CB3ScrollBarComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfPC29CB3MenuComponentSelectionData(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), 256.0f, static_cast<decltype(b3o3_4)&&>(b3o3_4)); });
     }
     SEL(self).field_14 = SEL(self).field_10;
     i = 0;
@@ -300,7 +300,7 @@ extern "C" int func_00329330(CB3OnlineJoinGamePage *self)
             *b3host::pcast<b3host::gp<void>>((ROW(i) + 0x13B0)) = 0;
             *b3host::pcast<b3host::gp<void>>((ROW(i) + 0x13AC)) = 0;
         } else {
-            self->field_1F0[i].field_0[3].field_28 = func_00271A00(&D_0051BA44, D_004C5580[self->field_1870[i].field_40]);
+            self->field_1F0[i].field_0[3].field_28 = b3host::Seq{D_004C5580[self->field_1870[i].field_40], &D_0051BA44}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
             *b3host::pcast<b3host::gp<void>>((ROW(i) + 0x13B0)) = b3host::pcast<void>(&GetTextSize__16CGt2dObjectTableFPQ29GtMathPs26CGtV2dRC10CGt2dFramePCv);
             *b3host::pcast<b3host::gp<void>>((ROW(i) + 0x13AC)) = b3host::pcast<void>(&RenderText__16CGt2dObjectTableFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPUsRC10CGt2dFramePCv);
             if (func_00327F10_inl4(self, i)) {
@@ -338,7 +338,7 @@ extern "C" int func_00329330(CB3OnlineJoinGamePage *self)
         } else {
             self->field_FE0[i].field_0 = m->field_0[2];
         }
-        ConvertUTF8toUTF16Fast__10CGtUnicodeFPCUcPUsi(D_004C5610, self->field_124C[i], 0x20);
+        b3host::Seq{self->field_124C[i], D_004C5610}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return ConvertUTF8toUTF16Fast__10CGtUnicodeFPCUcPUsi(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), 0x20); });
         if (func_00327F10_inl4(self, i)) {
             self->field_1F0[i].field_0[1].field_0 = m->field_0[0];
         } else {
@@ -396,9 +396,9 @@ extern "C" int func_00329330(CB3OnlineJoinGamePage *self)
     {
         unsigned char f = self->field_1870[SEL(self).field_0].field_44;
         if (((f & 0x10) && D_00665ECE.field_0) || ((f & 0x20) && !D_00665ECE.field_0)) {
-            SetString__19CB3HelpBarComponentFPCUsbbf(&D_01E89788, func_00271A00(&D_0051BA44, 0x5F), 0, 1, 80.0f);
+            b3host::Seq{func_00271A00(&D_0051BA44, 0x5F), &D_01E89788}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return SetString__19CB3HelpBarComponentFPCUsbbf(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1), 0, 1, 80.0f); });
         } else {
-            SetString__19CB3HelpBarComponentFPCUsbbf(&D_01E89788, func_00271A00(&D_0051BA44, 0xF9E), 0, 1, 80.0f);
+            b3host::Seq{func_00271A00(&D_0051BA44, 0xF9E), &D_01E89788}([&](auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return SetString__19CB3HelpBarComponentFPCUsbbf(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), 0, 1, 80.0f); });
         }
     }
     return 1;
@@ -410,16 +410,17 @@ using namespace b3gen_func_00329330;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00329330(b3host::gp<void> a0) { return func_00329330(a0.cast<CB3OnlineJoinGamePage>()); }
 static const bool b3reg_0_00329330 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3OnlineJoinGamePage *) -> decltype(func_00329330(std::declval<CB3OnlineJoinGamePage *>()))>(&func_00329330)), 0x00329330u);   // native2: callback address
+std::uint64_t b3direct_00329330(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00329330(a0.cast<CB3OnlineJoinGamePage>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00329330::CB3OnlineJoinGamePage::SetMode(int p0, b3gen_func_00329330::EB3MenuChoicesOnline p1) -> decltype(SetMode(p0, p1)) { return b3host::call_guest<decltype(SetMode(p0, p1))>(0x003277E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // SetMode__21CB3OnlineJoinGamePageFi20EB3MenuChoicesOnline
-inline auto b3gen_func_00329330::UnkStruct_00329330_vc::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00329330::UnkStruct_00329330_vc, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00329330::UnkStruct_00329330_lobby::vfunc_44(int p0, int p1, int p2, void* p3, void* p4) -> decltype(vfunc_44(p0, p1, p2, p3, p4)) { return b3host::vcall_this<decltype(vfunc_44(p0, p1, p2, p3, p4))>(this, offsetof(b3gen_func_00329330::UnkStruct_00329330_lobby, b3_vptr), 0x44u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // T13 virtual, slot 0x44
+inline auto b3gen_func_00329330::CB3OnlineJoinGamePage::SetMode(int p0, b3gen_func_00329330::EB3MenuChoicesOnline p1) -> decltype(SetMode(p0, p1)) { return b3host::guest_fn<decltype(SetMode(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003277E0u>::call(this, p0, p1); }   // SetMode__21CB3OnlineJoinGamePageFi20EB3MenuChoicesOnline
+inline auto b3gen_func_00329330::UnkStruct_00329330_vc::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00329330::UnkStruct_00329330_vc, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00329330::UnkStruct_00329330_lobby::vfunc_44(int p0, int p1, int p2, void* p3, void* p4) -> decltype(vfunc_44(p0, p1, p2, p3, p4)) { return b3host::vcall_direct<decltype(vfunc_44(p0, p1, p2, p3, p4)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)>(this, offsetof(b3gen_func_00329330::UnkStruct_00329330_lobby, b3_vptr), 0x44u, p0, p1, p2, p3, p4); }   // T13 virtual, slot 0x44
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00329330[] = {
-    B3_NATIVE_ROW("func_00329330", 0x00329330u, 4744u, b3gen_00329330, nonmatching),
+    B3_NATIVE_ROW_D("func_00329330", 0x00329330u, 4744u, b3gen_00329330, nonmatching, b3direct_00329330, "G:I"),
 };

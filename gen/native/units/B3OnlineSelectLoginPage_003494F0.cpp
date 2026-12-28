@@ -139,20 +139,21 @@ using namespace b3gen_B3OnlineSelectLoginPage_003494F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003494F0(b3host::gp<void> a0) { func_003494F0(a0.cast<CB3OnlineSelectLoginPage>()); }
 static const bool b3reg_0_003494F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3OnlineSelectLoginPage *) -> decltype(func_003494F0(std::declval<CB3OnlineSelectLoginPage *>()))>(&func_003494F0)), 0x003494F0u);   // native2: callback address
+void b3direct_003494F0(const void* a0_d) { b3host::hp a0{a0_d}; func_003494F0(a0.cast<CB3OnlineSelectLoginPage>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::UpdateSelectLogin() -> decltype(UpdateSelectLogin()) { return b3host::call_guest<decltype(UpdateSelectLogin())>(0x003490C0u, b3host::ptr_arg(this)); }   // UpdateSelectLogin__24CB3OnlineSelectLoginPageFv
-inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::UpdateRetrieveLogin() -> decltype(UpdateRetrieveLogin()) { return b3host::call_guest<decltype(UpdateRetrieveLogin())>(0x003476B0u, b3host::ptr_arg(this)); }   // UpdateRetrieveLogin__24CB3OnlineSelectLoginPageFv
-inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::UpdateExistingAccount() -> decltype(UpdateExistingAccount()) { return b3host::call_guest<decltype(UpdateExistingAccount())>(0x003486B0u, b3host::ptr_arg(this)); }   // UpdateExistingAccount__24CB3OnlineSelectLoginPageFv
-inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::PrepareSelectLoginControls() -> decltype(PrepareSelectLoginControls()) { return b3host::call_guest<decltype(PrepareSelectLoginControls())>(0x00349280u, b3host::ptr_arg(this)); }   // PrepareSelectLoginControls__24CB3OnlineSelectLoginPageFv
-inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::PrepareExistingAccountControls() -> decltype(PrepareExistingAccountControls()) { return b3host::call_guest<decltype(PrepareExistingAccountControls())>(0x00348D10u, b3host::ptr_arg(this)); }   // PrepareExistingAccountControls__24CB3OnlineSelectLoginPageFv
-inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::UpdateRequestingAccountPassword() -> decltype(UpdateRequestingAccountPassword()) { return b3host::call_guest<decltype(UpdateRequestingAccountPassword())>(0x00348490u, b3host::ptr_arg(this)); }   // UpdateRequestingAccountPassword__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::UpdateSelectLogin() -> decltype(UpdateSelectLogin()) { return b3host::guest_fn<decltype(UpdateSelectLogin())(decltype(this)), 0x003490C0u>::call(this); }   // UpdateSelectLogin__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::UpdateRetrieveLogin() -> decltype(UpdateRetrieveLogin()) { return b3host::guest_fn<decltype(UpdateRetrieveLogin())(decltype(this)), 0x003476B0u>::call(this); }   // UpdateRetrieveLogin__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::UpdateExistingAccount() -> decltype(UpdateExistingAccount()) { return b3host::guest_fn<decltype(UpdateExistingAccount())(decltype(this)), 0x003486B0u>::call(this); }   // UpdateExistingAccount__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::PrepareSelectLoginControls() -> decltype(PrepareSelectLoginControls()) { return b3host::guest_fn<decltype(PrepareSelectLoginControls())(decltype(this)), 0x00349280u>::call(this); }   // PrepareSelectLoginControls__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::PrepareExistingAccountControls() -> decltype(PrepareExistingAccountControls()) { return b3host::guest_fn<decltype(PrepareExistingAccountControls())(decltype(this)), 0x00348D10u>::call(this); }   // PrepareExistingAccountControls__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineSelectLoginPage_003494F0::CB3OnlineSelectLoginPage::UpdateRequestingAccountPassword() -> decltype(UpdateRequestingAccountPassword()) { return b3host::guest_fn<decltype(UpdateRequestingAccountPassword())(decltype(this)), 0x00348490u>::call(this); }   // UpdateRequestingAccountPassword__24CB3OnlineSelectLoginPageFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineSelectLoginPage_003494F0[] = {
-    B3_NATIVE_ROW("func_003494F0", 0x003494F0u, 456u, b3gen_003494F0, matched),
+    B3_NATIVE_ROW_D("func_003494F0", 0x003494F0u, 456u, b3gen_003494F0, matched, b3direct_003494F0, "P:V"),
 };

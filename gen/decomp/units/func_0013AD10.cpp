@@ -24,3 +24,4 @@ using namespace b3gen_func_0013AD10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0013AD10() { return GetChallengeUnlockedCount__10CB3ProfileFv(); }
 static const bool b3reg_0_0013AD10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(GetChallengeUnlockedCount__10CB3ProfileFv())>(&GetChallengeUnlockedCount__10CB3ProfileFv)), 0x0013AD10u);   // native2: callback address
+std::uint64_t b3direct_0013AD10() { return b3host::detail::image_of<int>(static_cast<int>(GetChallengeUnlockedCount__10CB3ProfileFv())); }

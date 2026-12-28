@@ -231,14 +231,15 @@ using namespace b3gen_B3GameData_0014E8C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014E8C0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3GameData_0014E8C0::CB3GameData>()->Draw(a0); }
+void b3direct_0014E8C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3GameData_0014E8C0::CB3GameData>()->Draw(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3GameData_0014E8C0::UnkStruct_E8C0_3::vfunc_44() -> decltype(vfunc_44()) { return b3host::vcall_this<decltype(vfunc_44())>(this, offsetof(b3gen_B3GameData_0014E8C0::UnkStruct_E8C0_3, b3_vptr), 0x44u); }   // T13 virtual, slot 0x44
+inline auto b3gen_B3GameData_0014E8C0::UnkStruct_E8C0_3::vfunc_44() -> decltype(vfunc_44()) { return b3host::vcall_direct<decltype(vfunc_44()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3GameData_0014E8C0::UnkStruct_E8C0_3, b3_vptr), 0x44u); }   // T13 virtual, slot 0x44
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GameData_0014E8C0[] = {
-    B3_NATIVE_ROW("Draw__11CB3GameDataFi", 0x0014E8C0u, 760u, b3gen_0014E8C0, matched),
+    B3_NATIVE_ROW_D("Draw__11CB3GameDataFi", 0x0014E8C0u, 760u, b3gen_0014E8C0, matched, b3direct_0014E8C0, "GI:V"),
 };

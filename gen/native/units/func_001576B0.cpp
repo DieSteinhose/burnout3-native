@@ -198,15 +198,16 @@ using namespace b3gen_func_001576B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001576B0(b3host::gp<void> a0) { func_001576B0(a0.cast<UnkStruct_001576B0>()); }
 static const bool b3reg_0_001576B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001576B0 *) -> decltype(func_001576B0(std::declval<UnkStruct_001576B0 *>()))>(&func_001576B0)), 0x001576B0u);   // native2: callback address
+void b3direct_001576B0(const void* a0_d) { b3host::hp a0{a0_d}; func_001576B0(a0.cast<UnkStruct_001576B0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_001576B0::CB3ScoreBonus::OnGrind(b3gen_func_001576B0::CB3RaceCar* p0, b3gen_func_001576B0::CB3ScoreCategory* p1) -> decltype(OnGrind(p0, p1)) { return b3host::call_guest<decltype(OnGrind(p0, p1))>(0x00368DF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // OnGrind__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory
-inline auto b3gen_func_001576B0::CB3CrashActionDirector::StartRaceCarCrashing(b3gen_func_001576B0::CB3RaceCarPhysics* p0, int p1, b3gen_func_001576B0::CB3CollidingPair* p2, b3gen_func_001576B0::CB3CrashStartInfo* p3) -> decltype(StartRaceCarCrashing(p0, p1, p2, p3)) { return b3host::call_guest<decltype(StartRaceCarCrashing(p0, p1, p2, p3))>(0x001AF450u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // StartRaceCarCrashing__22CB3CrashActionDirectorFP17CB3RaceCarPhysicsiP16CB3CollidingPairP17CB3CrashStartInfo
+inline auto b3gen_func_001576B0::CB3ScoreBonus::OnGrind(b3gen_func_001576B0::CB3RaceCar* p0, b3gen_func_001576B0::CB3ScoreCategory* p1) -> decltype(OnGrind(p0, p1)) { return b3host::guest_fn<decltype(OnGrind(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00368DF0u>::call(this, p0, p1); }   // OnGrind__13CB3ScoreBonusFP10CB3RaceCarP16CB3ScoreCategory
+inline auto b3gen_func_001576B0::CB3CrashActionDirector::StartRaceCarCrashing(b3gen_func_001576B0::CB3RaceCarPhysics* p0, int p1, b3gen_func_001576B0::CB3CollidingPair* p2, b3gen_func_001576B0::CB3CrashStartInfo* p3) -> decltype(StartRaceCarCrashing(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(StartRaceCarCrashing(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x001AF450u>::call(this, p0, p1, p2, p3); }   // StartRaceCarCrashing__22CB3CrashActionDirectorFP17CB3RaceCarPhysicsiP16CB3CollidingPairP17CB3CrashStartInfo
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001576B0[] = {
-    B3_NATIVE_ROW("func_001576B0", 0x001576B0u, 560u, b3gen_001576B0, nonmatching),
+    B3_NATIVE_ROW_D("func_001576B0", 0x001576B0u, 560u, b3gen_001576B0, nonmatching, b3direct_001576B0, "G:V"),
 };

@@ -13,9 +13,10 @@ using namespace b3gen_SetSecondResultsPageContinuePressed__13CB3StageLogicFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001343C0(b3host::gp<void> self) { self.cast<b3gen_SetSecondResultsPageContinuePressed__13CB3StageLogicFv::CB3StageLogic>()->SetSecondResultsPageContinuePressed(); }
+void b3direct_001343C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_SetSecondResultsPageContinuePressed__13CB3StageLogicFv::CB3StageLogic>()->SetSecondResultsPageContinuePressed(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetSecondResultsPageContinuePressed__13CB3StageLogicFv[] = {
-    B3_NATIVE_ROW("SetSecondResultsPageContinuePressed__13CB3StageLogicFv", 0x001343C0u, 8u, b3gen_001343C0, matched),
+    B3_NATIVE_ROW_D("SetSecondResultsPageContinuePressed__13CB3StageLogicFv", 0x001343C0u, 8u, b3gen_001343C0, matched, b3direct_001343C0, "P:V"),
 };

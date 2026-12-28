@@ -79,3 +79,4 @@ using namespace b3gen_B3CrashCombo_00363930;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00363930(b3host::gp<void> self, bool a0) { return b3host::gp<void>(self.cast<b3gen_B3CrashCombo_00363930::CB3CrashCombo>()->GetFirstItem(a0)); }
+const void* b3direct_00363930(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::hptr(self.cast<b3gen_B3CrashCombo_00363930::CB3CrashCombo>()->GetFirstItem(a0)); }

@@ -161,27 +161,34 @@ using namespace b3gen_rwa_rwastreamfilequ;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002A1BD0(b3host::gp<void> a0) { _rwaStreamFileRequestQueueEmpty(a0.cast<UnkStruct_002A1EB0>()); }
 static const bool b3reg_0_002A1BD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A1EB0 *) -> decltype(_rwaStreamFileRequestQueueEmpty(std::declval<UnkStruct_002A1EB0 *>()))>(&_rwaStreamFileRequestQueueEmpty)), 0x002A1BD0u);   // native2: callback address
+void b3direct_002A1BD0(const void* a0_d) { b3host::hp a0{a0_d}; _rwaStreamFileRequestQueueEmpty(a0.cast<UnkStruct_002A1EB0>()); }
 int b3gen_002A1C40(b3host::gp<void> a0, b3host::gp<void> a1) { return _rwaStreamFileRequestQueueGet(a0.cast<UnkStruct_002A1EB0>(), a1.cast<RwUInt32>()); }
 static const bool b3reg_0_002A1C40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A1EB0 *, RwUInt32 *) -> decltype(_rwaStreamFileRequestQueueGet(std::declval<UnkStruct_002A1EB0 *>(), std::declval<RwUInt32 *>()))>(&_rwaStreamFileRequestQueueGet)), 0x002A1C40u);   // native2: callback address
+std::uint64_t b3direct_002A1C40(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(_rwaStreamFileRequestQueueGet(a0.cast<UnkStruct_002A1EB0>(), a1.cast<RwUInt32>()))); }
 int b3gen_002A1D60(b3host::gp<void> a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5) { return _rwaStreamFileRequestQueueAdd(a0.cast<UnkStruct_002A1EB0>(), a1, a2, a3, a4, a5); }
 static const bool b3reg_0_002A1D60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A1EB0 *, RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwUInt32) -> decltype(_rwaStreamFileRequestQueueAdd(std::declval<UnkStruct_002A1EB0 *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_rwaStreamFileRequestQueueAdd)), 0x002A1D60u);   // native2: callback address
+std::uint64_t b3direct_002A1D60(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); return b3host::detail::image_of<int>(static_cast<int>(_rwaStreamFileRequestQueueAdd(a0.cast<UnkStruct_002A1EB0>(), a1, a2, a3, a4, a5))); }
 int b3gen_002A1EA0(b3host::gp<void> a0) { return _rwaStreamFileRequestQueueDestroy(a0.cast<UnkStruct_002A1EB0>()); }
 static const bool b3reg_0_002A1EA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A1EB0 *) -> decltype(_rwaStreamFileRequestQueueDestroy(std::declval<UnkStruct_002A1EB0 *>()))>(&_rwaStreamFileRequestQueueDestroy)), 0x002A1EA0u);   // native2: callback address
+std::uint64_t b3direct_002A1EA0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(_rwaStreamFileRequestQueueDestroy(a0.cast<UnkStruct_002A1EB0>()))); }
 b3host::gp<void> b3gen_002A1EB0(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2) { return b3host::gp<void>(_rwaStreamFileRequestQueueCreate(a0.cast<UnkStruct_002A1EB0>(), a1.cast<RwUInt32>(), a2)); }
 static const bool b3reg_0_002A1EB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A1EB0 *, RwUInt32 *, RwUInt32) -> decltype(_rwaStreamFileRequestQueueCreate(std::declval<UnkStruct_002A1EB0 *>(), std::declval<RwUInt32 *>(), std::declval<RwUInt32>()))>(&_rwaStreamFileRequestQueueCreate)), 0x002A1EB0u);   // native2: callback address
+const void* b3direct_002A1EB0(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::hptr(_rwaStreamFileRequestQueueCreate(a0.cast<UnkStruct_002A1EB0>(), a1.cast<RwUInt32>(), a2)); }
 b3host::gp<void> b3gen_002A1F00() { return b3host::gp<void>(func_002A1F00()); }
 static const bool b3reg_0_002A1F00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_002A1F00())>(&func_002A1F00)), 0x002A1F00u);   // native2: callback address
+const void* b3direct_002A1F00() { return b3host::hptr(func_002A1F00()); }
 b3host::gp<void> b3gen_002A1F10() { return b3host::gp<void>(func_002A1F10()); }
 static const bool b3reg_0_002A1F10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_002A1F10())>(&func_002A1F10)), 0x002A1F10u);   // native2: callback address
+const void* b3direct_002A1F10() { return b3host::hptr(func_002A1F10()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwastreamfilequ[] = {
-    B3_NATIVE_ROW("_rwaStreamFileRequestQueueEmpty", 0x002A1BD0u, 112u, b3gen_002A1BD0, rwa),
-    B3_NATIVE_ROW("_rwaStreamFileRequestQueueGet", 0x002A1C40u, 276u, b3gen_002A1C40, rwa),
-    B3_NATIVE_ROW("_rwaStreamFileRequestQueueAdd", 0x002A1D60u, 320u, b3gen_002A1D60, rwa),
-    B3_NATIVE_ROW("_rwaStreamFileRequestQueueDestroy", 0x002A1EA0u, 8u, b3gen_002A1EA0, rwa),
-    B3_NATIVE_ROW("_rwaStreamFileRequestQueueCreate", 0x002A1EB0u, 76u, b3gen_002A1EB0, rwa),
-    B3_NATIVE_ROW("func_002A1F00", 0x002A1F00u, 12u, b3gen_002A1F00, rwa),
-    B3_NATIVE_ROW("func_002A1F10", 0x002A1F10u, 112u, b3gen_002A1F10, rwa),
+    B3_NATIVE_ROW_D("_rwaStreamFileRequestQueueEmpty", 0x002A1BD0u, 112u, b3gen_002A1BD0, rwa, b3direct_002A1BD0, "G:V"),
+    B3_NATIVE_ROW_D("_rwaStreamFileRequestQueueGet", 0x002A1C40u, 276u, b3gen_002A1C40, rwa, b3direct_002A1C40, "GP:I"),
+    B3_NATIVE_ROW_D("_rwaStreamFileRequestQueueAdd", 0x002A1D60u, 320u, b3gen_002A1D60, rwa, b3direct_002A1D60, "GIIIII:I"),
+    B3_NATIVE_ROW_D("_rwaStreamFileRequestQueueDestroy", 0x002A1EA0u, 8u, b3gen_002A1EA0, rwa, b3direct_002A1EA0, "P:I"),
+    B3_NATIVE_ROW_D("_rwaStreamFileRequestQueueCreate", 0x002A1EB0u, 76u, b3gen_002A1EB0, rwa, b3direct_002A1EB0, "GGI:P"),
+    B3_NATIVE_ROW_D("func_002A1F00", 0x002A1F00u, 12u, b3gen_002A1F00, rwa, b3direct_002A1F00, ":P"),
+    B3_NATIVE_ROW_D("func_002A1F10", 0x002A1F10u, 112u, b3gen_002A1F10, rwa, b3direct_002A1F10, ":P"),
 };

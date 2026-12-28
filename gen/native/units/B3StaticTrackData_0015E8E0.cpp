@@ -194,14 +194,15 @@ using namespace b3gen_B3StaticTrackData_0015E8E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015E8E0(b3host::gp<void> self) { self.cast<b3gen_B3StaticTrackData_0015E8E0::CB3StaticTrackData>()->FixUp(); }
+void b3direct_0015E8E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3StaticTrackData_0015E8E0::CB3StaticTrackData>()->FixUp(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3StaticTrackData_0015E8E0::CB3TrackMaterial::FixUp() -> decltype(FixUp()) { return b3host::call_guest<decltype(FixUp())>(0x0026A170u, b3host::ptr_arg(this)); }   // FixUp__16CB3TrackMaterialFv
+inline auto b3gen_B3StaticTrackData_0015E8E0::CB3TrackMaterial::FixUp() -> decltype(FixUp()) { return b3host::guest_fn<decltype(FixUp())(decltype(this)), 0x0026A170u>::call(this); }   // FixUp__16CB3TrackMaterialFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StaticTrackData_0015E8E0[] = {
-    B3_NATIVE_ROW("FixUp__18CB3StaticTrackDataFv", 0x0015E8E0u, 2028u, b3gen_0015E8E0, matched),
+    B3_NATIVE_ROW_D("FixUp__18CB3StaticTrackDataFv", 0x0015E8E0u, 2028u, b3gen_0015E8E0, matched, b3direct_0015E8E0, "G:V"),
 };

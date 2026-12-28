@@ -82,16 +82,17 @@ using namespace b3gen_B3SoundESM_00287890;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00287890(b3host::gp<void> a0, int a1, b3host::ps2_ulong a2, int a3) { return Prepare__14CB3SoundESMLowFUli(a0.cast<CB3SoundESMLow>(), a1, a2, a3); }
 static const bool b3reg_0_00287890 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3SoundESMLow *, int, b3host::ps2_ulong, int) -> decltype(Prepare__14CB3SoundESMLowFUli(std::declval<CB3SoundESMLow *>(), std::declval<int>(), std::declval<b3host::ps2_ulong>(), std::declval<int>()))>(&Prepare__14CB3SoundESMLowFUli)), 0x00287890u);   // native2: callback address
+std::uint64_t b3direct_00287890(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const b3host::ps2_ulong a2 = b3host::detail::from_image<b3host::ps2_ulong>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(Prepare__14CB3SoundESMLowFUli(a0.cast<CB3SoundESMLow>(), a1, a2, a3))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundESM_00287890::CB3SoundESMLow::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_this<decltype(vfunc_18())>(this, offsetof(b3gen_B3SoundESM_00287890::CB3SoundESMLow, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3SoundESM_00287890::CGtSoundVoiceManager::AllocVirtualVoice() -> decltype(AllocVirtualVoice()) { return b3host::call_guest<decltype(AllocVirtualVoice())>(0x00388F20u, b3host::ptr_arg(this)); }   // AllocVirtualVoice__20CGtSoundVoiceManagerFv
-inline auto b3gen_B3SoundESM_00287890::CB3SoundESMGraphInputs::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x002FB220u, b3host::ptr_arg(this)); }   // Construct__22CB3SoundESMGraphInputsFv
+inline auto b3gen_B3SoundESM_00287890::CB3SoundESMLow::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_direct<decltype(vfunc_18()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3SoundESM_00287890::CB3SoundESMLow, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3SoundESM_00287890::CGtSoundVoiceManager::AllocVirtualVoice() -> decltype(AllocVirtualVoice()) { return b3host::guest_fn<decltype(AllocVirtualVoice())(decltype(this)), 0x00388F20u>::call(this); }   // AllocVirtualVoice__20CGtSoundVoiceManagerFv
+inline auto b3gen_B3SoundESM_00287890::CB3SoundESMGraphInputs::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x002FB220u>::call(this); }   // Construct__22CB3SoundESMGraphInputsFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESM_00287890[] = {
-    B3_NATIVE_ROW("Prepare__14CB3SoundESMLowFUli", 0x00287890u, 168u, b3gen_00287890, matched),
+    B3_NATIVE_ROW_D("Prepare__14CB3SoundESMLowFUli", 0x00287890u, 168u, b3gen_00287890, matched, b3direct_00287890, "PIII:I"),
 };

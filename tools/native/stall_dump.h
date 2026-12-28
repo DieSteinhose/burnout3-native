@@ -31,21 +31,19 @@ inline void stall_dump(const char* why) {
         if (te.th32OwnerProcessID != pid || te.th32ThreadID == self) continue;
         HANDLE t = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, te.th32ThreadID);
         if (!t) continue;
+        // N6: while the thread is suspended only its context is read and unwound into a fixed array (no printing, no
+        // module lookups: a thread suspended holding the stdout, heap or loader lock made the watchdog wait on it for
+        // ever, a recoverable pause turned into a hang); the names and the line come after it runs again
+        std::uintptr_t pcs[24];
+        int n = 0;
+        bool have = false;
         if (SuspendThread(t) != DWORD(-1)) {
             CONTEXT c{};
             c.ContextFlags = CONTEXT_FULL;
             if (GetThreadContext(t, &c)) {
-                std::fprintf(stdout, "stall: thread %lu:", te.th32ThreadID);
-                for (int k = 0; k < 24 && c.Rip; ++k) {
-                    const std::uintptr_t pc = std::uintptr_t(c.Rip);
-                    HMODULE m = nullptr;
-                    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                                       reinterpret_cast<LPCSTR>(pc), &m);
-                    char name[MAX_PATH] = "?";
-                    if (m) { GetModuleFileNameA(m, name, MAX_PATH); }
-                    const char* leaf = name;
-                    for (const char* p = name; *p; ++p) if (*p == '\\' || *p == '/') leaf = p + 1;
-                    std::fprintf(stdout, " %s+0x%llx", leaf, static_cast<unsigned long long>(pc - (m ? reinterpret_cast<std::uintptr_t>(m) : base)));
+                have = true;
+                for (; n < 24 && c.Rip; ++n) {
+                    pcs[n] = std::uintptr_t(c.Rip);
                     DWORD64 image = 0;
                     PRUNTIME_FUNCTION f = RtlLookupFunctionEntry(c.Rip, &image, nullptr);
                     if (!f) {   // a leaf: its return address is on the stack top
@@ -57,9 +55,23 @@ inline void stall_dump(const char* why) {
                     DWORD64 frame = 0;
                     RtlVirtualUnwind(UNW_FLAG_NHANDLER, image, c.Rip, f, &c, &handler_data, &frame, nullptr);
                 }
-                std::fprintf(stdout, "\n");
             }
             ResumeThread(t);
+        }
+        if (have) {
+            std::fprintf(stdout, "stall: thread %lu:", te.th32ThreadID);
+            for (int k = 0; k < n; ++k) {
+                const std::uintptr_t pc = pcs[k];
+                HMODULE m = nullptr;
+                GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                   reinterpret_cast<LPCSTR>(pc), &m);
+                char name[MAX_PATH] = "?";
+                if (m) { GetModuleFileNameA(m, name, MAX_PATH); }
+                const char* leaf = name;
+                for (const char* p = name; *p; ++p) if (*p == '\\' || *p == '/') leaf = p + 1;
+                std::fprintf(stdout, " %s+0x%llx", leaf, static_cast<unsigned long long>(pc - (m ? reinterpret_cast<std::uintptr_t>(m) : base)));
+            }
+            std::fprintf(stdout, "\n");
         }
         CloseHandle(t);
     }

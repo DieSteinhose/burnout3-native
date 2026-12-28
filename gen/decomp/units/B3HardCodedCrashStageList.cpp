@@ -104,5 +104,7 @@ loop0_test:
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003E9490(int a0, int a1) { return func_003E9490(a0, a1); }
 static const bool b3reg_0_003E9490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_003E9490(std::declval<int>(), std::declval<int>()))>(&func_003E9490)), 0x003E9490u);   // native2: callback address
+std::uint64_t b3direct_003E9490(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_003E9490(a0, a1))); }
 int b3gen_003E9540(b3host::ps2_ulong a0) { return CB3HardCodedCrashStageList::FindCrashStage(a0); }
 static const bool b3reg_0_003E9540 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(CB3HardCodedCrashStageList::FindCrashStage(std::declval<b3host::ps2_ulong>()))>(&CB3HardCodedCrashStageList::FindCrashStage)), 0x003E9540u);   // native2: callback address
+std::uint64_t b3direct_003E9540(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(CB3HardCodedCrashStageList::FindCrashStage(a0))); }

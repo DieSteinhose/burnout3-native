@@ -246,14 +246,15 @@ using namespace b3gen_Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028E2E0(b3host::gp<void> self, b3host::gp<void> a0, float a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, bool a6, b3host::gp<void> a7, b3host::gp<void> a8, bool a9, bool a10, bool a11) { self.cast<b3gen_Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathP_d4009978::CB3SoundSkidModel>()->Update(a0.cast<b3host::gp<const CB3Wheel>>(), ps2f(a1), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), a4.cast<b3host::gp<CGtSoundVirtualVoice>>(), *a5.cast<::GtMathPs2::CGtV3d>(), a6, a7.cast<ps2f>(), a8.cast<ps2f>(), a9, a10, a11); }
+void b3direct_0028E2E0(const void* self_d, const void* a0_d, float a1, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d, std::uint64_t a6_d, const void* a7_d, const void* a8_d, std::uint64_t a9_d, std::uint64_t a10_d, std::uint64_t a11_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; const bool a6 = b3host::detail::from_image<bool>(a6_d); b3host::hp a7{a7_d}; b3host::hp a8{a8_d}; const bool a9 = b3host::detail::from_image<bool>(a9_d); const bool a10 = b3host::detail::from_image<bool>(a10_d); const bool a11 = b3host::detail::from_image<bool>(a11_d); self.cast<b3gen_Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathP_d4009978::CB3SoundSkidModel>()->Update(a0.cast<b3host::gp<const CB3Wheel>>(), ps2f(a1), *a2.cast<::GtMathPs2::CGtV3d>(), *a3.cast<::GtMathPs2::CGtV3d>(), a4.cast<b3host::gp<CGtSoundVirtualVoice>>(), *a5.cast<::GtMathPs2::CGtV3d>(), a6, a7.cast<ps2f>(), a8.cast<ps2f>(), a9, a10, a11); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathP_d4009978::CB3SoundSkidModelGraph::CalcVolumeOutput(b3host::ps2f p0, b3host::ps2f& p1) const -> decltype(CalcVolumeOutput(p0, p1)) { return b3host::call_guest<decltype(CalcVolumeOutput(p0, p1))>(0x0028E120u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // CalcVolumeOutput__22CB3SoundSkidModelGraphCFfRf
+inline auto b3gen_Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathP_d4009978::CB3SoundSkidModelGraph::CalcVolumeOutput(b3host::ps2f p0, b3host::ps2f& p1) const -> decltype(CalcVolumeOutput(p0, p1)) { return b3host::guest_fn<decltype(CalcVolumeOutput(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0028E120u>::call(this, p0, p1); }   // CalcVolumeOutput__22CB3SoundSkidModelGraphCFfRf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathP_d4009978[] = {
-    B3_NATIVE_ROW("Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPP20CGtSoundVirtualVoiceQ29GtMathPs26CGtV3dbPfPfbbb", 0x0028E2E0u, 1832u, b3gen_0028E2E0, nonmatching),
+    B3_NATIVE_ROW_D("Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPP20CGtSoundVirtualVoiceQ29GtMathPs26CGtV3dbPfPfbbb", 0x0028E2E0u, 1832u, b3gen_0028E2E0, nonmatching, b3direct_0028E2E0, "GGFPPPPIGPIII:V"),
 };

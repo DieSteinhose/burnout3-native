@@ -91,7 +91,7 @@ void CB3EffectsManager::DoVehicleGlass(CB3VehiclePhysics *veh, const CLighting &
         UnkStruct_0025FE70_pc *pc = veh->field_CC0->field_40->field_1688;
         do {
             func_0025FE70_inl5(m, pc->field_0, pc->field_10, pos, vel);
-            ps2f h = func_0025FE70_inl4(func_0025FE70_inl3(veh->field_CC4->field_490.W(), pos.Y()), veh->field_CC0->field_0.mPos.Y());
+            ps2f h = b3host::Seq{veh->field_CC0->field_0.mPos.Y(), b3host::Seq{pos.Y(), veh->field_CC4->field_490.W()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0025FE70_inl3(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); })}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0025FE70_inl4(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
             func_0025E410(this, &pos, &vel, &bvel, 12, a, one, &l, 0, 1, true);
             b3host::GuestLocal<CGtV3d> b3_esc_v1(b3host::copy_init, bvel * c); CGtV3d &v1 = *b3_esc_v1; /* decomp2host T31: escapes into guest memory */
             b3host::GuestLocal<CGtV3d> b3_esc_v2(b3host::copy_init, bvel * c); CGtV3d &v2 = *b3_esc_v2; /* decomp2host T31: escapes into guest memory */
@@ -112,7 +112,7 @@ void CB3EffectsManager::DoVehicleGlass(CB3VehiclePhysics *veh, const CLighting &
             int old;
             while (old = n1, n1 = b3host::icast<unsigned char>((n1 - 1)), old != 0) {
                 func_0025FE70_inl5(m, pc->field_0, pc->field_10, pos, vel);
-                ps2f h = func_0025FE70_inl4(func_0025FE70_inl3(veh->field_CC4->field_490.W(), pos.Y()), veh->field_CC0->field_0.mPos.Y());
+                ps2f h = b3host::Seq{veh->field_CC0->field_0.mPos.Y(), b3host::Seq{pos.Y(), veh->field_CC4->field_490.W()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_0025FE70_inl3(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); })}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_0025FE70_inl4(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
                 func_0025E410(this, &pos, &vel, &bvel, 13, a, one, &light, 0, 1, true);
                 pc++;
             }
@@ -130,9 +130,10 @@ using namespace b3gen_DoVehicleGlass__17CB3EffectsManagerFP17CB3VehiclePhysicsRC
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0025FE70(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_DoVehicleGlass__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3Effec_c6863222::CB3EffectsManager>()->DoVehicleGlass(a0.cast<CB3VehiclePhysics>(), *a1.cast<const CB3EffectsManager::CLighting>()); }
+void b3direct_0025FE70(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_DoVehicleGlass__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3Effec_c6863222::CB3EffectsManager>()->DoVehicleGlass(a0.cast<CB3VehiclePhysics>(), *a1.cast<const CB3EffectsManager::CLighting>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DoVehicleGlass__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3Effec_c6863222[] = {
-    B3_NATIVE_ROW("DoVehicleGlass__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3EffectsManager9CLighting", 0x0025FE70u, 928u, b3gen_0025FE70, nonmatching),
+    B3_NATIVE_ROW_D("DoVehicleGlass__17CB3EffectsManagerFP17CB3VehiclePhysicsRCQ217CB3EffectsManager9CLighting", 0x0025FE70u, 928u, b3gen_0025FE70, nonmatching, b3direct_0025FE70, "GPG:V"),
 };

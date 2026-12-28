@@ -3,10 +3,21 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 namespace b3replay {
 
-SplitLayout split_layout_of(int setting) { return setting == 1 ? SplitLayout::kSideBySide : SplitLayout::kGame; }
+SplitLayout split_layout_of(int setting) {
+    return setting == 1 ? SplitLayout::kSideBySide : setting == 2 ? SplitLayout::kSolo1 : setting == 3 ? SplitLayout::kSolo2 : SplitLayout::kGame;
+}
+int solo_view(SplitLayout layout) { return layout == SplitLayout::kSolo1 ? 0 : layout == SplitLayout::kSolo2 ? 1 : -1; }
+int split_layout_setting(int setting) {
+    static const int solo = [] {
+        const char* e = std::getenv("B3NATIVE_SPLIT_SOLO");
+        return e && (*e == '1' || *e == '2') && !e[1] ? *e - '0' : 0;
+    }();
+    return solo ? 1 + solo : setting;
+}
 
 GameViewport game_split_viewport(bool side_by_side, bool wide_flag) {
     // CB3GraphicsManagerBase::SetViewportsSplitScreen 0x19E760 [C matched]: (aspect, scale) per branch
@@ -27,7 +38,12 @@ float game_split_tangent(float half_w, float half_h) {
 void split_views(SplitLayout layout, float out_aspect, SplitView views[2]) {
     for (int k = 0; k < 2; ++k) {
         SplitView& v = views[k];
-        if (layout == SplitLayout::kSideBySide) {
+        if (solo_view(layout) >= 0) {   // twoplayer: this player's view over the whole output, the other's empty
+            const bool own = k == solo_view(layout);
+            v.rect[0] = v.rect[1] = 0.0f;
+            v.rect[2] = v.rect[3] = own ? 1.0f : 0.0f;
+            v.aspect = own ? out_aspect : 1.0f;
+        } else if (layout == SplitLayout::kSideBySide) {
             v.rect[0] = 0.5f * float(k);
             v.rect[1] = 0.0f;
             v.rect[2] = 0.5f * float(k + 1);
@@ -44,6 +60,10 @@ void split_views(SplitLayout layout, float out_aspect, SplitView views[2]) {
 }
 
 float split_view_half_h(SplitLayout layout, float half_w, float half_h) {
+    if (solo_view(layout) >= 0) {   // the game's one-player view window [SetViewportsSinglePlayer 0x19E8C0: 4/3 x 1.0, 16:9 16/9 x 1.2]
+        const bool wide = game_split_wide_flag(half_w, half_h);
+        return (wide ? 1.2f : 1.0f) * game_split_tangent(half_w, half_h) / (wide ? 16.0f / 9.0f : 4.0f / 3.0f);
+    }
     if (layout != SplitLayout::kSideBySide) return half_h;
     const GameViewport g = game_split_viewport(true, game_split_wide_flag(half_w, half_h));
     return g.scale * game_split_tangent(half_w, half_h) / g.aspect;

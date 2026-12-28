@@ -97,9 +97,10 @@ using namespace b3gen_B3AIAvoidance_0013DA30;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013DA30(b3host::gp<void> self, int a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { self.cast<const b3gen_B3AIAvoidance_0013DA30::CB3AIAvoidanceMap>()->GetChannelRisk(a0, a1.cast<ps2f>(), a2.cast<ps2f>(), a3.cast<ps2f>()); }
+void b3direct_0013DA30(const void* self_d, std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; self.cast<const b3gen_B3AIAvoidance_0013DA30::CB3AIAvoidanceMap>()->GetChannelRisk(a0, a1.cast<ps2f>(), a2.cast<ps2f>(), a3.cast<ps2f>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAvoidance_0013DA30[] = {
-    B3_NATIVE_ROW("GetChannelRisk__17CB3AIAvoidanceMapCFiPfPfPf", 0x0013DA30u, 760u, b3gen_0013DA30, matched),
+    B3_NATIVE_ROW_D("GetChannelRisk__17CB3AIAvoidanceMapCFiPfPfPf", 0x0013DA30u, 760u, b3gen_0013DA30, matched, b3direct_0013DA30, "GIPPP:V"),
 };

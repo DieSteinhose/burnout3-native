@@ -149,3 +149,4 @@ using namespace b3gen_GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_003E4BD0(b3host::gp<void> self, float a0, bool a1, b3host::gp<void> a2, b3host::gp<void> a3) { return static_cast<float>(self.cast<b3gen_GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf::CB3VehicleDeform>()->GetNewBonnetLengths(ps2f(a0), a1, a2.cast<ps2f>(), a3.cast<ps2f>())); }
+float b3direct_003E4BD0(const void* self_d, float a0, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { b3host::hp self{self_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return static_cast<float>(self.cast<b3gen_GetNewBonnetLengths__16CB3VehicleDeformFfbPfPf::CB3VehicleDeform>()->GetNewBonnetLengths(ps2f(a0), a1, a2.cast<ps2f>(), a3.cast<ps2f>())); }

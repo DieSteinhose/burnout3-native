@@ -70,9 +70,10 @@ using namespace b3gen_B3TrackRendererRuntimePS2_0026BAA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026BAA0(b3host::gp<void> self) { self.cast<b3gen_B3TrackRendererRuntimePS2_0026BAA0::CB3TrackRenderer>()->ReallySetupCameraData(); }
+void b3direct_0026BAA0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TrackRendererRuntimePS2_0026BAA0::CB3TrackRenderer>()->ReallySetupCameraData(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrackRendererRuntimePS2_0026BAA0[] = {
-    B3_NATIVE_ROW("ReallySetupCameraData__16CB3TrackRendererFv", 0x0026BAA0u, 448u, b3gen_0026BAA0, matched),
+    B3_NATIVE_ROW_D("ReallySetupCameraData__16CB3TrackRendererFv", 0x0026BAA0u, 448u, b3gen_0026BAA0, matched, b3direct_0026BAA0, "P:V"),
 };

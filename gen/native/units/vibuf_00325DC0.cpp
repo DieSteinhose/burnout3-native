@@ -24,9 +24,10 @@ using namespace b3gen_vibuf_00325DC0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00325DC0(b3host::gp<void> a0) { return viBufCount(a0.cast<UnkStruct_a165_vb>()); }
 static const bool b3reg_0_00325DC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a165_vb *) -> decltype(viBufCount(std::declval<UnkStruct_a165_vb *>()))>(&viBufCount)), 0x00325DC0u);   // native2: callback address
+std::uint64_t b3direct_00325DC0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(viBufCount(a0.cast<UnkStruct_a165_vb>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_vibuf_00325DC0[] = {
-    B3_NATIVE_ROW("viBufCount", 0x00325DC0u, 68u, b3gen_00325DC0, matched),
+    B3_NATIVE_ROW_D("viBufCount", 0x00325DC0u, 68u, b3gen_00325DC0, matched, b3direct_00325DC0, "P:I"),
 };

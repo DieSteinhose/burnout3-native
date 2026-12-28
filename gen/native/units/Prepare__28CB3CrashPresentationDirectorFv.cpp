@@ -13,9 +13,10 @@ using namespace b3gen_Prepare__28CB3CrashPresentationDirectorFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0014E7C0(b3host::gp<void> self) { return self.cast<b3gen_Prepare__28CB3CrashPresentationDirectorFv::CB3CrashPresentationDirector>()->Prepare(); }
+std::uint64_t b3direct_0014E7C0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__28CB3CrashPresentationDirectorFv::CB3CrashPresentationDirector>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__28CB3CrashPresentationDirectorFv[] = {
-    B3_NATIVE_ROW("Prepare__28CB3CrashPresentationDirectorFv", 0x0014E7C0u, 8u, b3gen_0014E7C0, matched),
+    B3_NATIVE_ROW_D("Prepare__28CB3CrashPresentationDirectorFv", 0x0014E7C0u, 8u, b3gen_0014E7C0, matched, b3direct_0014E7C0, "P:I"),
 };

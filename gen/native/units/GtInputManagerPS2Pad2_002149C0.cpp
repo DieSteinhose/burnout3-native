@@ -37,9 +37,10 @@ using namespace b3gen_GtInputManagerPS2Pad2_002149C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002149C0(b3host::gp<void> self, int a0) { return b3host::gp<void>(self.cast<b3gen_GtInputManagerPS2Pad2_002149C0::CGtInputManagerPS2Pad2>()->GetPadControls(static_cast<EGtPS2InputPort>(a0))); }
+const void* b3direct_002149C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::hptr(self.cast<b3gen_GtInputManagerPS2Pad2_002149C0::CGtInputManagerPS2Pad2>()->GetPadControls(static_cast<EGtPS2InputPort>(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputManagerPS2Pad2_002149C0[] = {
-    B3_NATIVE_ROW("GetPadControls__22CGtInputManagerPS2Pad2F15EGtPS2InputPort", 0x002149C0u, 60u, b3gen_002149C0, matched),
+    B3_NATIVE_ROW_D("GetPadControls__22CGtInputManagerPS2Pad2F15EGtPS2InputPort", 0x002149C0u, 60u, b3gen_002149C0, matched, b3direct_002149C0, "GI:P"),
 };

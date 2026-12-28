@@ -40,9 +40,10 @@ using namespace b3gen_B3Panel2dObject_003808A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003808A0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3, float a4) { self.cast<b3gen_B3Panel2dObject_003808A0::CB3Panel2dObject>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), a3, ps2f(a4)); }
+void b3direct_003808A0(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, float a4) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); self.cast<b3gen_B3Panel2dObject_003808A0::CB3Panel2dObject>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), a3, ps2f(a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Panel2dObject_003808A0[] = {
-    B3_NATIVE_ROW("Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUif", 0x003808A0u, 196u, b3gen_003808A0, matched),
+    B3_NATIVE_ROW_D("Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUif", 0x003808A0u, 196u, b3gen_003808A0, matched, b3direct_003808A0, "GGGGIF:V"),
 };

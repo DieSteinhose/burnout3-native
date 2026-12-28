@@ -81,20 +81,21 @@ void CB3OnlineLobbyPage::HandleError(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00317B80(b3host::gp<void> self, int a0) { self.cast<CB3OnlineLobbyPage>()->HandleError(a0); }
+void b3direct_00317B80(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3OnlineLobbyPage>()->HandleError(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_D_01E89544::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E89544, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E8D450::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E8D450, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E8D490::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E8D490, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E8D4B0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E8D4B0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E8EAF8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E8EAF8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto UnkStruct_D_01E89544::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E89544, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E8D450::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E8D450, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E8D490::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E8D490, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E8D4B0::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E8D4B0, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E8EAF8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E8EAF8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00317B80[] = {
-    B3_NATIVE_ROW("HandleError__18CB3OnlineLobbyPageFi", 0x00317B80u, 412u, b3gen_00317B80, matched),
+    B3_NATIVE_ROW_D("HandleError__18CB3OnlineLobbyPageFi", 0x00317B80u, 412u, b3gen_00317B80, matched, b3direct_00317B80, "GI:V"),
 };

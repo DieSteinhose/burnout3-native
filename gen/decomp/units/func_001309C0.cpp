@@ -64,12 +64,13 @@ using namespace b3gen_func_001309C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001309C0(b3host::gp<void> a0) { Update__15CB3DebugManagerFv(a0.cast<UnkStruct_001309C0>()); }
 static const bool b3reg_0_001309C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001309C0 *) -> decltype(Update__15CB3DebugManagerFv(std::declval<UnkStruct_001309C0 *>()))>(&Update__15CB3DebugManagerFv)), 0x001309C0u);   // native2: callback address
+void b3direct_001309C0(const void* a0_d) { b3host::hp a0{a0_d}; Update__15CB3DebugManagerFv(a0.cast<UnkStruct_001309C0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_001309C0::CB3AIDebug::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00275EC0u, b3host::ptr_arg(this)); }   // Update__10CB3AIDebugFv
-inline auto b3gen_func_001309C0::CB3DebugMipMaps::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x0035EF30u); }   // Update__15CB3DebugMipMapsFv
+inline auto b3gen_func_001309C0::CB3AIDebug::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00275EC0u>::call(this); }   // Update__10CB3AIDebugFv
+inline auto b3gen_func_001309C0::CB3DebugMipMaps::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(), 0x0035EF30u>::call(); }   // Update__15CB3DebugMipMapsFv
 static const bool b3reg_2_0035EF30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_func_001309C0::CB3DebugMipMaps::Update())>(&b3gen_func_001309C0::CB3DebugMipMaps::Update)), 0x0035EF30u);   // native2: callback address
-inline auto b3gen_func_001309C0::CB3TrafficDebug::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x002F0330u, b3host::ptr_arg(this)); }   // Update__15CB3TrafficDebugFv
-inline auto b3gen_func_001309C0::CB3PhysicsManagerDebug::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x002BEBB0u, b3host::ptr_arg(this)); }   // Update__22CB3PhysicsManagerDebugFv
+inline auto b3gen_func_001309C0::CB3TrafficDebug::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x002F0330u>::call(this); }   // Update__15CB3TrafficDebugFv
+inline auto b3gen_func_001309C0::CB3PhysicsManagerDebug::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x002BEBB0u>::call(this); }   // Update__22CB3PhysicsManagerDebugFv

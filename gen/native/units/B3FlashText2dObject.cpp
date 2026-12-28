@@ -19,9 +19,10 @@ void CB3FlashText2dObject::SetHFlashTimeScale(ps2f p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003720E0(b3host::gp<void> self, float a0) { self.cast<CB3FlashText2dObject>()->SetHFlashTimeScale(ps2f(a0)); }
+void b3direct_003720E0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3FlashText2dObject>()->SetHFlashTimeScale(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3FlashText2dObject[] = {
-    B3_NATIVE_ROW("SetHFlashTimeScale__20CB3FlashText2dObjectFf", 0x003720E0u, 8u, b3gen_003720E0, matched),
+    B3_NATIVE_ROW_D("SetHFlashTimeScale__20CB3FlashText2dObjectFf", 0x003720E0u, 8u, b3gen_003720E0, matched, b3direct_003720E0, "PF:V"),
 };

@@ -111,7 +111,7 @@ void CB3VehiclePhysics::UpdateCrashSteering(ps2f lrTimeStep)
     ps2f lrLinearSpeed = (b3host::pcast<ps2f>(&lVel))[3];
     CGtMatrix3x4 lFrontWheelMatrix = *field_204;
     CGtMatrix3x4 lRotationMatrix;
-    lRotationMatrix = CreateRotationMatrix3x4(CGtV3d(0.0f, lrOne, 0.0f), func_001CAD30_inl1(field_1164));
+    lRotationMatrix = b3host::Seq{func_001CAD30_inl1(field_1164), CGtV3d(0.0f, lrOne, 0.0f)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CreateRotationMatrix3x4(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     lFrontWheelMatrix = lRotationMatrix * lFrontWheelMatrix;
     for (int lnWheel = 0; lnWheel < field_1169; lnWheel++) {
         if (field_820[lnWheel].field_B3 == 0) continue;
@@ -169,8 +169,8 @@ void CB3VehiclePhysics::UpdateCrashSteering(ps2f lrTimeStep)
         ps2f lrLatForceFromRoad = b3host::ee_div(lrTotalForce * lrWheelLatSpeed, lrSlipSpeed);
         ps2f lrLongForceFromRoad = b3host::ee_div(lrTotalForce * lrSlipSpeedLong, lrSlipSpeed);
         CGtV3d lUp = field_204->mUp * 0.1f;
-        ApplyPositionedForce(lUp + lContact, lWheelRight * lrLatForceFromRoad);
-        ApplyPositionedForce(field_204->mPos + field_204->mUp * 0.1f, lWheelAt * lrLongForceFromRoad);
+        b3host::Seq{lWheelRight * lrLatForceFromRoad, lUp + lContact}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return ApplyPositionedForce(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
+        b3host::Seq{lWheelAt * lrLongForceFromRoad, field_204->mPos + field_204->mUp * 0.1f}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return ApplyPositionedForce(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     }
 }
 
@@ -182,9 +182,10 @@ using namespace b3gen_UpdateCrashSteering__17CB3VehiclePhysicsFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CAD30(b3host::gp<void> self, float a0) { self.cast<b3gen_UpdateCrashSteering__17CB3VehiclePhysicsFf::CB3VehiclePhysics>()->UpdateCrashSteering(ps2f(a0)); }
+void b3direct_001CAD30(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_UpdateCrashSteering__17CB3VehiclePhysicsFf::CB3VehiclePhysics>()->UpdateCrashSteering(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateCrashSteering__17CB3VehiclePhysicsFf[] = {
-    B3_NATIVE_ROW("UpdateCrashSteering__17CB3VehiclePhysicsFf", 0x001CAD30u, 2640u, b3gen_001CAD30, nonmatching),
+    B3_NATIVE_ROW_D("UpdateCrashSteering__17CB3VehiclePhysicsFf", 0x001CAD30u, 2640u, b3gen_001CAD30, nonmatching, b3direct_001CAD30, "GF:V"),
 };

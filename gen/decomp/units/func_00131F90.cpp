@@ -74,8 +74,9 @@ using namespace b3gen_func_00131F90;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00131F90(b3host::gp<void> a0) { func_00131F90(a0.cast<UnkStruct_00131F90_game>()); }
 static const bool b3reg_0_00131F90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00131F90_game *) -> decltype(func_00131F90(std::declval<UnkStruct_00131F90_game *>()))>(&func_00131F90)), 0x00131F90u);   // native2: callback address
+void b3direct_00131F90(const void* a0_d) { b3host::hp a0{a0_d}; func_00131F90(a0.cast<UnkStruct_00131F90_game>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00131F90::UnkStruct_00131F90_fsm::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_this<decltype(vfunc_10())>(this, offsetof(b3gen_func_00131F90::UnkStruct_00131F90_fsm, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
+inline auto b3gen_func_00131F90::UnkStruct_00131F90_fsm::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_direct<decltype(vfunc_10()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00131F90::UnkStruct_00131F90_fsm, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10

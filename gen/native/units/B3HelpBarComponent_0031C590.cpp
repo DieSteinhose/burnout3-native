@@ -17,9 +17,10 @@ void CB3HelpBarComponent::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031C590(b3host::gp<void> self) { self.cast<CB3HelpBarComponent>()->Construct(); }
+void b3direct_0031C590(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HelpBarComponent>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HelpBarComponent_0031C590[] = {
-    B3_NATIVE_ROW("Construct__19CB3HelpBarComponentFv", 0x0031C590u, 64u, b3gen_0031C590, matched),
+    B3_NATIVE_ROW_D("Construct__19CB3HelpBarComponentFv", 0x0031C590u, 64u, b3gen_0031C590, matched, b3direct_0031C590, "P:V"),
 };

@@ -550,12 +550,13 @@ const PortInfo kPort[kPortActions] = {
     {"party_moon_jump", "MOON JUMP", "Held in a race: lifts your car into the air (GAME > PARTY MODES > MOON JUMP on).", false, true, false},
     {"party_crash", "CRASH", "In a race: crashes your car at once (GAME > PARTY MODES > CRASH ON DEMAND on).", false, true, false},
     {"party_ai_driver", "AI DRIVER", "In a race: the game's AI drives your car, and you again on the next press (GAME > PARTY MODES > AI DRIVER BUTTON on).", false, true, false},
-    {"replay", "REPLAY", "A race's results page, with RACE REPLAY on (GAME > MODES): watch the race again; while it plays: back to the results.", false, true, false},
+    {"replay", "REPLAY", "A race's results page, with RACE REPLAY on (EXTRAS > REPLAYS): watch the race again; while it plays: back to the results.", false, true, false},
     {"replay_camera_prev", "REPLAY: PREVIOUS CAMERA", "While a race replay plays: the previous camera angle.", false, true, false},
     {"replay_camera_next", "REPLAY: NEXT CAMERA", "While a race replay plays: the next camera angle.", false, true, false},
     {"replay_car_prev", "REPLAY: PREVIOUS CAR", "While a race replay plays: watch the previous car.", false, true, false},
     {"replay_car_next", "REPLAY: NEXT CAR", "While a race replay plays: watch the next car.", false, true, false},
     {"replay_free_camera", "REPLAY: FREE CAMERA", "While a race replay plays: a free camera (photo mode's controls), and back.", false, true, false},
+    {"records_board", "RECORDS BOARD", "DRIVER DETAILS > RECORDS: the next records board: your records, then the boards of the races kept apart (each set of options its own).", false, true, false},
 };
 
 PortControls make_default_port() {
@@ -585,6 +586,7 @@ PortControls make_default_port() {
     set(PortAction::ReplayCarPrev, {54}, {P::DpadLeft});           // ,
     set(PortAction::ReplayCarNext, {55}, {P::DpadRight});          // .
     set(PortAction::ReplayFreeCamera, {12}, {P::Start});           // I
+    set(PortAction::RecordsBoard, {64}, {P::West});                // F7; Square / X (records3: the RECORDS page reads neither)
     set(PortAction::PhotoMode, {19}, {P::LeftStick, P::RightStick});   // P; L3 + R3
     set(PortAction::SectionPrev, {75}, {});                        // Page Up
     set(PortAction::SectionNext, {78}, {});                        // Page Down
@@ -635,7 +637,8 @@ const char* port_use(PortAction a) { return std::size_t(a) < std::size_t(kPortAc
 bool port_photo(PortAction a) { return std::size_t(a) < std::size_t(kPortActions) && kPort[std::size_t(a)].photo; }
 bool port_replay(PortAction a) { return a >= PortAction::ReplayCameraPrev && a <= PortAction::ReplayFreeCamera; }
 bool port_page(PortAction a) {
-    return a == PortAction::RaceTime || a == PortAction::PaintPanel || a == PortAction::Replay || port_replay(a);
+    return a == PortAction::RaceTime || a == PortAction::PaintPanel || a == PortAction::Replay || port_replay(a) ||
+           a == PortAction::RecordsBoard;
 }
 bool port_has_pad(PortAction a) { return std::size_t(a) < std::size_t(kPortActions) && kPort[std::size_t(a)].pad; }
 bool port_analog(PortAction a) { return std::size_t(a) < std::size_t(kPortActions) && kPort[std::size_t(a)].analog; }

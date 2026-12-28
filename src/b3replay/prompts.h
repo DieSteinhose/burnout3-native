@@ -81,6 +81,10 @@ struct PromptKeys {
     }
 };
 PromptKeys prompt_keys(const std::vector<b3native::input::KeyBinding>& map, bool driving);
+// the caps of a screen whose keyboard keys are its own (NativePad::set_room_keys' mode): the online waiting room (1 a
+// joiner, 2 the host) starts the race with Space and opens the chat with T, RESULTS (5) the chat with T; the title (7)
+// starts with Enter. Any other mode: unchanged
+void screen_prompt_keys(PromptKeys& k, int mode);
 // remap1: a pad device's PromptKeys from the gamepad bindings' glyph positions (input_bindings.h pad_glyphs: per Ds2
 // button, the Ds2 button whose default position its first bound input is at). Identity glyphs give PromptKeys{}; the
 // default bindings (padr2: L2 / R2 on the stick clicks) show L2 / R2 at L3 / R3.
@@ -118,9 +122,35 @@ private:
 namespace glyph { struct Canvas; }
 // Button `b`'s glyph (its base, then its symbol) painted over `c` with its box's top left at (x0, y0), `h` pixels high;
 // returns its width (a face button is square, Start / Select 33 x 21, the shoulders 35 x 15). For the PlayStation it
-// is our own drawing of the symbols (the skip hint), not the game's picture.
+// is our own drawing of the symbols (the skip hint), not the game's picture. glyphs (2026-12-17): the set's icon when it
+// has one (glyphset.h), round(h) high at the whole pixel nearest (x0, y0); this and the painters below fall back to the
+// drawing for a name the set lacks (logged once).
 float paint_prompt_glyph(glyph::Canvas& c, float x0, float y0, float h, PromptDevice d, PadButton b, const PromptKeys& keys = {});
 
+// arrowkeys (2026-12-16): the port's other key pictures, in the same outlined style, for the port's own pages
+// and the launcher (the game's prompt bars draw the arrow keys from the atlas: PromptAtlas::dpad_arm, laid out the same).
+// The keyboard's arrow keys as a true inverted T `h` pixels high, 1.5 h wide, its top left at (x0, y0): Left, Down and
+// Right on one baseline, Up right above Down, the gaps between keys 6 % of a key. `lit`: bit 0 Up, 1 Down, 2 Left,
+// 3 Right -- the keys that act drawn bright, the others dim (as the game's d-pad hint). Returns the width.
+// keyweights (2026-12-20, option C): the set's cluster (key_arrows) is kArrowClusterScale times the row's
+// height, centred on the row (its keys were small beside the other keys: two rows of keys fit in one key's height); the
+// set draws it at that height with the other keys' outline (gen_glyphs.py ARROW_SCALE / ARROW_GAP: the same values): it reaches
+// (scale - 1) / 2 of h above y0 and below y0 + h -- the caller leaves that room -- and the width returned is its own
+constexpr float kArrowClusterScale = 1.6f;
+float paint_arrow_keys(glyph::Canvas& c, float x0, float y0, float h, unsigned lit);
+// One arrow key alone (0 Up, 1 Down, 2 Left, 3 Right), the T's key size, centred in an h x h box. Returns h.
+float paint_arrow_key(glyph::Canvas& c, float x0, float y0, float h, int dir);
+// A keyboard key by its scancode as the prompts draw it (the cap and its name or symbol: Tab, PgUp, Esc ...), h high, as
+// wide as its name needs. Returns the width.
+float paint_key_cap(glyph::Canvas& c, float x0, float y0, float h, std::uint16_t scancode);
+// A pad's d-pad (the plus; the arms in `lit`, bits as paint_arrow_keys', bright), h x h. Returns h.
+float paint_dpad(glyph::Canvas& c, float x0, float y0, float h, unsigned lit);
+// The mouse (0 its left button lit: click, 1 the right: right click, 2 the wheel), h high, 0.62 h wide. Returns the width.
+float paint_mouse(glyph::Canvas& c, float x0, float y0, float h, int which);
+// glyphs: the set's icon name for button `b` on device `d` ("ps_cross", "xb_lb", "key_esc"; "" when the set has none:
+// the generic pad, a key with no icon)
+std::string prompt_icon_name(PromptDevice d, PadButton b, const PromptKeys& keys);
+std::string key_icon_name(std::uint16_t scancode);
 // The picture layers of a button: its base (the ring / key cap / pill, tinted by the game like its ring) and its symbol
 enum class GlyphLayer : std::uint8_t { kBase, kSymbol };
 
@@ -129,6 +159,8 @@ enum class GlyphLayer : std::uint8_t { kBase, kSymbol };
 class PromptAtlas {
 public:
     struct Rect { float u0 = 0, v0 = 0, u1 = 0, v1 = 0; };
+    // glyphs (2026-12-17): an icon of the set (glyphset.h) in the atlas: its cell, its size in pixels
+    struct Icon { Rect r; int w = 0, h = 0; bool ok() const { return w > 0 && h > 0; } };
     void build(PromptDevice d, const PromptKeys& keys, int window_h);
     int width() const { return w_; }
     int height() const { return h_; }
@@ -144,6 +176,24 @@ public:
     // Whether button `b`'s cells hold a round button (a disc in a ring: a face button, a stick, a round Start / Select;
     // the bound position's): prompt_substitute keeps those round on screen
     bool round(PadButton b) const { return round_[std::size_t(b)]; }
+    // glyphs: whether button `b` is the set's icon (its symbol cell the whole icon at face_px() high, its base cell
+    // empty: cell() / ink() name them as before); false: the drawn glyph (the set has no icon for it)
+    bool icon(PadButton b) const { return icons_[std::size_t(b)].ok(); }
+    const Icon& icon_cell(PadButton b) const { return icons_[std::size_t(b)]; }
+    // The PlayStation's face buttons: their ring apart (white, drawn with the game's tint; the symbol cell then holds
+    // only the symbol); not ok(): the icon is whole
+    const Icon& ring_cell(PadButton b) const { return rings_[std::size_t(b)]; }
+    // The d-pad (a pad's plus, the keyboard's arrow keys) as one icon with the arms in `lit` (bits 0 Up, 1 Down, 2 Left,
+    // 3 Right) lit; not ok(): the drawn arms (dpad_arm)
+    const Icon& dpad_icon(unsigned lit) const;
+    // The car series' L1 / R1 at kSeriesGlyphH (not ok(): the drawn cells)
+    const Icon& series_icon(bool right) const { return series_[right ? 1 : 0]; }
+    // A transparent cell (an icon button's base)
+    Rect empty() const { return empty_; }
+    // The icons' height in pixels (a face button's 21 2D x units at the window's scale) and the window's pixels per 2D y
+    // unit (window_h / 448)
+    int face_px() const { return face_px_; }
+    float px_per_unit() const { return ppy_; }
 
 private:
     std::vector<std::uint8_t> rgba_;
@@ -153,53 +203,88 @@ private:
     std::array<Rect, kPadButtons * 2> cells_{}, ink_{};
     std::array<Rect, 2> arms_{};
     std::array<bool, kPadButtons> round_{};
+    std::array<Icon, kPadButtons> icons_{}, rings_{};
+    std::array<Icon, 7> dpad_{};   // lit: none, Up, Down, Left, Right, Up + Down, Left + Right
+    std::array<Icon, 2> series_{};
+    Rect empty_{};
+    int face_px_ = 0;
+    float ppy_ = 1.0f;
 };
 
 // One HUD draw of a button picture redrawn from `atlas`: `tex_name` / `tex_w` x `tex_h` are the draw's raster (its
 // name and size in texels: HudTexture name, w, h), `tri` its triangles. True with `out` set (the same triangles, their
 // UVs into the atlas, a symbol's quad grown to its button's box) when every quad of the draw is a known button piece;
-// false (draw it as it is) otherwise or for the PlayStation. `unit_aspect` > 0 (promptround): a 2D x unit's width on
+// false (draw it as it is) otherwise. glyphs (2026-12-17): a button the set has an icon for is drawn as that icon, one
+// quad (its base's quad samples the empty cell), at the atlas's face height (a key in a shoulder's or Start's place too:
+// the quad grows to it) as wide as the icon, centred where the game's button was, on whole pixels of the window
+// (`px_per_unit`: the window's pixels per 2D y unit; 0: the atlas's); the d-pad's arms as one d-pad icon about the
+// arms' centre with the drawn arms lit. `unit_aspect` > 0 (promptround): a 2D x unit's width on
 // screen over a y unit's height (the 640 x 448 2D in the 4:3 box: 448 / 480); a round button's quad is then narrowed
 // or widened about its centre so its disc shows round (Impact Time's R1 picture bound to the Xbox A was stretched to an
 // upright oval, 0.88 as wide as high); 0: the quads as the game's pictures lay them out
 bool prompt_substitute(std::string_view tex_name, int tex_w, int tex_h, const std::vector<HudVertex>& tri, const PromptAtlas& atlas,
-                       std::vector<HudVertex>& out, float unit_aspect = 0.0f);
+                       std::vector<HudVertex>& out, float unit_aspect = 0.0f, float px_per_unit = 0.0f);
 // mac5 (menu mouse): the pad button (libpad2 index, include/b3live/menu_input.h pad::) piece `piece` (quad: 6 vertices) of a
 // draw of `tex_name` shows by its texel rectangle: -2 the face buttons' ring (part of a button, named by its symbol), -1
 // not a button piece. The game's own draw (its UVs), not a substituted one.
 int prompt_piece_button(std::string_view tex_name, int tex_w, int tex_h, const std::vector<HudVertex>& tri, std::size_t piece);
+// impactkey: a key cap `iw` units wide in one of the HUD's whole shoulder pictures (the picture's box bx0..bx1, the
+// game's 640-unit 2D), which grows left from the box's right edge (the picture's words are on its right): the scale
+// (<= 1) that keeps it right of kHudCapLeft and no wider than kHudCapMaxBoxes boxes; 1 when it fits as it is
+inline constexpr float kHudCapLeft = 4.0f, kHudCapMaxBoxes = 3.0f;
+float hud_cap_scale(float bx0, float bx1, float iw);
 // Whether a raster name is one of the game's button pictures (the draws prompt_substitute looks at)
 bool prompt_texture(std::string_view tex_name);
 
-// ---- the title's "Press START button to continue" (2026-11-10) ----
-// The title screen's line is GlobalFont text, not a button object, so prompt_substitute never sees it. The renderer
-// reads a font draw's quads back as characters (their texel rectangles against the font's glyph records, which the
-// capture publishes: hud.h HostFonts), finds that whole line, and draws the device's Start button in place of the
-// five quads spelling START (the words after it moved by the glyph's width less the word's, half each side, so the line
-// keeps the game's centre). Drawn only; the PlayStation keeps the game's text (its own Start picture is a button with
-// "START" written in it, no clearer than the word).
+// ---- the game's texts that name a button: the button's icon in the words' place ----
+// (2026-11-10, the title's "Press START button to continue"; inline1, 2026-12-19: every such text, every language) Some
+// of the game's texts name a PS2 button in words: the title's "press Start to continue" line (and the US table's "press
+// Start to start the game"), the crash tip "hold R1 for Aftertouch" and the race HUD's "press R1 to boost" (GLOBALUS.BIN
+// ids 0, 3075, 2, 164; the European tables' ids 0, 2, 164 in their six languages). They are GlobalFont text, not button
+// objects, so prompt_substitute never sees them. The renderer reads a font draw's quads back as characters (their texel
+// rectangles against the font's glyph records, which the capture publishes: hud.h HostFonts), finds such a whole line,
+// and draws the device's button for that action (the bound key on a keyboard) in place of the words naming it -- "START
+// button", "la touche R1", "R1-TASTE" -- so the line reads "press [icon] to continue" in every language; the other words
+// of its row move by the icon's width less the words', half each side, so the row keeps the game's centre. Drawn only:
+// the game's strings and its memory are untouched. The lines are known by a hash of their letters (no disc text here).
 
 // The character each quad (6 vertices) of a draw of font `f` shows, 0 for a quad that is none of its glyphs. `t` is
 // the draw's raster (its decoded size w x h and TEX0's 2^TW x 2^TH: a glyph record's uv is in the latter's units, a
 // vertex's in the former's). Empty when the draw is not quads.
 std::u16string font_quad_chars(const HostFont& f, const HudTexture& t, const std::vector<HudVertex>& tri);
 
-// One occurrence of a line of text in a draw: its quads (spaces draw none) and the word's within them
-struct TextLineMatch { std::size_t line_first = 0, line_quads = 0, word_first = 0, word_quads = 0; };
-// Every place `chars` (font_quad_chars) holds the whole line `line` -- its characters in order, left to right on one
-// row, the gaps where `line` has a space wider than every gap between letters, and no glyph of the same row joined on
-// either end -- with `word` (a whole word of `line`, no spaces) located in it.
-std::vector<TextLineMatch> find_text_line(const std::vector<HudVertex>& tri, std::u16string_view chars, std::u16string_view line,
-                                          std::u16string_view word);
+// A game text that names a button: its letters (the line without its spaces: what its quads spell) by their hash
+// (inline_line_hash) and count, and the words naming the button as a run of those letters
+struct InlineButtonLine {
+    std::uint64_t hash = 0;
+    std::uint16_t letters = 0, span_first = 0, span_letters = 0;
+    PadButton button = PadButton::kStart;
+};
+// The game's lines (prompts.cpp: 22, from the US and the two European discs' GLOBAL tables)
+const std::vector<InlineButtonLine>& inline_button_lines();
+// The hash the table holds: h = h * 1000003 + (code + 1) over the letters, mod 2^64
+std::uint64_t inline_line_hash(std::u16string_view letters);
 
-constexpr std::u16string_view kTitleLine = u"Press START button to continue", kTitleWord = u"START";
-// The glyph's height over the word's quads' (their cap height and a little: the button a bit taller than the letters)
+// One occurrence of a line in a draw: its quads (spaces draw none), the button's words' quads within them, and the
+// quads of their row (a line the game wrapped keeps its other rows as they are)
+struct TextLineMatch {
+    std::size_t line_first = 0, line_quads = 0, word_first = 0, word_quads = 0, row_first = 0, row_quads = 0;
+    PadButton button = PadButton::kStart;
+};
+// Every place `chars` (font_quad_chars) holds a whole line of `lines` -- its letters in order, left to right along a
+// row or on to the start of the next row below, the button's words on one row, and no glyph of the same row joined
+// on either end
+std::vector<TextLineMatch> find_inline_button_lines(const std::vector<HudVertex>& tri, std::u16string_view chars,
+                                                    const std::vector<InlineButtonLine>& lines);
+
+// The glyph's height over the words' letters' (their cap height and a little: the button a bit taller than the letters)
 constexpr float kTitleGlyphScale = 1.45f;
-// The title's line in a font draw (`tri`, `chars`) with START drawn as the atlas's device's Start button: `text` the
-// draw's quads without the word's (the rest moved apart / together), `glyph` the button's quads (base, then symbol;
-// UVs into `atlas`, the word's colour). False (draw it as it is): no such line, or the PlayStation's atlas.
-bool title_start_swap(const std::vector<HudVertex>& tri, std::u16string_view chars, const PromptAtlas& atlas, std::vector<HudVertex>& text,
-                      std::vector<HudVertex>& glyph);
+// The lines of `lines` in a font draw (`tri`, `chars`) with each button's words drawn as the atlas's device's button:
+// `text` the draw's quads without those words' (the rest of their row moved apart / together), `glyph` the buttons'
+// quads (an icon, or the drawn base then symbol; UVs into `atlas`, the words' colour). False (draw it as it is): no
+// such line.
+bool inline_button_swap(const std::vector<HudVertex>& tri, std::u16string_view chars, const PromptAtlas& atlas, std::vector<HudVertex>& text,
+                        std::vector<HudVertex>& glyph, const std::vector<InlineButtonLine>& lines = inline_button_lines());
 
 // ---- carsel1 (2026-11-13): the car series' shoulder glyphs ----
 // With PC SETTINGS > CAR SERIES ON L1 / R1 on, L1 / R1 change the car series on the car select and YOUR GARAGE pages

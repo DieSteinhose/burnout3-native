@@ -84,21 +84,26 @@ using namespace b3gen_rwa_rwanullwave;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002A07C0() { return b3host::gp<void>(_rwaNULLWaveRegister()); }
 static const bool b3reg_0_002A07C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaNULLWaveRegister())>(&_rwaNULLWaveRegister)), 0x002A07C0u);   // native2: callback address
+const void* b3direct_002A07C0() { return b3host::hptr(_rwaNULLWaveRegister()); }
 b3host::gp<void> b3gen_002A0690(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2, b3host::gp<void> a3) { return b3host::gp<void>(_RwaNULLWaveDownload(a0.cast<RwaWave>(), a1.cast<RwUInt32>(), a2, a3.cast<void>())); }
 static const bool b3reg_0_002A0690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *, RwUInt32 *, RwUInt32, void *) -> decltype(_RwaNULLWaveDownload(std::declval<RwaWave *>(), std::declval<RwUInt32 *>(), std::declval<RwUInt32>(), std::declval<void *>()))>(&_RwaNULLWaveDownload)), 0x002A0690u);   // native2: callback address
+const void* b3direct_002A0690(const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::hptr(_RwaNULLWaveDownload(a0.cast<RwaWave>(), a1.cast<RwUInt32>(), a2, a3.cast<void>())); }
 b3host::gp<void> b3gen_002A06D0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2, unsigned int a3) { return b3host::gp<void>(_RwaNULLWaveUpload(a0.cast<RwaWave>(), a1, a2.cast<const void>(), a3)); }
 static const bool b3reg_0_002A06D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *, RwUInt32, const void *, RwUInt32) -> decltype(_RwaNULLWaveUpload(std::declval<RwaWave *>(), std::declval<RwUInt32>(), std::declval<const void *>(), std::declval<RwUInt32>()))>(&_RwaNULLWaveUpload)), 0x002A06D0u);   // native2: callback address
+const void* b3direct_002A06D0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::hptr(_RwaNULLWaveUpload(a0.cast<RwaWave>(), a1, a2.cast<const void>(), a3)); }
 void b3gen_002A0710(b3host::gp<void> a0) { _RwaNULLWaveDestroy(a0.cast<RwaWave>()); }
 static const bool b3reg_0_002A0710 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *) -> decltype(_RwaNULLWaveDestroy(std::declval<RwaWave *>()))>(&_RwaNULLWaveDestroy)), 0x002A0710u);   // native2: callback address
+void b3direct_002A0710(const void* a0_d) { b3host::hp a0{a0_d}; _RwaNULLWaveDestroy(a0.cast<RwaWave>()); }
 b3host::gp<void> b3gen_002A0740(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_RwaNULLWaveCreate(a0.cast<RwaWave>(), a1.cast<void>())); }
 static const bool b3reg_0_002A0740 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaWave *, void *) -> decltype(_RwaNULLWaveCreate(std::declval<RwaWave *>(), std::declval<void *>()))>(&_RwaNULLWaveCreate)), 0x002A0740u);   // native2: callback address
+const void* b3direct_002A0740(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_RwaNULLWaveCreate(a0.cast<RwaWave>(), a1.cast<void>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwanullwave[] = {
-    B3_NATIVE_ROW("_rwaNULLWaveRegister", 0x002A07C0u, 132u, b3gen_002A07C0, rwa),
-    B3_NATIVE_ROW("_RwaNULLWaveDownload", 0x002A0690u, 60u, b3gen_002A0690, rwa),
-    B3_NATIVE_ROW("_RwaNULLWaveUpload", 0x002A06D0u, 56u, b3gen_002A06D0, rwa),
-    B3_NATIVE_ROW("_RwaNULLWaveDestroy", 0x002A0710u, 40u, b3gen_002A0710, rwa),
-    B3_NATIVE_ROW("_RwaNULLWaveCreate", 0x002A0740u, 116u, b3gen_002A0740, rwa),
+    B3_NATIVE_ROW_D("_rwaNULLWaveRegister", 0x002A07C0u, 132u, b3gen_002A07C0, rwa, b3direct_002A07C0, ":P"),
+    B3_NATIVE_ROW_D("_RwaNULLWaveDownload", 0x002A0690u, 60u, b3gen_002A0690, rwa, b3direct_002A0690, "GPIP:P"),
+    B3_NATIVE_ROW_D("_RwaNULLWaveUpload", 0x002A06D0u, 56u, b3gen_002A06D0, rwa, b3direct_002A06D0, "GIPI:P"),
+    B3_NATIVE_ROW_D("_RwaNULLWaveDestroy", 0x002A0710u, 40u, b3gen_002A0710, rwa, b3direct_002A0710, "P:V"),
+    B3_NATIVE_ROW_D("_RwaNULLWaveCreate", 0x002A0740u, 116u, b3gen_002A0740, rwa, b3direct_002A0740, "GP:P"),
 };

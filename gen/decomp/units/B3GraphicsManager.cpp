@@ -123,10 +123,15 @@ extern "C" void UpdateViewport__22CB3GraphicsManagerBaseF20EB3ViewportSelection(
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019E990(b3host::gp<void> a0) { func_0019E990(a0.cast<void>()); }
 static const bool b3reg_0_0019E990 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_0019E990(std::declval<void *>()))>(&func_0019E990)), 0x0019E990u);   // native2: callback address
+void b3direct_0019E990(const void* a0_d) { b3host::hp a0{a0_d}; func_0019E990(a0.cast<void>()); }
 void b3gen_0019EA30(b3host::gp<void> a0) { CloseViewport__22CB3GraphicsManagerBaseFv(a0.cast<UnkStruct_0019EA30>()); }
 static const bool b3reg_0_0019EA30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0019EA30 *) -> decltype(CloseViewport__22CB3GraphicsManagerBaseFv(std::declval<UnkStruct_0019EA30 *>()))>(&CloseViewport__22CB3GraphicsManagerBaseFv)), 0x0019EA30u);   // native2: callback address
+void b3direct_0019EA30(const void* a0_d) { b3host::hp a0{a0_d}; CloseViewport__22CB3GraphicsManagerBaseFv(a0.cast<UnkStruct_0019EA30>()); }
 void b3gen_0019EA70(b3host::gp<void> self, int a0, b3host::gp<void> a1) { self.cast<CB3GraphicsManagerBase>()->AttachCameraToViewport(static_cast<EB3ViewportSelection>(a0), a1.cast<CGtCamera>()); }
+void b3direct_0019EA70(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<CB3GraphicsManagerBase>()->AttachCameraToViewport(static_cast<EB3ViewportSelection>(a0), a1.cast<CGtCamera>()); }
 void b3gen_0019EAC0(b3host::gp<void> a0, int a1) { UpdateViewport__22CB3GraphicsManagerBaseF20EB3ViewportSelection(a0.cast<void>(), a1); }
 static const bool b3reg_0_0019EAC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int) -> decltype(UpdateViewport__22CB3GraphicsManagerBaseF20EB3ViewportSelection(std::declval<void *>(), std::declval<int>()))>(&UpdateViewport__22CB3GraphicsManagerBaseF20EB3ViewportSelection)), 0x0019EAC0u);   // native2: callback address
+void b3direct_0019EAC0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); UpdateViewport__22CB3GraphicsManagerBaseF20EB3ViewportSelection(a0.cast<void>(), a1); }
 void b3gen_0019E9A0(b3host::gp<void> a0) { SetDefaultLODSwitchDistances__22CB3GraphicsManagerBaseFv(a0.cast<UnkStruct_0019E9A0>()); }
 static const bool b3reg_0_0019E9A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0019E9A0 *) -> decltype(SetDefaultLODSwitchDistances__22CB3GraphicsManagerBaseFv(std::declval<UnkStruct_0019E9A0 *>()))>(&SetDefaultLODSwitchDistances__22CB3GraphicsManagerBaseFv)), 0x0019E9A0u);   // native2: callback address
+void b3direct_0019E9A0(const void* a0_d) { b3host::hp a0{a0_d}; SetDefaultLODSwitchDistances__22CB3GraphicsManagerBaseFv(a0.cast<UnkStruct_0019E9A0>()); }

@@ -26,9 +26,10 @@ using namespace b3gen_rw_babintex;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001E0730(unsigned int a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { return RwTextureRegisterPluginStream(a0, a1.cast<void>(), a2.cast<void>(), a3.cast<void>()); }
 static const bool b3reg_0_001E0730 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, void *, void *, void *) -> decltype(RwTextureRegisterPluginStream(std::declval<unsigned int>(), std::declval<void *>(), std::declval<void *>(), std::declval<void *>()))>(&RwTextureRegisterPluginStream)), 0x001E0730u);   // native2: callback address
+std::uint64_t b3direct_001E0730(std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(RwTextureRegisterPluginStream(a0, a1.cast<void>(), a2.cast<void>(), a3.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_babintex[] = {
-    B3_NATIVE_ROW("RwTextureRegisterPluginStream", 0x001E0730u, 56u, b3gen_001E0730, rw),
+    B3_NATIVE_ROW_D("RwTextureRegisterPluginStream", 0x001E0730u, 56u, b3gen_001E0730, rw, b3direct_001E0730, "IPPP:I"),
 };

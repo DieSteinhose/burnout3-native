@@ -44,3 +44,4 @@ using namespace b3gen_func_00237200;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00237200() { EnableVBlankWait__12CGtThreadMgrFv(); }
 static const bool b3reg_0_00237200 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(EnableVBlankWait__12CGtThreadMgrFv())>(&EnableVBlankWait__12CGtThreadMgrFv)), 0x00237200u);   // native2: callback address
+void b3direct_00237200() { EnableVBlankWait__12CGtThreadMgrFv(); }

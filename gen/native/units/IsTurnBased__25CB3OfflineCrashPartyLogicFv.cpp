@@ -15,9 +15,10 @@ using namespace b3gen_IsTurnBased__25CB3OfflineCrashPartyLogicFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00134270(b3host::gp<void> self) { return self.cast<b3gen_IsTurnBased__25CB3OfflineCrashPartyLogicFv::CB3OfflineCrashPartyLogic>()->IsTurnBased(); }
+std::uint64_t b3direct_00134270(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_IsTurnBased__25CB3OfflineCrashPartyLogicFv::CB3OfflineCrashPartyLogic>()->IsTurnBased())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IsTurnBased__25CB3OfflineCrashPartyLogicFv[] = {
-    B3_NATIVE_ROW("IsTurnBased__25CB3OfflineCrashPartyLogicFv", 0x00134270u, 20u, b3gen_00134270, matched),
+    B3_NATIVE_ROW_D("IsTurnBased__25CB3OfflineCrashPartyLogicFv", 0x00134270u, 20u, b3gen_00134270, matched, b3direct_00134270, "P:I"),
 };

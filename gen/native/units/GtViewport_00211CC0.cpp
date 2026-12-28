@@ -55,9 +55,10 @@ using namespace b3gen_GtViewport_00211CC0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00211CC0(b3host::gp<void> self, float a0) { self.cast<b3gen_GtViewport_00211CC0::CGtViewport>()->SetFOV(ps2f(a0)); }
+void b3direct_00211CC0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_GtViewport_00211CC0::CGtViewport>()->SetFOV(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtViewport_00211CC0[] = {
-    B3_NATIVE_ROW("SetFOV__11CGtViewportFf", 0x00211CC0u, 136u, b3gen_00211CC0, matched),
+    B3_NATIVE_ROW_D("SetFOV__11CGtViewportFf", 0x00211CC0u, 136u, b3gen_00211CC0, matched, b3direct_00211CC0, "GF:V"),
 };

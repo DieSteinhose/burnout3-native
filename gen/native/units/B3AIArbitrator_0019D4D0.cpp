@@ -143,9 +143,10 @@ using namespace b3gen_B3AIArbitrator_0019D4D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019D4D0(b3host::gp<void> self) { self.cast<b3gen_B3AIArbitrator_0019D4D0::CB3AIArbitrator>()->CalculateSpeedMatch(); }
+void b3direct_0019D4D0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AIArbitrator_0019D4D0::CB3AIArbitrator>()->CalculateSpeedMatch(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIArbitrator_0019D4D0[] = {
-    B3_NATIVE_ROW("CalculateSpeedMatch__15CB3AIArbitratorFv", 0x0019D4D0u, 264u, b3gen_0019D4D0, matched),
+    B3_NATIVE_ROW_D("CalculateSpeedMatch__15CB3AIArbitratorFv", 0x0019D4D0u, 264u, b3gen_0019D4D0, matched, b3direct_0019D4D0, "G:V"),
 };

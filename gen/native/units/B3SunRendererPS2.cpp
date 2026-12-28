@@ -53,22 +53,26 @@ void CB3SunRenderer::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024D4B0(b3host::gp<void> self) { self.cast<CB3SunRenderer>()->Construct(); }
+void b3direct_0024D4B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SunRenderer>()->Construct(); }
 void b3gen_0024B360(b3host::gp<void> self) { self.cast<CB3SunRenderer>()->RenderEnvmap(); }
+void b3direct_0024B360(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SunRenderer>()->RenderEnvmap(); }
 void b3gen_0024D360(b3host::gp<void> self) { self.cast<CB3SunRenderer>()->Release(); }
+void b3direct_0024D360(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SunRenderer>()->Release(); }
 void b3gen_0024D4A0() { CB3SunRenderer::Destruct(); }
 static const bool b3reg_0_0024D4A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3SunRenderer::Destruct())>(&CB3SunRenderer::Destruct)), 0x0024D4A0u);   // native2: callback address
+void b3direct_0024D4A0() { CB3SunRenderer::Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3SunRenderer::RenderEnvmapBlob() -> decltype(RenderEnvmapBlob()) { return b3host::call_guest<decltype(RenderEnvmapBlob())>(0x0024B390u); }   // RenderEnvmapBlob__14CB3SunRendererFv
+inline auto CB3SunRenderer::RenderEnvmapBlob() -> decltype(RenderEnvmapBlob()) { return b3host::guest_fn<decltype(RenderEnvmapBlob())(), 0x0024B390u>::call(); }   // RenderEnvmapBlob__14CB3SunRendererFv
 static const bool b3reg_1_0024B390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3SunRenderer::RenderEnvmapBlob())>(&CB3SunRenderer::RenderEnvmapBlob)), 0x0024B390u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SunRendererPS2[] = {
-    B3_NATIVE_ROW("Construct__14CB3SunRendererFv", 0x0024D4B0u, 12u, b3gen_0024D4B0, matched),
-    B3_NATIVE_ROW("RenderEnvmap__14CB3SunRendererFv", 0x0024B360u, 36u, b3gen_0024B360, matched),
-    B3_NATIVE_ROW("Release__14CB3SunRendererFv", 0x0024D360u, 44u, b3gen_0024D360, matched),
-    B3_NATIVE_ROW("Destruct__14CB3SunRendererFv", 0x0024D4A0u, 12u, b3gen_0024D4A0, matched),
+    B3_NATIVE_ROW_D("Construct__14CB3SunRendererFv", 0x0024D4B0u, 12u, b3gen_0024D4B0, matched, b3direct_0024D4B0, "P:V"),
+    B3_NATIVE_ROW_D("RenderEnvmap__14CB3SunRendererFv", 0x0024B360u, 36u, b3gen_0024B360, matched, b3direct_0024B360, "P:V"),
+    B3_NATIVE_ROW_D("Release__14CB3SunRendererFv", 0x0024D360u, 44u, b3gen_0024D360, matched, b3direct_0024D360, "G:V"),
+    B3_NATIVE_ROW_D("Destruct__14CB3SunRendererFv", 0x0024D4A0u, 12u, b3gen_0024D4A0, matched, b3direct_0024D4A0, ":V"),
 };

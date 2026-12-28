@@ -70,3 +70,4 @@ using namespace b3gen_B3SoundSkidModel_0028E210;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028E210(b3host::gp<void> self) { self.cast<b3gen_B3SoundSkidModel_0028E210::CB3SoundSkidModel>()->Release(); }
+void b3direct_0028E210(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundSkidModel_0028E210::CB3SoundSkidModel>()->Release(); }

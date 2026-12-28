@@ -18,6 +18,11 @@
 // - the last resort, for a bank with no wave at all or any other caller: a voice started with no wave gets a global
 //   bank's turbo turbine wave (retail's own fallback for the turbo entry, CB3SoundESMHigh::Start case 2) or else a
 //   global bank's first wave, or is not started when there is none; a log line (the first 8).
+// - (aicrash3) a voice or wave that is no object (guest address 0: a voice pool run dry, a wave a bank lacks): the voice
+//   methods return at once (CGtSoundRealVoice / CGtSoundVirtualVoice Start and Stop, CGtSoundVirtualVoice::Update(params)
+//   0x3884D0), and CGtSoundWave::CalcFrequency 0x389580 answers 0, as a wave read through the zeroed low memory does
+//   where the game reads it through a guest pointer; the game's code took them as host null pointers. One log line each
+//   (the first 8). Every real voice and wave is the game's.
 // B3NATIVE_SOUND_GUARD=0: off; =voices: the last resort only (the test of it: the wave lists left as they are).
 #ifndef B3NATIVE_SOUND_GUARD_H
 #define B3NATIVE_SOUND_GUARD_H
@@ -36,6 +41,7 @@ namespace b3native {
 
 class SoundGuard {
 public:
+    static void set_check_run(bool on) { check_run_ = on; }   // (perf: the checks-only skip below)
     static bool requested() {
         const char* e = std::getenv("B3NATIVE_SOUND_GUARD");
         return !(e && e[0] == '0' && e[1] == 0);
@@ -48,6 +54,26 @@ public:
                                    {kStartLow, HookLayer::kPort, &start_low, &low_next_},
                                    {kRealStart, HookLayer::kPort, &real_start, &real_next_},
                                    {kVirtualStart, HookLayer::kPort, &virtual_start, &virtual_next_}};
+        // (aicrash3: no object)
+        const HookEntry no_obj[kNoObjects] = {&no_object_entry<0>, &no_object_entry<1>, &no_object_entry<2>, &no_object_entry<3>,
+                                              &no_object_entry<4>, &no_object_entry<5>, &no_object_entry<6>, &no_object_entry<7>,
+                                              &no_object_entry<8>};
+        // checks only (perf, aicrash-hot): B3NATIVE_SOUND_GUARD_SKIP=<hex>,<hex>... -- those no-object hooks left out, to
+        // measure what each costs (native_play passes check_run: --strict)
+        const char* skip = check_run_ ? std::getenv("B3NATIVE_SOUND_GUARD_SKIP") : nullptr;
+        auto skipped = [&](b3host::gaddr a) {
+            for (const char* q = skip ? skip : ""; *q;) {
+                char* end = nullptr;
+                const unsigned long v = std::strtoul(q, &end, 16);
+                if (end == q) break;
+                if (v == a) return true;
+                q = *end == ',' ? end + 1 : end;
+            }
+            return false;
+        };
+        for (int k = 0; k < kNoObjects; ++k)
+            if (hooks.has_row(kNoObject[k].fn) && !skipped(kNoObject[k].fn))
+                specs.push_back({kNoObject[k].fn, HookLayer::kPort, no_obj[k], &no_object_next_[k]});
         if (!hooks.install("port:sound_guard", specs, &error)) {
             std::fprintf(stderr, "sound_guard: %s\n", error.c_str());
             return false;
@@ -94,6 +120,7 @@ public:
     }
 
 private:
+    static inline bool check_run_ = false;
     static constexpr b3host::gaddr kStartHigh = 0x00287C40u;      // CB3SoundESMHigh::Start()
     static constexpr b3host::gaddr kStartLow = 0x002875D0u;       // the low model's start (func_002875D0)
     static constexpr b3host::gaddr kRealStart = 0x003856D0u;      // CGtSoundRealVoice::Start(const CGtSoundVoiceParams*)
@@ -115,17 +142,67 @@ private:
     }
     static void real_start(const b3host::CallArgs& c, b3host::CallResult& r) {
         SoundGuard& g = *instance();
+        if (c.gpr[0].w[0] == 0) { no_object_start("CGtSoundRealVoice::Start"); return; }
         if (g.check_voice(c.gpr[1].w[0], "real")) g.real_next_(c, r);
     }
     static void virtual_start(const b3host::CallArgs& c, b3host::CallResult& r) {
         SoundGuard& g = *instance();
+        if (c.gpr[0].w[0] == 0) { no_object_start("CGtSoundVirtualVoice::Start"); return; }
         if (g.check_voice(c.gpr[1].w[0], "virtual")) g.virtual_next_(c, r);
+    }
+    // (aicrash3) a voice / wave method on no object (the object argument 0); else the game's. The result is 0 (void,
+    // IsPlaying false, CalcFrequency 0.0f), as the object read through the zeroed low memory would give.
+    struct NoObject {
+        b3host::gaddr fn;
+        int arg;            // which argument is the object (0: `this`)
+        const char* what;
+    };
+    static constexpr b3host::gaddr kRealStop = 0x00385680u, kCalcFrequency = 0x00389580u;
+    static constexpr int kNoObjects = 9;
+    static constexpr NoObject kNoObject[kNoObjects] = {
+        {kRealStop, 0, "CGtSoundRealVoice::Stop"},
+        {0x00387A40u, 0, "CGtSoundVirtualVoice::Stop"},
+        {0x003884D0u, 0, "CGtSoundVirtualVoice::Update(params)"},
+        {kCalcFrequency, 0, "CGtSoundWave::CalcFrequency (frequency 0)"},
+        {0x00387980u, 0, "CGtSoundVirtualVoice::IsPlaying (false)"},
+        {0x003855F0u, 0, "CGtSoundRealVoice::IsPlaying (false)"},
+        {0x00387360u, 0, "CGtSoundVirtualVoice::SetPriority"},
+        {0x00388EA0u, 1, "CGtSoundVoiceManager::FreeVirtualVoice (no voice)"},
+        // CB3SoundTrafficVehicle::StartSpecialVehicle(f, f, f, f, CGtSoundVirtualVoice** voice, wave): with no wave it
+        // takes a virtual voice it never starts or frees (the L-train's squeak with a bank that lacks it: one voice lost
+        // per cycle); with no wave nothing is taken, *voice left as it is
+        {0x002789C0u, 2, "CB3SoundTrafficVehicle::StartSpecialVehicle with no wave (no voice taken)"},
+    };
+    static inline HookEntry no_object_next_[kNoObjects] = {};
+    static void no_object(int k) {   // one line per function, the first time it fires in the run
+        static bool said[kNoObjects] = {};
+        if (!said[k]) {
+            said[k] = true;
+            std::printf("sound_guard: %08X %s called on no object (address 0): not run\n", kNoObject[k].fn, kNoObject[k].what);
+            std::fflush(stdout);
+        }
+    }
+    static void no_object_start(const char* what) {   // (the two Starts: once in the run)
+        static bool said = false;
+        if (!said) {
+            said = true;
+            std::printf("sound_guard: %s called on no object (address 0): not run\n", what);
+            std::fflush(stdout);
+        }
+    }
+    template <int K> static void no_object_entry(const b3host::CallArgs& c, b3host::CallResult& r) {
+        if (c.gpr[kNoObject[K].arg].w[0] == 0) {
+            no_object(K);
+            r = b3host::CallResult{};
+            return;
+        }
+        no_object_next_[K](c, r);
     }
 
     // the model (+0x20 the car's id, +0x28 its bank, +0x2C its wave list): every wave the start will look up
     void check_model(b3host::gaddr self, bool high) {
         if (voices_only_) return;
-        // (Fable's review: the model's pointers masked to main RAM, as the port's other guest pointers)
+        // (review: the model's pointers masked to main RAM, as the port's other guest pointers)
         const b3host::gaddr bank = b3host::load<std::uint32_t>(self + 0x28u) & 0x01FFFFFFu, list = b3host::load<std::uint32_t>(self + 0x2Cu) & 0x01FFFFFFu;
         if (bank == 0 || list == 0) return;
         const unsigned n = b3host::load<std::uint8_t>(list + 0x40u);

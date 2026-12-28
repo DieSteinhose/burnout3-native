@@ -58,9 +58,10 @@ using namespace b3gen_B3Burn_0014E1C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014E1C0(b3host::gp<void> self) { self.cast<b3gen_B3Burn_0014E1C0::CB3Burn>()->AddSegment(); }
+void b3direct_0014E1C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Burn_0014E1C0::CB3Burn>()->AddSegment(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Burn_0014E1C0[] = {
-    B3_NATIVE_ROW("AddSegment__7CB3BurnFv", 0x0014E1C0u, 144u, b3gen_0014E1C0, matched),
+    B3_NATIVE_ROW_D("AddSegment__7CB3BurnFv", 0x0014E1C0u, 144u, b3gen_0014E1C0, matched, b3direct_0014E1C0, "G:V"),
 };

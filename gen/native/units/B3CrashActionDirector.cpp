@@ -169,32 +169,40 @@ void CB3CrashActionDirector::RenderDebugData()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AE660(b3host::gp<void> self, int a0) { self.cast<CB3CrashActionDirector>()->StopRaceCarCrashing(a0); }
+void b3direct_001AE660(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3CrashActionDirector>()->StopRaceCarCrashing(a0); }
 void b3gen_001AE4A0(b3host::gp<void> self, int a0, b3host::gp<void> a1) { self.cast<CB3CrashActionDirector>()->SetSympatheticTraffic(a0, a1.cast<CB3VehiclePhysics>()); }
+void b3direct_001AE4A0(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<CB3CrashActionDirector>()->SetSympatheticTraffic(a0, a1.cast<CB3VehiclePhysics>()); }
 float b3gen_001AE480(b3host::gp<void> self, int a0) { return static_cast<float>(self.cast<CB3CrashActionDirector>()->GetRaceCarCrashTime(a0)); }
+float b3direct_001AE480(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return static_cast<float>(self.cast<CB3CrashActionDirector>()->GetRaceCarCrashTime(a0)); }
 void b3gen_001AE630(b3host::gp<void> a0, int a1) { func_001AE630(a0.cast<UnkStruct_001AE630>(), a1); }
 static const bool b3reg_0_001AE630 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001AE630 *, int) -> decltype(func_001AE630(std::declval<UnkStruct_001AE630 *>(), std::declval<int>()))>(&func_001AE630)), 0x001AE630u);   // native2: callback address
+void b3direct_001AE630(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_001AE630(a0.cast<UnkStruct_001AE630>(), a1); }
 b3host::gp<void> b3gen_001AF3C0(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(func_001AF3C0(a0.cast<UnkStruct_001AF3C0>(), a1.cast<const UnkStruct_001AF3C0_a1>())); }
 static const bool b3reg_0_001AF3C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001AF3C0 *, const UnkStruct_001AF3C0_a1 *) -> decltype(func_001AF3C0(std::declval<UnkStruct_001AF3C0 *>(), std::declval<const UnkStruct_001AF3C0_a1 *>()))>(&func_001AF3C0)), 0x001AF3C0u);   // native2: callback address
+const void* b3direct_001AF3C0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(func_001AF3C0(a0.cast<UnkStruct_001AF3C0>(), a1.cast<const UnkStruct_001AF3C0_a1>())); }
 b3host::gp<void> b3gen_001AF410(b3host::gp<void> a0) { return b3host::gp<void>(func_001AF410(a0.cast<UnkStruct_001AF410>())); }
 static const bool b3reg_0_001AF410 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001AF410 *) -> decltype(func_001AF410(std::declval<UnkStruct_001AF410 *>()))>(&func_001AF410)), 0x001AF410u);   // native2: callback address
+const void* b3direct_001AF410(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_001AF410(a0.cast<UnkStruct_001AF410>())); }
 b3host::gp<void> b3gen_001AF420(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(func_001AF420(a0.cast<UnkStruct_001AF420>(), a1.cast<const UnkStruct_001AF420_a1>())); }
 static const bool b3reg_0_001AF420 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001AF420 *, const UnkStruct_001AF420_a1 *) -> decltype(func_001AF420(std::declval<UnkStruct_001AF420 *>(), std::declval<const UnkStruct_001AF420_a1 *>()))>(&func_001AF420)), 0x001AF420u);   // native2: callback address
+const void* b3direct_001AF420(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(func_001AF420(a0.cast<UnkStruct_001AF420>(), a1.cast<const UnkStruct_001AF420_a1>())); }
 void b3gen_001B20C0(b3host::gp<void> self) { self.cast<CB3CrashActionDirector>()->RenderDebugData(); }
+void b3direct_001B20C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3CrashActionDirector>()->RenderDebugData(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PhysicsManager::ClearCrashingBodies(int p0) -> decltype(ClearCrashingBodies(p0)) { return b3host::call_guest<decltype(ClearCrashingBodies(p0))>(0x001B3F90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ClearCrashingBodies__17CB3PhysicsManagerFi
+inline auto CB3PhysicsManager::ClearCrashingBodies(int p0) -> decltype(ClearCrashingBodies(p0)) { return b3host::guest_fn<decltype(ClearCrashingBodies(p0))(decltype(this), decltype(p0)), 0x001B3F90u>::call(this, p0); }   // ClearCrashingBodies__17CB3PhysicsManagerFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashActionDirector[] = {
-    B3_NATIVE_ROW("StopRaceCarCrashing__22CB3CrashActionDirectorFi", 0x001AE660u, 36u, b3gen_001AE660, matched),
-    B3_NATIVE_ROW("SetSympatheticTraffic__22CB3CrashActionDirectorFiP17CB3VehiclePhysics", 0x001AE4A0u, 88u, b3gen_001AE4A0, matched),
-    B3_NATIVE_ROW("GetRaceCarCrashTime__22CB3CrashActionDirectorFi", 0x001AE480u, 24u, b3gen_001AE480, matched),
-    B3_NATIVE_ROW("func_001AE630", 0x001AE630u, 36u, b3gen_001AE630, matched),
-    B3_NATIVE_ROW("func_001AF3C0", 0x001AF3C0u, 72u, b3gen_001AF3C0, matched),
-    B3_NATIVE_ROW("func_001AF410", 0x001AF410u, 8u, b3gen_001AF410, matched),
-    B3_NATIVE_ROW("func_001AF420", 0x001AF420u, 40u, b3gen_001AF420, matched),
-    B3_NATIVE_ROW("RenderDebugData__22CB3CrashActionDirectorFv", 0x001B20C0u, 8u, b3gen_001B20C0, matched),
+    B3_NATIVE_ROW_D("StopRaceCarCrashing__22CB3CrashActionDirectorFi", 0x001AE660u, 36u, b3gen_001AE660, matched, b3direct_001AE660, "PI:V"),
+    B3_NATIVE_ROW_D("SetSympatheticTraffic__22CB3CrashActionDirectorFiP17CB3VehiclePhysics", 0x001AE4A0u, 88u, b3gen_001AE4A0, matched, b3direct_001AE4A0, "PIG:V"),
+    B3_NATIVE_ROW_D("GetRaceCarCrashTime__22CB3CrashActionDirectorFi", 0x001AE480u, 24u, b3gen_001AE480, matched, b3direct_001AE480, "PI:F"),
+    B3_NATIVE_ROW_D("func_001AE630", 0x001AE630u, 36u, b3gen_001AE630, matched, b3direct_001AE630, "PI:V"),
+    B3_NATIVE_ROW_D("func_001AF3C0", 0x001AF3C0u, 72u, b3gen_001AF3C0, matched, b3direct_001AF3C0, "GP:P"),
+    B3_NATIVE_ROW_D("func_001AF410", 0x001AF410u, 8u, b3gen_001AF410, matched, b3direct_001AF410, "G:P"),
+    B3_NATIVE_ROW_D("func_001AF420", 0x001AF420u, 40u, b3gen_001AF420, matched, b3direct_001AF420, "GP:P"),
+    B3_NATIVE_ROW_D("RenderDebugData__22CB3CrashActionDirectorFv", 0x001B20C0u, 8u, b3gen_001B20C0, matched, b3direct_001B20C0, "P:V"),
 };

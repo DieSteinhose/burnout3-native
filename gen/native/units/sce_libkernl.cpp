@@ -94,12 +94,14 @@ using namespace b3gen_sce_libkernl;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0010C2B0() { return VSync(); }
 static const bool b3reg_0_0010C2B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(VSync())>(&VSync)), 0x0010C2B0u);   // native2: callback address
+std::uint64_t b3direct_0010C2B0() { return b3host::detail::image_of<int>(static_cast<int>(VSync())); }
 void b3gen_0010CB20(b3host::gp<void> a0) { topThread(a0.cast<void>()); }
 static const bool b3reg_0_0010CB20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(topThread(std::declval<void *>()))>(&topThread)), 0x0010CB20u);   // native2: callback address
+void b3direct_0010CB20(const void* a0_d) { b3host::hp a0{a0_d}; topThread(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libkernl[] = {
-    B3_NATIVE_ROW("VSync", 0x0010C2B0u, 144u, b3gen_0010C2B0, sce),
-    B3_NATIVE_ROW("topThread", 0x0010CB20u, 216u, b3gen_0010CB20, sce),
+    B3_NATIVE_ROW_D("VSync", 0x0010C2B0u, 144u, b3gen_0010C2B0, sce, b3direct_0010C2B0, ":I"),
+    B3_NATIVE_ROW_D("topThread", 0x0010CB20u, 216u, b3gen_0010CB20, sce, b3direct_0010CB20, "G:V"),
 };

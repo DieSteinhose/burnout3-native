@@ -52,3 +52,4 @@ using namespace b3gen_GtViewport_00211C30;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00211C30(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_GtViewport_00211C30::CGtViewport>()->SetSubRaster(a0.cast<CGtViewport>(), a1.cast<RwRect>()); }
+void b3direct_00211C30(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_GtViewport_00211C30::CGtViewport>()->SetSubRaster(a0.cast<CGtViewport>(), a1.cast<RwRect>()); }

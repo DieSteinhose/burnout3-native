@@ -40,9 +40,10 @@ using namespace b3gen_B3PropManager_002B71A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002B71A0(b3host::gp<void> a0, b3host::gp<void> a1, bool a2) { return KillProp__14CB3PropManagerFP7CB3Propb(a0.cast<UnkStruct_002B7230>(), a1.cast<UnkStruct_002B7230_e0>(), a2); }
 static const bool b3reg_0_002B71A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002B7230 *, UnkStruct_002B7230_e0 *, bool) -> decltype(KillProp__14CB3PropManagerFP7CB3Propb(std::declval<UnkStruct_002B7230 *>(), std::declval<UnkStruct_002B7230_e0 *>(), std::declval<bool>()))>(&KillProp__14CB3PropManagerFP7CB3Propb)), 0x002B71A0u);   // native2: callback address
+std::uint64_t b3direct_002B71A0(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(KillProp__14CB3PropManagerFP7CB3Propb(a0.cast<UnkStruct_002B7230>(), a1.cast<UnkStruct_002B7230_e0>(), a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PropManager_002B71A0[] = {
-    B3_NATIVE_ROW("KillProp__14CB3PropManagerFP7CB3Propb", 0x002B71A0u, 136u, b3gen_002B71A0, matched),
+    B3_NATIVE_ROW_D("KillProp__14CB3PropManagerFP7CB3Propb", 0x002B71A0u, 136u, b3gen_002B71A0, matched, b3direct_002B71A0, "GGI:I"),
 };

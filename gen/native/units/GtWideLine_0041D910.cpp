@@ -67,9 +67,10 @@ using namespace b3gen_GtWideLine_0041D910;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0041D910(b3host::gp<void> a0, int a1, float a2, b3host::gp<void> a3, b3host::gp<void> a4) { ConvertPointListToWideLine__11CGtWideLineFP16CGtWideLinePointifPQ29GtMathPs26CGtV2dPQ29GtMathPs26CGtV2d(a0.cast<UnkStruct_CGtWideLinePoint>(), a1, ps2f(a2), a3.cast<CGtV2d>(), a4.cast<CGtV2d>()); }
 static const bool b3reg_0_0041D910 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_CGtWideLinePoint *, int, ps2f, CGtV2d *, CGtV2d *) -> decltype(ConvertPointListToWideLine__11CGtWideLineFP16CGtWideLinePointifPQ29GtMathPs26CGtV2dPQ29GtMathPs26CGtV2d(std::declval<UnkStruct_CGtWideLinePoint *>(), std::declval<int>(), std::declval<ps2f>(), std::declval<CGtV2d *>(), std::declval<CGtV2d *>()))>(&ConvertPointListToWideLine__11CGtWideLineFP16CGtWideLinePointifPQ29GtMathPs26CGtV2dPQ29GtMathPs26CGtV2d)), 0x0041D910u);   // native2: callback address
+void b3direct_0041D910(const void* a0_d, std::uint64_t a1_d, float a2, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; ConvertPointListToWideLine__11CGtWideLineFP16CGtWideLinePointifPQ29GtMathPs26CGtV2dPQ29GtMathPs26CGtV2d(a0.cast<UnkStruct_CGtWideLinePoint>(), a1, ps2f(a2), a3.cast<CGtV2d>(), a4.cast<CGtV2d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtWideLine_0041D910[] = {
-    B3_NATIVE_ROW("ConvertPointListToWideLine__11CGtWideLineFP16CGtWideLinePointifPQ29GtMathPs26CGtV2dPQ29GtMathPs26CGtV2d", 0x0041D910u, 272u, b3gen_0041D910, matched),
+    B3_NATIVE_ROW_D("ConvertPointListToWideLine__11CGtWideLineFP16CGtWideLinePointifPQ29GtMathPs26CGtV2dPQ29GtMathPs26CGtV2d", 0x0041D910u, 272u, b3gen_0041D910, matched, b3direct_0041D910, "GIFGG:V"),
 };

@@ -154,15 +154,16 @@ using namespace b3gen_B3SoundDistPS2_002FD0E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FD0E0(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<b3gen_B3SoundDistPS2_002FD0E0::CB3SoundDistortion>()->Construct(a0.cast<RwaSPU2Output>(), a1); }
+void b3direct_002FD0E0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_B3SoundDistPS2_002FD0E0::CB3SoundDistortion>()->Construct(a0.cast<RwaSPU2Output>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundDistPS2_002FD0E0::CB3SoundDSPDataBlock::Reset() -> decltype(Reset()) { return b3host::call_guest<decltype(Reset())>(0x002FC0E0u, b3host::ptr_arg(this)); }   // Reset__20CB3SoundDSPDataBlockFv
-inline auto b3gen_B3SoundDistPS2_002FD0E0::CB3SoundDSPDataBlock::SetType(b3gen_B3SoundDistPS2_002FD0E0::EDSPType p0) -> decltype(SetType(p0)) { return b3host::call_guest<decltype(SetType(p0))>(0x002FC150u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetType__20CB3SoundDSPDataBlockF8EDSPType
+inline auto b3gen_B3SoundDistPS2_002FD0E0::CB3SoundDSPDataBlock::Reset() -> decltype(Reset()) { return b3host::guest_fn<decltype(Reset())(decltype(this)), 0x002FC0E0u>::call(this); }   // Reset__20CB3SoundDSPDataBlockFv
+inline auto b3gen_B3SoundDistPS2_002FD0E0::CB3SoundDSPDataBlock::SetType(b3gen_B3SoundDistPS2_002FD0E0::EDSPType p0) -> decltype(SetType(p0)) { return b3host::guest_fn<decltype(SetType(p0))(decltype(this), decltype(p0)), 0x002FC150u>::call(this, p0); }   // SetType__20CB3SoundDSPDataBlockF8EDSPType
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDistPS2_002FD0E0[] = {
-    B3_NATIVE_ROW("Construct__18CB3SoundDistortionFP13RwaSPU2Outputi", 0x002FD0E0u, 424u, b3gen_002FD0E0, matched),
+    B3_NATIVE_ROW_D("Construct__18CB3SoundDistortionFP13RwaSPU2Outputi", 0x002FD0E0u, 424u, b3gen_002FD0E0, matched, b3direct_002FD0E0, "GPI:V"),
 };

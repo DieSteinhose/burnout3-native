@@ -37,9 +37,10 @@ void CGtLobbyPS2DirtySock::BroadcastLaunch()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00338E20(b3host::gp<void> self) { self.cast<CGtLobbyPS2DirtySock>()->BroadcastLaunch(); }
+void b3direct_00338E20(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtLobbyPS2DirtySock>()->BroadcastLaunch(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_00338E20[] = {
-    B3_NATIVE_ROW("BroadcastLaunch__20CGtLobbyPS2DirtySockFv", 0x00338E20u, 96u, b3gen_00338E20, matched),
+    B3_NATIVE_ROW_D("BroadcastLaunch__20CGtLobbyPS2DirtySockFv", 0x00338E20u, 96u, b3gen_00338E20, matched, b3direct_00338E20, "G:V"),
 };

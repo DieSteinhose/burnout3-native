@@ -170,6 +170,7 @@ foreach ($r in $runs) {
     $envs["B3NATIVE_RUN_UNFOCUSED"] = "1"   # (a click on this console must not hold the game)
     $a = @("--game", $Game, "--keys", $r.keys, "--record-pad", (Join-Path $dir "pads.txt"))
     if ($r.keys2) { $a += @("--keys2", $r.keys2) }
+    if ($r.strict) { $a += @("--strict") }   # (a run with a check switch: native_play drops those without it -- gen.py)
     if ($Offscreen) { $a += @("--offscreen", "--no-pace", "--render-args", ("--settings " + (Join-Path $user "pc_settings.ini"))) }
     # (the window too: the renderer reads the run's settings, never the player's own pc_settings.ini in the data folder)
     else { $a += @("--pace-from", [string]$r.pace_from, "--render-args", ("--settings " + (Join-Path $user "pc_settings.ini"))) }

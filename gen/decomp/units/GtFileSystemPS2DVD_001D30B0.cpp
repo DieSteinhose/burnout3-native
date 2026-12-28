@@ -89,8 +89,9 @@ using namespace b3gen_GtFileSystemPS2DVD_001D30B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::ps2_long b3gen_001D30B0(b3host::gp<void> a0, b3host::ps2_long a1, int a2) { return SetPosition__13CGtFilePS2DVDFl15EFileMoveMethod(a0.cast<UnkStruct_001D30B0>(), a1, a2); }
 static const bool b3reg_0_001D30B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D30B0 *, b3host::ps2_long, int) -> decltype(SetPosition__13CGtFilePS2DVDFl15EFileMoveMethod(std::declval<UnkStruct_001D30B0 *>(), std::declval<b3host::ps2_long>(), std::declval<int>()))>(&SetPosition__13CGtFilePS2DVDFl15EFileMoveMethod)), 0x001D30B0u);   // native2: callback address
+std::uint64_t b3direct_001D30B0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const b3host::ps2_long a1 = b3host::detail::from_image<b3host::ps2_long>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<b3host::ps2_long>(static_cast<b3host::ps2_long>(SetPosition__13CGtFilePS2DVDFl15EFileMoveMethod(a0.cast<UnkStruct_001D30B0>(), a1, a2))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtFileSystemPS2DVD_001D30B0::UnkStruct_001D30B0::vfunc_1C(int p0) -> decltype(vfunc_1C(p0)) { return b3host::vcall_this<decltype(vfunc_1C(p0))>(this, offsetof(b3gen_GtFileSystemPS2DVD_001D30B0::UnkStruct_001D30B0, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x1C
+inline auto b3gen_GtFileSystemPS2DVD_001D30B0::UnkStruct_001D30B0::vfunc_1C(int p0) -> decltype(vfunc_1C(p0)) { return b3host::vcall_direct<decltype(vfunc_1C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_GtFileSystemPS2DVD_001D30B0::UnkStruct_001D30B0, b3_vptr), 0x1Cu, p0); }   // T13 virtual, slot 0x1C

@@ -199,16 +199,17 @@ using namespace b3gen_func_00280D00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00280D00(b3host::gp<void> a0, int a1, b3host::gp<void> a2, float a3) { func_00280D00(a0.cast<UnkStruct_00280D00>(), a1, a2.cast<UnkStruct_00280D00_a2>(), ps2f(a3)); }
 static const bool b3reg_0_00280D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00280D00 *, int, UnkStruct_00280D00_a2 *, ps2f) -> decltype(func_00280D00(std::declval<UnkStruct_00280D00 *>(), std::declval<int>(), std::declval<UnkStruct_00280D00_a2 *>(), std::declval<ps2f>()))>(&func_00280D00)), 0x00280D00u);   // native2: callback address
+void b3direct_00280D00(const void* a0_d, std::uint64_t a1_d, const void* a2_d, float a3) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; func_00280D00(a0.cast<UnkStruct_00280D00>(), a1, a2.cast<UnkStruct_00280D00_a2>(), ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00280D00::CGtSoundVirtualVoice::SetPriority(b3host::ps2f p0) -> decltype(SetPriority(p0)) { return b3host::call_guest<decltype(SetPriority(p0))>(0x00387360u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetPriority__20CGtSoundVirtualVoiceFf
-inline auto b3gen_func_00280D00::CGtSoundVirtualVoice::IgnoreGlobalPitch() -> decltype(IgnoreGlobalPitch()) { return b3host::call_guest<decltype(IgnoreGlobalPitch())>(0x003872D0u, b3host::ptr_arg(this)); }   // IgnoreGlobalPitch__20CGtSoundVirtualVoiceFv
-inline auto b3gen_func_00280D00::CGtSoundVoiceManager::TriggerVoice(b3gen_func_00280D00::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_func_00280D00::CGtSoundVirtualVoice::SetPriority(b3host::ps2f p0) -> decltype(SetPriority(p0)) { return b3host::guest_fn<decltype(SetPriority(p0))(decltype(this), decltype(p0)), 0x00387360u>::call(this, p0); }   // SetPriority__20CGtSoundVirtualVoiceFf
+inline auto b3gen_func_00280D00::CGtSoundVirtualVoice::IgnoreGlobalPitch() -> decltype(IgnoreGlobalPitch()) { return b3host::guest_fn<decltype(IgnoreGlobalPitch())(decltype(this)), 0x003872D0u>::call(this); }   // IgnoreGlobalPitch__20CGtSoundVirtualVoiceFv
+inline auto b3gen_func_00280D00::CGtSoundVoiceManager::TriggerVoice(b3gen_func_00280D00::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00280D00[] = {
-    B3_NATIVE_ROW("func_00280D00", 0x00280D00u, 704u, b3gen_00280D00, nonmatching),
+    B3_NATIVE_ROW_D("func_00280D00", 0x00280D00u, 704u, b3gen_00280D00, nonmatching, b3direct_00280D00, "GIPF:V"),
 };

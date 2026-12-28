@@ -54,9 +54,10 @@ using namespace b3gen_GtViewport_00211D70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00211D70(b3host::gp<void> self) { self.cast<b3gen_GtViewport_00211D70::CGtViewport>()->Destruct(); }
+void b3direct_00211D70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtViewport_00211D70::CGtViewport>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtViewport_00211D70[] = {
-    B3_NATIVE_ROW("Destruct__11CGtViewportFv", 0x00211D70u, 96u, b3gen_00211D70, matched),
+    B3_NATIVE_ROW_D("Destruct__11CGtViewportFv", 0x00211D70u, 96u, b3gen_00211D70, matched, b3direct_00211D70, "P:V"),
 };

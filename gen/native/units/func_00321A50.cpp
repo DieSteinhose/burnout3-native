@@ -302,7 +302,7 @@ extern "C" void func_00321A50(UnkStruct_00321A50 * self, int mode)
     default:
         return;
     }
-    func_0033FF10(&D_01E8D450, CGtV2d(288.0f, 112.0f), CGtV2d(0.0f, 0.0f), D_004C5400, true, &self->field_6C0, self->field_7F4, 0);
+    b3host::Seq{self->field_7F4, &self->field_6C0, D_004C5400, CGtV2d(0.0f, 0.0f), CGtV2d(288.0f, 112.0f), &D_01E8D450}([&](auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0033FF10(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), true, static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), 0); });
 }
 
 }  // namespace b3gen_func_00321A50
@@ -311,9 +311,10 @@ using namespace b3gen_func_00321A50;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00321A50(b3host::gp<void> a0, int a1) { func_00321A50(a0.cast<UnkStruct_00321A50>(), a1); }
 static const bool b3reg_0_00321A50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00321A50 *, int) -> decltype(func_00321A50(std::declval<UnkStruct_00321A50 *>(), std::declval<int>()))>(&func_00321A50)), 0x00321A50u);   // native2: callback address
+void b3direct_00321A50(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00321A50(a0.cast<UnkStruct_00321A50>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00321A50[] = {
-    B3_NATIVE_ROW("func_00321A50", 0x00321A50u, 2232u, b3gen_00321A50, matched),
+    B3_NATIVE_ROW_D("func_00321A50", 0x00321A50u, 2232u, b3gen_00321A50, matched, b3direct_00321A50, "GI:V"),
 };

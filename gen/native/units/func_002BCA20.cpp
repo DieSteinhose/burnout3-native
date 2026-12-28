@@ -190,18 +190,19 @@ using namespace b3gen_func_002BCA20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002BCA20(b3host::gp<void> a0) { return func_002BCA20(a0.cast<UnkStruct_002BCA20>()); }
 static const bool b3reg_0_002BCA20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002BCA20 *) -> decltype(func_002BCA20(std::declval<UnkStruct_002BCA20 *>()))>(&func_002BCA20)), 0x002BCA20u);   // native2: callback address
+std::uint64_t b3direct_002BCA20(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_002BCA20(a0.cast<UnkStruct_002BCA20>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_002BCA20::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::call_guest<decltype(GetTrackIndexFromID(p0))>(0x002518E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetTrackIndexFromID__12CB3TrackListFUl
-inline auto b3gen_func_002BCA20::CB3TrackList::CreateTrackPathFromID(b3host::ps2_ulong p0, char* p1, int p2) -> decltype(CreateTrackPathFromID(p0, p1, p2)) { return b3host::call_guest<decltype(CreateTrackPathFromID(p0, p1, p2))>(0x00251AE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CreateTrackPathFromID__12CB3TrackListFUlPci
-inline auto b3gen_func_002BCA20::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::call_guest<decltype(CreateTrackPathFromIndex(p0, p1, p2))>(0x00251A30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
-inline auto b3gen_func_002BCA20::CAsyncLoadManager::QueueLoadRequest(char const* p0, bool* p1, void* p2, unsigned int p3) -> decltype(QueueLoadRequest(p0, p1, p2, p3)) { return b3host::call_guest<decltype(QueueLoadRequest(p0, p1, p2, p3))>(0x0013CFA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // QueueLoadRequest__17CAsyncLoadManagerFPCcPbPvUi
-inline auto b3gen_func_002BCA20::CB3EnvironmentData::FixUp() -> decltype(FixUp()) { return b3host::call_guest<decltype(FixUp())>(0x002B7110u, b3host::ptr_arg(this)); }   // FixUp__18CB3EnvironmentDataFv
+inline auto b3gen_func_002BCA20::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::guest_fn<decltype(GetTrackIndexFromID(p0))(decltype(this), decltype(p0)), 0x002518E0u>::call(this, p0); }   // GetTrackIndexFromID__12CB3TrackListFUl
+inline auto b3gen_func_002BCA20::CB3TrackList::CreateTrackPathFromID(b3host::ps2_ulong p0, char* p1, int p2) -> decltype(CreateTrackPathFromID(p0, p1, p2)) { return b3host::guest_fn<decltype(CreateTrackPathFromID(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00251AE0u>::call(this, p0, p1, p2); }   // CreateTrackPathFromID__12CB3TrackListFUlPci
+inline auto b3gen_func_002BCA20::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::guest_fn<decltype(CreateTrackPathFromIndex(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00251A30u>::call(this, p0, p1, p2); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
+inline auto b3gen_func_002BCA20::CAsyncLoadManager::QueueLoadRequest(char const* p0, bool* p1, void* p2, unsigned int p3) -> decltype(QueueLoadRequest(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(QueueLoadRequest(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x0013CFA0u>::call(this, p0, p1, p2, p3); }   // QueueLoadRequest__17CAsyncLoadManagerFPCcPbPvUi
+inline auto b3gen_func_002BCA20::CB3EnvironmentData::FixUp() -> decltype(FixUp()) { return b3host::guest_fn<decltype(FixUp())(decltype(this)), 0x002B7110u>::call(this); }   // FixUp__18CB3EnvironmentDataFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002BCA20[] = {
-    B3_NATIVE_ROW("func_002BCA20", 0x002BCA20u, 1132u, b3gen_002BCA20, matched),
+    B3_NATIVE_ROW_D("func_002BCA20", 0x002BCA20u, 1132u, b3gen_002BCA20, matched, b3direct_002BCA20, "G:I"),
 };

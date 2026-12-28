@@ -65,9 +65,10 @@ using namespace b3gen_B3FogPS2_00240F30;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00240F30(b3host::gp<void> a0) { CB3Fog::RestoreRenderstates(a0.cast<const CB3CameraData>()); }
 static const bool b3reg_0_00240F30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CB3CameraData*) -> decltype(CB3Fog::RestoreRenderstates(std::declval<const CB3CameraData*>()))>(&CB3Fog::RestoreRenderstates)), 0x00240F30u);   // native2: callback address
+void b3direct_00240F30(const void* a0_d) { b3host::hp a0{a0_d}; CB3Fog::RestoreRenderstates(a0.cast<const CB3CameraData>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3FogPS2_00240F30[] = {
-    B3_NATIVE_ROW("RestoreRenderstates__6CB3FogFPC13CB3CameraData", 0x00240F30u, 160u, b3gen_00240F30, matched),
+    B3_NATIVE_ROW_D("RestoreRenderstates__6CB3FogFPC13CB3CameraData", 0x00240F30u, 160u, b3gen_00240F30, matched, b3direct_00240F30, "P:V"),
 };

@@ -166,9 +166,10 @@ using namespace b3gen_CalculateSpline__17CB3AITargetSplineFPiP9CB3AILanePfPQ29Gt
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00149180(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6) { self.cast<b3gen_CalculateSpline__17CB3AITargetSplineFPiP9CB3AILanePfPQ29GtMathPs26CGtV_04719e2c::CB3AITargetSpline>()->CalculateSpline(a0.cast<int>(), a1.cast<CB3AILane>(), a2.cast<ps2f>(), a3.cast<CGtV3d>(), a4.cast<CGtV3d>(), a5.cast<CGtV3d>(), a6.cast<CGtV3d>()); }
+void b3direct_00149180(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d, const void* a6_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; self.cast<b3gen_CalculateSpline__17CB3AITargetSplineFPiP9CB3AILanePfPQ29GtMathPs26CGtV_04719e2c::CB3AITargetSpline>()->CalculateSpline(a0.cast<int>(), a1.cast<CB3AILane>(), a2.cast<ps2f>(), a3.cast<CGtV3d>(), a4.cast<CGtV3d>(), a5.cast<CGtV3d>(), a6.cast<CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CalculateSpline__17CB3AITargetSplineFPiP9CB3AILanePfPQ29GtMathPs26CGtV_04719e2c[] = {
-    B3_NATIVE_ROW("CalculateSpline__17CB3AITargetSplineFPiP9CB3AILanePfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d", 0x00149180u, 1080u, b3gen_00149180, nonmatching),
+    B3_NATIVE_ROW_D("CalculateSpline__17CB3AITargetSplineFPiP9CB3AILanePfPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d", 0x00149180u, 1080u, b3gen_00149180, nonmatching, b3direct_00149180, "GPPPGGGP:V"),
 };

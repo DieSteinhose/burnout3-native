@@ -43,9 +43,10 @@ using namespace b3gen_func_002516C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002516C0(b3host::gp<void> a0, int a1) { return b3host::gp<void>(CreateCopy__10CGtTextureFUi(a0.cast<UnkStruct_002516C0>(), a1)); }
 static const bool b3reg_0_002516C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002516C0 *, int) -> decltype(CreateCopy__10CGtTextureFUi(std::declval<UnkStruct_002516C0 *>(), std::declval<int>()))>(&CreateCopy__10CGtTextureFUi)), 0x002516C0u);   // native2: callback address
+const void* b3direct_002516C0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(CreateCopy__10CGtTextureFUi(a0.cast<UnkStruct_002516C0>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002516C0[] = {
-    B3_NATIVE_ROW("CreateCopy__10CGtTextureFUi", 0x002516C0u, 120u, b3gen_002516C0, matched),
+    B3_NATIVE_ROW_D("CreateCopy__10CGtTextureFUi", 0x002516C0u, 120u, b3gen_002516C0, matched, b3direct_002516C0, "GI:P"),
 };

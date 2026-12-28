@@ -18,3 +18,4 @@ void CB3TrafficAxle::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015FAC0(b3host::gp<void> self) { self.cast<CB3TrafficAxle>()->Construct(); }
+void b3direct_0015FAC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficAxle>()->Construct(); }

@@ -74,8 +74,9 @@ using namespace b3gen_func_001D0F50;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D0F50(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, float a3) { func_001D0F50(a0.cast<UnkStruct_001D0F50_self>(), a1.cast<UnkStruct_001D0F50_car>(), a2.cast<UnkStruct_001D0F50_rng>(), ps2f(a3)); }
 static const bool b3reg_0_001D0F50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D0F50_self *, UnkStruct_001D0F50_car *, UnkStruct_001D0F50_rng *, ps2f) -> decltype(func_001D0F50(std::declval<UnkStruct_001D0F50_self *>(), std::declval<UnkStruct_001D0F50_car *>(), std::declval<UnkStruct_001D0F50_rng *>(), std::declval<ps2f>()))>(&func_001D0F50)), 0x001D0F50u);   // native2: callback address
+void b3direct_001D0F50(const void* a0_d, const void* a1_d, const void* a2_d, float a3) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; func_001D0F50(a0.cast<UnkStruct_001D0F50_self>(), a1.cast<UnkStruct_001D0F50_car>(), a2.cast<UnkStruct_001D0F50_rng>(), ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_001D0F50::CB3Score::IsAheadOfIgnoringLaps(b3gen_func_001D0F50::CB3Score* p0) -> decltype(IsAheadOfIgnoringLaps(p0)) { return b3host::call_guest<decltype(IsAheadOfIgnoringLaps(p0))>(0x0015ACC0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsAheadOfIgnoringLaps__8CB3ScoreFP8CB3Score
+inline auto b3gen_func_001D0F50::CB3Score::IsAheadOfIgnoringLaps(b3gen_func_001D0F50::CB3Score* p0) -> decltype(IsAheadOfIgnoringLaps(p0)) { return b3host::guest_fn<decltype(IsAheadOfIgnoringLaps(p0))(decltype(this), decltype(p0)), 0x0015ACC0u>::call(this, p0); }   // IsAheadOfIgnoringLaps__8CB3ScoreFP8CB3Score

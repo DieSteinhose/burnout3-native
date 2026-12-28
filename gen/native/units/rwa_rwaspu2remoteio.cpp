@@ -261,39 +261,50 @@ using namespace b3gen_rwa_rwaspu2remoteio;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_002B4A00(unsigned int a0) { return _rwaSPU2RemoteIOPFopsHasIOPFileBeenOpened(a0); }
 static const bool b3reg_0_002B4A00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(_rwaSPU2RemoteIOPFopsHasIOPFileBeenOpened(std::declval<RwUInt32>()))>(&_rwaSPU2RemoteIOPFopsHasIOPFileBeenOpened)), 0x002B4A00u);   // native2: callback address
+std::uint64_t b3direct_002B4A00(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwaSPU2RemoteIOPFopsHasIOPFileBeenOpened(a0))); }
 void b3gen_002B4A30(unsigned int a0, unsigned int a1) { RwaSPU2RemoteIOPFopsSetWaveDataUploadBuffer(a0, a1); }
 static const bool b3reg_0_002B4A30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32) -> decltype(RwaSPU2RemoteIOPFopsSetWaveDataUploadBuffer(std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaSPU2RemoteIOPFopsSetWaveDataUploadBuffer)), 0x002B4A30u);   // native2: callback address
+void b3direct_002B4A30(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); RwaSPU2RemoteIOPFopsSetWaveDataUploadBuffer(a0, a1); }
 void b3gen_002B4A40(unsigned int a0) { RwaSPU2RemoteIOPFopsCreateWaveDataUploadBuffer(a0); }
 static const bool b3reg_0_002B4A40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(RwaSPU2RemoteIOPFopsCreateWaveDataUploadBuffer(std::declval<RwUInt32>()))>(&RwaSPU2RemoteIOPFopsCreateWaveDataUploadBuffer)), 0x002B4A40u);   // native2: callback address
+void b3direct_002B4A40(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); RwaSPU2RemoteIOPFopsCreateWaveDataUploadBuffer(a0); }
 int b3gen_002B4A80(unsigned int a0, int a1) { return RwaSPU2RemoteIOPFopsPreviousOperationComplete(a0, a1); }
 static const bool b3reg_0_002B4A80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwBool) -> decltype(RwaSPU2RemoteIOPFopsPreviousOperationComplete(std::declval<RwUInt32>(), std::declval<RwBool>()))>(&RwaSPU2RemoteIOPFopsPreviousOperationComplete)), 0x002B4A80u);   // native2: callback address
+std::uint64_t b3direct_002B4A80(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(RwaSPU2RemoteIOPFopsPreviousOperationComplete(a0, a1))); }
 void b3gen_002B4B00(unsigned int a0, unsigned int a1, std::uint64_t a2, unsigned int a3) { RwaSPU2RemoteIOPFopsSeek(a0, a1, b3host::by_value<UnkFn_0049FFB0>(a2), a3); }
 static const bool b3reg_0_002B4B00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, UnkFn_0049FFB0, RwUInt32) -> decltype(RwaSPU2RemoteIOPFopsSeek(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<UnkFn_0049FFB0>(), std::declval<RwUInt32>()))>(&RwaSPU2RemoteIOPFopsSeek)), 0x002B4B00u);   // native2: callback address
+void b3direct_002B4B00(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const std::uint64_t a2 = b3host::detail::from_image<std::uint64_t>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); RwaSPU2RemoteIOPFopsSeek(a0, a1, b3host::by_value<UnkFn_0049FFB0>(a2), a3); }
 void b3gen_002B4C00(unsigned int a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3, std::uint64_t a4, unsigned int a5) { RwaSPU2RemoteIOPFopsReadToEE(a0, a1, a2, a3.cast<RwUInt32>(), b3host::by_value<UnkFn_0049FFB0>(a4), a5); }
 static const bool b3reg_0_002B4C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32 *, UnkFn_0049FFB0, RwUInt32) -> decltype(RwaSPU2RemoteIOPFopsReadToEE(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>(), std::declval<UnkFn_0049FFB0>(), std::declval<RwUInt32>()))>(&RwaSPU2RemoteIOPFopsReadToEE)), 0x002B4C00u);   // native2: callback address
+void b3direct_002B4C00(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; const std::uint64_t a4 = b3host::detail::from_image<std::uint64_t>(a4_d); const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); RwaSPU2RemoteIOPFopsReadToEE(a0, a1, a2, a3.cast<RwUInt32>(), b3host::by_value<UnkFn_0049FFB0>(a4), a5); }
 void b3gen_002B4D20(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, b3host::gp<void> a4, std::uint64_t a5, unsigned int a6) { RwaSPU2RemoteIOPFopsRead(a0, a1, a2, a3, a4.cast<RwUInt32>(), b3host::by_value<UnkFn_0049FFB0>(a5), a6); }
 static const bool b3reg_0_002B4D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwUInt32 *, UnkFn_0049FFB0, RwUInt32) -> decltype(RwaSPU2RemoteIOPFopsRead(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>(), std::declval<UnkFn_0049FFB0>(), std::declval<RwUInt32>()))>(&RwaSPU2RemoteIOPFopsRead)), 0x002B4D20u);   // native2: callback address
+void b3direct_002B4D20(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d, std::uint64_t a5_d, std::uint64_t a6_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); b3host::hp a4{a4_d}; const std::uint64_t a5 = b3host::detail::from_image<std::uint64_t>(a5_d); const unsigned int a6 = b3host::detail::from_image<unsigned int>(a6_d); RwaSPU2RemoteIOPFopsRead(a0, a1, a2, a3, a4.cast<RwUInt32>(), b3host::by_value<UnkFn_0049FFB0>(a5), a6); }
 void b3gen_002B4E40(unsigned int a0, std::uint64_t a1, unsigned int a2) { RwaSPU2RemoteIOPFopsSetCloseCallback(a0, b3host::by_value<UnkFn_01E83620>(a1), a2); }
 static const bool b3reg_0_002B4E40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, UnkFn_01E83620, RwUInt32) -> decltype(RwaSPU2RemoteIOPFopsSetCloseCallback(std::declval<RwUInt32>(), std::declval<UnkFn_01E83620>(), std::declval<RwUInt32>()))>(&RwaSPU2RemoteIOPFopsSetCloseCallback)), 0x002B4E40u);   // native2: callback address
+void b3direct_002B4E40(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const std::uint64_t a1 = b3host::detail::from_image<std::uint64_t>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); RwaSPU2RemoteIOPFopsSetCloseCallback(a0, b3host::by_value<UnkFn_01E83620>(a1), a2); }
 void b3gen_002B4E70(unsigned int a0) { RwaSPU2RemoteIOPFopsClose(a0); }
 static const bool b3reg_0_002B4E70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32) -> decltype(RwaSPU2RemoteIOPFopsClose(std::declval<RwUInt32>()))>(&RwaSPU2RemoteIOPFopsClose)), 0x002B4E70u);   // native2: callback address
+void b3direct_002B4E70(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); RwaSPU2RemoteIOPFopsClose(a0); }
 unsigned int b3gen_002B4F20(b3host::gp<void> a0) { return RwaSPU2RemoteIOPFopsRegisterForOpen(a0.cast<const char>()); }
 static const bool b3reg_0_002B4F20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *) -> decltype(RwaSPU2RemoteIOPFopsRegisterForOpen(std::declval<const char *>()))>(&RwaSPU2RemoteIOPFopsRegisterForOpen)), 0x002B4F20u);   // native2: callback address
+std::uint64_t b3direct_002B4F20(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaSPU2RemoteIOPFopsRegisterForOpen(a0.cast<const char>()))); }
 void b3gen_002B4FC0(unsigned int a0, unsigned int a1) { _rwaSPU2RemoteIOPFopsEECallback(a0, a1); }
 static const bool b3reg_0_002B4FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32) -> decltype(_rwaSPU2RemoteIOPFopsEECallback(std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_rwaSPU2RemoteIOPFopsEECallback)), 0x002B4FC0u);   // native2: callback address
+void b3direct_002B4FC0(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); _rwaSPU2RemoteIOPFopsEECallback(a0, a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaspu2remoteio[] = {
-    B3_NATIVE_ROW("_rwaSPU2RemoteIOPFopsHasIOPFileBeenOpened", 0x002B4A00u, 40u, b3gen_002B4A00, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsSetWaveDataUploadBuffer", 0x002B4A30u, 12u, b3gen_002B4A30, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsCreateWaveDataUploadBuffer", 0x002B4A40u, 56u, b3gen_002B4A40, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsPreviousOperationComplete", 0x002B4A80u, 124u, b3gen_002B4A80, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsSeek", 0x002B4B00u, 252u, b3gen_002B4B00, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsReadToEE", 0x002B4C00u, 276u, b3gen_002B4C00, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsRead", 0x002B4D20u, 288u, b3gen_002B4D20, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsSetCloseCallback", 0x002B4E40u, 44u, b3gen_002B4E40, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsClose", 0x002B4E70u, 172u, b3gen_002B4E70, rwa),
-    B3_NATIVE_ROW("RwaSPU2RemoteIOPFopsRegisterForOpen", 0x002B4F20u, 156u, b3gen_002B4F20, rwa),
-    B3_NATIVE_ROW("_rwaSPU2RemoteIOPFopsEECallback", 0x002B4FC0u, 404u, b3gen_002B4FC0, rwa),
+    B3_NATIVE_ROW_D("_rwaSPU2RemoteIOPFopsHasIOPFileBeenOpened", 0x002B4A00u, 40u, b3gen_002B4A00, rwa, b3direct_002B4A00, "I:I"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsSetWaveDataUploadBuffer", 0x002B4A30u, 12u, b3gen_002B4A30, rwa, b3direct_002B4A30, "II:V"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsCreateWaveDataUploadBuffer", 0x002B4A40u, 56u, b3gen_002B4A40, rwa, b3direct_002B4A40, "I:V"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsPreviousOperationComplete", 0x002B4A80u, 124u, b3gen_002B4A80, rwa, b3direct_002B4A80, "II:I"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsSeek", 0x002B4B00u, 252u, b3gen_002B4B00, rwa, b3direct_002B4B00, "IIII:V"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsReadToEE", 0x002B4C00u, 276u, b3gen_002B4C00, rwa, b3direct_002B4C00, "IIIGII:V"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsRead", 0x002B4D20u, 288u, b3gen_002B4D20, rwa, b3direct_002B4D20, "IIIIGII:V"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsSetCloseCallback", 0x002B4E40u, 44u, b3gen_002B4E40, rwa, b3direct_002B4E40, "III:V"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsClose", 0x002B4E70u, 172u, b3gen_002B4E70, rwa, b3direct_002B4E70, "I:V"),
+    B3_NATIVE_ROW_D("RwaSPU2RemoteIOPFopsRegisterForOpen", 0x002B4F20u, 156u, b3gen_002B4F20, rwa, b3direct_002B4F20, "P:I"),
+    B3_NATIVE_ROW_D("_rwaSPU2RemoteIOPFopsEECallback", 0x002B4FC0u, 404u, b3gen_002B4FC0, rwa, b3direct_002B4FC0, "II:V"),
 };

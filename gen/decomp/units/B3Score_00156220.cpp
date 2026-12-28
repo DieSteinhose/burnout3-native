@@ -32,3 +32,4 @@ using namespace b3gen_B3Score_00156220;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00156220(b3host::gp<void> self, float a0) { self.cast<b3gen_B3Score_00156220::CB3Score>()->DecrementHealth(ps2f(a0)); }
+void b3direct_00156220(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3Score_00156220::CB3Score>()->DecrementHealth(ps2f(a0)); }

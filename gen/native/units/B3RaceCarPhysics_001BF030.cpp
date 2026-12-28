@@ -71,9 +71,10 @@ using namespace b3gen_B3RaceCarPhysics_001BF030;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BF030(b3host::gp<void> self, int a0) { self.cast<b3gen_B3RaceCarPhysics_001BF030::CB3RaceCarPhysics>()->DoPhysicalEffects(static_cast<EB3CollisionSurface>(a0)); }
+void b3direct_001BF030(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3RaceCarPhysics_001BF030::CB3RaceCarPhysics>()->DoPhysicalEffects(static_cast<EB3CollisionSurface>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCarPhysics_001BF030[] = {
-    B3_NATIVE_ROW("DoPhysicalEffects__17CB3RaceCarPhysicsF19EB3CollisionSurface", 0x001BF030u, 308u, b3gen_001BF030, matched),
+    B3_NATIVE_ROW_D("DoPhysicalEffects__17CB3RaceCarPhysicsF19EB3CollisionSurface", 0x001BF030u, 308u, b3gen_001BF030, matched, b3direct_001BF030, "PI:V"),
 };

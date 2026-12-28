@@ -74,19 +74,25 @@ void * CGtFileSystemPS2DVD::GetFileObject(unsigned int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001D3050(b3host::gp<void> self, int a0) { return self.cast<CGtFilePS2DVD>()->Sync(a0); }
+std::uint64_t b3direct_001D3050(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtFilePS2DVD>()->Sync(a0))); }
 int b3gen_001D2F80(b3host::gp<void> self) { return self.cast<CGtFileSystemPS2DVD>()->GetStatus(); }
+std::uint64_t b3direct_001D2F80(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtFileSystemPS2DVD>()->GetStatus())); }
 int b3gen_001D3820(b3host::gp<void> self) { return self.cast<CGtFilePS2DVD>()->GetStatus(); }
+std::uint64_t b3direct_001D3820(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtFilePS2DVD>()->GetStatus())); }
 b3host::gp<void> b3gen_001D3830(b3host::gp<void> self, unsigned int a0) { return b3host::gp<void>(self.cast<CGtFileSystemPS2DVD>()->GetFileObject(a0)); }
+const void* b3direct_001D3830(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::hptr(self.cast<CGtFileSystemPS2DVD>()->GetFileObject(a0)); }
 int b3gen_001D2F90(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CGtFileSystemPS2DVD>()->FileExists(a0.cast<const char>()); }
+std::uint64_t b3direct_001D2F90(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtFileSystemPS2DVD>()->FileExists(a0.cast<const char>()))); }
 int b3gen_001D3270(b3host::gp<void> self, b3host::gp<void> a0, unsigned int a1) { return self.cast<CGtFilePS2DVD>()->Write(a0.cast<const void>(), a1); }
+std::uint64_t b3direct_001D3270(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtFilePS2DVD>()->Write(a0.cast<const void>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystemPS2DVD[] = {
-    B3_NATIVE_ROW("Sync__13CGtFilePS2DVDFi", 0x001D3050u, 96u, b3gen_001D3050, matched),
-    B3_NATIVE_ROW("GetStatus__19CGtFileSystemPS2DVDFv", 0x001D2F80u, 8u, b3gen_001D2F80, matched),
-    B3_NATIVE_ROW("GetStatus__13CGtFilePS2DVDFv", 0x001D3820u, 8u, b3gen_001D3820, matched),
-    B3_NATIVE_ROW("GetFileObject__19CGtFileSystemPS2DVDFUi", 0x001D3830u, 24u, b3gen_001D3830, matched),
-    B3_NATIVE_ROW("FileExists__19CGtFileSystemPS2DVDFPCc", 0x001D2F90u, 8u, b3gen_001D2F90, matched),
-    B3_NATIVE_ROW("Write__13CGtFilePS2DVDFPCvUi", 0x001D3270u, 16u, b3gen_001D3270, matched),
+    B3_NATIVE_ROW_D("Sync__13CGtFilePS2DVDFi", 0x001D3050u, 96u, b3gen_001D3050, matched, b3direct_001D3050, "PI:I"),
+    B3_NATIVE_ROW_D("GetStatus__19CGtFileSystemPS2DVDFv", 0x001D2F80u, 8u, b3gen_001D2F80, matched, b3direct_001D2F80, "P:I"),
+    B3_NATIVE_ROW_D("GetStatus__13CGtFilePS2DVDFv", 0x001D3820u, 8u, b3gen_001D3820, matched, b3direct_001D3820, "P:I"),
+    B3_NATIVE_ROW_D("GetFileObject__19CGtFileSystemPS2DVDFUi", 0x001D3830u, 24u, b3gen_001D3830, matched, b3direct_001D3830, "GI:P"),
+    B3_NATIVE_ROW_D("FileExists__19CGtFileSystemPS2DVDFPCc", 0x001D2F90u, 8u, b3gen_001D2F90, matched, b3direct_001D2F90, "PP:I"),
+    B3_NATIVE_ROW_D("Write__13CGtFilePS2DVDFPCvUi", 0x001D3270u, 16u, b3gen_001D3270, matched, b3direct_001D3270, "PPI:I"),
 };

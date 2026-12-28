@@ -62,14 +62,15 @@ using namespace b3gen_func_002409B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002409B0(b3host::gp<void> a0) { func_002409B0(a0.cast<UnkStruct_002409B0>()); }
 static const bool b3reg_0_002409B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002409B0 *) -> decltype(func_002409B0(std::declval<UnkStruct_002409B0 *>()))>(&func_002409B0)), 0x002409B0u);   // native2: callback address
+void b3direct_002409B0(const void* a0_d) { b3host::hp a0{a0_d}; func_002409B0(a0.cast<UnkStruct_002409B0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtNetworkPlayerManager::GetPlayerByID(int p0) const -> decltype(GetPlayerByID(p0)) { return b3host::call_guest<decltype(GetPlayerByID(p0))>(0x002366E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetPlayerByID__23CGtNetworkPlayerManagerCFi
+inline auto CGtNetworkPlayerManager::GetPlayerByID(int p0) const -> decltype(GetPlayerByID(p0)) { return b3host::guest_fn<decltype(GetPlayerByID(p0))(decltype(this), decltype(p0)), 0x002366E0u>::call(this, p0); }   // GetPlayerByID__23CGtNetworkPlayerManagerCFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002409B0[] = {
-    B3_NATIVE_ROW("func_002409B0", 0x002409B0u, 172u, b3gen_002409B0, matched),
+    B3_NATIVE_ROW_D("func_002409B0", 0x002409B0u, 172u, b3gen_002409B0, matched, b3direct_002409B0, "P:V"),
 };

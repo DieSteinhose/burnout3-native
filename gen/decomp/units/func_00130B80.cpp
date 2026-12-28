@@ -89,12 +89,13 @@ using namespace b3gen_func_00130B80;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00130B80(b3host::gp<void> a0) { Construct__15CB3DebugManagerFv(a0.cast<UnkStruct_00130B80>()); }
 static const bool b3reg_0_00130B80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00130B80 *) -> decltype(Construct__15CB3DebugManagerFv(std::declval<UnkStruct_00130B80 *>()))>(&Construct__15CB3DebugManagerFv)), 0x00130B80u);   // native2: callback address
+void b3direct_00130B80(const void* a0_d) { b3host::hp a0{a0_d}; Construct__15CB3DebugManagerFv(a0.cast<UnkStruct_00130B80>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00130B80::CB3AIDebug::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00275EE0u, b3host::ptr_arg(this)); }   // Construct__10CB3AIDebugFv
-inline auto b3gen_func_00130B80::CB3DebugMipMaps::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x0035EF90u); }   // Construct__15CB3DebugMipMapsFv
+inline auto b3gen_func_00130B80::CB3AIDebug::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00275EE0u>::call(this); }   // Construct__10CB3AIDebugFv
+inline auto b3gen_func_00130B80::CB3DebugMipMaps::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(), 0x0035EF90u>::call(); }   // Construct__15CB3DebugMipMapsFv
 static const bool b3reg_2_0035EF90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_func_00130B80::CB3DebugMipMaps::Construct())>(&b3gen_func_00130B80::CB3DebugMipMaps::Construct)), 0x0035EF90u);   // native2: callback address
-inline auto b3gen_func_00130B80::CB3TrafficDebug::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x002F0380u, b3host::ptr_arg(this)); }   // Construct__15CB3TrafficDebugFv
-inline auto b3gen_func_00130B80::CB3PhysicsManagerDebug::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x002BED00u, b3host::ptr_arg(this)); }   // Construct__22CB3PhysicsManagerDebugFv
+inline auto b3gen_func_00130B80::CB3TrafficDebug::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x002F0380u>::call(this); }   // Construct__15CB3TrafficDebugFv
+inline auto b3gen_func_00130B80::CB3PhysicsManagerDebug::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x002BED00u>::call(this); }   // Construct__22CB3PhysicsManagerDebugFv

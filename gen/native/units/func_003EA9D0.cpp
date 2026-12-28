@@ -39,9 +39,10 @@ using namespace b3gen_func_003EA9D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003EA9D0(b3host::ps2_ulong a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { GetPayloadsForTrack__21CB3HardCodedTrackListFUlPUcPUcPUc(a0, a1.cast<unsigned char>(), a2.cast<unsigned char>(), a3.cast<unsigned char>()); }
 static const bool b3reg_0_003EA9D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong, unsigned char *, unsigned char *, unsigned char *) -> decltype(GetPayloadsForTrack__21CB3HardCodedTrackListFUlPUcPUcPUc(std::declval<b3host::ps2_ulong>(), std::declval<unsigned char *>(), std::declval<unsigned char *>(), std::declval<unsigned char *>()))>(&GetPayloadsForTrack__21CB3HardCodedTrackListFUlPUcPUcPUc)), 0x003EA9D0u);   // native2: callback address
+void b3direct_003EA9D0(std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; GetPayloadsForTrack__21CB3HardCodedTrackListFUlPUcPUcPUc(a0, a1.cast<unsigned char>(), a2.cast<unsigned char>(), a3.cast<unsigned char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003EA9D0[] = {
-    B3_NATIVE_ROW("GetPayloadsForTrack__21CB3HardCodedTrackListFUlPUcPUcPUc", 0x003EA9D0u, 132u, b3gen_003EA9D0, matched),
+    B3_NATIVE_ROW_D("GetPayloadsForTrack__21CB3HardCodedTrackListFUlPUcPUcPUc", 0x003EA9D0u, 132u, b3gen_003EA9D0, matched, b3direct_003EA9D0, "IPPP:V"),
 };

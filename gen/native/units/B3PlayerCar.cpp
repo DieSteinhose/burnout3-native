@@ -110,21 +110,25 @@ void CB3PlayerCar::Construct(int p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001507D0(b3host::gp<void> a0, int a1) { StartCrashing__12CB3PlayerCarFP17CB3CrashStartInfo(a0.cast<UnkStruct_001507D0>(), a1); }
 static const bool b3reg_0_001507D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001507D0 *, int) -> decltype(StartCrashing__12CB3PlayerCarFP17CB3CrashStartInfo(std::declval<UnkStruct_001507D0 *>(), std::declval<int>()))>(&StartCrashing__12CB3PlayerCarFP17CB3CrashStartInfo)), 0x001507D0u);   // native2: callback address
+void b3direct_001507D0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); StartCrashing__12CB3PlayerCarFP17CB3CrashStartInfo(a0.cast<UnkStruct_001507D0>(), a1); }
 int b3gen_00150820(b3host::gp<void> self) { return self.cast<CB3PlayerCar>()->PrepareSound(); }
+std::uint64_t b3direct_00150820(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3PlayerCar>()->PrepareSound())); }
 int b3gen_00150BE0(b3host::gp<void> self) { return self.cast<CB3PlayerCar>()->Prepare(); }
+std::uint64_t b3direct_00150BE0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3PlayerCar>()->Prepare())); }
 void b3gen_00150CB0(b3host::gp<void> self, int a0) { self.cast<CB3PlayerCar>()->Construct(a0); }
+void b3direct_00150CB0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3PlayerCar>()->Construct(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00150820_1::vfunc_8(b3host::ps2_ulong p0, int p1) -> decltype(vfunc_8(p0, p1)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1))>(this, offsetof(UnkStruct_00150820_1, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x8
-inline auto CB3SoundRaceCarManager::RequestRaceCar(EB3RaceCarType p0) -> decltype(RequestRaceCar(p0)) { return b3host::call_guest<decltype(RequestRaceCar(p0))>(0x002EEFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RequestRaceCar__22CB3SoundRaceCarManagerF14EB3RaceCarType
+inline auto UnkStruct_00150820_1::vfunc_8(b3host::ps2_ulong p0, int p1) -> decltype(vfunc_8(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(UnkStruct_00150820_1, b3_vptr), 0x8u, p0, p1); }   // T13 virtual, slot 0x8
+inline auto CB3SoundRaceCarManager::RequestRaceCar(EB3RaceCarType p0) -> decltype(RequestRaceCar(p0)) { return b3host::guest_fn<decltype(RequestRaceCar(p0))(decltype(this), decltype(p0)), 0x002EEFE0u>::call(this, p0); }   // RequestRaceCar__22CB3SoundRaceCarManagerF14EB3RaceCarType
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCar[] = {
-    B3_NATIVE_ROW("StartCrashing__12CB3PlayerCarFP17CB3CrashStartInfo", 0x001507D0u, 72u, b3gen_001507D0, matched),
-    B3_NATIVE_ROW("PrepareSound__12CB3PlayerCarFv", 0x00150820u, 108u, b3gen_00150820, matched),
-    B3_NATIVE_ROW("Prepare__12CB3PlayerCarFv", 0x00150BE0u, 208u, b3gen_00150BE0, matched),
-    B3_NATIVE_ROW("Construct__12CB3PlayerCarFi", 0x00150CB0u, 68u, b3gen_00150CB0, matched),
+    B3_NATIVE_ROW_D("StartCrashing__12CB3PlayerCarFP17CB3CrashStartInfo", 0x001507D0u, 72u, b3gen_001507D0, matched, b3direct_001507D0, "PI:V"),
+    B3_NATIVE_ROW_D("PrepareSound__12CB3PlayerCarFv", 0x00150820u, 108u, b3gen_00150820, matched, b3direct_00150820, "P:I"),
+    B3_NATIVE_ROW_D("Prepare__12CB3PlayerCarFv", 0x00150BE0u, 208u, b3gen_00150BE0, matched, b3direct_00150BE0, "G:I"),
+    B3_NATIVE_ROW_D("Construct__12CB3PlayerCarFi", 0x00150CB0u, 68u, b3gen_00150CB0, matched, b3direct_00150CB0, "GI:V"),
 };

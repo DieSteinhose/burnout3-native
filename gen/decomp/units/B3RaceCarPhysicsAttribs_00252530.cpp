@@ -99,3 +99,4 @@ void CB3RaceCarPhysicsAttribs::CopyToPhysics(CB3VehiclePhysics *physics)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00252530(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3RaceCarPhysicsAttribs>()->CopyToPhysics(a0.cast<CB3VehiclePhysics>()); }
+void b3direct_00252530(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3RaceCarPhysicsAttribs>()->CopyToPhysics(a0.cast<CB3VehiclePhysics>()); }

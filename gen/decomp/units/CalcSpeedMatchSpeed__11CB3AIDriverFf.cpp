@@ -246,11 +246,12 @@ using namespace b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00144180(b3host::gp<void> self, float a0) { return static_cast<float>(self.cast<b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3AIDriver>()->CalcSpeedMatchSpeed(ps2f(a0))); }
+float b3direct_00144180(const void* self_d, float a0) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3AIDriver>()->CalcSpeedMatchSpeed(ps2f(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3AICar::CalcSeparationAlongTrack(b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3RaceCar* p0) -> decltype(CalcSeparationAlongTrack(p0)) { return b3host::call_guest<decltype(CalcSeparationAlongTrack(p0))>(0x001419F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CalcSeparationAlongTrack__8CB3AICarFP10CB3RaceCar
-inline auto b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3Score::GetLastContactCar(b3host::ps2f p0) -> decltype(GetLastContactCar(p0)) { return b3host::call_guest<decltype(GetLastContactCar(p0))>(0x001553A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetLastContactCar__8CB3ScoreFf
-inline auto b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3Score::GetTotalRaceAmount() -> decltype(GetTotalRaceAmount()) { return b3host::call_guest<decltype(GetTotalRaceAmount())>(0x0015A9C0u, b3host::ptr_arg(this)); }   // GetTotalRaceAmount__8CB3ScoreFv
-inline auto b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::call_guest<decltype(GetTotalRaceDistFromAILaneStart())>(0x0015AC00u, b3host::ptr_arg(this)); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
+inline auto b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3AICar::CalcSeparationAlongTrack(b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3RaceCar* p0) -> decltype(CalcSeparationAlongTrack(p0)) { return b3host::guest_fn<decltype(CalcSeparationAlongTrack(p0))(decltype(this), decltype(p0)), 0x001419F0u>::call(this, p0); }   // CalcSeparationAlongTrack__8CB3AICarFP10CB3RaceCar
+inline auto b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3Score::GetLastContactCar(b3host::ps2f p0) -> decltype(GetLastContactCar(p0)) { return b3host::guest_fn<decltype(GetLastContactCar(p0))(decltype(this), decltype(p0)), 0x001553A0u>::call(this, p0); }   // GetLastContactCar__8CB3ScoreFf
+inline auto b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3Score::GetTotalRaceAmount() -> decltype(GetTotalRaceAmount()) { return b3host::guest_fn<decltype(GetTotalRaceAmount())(decltype(this)), 0x0015A9C0u>::call(this); }   // GetTotalRaceAmount__8CB3ScoreFv
+inline auto b3gen_CalcSpeedMatchSpeed__11CB3AIDriverFf::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::guest_fn<decltype(GetTotalRaceDistFromAILaneStart())(decltype(this)), 0x0015AC00u>::call(this); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv

@@ -75,9 +75,10 @@ using namespace b3gen_BlurOut__13CB3RadialBlurFiiiiRCQ29GtMathPs26CGtV2d;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FA130(b3host::gp<void> self, int a0, int a1, int a2, int a3, b3host::gp<void> a4) { self.cast<b3gen_BlurOut__13CB3RadialBlurFiiiiRCQ29GtMathPs26CGtV2d::CB3RadialBlur>()->BlurOut(a0, a1, a2, a3, *a4.cast<const CGtV2d>()); }
+void b3direct_002FA130(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); b3host::hp a4{a4_d}; self.cast<b3gen_BlurOut__13CB3RadialBlurFiiiiRCQ29GtMathPs26CGtV2d::CB3RadialBlur>()->BlurOut(a0, a1, a2, a3, *a4.cast<const CGtV2d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_BlurOut__13CB3RadialBlurFiiiiRCQ29GtMathPs26CGtV2d[] = {
-    B3_NATIVE_ROW("BlurOut__13CB3RadialBlurFiiiiRCQ29GtMathPs26CGtV2d", 0x002FA130u, 648u, b3gen_002FA130, nonmatching),
+    B3_NATIVE_ROW_D("BlurOut__13CB3RadialBlurFiiiiRCQ29GtMathPs26CGtV2d", 0x002FA130u, 648u, b3gen_002FA130, nonmatching, b3direct_002FA130, "PIIIIP:V"),
 };

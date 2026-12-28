@@ -42,9 +42,11 @@ void CB3PopcornArray::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00365890(b3host::gp<void> self) { self.cast<CB3PopcornRenderer>()->EndRender(); }
+void b3direct_00365890(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PopcornRenderer>()->EndRender(); }
 void b3gen_00366040(b3host::gp<void> self) { self.cast<CB3PopcornArray>()->Release(); }
+void b3direct_00366040(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PopcornArray>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PopcornArray::Render() -> decltype(Render()) { return b3host::call_guest<decltype(Render())>(0x00365920u, b3host::ptr_arg(this)); }   // Render__15CB3PopcornArrayFv
+inline auto CB3PopcornArray::Render() -> decltype(Render()) { return b3host::guest_fn<decltype(Render())(decltype(this)), 0x00365920u>::call(this); }   // Render__15CB3PopcornArrayFv

@@ -36,9 +36,10 @@ using namespace b3gen_B3Profile_00136490;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00136490(b3host::gp<void> self) { self.cast<b3gen_B3Profile_00136490::CB3ProfileManager>()->UnlockAll(); }
+void b3direct_00136490(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Profile_00136490::CB3ProfileManager>()->UnlockAll(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Profile_00136490[] = {
-    B3_NATIVE_ROW("UnlockAll__17CB3ProfileManagerFv", 0x00136490u, 12u, b3gen_00136490, matched),
+    B3_NATIVE_ROW_D("UnlockAll__17CB3ProfileManagerFv", 0x00136490u, 12u, b3gen_00136490, matched, b3direct_00136490, "P:V"),
 };

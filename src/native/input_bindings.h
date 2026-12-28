@@ -167,6 +167,8 @@ enum class PortAction : std::uint8_t {
     ReplayCameraPrev, ReplayCameraNext, ReplayCarPrev, ReplayCarNext, ReplayFreeCamera,   // replaycams (src/b3replay/replaycams.h):
         // the replay viewer's, while the game's replay plays only (the game reads no input then); [ / ], comma / period, I;
         // the D-pad up / down, left / right, Start
+    RecordsBoard,         // records3 (tools/native/records_view.h): DRIVER DETAILS > RECORDS: the next records board (your records,
+                          // then each set of options' own board); that page only. F7; Square / X
     Count
 };
 constexpr int kPortActions = int(PortAction::Count);

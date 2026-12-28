@@ -98,9 +98,10 @@ using namespace b3gen_B3CrashCombo_00361E60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00361E60(b3host::gp<void> self) { self.cast<b3gen_B3CrashCombo_00361E60::CB3CrashCombo>()->DetectSkid(); }
+void b3direct_00361E60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CrashCombo_00361E60::CB3CrashCombo>()->DetectSkid(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCombo_00361E60[] = {
-    B3_NATIVE_ROW("DetectSkid__13CB3CrashComboFv", 0x00361E60u, 264u, b3gen_00361E60, matched),
+    B3_NATIVE_ROW_D("DetectSkid__13CB3CrashComboFv", 0x00361E60u, 264u, b3gen_00361E60, matched, b3direct_00361E60, "P:V"),
 };

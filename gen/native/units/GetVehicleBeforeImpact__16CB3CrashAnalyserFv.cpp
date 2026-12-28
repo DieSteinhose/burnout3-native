@@ -86,9 +86,10 @@ using namespace b3gen_GetVehicleBeforeImpact__16CB3CrashAnalyserFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00354350(b3host::gp<void> self) { return b3host::gp<void>(self.cast<b3gen_GetVehicleBeforeImpact__16CB3CrashAnalyserFv::CB3CrashAnalyser>()->GetVehicleBeforeImpact()); }
+const void* b3direct_00354350(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<b3gen_GetVehicleBeforeImpact__16CB3CrashAnalyserFv::CB3CrashAnalyser>()->GetVehicleBeforeImpact()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetVehicleBeforeImpact__16CB3CrashAnalyserFv[] = {
-    B3_NATIVE_ROW("GetVehicleBeforeImpact__16CB3CrashAnalyserFv", 0x00354350u, 268u, b3gen_00354350, nonmatching),
+    B3_NATIVE_ROW_D("GetVehicleBeforeImpact__16CB3CrashAnalyserFv", 0x00354350u, 268u, b3gen_00354350, nonmatching, b3direct_00354350, "G:P"),
 };

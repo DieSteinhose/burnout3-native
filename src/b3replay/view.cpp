@@ -1,4 +1,13 @@
+#include "seamstart.h"     // seamless
+#include "takedowncam.h"   // takedowncam: the world grid only with TAKEDOWN CAMERA Revenge
+#include "pcpage.h"   // (the redesign: the game's page content withheld under a full-frame screen)
 #include "b3port/spawn.h"   // spawnsafe
+#include "b3live/loadtrace.h"   // loadcache: $B3_LOAD_TRACE
+#include "b3port/usable_threads.h"   // loadcache: the vehicles' decode workers
+#if defined(_WIN32)
+#undef near   // (windows.h's legacy macros: b3asset/enviro.h and this file have members and locals of those names)
+#undef far
+#endif
 #include "view.h"
 #include "trail_blend.h"   // issue #23: the skid marks with the interpolated cars
 #include "chase_box.h"
@@ -10,6 +19,7 @@
 #include "thumb_release.h"   // paint3
 #include "b3port/user_dir.h"   // customseries: the cars folders
 #include "../../tools/native/extra_series.h"   // customseries: the folders read as the game reads them
+#include "../../tools/native/traffic_check_rules.h"   // tcfix: the hazard lights' rule
 #include "carlook.h"
 #include "ghost.h"   // ghost1
 #include "taillights.h"   // taillights
@@ -22,22 +32,36 @@
 #include "b3asset/postfx.h"
 
 #include <algorithm>
+#if defined(__GLIBC__)
+#include <malloc.h>   // roommem: malloc_trim
+#endif
 #include <array>
+#include <chrono>
+#include <map>
 #include <cctype>
 #include <cmath>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <thread>
+#include <condition_variable>
+#include <mutex>
+#include <SDL3/SDL.h>   // loadcache: the decode workers' priority
 #include <set>
 #include <tuple>
 #include <array>
 
 #include "mat_lerp.h"
+#include "glyphdraw.h"   // incar2: the mirror's frame
 #include "b3asset/car.h"
 #include "b3asset/enviro.h"
 #include "b3asset/png.h"
 #include "b3asset/discfs.h"
+#include "b3asset/gs_memory.h"   // rivalpaints: each offered paint decoded once
+#include "b3asset/raster.h"
+#include <memory>
 #include "b3asset/export.h"
 #include "b3asset/hdpack.h"
 #include "b3report/sysinfo.h"   // hdcache: the process's memory around the HD prepare (the preload line)
@@ -47,7 +71,7 @@ namespace fs = std::filesystem;
 
 namespace b3replay {
 
-// night (1.3.0, owner): the players' own headlights a bit brighter than the other cars' (an arcade racer, not a sim)
+// night (1.3.0): the players' own headlights a bit brighter than the other cars' (an arcade racer, not a sim)
 constexpr float kPlayerBeamGain = 1.5f;
 
 namespace {
@@ -127,13 +151,14 @@ std::vector<CarFile> scan_cars(const std::string& game) {
             for (char& c : e) c = char(std::toupper(static_cast<unsigned char>(c)));
             if (e != ".BGV" && e != ".BTV") continue;
             CarFile cf{f.path.string(), {}};
+            cf.modded = b3asset::disc::from_overlay(f.path);   // rivalpaints
             if (b3asset::read_file(cf.path, cf.bytes) && cf.bytes.size() > 0xE00) out.push_back(std::move(cf));
         }
     }
     // customseries (tools/native/extra_cars.h): the player's car mods and the imported prototype cars raced as extra
     // cars, from their folders, as the game's side reads them (extra_series.h extra_scan_all)
     for (const b3native::ExtraCar& c : extra_cars_now().cars) {   // (header-only until drawn: CarFile::full)
-        CarFile cf{c.model, {}, true};
+        CarFile cf{c.model, {}, true, true};
         std::ifstream f(b3io::u8path(cf.path), std::ios::binary);
         cf.bytes.resize(0x100);
         if (f.read(reinterpret_cast<char*>(cf.bytes.data()), 0x100)) out.push_back(std::move(cf));
@@ -145,7 +170,7 @@ std::vector<std::uint8_t>& CarFile::full() {
         partial = false;
         std::vector<std::uint8_t> b;
         if (b3asset::read_file(path, b) && b.size() > 0xE00) bytes = std::move(b);
-        else {   // (Fable's review: empty, so every user skips it -- never the header taken for the whole file)
+        else {   // (review: empty, so every user skips it -- never the header taken for the whole file)
             bytes.clear();
             std::fprintf(stderr, "car files: %s cannot be read now: not drawn\n", path.c_str());
         }
@@ -330,7 +355,7 @@ void View::frame_lights(const Timeline& tl, std::size_t i, double frac, Frame& f
     for (Vehicle& v : f.vehicles) v.brake = brake_level_at(tl, i, v, alpha);
 }
 
-Frame frame_at(const Timeline& tl, std::size_t i, double frac, bool interpolate, std::size_t reach, bool live) {
+Frame frame_at(const Timeline& tl, std::size_t i, double frac, bool interpolate, std::size_t reach, bool live, bool motion_only) {
     const std::size_t first = tl.first(), last = tl.last();
     i = std::clamp(i, first, last);
     Frame f;
@@ -355,18 +380,29 @@ Frame frame_at(const Timeline& tl, std::size_t i, double frac, bool interpolate,
     f.fx.effects_on = a.effects_on;
     f.fx.shadow_k = a.shadow_k;
     f.fx.now = a.now + (b.now - a.now) * f.alpha;   // the fades at the displayed time
-    f.fx.trails = a.trails;
-    if (f.alpha > 0 && i < last) blend_trails(f.fx.trails, b.trails, f.alpha, true);   // issue #23: the marks' ends with the cars
-    f.hud = a.hud;
-    f.carousel = a.carousel;   // paint3
+    if (!motion_only) {   // allocs (P3): not for the extrapolation's motion frame
+        f.fx.trails = a.trails;
+        if (f.alpha > 0 && i < last) blend_trails(f.fx.trails, b.trails, f.alpha, true);   // issue #23: the marks' ends with the cars
+        f.hud = a.hud;
+        f.carousel = a.carousel;   // paint3
+    }
     f.fe_car = a.fe_car;   // menu1
     f.fe_viewer = a.fe_viewer;   // gamemods1 (the car viewer)
-    f.race_time = a.race_time.race;   // todrace
+    f.fe_track = a.fe_track;     // trackroom
+    f.fe_track_stage = a.fe_track_stage;
+    f.fe_loading = a.fe_loading;   // seamless
+    // todrace; roomnight: the track showroom on SELECT CAR shows the race to come, whose choice `race` takes only when its
+    // loading screen comes up (until then `race` is the last race's)
+    f.race_time = a.fe_track.empty() || a.fe_car == 0 ? a.race_time.race : a.race_time.choice;
     f.mirror = (a.race_time.game_options & 1u) != 0;   // gameopts (MIRROR MODE)
     f.health_valid = a.health.valid;   // gh37
     f.health[0] = a.health.health[0];
     f.health[1] = a.health.health[1];
     f.race_options = a.race_time.options;   // tallcam
+    f.traffic_check = a.race_time.traffic_check;   // tcfix
+    f.nemesis_slot = a.race_time.nemesis_slot;     // nemesis
+    f.chosen_paints = a.race_time.chosen_paints;   // wtcolours
+    f.nemesis_banner = a.race_time.nemesis_banner;
     f.fe_player = a.fe_player;   // padpaint
     f.route_size = a.route_size;   // fe2: the front end's showroom
     f.route_units = a.route_units;
@@ -388,7 +424,7 @@ Frame frame_at(const Timeline& tl, std::size_t i, double frac, bool interpolate,
     std::memcpy(f.fx.trail_alpha, a.trail_alpha, sizeof f.fx.trail_alpha);
     std::memcpy(f.fx.trail_name, a.trail_name, sizeof f.fx.trail_name);
     f.anim_valid = a.anim_valid;
-    f.anim = a.anim;
+    if (!motion_only) f.anim = a.anim;   // allocs (P3)
     {   // the clock the captured state was made with: the poll comes before CB3World::Update in the tick, so tick i holds
         // Update(now of tick i - 1) [C anim1 capture, §15]
         const auto& p = tl.at(i > first ? i - 1 : i);
@@ -403,8 +439,11 @@ Frame frame_at(const Timeline& tl, std::size_t i, double frac, bool interpolate,
             if (p.material == q.material && p.period == 0.0f && q.period == 0.0f && std::fabs(q.t - p.t) < 1.0f)
                 p.t += (q.t - p.t) * f.alpha;
         }
-    f.fx.coronas = a.coronas;
-    f.fx.contact = a.contact;   // fx2: scrapes, sparks, popcorn (the tick's state, drawn as the tick's render drew them)
+    if (!motion_only) {   // allocs (P3)
+        f.fx.coronas = a.coronas;
+        f.fx.contact = a.contact;   // fx2 (below)
+    }
+    // fx2: scrapes, sparks, popcorn (the tick's state, drawn as the tick's render drew them)
     f.fx.spark_cam914[0] = a.trail_cam[5][0];   // camera record 0 +0x170, +0x174, +0x178, +0x168
     f.fx.spark_cam914[1] = a.trail_cam[5][1];
     f.fx.spark_cam914[2] = a.trail_cam[5][2];
@@ -423,6 +462,8 @@ Frame frame_at(const Timeline& tl, std::size_t i, double frac, bool interpolate,
         if (interpolate) f.cam2 = interp_camera(tl, i, frac, reach, [](const Tick& t) -> const Camera& { return t.view2.cam; }, live);
     }
     const std::vector<float>& since = traffic_since_tick(tl, i);   // traffic-popin
+    f.vehicles.reserve(a.vehicles.size());   // allocs (P3)
+    f.props.reserve(a.props.size());
     for (const auto& v : a.vehicles) {
         const Vehicle* w = nullptr;
         if (f.alpha > 0)
@@ -456,11 +497,14 @@ void View::clear(b3gfx::Device& dev) {
         thumb_only_models.clear();
     }
     rays_job.reset();   // orbitcam2: its worker reads the scene cleared below
+    seam_ground_job.reset();   // seamless (the same)
+    world_rays_job.reset();   // takedowncam (the same)
+    world_rays_start = nullptr;
     day_fittings_reset();   // TUNNEL LIGHTS: the same
     dev.clear_resources();
     car_models.clear();
     for (auto& [file, pm] : paint_maps) pm.tex = b3gfx::kNone;   // carpaint: their textures went with clear_resources (padpaint: the maps stay)
-    // nightlights6 (the owner's crash, a second night race): the windows' tables went with clear_resources too -- kept,
+    // nightlights6 (a reported crash, a second night race): the windows' tables went with clear_resources too -- kept,
     // their ids would name the next route's textures, and the table's rebuild released one of those (a null sampler)
     for (b3gfx::TextureId& t : night_win_tex) t = b3gfx::kNone;
     car_globals = b3view::CarGlobals{};
@@ -488,7 +532,11 @@ void View::clear(b3gfx::Device& dev) {
     fill_movie.clear();
     fill_still.clear();
     fill_still_filtered.clear();
-    track_boxes.clear();
+track_boxes.clear();
+    merge_ib = b3gfx::kNone;   // mergefar: (gone with clear_resources)
+    merge_clusters.clear();
+    merge_flag.clear();
+    merge_rev = ~std::uint64_t(0);
     lo_boxes.clear();   // reflect-tunnel
     hi_local_boxes.clear();   // reflect2: with the scene (a new route of the same item count must not keep them)
     for (EnvKeep& k : env_keep) k = EnvKeep{};   // reflect2: the kept maps went with clear_resources
@@ -504,12 +552,31 @@ void View::clear(b3gfx::Device& dev) {
     hud_items.clear();
     frontend_globals = false;
     room = Showroom{};
+    room_job_tried = false;   // selcar: made ahead again on the next front-end frames
+    track_room = Showroom{};   // trackroom: its sky and route went with clear_resources too
+    track_hd_model.reset();   // hdswap (its textures went with them)
+    track_hd_tex.clear();
+    track_ready.reset();   // roommem: a finished route waiting for the garage's fade
+    drop_room_jobs();
+    track_room_for.clear();
+    if (!track_job.valid()) track_job_route.clear();   // (a finished job's route made again when next asked)
     route.clear();
     route_size = 0;
     route_units = 0;
     crash_scene = b3view::CrashScene{};
     sun = b3view::Sun{};   // its corona texture went with clear_resources: a route without ENVIRO.DAT draws no stale sun
     fallback_stage = -1;
+#if defined(__GLIBC__)
+    // roommem: what the workers freed (the room's and the cars' decodes, made in their own malloc arenas) back to the
+    // system at each load; glibc keeps it otherwise (measured: +170 MB resident through a race after the track showroom
+    // with an HD pack). A few ms, at a load
+    {
+        const auto t0 = std::chrono::steady_clock::now();
+        const int got = malloc_trim(0);
+        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        if (ms > 20.0 || std::getenv("B3_TRIM_LOG")) std::fprintf(stderr, "view: memory handed back at the load (malloc_trim: %s, %.1f ms)\n", got ? "some" : "none", ms);
+    }
+#endif
 }
 
 int stage_by_id(const std::vector<b3asset::GameStage>& stages, std::uint64_t id) {
@@ -547,28 +614,58 @@ void quat_right(const float q[4], float out[3]) {
     out[2] = x * z - w * y;
 }
 
+// loadcache ($B3_LOAD_TRACE): a decoded route's size in memory, its parts (MB): the files kept (STATIC, STREAMED,
+// GLOBAL.TXD, GAMEDATA.BGD), the two models' geometry, their textures (RGBA8 or HD blocks, and the HD originals)
+static void prep_size(const TrackPrep& p, double mb[4]) {
+    const auto model = [&](const b3asset::Model& m) {
+        mb[1] += double(m.vertices.size() * sizeof(b3asset::Vertex) + m.indices.size() * 4 + m.draws.size() * sizeof(b3asset::DrawRange) +
+                        m.transforms.size() * 64) / 1048576.0;
+        for (const auto& t : m.textures) {
+            for (const auto& l : t.levels) mb[2] += double(l.rgba.size() + (l.blocks ? l.blocks->size() : 0)) / 1048576.0;
+            for (const auto& l : t.original) mb[3] += double(l.rgba.size()) / 1048576.0;
+        }
+    };
+    mb[0] = double(p.st.size() + p.sm.size() + p.global_txd.size() + p.bgd.size()) / 1048576.0;
+    model(p.mh);
+    model(p.ml);
+}
+
 // loadlag1: the CPU half of load_track (the files read, both models decoded). No device and no View state: any thread.
 TrackPrep View::prepare_track(const std::string& route_dir, const std::string& game) {
     TrackPrep p;
     p.route = route_dir;
     const auto t0 = std::chrono::steady_clock::now();
+    b3loadtrace::mark("decode %s: begins", route_dir.c_str());
+    double tr = b3loadtrace::now_ms();   // loadcache: the steps' times ($B3_LOAD_TRACE)
+    const auto step = [&tr, &route_dir](const char* what) {
+        if (!b3loadtrace::on()) return;
+        const double t = b3loadtrace::now_ms();
+        b3loadtrace::mark("decode %s: %s %.1f ms", route_dir.c_str(), what, t - tr);
+        tr = t;
+    };
     b3asset::hd_prefetch({route_dir + "/STATIC.DAT"});   // --hd-pack: the route's replacements read in parallel first
+    step("hd_prefetch");
     b3asset::read_file(route_dir + "/STATIC.DAT", p.st);
     b3asset::read_file(route_dir + "/STREAMED.DAT", p.sm);
+    step("read STATIC+STREAMED");
     b3asset::GsMemory gs;
     b3asset::TrackOptions to;
     to.extra_backdrops = true;   // STATIC +0x28: the barriers func_0021C010 draws after the game data (crash2)
     to.lines = true;             // lines1: the type-3 line meshes (wires, cables), high and LOD units
     p.ok = b3asset::read_track({p.st.data(), p.st.size()}, {p.sm.data(), p.sm.size()}, to, gs, p.mh, &p.why);
+    step("decode high");
     if (p.ok) {
         to.lod = true;
         to.backdrops = to.instances = to.props = false;
         b3asset::GsMemory gs2;
         p.ok = b3asset::read_track({p.st.data(), p.st.size()}, {p.sm.data(), p.sm.size()}, to, gs2, p.ml, &p.why);
+        step("decode lod");
     }
     if (p.ok) {   // the files load_prepared uploads from (GLOBAL.TXD once: the blur mask, the car slots, the crash objects)
         p.enviro_ok = b3view::read_route_enviro(route_dir, p.enviro);
+        step("enviro");
         p.global_ok = b3asset::read_file(game + "/DATA/GLOBAL.TXD", p.global_txd);
+        step("read GLOBAL.TXD");
         if (p.global_ok) {
             b3asset::GsMemory gm;
             p.blur_ok = b3asset::find_txd_raster(b3asset::Bytes{p.global_txd.data(), p.global_txd.size()}, "radialblurmask", gm, p.blur_mask) &&
@@ -577,10 +674,19 @@ TrackPrep View::prepare_track(const std::string& route_dir, const std::string& g
         } else {
             p.car_why = "cannot read " + game + "/DATA/GLOBAL.TXD";
         }
+        step("decode GLOBAL.TXD");
         p.bgd_ok = b3asset::read_file(route_dir + "/GAMEDATA.BGD", p.bgd);
         if (p.enviro_ok && !p.enviro.sun_corona.levels.empty() && b3asset::route_has_sun(route_dir)) p.flare = b3view::Sun::read_flare(game);
+        step("BGD+flare");
     }
     p.ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    if (b3loadtrace::on()) {
+        double mb[4] = {};
+        prep_size(p, mb);
+        b3loadtrace::mark("decode %s: done in %.1f ms; decoded size: files %.1f MB, geometry %.1f MB, textures %.1f MB, HD originals %.1f MB "
+                          "(%zu + %zu vertices, %zu + %zu textures)", route_dir.c_str(), p.ms, mb[0], mb[1], mb[2], mb[3], p.mh.vertices.size(),
+                          p.ml.vertices.size(), p.mh.textures.size(), p.ml.textures.size());
+    }
     return p;
 }
 
@@ -633,6 +739,9 @@ static float road_light_level(const b3view::Scene& sc) {
 
 bool View::load_prepared(b3gfx::Device& dev, TrackPrep&& p, std::string* why) {
     rays_job.reset();   // orbitcam2: (a build of the route before reads `hi`, replaced below)
+    seam_ground_job.reset();
+    world_rays_job.reset();   // takedowncam (the same)
+    world_rays_start = nullptr;
     // perf4: the route's textures and buffers go up in one batch (Device::upload_batch), submitted as it fills and at the end
     struct Batch { b3gfx::Device& d; Batch(b3gfx::Device& x) : d(x) { d.upload_batch(true); } ~Batch() { d.upload_batch(false); } } batch(dev);
     route = p.route;
@@ -646,7 +755,18 @@ bool View::load_prepared(b3gfx::Device& dev, TrackPrep&& p, std::string* why) {
     b3port::settle(sight_job);   // finishfollow: the sight grid's worker reads hi.model
     sight_job = {};
     sight_grid = NightCover{};
-    if (!b3view::build_scene(dev, std::move(p.mh), true, hi, why) || !b3view::build_scene(dev, std::move(p.ml), true, lo, why, &hi)) return false;
+    double tg = b3loadtrace::now_ms();   // loadcache: the GPU half's steps ($B3_LOAD_TRACE)
+    const auto gstep = [&tg, this](const char* what) {
+        if (!b3loadtrace::on()) return;
+        const double t = b3loadtrace::now_ms();
+        b3loadtrace::mark("gpu %s: %s %.1f ms", route.c_str(), what, t - tg);
+        tg = t;
+    };
+    gstep("begin");
+    if (!b3view::build_scene(dev, std::move(p.mh), true, hi, why)) return false;
+    gstep("build_scene high");
+    if (!b3view::build_scene(dev, std::move(p.ml), true, lo, why, &hi)) return false;
+    gstep("build_scene lod");
     b3asset::hd_trim();
     road_light = road_light_level(hi);   // SUN SHADOWS: the open road's vertex light on this route
     std::fprintf(stderr, "%s: open road vertex light %.3f (sun shadows' reference)\n", route.c_str(), double(road_light));
@@ -682,6 +802,7 @@ bool View::load_prepared(b3gfx::Device& dev, TrackPrep&& p, std::string* why) {
     if (!sky.has_enviro) {}
     else if (std::string sw; !sun.load(dev, sky.enviro, route, p.flare, &sw) || !sw.empty())
         std::fprintf(stderr, "%s: %s\n", route.c_str(), sw.empty() ? "no sun corona (Prepare skips this route)" : sw.c_str());
+    gstep("light level, sky, blur mask, sun");
     index(hi, &hi_unit, &hi_inst, &backdrop, &always);
     for (const auto& [g, items] : barrier) for (int k : items) hi.items[std::size_t(k)].post_fog = true;   // drawn after the fog
     std::map<int, int> tr_prop;
@@ -724,16 +845,20 @@ bool View::load_prepared(b3gfx::Device& dev, TrackPrep&& p, std::string* why) {
         w = p.car_why;
         std::fprintf(stderr, "cars: %s (slots 1-4 untextured)\n", w.c_str());
     }
+    gstep("index, water, car globals");
     if (sky.has_enviro) b3view::set_car_environment(dev, sky.enviro, car_globals);
     if (!p.bgd_ok) { crash_scene = b3view::CrashScene{}; w.clear(); }   // (load_crash_scene: no GAMEDATA.BGD)
     else if (!b3view::load_crash_scene(dev, p.bgd, p.global_txd, crash_scene, &w) && !w.empty()) std::fprintf(stderr, "%s\n", w.c_str());
+    gstep("car environment, crash scene");
     if (!effects.load(dev, game, &w)) std::fprintf(stderr, "effects: %s (none drawn)\n", w.c_str());
     else {
         effects.preload(dev);   // perf4: the effect and corona textures used before (this run, or saved by an earlier one)
         view2_state.effects.load_shared(dev, effects);   // split screen: player 2's view (its shadows, effect textures, coronas)
     }
+    gstep("effects");
     night_fixtures_load();
     if (night_at_load() || night_env_set()) dev.prepare_scene_depth();   // nightdepth: a night race: its pipelines now
+    gstep("night fixtures, scene depth");
     {   // orbitcam2 (trackrays.h): the walls the orbit camera stops at, on a worker. The items' placements and kinds are
         // copied here; the worker reads only the model's vertices and indices, which stay as they are until clear()
         struct Src { float M[16]; std::uint32_t first, count; };
@@ -754,6 +879,23 @@ bool View::load_prepared(b3gfx::Device& dev, TrackPrep&& p, std::string* why) {
                 }
             }
         const b3asset::Model* model = &hi.model;
+        world_rays_start = [model, src] {   // takedowncam: the world grid (every opaque triangle), as below
+            std::vector<TrackRays::Tri> out;
+            for (const Src& e : src)
+                for (std::uint32_t i = e.first; i + 2 < e.first + e.count && i + 2 < model->indices.size(); i += 3) {
+                    TrackRays::Tri t;
+                    bool ok = true;
+                    for (int c = 0; c < 3 && ok; ++c) {
+                        const std::uint32_t vi = model->indices[i + std::uint32_t(c)];
+                        if (vi >= model->vertices.size()) { ok = false; break; }
+                        const float* q = model->vertices[vi].pos;
+                        for (int a = 0; a < 3; ++a) t.v[3 * c + a] = e.M[a] * q[0] + e.M[4 + a] * q[1] + e.M[8 + a] * q[2] + e.M[12 + a];
+                    }
+                    if (ok && TrackRays::solid(t.v)) out.push_back(t);
+                }
+            return out;
+        };
+        if (TakedownCam::instance().level() == 1) world_rays();   // (the build starts now, on its worker)
         rays_job.start([model, src = std::move(src)] {
             std::vector<TrackRays::Tri> out;
             for (const Src& e : src)
@@ -771,6 +913,7 @@ bool View::load_prepared(b3gfx::Device& dev, TrackPrep&& p, std::string* why) {
             return out;
         });
     }
+    gstep("rays");
     return true;
 }
 
@@ -1040,10 +1183,34 @@ void View::night_street_frame(const Frame& f, b3gfx::FrameParams& fp) const {
     n.far_streets = b3night::select_far_lamps(night_streets, f.cam.m.r[3], fp.view_proj, n.street_range[1], night.street_shape[6], cut,
                                               night_far.pools, std::min(12 * cap, int(b3gfx::FrameParams::Night::kMaxFarStreet)), n.far_street,
                                               &n.far_from, far_reach, unit_gate ? &unit_alpha : nullptr);
-    // (diagnostics: $B3_NIGHT_CAPLOG=1, every 60th frame: how far the pools reach -- the cap's cut, or 120 m)
+    // (diagnostics: $B3_NIGHT_CAPLOG=1, every 60th frame: how far the pools reach -- the cap's cut, or 120 m; 3 every
+    // frame drawn, and each lamp drawn by its position with its tier -- the beam pass ("main") or the far tier -- its
+    // distance, gain and place on the screen (-1..1, y up; 9: behind): a lamp in both tiers is in their cross-fade, its
+    // gains summing to its own (test_night_lights: each lamp drawn once))
     static const bool caplog = [] { const char* e = std::getenv("B3_NIGHT_CAPLOG"); return e && *e && *e != '0'; }();
+    static const bool lamplog = [] { const char* e = std::getenv("B3_NIGHT_CAPLOG"); return e && *e == '3'; }();
     static int capn = 0;
-    if (caplog && capn++ % 60 == 0)
+    if (lamplog) {
+        const float* eye = f.cam.m.r[3];
+        const float* vp = fp.view_proj;
+        const auto dist = [&](const float* p) {
+            return std::sqrt((p[0] - eye[0]) * (p[0] - eye[0]) + (p[1] - eye[1]) * (p[1] - eye[1]) + (p[2] - eye[2]) * (p[2] - eye[2]));
+        };
+        const auto ndc = [&](const float* p, int k) {
+            const float c = vp[k] * p[0] + vp[4 + k] * p[1] + vp[8 + k] * p[2] + vp[12 + k];
+            const float w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+            return w > 1e-3f ? c / w : 9.0f;
+        };
+        for (int i = 0; i < n.streets; ++i)
+            std::fprintf(stderr, "[b3night] lamp %.1f,%.1f,%.1f main d %.1f gain %.3f at %.2f,%.2f\n", double(n.street[i].pos[0]),
+                         double(n.street[i].pos[1]), double(n.street[i].pos[2]), double(dist(n.street[i].pos)), double(n.street[i].gain),
+                         double(ndc(n.street[i].pos, 0)), double(ndc(n.street[i].pos, 1)));
+        for (int i = 0; i < n.far_streets; ++i)
+            std::fprintf(stderr, "[b3night] lamp %.1f,%.1f,%.1f far d %.1f gain %.3f at %.2f,%.2f\n", double(n.far_street[i].pos[0]),
+                         double(n.far_street[i].pos[1]), double(n.far_street[i].pos[2]), double(dist(n.far_street[i].pos)),
+                         double(n.far_street[i].gain), double(ndc(n.far_street[i].pos, 0)), double(ndc(n.far_street[i].pos, 1)));
+    }
+    if (caplog && (lamplog || capn++ % 60 == 0))
         std::fprintf(stderr, "[b3night] caplog %s: %d lamps lit of %d in reach and view, the pools fade out by %.0f m, %d long lights, %d far lamps (from %.0f m)\n",
                      route.c_str(), n.streets, seen, double(cut), n.areas, n.far_streets, double(n.far_from));
 }
@@ -1260,16 +1427,27 @@ void View::night_lamp_coronas(const Camera& cam, std::vector<CoronaQuad>& quads,
 
 static std::uint64_t night_cell_key(int x, int z) { return std::uint64_t(std::uint32_t(x)) << 32 | std::uint32_t(z); }
 
+namespace { float occl_hit(const std::vector<float>& tri, const float a[3], const float b[3]); }   // (orbitguard's, below)
 // weather (§38): a point under a roof (the cover grid's triangles above it, within 40 m), cached per 2 m column and
 // 2 m of height (the rain's streaks ask thousands of times a frame; the cache is the route's)
 bool View::rain_sheltered(const float p[3]) const {
+    if (room_occl_) {   // roomnight: the track showroom's own triangles
+        const int rx = int(std::floor(p[0] * 0.5f)), rz = int(std::floor(p[2] * 0.5f)), ry = int(std::floor(p[1] * 0.5f));
+        const std::uint64_t rk = (std::uint64_t(std::uint32_t(rx) & 0x1FFFFFu) << 43) | (std::uint64_t(std::uint32_t(rz) & 0x1FFFFFu) << 22) |
+                                 std::uint64_t(std::uint32_t(ry) & 0x3FFFFFu);
+        if (bool had = false; room_roof.find(rk, had)) return had;
+        const float from[3] = {2.0f * float(rx) + 1.0f, 2.0f * float(ry) + 1.5f, 2.0f * float(rz) + 1.0f}, to[3] = {from[0], from[1] + 40.0f, from[2]};
+        const bool roof = occl_hit(*room_occl_, from, to) < 1.0f;
+        room_roof.put(rk, roof);
+        return roof;
+    }
     NightCover& g = night_cover_grid;
     if (!g.built) night_cover_build();
     if (g.tri.empty()) return false;
     const int cx = int(std::floor(p[0] * 0.5f)), cz = int(std::floor(p[2] * 0.5f)), cy = int(std::floor(p[1] * 0.5f));
     const std::uint64_t key = (std::uint64_t(std::uint32_t(cx) & 0x1FFFFFu) << 43) | (std::uint64_t(std::uint32_t(cz) & 0x1FFFFFu) << 22) |
                               std::uint64_t(std::uint32_t(cy) & 0x3FFFFFu);
-    if (const auto it = rain_roof.find(key); it != rain_roof.end()) return it->second;
+    if (bool had = false; rain_roof.find(key, had)) return had;
     const float o[3] = {2.0f * float(cx) + 1.0f, 2.0f * float(cy) + 1.0f, 2.0f * float(cz) + 1.0f};
     constexpr float kCell = 8.0f;
     bool hit = false;
@@ -1289,8 +1467,7 @@ bool View::rain_sheltered(const float p[3]) const {
             hit = y > o[1] + 0.5f && y < o[1] + 40.0f;
         }
     }
-    if (rain_roof.size() > 400000) rain_roof.clear();   // (a long drive: start again)
-    rain_roof.emplace(key, hit);
+    rain_roof.put(key, hit);
     return hit;
 }
 
@@ -1303,8 +1480,8 @@ bool View::rain_ground(const float p[3], float& y) const {
     const int cx = int(std::floor(p[0] * 0.5f)), cz = int(std::floor(p[2] * 0.5f)), cy = int(std::floor(p[1] * 0.5f));
     const std::uint64_t key = (std::uint64_t(std::uint32_t(cx) & 0x1FFFFFu) << 43) | (std::uint64_t(std::uint32_t(cz) & 0x1FFFFFu) << 22) |
                               std::uint64_t(std::uint32_t(cy) & 0x3FFFFFu);
-    if (const auto it = rain_floor.find(key); it != rain_floor.end()) {
-        y = it->second;
+    if (float had = 0; rain_floor.find(key, had)) {
+        y = had;
         return y > -1e29f;
     }
     const float o[3] = {p[0], 2.0f * float(cy) + 2.0f, p[2]};   // (the cell's top: the same answer for the whole cell)
@@ -1326,8 +1503,7 @@ bool View::rain_ground(const float p[3], float& y) const {
             if (ty < o[1] - 0.05f && ty > o[1] - 32.0f) best = std::max(best, ty);
         }
     }
-    if (rain_floor.size() > 200000) rain_floor.clear();
-    rain_floor.emplace(key, best);
+    rain_floor.put(key, best);
     y = best;
     return best > -1e29f;
 }
@@ -1445,6 +1621,10 @@ bool View::sight_blocked(const float a[3], const float b[3]) const {
 }
 
 float View::night_cover(const float pos[3], float* wide) const {
+    if (room_occl_) {   // roomnight: the track showroom stands on an open road (no tunnel signal from another route's grid)
+        if (wide) *wide = 0.0f;
+        return 0.0f;
+    }
     NightCover& g = night_cover_grid;
     constexpr float kCell = 8.0f, kRange = 40.0f;
     static const float kWide = [] { const char* e = std::getenv("B3_NIGHT_WIDE"); return e && *e ? float(std::atof(e)) : 14.0f; }();
@@ -1544,6 +1724,44 @@ void View::night_retag() {
         }
     }
     fixtures_from_file = true;
+    ++items_rev;   // mergefar: the tags changed
+    night_dump("retag");   // lightsbake: B3_NIGHT_DUMP
+}
+
+// lightsbake (the proof that the built-in lights resolve as the editor's files do): B3_NIGHT_DUMP=<file> -- at each night
+// tagging of a route, every texture's night tags as its draws carry them (the mode, grid, lit share, level, seed, tint, its
+// windows' and signs' places in the table, the night opacity), the window table's hash, and the layers read, appended
+void View::night_dump(const char* when) {
+    static const char* const path = std::getenv("B3_NIGHT_DUMP");
+    if (!path || !*path) return;
+    std::FILE* f = std::fopen(path, "a");
+    if (!f) return;
+    std::uint64_t h = 1469598103934665603ull;   // FNV-1a over the window table
+    for (const std::vector<std::uint8_t>* v : {&night_win_table.keys, &night_win_table.vals, &night_win_table.rects})
+        for (const std::uint8_t b : *v) h = (h ^ b) * 1099511628211ull;
+    std::fprintf(f, "route %s (%s): window table %016llx, %d slots, %d rect texels, %zu looks\n", route.c_str(), when,
+                 static_cast<unsigned long long>(h), night_win_table.slots, night_win_table.rect_count, night_win_looks.size());
+    for (const std::string& p : lights_paths) std::fprintf(f, "  layer %s\n", p.c_str());
+    std::map<std::string, std::string> tex;
+    for (b3view::Scene* sc : {&hi, &lo}) {
+        const std::size_t base = sc->item_base;
+        for (std::size_t i = 0; i < sc->model.draws.size() && i + base < sc->items.size(); ++i) {
+            const int t = sc->model.draws[i].texture;
+            if (t < 0 || std::size_t(t) >= sc->model.textures.size()) continue;
+            const std::string& name = sc->model.textures[std::size_t(t)].name;
+            if (tex.count(name)) continue;
+            const b3gfx::DrawItem& it = sc->items[i + base];
+            char b[256];
+            std::snprintf(b, sizeof b, "mode %d mean %d grid %dx%d lit %d level %d seed %d tint %d rgb %d,%d,%d win %d rects %u+%d signs %d/%d alpha %d",
+                          int(it.night_emissive), int(it.night_mean), int(it.night_cols), int(it.night_rows), int(it.night_lit), int(it.night_level),
+                          int(it.night_seed), int(it.night_tint), int(it.night_tint_rgb[0]), int(it.night_tint_rgb[1]), int(it.night_tint_rgb[2]),
+                          int(it.night_win), it.night_rect_first, int(it.night_rect_count), int(it.night_sign_count), int(it.night_sign_level),
+                          int(it.night_alpha));
+            tex[name] = b;
+        }
+    }
+    for (const auto& [n, v] : tex) std::fprintf(f, "  %s: %s\n", n.c_str(), v.c_str());
+    std::fclose(f);
 }
 
 // nightlights2: the place's lights files (layered: the port's, the mods', the player's), read once per route (with the
@@ -1553,6 +1771,15 @@ void View::lights_file_load() const {
     lights_read = true;
     lights_files.clear();
     lights_paths.clear();
+    {   // lightshare: the region's other places' texture lines, the lowest layer
+        std::vector<std::string> from;
+        b3night::LightsFile sh = b3night::shared_texture_lines(route, {}, &from);
+        for (const std::string& f : from) std::fprintf(stderr, "[b3night] shared textures from %s\n", f.c_str());
+        if (!sh.lines.empty()) {
+            lights_files.push_back(std::move(sh));
+            lights_paths.push_back(b3night::kSharedLayerPath);
+        }
+    }
     for (const std::string& path : b3night::find_lights_files(route)) {
         std::string text, why;
         b3night::LightsFile f;
@@ -1580,7 +1807,18 @@ void View::lights_file_load() const {
         b3night::apply_window_looks(f, b3night::route_version(route), night_win_looks);
         ptrs.push_back(&f);
     }
+    {   // autowin (2026-12-14): a windows facade with no rectangles in the files takes the panes found in its SD texture,
+        // when clear (night_lights.h add_auto_windows); else dark (B3_NIGHT_AUTOWIN 1: its grid as before)
+        std::vector<const b3asset::Texture*> tex;
+        for (const b3view::Scene* sc : {&hi, &lo})
+            for (const b3asset::Texture& t : sc->model.textures) tex.push_back(&t);
+        static const int mode = b3night::autowin_mode(std::getenv("B3_NIGHT_AUTOWIN"));
+        if (mode > 0)
+            if (const int n = b3night::add_auto_windows(tex, night_fixture_list(false), night_win_looks, mode == 2))
+                std::fprintf(stderr, "[b3night] windows found in %d facade textures (autowin)\n", n);
+    }
     b3night::build_window_table(ptrs, b3night::route_version(route), night_win_table);
+    b3night::tint_lamp_heads(b3night::route_region(route), night_win_looks);   // headtint
     b3night::add_window_rects(night_win_looks, night_win_table);   // nightlights6
     if (night_win_table.dropped)
         std::fprintf(stderr, "[b3night] lights files: %d windows set by hand left out (the table is full)\n", night_win_table.dropped);
@@ -1664,6 +1902,7 @@ void View::night_fixtures_load() {
             if (it.day_glow == 1) day_route = true;
         }
     }
+    night_dump("load");   // lightsbake: B3_NIGHT_DUMP
     if (day_route)   // TUNNEL LIGHTS (§35.4): the fittings' places for the day halos, on a worker (reads hi.model only)
         day_fittings_job = b3port::async_or_deferred([this] {   // (spawnsafe: refused, built when first needed)
             std::vector<NightStreet> v;
@@ -1929,6 +2168,7 @@ void View::rain_dry_build() {
                 ++seen;
             }
             sc->items[i + sc->item_base].dry = seen ? float(under) / float(seen) : 0.0f;
+            ++items_rev;   // mergefar
             if (under) ++n;
         }
     }
@@ -1997,8 +2237,9 @@ void View::lens_drops_frame(const Frame& f, b3gfx::FrameParams& fp, float enclos
     const float speed = follow_speed(f, dir);
     const float aspect = aspect_in > 0.1f ? aspect_in : 4.0f / 3.0f;
     fp.drops.aspect = aspect;
-    fp.drops.count = lens_drops((double(f.tick) + double(f.alpha)) / 29.97, 1.0f - std::clamp(enclosed, 0.0f, 1.0f), speed, aspect,
-                                fp.drops.drop, b3gfx::FrameParams::Drops::kMax);
+    const double t = (double(f.tick) + double(f.alpha)) / 29.97;
+    fp.drops.count = lens_drops(t, 1.0f - std::clamp(enclosed, 0.0f, 1.0f), speed, aspect, fp.drops.drop, b3gfx::FrameParams::Drops::kMax,
+                                rain_amount(rain_strength_now()).drops);
 }
 
 // weather (§38, rain_audio.h): the rain's sound follows the race on screen: on while it rains and the race's clock runs
@@ -2011,7 +2252,7 @@ float View::rain_audio_volume() const {   // rainfe: RAIN VOLUME as the sound ta
 }
 
 void View::rain_audio_frame(const Frame& f, const b3gfx::FrameParams& fp) const {
-    const float volume = rain_audio_volume();
+    const float volume = rain_audio_volume() * (rain_on(f) ? rain_amount(rain_strength_now()).sound : 1.0f);   // rainwet: RAIN STRENGTH
     const auto wall = std::chrono::steady_clock::now();
     if (f.fx.now != rain_clock_now) {
         rain_clock_now = f.fx.now;
@@ -2056,6 +2297,24 @@ float View::rain_cover_frame(const Frame& f) const {
     return c.v;
 }
 
+// rainwet: RAIN STRENGTH as drawn ($B3_RAIN_STRENGTH 0-2 wins)
+int View::rain_strength_now() const {
+    static const int env = [] { const char* e = std::getenv("B3_RAIN_STRENGTH"); return e && *e ? std::clamp(std::atoi(e), 0, 2) : -1; }();
+    return env >= 0 ? env : std::clamp(rain_strength, 0, 2);
+}
+// rainwet: the beads' share, by the time under cover (`covered` 0..1: the tunnel's or a roof's): down over ~20 s, back
+// within ~3 s (a long gap or a cut: at once)
+float View::rain_beads_frame(const Frame& f, float covered) const {
+    const float target = 1.0f - 0.85f * std::clamp(covered, 0.0f, 1.0f);
+    RainCover& c = rain_beads;
+    const float dt = f.fx.now - c.now;
+    if (!c.valid || dt < 0.0f || dt > 1.0f) c.v = target;
+    else if (dt > 0.0f) c.v += (target - c.v) * (1.0f - std::exp(-dt / (target > c.v ? 1.0f : 8.0f)));
+    c.now = f.fx.now;
+    c.valid = true;
+    return c.v;
+}
+
 void View::rain_frame(const Frame& f, float aspect, b3gfx::FrameParams& fp) const {
     if (!rain_on(f)) return;
     const WeatherLook& w = weather_look;
@@ -2077,7 +2336,9 @@ void View::rain_frame(const Frame& f, float aspect, b3gfx::FrameParams& fp) cons
         fp.fog[2] = fp.fog[2] + (std::max(fp.fog[2], w.fog_max) - fp.fog[2]) * (1.0f - enc);
     }
     // the wet road: the full-screen specular mirrors the sky's colour (ROAD SHINE off: none), no sun sheen
-    fp.surface.wet = w.wet;
+    fp.surface.wet = w.wet * rain_amount(rain_strength_now()).wet;   // rainwet: RAIN STRENGTH (Light less)
+    fp.surface.beads = rain_beads_frame(f, std::max(enc, cover));   // rainwet: the cars' beads dry under a long roof
+    fp.surface.time = float(std::fmod((double(f.tick) + double(f.alpha)) / 29.97, 1000.0));
     const bool shine = fp.specular[0] > 0 || fp.specular[1] > 0 || fp.specular[2] > 0;
     for (int k = 0; k < 3; ++k) fp.specular[k] = shine ? (night_on(f) ? w.night_reflect[k] : w.reflect[k]) : 0.0f;
     if (night_on(f)) {   // night rain: the night's grade, the moon and the stars behind the clouds
@@ -2305,6 +2566,39 @@ int View::car_file(const ModelHead& head) {
     return head_file[head] = match_car(cars, head, nullptr);
 }
 
+// thumbasync: whether car_model would find the model loaded (no load)
+bool View::car_model_ready(int file, int paint, int lod) {
+    auto& cf = cars[std::size_t(file)];
+    if (cf.full().empty()) return true;   // (car_model answers null at once)
+    const auto it = car_models.find({file, paint, b3view::car_lod_block(cf.full(), lod)});
+    return it != car_models.end() && it->second;
+}
+// thumbasync: the model's decode on a worker (begun on the first call); true once it is uploaded (car_model then finds it):
+// the window's thumbnails no longer decode a car on the frame that asks for its picture
+bool View::car_model_async(b3gfx::Device& dev, int file, int paint, int lod) {
+    auto& cf = cars[std::size_t(file)];
+    const int block = b3view::car_lod_block(cf.full(), lod);
+    const std::tuple<int, int, int> key{file, paint, block};
+    auto job = car_decode_jobs.find(key);
+    if (job == car_decode_jobs.end()) {
+        car_decode_jobs.emplace(key, b3port::async_or_deferred([bytes = cf.bytes, paint, block] {   // (a copy: the job owns it; tidy160: deferred if refused)
+            return b3view::decode_car_model(bytes, paint, block);
+        }));
+        return false;
+    }
+    if (!b3port::future_done(job->second)) return false;
+    b3view::DecodedCar d = job->second.get();
+    car_decode_jobs.erase(job);
+    auto& slot = car_models[key];
+    if (slot) return true;   // (loaded meanwhile)
+    if (!thumb_model_) thumb_only_models.erase(key);
+    else thumb_only_models.insert(key);
+    slot = std::make_unique<b3view::CarModel>();
+    std::string why;
+    if (!b3view::finish_car_model(dev, cf.bytes, std::move(d), *slot, &why)) std::fprintf(stderr, "car %s: %s\n", cf.path.c_str(), why.c_str());
+    return true;
+}
+
 b3view::CarModel* View::car_model(b3gfx::Device& dev, int file, int paint, int lod) {
     auto& cf = cars[std::size_t(file)];
     if (cf.full().empty()) return nullptr;   // (an extra car's file that cannot be read now)
@@ -2328,8 +2622,72 @@ b3view::CarModel* View::car_model(b3gfx::Device& dev, int file, int paint, int l
 
 // gh35 (rivalpaint.h): an AI or network race car's scheme with RIVAL PAINT Schemes (null: the game's paint); the
 // players' FINISH has no say (each scheme its own)
+// rivalpercar: RIVAL PAINT Per car's schemes for this frame's race cars (rivalpaint.h rival_car_scheme): the rivals (AI and
+// network cars: not a local player's) in slot order, each its model's scheme or the next free one
+static int rival_paint_env() {
+    static const int env = [] { const char* e = std::getenv("B3_RIVAL_PAINT"); return e && *e >= '0' && *e <= '2' && !e[1] ? *e - '0' : -1; }();
+    return env;
+}
+bool View::eight_on() const {   // eightcol
+    static const int env = [] { const char* e = std::getenv("B3_EIGHT_COLOURS"); return e && (*e == '0' || *e == '1') ? *e - '0' : -1; }();
+    return env >= 0 ? env == 1 : eight_colours != 0;
+}
+
+void View::assign_rival_cars(const std::vector<Vehicle>& vehicles, const std::vector<ModelHead>& heads) {
+    {   // eightcol: the race's seed -- its AI race cars (slot, car file, the paint the game gave each): a new pick of extra
+        // paints every race, the same in its replay. Kept for the race: each slot as first seen (a car not drawn this frame,
+        // CB3RaceCar's +0x18E8 clear, keeps its place); a slot with another car or paint, or another route, is a new race
+        if (race_seed_route_ != route) { race_cars_.clear(); race_seed_route_ = route; }
+        // (this frame's slots first: a slot with another car clears the race's set once, then the frame's whole set goes in
+        // -- not a map entry read after the clear, nor the slots checked before it dropped)
+        std::vector<std::pair<int, std::uint64_t>> now;
+        bool other = false, added = false;
+        for (const Vehicle& v : vehicles) {
+            const int slot = rival_slot(v.id);
+            if (v.kind != VehicleKind::kRaceCar || v.player >= 0 || slot < 2) continue;
+            const int file = v.model >= 0 && std::size_t(v.model) < heads.size() ? car_file(heads[std::size_t(v.model)]) : -1;
+            const std::uint64_t car = std::uint64_t(std::uint32_t(file)) << 16 | std::uint16_t(v.paint);
+            now.emplace_back(slot, car);
+            const auto it = race_cars_.find(slot);
+            if (it == race_cars_.end()) added = true;
+            else if (it->second != car) other = true;
+        }
+        if (other) race_cars_.clear();
+        for (const auto& [slot, car] : now) race_cars_.emplace(slot, car);
+        const bool changed = other || added;
+        if (changed) {
+            std::uint64_t h = 0xCBF29CE484222325ull;
+            for (const auto& [slot, car] : race_cars_)
+                for (const std::uint64_t x : {std::uint64_t(slot), car}) for (int i = 0; i < 8; ++i) { h ^= (x >> (8 * i)) & 0xFF; h *= 0x100000001B3ull; }
+            race_seed_ = h;
+        }
+    }
+    rival_percar.clear();
+    if ((rival_paint_env() >= 0 ? rival_paint_env() : rival_paint) != 2) return;
+    std::vector<std::pair<int, const Vehicle*>> rivals;   // (slot or a high number by address, the car)
+    for (const Vehicle& v : vehicles)
+        if (v.kind == VehicleKind::kRaceCar && v.player < 0) {
+            const int slot = rival_slot(v.id);
+            rivals.push_back({slot >= 0 ? slot : 100 + int((v.id >> 4) & 0xFFFF), &v});
+        }
+    std::sort(rivals.begin(), rivals.end(), [](const auto& l, const auto& r) { return l.first < r.first || (l.first == r.first && l.second->id < r.second->id); });
+    std::array<bool, kRivalSchemes.size()> taken{};
+    for (const auto& [slot, v] : rivals) {
+        std::string key = v->extra;   // an extra car: its own name
+        if (key.empty() && v->model >= 0 && std::size_t(v->model) < heads.size()) {
+            const int file = car_file(heads[std::size_t(v->model)]);
+            if (file >= 0 && std::size_t(file) < cars.size()) key = rival_car_key(cars[std::size_t(file)].path);
+        }
+        if (key.empty()) key = "slot " + std::to_string(slot);
+        rival_percar[v->id] = rival_car_scheme(key, taken);
+        if (rival_logged.insert(std::uint64_t(v->id) << 8 | 0xFFu).second)
+            std::printf("[rivalpaint] per car: race car %08X (slot %d) is %s: %s\n", unsigned(v->id), rival_slot(v->id), key.c_str(),
+                        kRivalSchemes[rival_percar[v->id]].name);
+    }
+}
+
 const CarPaint* View::rival_car_paint(const Vehicle& v) const {
-    static const int env = [] { const char* e = std::getenv("B3_RIVAL_PAINT"); return e && (*e == '0' || *e == '1') ? *e - '0' : -1; }();
+    const int env = rival_paint_env();
     if (!(env >= 0 ? env : rival_paint)) return nullptr;
     static const std::array<CarPaint, kRivalSchemes.size()> paints = [] {
         std::array<CarPaint, kRivalSchemes.size()> a{};
@@ -2350,7 +2708,8 @@ const CarPaint* View::rival_car_paint(const Vehicle& v) const {
         const char* e = std::getenv("B3_RIVAL_SCHEME");
         return e && *e ? std::clamp(std::atoi(e), 0, int(kRivalSchemes.size()) - 1) : -1;
     }();
-    const std::size_t k = forced >= 0 ? std::size_t(forced) : rival_scheme(route, v.id);
+    const auto pc = rival_percar.find(v.id);   // rivalpercar: Per car (assign_rival_cars)
+    const std::size_t k = forced >= 0 ? std::size_t(forced) : pc != rival_percar.end() ? pc->second : rival_scheme(route, v.id);
     if (rival_logged.insert(std::uint64_t(v.id) << 8 | k).second)   // (once per car and scheme: a new track, a new line)
         std::printf("[rivalpaint] race car %08X (slot %d): %s\n", unsigned(v.id), rival_slot(v.id), kRivalSchemes[k].name);
     return &paints[k];
@@ -2364,15 +2723,150 @@ View::DrawPaint View::draw_paint(b3gfx::Device& dev, int file, const Vehicle& v)
     const int who = v.kind != VehicleKind::kRaceCar ? -1 : v.player >= 0 ? v.player
                   : paint_frontend && v.id == paint_fe_car ? paint_fe_player : -1;   // padpaint: each car its own player's
     d.own = who >= 0 && who < 2 && car_paint[who].on() ? &car_paint[who] : nullptr;
+    // eightcol: a player's paint 7 or 8 (or any the shown cycle reached) from SELECT CAR's Square, drawn only; never over
+    // the game's own 7 / 8 (an online team race's team colour)
+    int eight_paint = -1;
+    if (who >= 0 && who < 2 && eight_on() && file >= 0 && v.paint < 6) {
+        if (paint_frontend && v.id == paint_fe_car) eight_track(who, file, int(v.paint));
+        const EightPick& e = eight_pick_[who];
+        if (e.file == file && e.shown >= 0 && e.shown != int(v.paint) && e.game == int(v.paint)) eight_paint = e.shown;
+    }
+    // nemesis: the race's nemesis in its signature livery (metallic black, red decals and wheels; not Chrome: a mirror shows the world, not the black), over any RIVAL PAINT
+    static const CarPaint nemesis_paint = [] {
+        CarPaint p;
+        p.custom = true;
+        p.rgb = 0x0C0C0E;
+        p.decal_custom = true;
+        p.decal_rgb = 0xD0141E;
+        p.wheel_custom = true;
+        p.wheel_rgb = 0xD0141E;
+        p.finish = 1;
+        return p;
+    }();
+    if (!d.own && who < 0 && v.kind == VehicleKind::kRaceCar && v.player < 0 && nemesis_slot >= 0 && rival_slot(v.id) == nemesis_slot)
+        d.own = &nemesis_paint;
     if (!d.own && who < 0 && v.kind == VehicleKind::kRaceCar && v.player < 0) d.own = rival_car_paint(v);   // gh35
     d.pm = d.own ? paint_map(dev, file) : nullptr;
-    d.paint = d.pm && d.own->custom ? d.pm->map.ref : v.paint;
+    d.paint = d.pm && d.own->custom ? d.pm->map.ref : eight_paint >= 0 ? std::uint8_t(eight_paint) : v.paint;
+    // rivalpaints (RIVAL EXTRA PAINTS; owner 2026-12-14: All cars by default): the game picks a rival's paint from the first
+    // 3 (func_0030B9D0: Random() % 3), while SELECT CAR offers the player the first min(count, 6) (0x42BC90: + 1 modulo
+    // that; retail cars have 8 paints, 10 of them 1). A rival AI car is drawn in any of the paints SELECT CAR offers, the
+    // distinct ones (on most retail cars paints 4-6 are copies of 1-3; 7-8 are never offered): the game's paint's place
+    // in them + an offset from the file, the car's slot and the route, so two rivals in the same car still differ and
+    // every paint comes round. A car whose offered paints are only its first 3 (or copies of them) keeps the game's
+    // exactly; a local player's car and a network player's (its player chose its paint: Vehicle::network) are never
+    // touched -- the AI cars' slots only. Modded cars: only a mod's file or a CUSTOM / BETA car's. Drawn only
+    static const int extra_env = [] {
+        const char* e = std::getenv("B3_RIVAL_EXTRA_PAINTS");
+        if (!e) return -1;
+        return !std::strcmp(e, "all") ? 0 : !std::strcmp(e, "modded") ? 1 : !std::strcmp(e, "off") ? 2 : -1;
+    }();
+    const int extra = extra_env >= 0 ? extra_env : rival_extra_paints;
+    const int rs = rival_slot(v.id);   // (wtcolours: a paint the port chose is kept: RIVAL n PAINT, RIVAL COLOURS IN WORLD TOUR)
+    // (not SELECT CAR's or YOUR GARAGE's car: the menus have it in the first AI car's place, `who` its player)
+    if (!d.own && who < 0 && !paint_frontend && v.kind == VehicleKind::kRaceCar && v.player < 0 && !v.network && rs >= 2 && !(rs < 16 && (chosen_paints >> rs & 1u)) &&   // (the AI cars)
+        file >= 0 && std::size_t(file) < cars.size() && (extra == 0 || (extra == 1 && cars[std::size_t(file)].modded))) {
+        const std::vector<int>& set = car_paints(file);
+        const int game = int(v.paint);
+        if (!set.empty() && set.back() >= 3 && game >= 0 && game < 3) {
+            std::uint64_t h = 0xCBF29CE484222325ull;
+            auto mix = [&h](std::uint64_t x) { for (int i = 0; i < 8; ++i) { h ^= (x >> (8 * i)) & 0xFF; h *= 0x100000001B3ull; } };
+            mix(std::uint64_t(file));
+            mix(v.id);
+            for (char ch : rival_route_name(route)) mix(std::uint8_t(ch));   // (the route's name, not the install path)
+            if (eight_on()) mix(race_seed_);   // eightcol: a new pick every race
+            // the game's paint's place among the distinct ones (a copy counts as its first)
+            std::size_t at = 0;
+            const auto& dup = car_paint_first_.at(file * 2 + (eight_on() ? 1 : 0));
+            const int rep = game < int(dup.size()) ? dup[std::size_t(game)] : game;
+            for (std::size_t i = 0; i < set.size(); ++i) if (set[i] == rep) at = i;
+            d.paint = set[(at + std::size_t(h % set.size())) % set.size()];
+            if (eight_on() && rival_logged.insert((std::uint64_t(v.id) << 8 | 0xFEu) ^ (race_seed_ << 40)).second) {   // eightcol
+                std::string list;
+                for (const int p : set) list += (list.empty() ? "" : " ") + std::to_string(p + 1);
+                std::printf("[eightcol] race car %08X (slot %d): paint %d (the game's %d; the car's distinct paints %s)\n", unsigned(v.id),
+                            rival_slot(v.id), int(d.paint) + 1, game + 1, list.c_str());
+            }
+        }
+    }
     return d;
+}
+
+// rivalpaints: a car file's distinct paints of those SELECT CAR offers (the first min(count, 6); the raster at +0x60,
+// count at +0xA0), in order, each the first of its copies (the PS2 decode's level 0 compared, no HD pack); for each paint
+// its first copy in car_paint_first_. A count of 3 or less, or a file that does not decode: 0..count-1 as they are
+int View::car_paint_count(int file) {   // eightcol
+    if (file < 0 || std::size_t(file) >= cars.size()) return 1;
+    const std::vector<std::uint8_t>& b = cars[std::size_t(file)].full();
+    if (b.size() < 0x64) return 1;
+    const std::uint32_t tex = std::uint32_t(b[0x60]) | std::uint32_t(b[0x61]) << 8 | std::uint32_t(b[0x62]) << 16 | std::uint32_t(b[0x63]) << 24;
+    return tex && std::size_t(tex) + 0xA1 <= b.size() && b[tex + 0xA0] ? int(b[tex + 0xA0]) : 1;
+}
+
+// eightcol: the car on SELECT CAR's paint as the game steps it (View::EightPick)
+void View::eight_track(int who, int file, int game) {
+    EightPick& e = eight_pick_[who];
+    const int count = car_paint_count(file), n6 = std::max(1, std::min(count, 6)), n8 = std::max(1, std::min(count, 8));
+    const int was = e.shown;
+    const std::string car = file >= 0 && std::size_t(file) < cars.size() ? rival_car_key(cars[std::size_t(file)].path) : std::string();
+    bool stepped = false;
+    if (file != e.file || e.game < 0) {
+        // (review: a paint through 8 kept for this car in this game paint, from the settings: restored)
+        const int saved = car.empty() ? -1 : b3settings::eight_paint_get(eight_paints, who, car);
+        e = EightPick{file, game, saved >= 0 && saved < n8 ? saved : game};
+    } else if (game != e.game) {
+        stepped = true;
+        // (only Square changes it on the page: +1 modulo n6 a press; the front end draws some frames only, so a change of k
+        // is k presses)
+        const int k = ((game - e.game) % n6 + n6) % n6;
+        e.shown = e.shown >= 0 && k > 0 && game < n6 ? (e.shown + k) % n8 : game;
+        e.game = game;
+    }
+    if (e.shown != was)
+        std::printf("[eightcol] player %d: SELECT CAR's paint %d shown (the game's %d)\n", who + 1, e.shown + 1, game + 1);
+    if (stepped && !car.empty()) PcPage::instance().eight_pick(who, car, game, e.shown);   // (review: kept per car)
+}
+
+std::vector<int> const& View::car_paints(int file) {
+    const bool eight = eight_on();   // eightcol: the first 8 (paints 9 and 10 are placeholders: never)
+    const int key = file * 2 + (eight ? 1 : 0);
+    if (const auto it = car_paint_sets_.find(key); it != car_paint_sets_.end()) return it->second;
+    std::vector<int>& set = car_paint_sets_[key];
+    std::vector<int>& first = car_paint_first_[key];
+    const std::vector<std::uint8_t>& b = cars[std::size_t(file)].full();
+    int n = 0;
+    std::uint32_t tex = 0;
+    if (b.size() >= 0x64) {
+        tex = std::uint32_t(b[0x60]) | std::uint32_t(b[0x61]) << 8 | std::uint32_t(b[0x62]) << 16 | std::uint32_t(b[0x63]) << 24;
+        if (tex && std::size_t(tex) + 0xA1 <= b.size()) n = std::min<int>(b[tex + 0xA0] ? b[tex + 0xA0] : 1, eight ? 8 : 6);
+    }
+    for (int p = 0; p < n; ++p) first.push_back(p);
+    if (n > 3) {
+        const auto t0 = std::chrono::steady_clock::now();
+        auto gs = std::make_unique<b3asset::GsMemory>();
+        std::vector<std::uint64_t> sig;
+        for (int p = 0; p < n; ++p) {
+            b3asset::DecodedRaster r;
+            std::uint64_t h = 0;
+            if (b3asset::decode_raster_ps2(b3asset::Bytes{b.data(), b.size()}, tex, *gs, r, p) && !r.levels.empty()) {
+                h = 0xCBF29CE484222325ull;
+                for (const std::uint8_t c : r.levels[0].rgba) { h ^= c; h *= 0x100000001B3ull; }
+            } else h = 0x9E3779B97F4A7C15ull * std::uint64_t(p + 1);   // (not decoded: taken as its own)
+            sig.push_back(h);
+            for (int q = 0; q < p; ++q) if (sig[std::size_t(q)] == h) { first[std::size_t(p)] = first[std::size_t(q)]; break; }
+        }
+        std::fprintf(stderr, "rivalpaints: %s: paints offered %d, distinct %s (%.1f ms)\n", cars[std::size_t(file)].path.c_str(), n,
+                     [&] { std::string t; for (int p = 0; p < n; ++p) if (first[std::size_t(p)] == p) t += char('1' + p); return t; }().c_str(),
+                     std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+    }
+    for (int p = 0; p < n; ++p) if (first[std::size_t(p)] == p) set.push_back(p);
+    return set;
 }
 
 int View::preload_vehicles(b3gfx::Device& dev, const std::vector<Vehicle>& vehicles, const std::vector<ModelHead>& heads,
                            double budget_ms, const std::function<bool()>& go, std::string& stop) {
     const auto t0 = std::chrono::steady_clock::now();
+    assign_rival_cars(vehicles, heads);   // rivalpercar
     const auto spent = [&] { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); };
     const std::size_t before = car_models.size();
     stop.clear();
@@ -2393,7 +2887,7 @@ int View::preload_vehicles(b3gfx::Device& dev, const std::vector<Vehicle>& vehic
             auto& bytes = cars[std::size_t(f)].full();
             if (!bytes.empty()) data.emplace_back(cars[std::size_t(f)].path, b3asset::Bytes{bytes.data(), bytes.size()});
         }
-        if (go()) {   // (Fable) within the wait and its budget: what it does not reach converts at its first draw, cached
+        if (go()) {   // (review) within the wait and its budget: what it does not reach converts at its first draw, cached
             const auto th = std::chrono::steady_clock::now();
             hd_prefetch_mem[0] = b3port::process_memory();
             bool cut = false;
@@ -2405,6 +2899,12 @@ int View::preload_vehicles(b3gfx::Device& dev, const std::vector<Vehicle>& vehic
         }
     }
     // the race cars first (the player's and the rivals': on screen from the first frame), then the rest (traffic)
+    // loadcache: the models not loaded yet are listed in that order, decoded on worker threads (b3view::decode_car_model:
+    // no device, any thread) and finished here in the same order (finish_car_model: the GPU half), each as its decode is
+    // done -- the same models as car_model makes, one at a time before (~4 ms a model on the RTX, 44 vehicles: 0.4 s).
+    // $B3_PRELOAD_THREADS=1: one at a time on this thread, as before.
+    struct Job { int file, paint, block; };
+    std::vector<Job> jobs;
     for (const bool race_cars : {true, false})
         for (const Vehicle& v : vehicles) {
             if ((v.kind == VehicleKind::kRaceCar) != race_cars) continue;
@@ -2412,12 +2912,105 @@ int View::preload_vehicles(b3gfx::Device& dev, const std::vector<Vehicle>& vehic
             const int file = vehicle_file(v, heads);
             if (file < 0) continue;
             const int paint = draw_paint(dev, file, v).paint;
+            auto& cf = cars[std::size_t(file)];
+            if (cf.full().empty()) continue;   // (car_model answers null at once)
             for (int lod = 0; lod <= 4; ++lod) {   // hdcache: 3 and 4 too (the far blocks: a car first seen far off draws them)
-                if (!go()) { stop = "the wait ended"; return int(car_models.size() - before); }
-                if (spent() > budget_ms) { stop = "the time budget"; return int(car_models.size() - before); }
-                car_model(dev, file, paint, lod);
+                const int block = b3view::car_lod_block(cf.full(), lod);
+                const auto it = car_models.find({file, paint, block});
+                if (it != car_models.end() && it->second) continue;
+                if (std::none_of(jobs.begin(), jobs.end(), [&](const Job& j) { return j.file == file && j.paint == paint && j.block == block; }))
+                    jobs.push_back({file, paint, block});
             }
         }
+    // (review review) C1: a worker starts job i only while i < finished + kAhead (the decodes waiting for this thread stay a
+    // few models, not forty: an HD pack's PNG replacements are tens of MB each); C2: the workers at a low priority, below
+    // the game, its sound and a link's thread (as the route's worker); the uploads' batch closed and opened again every
+    // kBatchMB of decoded data (one staging buffer's worth in flight, not all of them).
+    // $B3_PRELOAD_THREADS=1: no workers, this thread decodes in order. $B3_LOADCACHE=0: one at a time, no batch (as before).
+    constexpr std::size_t kAhead = 8;
+    constexpr double kBatchMB = 32.0;
+    static const int threads_env = [] { const char* e = std::getenv("B3_PRELOAD_THREADS"); return e ? std::atoi(e) : 0; }();
+    const int nthreads = loadcache_on() ? std::clamp(threads_env > 0 ? threads_env - 1 : b3port::usable_threads() - 2, 0, std::min<int>(8, int(jobs.size()))) : 0;
+    std::vector<std::promise<b3view::DecodedCar>> done(jobs.size());
+    std::vector<std::future<b3view::DecodedCar>> got;
+    for (auto& d : done) got.push_back(d.get_future());
+    std::atomic<std::size_t> next{0};
+    std::mutex ahead_m;
+    std::condition_variable ahead_cv;
+    std::size_t finished = 0;   // (under ahead_m) jobs this thread has taken
+    bool cancel = false;        // (under ahead_m)
+    const auto decode = [&](std::size_t i) {
+        const Job& j = jobs[i];
+        try {
+            done[i].set_value(b3view::decode_car_model(cars[std::size_t(j.file)].bytes, j.paint, j.block));
+        } catch (...) {   // (bad_alloc: that model not made, as a failed decode)
+            b3view::DecodedCar f;
+            f.why = "decode failed (out of memory)";
+            done[i].set_value(std::move(f));
+        }
+    };
+    const auto work = [&] {
+        SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
+        for (std::size_t i; (i = next.fetch_add(1)) < jobs.size();) {
+            bool stopped;
+            {
+                std::unique_lock<std::mutex> lk(ahead_m);
+                ahead_cv.wait(lk, [&] { return cancel || i < finished + kAhead; });
+                stopped = cancel;
+            }
+            if (stopped) done[i].set_value(b3view::DecodedCar{});
+            else decode(i);
+        }
+    };
+    std::vector<std::thread> pool;
+    for (int k = 0; k < nthreads; ++k) if (!b3port::try_thread(pool, work)) break;
+    struct Join {
+        std::vector<std::thread>& p; std::mutex& m; std::condition_variable& cv; bool& c;
+        ~Join() { { std::lock_guard<std::mutex> lk(m); c = true; } cv.notify_all(); for (auto& t : p) t.join(); }
+    } join{pool, ahead_m, ahead_cv, cancel};
+    // loadcache: the models' textures and buffers go up in batches, as a route's (load_prepared; perf4: window Vulkan only)
+    struct Batch {
+        b3gfx::Device& d; bool on;
+        Batch(b3gfx::Device& x, bool o) : d(x), on(o) { if (on) d.upload_batch(true); }
+        ~Batch() { if (on) d.upload_batch(false); }
+        void cycle() { if (on) { d.upload_batch(false); d.upload_batch(true); } }
+    } batch(dev, loadcache_on());
+    double finish_ms = 0, batch_mb = 0;
+    const double decode_from = spent();
+    for (std::size_t i = 0; i < jobs.size(); ++i) {
+        if (!go()) { stop = "the wait ended"; break; }
+        if (spent() > budget_ms) { stop = "the time budget"; break; }
+        const Job& j = jobs[i];
+        if (pool.empty()) {   // (no workers: this thread decodes, in order)
+            const std::size_t k = next.fetch_add(1);
+            if (k < jobs.size()) decode(k);
+        }
+        b3view::DecodedCar d = got[i].get();
+        {
+            std::lock_guard<std::mutex> lk(ahead_m);
+            finished = i + 1;
+        }
+        ahead_cv.notify_all();
+        const double f0 = spent();
+        const std::tuple<int, int, int> key{j.file, j.paint, j.block};
+        auto& slot = car_models[key];
+        if (slot) continue;
+        if (!thumb_model_) thumb_only_models.erase(key);
+        else thumb_only_models.insert(key);
+        double mb = double(d.model.vertices.size() * sizeof(b3asset::Vertex) + d.model.indices.size() * 4) / 1048576.0;
+        for (const auto& t : d.model.textures)
+            for (const auto& l : t.levels) mb += double(l.rgba.size() + (l.blocks ? l.blocks->size() : 0)) / 1048576.0;
+        slot = std::make_unique<b3view::CarModel>();
+        std::string why;
+        if (!b3view::finish_car_model(dev, cars[std::size_t(j.file)].bytes, std::move(d), *slot, &why))
+            std::fprintf(stderr, "car %s: %s\n", cars[std::size_t(j.file)].path.c_str(), why.c_str());
+        if ((batch_mb += mb) >= kBatchMB) { batch.cycle(); batch_mb = 0; }
+        finish_ms += spent() - f0;
+    }
+    if (pool.empty())   // (a stop: the decodes not reached answered, nothing waits on them)
+        for (std::size_t k; (k = next.fetch_add(1)) < jobs.size();) done[k].set_value(b3view::DecodedCar{});
+    b3loadtrace::mark("vehicles: %zu models on %zu workers in %.1f ms, of which %.1f ms finishing (GPU half) on this thread", jobs.size(), pool.size(),
+                      spent() - decode_from, finish_ms);
     return int(car_models.size() - before);
 }
 
@@ -2507,7 +3100,7 @@ void View::build_track_boxes() {
     for (const auto& [u, ks] : hi_unit) if (!skip_units.count(u)) by_unit[u].insert(by_unit[u].end(), ks.begin(), ks.end());
     for (const auto& [u, ks] : hi_inst) if (!skip_units.count(u)) by_unit[u].insert(by_unit[u].end(), ks.begin(), ks.end());
     for (auto& [u, ks] : by_unit) {
-        UnitBox b{{1e30f, 1e30f, 1e30f}, {-1e30f, -1e30f, -1e30f}, ks};
+        UnitBox b{{1e30f, 1e30f, 1e30f}, {-1e30f, -1e30f, -1e30f}, ks, {}};
         bool any = false;
         for (int k : ks) {
             const std::size_t d = std::size_t(k) - hi.item_base;
@@ -2522,19 +3115,95 @@ void View::build_track_boxes() {
                 for (int a = 0; a < 3; ++a) { lo[a] = std::min(lo[a], p[a]); hi3[a] = std::max(hi3[a], p[a]); }
                 got = true;
             }
-            if (!got) continue;
+            if (!got) { b.boxes.push_back({-1e30f, -1e30f, -1e30f, 1e30f, 1e30f, 1e30f}); continue; }   // (drawcull: never culled)
+            if (hi.items[std::size_t(k)].shading == b3gfx::Shading::kTrack && hi.items[std::size_t(k)].track_type == 3)
+                b.boxes.push_back({-1e30f, -1e30f, -1e30f, 1e30f, 1e30f, 1e30f});   // (drawcull: a line mesh's far ends are in its normals: never culled)
+            else b.boxes.push_back({});   // (set below)
             const float* M = hi.items[std::size_t(k)].model;   // the item's placement (column-major; identity for the track)
+            std::array<float, 6> ib = {1e30f, 1e30f, 1e30f, -1e30f, -1e30f, -1e30f};   // drawcull: this item's own world box
             for (int c = 0; c < 8; ++c) {
                 const float x = (c & 1) ? hi3[0] : lo[0], y = (c & 2) ? hi3[1] : lo[1], z = (c & 4) ? hi3[2] : lo[2];
                 const float w[3] = {M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13],
                                     M[2] * x + M[6] * y + M[10] * z + M[14]};
-                for (int a = 0; a < 3; ++a) { b.lo[a] = std::min(b.lo[a], w[a]); b.hi[a] = std::max(b.hi[a], w[a]); }
+                for (int a = 0; a < 3; ++a) {
+                    b.lo[a] = std::min(b.lo[a], w[a]); b.hi[a] = std::max(b.hi[a], w[a]);
+                    ib[std::size_t(a)] = std::min(ib[std::size_t(a)], w[a]); ib[std::size_t(3 + a)] = std::max(ib[std::size_t(3 + a)], w[a]);
+                }
             }
+            if (b.boxes.back()[0] <= b.boxes.back()[3] && b.boxes.back()[0] < -1e29f) {}   // (a line: kept whole)
+            else b.boxes.back() = ib;
             any = true;
         }
         if (!any) { for (int a = 0; a < 3; ++a) { b.lo[a] = -1e30f; b.hi[a] = 1e30f; } }
+        if (b.boxes.size() != b.items.size()) b.boxes.assign(b.items.size(), {-1e30f, -1e30f, -1e30f, 1e30f, 1e30f, 1e30f});   // (an early break: none culled)
         track_boxes.push_back(std::move(b));
     }
+}
+
+// mergefar (3.2): the clusters and their merged groups (View::merge_clusters, view.h)
+void View::build_merge(b3gfx::Device& dev) {
+    merge_rev = items_rev;
+    merge_clusters.clear();
+    merge_flag.assign(track_boxes.size(), {});
+    if (merge_ib != b3gfx::kNone) dev.release_buffer(merge_ib);
+    merge_ib = b3gfx::kNone;
+    static const std::size_t per = [] { const char* e = std::getenv("B3_MERGE_UNITS"); return e && std::atoi(e) > 0 ? std::size_t(std::atoi(e)) : std::size_t(8); }();
+    std::set<int> anim(hi.anim_items.begin(), hi.anim_items.end());
+    const auto identity = [](const float* m) {
+        for (int i = 0; i < 16; ++i) if (m[i] != ((i % 5) == 0 ? 1.0f : 0.0f)) return false;
+        return true;
+    };
+    std::vector<std::uint32_t> idx;
+    std::size_t left[7] = {};   // the draws not merged: not a track draw, a line, alpha-tested, blended, placed (an instance), animated, no range
+    for (std::size_t c0 = 0; c0 < track_boxes.size(); c0 += per) {
+        MergeCluster cl{{1e30f, 1e30f, 1e30f}, {-1e30f, -1e30f, -1e30f}, {}, {}};
+        std::vector<std::pair<b3gfx::DrawItem, std::vector<std::size_t>>> groups;   // a state -> its items (in list order), by first item
+        for (std::size_t u = c0; u < std::min(c0 + per, track_boxes.size()); ++u) {
+            const UnitBox& b = track_boxes[u];
+            cl.units.push_back(u);
+            for (int a = 0; a < 3; ++a) { cl.lo[a] = std::min(cl.lo[a], b.lo[a]); cl.hi[a] = std::max(cl.hi[a], b.hi[a]); }
+            merge_flag[u].assign(b.items.size(), 0);
+            for (std::size_t i = 0; i < b.items.size(); ++i) {
+                const std::size_t k = std::size_t(b.items[i]);
+                const b3gfx::DrawItem& it = hi.items[k];
+                const std::array<float, 6>& ib = b.boxes[i];
+                const int why = it.shading != b3gfx::Shading::kTrack || it.overlay || it.effect || it.post_fog || it.car_ ? 0
+                              : it.track_type == 3 ? 1 : it.blend != b3gfx::Blend::kOpaque ? (it.blend == b3gfx::Blend::kAlphaTest ? 2 : 3)
+                              : !identity(it.model) ? 4 : anim.count(int(k)) ? 5 : (!it.index_count || ib[0] < -1e29f) ? 6 : -1;
+                if (why >= 0) { ++left[why]; continue; }
+                b3gfx::DrawItem key = it;   // (its state: every field but the range and the box)
+                key.first_index = key.index_count = 0;
+                for (float& v : key.bounds) v = 0.0f;
+                auto g = std::find_if(groups.begin(), groups.end(), [&](const auto& e) { return e.first == key; });
+                if (g == groups.end()) g = groups.insert(groups.end(), {key, {}});
+                g->second.push_back(k);
+                merge_flag[u][i] = 1;
+            }
+        }
+        for (const auto& [key, ks] : groups) {
+            MergeGroup mg;
+            mg.rep = ks.front();
+            mg.first = std::uint32_t(idx.size());
+            for (int a = 0; a < 3; ++a) { mg.lo[a] = 1e30f; mg.hi[a] = -1e30f; }
+            for (const std::size_t k : ks) {
+                const b3gfx::DrawItem& it = hi.items[k];
+                const std::size_t e = std::min<std::size_t>(std::size_t(it.first_index) + it.index_count, hi.model.indices.size());
+                idx.insert(idx.end(), hi.model.indices.begin() + std::ptrdiff_t(it.first_index), hi.model.indices.begin() + std::ptrdiff_t(e));
+                for (int a = 0; a < 3; ++a) { mg.lo[a] = std::min(mg.lo[a], it.bounds[a]); mg.hi[a] = std::max(mg.hi[a], it.bounds[3 + a]); }
+            }
+            mg.count = std::uint32_t(idx.size()) - mg.first;
+            cl.groups.push_back(mg);
+        }
+        merge_clusters.push_back(std::move(cl));
+    }
+    if (!idx.empty()) merge_ib = dev.create_index_buffer(idx.data(), idx.size());
+    if (merge_ib == b3gfx::kNone) merge_clusters.clear();   // (no buffer: every unit as before)
+    std::size_t gs = 0, ms = 0;
+    for (const MergeCluster& c : merge_clusters) gs += c.groups.size();
+    for (const auto& f : merge_flag) for (const char x : f) ms += std::size_t(x);
+    std::fprintf(stderr, "[b3live] mergefar: %zu clusters of %zu units, %zu draws merged into %zu (%zu indices); not merged: %zu other, %zu lines, "
+                 "%zu alpha-tested, %zu blended, %zu placed, %zu animated, %zu no range\n", merge_clusters.size(), per, ms, gs, idx.size(), left[0], left[1],
+                 left[2], left[3], left[4], left[5], left[6]);
 }
 
 namespace { bool file_shadow(const std::vector<std::uint8_t>& b, Vehicle::Shadow& s); }   // below (fe2)
@@ -2901,6 +3570,9 @@ void View::popin_vehicle(const Camera& cam, const Vehicle& v, int lod) {
 
 void View::draw_list(b3gfx::Device& dev, const Frame& f, const std::vector<ModelHead>& heads, bool game_cull,
                      const float eye[3], std::vector<b3gfx::DrawItem>& out) {
+    nemesis_slot = f.nemesis_slot;   // nemesis: its car's livery (draw_paint)
+    chosen_paints = f.chosen_paints;   // wtcolours
+    if (track_job.valid() || track_hd_job.valid()) drop_room_jobs();   // roommem: no room in a race
     if (night_win_dirty) {   // nightlights4: the windows' table (the lights files' cells lines), at the route's night load
         night_win_dirty = false;
         for (b3gfx::TextureId& t : night_win_tex) {
@@ -2921,6 +3593,8 @@ void View::draw_list(b3gfx::Device& dev, const Frame& f, const std::vector<Model
     frame_tick_ = f.tick;    // popin (diagnostics): the tick popin_vehicle logs
     orbit_away[0] = f.orbit_away[0];   // orbitcam1 (the HUD's markers, hud_list)
     orbit_away[1] = f.orbit_away[1];
+    marker_takedown[0] = f.cam.takedown;   // takedowncam (the markers in takedown mode)
+    marker_takedown[1] = f.cam2.takedown;
     // perf1: per-stage CPU times for b3replay --profile (prof_on)
     auto lap = [this, t = prof_on ? prof_clock() : 0](int k) mutable { if (!prof_on) return; const std::uint64_t n = prof_clock(); prof_ns[std::size_t(k)] += n - t; t = n; };
     if (animate) {   // animated track materials (anim1): frame textures and UV scroll of the route's items for this frame
@@ -2943,23 +3617,88 @@ void View::draw_list(b3gfx::Device& dev, const Frame& f, const std::vector<Model
     if (whole_track && !game_cull) {   // mac5: the whole track (high detail), no streaming pop-in in the distance
         if (track_boxes.empty()) build_track_boxes();
         // frustum cull per unit against the game camera, with a wide horizontal field (aspect 4: nothing a window
-        // shows is lost); a free camera draws everything
+        // shows is lost); a free camera draws everything (incar2: but the mirror's, a narrow view of its own, culled too)
         float m[16];
         game_view_proj(f.cam, 4.0f, m);
-        for (const UnitBox& b : track_boxes) {
-            bool cull = false;
-            if (!free_view) {
-                int out[5] = {0, 0, 0, 0, 0};   // corners outside: x < -w, x > w, y < -w, y > w, w <= 0
-                for (int c = 0; c < 8; ++c) {
-                    const float x = (c & 1) ? b.hi[0] : b.lo[0], y = (c & 2) ? b.hi[1] : b.lo[1], z = (c & 4) ? b.hi[2] : b.lo[2];
-                    const float cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13];
-                    const float cw = m[3] * x + m[7] * y + m[11] * z + m[15];
-                    out[0] += cx < -cw; out[1] += cx > cw; out[2] += cy < -cw; out[3] += cy > cw; out[4] += cw <= 0.0f;
-                }
-                for (int k = 0; k < 5; ++k) cull = cull || out[k] == 8;
+        // (a box wholly outside one side of that view: x < -w, x > w, y < -w, y > w, or behind the eye)
+        const auto outside = [&m](const float lo[3], const float hi[3]) {
+            int out[5] = {0, 0, 0, 0, 0};
+            for (int c = 0; c < 8; ++c) {
+                const float x = (c & 1) ? hi[0] : lo[0], y = (c & 2) ? hi[1] : lo[1], z = (c & 4) ? hi[2] : lo[2];
+                const float cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13];
+                const float cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+                out[0] += cx < -cw; out[1] += cx > cw; out[2] += cy < -cw; out[3] += cy > cw; out[4] += cw <= 0.0f;
             }
-            if (!cull) for (int k : b.items) out.push_back(hi.items[std::size_t(k)]);
+            return out[0] == 8 || out[1] == 8 || out[2] == 8 || out[3] == 8 || out[4] == 8;
+        };
+        // drawcull (night-lights-distance 3.1): in a unit that is drawn, each of its draws tested against the same view
+        // (f.cam is the drawn camera: apply_fov has moved it and widened it for FIELD OF VIEW; the wide horizontal field as
+        // the units'), so the meshes of a long unit that lie behind or beside the camera are left out. Shots identical
+        // (B3_DRAW_CULL_CHECK); B3_DRAW_CULL=0: every draw of a drawn unit, as before
+        static const bool per_draw = [] { const char* e = std::getenv("B3_DRAW_CULL"); return !(e && *e == '0'); }();
+        const bool test_draws = per_draw && draw_cull_on && (!free_view || mirror_view_);
+        cull_marks.clear();
+        const float* eye = f.cam.m.r[3];
+        const auto dist2 = [eye](const float lo[3], const float hi[3]) {
+            float d2 = 0;
+            for (int a = 0; a < 3; ++a) {
+                const float e = eye[a], d = e < lo[a] ? lo[a] - e : e > hi[a] ? e - hi[a] : 0.0f;
+                d2 += d * d;
+            }
+            return d2;
+        };
+        // a unit's draws into `dst` (`merged`: its items drawn in their cluster's groups, left out here)
+        const auto emit_unit = [&](const UnitBox& b, std::vector<b3gfx::DrawItem>& dst, const std::vector<char>* merged) {
+            bool cull = false;
+            if (!free_view || mirror_view_) cull = outside(b.lo, b.hi);
+            if (mirror_view_ && !cull) cull = dist2(b.lo, b.hi) > kMirrorFar * kMirrorFar;   // incar2: the mirror's track to kMirrorFar
+            if (cull) return;
+            for (std::size_t i = 0; i < b.items.size(); ++i) {
+                if (merged && i < merged->size() && (*merged)[i]) continue;
+                const std::array<float, 6>& ib = b.boxes[i];
+                if (test_draws && outside(&ib[0], &ib[3])) {
+                    ++draws_culled;
+                    if (!draw_cull_check || &dst != &out) continue;
+                    cull_marks.push_back(out.size());   // (B3_DRAW_CULL_CHECK: drawn all the same, the bench draws both lists)
+                }
+                dst.push_back(hi.items[std::size_t(b.items[i])]);
+            }
+        };
+        // mergefar (3.2): a cluster beyond merge_far drawn by its groups (each culled by its own box), then its draws
+        // not merged; a nearer one unit by unit as before
+        static const float merge_far = [] { const char* e = std::getenv("B3_MERGE_FAR"); return e ? float(std::atof(e)) : 150.0f; }();
+        const bool merging = merge_far > 0.0f && !mirror_view_;
+        if (merging && merge_rev != items_rev) build_merge(dev);
+        const auto emit_merged = [&](std::vector<b3gfx::DrawItem>& dst) {
+            for (const MergeCluster& c : merge_clusters) {
+                if (dist2(c.lo, c.hi) < merge_far * merge_far) {
+                    for (const std::size_t u : c.units) emit_unit(track_boxes[u], dst, nullptr);
+                    continue;
+                }
+                if (!free_view && outside(c.lo, c.hi)) continue;
+                for (const MergeGroup& g : c.groups) {
+                    if (test_draws && outside(g.lo, g.hi)) continue;
+                    b3gfx::DrawItem d = hi.items[g.rep];   // (its state as it is now: the night's tags, the rain's)
+                    d.indices = merge_ib;
+                    d.first_index = g.first;
+                    d.index_count = g.count;
+                    for (int a = 0; a < 3; ++a) { d.bounds[a] = g.lo[a]; d.bounds[3 + a] = g.hi[a]; }
+                    dst.push_back(d);
+                }
+                for (const std::size_t u : c.units) emit_unit(track_boxes[u], dst, &merge_flag[u]);
+            }
+        };
+        merge_sec0 = out.size();
+        if (merging && !merge_clusters.empty() && !merge_check) {
+            emit_merged(out);
+        } else {
+            for (const UnitBox& b : track_boxes) emit_unit(b, out, nullptr);
+            if (merging && merge_check) {   // (B3_MERGE_CHECK: the section merged beside it, for the bench)
+                merge_alt.clear();
+                emit_merged(merge_alt);
+            }
         }
+        merge_sec1 = out.size();
     }
     for (int j = 0; j < 17 && !(whole_track && !game_cull); ++j) {
         const int u = f.slot_unit[j];
@@ -3013,7 +3752,7 @@ void View::draw_list(b3gfx::Device& dev, const Frame& f, const std::vector<Model
         for (int k : it->second) {
             b3gfx::DrawItem d = hi.items[std::size_t(k)];
             to_colmajor(p.m, d.model);
-            out.push_back(d);
+            out.push_back(std::move(d));   // allocs (P3): moved, not copied
         }
     }
     if (night_on(f) && !night_texinfo.empty()) night_texlog(out, 0);
@@ -3023,7 +3762,11 @@ void View::draw_list(b3gfx::Device& dev, const Frame& f, const std::vector<Model
     frame_now = f.fx.now;   // traffic-popin: the clock the traffic fade-in (Vehicle::since) is measured on
     {
         b3view::CarGlobals g = car_globals;
-        g.env_world = env_world_map(dev, f, heads, &g);   // reflect-tunnel: the track in the env map (reflect2: and the cars)
+        if (mirror_view_) g = mirror_env_globals_;   // incar2: the mirror's cars with the main view's map of this frame (no second one)
+        else {
+            g.env_world = env_world_map(dev, f, heads, &g);   // reflect-tunnel: the track in the env map (reflect2: and the cars)
+            mirror_env_globals_ = g;
+        }
         vehicle_draws(dev, f.cam, f.vehicles, f.vehicles, heads, game_cull, eye, g, out, true,
                       night_on(f) || rain_on(f) ? tail_level() : -1.0f);
     }
@@ -3097,14 +3840,40 @@ void View::draw_list(b3gfx::Device& dev, const Frame& f, const std::vector<Model
         // paint2: the players' boost glow colours (CarPaint::flame_custom; -1 the game's)
         const std::int64_t flame[2] = {car_paint[0].flame_custom ? std::int64_t(car_paint[0].flame_rgb) : -1,
                                        car_paint[1].flame_custom ? std::int64_t(car_paint[1].flame_rgb) : -1};
-        if (night_on(f) || rain_on(f)) {   // night mode, rain: the race cars' and traffic's head and tail lights on (drawn only: a copy of the frame's)
+        // tcfix: TRAFFIC CHECK Revenge: the traffic it never checks blinks its hazard lights (indicators, light groups 5 and
+        // 6: bits 0x20 / 0x40, both sides at once) at an indicator's rate (kHazardPeriod), each vehicle in its own phase (drawn
+        // only: a copy of the frame's)
+        const bool hazards = f.traffic_check == b3native::kTcRevenge;
+        auto hazard_bits = [&](std::vector<Vehicle>& vs) {
+            const float t = (float(f.tick) + f.alpha) / 60.0f;
+            int n = 0, lamps = 0, on = 0;
+            for (Vehicle& v : vs) {
+                // (B3_HAZARD_ALL=1, a test aid: every traffic vehicle's hazard lights, to see them in a shot)
+                static const bool all = std::getenv("B3_HAZARD_ALL") != nullptr;
+                if (v.kind != VehicleKind::kTraffic || !v.corona.valid ||
+                    !(all || b3native::traffic_hazard(f.traffic_check, v.corona.category, v.corona.flags)))
+                    continue;
+                ++n;
+                if (v.corona_tables && (!v.corona_tables->group[5].empty() || !v.corona_tables->group[6].empty())) ++lamps;
+                if (b3native::traffic_hazard_on(t, float((v.id >> 4) % 7u) / 7.0f)) { v.corona.lights |= 0x60; v.corona.hazard = true; ++on; }
+            }
+            static const bool trace = std::getenv("B3_HAZARD_TRACE") != nullptr;   // (diagnostics: per tick)
+            static std::size_t traced = std::size_t(-1);
+            if (trace && n && f.tick != traced) {
+                traced = f.tick;
+                std::printf("[b3hazard] tick %zu: %d traffic vehicles Revenge never checks, %d with indicator lamps, %d lit now\n", f.tick, n, lamps, on);
+            }
+        };
+        if (night_on(f) || rain_on(f) || hazards) {   // night mode, rain: the race cars' and traffic's head and tail lights on (drawn only: a copy of the frame's)
             std::vector<Vehicle> lit = f.vehicles;
-            for (Vehicle& v : lit)
-                if (v.corona.valid && v.kind != VehicleKind::kCrashed) {
-                    v.corona.lights |= 0x0C;
-                    v.corona.tail = tail_level();   // taillights: the tail level, rising to the brake light with the brake
-                    v.corona.brake = v.brake;
-                }
+            if (night_on(f) || rain_on(f))
+                for (Vehicle& v : lit)
+                    if (v.corona.valid && v.kind != VehicleKind::kCrashed) {
+                        v.corona.lights |= 0x0C;
+                        v.corona.tail = tail_level();   // taillights: the tail level, rising to the brake light with the brake
+                        v.corona.brake = v.brake;
+                    }
+            if (hazards) hazard_bits(lit);
             bool has[2] = {false, false};   // gh37: HEADLIGHT DAMAGE's glows (a player whose race car is in the frame)
             for (const Vehicle& v : f.vehicles)
                 if (v.kind == VehicleKind::kRaceCar && (v.player == 0 || v.player == 1)) has[v.player] = true;
@@ -3168,13 +3937,18 @@ void View::draw_list(b3gfx::Device& dev, const Frame& f, const std::vector<Model
         float follow[3];   // (an isolated frame: the followed race car's speed along its heading, from its wheels)
         const float fs = follow_speed(f, follow);
         for (float& c : follow) c *= fs;
+        const RainAmount amount = rain_amount(rain_strength_now());   // rainwet: RAIN STRENGTH
+        RainLook rl = rain_look;
+        rl.count = int(float(rl.count) * amount.streaks);
         rain_layer.build(cam, (double(f.tick) + double(f.alpha)) / 29.97, 1.0f, night_on(f), [this](const float* p) { return rain_sheltered(p); },
-                         quads, rain_look, follow);
+                         quads, rl, follow);
         rain_layer.draw(dev, quads, effects.texture(dev, ci.k->texture[0]), out);
         // the spray from the wheels (rain.h Spray): the game's tyre smoke texture as mist, graded with the world
         std::vector<CoronaQuad>& mist = scratch_mist;
+        SprayLook sl = spray_look;
+        sl.alpha *= amount.spray;
         spray_layer.build(f.vehicles, cam, (double(f.tick) + double(f.alpha)) / 29.97, night_on(f), [this](const float* p) { return rain_sheltered(p); },
-                          mist, spray_look);
+                          mist, sl);
         spray_layer.draw(dev, mist, effects.texture(dev, "fxsmoke"), out);
     }
     lap(5);
@@ -3198,6 +3972,14 @@ void View::draw_list(b3gfx::Device& dev, const Frame& f, const std::vector<Model
         }
         fx_stats.explosion_flash = effects.draw_explosion_flash(dev, f.fx, *post, crashed, corona_view ? *corona_view : f.cam, render_aspect,
                                                                  reduce_flashes, out);
+        // issue #17: then func_00255C90's fade (the Signature Takedown camera's photo flashes; Crash mode's white flash)
+        // (takedowncam: not the Signature Takedown camera's photo flashes, state 2, while Revenge films this view: its own
+        // polaroids stand for them, at the same moments -- B3's own shutter sound stays the game's)
+        if (!(f.takedown_fx[0].on && f.post.fade_state == 2))
+            fx_stats.effects_fade = effects.draw_effects_fade(dev, f.post, corona_view ? *corona_view : f.cam, render_aspect, reduce_flashes, out);
+        // takedowncam: TAKEDOWN CAMERA Revenge's wash and flash for this view (none with Original)
+        if (const Frame::TakedownFx& td = f.takedown_fx[0]; td.flash > 0.0f || td.wash > 0.0f)
+            effects.draw_takedown_fx(dev, td.flash, td.rgb, td.wash, corona_view ? *corona_view : f.cam, render_aspect, reduce_flashes, out);
     }
     lap(6);
 }
@@ -3266,7 +4048,13 @@ bool View::car_picture_begin(b3gfx::Device& dev, int file, int paint, const CarP
     const double ms_pm = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t_all).count();
     if (own && own->on() && !pm && paint_maps.count(file) && paint_maps[file].pending) return false;   // the map on its way
     thumb_model_ = true;   // (a model loaded here only: thumb_only_models)
-    b3view::CarModel* cm = car_model(dev, file, pm && own->custom ? pm->map.ref : paint, 3);   // (the showroom's detail)
+    const int model_paint = pm && own->custom ? pm->map.ref : paint;
+    if (!thumb_wait && !car_model_ready(file, model_paint, 3) && !car_model_async(dev, file, model_paint, 3)) {   // thumbasync
+        thumb_model_ = false;
+        thumb_busy = true;   // (the HUD built again: the decode on its way)
+        return false;
+    }
+    b3view::CarModel* cm = car_model(dev, file, model_paint, 3);   // (the showroom's detail)
     thumb_model_ = false;
     if (!cm) return false;
     if (!frontend_globals) {
@@ -3443,6 +4231,7 @@ int View::thumb_file(const std::string& name) {
 void View::vehicle_draws(b3gfx::Device& dev, const Camera& cam, const std::vector<Vehicle>& vehicles, const std::vector<Vehicle>& lights,
                          const std::vector<ModelHead>& heads, bool game_cull, const float eye[3], const b3view::CarGlobals& globals,
                          std::vector<b3gfx::DrawItem>& out, bool hide_own, float tail) {
+    assign_rival_cars(vehicles, heads);   // rivalpercar: RIVAL PAINT Per car's schemes for this frame
     for (const auto& v : vehicles) {
         if (v.model < 0 || std::size_t(v.model) >= heads.size()) continue;
         // CB3TrafficSystem::Draw's choice (game_draws): beyond 275 m always; the camera-dependent tests with V (render6).
@@ -3466,8 +4255,10 @@ void View::vehicle_draws(b3gfx::Device& dev, const Camera& cam, const std::vecto
         if ((v.cull == Vehicle::kFar && !far_ok) || v.cull == Vehicle::kNotListed || (game_cull && v.cull != Vehicle::kDrawn)) continue;
         // RenderRaceCars 0x199A20: the view's own car is not drawn while IsPlayerVisible is false (the look-back camera,
         // whose eye sits inside the car's body; cam1, §26). Game state, so with or without V.
-        if (hide_own && v.own_hidden) continue;
+        const bool incar_own = incar_car_ != 0 && v.id == incar_car_ && v.kind == VehicleKind::kRaceCar && incar_draw_own();   // incar: drawn from inside
+        if (hide_own && v.own_hidden && !incar_own) continue;
         int file = vehicle_file(v, heads);
+        if (incar_own && incar_sheet_file >= 0 && std::size_t(incar_sheet_file) < cars.size()) file = incar_sheet_file;   // (the sheet)
         if (file < 0) continue;
         const int lod = car_lod >= 0 ? car_lod : game_lod(cam, v);
         if (popin_probe_on()) popin_vehicle(cam, v, lod);   // popin (diagnostics): appearances and LOD switches
@@ -3538,6 +4329,53 @@ void View::vehicle_draws(b3gfx::Device& dev, const Camera& cam, const std::vecto
         apply_car_reflections(out, first, globals.env_frame_units ? 0.0f : v.kind == VehicleKind::kTraffic ? carlook::current().traffic : 1.0f);
         if (fade < 1.0f)
             for (std::size_t k = first; k < out.size(); ++k) out[k].car_mut().fade = -fade;
+        if (incar_own) {   // incar: the bonnet camera -- the car as from outside, its body clipped behind the windscreen's
+            // base (car.frag's incar mode 3: the glass, the roof and the pillars never in view); its wheels not drawn
+            out.erase(std::remove_if(out.begin() + std::ptrdiff_t(first), out.end(), [](const b3gfx::DrawItem& d) { return d.car().part >= 7; }), out.end());
+            IncarGeom& g = incar_geom_[incar_key(v.id)];
+            if (g.file != file) { g = IncarGeom{}; g.file = file; }   // (readfix: the player's slot is the same address for every car)
+            if (!g.tried) {   // (once a car: no windscreen in its model -- a bus, a lorry -- keeps its own box's place, never zeros)
+                g.tried = true;
+                if (!incar_from_model(cm->scene.model, g)) {
+                    Vehicle::Shadow box;
+                    const bool ok = file_shadow(cars[std::size_t(file)].full(), box);
+                    g = ok ? incar_from_box(box.sup, box.inf) : incar_from_box(v.shadow.sup, v.shadow.inf);
+                    g.tried = true;
+                    g.file = file;
+                }
+            }
+            if (g.tried && g.profile.empty() && !g.flat_front) {   // (the box's too: its own nose places the eye)
+                const b3view::CarModel& car = *cm;
+                incar_profile(car.scene.model, g, [&car](const std::string& part, const float* p, float* o) {   // incar2
+                    if (part == "L0") { o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; return true; }
+                    if (part.size() != 2 || part[0] != 'A' || part[1] < '0' || part[1] > '5') return false;
+                    const int k = part[1] - '0';
+                    if (k >= car.npanel) return false;
+                    const auto& r = car.panel_frame[k].r;
+                    for (int i = 0; i < 3; ++i) o[i] = p[0] * r[0][i] + p[1] * r[1][i] + p[2] * r[2][i] + r[3][i];
+                    return true;
+                });
+                incar_flat_front(g);
+            }
+            // the cut behind the windscreen's base: the body's (part space = the car's) and the panels' (their frames: the cut
+            // moved into a panel's own space when its frame is a plain offset; one turned is left as it is)
+            for (std::size_t k = first; k < out.size(); ++k) {
+                const int part = out[k].car().part;
+                float cut = g.base_z - 0.02f;
+                if (part >= 1 && part <= 6) {
+                    if (part - 1 >= cm->npanel) continue;
+                    const auto& r = cm->panel_frame[part - 1].r;
+                    const bool plain = std::fabs(r[0][0] - 1.0f) < 1e-3f && std::fabs(r[1][1] - 1.0f) < 1e-3f && std::fabs(r[2][2] - 1.0f) < 1e-3f &&
+                                       std::fabs(r[2][0]) < 1e-3f && std::fabs(r[2][1]) < 1e-3f;
+                    if (!plain) continue;
+                    cut -= r[3][2];
+                } else if (part != 0) {
+                    continue;
+                }
+                out[k].car_mut().bonnet_cam = true;
+                out[k].car_mut().inside_cut_z = cut;
+            }
+        }
     }
 }
 
@@ -4048,8 +4886,62 @@ b3gfx::TextureId View::game_texture(b3gfx::Device& dev, std::uint64_t key, const
     return tt->second;
 }
 
+// the redesign (online-menu-redesign §8): under a full-frame screen of ours, the game's own framing stays -- its backdrop
+// movie, its heading bar, the heading's logo and title, its overlays and bands, the bottom bar -- and its EA TRAX popup (in
+// its original place, never covered); the page's content (lists, selection lines, prompt words, tables, boxes) does not.
+// By the object's code (pc), as the front end's frames are built [C the objects' draw calls, captured by the HUD feed].
+namespace {
+// the framing's objects by their code: 0x31B130 the heading bar (CB3HeadingComponent), 0x1D5FB0 image objects (the bands, the
+// backdrop's overlays), 0x326960 the page frame's panel, 0x3D7B40 the bottom bar (measured on the ONLINE page, round 2)
+constexpr std::uint32_t kFramingPcs[] = {0x0031B130u, 0x001D5FB0u, 0x00326960u, 0x003D7B40u};
+// B3_HUD_OBJDUMP=1 (development): each object of the frames drawn, once a second -- its code, address, draws and box
+void dump_hud_objects(const HudFrame& f) {
+    static auto last = std::chrono::steady_clock::time_point{};
+    const auto now = std::chrono::steady_clock::now();
+    static const bool every = std::getenv("B3_HUD_OBJDUMP") && std::getenv("B3_HUD_OBJDUMP")[0] == '2';   // (2: every frame drawn)
+    if (!every && now - last < std::chrono::seconds(1)) return;
+    last = now;
+    std::map<int, std::array<float, 5>> per;
+    for (const HudDraw& d : f.draws) {
+        auto& e = per.emplace(d.object, std::array<float, 5>{0, 1e9f, 1e9f, -1e9f, -1e9f}).first->second;
+        e[0] += 1;
+        for (const HudVertex& v : d.tri) { e[1] = std::min(e[1], v.x); e[2] = std::min(e[2], v.y); e[3] = std::max(e[3], v.x); e[4] = std::max(e[4], v.y); }
+    }
+    if (every)   // (each draw's box too)
+        for (std::size_t i = 0; i < f.draws.size(); ++i) {
+            float b[4] = {1e9f, 1e9f, -1e9f, -1e9f};
+            for (const HudVertex& v : f.draws[i].tri) { b[0] = std::min(b[0], v.x); b[1] = std::min(b[1], v.y); b[2] = std::max(b[2], v.x); b[3] = std::max(b[3], v.y); }
+            std::fprintf(stderr, "hud objdump: draw %zu object %d tex %016llX: box %.0f,%.0f-%.0f,%.0f\n", i, f.draws[i].object, static_cast<unsigned long long>(f.draws[i].texture), double(b[0]), double(b[1]), double(b[2]), double(b[3]));
+        }
+    for (const auto& [o, e] : per) {
+        const HudObject* ob = o >= 0 && std::size_t(o) < f.objects.size() ? &f.objects[std::size_t(o)] : nullptr;
+        std::fprintf(stderr, "hud objdump: object %d pc %08X addr %08X: %d draws, box %.0f,%.0f-%.0f,%.0f\n", o, ob ? ob->pc : 0, ob ? ob->addr : 0,
+                     int(e[0]), double(e[1]), double(e[2]), double(e[3]), double(e[4]));
+    }
+}
+bool objdump_on() { static const bool on = [] { const char* e = std::getenv("B3_HUD_OBJDUMP"); return e && (*e == '1' || *e == '2'); }(); return on; }
+bool framing_draw(const HudFrame& f, const HudDraw& d, bool own_heading = false) {
+    if (d.video >= 0 && std::size_t(d.video) < f.videos.size() && f.videos[std::size_t(d.video)].tiles_w >= 8.0f) return true;   // (the backdrop movie)
+    if (d.object < 0 || std::size_t(d.object) >= f.objects.size() || d.tri.empty()) return false;
+    const std::uint32_t pc = f.objects[std::size_t(d.object)].pc;
+    float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+    for (const HudVertex& v : d.tri) { x0 = std::min(x0, v.x); y0 = std::min(y0, v.y); x1 = std::max(x1, v.x); y1 = std::max(y1, v.y); }
+    if (pc == 0x00381030u) return y0 < 80.0f && !own_heading;   // (the heading's text: the logo and the title, not the page's;
+                                                                 //  semodern: none under a screen with its own heading)
+    if (pc == 0x001D66A0u) return false;   // (the prompt bar's component: its words and the room's table texts withheld --
+                                           //  EA TRAX is kept by its texture, the caller's trax_group)
+    if (pc == 0x001D5FB0u)   // (images: the bands and panels, not a page's icons; semodern: under our own heading, not the
+                             //  logo picture a page left in the heading -- e.g. the main menu's, 0,22 - 320,97 -- full width only)
+        return x1 - x0 >= 300.0f && !(own_heading && y1 <= 120.0f && x1 - x0 < 600.0f);
+    if (pc == 0x003D7B40u) return y0 >= 350.0f;  // (the bottom bar: its own draws, not a page's above it)
+    for (std::uint32_t k : kFramingPcs) if (pc == k) return true;
+    return false;
+}
+}  // namespace
+
 void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& hud_in, const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures,
                     float aspect, std::vector<b3gfx::DrawItem>& out, int out_h, int out_w, const HudProjection* proj, bool frontend) {
+    hud_trax = HudTrax{};   // [menus hook] (no HUD drawn: no popup)
     if (!show_hud || hud_in == nullptr || hud_in->width <= 0 || hud_in->height <= 0 || !(aspect > 0)) return;
     // hudmods (hudmods.h): the frame with the RPM meter's draws and the boost bar's shake (the same frame with both off)
     const std::shared_ptr<const HudFrame> hud = frontend ? hud_in : hud_mods.apply(hud_in, hud_mod_options);
@@ -4065,10 +4957,28 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                                       std::uint64_t(thumb_paint.wheel_custom), std::uint64_t(thumb_paint.wheel_rgb), std::uint64_t(thumb_paint.finish)})
             thumb_sig = (thumb_sig ^ v) * 0x100000001B3ull;
     }
+    // the redesign (§8): a full-frame screen of ours up -- the game's page content withheld, its framing kept (framing_draw)
+    const bool framing_only = PcPage::instance().game_2d_hidden();
+    const bool old_page_now = PcPage::instance().old_page();   // (§9 phase A: an old online page current)
+    const bool song_hidden = framing_only && PcPage::instance().song_hidden();   // [menus hook] (EA TRAX stalled with no words: not drawn)
+    const bool globe_off = PcPage::instance().globe_hidden();   // (stage 2: FIND GAMES over the hub page, its globe not drawn)
+    const bool own_heading = framing_only && PcPage::instance().own_heading();   // semodern
+    if (objdump_on() && hud_in && !hud_in->draws.empty()) dump_hud_objects(*hud_in);   // (B3_HUD_OBJDUMP: which object draws what)
     if (thumb_busy || hud_built_thumb != thumb_sig || hud_built_carousel != hud_carousel || hud_built != hud || hud_aspect != aspect || hud_built_wide != hud_wide || hud_built_sharp != hud_sharp || hud_built_h != out_h ||
         hud_built_w != out_w || hud_built_frontend != frontend || hud_built_fe_layout != fe_layout || hud_built_movie_fill != movie_fill ||
         hud_built_prompt != prompt_device || !(hud_built_prompt_keys == prompt_keys) || hud_built_filter != hud_colour_filter ||
-        hud_built_flashes != reduce_flashes || hud_built_fonts != hud_fonts || hud_built_size != hud_size || hud_built_series != series_glyphs) {
+        hud_built_flashes != reduce_flashes || hud_built_fonts != hud_fonts || hud_built_size != hud_size || hud_built_series != series_glyphs ||
+        hud_built_framing_only != framing_only || hud_built_globe_off != globe_off || hud_built_old_page != old_page_now ||
+        hud_built_own_heading != own_heading || hud_built_song_hidden != song_hidden) {
+        hud_built_own_heading = own_heading;   // semodern
+        hud_built_old_page = old_page_now;
+        hud_built_song_hidden = song_hidden;
+        if (old_page_now && !framing_only) {   // (§9 phase A's guard: never -- pkgcheck FAILs on this line)
+            static int said = 0;
+            if (said++ < 5) std::fprintf(stderr, "[b3render] online guard: game 2D drawn on an old page\n");
+        }
+        hud_built_framing_only = framing_only;
+        hud_built_globe_off = globe_off;
         std::vector<std::uint64_t> thumb_used;   // paint2: the thumbnails this build draws (the others' slots freed after it)
         hud_built_thumb = thumb_sig;   // paint2
         hud_built_carousel = hud_carousel;   // paint3
@@ -4099,9 +5009,10 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                 prompt_atlas.build(prompt_device, prompt_keys, px_h);
                 dev.update_texture(prompt_tex, prompt_atlas.width(), prompt_atlas.height(), prompt_atlas.rgba().data());
                 prompt_tex_filter = 0;   // accessibility: the filtered copy is made again
-                if (std::getenv("B3_PROMPT_TRACE"))
+                if (std::getenv("B3_PROMPT_TRACE")) {
                     std::fprintf(stderr, "prompts: atlas %d x %d for %s at %d lines\n", prompt_atlas.width(), prompt_atlas.height(),
                                  prompt_device_name(prompt_device), px_h);
+                }
             }
         }
         // wide layout: the extra half width beyond the box, in 2D units (0: the 4:3 layout)
@@ -4255,7 +5166,7 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
         std::size_t next_globe = 0;
         auto place_globes = [&](std::size_t upto) {
             for (; next_globe < hud->globes.size() && hud->globes[next_globe].draw_index <= upto; ++next_globe) {
-                if (!show_globe) continue;
+                if (!show_globe || PcPage::instance().globe_hidden()) continue;
                 auto tex = [&](std::uint64_t key) {
                     auto tt = hud_textures.find(key);
                     if (tt == hud_textures.end()) {
@@ -4295,20 +5206,26 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
             dev.update_texture(prompt_tex_filtered, prompt_atlas.width(), prompt_atlas.height(), px.data());
             prompt_tex_filter = hud_colour_filter;
         }
-        // mac5 (2026-11-10): the title's "Press START button to continue" with START drawn as the device's Start
-        // button (prompts.h title_start_swap): its font draw without the word (title_text), then the button from the
-        // prompts' atlas as one more item right after it (title_glyph); the PlayStation keeps the game's text
+        // mac5 (2026-11-10), inline1 (2026-12-19): the game's texts that name a button ("Press START button to continue",
+        // "hold the R1 button for Aftertouch", "press R1 to boost", in every language) with those words drawn as the
+        // device's button (prompts.h inline_button_swap): the font draw without the words (title_text), then the button
+        // from the prompts' atlas as one more item right after it (title_glyph)
         std::map<std::size_t, HudDraw> title_text, title_glyph;
+        static const std::size_t inline_min = [] {
+            std::size_t n = 1 << 16;
+            for (const InlineButtonLine& l : inline_button_lines()) n = std::min<std::size_t>(n, l.letters);
+            return n;
+        }();
         if (prompts && hud_fonts && prompt_tex != b3gfx::kNone)
             for (std::size_t di = 0; di < hud->draws.size(); ++di) {
                 const HudDraw& d = hud->draws[di];
-                if (d.texture == 0 || d.video >= 0 || d.tri.size() < 6 * 26) continue;   // 26: the line's letters
+                if (d.texture == 0 || d.video >= 0 || d.tri.size() < 6 * inline_min) continue;   // (the shortest line's letters)
                 const auto t = textures.find(d.texture);
                 if (t == textures.end() || !t->second) continue;
                 for (const HostFont& f : hud_fonts->fonts) {
                     if (f.raster != t->second->raster) continue;
                     std::vector<HudVertex> text, glyph;
-                    if (title_start_swap(d.tri, font_quad_chars(f, *t->second, d.tri), prompt_atlas, text, glyph)) {
+                    if (inline_button_swap(d.tri, font_quad_chars(f, *t->second, d.tri), prompt_atlas, text, glyph)) {
                         HudDraw& td = title_text[di];
                         td = d;
                         td.tri = std::move(text);
@@ -4320,7 +5237,7 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                         gd.tfx_decal = false;
                         gd.tcc = true;
                         if (std::getenv("B3_PROMPT_TRACE"))
-                            std::fprintf(stderr, "prompts: draw %zu (%s): the title's START drawn as %s's Start\n", di, t->second->name.c_str(),
+                            std::fprintf(stderr, "prompts: draw %zu (%s): a text's button words drawn as %s's button\n", di, t->second->name.c_str(),
                                          prompt_device_name(prompt_device));
                     }
                     break;
@@ -4437,6 +5354,21 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
         std::vector<int> size_group;
         std::vector<a11y::Part> size_parts;
         const float size_want = a11y::hud_size_scale(hud_size);
+        // [menus hook] the EA TRAX panel as laid in this frame (the online screens leave its box free): its draws' box, moved
+        // with the window's left edge as the draws are (trax_group / trax_fe: by -ext), scaled below by HUD SIZE
+        hud_trax_built = HudTrax{};
+        if (trax_box[0] <= trax_box[2]) {
+            hud_trax_built = HudTrax{true, trax_box[0] - ext, trax_box[1], trax_box[2] - ext, trax_box[3], false};
+            // (its words: a textured run inside the panel from its top (within 20 units) at least two lines tall -- a page's
+            //  prompt glyph or one-line word lying lower in its box is not; under RESULTS over a race frame the panel came
+            //  without them)
+            for (const HudDraw& d : hud->draws) {
+                if (eatrax(d) || d.texture == 0 || d.tri.empty() || !trax_group(d)) continue;
+                float y0 = 1e30f, y1 = -1e30f;
+                for (const HudVertex& v : d.tri) { y0 = std::min(y0, v.y); y1 = std::max(y1, v.y); }
+                if (y0 < trax_box[1] + 20.0f && y1 - y0 >= 16.0f) { hud_trax_built.text = true; break; }
+            }
+        }
         if (size_want > 1.0f && !frontend && !hud->split && !hud_overlay_panels(*hud)) {
             const int nc = int(hud->components.size());
             size_group.assign(hud->draws.size(), -1);
@@ -4548,6 +5480,13 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                 p.scale = a11y::fit_scale(p.box, p.pivot, size_want, bounds);
             }
             a11y::resolve_overlaps(size_parts, 2.0f);
+            // [menus hook] the EA TRAX panel's scale as laid (about its bottom-left corner); not drawn in this frame: the scale
+            // it would want (the online screens keep its corner free from its first frame)
+            if (const a11y::Part& tp = size_parts[std::size_t(nc)]; !tp.box.empty() && hud_trax_built.shown && tp.scale > 1.0f) {
+                HudTrax& t = hud_trax_built;   // (scaled about its pivot, as its draws are)
+                t.x0 = tp.pivot.x + (t.x0 - tp.pivot.x) * tp.scale; t.x1 = tp.pivot.x + (t.x1 - tp.pivot.x) * tp.scale;
+                t.y0 = tp.pivot.y + (t.y0 - tp.pivot.y) * tp.scale; t.y1 = tp.pivot.y + (t.y1 - tp.pivot.y) * tp.scale;
+            }
             if (std::getenv("B3_HUD_SIZE_TRACE"))
                 for (std::size_t g = 0; g < size_parts.size(); ++g) {
                     const a11y::Part& p = size_parts[g];
@@ -4611,6 +5550,9 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
             if (title_glyph.count(di)) steps.emplace_back(di, true);
         }
         for (const auto& [di, glyph_step] : steps) {
+            if (framing_only && (glyph_step ? old_page_now : !framing_draw(*hud, hud->draws[di], own_heading) && !trax_group(hud->draws[di]))) continue;   // (EA TRAX by its texture)
+            if (song_hidden && !glyph_step && trax_group(hud->draws[di])) continue;   // [menus hook] (stalled, no words: the panel not drawn)   // (the redesign: the page's content withheld;
+                                                                                                           //  §9 phase A: an old page's prompt glyphs too)
             place_globes(di);
             const HudDraw* dp = &hud->draws[di];
             bool prompt_sub = false;
@@ -4629,7 +5571,9 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                     // (0 in the split-screen own layout: split_hud then places the 2D with its own scale, where dev's
                     // quads were already round; the review found the 4:3 correction made them 5% too wide there)
                     const float unit_aspect = hud_split_pass_ ? 0.0f : (4.0f / 3.0f) * float(hud->height) / float(hud->width);
-                    prompt_sub = prompt_substitute(t->second->name, t->second->w, t->second->h, dp->tri, prompt_atlas, tri, unit_aspect);
+                    // glyphs: the window's pixels per 2D y unit (the icons on whole pixels)
+                    const float ppu = hud_split_pass_ || hud->height <= 0 ? 0.0f : float(prompt_atlas.built_for()) / float(hud->height);
+                    prompt_sub = prompt_substitute(t->second->name, t->second->w, t->second->h, dp->tri, prompt_atlas, tri, unit_aspect, ppu);
                     if (prompt_sub) {
                         prompt_draw = *dp;
                         prompt_draw.tri = std::move(tri);
@@ -4809,6 +5753,15 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                 if (c >= 0 && hud->components[std::size_t(c)].align >= 0 && hud->components[std::size_t(c)].align < 8)
                     shift = (2.0f * hud->components[std::size_t(c)].fx - 1.0f) * ext;
             }
+            // incar: the SCORE banner below the bonnet view's mirror (hud_score_dy: set by mirror_frame when it is drawn)
+            float score_dy = 0;
+            if (hud_score_dy > 0 && !over_car && d.object >= 0 && std::size_t(d.object) < hud->objects.size()) {
+                const int c = hud->objects[std::size_t(d.object)].component;
+                if (c >= 0) {
+                    const HudComponent& hc = hud->components[std::size_t(c)];
+                    if (hc.addr == kScoreComponentP1 || hc.align == 0 || hc.addr == kPrimaryMessageP1) score_dy = hud_score_dy;
+                }
+            }
             const bool trax = ext > 0 && !lay_fe && !over_car && (trax_group(d) || (di < overlay_shift.size() && overlay_shift[di] != 0.0f));   // perf1
             if (trax) shift = trax_group(d) ? -ext : overlay_shift[di];
             // mac5 (Mac 2026-11-08): the menus' EA TRAX panel goes to the window's bottom-left corner too, whole
@@ -4847,6 +5800,10 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                 }
             }
             float sy0 = float(d.scissor[1]), sy1 = float(d.scissor[3] + 1);
+            if (score_dy > 0) {   // (incar: a clip of its own moves with it; the window's edges stay)
+                if (sy0 > 0.5f) sy0 += score_dy;
+                if (sy1 < float(hud->height) - 0.5f) sy1 += score_dy;
+            }
             // textsize1 (HUD SIZE): a scaled draw's clip sides inside the window scale with it (a clip region, the far-side
             // clip above); the window's own edges stay
             const a11y::Part* size_part = di < size_group.size() && size_group[di] >= 0 ? &size_parts[std::size_t(size_group[di])] : nullptr;
@@ -4929,7 +5886,7 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                     else if (tr) dx = ext;
                     v.pos[0] = hv.x + dx;
                 }
-                v.pos[1] = hv.y;
+                v.pos[1] = hv.y + score_dy;
                 if (size_part) {   // textsize1 (HUD SIZE): about its component's anchor; a vertex on the 4:3 box's edge
                                    // (a panel's bar laid to it) stays at the window's edge, the bar grows from there
                     if (!(std::fabs(hv.x) < 0.5f || std::fabs(hv.x - right) < 0.5f))
@@ -5041,6 +5998,15 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
         hud_built_size = hud_size;
         hud_built_series = series_glyphs;
     }
+    hud_trax = hud_trax_built;   // [menus hook] (this frame's: built now or kept with a cached build)
+    if (static const bool tt = [] { const char* e = std::getenv("B3NATIVE_TRAX_TRACE"); return e && *e == '1'; }(); tt) {
+        static HudTrax said{};
+        if (hud_trax.shown != said.shown || hud_trax.text != said.text) {
+            said = hud_trax;
+            std::fprintf(stderr, "hud trax: %s, its words %s, box %.1f,%.1f-%.1f,%.1f (frontend %d, framing_only %d)\n", hud_trax.shown ? "shown" : "none",
+                         hud_trax.text ? "drawn" : "missing", double(hud_trax.x0), double(hud_trax.y0), double(hud_trax.x1), double(hud_trax.y1), frontend ? 1 : 0, framing_only ? 1 : 0);
+        }
+    }
     // hud4: the world-anchored markers, placed for this frame (the cached items keep their captured vertices; only
     // their 2D -> clip matrix moves: x' = x0 + r (x - x0) + dx about the marker's projected point x0)
     hud_marker_place.assign(hud->markers.size(), MarkerPlace{});
@@ -5079,6 +6045,15 @@ void View::hud_list(b3gfx::Device& dev, const std::shared_ptr<const HudFrame>& h
                 if (mk.size >= 320.0f) pl.r = 1.0f;
             }
         }
+    }
+    // takedowncam (no marker in takedown mode): the world-anchored markers shrunk away by their view's
+    // takedown-camera share -- the game's own takedown camera's (both rows), or TAKEDOWN CAMERA Revenge's (1)
+    for (std::size_t m = 0; m < hud_marker_place.size(); ++m) {
+        const float td = std::clamp(marker_takedown[hud->markers[m].view == 1 ? 1 : 0], 0.0f, 1.0f);
+        if (!(td > 0.0f)) continue;
+        MarkerPlace& pl = hud_marker_place[m];
+        pl.r *= 1.0f - td;
+        pl.shown = pl.shown && 1.0f - td > 0.02f;
     }
     for (std::size_t k = 0; k < hud_items.size() && k < hud_item_marker.size(); ++k) {
         const int m = hud_item_marker[k];
@@ -5217,14 +6192,16 @@ void View::side_fill(b3gfx::Device& dev, const HudFrame& hud, const HudDraw& d, 
 void View::host_ui_list(b3gfx::Device& dev, const std::shared_ptr<const HostUi>& ui, float aspect, std::vector<b3gfx::DrawItem>& out,
                         int out_h, int out_w, int slot) {
     if (!show_host_ui || ui == nullptr || ui->quads.empty() || !(aspect > 0)) return;
-    HostUiBuild& B = host_build[slot == 1 ? 1 : 0];
-    if (B.built != ui || B.aspect != aspect || B.h != out_h || B.w != out_w || B.filter != hud_colour_filter) {
+    HostUiBuild& B = host_build[std::clamp(slot, 0, 2)];
+    if (B.built != ui || B.aspect != aspect || B.h != out_h || B.w != out_w || B.filter != hud_colour_filter || B.sharp != hud_sharp) {
         B.items.clear();
+        B.sharp = hud_sharp;
         const a11y::ColourFilter colour_filter = a11y::colour_filter(hud_colour_filter);   // accessibility (a11y.h)
         const a11y::Matrix3 filter_m = a11y::daltonize_matrix(colour_filter);
         constexpr float W = 640.0f, H = 448.0f;
         const float fw = std::min(1.0f, (4.0f / 3.0f) / aspect), fh = std::min(1.0f, aspect / (4.0f / 3.0f));
         const float sx = 2.0f * fw / W, sy = 2.0f * fh / H;
+        const bool sharp_fonts = hud_sharp && float(out_h) * fh / H >= 2.0f;   // (as the HUD's fonts: from 2 x up)
         const float hx = out_w > 0 ? 1.0f / float(out_w) : 0.5f * sx, hy = out_h > 0 ? 1.0f / float(out_h) : 0.5f * sy;
         const float m[16] = {sx, 0, 0, 0, 0, -sy, 0, 0, 0, 0, 1, 0, -fw + hx, fh - hy, 0.5f, 1};
         const auto tex = [&](const std::string& p) {
@@ -5245,12 +6222,17 @@ void View::host_ui_list(b3gfx::Device& dev, const std::shared_ptr<const HostUi>&
                             break;
                         }
                     return p == host_img_name ? host_img_tex : b3gfx::kNone;
-                } else if (p.rfind("hudtex:", 0) == 0) {   // mac5: a captured HUD texture by raster (the PC SETTINGS page's fonts)
-                    const std::uint32_t raster = std::uint32_t(std::strtoul(p.c_str() + 7, nullptr, 16));
+                } else if (p.rfind("hudtex:", 0) == 0) {   // mac5: a captured HUD texture by raster (the PC SETTINGS page's fonts);
+                                                           // online redesign: ":<palette>" after it picks that CLUT (a car's paint)
+                    char* end = nullptr;
+                    const std::uint32_t raster = std::uint32_t(std::strtoul(p.c_str() + 7, &end, 16));
+                    const bool by_palette = end && *end == ':';
+                    const int palette = by_palette ? std::atoi(end + 1) : 0;
                     if (host_ui_hud_textures)
                         for (const auto& [key, t] : *host_ui_hud_textures)
-                            if (t && t->ok && t->raster == raster && !t->rgba.empty()) {
+                            if (t && t->ok && t->raster == raster && !t->rgba.empty() && (!by_palette || std::max(t->palette, 0) == palette)) {
                                 id = hud_upload(dev, *t);   // hdkey: and its original
+                                if (t->name == "SmallFont") host_ui_small_font.insert(p);   // sharptext: its lower cut
                                 break;
                             }
                     if (id == b3gfx::kNone) return id;   // not captured yet: try again next build (no cache entry)
@@ -5275,7 +6257,13 @@ void View::host_ui_list(b3gfx::Device& dev, const std::shared_ptr<const HostUi>&
             const b3gfx::TextureId t = tex(ui->paths[q.path]);
             if (t == b3gfx::kNone) continue;
             const bool cover = boxed && q.cover != 0;
-            if (B.items.empty() || B.items.back().texture != t || item_cover != cover) {
+            const bool sharp = sharp_fonts && q.font;
+            // sharptext: SmallFont's thin strokes with the HUD's lower cut (hud_list's rule), the others at 0.5
+            const float level = sharp && host_ui_small_font.count(ui->paths[q.path])
+                                    ? std::clamp(std::min(small_font_level, 1.0f - kSmallFontMinStrokePx / (2.0f * float(out_h) * fh / H)), 0.1f, 0.5f)
+                                    : 0.5f;
+            if (B.items.empty() || B.items.back().texture != t || item_cover != cover || B.items.back().gs_alpha != q.blend ||
+                B.items.back().sharp_alpha != sharp || B.items.back().sharp_level != level) {
                 item_cover = cover;
                 b3gfx::DrawItem it;
                 it.overlay = true;
@@ -5283,7 +6271,9 @@ void View::host_ui_list(b3gfx::Device& dev, const std::shared_ptr<const HostUi>&
                 it.track_type = 0;
                 it.textured = true;
                 it.texture = t;
-                it.gs_alpha = 0x44;
+                it.gs_alpha = q.blend;
+                it.sharp_alpha = sharp;
+                it.sharp_level = level;
                 it.overlay_blend = true;
                 it.point_sample = false;
                 it.scissor[0] = cover ? 0.0f : (1.0f - fw) / 2;
@@ -5294,10 +6284,13 @@ void View::host_ui_list(b3gfx::Device& dev, const std::shared_ptr<const HostUi>&
                 it.first_index = std::uint32_t(is.size());
                 B.items.push_back(it);
             }
-            const std::uint32_t c = q.rgba;
             const auto half = [](std::uint32_t v) { return (v * 64U + 127U) / 255U; };
-            std::uint32_t rgba = half(c & 0xFFU) | half(c >> 8 & 0xFFU) << 8 | half(c >> 16 & 0xFFU) << 16 | ((c >> 24) * 128U + 127U) / 255U << 24;
-            if (colour_filter != a11y::ColourFilter::kOff) rgba = a11y::remap_rgba(filter_m, rgba);   // HUD COLOUR FILTER
+            const auto gs = [&](std::uint32_t c) {
+                std::uint32_t g = half(c & 0xFFU) | half(c >> 8 & 0xFFU) << 8 | half(c >> 16 & 0xFFU) << 16 | ((c >> 24) * 128U + 127U) / 255U << 24;
+                if (colour_filter != a11y::ColourFilter::kOff) g = a11y::remap_rgba(filter_m, g);   // HUD COLOUR FILTER
+                return g;
+            };
+            const std::uint32_t rgba = gs(q.rgba), rgba_bottom = q.rgba_bottom ? gs(q.rgba_bottom) : rgba;   // (semodern: a gradient)
             const std::uint32_t base = std::uint32_t(vs.size());
             for (int k = 0; k < 4; ++k) {
                 b3gfx::Vertex v{};
@@ -5307,7 +6300,7 @@ void View::host_ui_list(b3gfx::Device& dev, const std::shared_ptr<const HostUi>&
                 if (cover && (q.cover & 2)) v.pos[1] = q.y[k] <= 0.001f ? wt : q.y[k] >= H - 0.001f ? wb : q.y[k];
                 v.uv[0] = q.u[k];
                 v.uv[1] = q.v[k];
-                v.rgba = rgba;
+                v.rgba = k >= 2 ? rgba_bottom : rgba;   // (corners TL, TR, BR, BL)
                 vs.push_back(v);
             }
             for (std::uint32_t k : {0u, 1u, 2u, 0u, 2u, 3u}) is.push_back(base + k);
@@ -5335,17 +6328,21 @@ void View::split_frame(b3gfx::Device& dev, const Frame& f, const std::vector<Mod
                        std::vector<b3gfx::Device::ViewPass>& views, b3gfx::FrameParams& ofp, std::vector<b3gfx::DrawItem>& overlay) {
     orbit_away[0] = f.orbit_away[0];   // orbitcam1 (markers at the game's places, --hud-markers tick: hud_list)
     orbit_away[1] = f.orbit_away[1];
+    marker_takedown[0] = f.cam.takedown;   // takedowncam
+    marker_takedown[1] = f.cam2.takedown;
     views.assign(2, b3gfx::Device::ViewPass{});
     const float shown = 2.0f * hud_aspect;   // a half as displayed: the output's width over half its height
     const float saved_aspect = render_aspect;
     // splitlayout1 (splitlayout.h): the game's top / bottom takes the path below as before; another layout places the
     // views itself, projects each at its own shape and moves each player's 2D into its view
-    const SplitLayout layout = split_layout_of(split_layout);
+    const SplitLayout layout = split_layout_of(split_layout_setting(split_layout));   // (twoplayer: a session's own view wins, every path)
     const bool own_layout = layout != SplitLayout::kGame;
     SplitView sv[2];
     split_views(layout, hud_aspect > 0 ? hud_aspect : 4.0f / 3.0f, sv);
     float view_half_w[2] = {0, 0};
+    const int solo = solo_view(layout);   // twoplayer: only this view drawn (the other's rect empty, dropped below)
     for (int k = 0; k < 2; ++k) {
+        if (solo >= 0 && k != solo) { std::memset(views[std::size_t(k)].rect, 0, sizeof views[std::size_t(k)].rect); continue; }
         Frame fk = f;
         if (k == 0) {   // split2: a fading-out copy removed within player 2's radius only is not in this view
             for (Vehicle& v : fk.vehicles)
@@ -5354,6 +6351,7 @@ void View::split_frame(b3gfx::Device& dev, const Frame& f, const std::vector<Mod
         if (k == 1) {
             fk.cam = f.cam2;
             fk.tick_cam = f.tick_cam2;
+            fk.takedown_fx[0] = f.takedown_fx[1];   // takedowncam: view 2's own Revenge screen effects
             if (!f.view2.track_valid) fk.env_car = 0;   // reflect-tunnel: no player 2 env inputs captured: the sky alone
             // split2 (§29.6): RenderRaceCars(1) hides player 2's own car while its camera manager says so (the look-back
             // camera); RenderShadows(1) and the corona submits are view 2's
@@ -5423,18 +6421,26 @@ void View::split_frame(b3gfx::Device& dev, const Frame& f, const std::vector<Mod
         if (k == 1) swap_view2();
     }
     render_aspect = saved_aspect;
-    ofp = views[0].fp;
+    ofp = views[solo == 1 ? 1 : 0].fp;
     overlay.clear();
+    // twoplayer: the other view's pass dropped once the 2D is placed (split_hud reads both rects)
+    struct DropOther {
+        std::vector<b3gfx::Device::ViewPass>& v;
+        int solo;
+        ~DropOther() { if (solo >= 0 && v.size() == 2) v.erase(v.begin() + (solo == 0 ? 1 : 0)); }
+    } drop_other{views, solo};
     // splitlayout1: the 2D laid out at 4:3 over the whole output, then each draw moved into its view; an overlay of the
     // front end's panels over both views (the pause menu, the event intro: perf1's hud_overlay_panels) is one screen's,
     // laid out over the whole window as the game's layout does
-    if (own_layout && !(f.hud && hud_overlay_panels(*f.hud))) {
+    // (twoplayer: a solo layout keeps this path under the panels too -- only this player's band, the panels whole)
+    const bool panels = f.hud && hud_overlay_panels(*f.hud);
+    if (own_layout && (!panels || solo >= 0)) {
         hud_split_pass_ = true;
         orbit_away[0] = orbit_away[1] = 0.0f;   // §29.9: split_hud projects the markers through the drawn views: none shrunk here
         hud_carousel = f.carousel; hud_tick = f.tick;   // paint3
         hud_list(dev, f.hud, hud_textures, 4.0f / 3.0f, overlay, out_h, out_w, nullptr);
         hud_split_pass_ = false;
-        if (f.hud) split_hud(hud_mods.laid_out(f.hud), f, views, view_half_w, out_w, out_h, overlay);   // hudmods: the draws laid out
+        if (f.hud) split_hud(hud_mods.laid_out(f.hud), f, views, view_half_w, out_w, out_h, overlay, panels);   // hudmods: the draws laid out
         return;
     }
     // the rival markers through their own view's camera of this frame, as one player's (hud4; §29.9): it is not the tick's
@@ -5454,8 +6460,26 @@ void View::split_frame(b3gfx::Device& dev, const Frame& f, const std::vector<Mod
 // d). The move is applied on the left of the item's own matrix, so whatever hud_list built into it is kept:
 // x_clip' = alpha x_clip + beta w_clip, likewise y.
 void View::split_hud(const HudFrame& hud, const Frame& f, const std::vector<b3gfx::Device::ViewPass>& views, const float half_w[2],
-                     int out_w, int out_h, std::vector<b3gfx::DrawItem>& items) const {
+                     int out_w, int out_h, std::vector<b3gfx::DrawItem>& items, bool panels) const {
     if (out_w <= 0 || out_h <= 0 || hud.width <= 0 || hud.height <= 0 || views.size() < 2) return;
+    // twoplayer (panels): the front end's panels' boxes -- the heading and prompt bars and the rounded dialog panels
+    // [C CB3HeadingBar / prompt bar / CB3RoundedPanel2dObject::_Render, as hud_overlay_shifts]
+    std::vector<std::array<float, 4>> panel_boxes;
+    const auto draw_box = [](const HudDraw& d, float b[4]) {
+        b[0] = b[1] = 1e30f; b[2] = b[3] = -1e30f;
+        for (const HudVertex& hv : d.tri) {
+            b[0] = std::min(b[0], hv.x); b[1] = std::min(b[1], hv.y);
+            b[2] = std::max(b[2], hv.x); b[3] = std::max(b[3], hv.y);
+        }
+    };
+    const auto panel_draw = [&hud](const HudDraw& d) {
+        if (d.object < 0 || std::size_t(d.object) >= hud.objects.size()) return false;
+        const std::uint32_t pc = hud.objects[std::size_t(d.object)].pc;
+        return pc == 0x0031B130U || pc == 0x003D7B40U || pc == 0x003A2850U;
+    };
+    if (panels)
+        for (const HudDraw& d : hud.draws)
+            if (!d.tri.empty() && panel_draw(d)) { float b[4]; draw_box(d, b); panel_boxes.push_back({b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1}); }
     const float W = float(hud.width), H = float(hud.height), ow = float(out_w), oh = float(out_h);
     SplitView sv[2];
     for (int k = 0; k < 2; ++k) {
@@ -5465,6 +6489,7 @@ void View::split_hud(const HudFrame& hud, const Frame& f, const std::vector<b3gf
     const HudPlace place[2] = {split_hud_place(0, sv[0], out_w, out_h, hud.width, hud.height),
                                split_hud_place(1, sv[1], out_w, out_h, hud.width, hud.height)};
     const HudPlace whole = frame_hud_place(out_w, out_h, hud.width, hud.height);
+    const int solo = solo_view(split_layout_of(split_layout_setting(split_layout)));
     const auto apply = [&](b3gfx::DrawItem& it, const HudAffine& m, const float clip[4]) {
         split_hud_model(m, hud.width, hud.height, out_w, out_h, it.model);
         if (!split_hud_scissor(m, hud.width, hud.height, out_w, out_h, clip, it.scissor)) it.index_count = 0;
@@ -5477,6 +6502,7 @@ void View::split_hud(const HudFrame& hud, const Frame& f, const std::vector<b3gf
         if (mi >= 0 && std::size_t(mi) < hud.markers.size()) {   // a rival marker: its point through its own view's camera
             const HudMarker& mk = hud.markers[std::size_t(mi)];
             const int v = mk.view == 1 ? 1 : 0;
+            if (solo >= 0 && v != solo) { it.index_count = 0; continue; }   // twoplayer: the other player's
             float w[3] = {mk.world[0], mk.world[1], mk.world[2]};
             if (mk.vehicle != 0)
                 for (const Vehicle& veh : f.vehicles)
@@ -5505,14 +6531,18 @@ void View::split_hud(const HudFrame& hud, const Frame& f, const std::vector<b3gf
             continue;
         }
         const HudDraw& d = hud.draws[std::size_t(di)];
-        float box[4] = {1e30f, 1e30f, -1e30f, -1e30f};
-        for (const HudVertex& hv : d.tri) {
-            box[0] = std::min(box[0], hv.x); box[1] = std::min(box[1], hv.y);
-            box[2] = std::max(box[2], hv.x); box[3] = std::max(box[3], hv.y);
+        float box[4];
+        draw_box(d, box);
+        if (panels) {   // twoplayer: a panel, or a draw inside one (its words, its rows): as the game lays it out
+            bool in_panel = panel_draw(d);
+            for (const auto& pb : panel_boxes)
+                in_panel = in_panel || (box[0] >= pb[0] && box[1] >= pb[1] && box[2] <= pb[2] && box[3] <= pb[3]);
+            if (in_panel) { apply(it, split_hud_affine(whole, 0.5f, 0.5f, false), whole.dst); continue; }
         }
         // its view: the band its box lies in; a draw over both bands (a menu over the race) is the frame's
         const float mid = 0.5f * H;
         const int v = box[1] < mid - 8.0f && box[3] > mid + 8.0f ? -1 : 0.5f * (box[1] + box[3]) >= mid ? 1 : 0;
+        if (solo >= 0 && v >= 0 && v != solo) { it.index_count = 0; continue; }   // twoplayer: the other player's HUD
         const HudPlace& p = v < 0 ? whole : place[v];
         float ax = 0.5f, ay = 0.5f;
         split_hud_anchor(p, box, &ax, &ay);
@@ -5582,30 +6612,52 @@ bool file_shadow(const std::vector<std::uint8_t>& b, Vehicle::Shadow& s) {
 
 }  // namespace
 
-View::Showroom* View::showroom(b3gfx::Device& dev, std::uint32_t size, int units) {
-    if (size == 0 || units <= 0) return nullptr;
-    if (room.tried && room.size == size && room.units == units) return room.route.empty() ? nullptr : &room;
-    room = Showroom{};   // a different static track (never seen: the front end keeps US/C5_V1); the old GPU ids leak until clear()
-    room.tried = true;
-    room.size = size;
-    room.units = units;
-    const std::string r = find_route(game, size, units, {});
-    if (r.empty()) { std::fprintf(stderr, "showroom: no TRACKS/*/*/STATIC.DAT with size %u and %d units\n", size, units); return nullptr; }
-    std::vector<std::uint8_t> st, sm;
-    b3asset::read_file(r + "/STATIC.DAT", st);
-    b3asset::read_file(r + "/STREAMED.DAT", sm);
-    if (st.size() < 0x60) return nullptr;
-    b3asset::Model m;
+// selcar: the showroom's CPU half (no device: a worker's) -- its route found by the fingerprint, its files read, the
+// backdrops decoded, its ENVIRO.DAT read. Started at the first front-end frame (the front end keeps its static track from
+// the start, View::frontend_frame), so SELECT CAR's first frame no longer reads the disc (194 ms there with a cold disc
+// cache, 33 ms warm, on a test PC)
+View::ShowroomPrep View::prepare_showroom(const std::string& game, std::uint32_t size, int units) {
+    ShowroomPrep p;
+    p.size = size;
+    p.units = units;
+    p.r = find_route(game, size, units, {});
+    if (p.r.empty()) return p;
+    std::vector<std::uint8_t> sm;
+    b3asset::read_file(p.r + "/STATIC.DAT", p.st);
+    b3asset::read_file(p.r + "/STREAMED.DAT", sm);
+    if (p.st.size() < 0x60) { p.why = "STATIC.DAT too short"; return p; }
     b3asset::GsMemory gs;
     b3asset::TrackOptions to;
     to.streamed = to.instances = to.props = false;   // RenderFrontEnd draws the backdrops alone (the units are not streamed)
     to.lines = true;   // lines1 (no route has line meshes outside its units today)
-    std::string why;
-    if (!b3asset::read_track({st.data(), st.size()}, {sm.data(), sm.size()}, to, gs, m, &why) ||
-        !b3view::build_scene(dev, std::move(m), true, room.hi, &why)) {
+    p.ok = b3asset::read_track({p.st.data(), p.st.size()}, {sm.data(), sm.size()}, to, gs, p.m, &p.why);
+    p.env_ok = b3view::read_route_enviro(p.r, p.enviro);
+    return p;
+}
+
+View::Showroom* View::showroom(b3gfx::Device& dev, std::uint32_t size, int units) {
+    if (size == 0 || units <= 0) return nullptr;
+    if (room.tried && room.size == size && room.units == units) return room.route.empty() ? nullptr : &room;
+    // the CPU half: the prefetch's (waited for if it is still going), else made now
+    ShowroomPrep p;
+    if (room_job.valid() && room_job_size == size && room_job_units == units) {
+        p = room_job.get();
+    } else {
+        if (room_job.valid()) { b3port::settle(room_job); room_job = {}; }   // (another fingerprint's: dropped; tidy160: a deferred one not run)
+        p = prepare_showroom(game, size, units);
+    }
+    room = Showroom{};   // a different static track (never seen: the front end keeps US/C5_V1); the old GPU ids leak until clear()
+    room.tried = true;
+    room.size = size;
+    room.units = units;
+    const std::string& r = p.r;
+    if (r.empty()) { std::fprintf(stderr, "showroom: no TRACKS/*/*/STATIC.DAT with size %u and %d units\n", size, units); return nullptr; }
+    std::string why = p.why;
+    if (!p.ok || !b3view::build_scene(dev, std::move(p.m), true, room.hi, &why)) {
         std::fprintf(stderr, "showroom %s: %s\n", r.c_str(), why.c_str());
         return nullptr;
     }
+    const std::vector<std::uint8_t>& st = p.st;
     // RenderAllBackdrops' ranges from the static data header [C asm 0x21D2E0]: 0 = [0, s8 +0x14), 1 = [s8 +0x14, s8 +0x15),
     // 2 = [s8 +0x15, s16 +0x1C)
     std::int16_t end2 = 0;
@@ -5613,17 +6665,21 @@ View::Showroom* View::showroom(b3gfx::Device& dev, std::uint32_t size, int units
     const int bound[4] = {0, std::int8_t(st[0x14]), std::int8_t(st[0x15]), end2};
     for (std::size_t i = 0; i < room.hi.model.draws.size(); ++i) {
         int k = 0;
-        const std::string& p = room.hi.model.draws[i].part;
-        if (p.rfind("backdrop+", 0) == 0 || std::sscanf(p.c_str(), "backdrop %d", &k) != 1) continue;
+        const std::string& pt = room.hi.model.draws[i].part;
+        if (pt.rfind("backdrop+", 0) == 0 || std::sscanf(pt.c_str(), "backdrop %d", &k) != 1) continue;
         for (int g = 0; g < 3; ++g) if (k >= bound[g] && k < bound[g + 1]) room.range[g].push_back(int(i));
     }
     room.sky.prelit = true;
-    if (!b3view::add_enviro(dev, r, room.sky)) std::fprintf(stderr, "showroom %s: no ENVIRO.DAT (no sky)\n", r.c_str());
+    if (p.env_ok) {
+        room.sky.enviro = std::move(p.enviro);
+        room.sky.has_enviro = true;
+    }
+    if (!p.env_ok || !b3view::add_enviro(dev, room.sky)) std::fprintf(stderr, "showroom %s: no ENVIRO.DAT (no sky)\n", r.c_str());
     std::string w;
     if (!b3view::load_car_globals(dev, game, room.globals, &w)) std::fprintf(stderr, "cars: %s (slots 1-4 untextured)\n", w.c_str());
     if (!frontend_globals) {   // paint3: the car thumbnails' (render_car_picture) loaded with the room, not at the first thumbnail
-        std::string why;
-        if (!b3view::load_car_globals(dev, game, car_globals, &why)) std::fprintf(stderr, "cars: %s (slots 1-4 untextured)\n", why.c_str());
+        std::string why2;
+        if (!b3view::load_car_globals(dev, game, car_globals, &why2)) std::fprintf(stderr, "cars: %s (slots 1-4 untextured)\n", why2.c_str());
         frontend_globals = true;
     }
     if (room.sky.has_enviro) {
@@ -5636,6 +6692,618 @@ View::Showroom* View::showroom(b3gfx::Device& dev, std::uint32_t size, int units
     std::fprintf(stderr, "showroom %s: backdrop ranges [0, %d) [%d, %d) [%d, %d): %zu / %zu / %zu draws\n", r.c_str(), bound[1], bound[1],
                  bound[2], bound[2], bound[3], room.range[0].size(), room.range[1].size(), room.range[2].size());
     return &room;
+}
+
+namespace {
+// trackpolish: a night race's track showroom: the car's studio key light (its rise over the horizontal towards the camera,
+// its colour level, its gain) and its SH light's scale under the night's grade
+// (its key warm: the night's grade over the car is blue -- under a white key the wheels and white decals glared blue)
+constexpr float kShowroomKeyLight[3] = {1.65f, 1.2f, 0.8f};
+constexpr float kShowroomKeyRise = 0.9f, kShowroomKeyGain = 1.0f, kShowroomCarSh = 4.0f;
+// orbitguard: the triangles kept round the car (m, horizontal), the camera's gap in front of one (m), the nearest it is
+// pulled in to (m from the point it turns about)
+constexpr float kOrbitGuardReach = 20.0f, kOrbitGuardGap = 0.4f, kOrbitGuardMin = 1.5f;
+// orbitguard: the nearest hit of the segment a -> b on the triangles (9 floats each), as a share of it (1: none)
+float occl_hit(const std::vector<float>& tri, const float a[3], const float b[3]) {
+    const float d[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+    float best = 1.0f;
+    for (std::size_t i = 0; i + 9 <= tri.size(); i += 9) {   // (Moller-Trumbore, both faces)
+        const float* p0 = &tri[i];
+        const float e1[3] = {tri[i + 3] - p0[0], tri[i + 4] - p0[1], tri[i + 5] - p0[2]};
+        const float e2[3] = {tri[i + 6] - p0[0], tri[i + 7] - p0[1], tri[i + 8] - p0[2]};
+        const float pv[3] = {d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]};
+        const float det = e1[0] * pv[0] + e1[1] * pv[1] + e1[2] * pv[2];
+        if (std::fabs(det) < 1e-9f) continue;
+        const float inv = 1.0f / det;
+        const float tv[3] = {a[0] - p0[0], a[1] - p0[1], a[2] - p0[2]};
+        const float u = (tv[0] * pv[0] + tv[1] * pv[1] + tv[2] * pv[2]) * inv;
+        if (u < 0.0f || u > 1.0f) continue;
+        const float qv[3] = {tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]};
+        const float v = (d[0] * qv[0] + d[1] * qv[1] + d[2] * qv[2]) * inv;
+        if (v < 0.0f || u + v > 1.0f) continue;
+        const float t = (e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2]) * inv;
+        if (t > 0.0f && t < best) best = t;
+    }
+    return best;
+}
+// trackpolish: CB3StreamedTrack::GetIrradiance from the route's files (above its call). `x`, `y`, `z` the line's start,
+// `down` its length; 1 and `sh` the blended map when a polygon is hit, 0 none, -1 the unit's data not found
+int track_irradiance(const std::vector<std::uint8_t>& st, const std::vector<std::uint8_t>& sm, int unit, float x, float y, float z, float down,
+                     float sh[9]) {
+    auto rd32 = [](const std::vector<std::uint8_t>& b, std::size_t o) {
+        return o + 4 <= b.size() ? std::uint32_t(b[o]) | std::uint32_t(b[o + 1]) << 8 | std::uint32_t(b[o + 2]) << 16 | std::uint32_t(b[o + 3]) << 24 : 0u;
+    };
+    auto rd16 = [](const std::vector<std::uint8_t>& b, std::size_t o) { return o + 2 <= b.size() ? std::uint16_t(b[o] | b[o + 1] << 8) : std::uint16_t(0); };
+    auto rdf = [&](std::size_t o) { const std::uint32_t v = rd32(sm, o); float f; std::memcpy(&f, &v, 4); return f; };
+    std::int16_t nunits = 0;
+    if (st.size() < 0x5C) return -1;
+    std::memcpy(&nunits, st.data() + 0x54, 2);
+    if (unit < 0 || unit >= nunits) return -1;
+    const std::size_t lod = rd32(st, rd32(st, 0x58) + 16u * std::size_t(unit) + 4u), lod_size = rd32(st, rd32(st, 0x58) + 16u * std::size_t(unit) + 12u);
+    if (lod + 0x98 > sm.size() || lod + lod_size > sm.size()) return -1;
+    const std::size_t tree = lod + rd32(sm, lod + 0x90), irr = lod + rd32(sm, lod + 0x94);
+    if (tree + 0x30 > sm.size() || irr >= sm.size()) return -1;
+    const std::size_t soups = tree + rd32(sm, tree + 0x24);
+    const unsigned nsoups = rd16(sm, tree + 0x28);
+    const bool soup16 = rd32(sm, tree + 0x2C) != 0;
+    float best = -1e30f;
+    std::size_t bi[3] = {0, 0, 0};
+    float bu = 0, bv = 0;
+    for (unsigned k = 0; k < nsoups; ++k) {
+        const std::size_t soup = soups + 0x10u * k;
+        if (soup + 0x10 > sm.size()) break;
+        const std::size_t polys = soup + rd32(sm, soup), verts = soup + rd32(sm, soup + 4);
+        unsigned psize, pcount;
+        float off[3] = {0, 0, 0};
+        if (soup16) {
+            for (int c = 0; c < 3; ++c) off[c] = 500.0f * float(std::int8_t(sm[soup + 0xA + std::size_t(c)]));
+            psize = sm[soup + 0xD];
+            pcount = sm[soup + 0xE];
+        } else {
+            psize = sm[soup + 0xC];
+            pcount = sm[soup + 0xD];
+        }
+        auto vtx = [&](unsigned i, float v[3]) {
+            if (soup16) for (int c = 0; c < 3; ++c) v[c] = float(rd16(sm, verts + 6u * i + 2u * unsigned(c))) * (1000.0f / 65536.0f) + off[c];
+            else for (int c = 0; c < 3; ++c) v[c] = rdf(verts + 12u * i + 4u * unsigned(c));
+        };
+        for (unsigned p = 0; p < pcount && psize >= 14; ++p) {
+            const std::size_t poly = polys + std::size_t(psize) * p;
+            if (poly + 14 > sm.size()) break;
+            const std::uint8_t* ix = &sm[poly];
+            for (int tri = 0; tri < (ix[3] != 0xFF ? 2 : 1); ++tri) {
+                const int o[3] = {tri == 0 ? 0 : 2, 1, tri == 0 ? 2 : 3};   // (0,1,2), then (2,1,3) for a quad
+                float a[3], b[3], c[3];
+                vtx(ix[o[0]], a); vtx(ix[o[1]], b); vtx(ix[o[2]], c);
+                // the vertical line's point in the triangle's plane: p = a + u (b - a) + v (c - a) in x, z
+                const float e1x = b[0] - a[0], e1z = b[2] - a[2], e2x = c[0] - a[0], e2z = c[2] - a[2];
+                const float den = e1x * e2z - e2x * e1z;
+                if (std::fabs(den) < 1e-9f) continue;
+                const float px = x - a[0], pz = z - a[2];
+                const float u = (px * e2z - e2x * pz) / den, v = (e1x * pz - px * e1z) / den;
+                if (u < 0 || v < 0 || u + v > 1) continue;
+                const float hy = a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]);
+                if (hy > y || hy < y - down || hy <= best) continue;   // (the nearest below the start: the highest)
+                best = hy;
+                for (int q = 0; q < 3; ++q) bi[q] = rd16(sm, poly + 6u + 2u * unsigned(o[q]));
+                bu = u;
+                bv = v;
+            }
+        }
+    }
+    if (best < -1e29f) return 0;
+    // CGtIrradianceMapCompressed::Decompress: band 0 x2, band 1 x0.75, band 2 x0.5, all x1.6 / 128
+    float m[3][9];
+    for (int q = 0; q < 3; ++q) {
+        const std::size_t at = irr + 9u * bi[q];
+        if (at + 9 > sm.size()) return 0;
+        for (int k = 0; k < 9; ++k)
+            m[q][k] = 1.6f * (k == 0 ? 2.0f : k < 4 ? 0.75f : 0.5f) * float(std::int8_t(sm[at + std::size_t(k)])) / 128.0f;
+    }
+    for (int k = 0; k < 9; ++k) sh[k] = m[0][k] + bu * (m[1][k] - m[0][k]) + bv * (m[2][k] - m[0][k]);
+    return 1;
+}
+
+// trackroom (b): the route's sky and sun as the car's 9 SH terms (order L00, L1-1, L10, L11, L2-2, L2-1, L20, L21, L22;
+// b3view::car_sh_matrix), a first cut until the game's GetIrradiance lookup is ported: the upper hemisphere the fog colour
+// (the horizon's), the ground below it darker, the sun ENVIRO's sun colour from its direction; integrated numerically. The
+// basis takes the world's axes as they are (the game's: a race car's L1-1, the y term, is its largest directional term in
+// the open), and the result is scaled to `level` for L00 (the overall light of a car in the open by day; a race car at
+// Silver Lake's start has about 0.43)
+void track_sky_sh(const b3asset::Enviro& e, float level, float out[9]) {
+    for (int k = 0; k < 9; ++k) out[k] = 0;
+    const float* fog = e.block[0].fog_colour;
+    const float sky = (fog[0] + fog[1] + fog[2]) / 3.0f;
+    constexpr int kTheta = 48, kPhi = 96;
+    const float dth = 3.14159265f / kTheta, dph = 6.2831853f / kPhi;
+    auto add = [&](float x, float y, float z, float L, float w) {
+        const float sx = x, sy = y, sz = z;
+        const float b[9] = {0.282095f, 0.488603f * sy, 0.488603f * sz, 0.488603f * sx, 1.092548f * sx * sy, 1.092548f * sy * sz,
+                            0.315392f * (3 * sz * sz - 1), 1.092548f * sx * sz, 0.546274f * (sx * sx - sy * sy)};
+        for (int k = 0; k < 9; ++k) out[k] += b[k] * L * w;
+    };
+    for (int i = 0; i < kTheta; ++i) {
+        const float th = (float(i) + 0.5f) * dth;
+        for (int j = 0; j < kPhi; ++j) {
+            const float ph = (float(j) + 0.5f) * dph;
+            const float x = std::sin(th) * std::cos(ph), y = std::cos(th), z = std::sin(th) * std::sin(ph);
+            add(x, y, z, y >= 0 ? sky : sky * 0.15f, std::sin(th) * dth * dph);
+        }
+    }
+    const float sun = (e.sun_colour[0] + e.sun_colour[1] + e.sun_colour[2]) / 3.0f;
+    add(e.to_sun[0], e.to_sun[1], e.to_sun[2], sun, 1.2f);   // (a small bright disc: its solid angle times its radiance)
+    const float k0 = out[0] > 1e-6f ? level / out[0] : 0.0f;
+    for (int k = 0; k < 9; ++k) out[k] *= k0;
+}
+}  // namespace
+
+// trackroom: the CPU half of a track showroom, on a worker (no device): the route's folder and its ENVIRO.DAT, and for (b)
+// the start spot, the decoded units around it and the car's light. The render thread makes the GPU half (track_showroom)
+// when it is done, so SELECT CAR's frames never wait for the files.
+std::string View::find_route_dir(const std::string& route, const std::string& game) {
+    const std::size_t slash = route.find('/');
+    if (slash == std::string::npos) return {};
+    const auto same = [](std::string a, std::string b) {
+        for (char& c : a) c = char(std::toupper(static_cast<unsigned char>(c)));
+        for (char& c : b) c = char(std::toupper(static_cast<unsigned char>(c)));
+        return a == b;
+    };
+    std::string dir;
+    for (const auto& area : b3asset::disc::list_dir(fs::path(game) / "TRACKS")) {
+        if (!area.dir || !same(area.path.filename().string(), route.substr(0, slash))) continue;
+        for (const auto& r : b3asset::disc::list_dir(area.path))
+            if (r.dir && same(r.path.filename().string(), route.substr(slash + 1))) dir = r.path.string();
+    }
+    return dir;
+}
+
+View::TrackRoomPrep View::prepare_track_room(const std::string& route, std::uint64_t stage, const std::string& game, bool hd) {
+    TrackRoomPrep out;
+    out.route = route;
+    out.stage = stage;
+    out.hd = hd;
+    std::optional<b3asset::HdNoHookScope> no_hd;   // trackpolish: the plain job's decodes without the HD pack
+    if (!hd) no_hd.emplace();
+    const auto t0 = std::chrono::steady_clock::now();
+    if (route.find('/') == std::string::npos) return out;
+    out.dir = find_route_dir(route, game);
+    if (out.dir.empty()) { out.log = "track showroom: no TRACKS/" + route; return out; }
+    const std::string& dir = out.dir;
+    if (!b3view::read_route_enviro(dir, out.enviro)) { out.log = "track showroom " + dir + ": no ENVIRO.DAT (the garage stays)"; return out; }
+    out.ok = true;
+    track_sky_sh(out.enviro, 0.43f, out.sh);
+    char line[512];
+    // (b) the car on the road at the race's start spot, the route's units around it. Anything missing keeps (a)
+    [&] {
+        std::vector<std::uint8_t> st, sm, gd;
+        b3asset::read_file(dir + "/STATIC.DAT", st);
+        b3asset::read_file(dir + "/STREAMED.DAT", sm);
+        b3asset::read_file(dir + "/GAMEDATA.BGD", gd);
+        std::vector<b3asset::GameStage> stages;
+        std::string why;
+        const b3asset::GameStage* g = nullptr;
+        if (b3asset::read_game_data({gd.data(), gd.size()}, stages, &why)) {
+            for (const b3asset::GameStage& s : stages)
+                if (s.id == stage && !s.starts.empty()) g = &s;
+            for (const b3asset::GameStage& s : stages)   // (another mode's stage: the route's first with a start)
+                if (!g && !s.starts.empty()) g = &s;
+        }
+        if (!g || st.size() < 0x60) {
+            std::snprintf(line, sizeof line, "track showroom %s: no start spot for stage %016llx (%s)", dir.c_str(), static_cast<unsigned long long>(stage),
+                          why.empty() ? "not in GAMEDATA.BGD" : why.c_str());
+            out.log = line;
+            return;
+        }
+        auto dot = [](const float* a, const float* b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+        auto rd32 = [](const std::vector<std::uint8_t>& b, std::size_t o) {
+            return o + 4 <= b.size() ? std::uint32_t(b[o]) | std::uint32_t(b[o + 1]) << 8 | std::uint32_t(b[o + 2]) << 16 | std::uint32_t(b[o + 3]) << 24 : 0u;
+        };
+        auto rdf = [&](const std::vector<std::uint8_t>& b, std::size_t o) { const std::uint32_t v = rd32(b, o); float fv; std::memcpy(&fv, &v, 4); return fv; };
+        const std::array<float, 3>& pos = g->starts[0];
+        // the units' quads (docs/track-format.md §2: the unit table at STATIC +0x58, count +0x54; a high block's +0x10..+0x4F,
+        // four corners round the unit): the unit whose quad holds the spot, else the nearest quad centre
+        std::int16_t nunits = 0;
+        std::memcpy(&nunits, st.data() + 0x54, 2);
+        const std::size_t table = rd32(st, 0x58);
+        std::vector<std::array<float, 3>> centre(std::size_t(std::max<std::int16_t>(nunits, 0)), std::array<float, 3>{1e30f, 0, 1e30f});
+        int cur = -1;
+        for (int k = 0; k < nunits; ++k) {
+            const std::size_t hb = rd32(st, table + 16u * std::size_t(k));
+            if (hb + 0x70 > sm.size()) continue;
+            float qx[4], qz[4], qy = rdf(sm, hb + 0x14);
+            for (int c = 0; c < 4; ++c) { qx[c] = rdf(sm, hb + 0x10 + 16u * unsigned(c)); qz[c] = rdf(sm, hb + 0x18 + 16u * unsigned(c)); }
+            centre[std::size_t(k)] = {0.25f * (qx[0] + qx[1] + qx[2] + qx[3]), qy, 0.25f * (qz[0] + qz[1] + qz[2] + qz[3])};
+            bool in = false;
+            for (int i = 0, j = 3; i < 4; j = i++)
+                if ((qz[i] > pos[2]) != (qz[j] > pos[2]) && pos[0] < (qx[j] - qx[i]) * (pos[2] - qz[i]) / (qz[j] - qz[i]) + qx[i]) in = !in;
+            if (in && cur < 0) cur = k;
+        }
+        const bool by_quad = cur >= 0;
+        if (cur < 0) {
+            float best = 1e30f;
+            for (std::size_t i = 0; i < centre.size(); ++i) {
+                const float d[3] = {centre[i][0] - pos[0], 0, centre[i][2] - pos[2]};
+                if (dot(d, d) < best) { best = dot(d, d); cur = int(i); }
+            }
+        }
+        if (cur < 0) { out.log = "track showroom " + dir + ": no unit under the start spot"; return; }
+        // the spot's frame: its stored axes when they are one (unit, at right angles), else upright along the units' way
+        const std::array<float, 9>& ax = g->start_axes[0];
+        bool frame = true;
+        for (int r = 0; r < 3; ++r) frame = frame && std::fabs(dot(&ax[3 * r], &ax[3 * r]) - 1.0f) < 0.02f;
+        frame = frame && std::fabs(dot(&ax[0], &ax[3])) < 0.02f && std::fabs(dot(&ax[0], &ax[6])) < 0.02f && std::fabs(dot(&ax[3], &ax[6])) < 0.02f;
+        Mat34& S = out.spot;
+        if (frame) {
+            for (int r = 0; r < 3; ++r) for (int c = 0; c < 3; ++c) S.r[r][c] = ax[3 * r + c];
+        } else {
+            const std::size_t a = std::size_t(cur) + 1 < centre.size() ? std::size_t(cur) : std::size_t(cur) - 1;
+            float fwd[3] = {centre[a + 1][0] - centre[a][0], 0, centre[a + 1][2] - centre[a][2]};
+            const float n = std::sqrt(dot(fwd, fwd));
+            if (n > 1e-6f) for (float& v : fwd) v /= n;
+            else { fwd[0] = 0; fwd[2] = 1; }
+            S.r[1][0] = 0; S.r[1][1] = 1; S.r[1][2] = 0;
+            for (int k = 0; k < 3; ++k) S.r[2][k] = fwd[k];
+            S.r[0][0] = fwd[2]; S.r[0][1] = 0; S.r[0][2] = -fwd[0];   // X = Y x Z
+        }
+        // the car between the grid's columns (the start spots' spread along the spot's X: spot 0 is the pole, at one side of
+        // the road; the garage camera stands about 5 m to the car's side, so at the road's middle it stays on it)
+        float lo = 0, hi_x = 0;
+        for (const auto& p2 : g->starts) {
+            const float d[3] = {p2[0] - pos[0], p2[1] - pos[1], p2[2] - pos[2]};
+            lo = std::min(lo, dot(d, S.r[0]));
+            hi_x = std::max(hi_x, dot(d, S.r[0]));
+        }
+        const float mid = 0.5f * (lo + hi_x);
+        for (int k = 0; k < 3; ++k) S.r[3][k] = pos[k] + mid * S.r[0][k];
+        // what the race draws with the car there: the high units within 4 of it (decoded alone: the window), the backdrops
+        // and water its high block lists (+0x64 s8[8] into STATIC +0x24; +0x6E / +0x6F into +0x2C / +0x30), the props
+        std::set<std::string> listed;
+        {
+            const std::size_t hb = rd32(st, table + 16u * std::size_t(cur));
+            if (hb + 0x70 <= sm.size()) {
+                for (int i = 0; i < 8; ++i)
+                    if (const std::int8_t bd = std::int8_t(sm[hb + 0x64 + std::size_t(i)]); bd >= 0) listed.insert("backdrop " + std::to_string(bd));
+                if (const std::int8_t wa = std::int8_t(sm[hb + 0x6E]); wa >= 0) listed.insert("water " + std::to_string(wa));
+                if (const std::int8_t wb = std::int8_t(sm[hb + 0x6F]); wb >= 0) listed.insert("water+30 " + std::to_string(wb));
+            }
+        }
+        b3asset::GsMemory gs;
+        b3asset::TrackOptions to;
+        to.first_unit = std::max(0, cur - 4);
+        to.unit_count = std::min(9, int(nunits) - to.first_unit);
+        if (!b3asset::read_track({st.data(), st.size()}, {sm.data(), sm.size()}, to, gs, out.model, &why)) {
+            out.log = "track showroom " + dir + ": " + why;
+            return;
+        }
+        for (std::size_t i = 0; i < out.model.draws.size(); ++i) {
+            const std::string& part = out.model.draws[i].part;
+            if ((part.rfind("backdrop", 0) == 0 || part.rfind("water", 0) == 0) && !listed.count(part.substr(0, part.find('#')))) continue;
+            out.keep.push_back(int(i));
+        }
+        // the car on the road itself: the road under its four wheels (the highest unit triangle over each, from 3 m below the
+        // start spot to 2 m above it: the units' meshes are in world space). The spot's frame leans as the road does at the
+        // grid's side, often not as it does in the middle (a cambered road: 5 degrees on US/C2_V2), so the frame is turned to
+        // the road's plane there, and the garage car, on its floor at y 0, then rests on its wheels. Where a wheel has no road
+        // under it or stands on something else (a kerb, a barrier), the frame stays and only the height is the road's; with
+        // no road under the middle either, the spot's own height.
+        {
+            const auto& m = out.model;
+            auto road = [&](float x, float z) {
+                float ground = -1e30f;
+                for (const b3asset::DrawRange& d : m.draws) {
+                    if (d.transform >= 0 || d.part.rfind("unit ", 0) != 0) continue;
+                    for (std::uint32_t t = d.first_index; t + 2 < d.first_index + d.index_count; t += 3) {
+                        const float* a = m.vertices[m.indices[t]].pos;
+                        const float* b = m.vertices[m.indices[t + 1]].pos;
+                        const float* c = m.vertices[m.indices[t + 2]].pos;
+                        const float den = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+                        if (std::fabs(den) < 1e-9f) continue;
+                        const float u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / den;
+                        const float v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / den;
+                        if (u < 0 || v < 0 || u + v > 1) continue;
+                        const float y = u * a[1] + v * b[1] + (1 - u - v) * c[1];
+                        if (y > pos[1] - 3.0f && y < pos[1] + 2.0f && y > ground) ground = y;
+                    }
+                }
+                return ground;
+            };
+            const float centre_y = road(S.r[3][0], S.r[3][2]);
+            constexpr float kHalfTrack = 0.8f, kHalfBase = 1.3f;   // (a car's wheels, about)
+            constexpr float kMaxTwist = 0.15f, kMinCos = 0.9f;     // (more: a wheel on a kerb; 25 degrees)
+            float w[4][3];
+            bool on = true;
+            for (int i = 0; i < 4; ++i) {
+                const float px = i & 1 ? kHalfTrack : -kHalfTrack, pz = i & 2 ? kHalfBase : -kHalfBase;
+                for (int k = 0; k < 3; ++k) w[i][k] = S.r[3][k] + px * S.r[0][k] + pz * S.r[2][k];
+                w[i][1] = road(w[i][0], w[i][2]);
+                on = on && w[i][1] > -1e29f;
+            }
+            if (on) {
+                const float twist = (w[0][1] + w[3][1]) - (w[1][1] + w[2][1]);
+                // the wheels' plane: up = (rear right to front left) x (rear left to front right), forward the spot's in it
+                float e[3], f[3], up[3], fwd[3], mean = 0;
+                for (int k = 0; k < 3; ++k) { e[k] = w[2][k] - w[1][k]; f[k] = w[3][k] - w[0][k]; }
+                up[0] = e[1] * f[2] - e[2] * f[1]; up[1] = e[2] * f[0] - e[0] * f[2]; up[2] = e[0] * f[1] - e[1] * f[0];
+                const float n = std::sqrt(dot(up, up)) * (up[1] < 0 ? -1.0f : 1.0f);
+                for (float& v : up) v /= n;
+                for (const auto& q : w) mean += 0.25f * q[1];
+                const float lean = dot(up, S.r[1]);
+                if (std::fabs(twist) < kMaxTwist && lean > kMinCos) {
+                    const float along = dot(S.r[2], up);
+                    for (int k = 0; k < 3; ++k) fwd[k] = S.r[2][k] - along * up[k];
+                    const float l = std::sqrt(dot(fwd, fwd));
+                    for (float& v : fwd) v /= l;
+                    out.lean = std::acos(std::min(1.0f, lean)) * 57.29578f;
+                    for (int k = 0; k < 3; ++k) { S.r[1][k] = up[k]; S.r[2][k] = fwd[k]; }
+                    S.r[0][0] = up[1] * fwd[2] - up[2] * fwd[1];   // X = Y x Z
+                    S.r[0][1] = up[2] * fwd[0] - up[0] * fwd[2];
+                    S.r[0][2] = up[0] * fwd[1] - up[1] * fwd[0];
+                    out.ground = mean - S.r[3][1];
+                    S.r[3][1] = mean;
+                    out.crown = std::clamp(centre_y - mean, 0.0f, 0.05f);   // (the road's middle over the wheels' plane: the shadow clears it)
+                } else {
+                    on = false;
+                }
+            }
+            if (!on && centre_y > -1e29f) {
+                out.ground = centre_y - S.r[3][1];
+                S.r[3][1] = centre_y;
+            }
+        }
+        // trackpolish: the car's light as the race gives it there -- CB3StreamedTrack::GetIrradiance (0x301340; called by
+        // ComputeVehicleRenderData 0x3012D0 with the car's unit and position, 20 m down): a line straight down through the
+        // unit's collision polygons (its LOD block's CGtCollisionKDTree, +0x90), the nearest hit's triangle, its three vertex
+        // irradiance maps (the polygon's u16 indices at +6 into the block's CGtIrradianceMapCompressed array, +0x94: 9 s8 each)
+        // blended by the hit's barycentric u, v. Every polygon is tried (the tree's nodes only speed it up)
+        {   // orbitguard: the units' triangles within kOrbitGuardReach of the car (its camera circles it: SELECT CAR's own
+            // turn and GARAGE CAMERA's; kept on the car's side of them, frontend_frame)
+            const float cx = S.r[3][0], cz = S.r[3][2];
+            const auto& m = out.model;
+            for (const b3asset::DrawRange& d : m.draws) {
+                if (d.transform >= 0 || d.part.rfind("unit ", 0) != 0) continue;
+                for (std::uint32_t t = d.first_index; t + 2 < d.first_index + d.index_count && t + 2 < m.indices.size(); t += 3) {
+                    const float* v[3] = {m.vertices[m.indices[t]].pos, m.vertices[m.indices[t + 1]].pos, m.vertices[m.indices[t + 2]].pos};
+                    bool near = false;
+                    for (const float* q : v) near = near || (q[0] - cx) * (q[0] - cx) + (q[2] - cz) * (q[2] - cz) < kOrbitGuardReach * kOrbitGuardReach;
+                    if (!near) continue;
+                    for (const float* q : v) out.occl.insert(out.occl.end(), q, q + 3);
+                }
+            }
+        }
+        if (const int got = track_irradiance(st, sm, cur, S.r[3][0], S.r[3][1] + 1.0f, S.r[3][2], 20.0f, out.sh); got > 0) out.game_light = true;
+        out.placed = true;
+        std::snprintf(line, sizeof line, "track showroom %s: the car at stage %016llx's start spot (%.1f, %.1f, %.1f; %s; on the road %+.3f m, turned %.1f degrees to it), unit "
+                      "%d (%s) and 4 either side, %zu backdrop / water objects; %zu of %zu draws; the car's light %s; %zu triangles round it",
+                      dir.c_str(), static_cast<unsigned long long>(g->id), double(pos[0]), double(pos[1]), double(pos[2]),
+                      frame ? "its stored axes" : "the units' way", double(out.ground), double(out.lean), cur, by_quad ? "its quad" : "the nearest quad", listed.size(),
+                      out.keep.size(), out.model.draws.size(), out.game_light ? "the route's own (GetIrradiance)" : "from the sky (no collision polygon under it)",
+                      out.occl.size() / 9);
+        out.log = line;
+    }();
+    out.ms = double(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()) / 1000.0;
+    return out;
+}
+
+View::Showroom* View::track_showroom(b3gfx::Device& dev, const std::string& route, std::uint64_t stage, const Showroom& garage, float now,
+                                     float& dark) {   // trackroom
+    dark = 0;
+    if (route.empty()) { track_ready.reset(); return nullptr; }
+    if (track_room_for == route && track_room_stage == stage && track_room.size == garage.size && track_room.units == garage.units) {
+        track_room_jobs(dev);   // trackpolish: the HD textures when their job is done
+        return track_room.route.empty() ? nullptr : &track_room;
+    }
+    // the CPU half on a worker; the garage stays until it is done (one job at a time: another route waits for it)
+    if (!track_job.valid() && !track_ready) {
+        if (track_job_route == route && track_job_stage == stage && track_job_done) {
+            // (done before and failed: stays the garage until the route changes)
+        } else {
+            track_job_route = route;
+            track_job_stage = stage;
+            track_job_done = false;
+            const bool pack = b3asset::hd_textures() != nullptr;
+            track_job = b3port::async_or_deferred([route, stage, g = game, pack] { return prepare_track_room(route, stage, g, !pack); });   // (tidy160)
+            if (pack && !track_hd_job.valid())
+                track_hd_job = b3port::async_or_deferred([route, stage, g = game] { return prepare_track_room(route, stage, g, true); });
+        }
+        return nullptr;
+    }
+    if (!track_ready) {
+        // (the HD job's result first when it is done: a second visit's, from the pack's cache, can beat the plain one)
+        const bool hd_done = track_hd_job.valid() && track_hd_job.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
+        if (!hd_done && !b3port::future_done(track_job)) return nullptr;   // (tidy160: a deferred one runs here)
+        TrackRoomPrep p = hd_done ? track_hd_job.get() : track_job.get();
+        track_job_done = true;
+        if (p.route != route || p.stage != stage) return nullptr;   // (a job for a route left since: the next frame starts this one's)
+        if (!p.log.empty()) std::fprintf(stderr, "%s\n", p.log.c_str());
+        if (!p.ok) return nullptr;
+        track_ready = std::move(p);
+        track_dark_from = now;
+    }
+    // the garage fades to black first (kTrackRoomFadeOut of the game's time), so the GPU half's long frame is a black one
+    constexpr float kTrackRoomFadeOut = 0.25f;
+    if (now < track_dark_from) track_dark_from = now;
+    dark = std::clamp((now - track_dark_from) / kTrackRoomFadeOut, 0.0f, 1.0f);
+    if (dark < 1.0f) return nullptr;
+    dark = 0;
+    TrackRoomPrep p = std::move(*track_ready);
+    track_ready.reset();
+    if (p.route != route || p.stage != stage) return nullptr;
+    // the GPU half (this thread): the sky, the car's environment and sun from the route's ENVIRO.DAT; (b) its units
+    const auto t0 = std::chrono::steady_clock::now();
+    if (track_room.tried) {   // readfix (N22): the last track's room given back -- its own sky, scene, sun and environment
+        // ids, never one the garage, the car globals or a loaded car names (freed once the GPU is done with them)
+        GpuIds mine;
+        for (const b3view::Scene* sc : {&track_room.hi, &track_room.sky}) {
+            mine.add_items(sc->items);
+            mine.add_items({sc->cloud_free});   // (the sky's free-camera cloud layer: an item of its own, beside `items`)
+            mine.add_textures(sc->textures);
+        }
+        for (const b3gfx::TextureId t : track_room.globals.slot) mine.add_texture(t);
+        mine.add_texture(track_room.globals.env_sky);
+        mine.add_texture(track_room.sun.texture);
+        mine.add_texture(track_room.env);   // (the car's environment map baked in the room: bake_room_env)
+        std::vector<GpuIds> other_ids(1);
+        for (const b3view::Scene* sc : std::initializer_list<const b3view::Scene*>{&garage.hi, &garage.sky, &room.hi, &room.sky}) {
+            other_ids[0].add_items(sc->items);
+            other_ids[0].add_items({sc->cloud_free});
+            other_ids[0].add_textures(sc->textures);
+        }
+        other_ids[0].add_texture(garage.env);
+        other_ids[0].add_texture(room.env);
+        for (const b3view::CarGlobals* g : std::initializer_list<const b3view::CarGlobals*>{&car_globals, &garage.globals, &room.globals}) {
+            for (const b3gfx::TextureId t : g->slot) other_ids[0].add_texture(t);
+            other_ids[0].add_texture(g->env_sky);
+        }
+        other_ids[0].add_texture(garage.sun.texture);
+        other_ids[0].add_texture(room.sun.texture);
+        for (const auto& [key, cm] : car_models)
+            if (cm) {
+                other_ids.emplace_back();
+                other_ids.back().add_items(cm->scene.items);
+                other_ids.back().add_textures(cm->scene.textures);
+            }
+        std::vector<const GpuIds*> others;
+        for (const GpuIds& o : other_ids) others.push_back(&o);
+        std::size_t shared = 0;
+        const GpuIds rel = releasable_ids(mine, others, &shared);
+        for (const b3gfx::BufferId id : rel.buffers) dev.release_buffer(id);
+        for (const b3gfx::TextureId id : rel.textures) dev.release_texture(id);
+        std::fprintf(stderr, "track showroom %s: the last room given back (%zu buffers, %zu textures; %zu shared, kept); %s\n", track_room.route.c_str(),
+                     rel.buffers.size(), rel.textures.size(), shared, dev.resource_stats().c_str());
+    }
+    track_room = Showroom{};
+    track_room_dir = p.dir;    // seamless (LiveScene's prefetch of the race's route)
+    track_room_for = route;
+    track_room_stage = stage;
+    track_room.size = garage.size;
+    track_room.units = garage.units;
+    track_room.tried = true;
+    track_room.sky.prelit = true;
+    track_room.sky.enviro = std::move(p.enviro);
+    track_room.sky.has_enviro = true;
+    auto lap = [t = std::chrono::steady_clock::now()]() mutable {
+        const auto n = std::chrono::steady_clock::now();
+        const double ms = double(std::chrono::duration_cast<std::chrono::microseconds>(n - t).count()) / 1000.0;
+        t = n;
+        return ms;
+    };
+    double part[4] = {};
+    if (!b3view::add_enviro(dev, track_room.sky)) {
+        std::fprintf(stderr, "track showroom %s: its sky did not build (the garage stays)\n", p.dir.c_str());
+        return nullptr;
+    }
+    part[0] = lap();
+    track_room.globals = garage.globals;   // (the garage's car textures, slots 1-4; the environment's colours the route's)
+    b3view::set_car_environment(dev, track_room.sky.enviro, track_room.globals);
+    if (std::string sw; !track_room.sun.load(dev, track_room.sky.enviro, p.dir, game, &sw) || !sw.empty())
+        std::fprintf(stderr, "track showroom %s: %s\n", p.dir.c_str(), sw.empty() ? "no sun corona" : sw.c_str());
+    std::memcpy(track_room.sh, p.sh, sizeof track_room.sh);
+    part[1] = lap();
+    std::string why;
+    if (p.placed && b3view::build_scene(dev, std::move(p.model), true, track_room.hi, &why)) {
+        for (int k : p.keep) track_room.range[0].push_back(k + int(track_room.hi.item_base));
+        track_room.spot = p.spot;
+        track_room.crown = p.crown;
+        track_room.occl = std::move(p.occl);   // orbitguard
+        track_room.placed = true;
+    } else {
+        if (p.placed) std::fprintf(stderr, "track showroom %s: %s (its sky only)\n", p.dir.c_str(), why.c_str());
+        track_room.hi = garage.hi;   // (a): the garage's floor and what lies past its room (shared)
+        track_room.range[1] = garage.range[1];
+        track_room.range[2] = garage.range[2];
+    }
+    part[2] = lap();
+    track_room.route = p.dir;
+    track_room.fade_from = -1.0f;   // (set by the first frame that shows it)
+    track_room_hd = p.hd;
+    track_hd_model.reset();   // hdswap: an earlier room's swap under way
+    track_hd_tex.clear();
+    std::fprintf(stderr, "track showroom: this thread's half: sky %.1f ms, the car's environment and sun %.1f ms, the route's scene %.1f ms (%zu textures)\n",
+                 part[0], part[1], part[2], track_room.hi.model.textures.size());
+    const double gpu_ms = double(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()) / 1000.0;
+    std::fprintf(stderr, "track showroom %s: %s (worker %.0f ms, this thread %.0f ms); the car's light %s: SH", p.dir.c_str(),
+                 track_room.placed ? "the car on the route" : "the car page under its sky", p.ms, gpu_ms,
+                 p.game_light ? "the route's own" : "from the sky");
+    for (float v : track_room.sh) std::fprintf(stderr, " %.3f", double(v));
+    std::fprintf(stderr, "; %s\n", dev.resource_stats().c_str());   // (readfix N22: the GPU's count, room to room)
+    return &track_room;
+}
+
+// tidy160: a job that is only being dropped -- finished: taken and dropped (true); deferred (a refused launch): dropped
+// without running it; still running: left alone
+namespace {
+template <class T>
+bool drop_finished(std::future<T>& j) {
+    if (!j.valid()) return false;
+    const std::future_status st = j.wait_for(std::chrono::seconds(0));
+    if (st == std::future_status::deferred) { j = {}; return false; }
+    if (st != std::future_status::ready) return false;
+    (void)j.get();
+    return true;
+}
+}  // namespace
+
+void View::drop_room_jobs() {
+    bool dropped = false;
+    if (drop_finished(track_job)) dropped = true;
+    if (drop_finished(track_hd_job)) dropped = true;
+#if defined(__GLIBC__)
+    if (dropped) malloc_trim(0);   // (made in the worker's arena: glibc keeps it otherwise)
+#endif
+    (void)dropped;
+}
+
+// trackpolish: the room's other job once it is done -- the HD one's model swapped in for the plain one's (the same units and
+// draws, the pack's textures), or the plain one's dropped when the HD one came first. A job still running is left alone
+// (std::async's future would wait for it here)
+void View::track_room_jobs(b3gfx::Device& dev) {
+    (void)drop_finished(track_job);   // (tidy160: a deferred one is not run just to be dropped)
+    if (!track_hd_model && track_hd_job.valid() && b3port::future_done(track_hd_job)) {
+        TrackRoomPrep p = track_hd_job.get();
+        // (the same draws and textures as the plain model's: only the pixels differ; else not taken)
+        const b3asset::Model& was = track_room.hi.model;
+        bool same = p.ok && p.placed && track_room.placed && p.route == track_room_for && p.stage == track_room_stage && !track_room_hd &&
+                    p.model.draws.size() == was.draws.size() && p.model.textures.size() == was.textures.size() &&
+                    track_room.hi.items.size() == was.draws.size();
+        for (std::size_t i = 0; same && i < was.textures.size(); ++i) same = p.model.textures[i].name == was.textures[i].name;
+        for (std::size_t i = 0; same && i < was.draws.size(); ++i) same = p.model.draws[i].texture == was.draws[i].texture;
+        if (!same) {
+            if (!track_room_hd && p.ok) std::fprintf(stderr, "track showroom %s: the HD textures not taken (its model differs)\n", p.dir.c_str());
+            return;
+        }
+        track_hd_model = std::move(p.model);
+        track_hd_tex.clear();
+        track_hd_dir = p.dir;
+        track_hd_job_ms = p.ms;
+        track_hd_upload_ms = 0;
+        track_hd_frames = 0;
+    }
+    if (!track_hd_model) return;
+    // hdswap: the textures a few a frame, within kHdSwapBudgetMs (at least one a frame)
+    constexpr double kHdSwapBudgetMs = 4.0;
+    const auto t0 = std::chrono::steady_clock::now();
+    auto& tx = track_hd_model->textures;
+    while (track_hd_tex.size() < tx.size()) {
+        auto& t = tx[track_hd_tex.size()];
+        track_hd_tex.push_back(b3view::upload_texture(dev, t.levels, t.original));
+        std::vector<b3asset::Image>().swap(t.levels);   // (on the GPU now)
+        if (double(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()) / 1000.0 >= kHdSwapBudgetMs) break;
+    }
+    track_hd_upload_ms += double(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()) / 1000.0;
+    ++track_hd_frames;
+    if (track_hd_tex.size() < tx.size()) return;
+    // all up: the room's items take them (the plain textures leak until clear(), as a route's own)
+    for (std::size_t i = 0; i < track_room.hi.items.size(); ++i) {
+        const int k = track_hd_model->draws[i].texture;
+        if (k >= 0 && std::size_t(k) < track_hd_tex.size()) track_room.hi.items[i].texture = track_hd_tex[std::size_t(k)];
+    }
+    track_room.hi.textures = track_hd_tex;
+    track_room.env_centre[0] = 1e30f;   // (the env map baked again with them)
+    track_room_hd = true;
+    std::fprintf(stderr, "track showroom %s: its HD textures in (their worker %.0f ms; %zu textures uploaded over %d frames, %.0f ms in all)\n",
+                 track_hd_dir.c_str(), track_hd_job_ms, track_hd_tex.size(), track_hd_frames, track_hd_upload_ms);
+    track_hd_model.reset();
+    track_hd_tex.clear();
 }
 
 void View::bake_room_env(b3gfx::Device& dev, Showroom& sr, const float centre[3]) {
@@ -5712,10 +7380,125 @@ void car_viewer_background(int index, float clear[4]) {
     clear[3] = 1.0f;
 }
 
+// seamless (view.h): a camera `e` of the way from `a` to `c`
+Camera View::camera_mix(const Camera& a, Camera c, float e) {
+    const float k = 1.0f - e;
+    auto norm = [](float* v) { const float l = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); if (l > 1e-6f) for (int i = 0; i < 3; ++i) v[i] /= l; };
+    float r0[3], r1[3], r2[3];
+    for (int i = 0; i < 3; ++i) {
+        r0[i] = a.m.r[0][i] * k + c.m.r[0][i] * e;
+        r1[i] = a.m.r[1][i] * k + c.m.r[1][i] * e;
+        r2[i] = a.m.r[2][i] * k + c.m.r[2][i] * e;
+        c.m.r[3][i] = a.m.r[3][i] * k + c.m.r[3][i] * e;
+        c.lod_pos[i] = a.lod_pos[i] * k + c.lod_pos[i] * e;
+    }
+    norm(r2);
+    const float d = r0[0] * r2[0] + r0[1] * r2[1] + r0[2] * r2[2];
+    for (int i = 0; i < 3; ++i) r0[i] -= d * r2[i];
+    norm(r0);
+    float u2[3] = {r2[1] * r0[2] - r2[2] * r0[1], r2[2] * r0[0] - r2[0] * r0[2], r2[0] * r0[1] - r2[1] * r0[0]};
+    if (u2[0] * r1[0] + u2[1] * r1[1] + u2[2] * r1[2] < 0.0f) for (float& v : u2) v = -v;
+    for (int i = 0; i < 3; ++i) { c.m.r[0][i] = r0[i]; c.m.r[1][i] = u2[i]; c.m.r[2][i] = r2[i]; }
+    if (a.half_w > 0 && a.half_h > 0) {
+        c.half_w = a.half_w * k + c.half_w * e;
+        c.half_h = a.half_h * k + c.half_h * e;
+    }
+    return c;
+}
+
+// seamless (view.h): the ground round the start, collected on a worker
+void View::start_seam_ground() {
+    if (!seam_car_known_ || !world_rays_start) return;   // (the world grid's own triangles)
+    seam_ground_job.start([all = world_rays_start, x = seam_car_main_.r[3][0], z = seam_car_main_.r[3][2]] {
+        std::vector<TrackRays::Tri> out;
+        for (const TrackRays::Tri& t : all()) {
+            const float* v = t.v;
+            if (std::min({v[0], v[3], v[6]}) < x + kSeamGround && std::max({v[0], v[3], v[6]}) > x - kSeamGround &&
+                std::min({v[2], v[5], v[8]}) < z + kSeamGround && std::max({v[2], v[5], v[8]}) > z - kSeamGround && !TrackRays::keep(v)) out.push_back(t);
+        }
+        return out;
+    });
+}
+
 void View::frontend_frame(b3gfx::Device& dev, const Frame& f, const std::vector<ModelHead>& heads,
                           const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures, float aspect, int out_w, int out_h,
                           b3gfx::FrameParams& fp, std::vector<b3gfx::DrawItem>& out) {
     orbit_away[0] = orbit_away[1] = 0.0f;   // orbitcam1 (no race view)
+    marker_takedown[0] = marker_takedown[1] = 0.0f;   // takedowncam
+    // seamless (view.h): the loading screen after the track room's car page: that page again, its camera moving
+    if (!seam_drawing_) {
+        const double now = seam_clock >= 0 ? seam_clock : (double(f.tick) + double(f.alpha)) / 29.97;
+        // (only with the room still there: a route load since, or none ready by Select, gives the loading screen as before)
+        const bool room_there = track_room_for == seam_frame_.fe_track && !track_room.route.empty() && track_room.placed;
+        seam_hold_ = false;
+        if (f.fe_loading && seam_armed_ && f.fe_car == 0 && seam_on_ && !room_there) {
+            seam_hold_ = true;   // (the race's route built since: the kept picture stands until the race, Device::set_fade 1)
+            frontend_params(fp);  // (its brightness: the picture is kept in the GS frame's units)
+            return;
+        }
+        if (f.fe_loading && seam_armed_ && f.fe_car == 0 && room_there) {
+            if (!seam_on_) {
+                seam_on_ = true;
+                seam_t0_ = now;
+                seam_last_ = now;
+                seam_wall0_ = seam_clock;
+                seam_t_ = 0;
+                seam_cam0_ = seam_cam_last_;
+                std::fprintf(stderr, "seamless: SELECT CAR's track room kept through the loading screen, the car's view held for the race\n");
+            }
+            // (in a window a long frame never makes the camera jump; offscreen shots, sparse, on the game's time)
+            seam_t_ += seam_clock >= 0 ? std::clamp(now - seam_last_, 0.0, 1.0 / 30.0) : std::max(0.0, now - seam_last_);
+            seam_last_ = now;
+            Frame g = seam_frame_;
+            g.hud.reset();   // (no 2D: SELECT CAR's page and the loading screen's both left out)
+            seam_drawing_ = true;
+            frontend_frame(dev, g, heads, textures, aspect, out_w, out_h, fp, out);
+            seam_drawing_ = false;
+            return;
+        }
+        if (!f.fe_loading) seam_on_ = false;
+        if (f.fe_car == 0 && !f.fe_loading) seam_armed_ = false;   // (left the car page: Back)
+    }
+    // selcar: the showroom made ahead of SELECT CAR -- its CPU half on a worker from the first front-end frame that shows the
+    // front end's static track (a few units: a race's route has 36 and more), its GPU half on the first front-end frame
+    // without a car once that is done (a menu page's frame, not the car page's)
+    // selcar: the showroom made ahead of SELECT CAR -- its CPU half on a worker from the first front-end frame, its GPU half
+    // on the first front-end frame without a car once that is done (a menu page's frame, not the car page's). The front end
+    // keeps US/C5_V1 as its static track (every capture so far); a menu frame's tick has no fingerprint (the capture reads
+    // the track's header with the car's frames), so the prefetch takes C5_V1's from the disc (its STATIC.DAT's size and
+    // unit count). The car page still checks it against its tick's: another garage (a mod) is made there as before.
+    if (show_room && f.fe_viewer < 0 && !room.tried) {
+        if (!room_job.valid() && !room_job_tried) {
+            room_job_tried = true;
+            std::uint32_t size = 0;
+            int units = 0;
+            if (f.route_size && f.route_units > 0 && f.route_units <= 8) {
+                size = f.route_size;
+                units = f.route_units;
+            } else {
+                for (const auto& area : b3asset::disc::list_dir(fs::path(game) / "TRACKS"))
+                    if (area.dir && area.path.filename().string() == "US")
+                        for (const auto& r : b3asset::disc::list_dir(area.path))
+                            if (r.dir && r.path.filename().string() == "C5_V1") {
+                                std::vector<std::uint8_t> st;
+                                if (b3asset::read_file((r.path / "STATIC.DAT").string(), st) && st.size() >= 0x60) {
+                                    std::int16_t n = 0;
+                                    std::memcpy(&n, st.data() + 0x54, 2);
+                                    size = std::uint32_t(st.size());
+                                    units = n;
+                                }
+                            }
+            }
+            if (size && units > 0) {
+                room_job_size = size;
+                room_job_units = units;
+                room_job = b3port::async_or_deferred([g = game, size, units] { return prepare_showroom(g, size, units); });   // (tidy160)
+            }
+        } else if (room_job.valid() && f.fe_car == 0 && b3port::future_done(room_job)) {
+            showroom(dev, room_job_size, room_job_units);
+            std::fprintf(stderr, "showroom: made ahead of SELECT CAR (a menu frame)\n");
+        }
+    }
     frontend_params(fp);
     hud_mirror = false;   // gameopts: the front end is never mirrored
     frame_now = f.fx.now;   // traffic-popin (vehicle_draws' traffic_fade)
@@ -5726,6 +7509,13 @@ void View::frontend_frame(b3gfx::Device& dev, const Frame& f, const std::vector<
         // reading of it]: the race car path, the game camera (Hor+ at the output's aspect)
         // gamemods1: the CAR VIEWER's car alone, on the viewer's background (no showroom: the garage's leftovers are not its)
         Showroom* sr = show_room && f.fe_viewer < 0 ? showroom(dev, f.route_size, f.route_units) : nullptr;
+        float track_dark = 0;   // trackroom: the garage fading out before the track shows
+        if (sr && !f.fe_track.empty())   // trackroom: the chosen track's sky and light, not the garage's room
+            if (Showroom* t = track_showroom(dev, f.fe_track, f.fe_track_stage, *sr, f.fx.now, track_dark)) sr = t;
+        if (sr && f.fe_track.empty()) {   // (the garage: no route's room)
+            track_ready.reset();
+            if (track_job.valid() || track_hd_job.valid()) drop_room_jobs();   // roommem
+        }
         if (!sr && !frontend_globals) {
             std::string w;
             if (!b3view::load_car_globals(dev, game, car_globals, &w)) std::fprintf(stderr, "cars: %s (slots 1-4 untextured)\n", w.c_str());
@@ -5757,6 +7547,73 @@ void View::frontend_frame(b3gfx::Device& dev, const Frame& f, const std::vector<
             // clouds; RenderAllBackdrops range 0; the car's floor reflection, the car; range 1, the full-screen specular,
             // range 2; RenderFrontEndShadow; the sun corona. b3gfx draws its phases (sky, opaque + cars, specular, blended,
             // effects) in list order within each, so range 1's blended draws land after the specular [G: unseen].
+            // trackroom (b): the car, its camera and its shadow at the route's start spot (the route stays where it is, so
+            // its sky, sun and lighting agree with it); its light from the route's sky
+            const bool placed = sr->placed;
+            Camera cam = f.cam;
+            std::vector<Vehicle> placed_cars;
+            if (placed) {
+                const Mat34& S = sr->spot;
+                cam.m = mul(f.cam.m, S);
+                {
+                    Mat34 lp;
+                    for (int k = 0; k < 3; ++k) lp.r[3][k] = f.cam.lod_pos[k];
+                    lp = mul(lp, S);
+                    for (int k = 0; k < 3; ++k) cam.lod_pos[k] = lp.r[3][k];
+                }
+                placed_cars = f.vehicles;
+                for (Vehicle& v : placed_cars) {
+                    v.main = mul(v.main, S);
+                    v.body = mul(v.body, S);
+                    for (int k = 0; k < 6; ++k) v.wheel[k] = mul(v.wheel[k], S);
+                    for (int k = 0; k < 7; ++k) v.bit[k] = mul(v.bit[k], S);
+                    if (v.pay_released) for (int k = 0; k < Vehicle::kMaxPayload; ++k) v.pay[k] = mul(v.pay[k], S);
+                    Mat34 cp;
+                    for (int k = 0; k < 3; ++k) cp.r[3][k] = v.cull_pos[k];
+                    cp = mul(cp, S);
+                    for (int k = 0; k < 3; ++k) v.cull_pos[k] = cp.r[3][k];
+                    std::memcpy(v.sh, sr->sh, sizeof v.sh);
+                    v.sh_count = 9;
+                }
+                for (const auto& v : placed_cars) if (v.id == f.fe_car) car = &v;
+                // orbitguard: the camera kept on the car's side of the route (SELECT CAR's own turn round the car and GARAGE
+                // CAMERA's can swing it into a wall or a bank beside the road): the segment from the point over the car it
+                // turns about to the eye tested against the route's triangles near it; a hit pulls the eye in, a gap short
+                if (!sr->occl.empty()) {
+                    const float* c = car ? car->main.r[3] : S.r[3];
+                    const float piv[3] = {c[0] + 0.8f * S.r[1][0], c[1] + 0.8f * S.r[1][1], c[2] + 0.8f * S.r[1][2]};
+                    float* eye = cam.m.r[3];
+                    // (a test aid: $B3_ORBIT_GUARD_TEST=<scale>: the eye that much farther out first, so the route comes
+                    // between it and the car)
+                    static const float test = [] { const char* e = std::getenv("B3_ORBIT_GUARD_TEST"); return e ? float(std::atof(e)) : 0.0f; }();
+                    if (test > 1.0f) for (int a = 0; a < 3; ++a) eye[a] = piv[a] + (eye[a] - piv[a]) * test;
+                    const float d[3] = {eye[0] - piv[0], eye[1] - piv[1], eye[2] - piv[2]};
+                    const float len = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                    const float t = len > 1e-3f ? occl_hit(sr->occl, piv, eye) : 1.0f;
+                    if (t < 1.0f) {
+                        const float k = std::clamp(t - kOrbitGuardGap / len, std::min(1.0f, kOrbitGuardMin / len), 1.0f);
+                        for (int a = 0; a < 3; ++a) eye[a] = piv[a] + d[a] * k;
+                        if (sr->pulls++ == 0 || std::getenv("B3_ORBIT_GUARD_LOG"))
+                            std::fprintf(stderr, "track showroom: the camera pulled in from %.1f m to %.1f m (the route between it and the car)\n",
+                                         double(len), double(len * k));
+                    }
+                }
+            }
+            if (placed && sr == &track_room) {   // seamless: the camera the page was drawn with; on the loading screen, ours
+                if (seam_drawing_ && car) {
+                    cam = seam_cam0_;   // (still: the race's opening seconds have the move, seamstart.h)
+                    seam_cam_end_ = cam;
+                    seam_car_main_ = car->main;
+                    seam_car_known_ = true;
+                } else if (!seam_drawing_) {
+                    seam_frame_ = f;
+                    seam_cam_last_ = cam;
+                    seam_car_ = f.fe_car;
+                    // (armed once the room is fully in: not while the garage fades out or the room fades in)
+                    seam_armed_ = track_room.fade_from >= 0 && f.fx.now - track_room.fade_from >= 0.5f;
+                }
+            }
+            const std::vector<Vehicle>& cars_shown = placed ? placed_cars : f.vehicles;
             b3view::CarGlobals globals = sr->globals;
             if (room_env && car && car->model >= 0 && std::size_t(car->model) < heads.size()) {
                 // the env map around the car: BuildCustomCameraData(idx)'s centre, the car's box middle (+0xE80 / +0xE90)
@@ -5773,26 +7630,112 @@ void View::frontend_frame(b3gfx::Device& dev, const Frame& f, const std::vector<
                     globals.sun_colour[3] = 0;   // the sun blob is in the baked map where the room lets it show (nowhere here)
                 }
             }
-            b3view::frame_params(sr->sky, f.cam.m.r[3], f.cam.m.r[2], true, true, fp);
-            game_view_proj(f.cam, aspect, fp.view_proj);
+            b3view::frame_params(sr->sky, cam.m.r[3], cam.m.r[2], true, true, fp);
+            // trackpolish: a night race's track showroom in the race's night look (its grade: the world, the sky; the route's
+            // street lamps and windows are the race's own data and stay out)
+            const bool room_night = sr == &track_room && night_on(f), room_rain = sr == &track_room && rain_on(f);
+            if (room_night) b3night::night_grade(night, fp);
+            game_view_proj(cam, aspect, fp.view_proj);
             std::memcpy(fp.sun_colour, globals.sun_colour, sizeof fp.sun_colour);
-            out.insert(out.end(), sr->sky.items.begin(), sr->sky.items.end());
+            // roomnight: a race in the rain: the showroom in the race's rain (its grade, sky, fog and wet road; the falling rain
+            // below), from the camera and the car as placed on the route
+            Frame wet;
+            if (room_rain) {
+                wet.tick = f.tick;
+                wet.alpha = f.alpha;
+                wet.fx.now = f.fx.now;
+                wet.race_time = f.race_time;
+                wet.cam = cam;
+                wet.vehicles = cars_shown;
+                if (room_roof_for != track_room.route) {
+                    room_roof.clear();
+                    room_roof_for = track_room.route;
+                }
+                room_occl_ = &sr->occl;
+                rain_frame(wet, aspect, fp);
+                fp.drops = b3gfx::FrameParams::Drops{};   // (no drops on the lens: a page to look at the car on)
+            }
+            if (room_night) {
+                // the car a studio light of its own (the race's street lamps and headlights are not here): the night's
+                // key light on the cars (car[2] x moon_light x N.L) from beside the camera and above the car, a soft white;
+                // the route keeps the night's grade (its moonlit faces off: the key is the car's alone)
+                b3gfx::FrameParams::Night& n = fp.night;
+                const float* at = car ? car->main.r[3] : sr->spot.r[3];
+                float L[3] = {cam.m.r[3][0] - at[0], 0.0f, cam.m.r[3][2] - at[2]};
+                const float h = std::sqrt(L[0] * L[0] + L[2] * L[2]);
+                if (h > 1e-3f) { L[0] /= h; L[2] /= h; }
+                L[1] = kShowroomKeyRise;
+                const float l = std::sqrt(L[0] * L[0] + L[1] * L[1] + L[2] * L[2]);
+                for (float& c : L) c /= l;
+                std::memcpy(n.moon_dir, L, sizeof L);
+                std::memcpy(fp.to_sun, L, sizeof L);
+                std::memcpy(n.moon_light, kShowroomKeyLight, sizeof n.moon_light);
+                n.car[0] *= kShowroomCarSh;
+                n.car[2] = kShowroomKeyGain;
+                n.facing = 0;
+            }
+            for (const b3gfx::DrawItem& it : sr->sky.items) {
+                out.push_back(it);
+                if (room_rain) rain_sky_tint(f, out.back());
+            }
             for (int k : sr->range[0]) out.push_back(sr->hi.items[std::size_t(k)]);
             paint_frontend = true;   // carpaint: the showroom's car (and its floor reflection) is player 1's
-            if (room_reflection && car) {
+            if (room_reflection && car && !placed) {   // (trackroom (b): no garage floor to mirror it)
                 const std::vector<Vehicle> mirrored{floor_reflection(*car)};
-                vehicle_draws(dev, f.cam, mirrored, mirrored, heads, false, fp.eye, globals, out);
+                vehicle_draws(dev, cam, mirrored, mirrored, heads, false, fp.eye, globals, out);
             }
-            vehicle_draws(dev, f.cam, f.vehicles, f.vehicles, heads, false, fp.eye, globals, out);
+            vehicle_draws(dev, cam, cars_shown, cars_shown, heads, false, fp.eye, globals, out);
             paint_frontend = false;
             for (int g = 1; g < 3; ++g) for (int k : sr->range[g]) out.push_back(sr->hi.items[std::size_t(k)]);
             if (room_shadow && car && car->model >= 0 && std::size_t(car->model) < heads.size()) {
                 Vehicle::Shadow s;
                 s.ess = car->main;
                 if (const int file = vehicle_file(*car, heads); file >= 0 && file_shadow(cars[std::size_t(file)].full(), s))
-                    sr->fx.draw_frontend_shadow(dev, s, out);
+                {
+                    if (placed) {   // trackroom (b): on the road, under the car (the spot's up; the game's 5 mm lift along it)
+                        const Mat34& S = sr->spot;
+                        const float up[3] = {S.r[1][0], S.r[1][1], S.r[1][2]};
+                        const float lift = 0.005f + sr->crown;   // (clear of the road's middle where it is crowned)
+                        const float at[3] = {S.r[3][0] + lift * up[0], S.r[3][1] + lift * up[1], S.r[3][2] + lift * up[2]};
+                        room.fx.draw_frontend_shadow(dev, s, out, at, up);
+                    } else {
+                        room.fx.draw_frontend_shadow(dev, s, out);
+                    }
+                }
             }
-            if (show_sun && sr->sky.has_enviro) {   // RenderSunCorona (post_frame's sun part, the showroom's sun)
+            if (room_rain && show_effects) {   // roomnight: the falling rain round the car (no spray: it stands)
+                const RainAmount amount = rain_amount(rain_strength_now());
+                RainLook rl = rain_look;
+                rl.count = int(float(rl.count) * amount.streaks);
+                const float still[3] = {0, 0, 0};
+                rain_layer.build(cam, (double(f.tick) + double(f.alpha)) / 29.97, 1.0f, room_night, [this](const float* p) { return rain_sheltered(p); },
+                                 scratch_rain, rl, still);
+                rain_layer.draw(dev, scratch_rain, room.fx.texture(dev, "coronaglow"), out);
+            }
+            room_occl_ = nullptr;
+            float black = track_dark;   // trackroom: the garage fading out (track_dark), or the route's view fading in
+            if (sr == &track_room) {   // (over kTrackRoomFade of the game's time)
+                constexpr float kTrackRoomFade = 0.5f;
+                if (track_room.fade_from < 0 || f.fx.now < track_room.fade_from) track_room.fade_from = f.fx.now;
+                black = 1.0f - std::clamp((f.fx.now - track_room.fade_from) / kTrackRoomFade, 0.0f, 1.0f);
+                if (seam_drawing_) black = 0.0f;   // seamless (the kept page: already faded in)
+            }
+            if (black > 0.0f) {
+                const float t = 1.0f - black;
+                {
+                    auto ui = std::make_shared<HostUi>();
+                    ui->serial = std::uint32_t(t * 1000.0f) + 1u;
+                    ui->paths.push_back(std::string());
+                    HostUiQuad q{};
+                    const float xs[4] = {0, 640, 640, 0}, ys[4] = {0, 0, 448, 448};
+                    for (int c = 0; c < 4; ++c) { q.x[c] = xs[c]; q.y[c] = ys[c]; q.u[c] = q.v[c] = 0; }
+                    q.rgba = std::uint32_t(std::lround((1.0f - t) * 255.0f)) << 24;   // black, (1 - t) opaque
+                    q.cover = 3;
+                    ui->quads.push_back(q);
+                    host_ui_list(dev, ui, aspect, out, out_h, out_w, 2);
+                }
+            }
+            if (show_sun && sr->sky.has_enviro && !room_night && !room_rain) {   // RenderSunCorona (post_frame's sun part, the showroom's sun)
                 const SunCam& c = f.sun;
                 const float sa = c.valid && c.size[0] > 0 ? c.f200 * c.f20C * c.size[1] / c.size[0] : 0.0f;
                 sr->sun.frame(fp, aspect, c.valid ? c.gm0 : 0, sa, f.sun_now);
@@ -5858,7 +7801,7 @@ std::uint32_t chase_target(const Camera& c, const std::vector<Vehicle>& vehicles
         // is further back than its bounding radius gives), else kRearFraction of the radius
         float rear = along - kRearFraction * radius;
         float reach = rear;   // tallcam: a borrowed-camera vehicle (box_reach_id) in front enough by its box (a big vehicle's
-                              // radius said not); every other car as before (Fable's review)
+                              // radius said not); every other car as before (review)
         if (float t = 0.0f; box_entry(v, eye, at, t)) {
             if (box_reach_id != 0 && v.id == box_reach_id) reach = std::max(rear, t);
             rear = std::min(rear, t);
@@ -5889,8 +7832,199 @@ bool View::borrowed_camera(const Vehicle& v, const std::vector<ModelHead>& heads
     return borrowed_cam_[h] = b;
 }
 
+// incar (B3_INCAR=1; incar.h): in the game's bumper view the camera behind the car's windscreen, the car's own axes
+void View::apply_incar(Camera& c, const std::vector<Vehicle>& vehicles, std::uint32_t car_id) const {
+    incar_car_ = 0;
+    mirror_car_ = 0;   // (REAR-VIEW MIRROR All views: the view's car in a chase or the bumper view -- not the look-back, slot 4,
+                       // nor a crash or takedown camera: neither share)
+    if (incar_allowed && c.valid && (c.chase > 0.5f || c.bumper > 0.5f))
+        for (const Vehicle& v : vehicles)
+            if (v.kind == VehicleKind::kRaceCar && (car_id == 0 || v.id == car_id)) {
+                mirror_car_ = v.id;
+                break;
+            }
+    if (!incar_env() || !incar_allowed || !c.valid || !incar_view(c)) return;
+    for (const Vehicle& v : vehicles) {
+        if (v.kind != VehicleKind::kRaceCar || (car_id != 0 && v.id != car_id)) continue;
+        const auto it = incar_geom_.find(incar_key(v.id));
+        IncarGeom g = it != incar_geom_.end() ? it->second : incar_from_box(v.shadow.sup, v.shadow.inf);
+        if (it == incar_geom_.end() && incar_sheet_file >= 0 && std::size_t(incar_sheet_file) < cars.size()) {   // (the sheet's car's box)
+            Vehicle::Shadow box;
+            if (file_shadow(const_cast<View*>(this)->cars[std::size_t(incar_sheet_file)].full(), box)) g = incar_from_box(box.sup, box.inf);
+        }
+        const bool wide = render_aspect > kIncarMaxAspect && c.half_h > 0.0f;
+        if (wide) {   // (ultrawide: 16:9's horizontal field, incar.h)
+            const float k = kIncarMaxAspect / render_aspect;
+            c.half_w *= k;
+            c.half_h *= k;
+        }
+        g.eye[1] = incar_lift(g, c.half_h * kIncarZoom, wide ? kBonnetLiftMinWide : kBonnetLiftMin);   // incar2: the bonnet's edge ~80 % down, whatever its shape
+        if (!incar_screen_checked_) {   // (once: the screen matrix's form against the game's own, for the log)
+            incar_screen_checked_ = true;
+            Camera chk = c;
+            incar_screen(chk);
+            float d = 0;
+            for (int i = 0; i < 4; ++i) for (int j = 0; j < 3; ++j) d = std::max(d, std::fabs(chk.screen[i][j] - c.screen[i][j]));
+            std::fprintf(stderr, "incar: the screen matrix rebuilt from the game's camera differs from the game's by %.5f at most\n", double(d));
+        }
+        incar_camera(c, v.main, g);
+        if (incar_sheet_file >= 0)
+            std::fprintf(stderr, "incar sheet: %s: the eye at (%.2f, %.2f, %.2f) m (%s); the windscreen %.2f..%.2f m up, %.2f..%.2f m forward\n",
+                         cars[std::size_t(incar_sheet_file)].path.c_str(), double(g.eye[0]), double(g.eye[1]), double(g.eye[2]),
+                         g.from_mesh ? "its windscreen" : "its box", double(g.base_y), double(g.top_y), double(g.base_z), double(g.top_z));
+        incar_car_ = v.id;
+        incar_main_ = v.main;
+        if (incar_logged_mesh_ != int(g.from_mesh)) {
+            incar_logged_mesh_ = int(g.from_mesh);
+            std::fprintf(stderr, "incar: the bonnet view of car %08X: the eye at (%.2f, %.2f, %.2f) m (%s); the windscreen %.2f..%.2f m up, "
+                                 "%.2f..%.2f m forward, %.2f m half wide\n", unsigned(v.id), double(g.eye[0]), double(g.eye[1]), double(g.eye[2]),
+                         g.from_mesh ? "its windscreen" : "its box", double(g.base_y), double(g.top_y), double(g.base_z), double(g.top_z), double(g.half_w));
+        }
+        return;
+    }
+}
+
+// incar2: the bonnet camera's rear-view mirror (view.h)
+bool View::mirror_frame(b3gfx::Device& dev, const Frame& f, const std::vector<ModelHead>& heads, bool fog, bool spec, int out_w, int out_h,
+                        std::vector<b3gfx::DrawItem>& overlay, double now_s) {
+    hud_score_dy = 0;   // (the SCORE banner where the game has it unless the mirror is drawn)
+    // the bonnet view's car, else (All views) the chase / bumper view's: the mirror from its roof, looking back
+    const std::uint32_t car = incar_car_ != 0 && incar_mirror_on() ? incar_car_ : incar_car_ == 0 && incar_mirror_all() ? mirror_car_ : 0;
+    // (not in Crash mode: no rivals behind, and its combo band runs across the top)
+    if (car == 0 || f.split || !mirror_allowed || f.crash.crash_mode == 1 || out_w <= 0 || out_h <= 0) return false;
+    const Vehicle* pv = nullptr;
+    for (const Vehicle& v : f.vehicles)
+        if (v.id == car && v.kind == VehicleKind::kRaceCar) pv = &v;
+    if (!pv) return false;
+    static const bool cost_log = [] { const char* e = std::getenv("B3_INCAR_COST"); return e && e[0] == '1'; }();
+    const auto t0 = std::chrono::steady_clock::now();
+    const auto it = incar_geom_.find(incar_key(pv->id));
+    const IncarGeom g = it != incar_geom_.end() ? it->second : incar_from_box(pv->shadow.sup, pv->shadow.inf);
+    b3gfx::Device::ViewPass& vp = mirror_pass_;
+    // a window: at most kMirrorRate pictures a second (the last placed again between; a new size draws at once)
+    const bool again = now_s >= 0 && mirror_last_s_ >= 0 && now_s - mirror_last_s_ < 1.0 / double(kMirrorRate) && now_s >= mirror_last_s_ &&
+                       mirror_last_size_[0] == out_w && mirror_last_size_[1] == out_h;
+    vp = b3gfx::Device::ViewPass{};
+    incar_mirror_rect(float(out_w) / float(out_h), vp.rect);
+    // the SCORE banner below it (the HUD's 448 lines: its rect's height share of the output, for outputs 4:3 and wider)
+    hud_score_dy = std::max(0.0f, vp.rect[3] * 448.0f + kScoreGap - kScoreTop);
+    const int x0 = int(std::floor(vp.rect[0] * float(out_w) + 0.5f)), y0 = int(std::floor(vp.rect[1] * float(out_h) + 0.5f));
+    const int pw = std::max(1, int(std::floor(vp.rect[2] * float(out_w) + 0.5f)) - x0);
+    const int ph = std::max(1, int(std::floor(vp.rect[3] * float(out_h) + 0.5f)) - y0);
+    const float aspect = float(pw) / float(ph);
+    if (again) vp.reuse = true;
+    else {
+    if (now_s >= 0) mirror_last_s_ = now_s;
+    mirror_last_size_[0] = out_w;
+    mirror_last_size_[1] = out_h;
+    Frame fk = f;
+    incar_mirror_camera(fk.cam, pv->main, g, aspect);
+    for (Vehicle& v : fk.vehicles)
+        if (v.id == pv->id && v.kind == VehicleKind::kRaceCar) v.own_hidden = true;
+    b3view::frame_params(sky, fk.cam.m.r[3], fk.cam.m.r[2], fog, spec, vp.fp);
+    game_view_proj(fk.cam, aspect, vp.fp.view_proj);
+    car_frame(vp.fp);
+    const std::uint32_t own = incar_car_;
+    const bool blur = show_blur, fv = free_view;
+    const Camera* cv = corona_view;
+    const float ra = render_aspect;
+    incar_car_ = 0;   // (the own car hidden: not the bonnet view's drawing)
+    mirror_view_ = true;
+    show_blur = false;
+    free_view = true;   // (no lens drops; its own bloom history)
+    corona_view = &fk.cam;
+    swap_view2();
+    post_frame(fk, aspect, vp.fp);
+    render_aspect = aspect;
+    draw_list(dev, fk, heads, false, vp.fp.eye, vp.items);
+    swap_view2();
+    mirror_view_ = false;
+    render_aspect = ra;
+    corona_view = cv;
+    free_view = fv;
+    show_blur = blur;
+    incar_car_ = own;
+    // the cheaper pass: none of the post passes, the sun's flare and occlusion, the sun's shadows or the surface relief
+    vp.fp.bloom.on = false;
+    vp.fp.blur.amount = vp.fp.dblur.amount = 0;
+    vp.fp.sun_sprites.clear();
+    vp.fp.sun_occlusion = false;
+    vp.fp.sun_shadow.on = false;
+    vp.fp.surface.relief = vp.fp.surface.sheen = vp.fp.surface.ao = 0;
+    vp.fp.drops.count = 0;
+    vp.fp.mirror_x = !f.mirror;   // a mirror's picture (MIRROR MODE turns the whole frame round again)
+    }
+    if (cost_log)   // (diagnostics: the mirror's draw list against the main view's, the CPU time of its set-up)
+        std::fprintf(stderr, "incar: the mirror: %zu draws (the main view %zu), set up in %.2f ms\n", vp.items.size(), overlay.size(),
+                     std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+
+    // the frame: a dark rounded rim (its corners cover the picture's square ones) with a light edge; the mirror floats
+    const int b = std::max(2, int(std::lround(0.065f * float(ph))));   // (a thin rim)
+    if (mirror_epoch_.changed(dev)) mirror_tex_ = mirror_vb_ = mirror_ib_ = b3gfx::kNone;
+    if (mirror_built_[0] != pw || mirror_built_[1] != ph || mirror_built_[2] != y0 || mirror_tex_ == b3gfx::kNone) {
+        using namespace glyph;
+        const int w = pw + 2 * b, h = ph + 2 * b;   // (the rim alone: no stalk, owner 2026-12-13 "it looks a bit off")
+        Canvas c(w, h);
+        const float cx = 0.5f * float(w), cy = 0.5f * float(h);
+        const float rim[4] = {0.09f, 0.09f, 0.10f, 1.0f};
+        const float edge[4] = {0.42f, 0.43f, 0.46f, 0.9f}, shade[4] = {0.0f, 0.0f, 0.0f, 0.7f};
+        const float hx = 0.5f * float(pw) + 0.5f * float(b), hy = 0.5f * float(ph) + 0.5f * float(b), r = 2.6f * float(b);
+        c.box_outline(cx, cy, hx, hy, r, float(b) + 0.5f, rim);
+        c.box_outline(cx, cy, hx + 0.5f * float(b) - 0.75f, hy + 0.5f * float(b) - 0.75f, r + 0.5f * float(b), 1.3f, edge);
+        c.box_outline(cx, cy, hx - 0.5f * float(b) + 0.5f, hy - 0.5f * float(b) + 0.5f, r - 0.5f * float(b), 1.0f, shade);
+        std::vector<std::uint8_t> px(std::size_t(w) * std::size_t(h) * 4, 0);
+        c.store(px.data(), w, 0, 0);
+        dev.update_texture(mirror_tex_, w, h, px.data());
+        mirror_built_[0] = pw;
+        mirror_built_[1] = ph;
+        mirror_built_[2] = y0;
+        mirror_pic_[0] = w;
+        mirror_pic_[1] = h;
+        mirror_vb_x_ = -1;   // (the quad again)
+    }
+    if (mirror_vb_x_ != x0 || mirror_vb_ == b3gfx::kNone) {   // (uploaded when it moves: not every frame)
+        mirror_vb_x_ = x0;
+        const float px0 = float(x0 - b), px1 = px0 + float(mirror_pic_[0]), py0 = float(y0 - b), py1 = py0 + float(mirror_pic_[1]);
+        const float xs[4] = {px0, px1, px1, px0}, ys[4] = {py0, py0, py1, py1}, us[4] = {0, 1, 1, 0}, vs_[4] = {0, 0, 1, 1};
+        b3gfx::Vertex vs[4];
+        for (int k = 0; k < 4; ++k) {   // (the 2D stage's half-intensity frame: RGB x 64, alpha x 128 = 1)
+            vs[k] = b3gfx::Vertex{};
+            vs[k].pos[0] = xs[k];
+            vs[k].pos[1] = ys[k];
+            vs[k].uv[0] = us[k];
+            vs[k].uv[1] = vs_[k];
+            vs[k].rgba = 64u | 64u << 8 | 64u << 16 | 128u << 24;
+        }
+        const std::uint32_t is[6] = {0, 1, 2, 0, 2, 3};
+        dev.update_vertex_buffer(mirror_vb_, vs, 4);
+        dev.update_index_buffer(mirror_ib_, is, 6);
+    }
+    b3gfx::DrawItem d;
+    d.overlay = true;
+    d.shading = b3gfx::Shading::kTrack;
+    d.track_type = 0;
+    d.textured = true;
+    d.texture = mirror_tex_;
+    d.gs_alpha = 0x44;
+    d.overlay_blend = true;
+    d.point_sample = true;
+    const float m[16] = {2.0f / float(out_w), 0, 0, 0, 0, -2.0f / float(out_h), 0, 0, 0, 0, 1, 0, -1, 1, 0.5f, 1};
+    std::memcpy(d.model, m, sizeof m);
+    d.vertices = mirror_vb_;
+    d.indices = mirror_ib_;
+    d.first_index = 0;
+    d.index_count = 6;
+    overlay.push_back(d);
+    return true;
+}
+
 void View::apply_fov(Camera& c, const std::vector<Vehicle>& vehicles, std::uint32_t car_id, const std::vector<ModelHead>* heads,
-                     std::uint64_t race_word) const {
+                     std::uint64_t race_word, int view) const {
+    if (view == 0) {
+        apply_incar(c, vehicles, car_id);   // incar (B3_INCAR=1 only: the bonnet view in the bumper view)
+        if (incar_car_ != 0) return;        // (the chase camera's moves below are not the bonnet view's: B3_INCAR=2's chase views)
+    }
+    bool& tallcam_last = view == 0 ? tallcam_last_ : tallcam_last2_;
     const float share = std::clamp(c.chase, 0.0f, 1.0f);
     if (fov_scale != 1.0f && c.valid) {
         c.half_w *= fov_scale;
@@ -5925,8 +8059,8 @@ void View::apply_fov(Camera& c, const std::vector<Vehicle>& vehicles, std::uint3
                 constexpr float kRoofGap = 0.40f;
                 borrowed = borrowed_camera(v, *heads, race_word);
                 if (borrowed) lift = roof_lift(v, c.m.r[3], kRoofGap);
-                if (borrowed != tallcam_last_) {   // (the log: each change of the driven car's camera, with its first lift)
-                    tallcam_last_ = borrowed;
+                if (borrowed != tallcam_last) {   // (the log: each change of the driven car's camera, with its first lift)
+                    tallcam_last = borrowed;
                     const int f = v.model >= 0 && std::size_t(v.model) < heads->size() ? match_car(cars, (*heads)[std::size_t(v.model)], nullptr) : -1;
                     std::fprintf(stderr, "tallcam: %s: %s (records word %016llX, lift now %.2f m)\n",
                                  f >= 0 ? cars[std::size_t(f)].path.c_str() : "(no file)",
@@ -5956,7 +8090,7 @@ void View::apply_fov(Camera& c, const std::vector<Vehicle>& vehicles, std::uint3
     if (!(ul > 1e-6f)) return;
     for (float& u : up) u /= ul;
     // camfixes2: the weight (chase_clock; the header)
-    ChaseEase& e = chase_ease;
+    ChaseEase& e = view == 0 ? chase_ease : chase_ease2;
     const bool easing = chase_clock >= 0.0;
     const double dt = easing && e.t >= 0.0 ? chase_clock - e.t : -1.0;
     // a jump in time (the first frame, a seek, a shot): no easing, the weight as the frame is; a cut: the view turning

@@ -140,9 +140,10 @@ using namespace b3gen_B3RaceCar_00150F20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00150F20(b3host::gp<void> self) { self.cast<b3gen_B3RaceCar_00150F20::CB3RaceCar>()->Register(); }
+void b3direct_00150F20(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3RaceCar_00150F20::CB3RaceCar>()->Register(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCar_00150F20[] = {
-    B3_NATIVE_ROW("Register__10CB3RaceCarFv", 0x00150F20u, 476u, b3gen_00150F20, matched),
+    B3_NATIVE_ROW_D("Register__10CB3RaceCarFv", 0x00150F20u, 476u, b3gen_00150F20, matched, b3direct_00150F20, "G:V"),
 };

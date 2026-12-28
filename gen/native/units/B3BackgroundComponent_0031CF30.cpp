@@ -113,8 +113,7 @@ void CB3BackgroundComponent::Update(ps2f dt)
             PrepareBorders(func_0031CF30_inl1(1.0f, target, t));
         }
         if (field_65 && field_67 && field_66 && D_0051A9A0.field_0 == 23) {
-            Prepare__21CGt2dObjectVideoImageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dP15CGtVideoDecoder(
-                field_20, CGtV2d(0.0f, 64.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 352.0f), V->field_10, &D_0051A870);
+            b3host::Seq{&D_0051A870, V->field_10, CGtV2d(640.0f, 352.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 64.0f), field_20}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__21CGt2dObjectVideoImageFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4dP15CGtVideoDecoder(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5)); });
             field_65 = false;
         }
         break;
@@ -128,13 +127,9 @@ void CB3BackgroundComponent::Update(ps2f dt)
                 field_24[0] = func_0031CF30_inl2(field_8 + 1);
                 c = kBackgroundBorderColourScale;
                 func_0031CF30_inl3(c, D_01E90350);
-                CGt2dObjectImage_Prepare(field_24[0], CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), CGtV2d(640.0f, 480.0f),
-                                         c, D_01EA46B0[1],
-                                         CGtV2d(0.0f, 0.0f), CGtV2d(0.625f, 0.9375f), 0);
+                b3host::Seq{CGtV2d(0.625f, 0.9375f), CGtV2d(0.0f, 0.0f), D_01EA46B0[1], c, CGtV2d(640.0f, 480.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), field_24[0]}([&](auto&& b3o1_7, auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6), static_cast<decltype(b3o1_7)&&>(b3o1_7), 0); });
                 field_38[0] = func_0031CF30_inl2(field_8 + 2);
-                CGt2dObjectImage_Prepare(field_38[0], CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), CGtV2d(656.0f, 496.0f),
-                                         D_01E90330, D_01EA46B0[3],
-                                         CGtV2d(0.0625f, 0.0625f), CGtV2d(40.9375f, 30.9375f), 0);
+                b3host::Seq{CGtV2d(40.9375f, 30.9375f), CGtV2d(0.0625f, 0.0625f), D_01EA46B0[3], D_01E90330, CGtV2d(656.0f, 496.0f), CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, 0.0f), field_38[0]}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7), 0); });
             }
             pad_64[0] = D_01E91C3D.value;
         }
@@ -153,9 +148,10 @@ void CB3BackgroundComponent::Update(ps2f dt)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031CF30(b3host::gp<void> self, float a0) { self.cast<CB3BackgroundComponent>()->Update(ps2f(a0)); }
+void b3direct_0031CF30(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3BackgroundComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BackgroundComponent_0031CF30[] = {
-    B3_NATIVE_ROW("Update__22CB3BackgroundComponentFf", 0x0031CF30u, 1040u, b3gen_0031CF30, matched),
+    B3_NATIVE_ROW_D("Update__22CB3BackgroundComponentFf", 0x0031CF30u, 1040u, b3gen_0031CF30, matched, b3direct_0031CF30, "GF:V"),
 };

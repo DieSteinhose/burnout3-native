@@ -108,3 +108,4 @@ using namespace b3gen_GTMemoryDevicePS2_MC2_0030A5E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0030A5E0(b3host::gp<void> self, b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return self.cast<b3gen_GTMemoryDevicePS2_MC2_0030A5E0::CMemoryDevicePS2>()->OpenFile(a0.cast<const char>(), a1, a2); }
+std::uint64_t b3direct_0030A5E0(const void* self_d, const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GTMemoryDevicePS2_MC2_0030A5E0::CMemoryDevicePS2>()->OpenFile(a0.cast<const char>(), a1, a2))); }

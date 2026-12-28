@@ -155,8 +155,9 @@ using namespace b3gen_func_00214050;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00214050(b3host::gp<void> a0) { func_00214050(a0.cast<UnkStruct_00214050>()); }
 static const bool b3reg_0_00214050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00214050 *) -> decltype(func_00214050(std::declval<UnkStruct_00214050 *>()))>(&func_00214050)), 0x00214050u);   // native2: callback address
+void b3direct_00214050(const void* a0_d) { b3host::hp a0{a0_d}; func_00214050(a0.cast<UnkStruct_00214050>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00214050::CGtInputDevicePS2DualShock::GetPort() -> decltype(GetPort()) { return b3host::call_guest<decltype(GetPort())>(0x002172B0u, b3host::ptr_arg(this)); }   // GetPort__26CGtInputDevicePS2DualShockFv
+inline auto b3gen_func_00214050::CGtInputDevicePS2DualShock::GetPort() -> decltype(GetPort()) { return b3host::guest_fn<decltype(GetPort())(decltype(this)), 0x002172B0u>::call(this); }   // GetPort__26CGtInputDevicePS2DualShockFv

@@ -394,13 +394,14 @@ using namespace b3gen_func_001372B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001372B0(b3host::gp<void> a0) { func_001372B0(a0.cast<UnkStruct_001372B0>()); }
 static const bool b3reg_0_001372B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001372B0 *) -> decltype(func_001372B0(std::declval<UnkStruct_001372B0 *>()))>(&func_001372B0)), 0x001372B0u);   // native2: callback address
+void b3direct_001372B0(const void* a0_d) { b3host::hp a0{a0_d}; func_001372B0(a0.cast<UnkStruct_001372B0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_001372B0::CB3HardCodedTrackList::FindTrack(b3host::ps2_ulong p0) -> decltype(FindTrack(p0)) { return b3host::call_guest<decltype(FindTrack(p0))>(0x003EAB90u, b3host::stub_arg<decltype(p0)>(p0)); }   // FindTrack__21CB3HardCodedTrackListFUl
+inline auto b3gen_func_001372B0::CB3HardCodedTrackList::FindTrack(b3host::ps2_ulong p0) -> decltype(FindTrack(p0)) { return b3host::guest_fn<decltype(FindTrack(p0))(decltype(p0)), 0x003EAB90u>::call(p0); }   // FindTrack__21CB3HardCodedTrackListFUl
 static const bool b3reg_1_003EAB90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_func_001372B0::CB3HardCodedTrackList::FindTrack(std::declval<b3host::ps2_ulong>()))>(&b3gen_func_001372B0::CB3HardCodedTrackList::FindTrack)), 0x003EAB90u);   // native2: callback address
-inline auto b3gen_func_001372B0::CB3HardCodedRaceStageList::FindChallengeIndex(b3host::ps2_ulong p0) -> decltype(FindChallengeIndex(p0)) { return b3host::call_guest<decltype(FindChallengeIndex(p0))>(0x003EA3E0u, b3host::stub_arg<decltype(p0)>(p0)); }   // FindChallengeIndex__25CB3HardCodedRaceStageListFUl
+inline auto b3gen_func_001372B0::CB3HardCodedRaceStageList::FindChallengeIndex(b3host::ps2_ulong p0) -> decltype(FindChallengeIndex(p0)) { return b3host::guest_fn<decltype(FindChallengeIndex(p0))(decltype(p0)), 0x003EA3E0u>::call(p0); }   // FindChallengeIndex__25CB3HardCodedRaceStageListFUl
 static const bool b3reg_3_003EA3E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_func_001372B0::CB3HardCodedRaceStageList::FindChallengeIndex(std::declval<b3host::ps2_ulong>()))>(&b3gen_func_001372B0::CB3HardCodedRaceStageList::FindChallengeIndex)), 0x003EA3E0u);   // native2: callback address
-inline auto b3gen_func_001372B0::CB3HardCodedCrashStageList::FindCrashStage(b3host::ps2_ulong p0) -> decltype(FindCrashStage(p0)) { return b3host::call_guest<decltype(FindCrashStage(p0))>(0x003E9540u, b3host::stub_arg<decltype(p0)>(p0)); }   // FindCrashStage__26CB3HardCodedCrashStageListFUl
+inline auto b3gen_func_001372B0::CB3HardCodedCrashStageList::FindCrashStage(b3host::ps2_ulong p0) -> decltype(FindCrashStage(p0)) { return b3host::guest_fn<decltype(FindCrashStage(p0))(decltype(p0)), 0x003E9540u>::call(p0); }   // FindCrashStage__26CB3HardCodedCrashStageListFUl
 static const bool b3reg_5_003E9540 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(b3gen_func_001372B0::CB3HardCodedCrashStageList::FindCrashStage(std::declval<b3host::ps2_ulong>()))>(&b3gen_func_001372B0::CB3HardCodedCrashStageList::FindCrashStage)), 0x003E9540u);   // native2: callback address

@@ -13,6 +13,7 @@
 #define B3REPLAY_SKIPHINT_H
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include "b3gfx/b3gfx.h"
@@ -20,12 +21,19 @@
 
 namespace b3replay {
 
+struct GameFace;   // gameface.h (photolang)
+
 class SkipHint {
 public:
-    // The hint's draw item in window pixels (`w` x `h`) at `opacity` 0..1 (nothing at 0), appended to `out`.
-    void draw_list(b3gfx::Device& dev, int w, int h, float opacity, PromptDevice d, std::vector<b3gfx::DrawItem>& out);
+    // The hint's draw item in window pixels (`w` x `h`) at `opacity` 0..1 (nothing at 0), appended to `out`. (photolang:
+    // SKIP in `language`, hud_words.h; Japanese with the game's font `face` when it draws it, else English)
+    // readfix (N19): `keys` the player's bindings (View::prompt_keys): the keyboard's key for Cross (Start's when Cross has
+    // none; the movie skip reads either), a pad's moved Cross glyph
+    void draw_list(b3gfx::Device& dev, int w, int h, float opacity, PromptDevice d, std::vector<b3gfx::DrawItem>& out,
+                   const std::string& language = {}, const GameFace* face = nullptr, const PromptKeys& keys = {});
     // The hint's picture for a window `window_h` pixels high: straight RGBA rows, `w` x `h`; for tests and draw_list.
-    static void picture(PromptDevice d, int window_h, int& w, int& h, std::vector<std::uint8_t>& rgba);
+    static void picture(PromptDevice d, int window_h, int& w, int& h, std::vector<std::uint8_t>& rgba, const std::string& language = {},
+                        const GameFace* face = nullptr, const PromptKeys& keys = {});
     // Where draw_list puts a `pw` x `ph` picture in a `w` x `h` window: its top left pixel (the bottom right corner of
     // the window's centred 16:9 part, a margin of 5 % of the height inside it).
     static void place(int w, int h, int pw, int ph, int& x, int& y);
@@ -36,6 +44,9 @@ private:
     b3gfx::ResourceEpoch epoch_;   // a track load clears the ids above (Device::resource_epoch)
     int built_h_ = -1, tex_w_ = 0, tex_h_ = 0;
     PromptDevice built_d_ = PromptDevice::kKeyboard;
+    std::string built_lang_;            // photolang
+    std::uint32_t built_face_ = 0;
+    PromptKeys built_keys_{};   // readfix (N19)
 };
 
 }  // namespace b3replay

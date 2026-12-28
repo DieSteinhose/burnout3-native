@@ -8,12 +8,10 @@ namespace b3gen_Prepare__13CB3NetworkCarFv {
 
 class CB3NetworkCar;
 extern "C" void Prepare__10CB3RaceCarFv(CB3NetworkCar * self);
-#define Prepare__10CB3RaceCarFv (b3host::guest_fn<decltype(Prepare__10CB3RaceCarFv), 0x00152AF0u>::call)   // decomp2host: guest call
-
 
 class CB3NetworkCar {
 public:
-    void Prepare();
+    int Prepare();   /* decomp2host T47: retail returns CB3RaceCar::Prepare's v0 (tail jump 0x15022C) */
 
     unsigned char pad_0[0x19B0];
     GtMathPs2::CGtV3d field_19B0;
@@ -52,7 +50,7 @@ public:
 // decomp2host: asm macro A211_IDZ expanded at its uses
 
 // 0x00150120
-void CB3NetworkCar::Prepare()
+int CB3NetworkCar::Prepare()   /* decomp2host T47: returns RaceCar::Prepare's v0 */
 {
     field_1A13 = 0;
     field_1A84 = 0;
@@ -87,7 +85,7 @@ void CB3NetworkCar::Prepare()
     { u_long128 r = (field_1A60).mData; do { /* decomp2host P6: asm translated by eeasm.py */ auto& _S = b3asm::state(); (void)_S; b3asm::Q _o0 = b3asm::vf_in(r); /* vaddw.z %0, $vf0, $vf0w */ _o0 = b3asm::vadd<4>(_o0, b3asm::vf0(), b3asm::bc<3>(b3asm::vf0())); b3asm::vf_out(r, _o0); } while (0); (field_1A60).mData = r; }
     field_1A80 = 0;
     field_1A90 = 1;
-    Prepare__10CB3RaceCarFv(this);
+    return b3host::guest_fn<int(CB3NetworkCar *), 0x00152AF0u>::call(this);   /* decomp2host T47: retail's tail jump to CB3RaceCar::Prepare (j 0x152AF0, 0x15022C): its v0 is this function's */
 }
 
 
@@ -95,10 +93,11 @@ void CB3NetworkCar::Prepare()
 using namespace b3gen_Prepare__13CB3NetworkCarFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
-void b3gen_00150120(b3host::gp<void> self) { self.cast<b3gen_Prepare__13CB3NetworkCarFv::CB3NetworkCar>()->Prepare(); }
+int b3gen_00150120(b3host::gp<void> self) { return self.cast<b3gen_Prepare__13CB3NetworkCarFv::CB3NetworkCar>()->Prepare(); }
+std::uint64_t b3direct_00150120(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Prepare__13CB3NetworkCarFv::CB3NetworkCar>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__13CB3NetworkCarFv[] = {
-    B3_NATIVE_ROW("Prepare__13CB3NetworkCarFv", 0x00150120u, 276u, b3gen_00150120, matched),
+    B3_NATIVE_ROW_D("Prepare__13CB3NetworkCarFv", 0x00150120u, 276u, b3gen_00150120, matched, b3direct_00150120, "P:I"),
 };

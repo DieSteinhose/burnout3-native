@@ -7,6 +7,7 @@
 #include "mpeg2_decoder.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -279,6 +280,74 @@ TEST(mpeg2_cri_rw30_decodes_the_same_in_any_chunking) {
         for (int y = 200; y < 270; ++y)
             if (q.y[std::size_t(y) * std::size_t(q.width) + std::size_t(x)] > 60) { lo = std::min(lo, x); hi = std::max(hi, x); }
     CHECK(lo > 120 && lo < 170 && hi > 480 && hi < 530);
+}
+#endif
+
+#ifdef B3_GAME_DIR
+// perf (movie ahead): a picture comes out exactly once its `need` bytes have been fed, whatever the chunking (the
+// platform's decode-ahead replays the game's 64 KB feeds against it). Random chunk sizes: each picture appears on the
+// first feed whose running total reaches its need, never earlier, and the needs (and the pictures, the end / failure
+// offsets) are the same as the 64 KB run's. B3_MOVIE_ALL=1: every .M2V under the game folder (a local proof run).
+namespace {
+struct NeedRun {
+    std::vector<std::uint64_t> needs, seen_at;
+    std::uint64_t hash = 14695981039346656037ull, end_need = 0, fail_need = 0;
+    bool exact = true;
+};
+NeedRun need_run(const std::vector<std::uint8_t>& d, std::uint32_t seed) {
+    b3native::Mpeg2Decoder dec;
+    NeedRun r;
+    b3native::Mpeg2Picture p;
+    std::uint64_t total = 0, prev = 0, x = seed ? seed : 1;
+    for (std::size_t i = 0; i < d.size();) {
+        std::size_t n = 65536;
+        if (seed) { x ^= x << 13; x ^= x >> 7; x ^= x << 17; n = 1 + std::size_t(x % 70000u); }
+        n = std::min(n, d.size() - i);
+        dec.feed(d.data() + i, n);
+        i += n;
+        prev = total;
+        total += n;
+        while (dec.next_picture(p)) {
+            r.exact = r.exact && p.need > prev && p.need <= total;
+            r.needs.push_back(p.need);
+            r.hash = fnv(fnv(fnv(r.hash, p.y), p.cb), p.cr);
+        }
+        if (dec.ended() && !r.end_need) { r.end_need = dec.end_need(); r.exact = r.exact && r.end_need > prev && r.end_need <= total; }
+        if (dec.failed() && !r.fail_need) { r.fail_need = dec.fail_need(); r.exact = r.exact && r.fail_need > prev && r.fail_need <= total; }
+    }
+    return r;
+}
+bool movie_need_exact(const std::string& path, int seeds) {
+    const std::vector<std::uint8_t> d = read_file(path);
+    if (d.empty()) return false;
+    const NeedRun a = need_run(d, 0);
+    bool ok = a.exact;
+    for (int k = 1; k <= seeds; ++k) {
+        const NeedRun b = need_run(d, std::uint32_t(k * 2654435761u));
+        ok = ok && b.exact && b.needs == a.needs && b.hash == a.hash && b.end_need == a.end_need && b.fail_need == a.fail_need;
+    }
+    if (!ok) std::printf("    %s: the pictures' need differs by chunking\n", path.c_str());
+    return ok;
+}
+}  // namespace
+TEST(mpeg2_picture_need_is_exact_in_any_chunking) {
+    CHECK(movie_need_exact(std::string(B3_GAME_DIR) + "/OVID/CRI_RW30.M2V", 3));
+    if (const char* e = std::getenv("B3_MOVIE_ALL"); e && *e == '1') {
+        std::vector<std::string> files;
+        const std::string root(B3_GAME_DIR);
+        for (const char* dir : {"OVID", "TRACKS", "DATA", "NFSUNDER"}) {
+            std::string cmd = "find '" + root + "/" + dir + "' -iname '*.m2v' 2>/dev/null";
+            if (std::FILE* f = popen(cmd.c_str(), "r")) {
+                char line[4096];
+                while (std::fgets(line, sizeof line, f)) { std::string s(line); while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back(); files.push_back(s); }
+                pclose(f);
+            }
+        }
+        int good = 0;
+        for (const std::string& f : files) good += movie_need_exact(f, 2) ? 1 : 0;
+        std::printf("    B3_MOVIE_ALL: %d of %zu movies exact in random chunkings\n", good, files.size());
+        CHECK(good == int(files.size()));
+    }
 }
 #endif
 

@@ -67,9 +67,10 @@ using namespace b3gen_ClipEdgesByHull__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_002B7A00(b3host::gp<void> a0, int a1, b3host::gp<void> a2, unsigned int a3, b3host::gp<void> a4, unsigned int a5) { return CB3ConvexHullCollide::ClipEdgesByHull(a0.cast<CGtV3d>(), a1, a2.cast<CGtV3d>(), a3, a4.cast<CGtPlane>(), a5); }
 static const bool b3reg_0_002B7A00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtV3d *, int, CGtV3d *, unsigned int, CGtPlane *, unsigned int) -> decltype(CB3ConvexHullCollide::ClipEdgesByHull(std::declval<CGtV3d *>(), std::declval<int>(), std::declval<CGtV3d *>(), std::declval<unsigned int>(), std::declval<CGtPlane *>(), std::declval<unsigned int>()))>(&CB3ConvexHullCollide::ClipEdgesByHull)), 0x002B7A00u);   // native2: callback address
+std::uint64_t b3direct_002B7A00(const void* a0_d, std::uint64_t a1_d, const void* a2_d, std::uint64_t a3_d, const void* a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); b3host::hp a4{a4_d}; const unsigned int a5 = b3host::detail::from_image<unsigned int>(a5_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(CB3ConvexHullCollide::ClipEdgesByHull(a0.cast<CGtV3d>(), a1, a2.cast<CGtV3d>(), a3, a4.cast<CGtPlane>(), a5))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ClipEdgesByHull__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV3diPQ29GtMat_41167bc1[] = {
-    B3_NATIVE_ROW("ClipEdgesByHull__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV3diPQ29GtMathPs26CGtV3dUiPQ29GtMathPs28CGtPlaneUi", 0x002B7A00u, 484u, b3gen_002B7A00, nonmatching),
+    B3_NATIVE_ROW_D("ClipEdgesByHull__20CB3ConvexHullCollideFPQ29GtMathPs26CGtV3diPQ29GtMathPs26CGtV3dUiPQ29GtMathPs28CGtPlaneUi", 0x002B7A00u, 484u, b3gen_002B7A00, nonmatching, b3direct_002B7A00, "PIPIGI:I"),
 };

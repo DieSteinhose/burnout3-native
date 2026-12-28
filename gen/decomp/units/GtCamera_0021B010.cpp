@@ -48,8 +48,9 @@ using namespace b3gen_GtCamera_0021B010;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021B010(b3host::gp<void> self) { self.cast<b3gen_GtCamera_0021B010::CGtCamera>()->Release(); }
+void b3direct_0021B010(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtCamera_0021B010::CGtCamera>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtCamera_0021B010::UnkStruct_0021B010_2::vfunc_14(int p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_this<decltype(vfunc_14(p0))>(this, offsetof(b3gen_GtCamera_0021B010::UnkStruct_0021B010_2, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x14
+inline auto b3gen_GtCamera_0021B010::UnkStruct_0021B010_2::vfunc_14(int p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_direct<decltype(vfunc_14(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_GtCamera_0021B010::UnkStruct_0021B010_2, b3_vptr), 0x14u, p0); }   // T13 virtual, slot 0x14

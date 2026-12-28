@@ -45,6 +45,8 @@
 #include "game_option_rules.h"
 #include "hook_table.h"
 
+#include <cmath>
+#include <cstdlib>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -267,6 +269,62 @@ inline void PartyModes::driving_controls(const b3host::CallArgs& a, b3host::Call
     using namespace party_modes_detail;
     PartyModes* p = instance();
     p->driving_controls_(a, r);
+    // TEST ONLY (B3NATIVE_TEST_AI_DRIVER=1, online M4's scripted races): the game's AI drives player 1's own car (vehicle
+    // kind 1) from its first driving controls of each race to the end, so a scripted run finishes its race. Off: nothing.
+    static const bool test_ai = [] { const char* e = std::getenv("B3NATIVE_TEST_AI_DRIVER"); return e && *e == '1'; }();
+    if (test_ai) {
+        const b3host::gaddr self = a.gpr[0].w[0] & 0x01FFFFFFu;
+        const b3host::gaddr car = b3host::load<std::uint32_t>(self + kCar) & 0x01FFFFFFu;
+        if (car && b3host::load<std::int32_t>(car + kCarPlayer) == 0 && b3host::load<std::uint8_t>(self + kKind) == 1 &&
+            b3host::load<std::uint8_t>(car + kCarAiDriven) == 0) {
+            b3host::call_guest<void>(kSetAiDriven, car, 1);
+            static std::uint64_t told = 0;
+            if (told++ == 0) {   // (once: Crash modes hand the car back to the player at every turn)
+                std::printf("party_modes: TEST AI DRIVER: player 1's car driven by the AI (car %08X)\n", car);
+                std::fflush(stdout);
+            }
+        }
+        // TEST ONLY (extrapcap, B3NATIVE_TEST_AI_PACK=<metres>, --strict runs only: the online checks' contacts): the two
+        // players' AI-driven cars kept together -- while this copy's car leads the other car by more than that along its own
+        // heading, the AI's throttle (the physics' accelerator +0x1414; +0x1404 the brake, +0x1408 the steering, kept: GetDrivingControls 0x1BD020 having just written
+        // them) is held at 0 until the other car is alongside. The other car: the remote player's
+        // (a race car whose vtable +0x1910 is CB3NetworkCar's, 0x004DDDF0), else (offline, a check of this) the race's first other car
+        static const double pack = [] { const char* e = std::getenv("B3NATIVE_TEST_AI_PACK"); return e && *e ? std::atof(e) : 0.0; }();
+        if (pack > 0 && car && b3host::load<std::int32_t>(car + kCarPlayer) == 0 && b3host::load<std::uint8_t>(car + kCarAiDriven) != 0 &&
+            b3host::load<std::uint8_t>(self + kCrashing) == 0) {
+            b3host::gaddr other = 0;   // (the race's cars: the network car if there is one, else the first that is not ours)
+            const int n = std::min(b3host::load<std::int32_t>(kRaceCarCount), kMaxRaceCars);
+            for (int i = 0; i < n; ++i) {
+                const b3host::gaddr c = b3host::load<std::uint32_t>(b3host::split::shadow_or_flat(kRaceCars, 4, kGameRaceCars, std::size_t(i))) & 0x01FFFFFFu;
+                if (!c || c == car) continue;
+                if (b3host::load<std::uint32_t>(c + 0x1910u) == 0x004DDDF0u) { other = c; break; }
+                if (!other) other = c;
+            }
+            if (other) {
+                double d[3], ahead = 0, dist = 0;
+                for (int i = 0; i < 3; ++i) {
+                    d[i] = double(b3host::load<float>(other + 0x30u + 4u * std::uint32_t(i))) - double(b3host::load<float>(car + 0x30u + 4u * std::uint32_t(i)));
+                    ahead += d[i] * double(b3host::load<float>(car + 0x20u + 4u * std::uint32_t(i)));   // (the car's heading: its matrix row 2)
+                    dist += d[i] * d[i];
+                }
+                dist = std::sqrt(dist);
+                static std::uint64_t lifted = 0, frames = 0;
+                ++frames;
+                const float accel = b3host::load<float>(self + 0x1414u);
+                if (ahead < -pack && dist < 1000.0) {
+                    b3host::store<float>(self + 0x1414u, 0.0f);   // (the accelerator: CB3RaceCarPhysics +0x1414, as the network car's GetDrivingControls 0x268790 unpacks it)
+                    b3host::store<float>(self + 0x1404u, 0.5f);   // (and half brake: the AI boosts, which the throttle alone does not stop)
+                    ++lifted;
+                }
+                if (frames % 300 == 0) {
+                    std::printf("party_modes: TEST AI PACK: throttle held back %llu of %llu frames (the other car %.0f m away, %.0f m %s; speed +0x149C %.0f, accelerator before %.2f)\n",
+                                static_cast<unsigned long long>(lifted), static_cast<unsigned long long>(frames), dist, std::fabs(ahead),
+                                ahead < 0 ? "behind" : "ahead", double(b3host::load<float>(self + 0x149Cu)), double(accel));
+                    std::fflush(stdout);
+                }
+            }
+        }
+    }
     if (!p->crash_pending_ && !p->ai_pending_) return;
     const b3host::gaddr self = a.gpr[0].w[0] & 0x01FFFFFFu;
     const b3host::gaddr car = b3host::load<std::uint32_t>(self + kCar) & 0x01FFFFFFu;

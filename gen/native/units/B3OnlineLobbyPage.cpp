@@ -195,40 +195,48 @@ extern "C" void func_003180A0(void *n0_, void *p0_, const UnkStruct_003180A0_a2 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00312210(bool a0, b3host::gp<void> a1) { _BanBuddyCallback__18CB3OnlineLobbyPageFbPv(a0, a1.cast<void>()); }
 static const bool b3reg_0_00312210 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool, void *) -> decltype(_BanBuddyCallback__18CB3OnlineLobbyPageFbPv(std::declval<bool>(), std::declval<void *>()))>(&_BanBuddyCallback__18CB3OnlineLobbyPageFbPv)), 0x00312210u);   // native2: callback address
+void b3direct_00312210(std::uint64_t a0_d, const void* a1_d) { const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; _BanBuddyCallback__18CB3OnlineLobbyPageFbPv(a0, a1.cast<void>()); }
 void b3gen_003122A0(bool a0, b3host::gp<void> a1) { _AddUserCallback__18CB3OnlineLobbyPageFbPv(a0, a1.cast<void>()); }
 static const bool b3reg_0_003122A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool, void *) -> decltype(_AddUserCallback__18CB3OnlineLobbyPageFbPv(std::declval<bool>(), std::declval<void *>()))>(&_AddUserCallback__18CB3OnlineLobbyPageFbPv)), 0x003122A0u);   // native2: callback address
+void b3direct_003122A0(std::uint64_t a0_d, const void* a1_d) { const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; _AddUserCallback__18CB3OnlineLobbyPageFbPv(a0, a1.cast<void>()); }
 void b3gen_00312330(int a0, int a1, int a2) { func_00312330(a0, a1, a2); }
 static const bool b3reg_0_00312330 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int) -> decltype(func_00312330(std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_00312330)), 0x00312330u);   // native2: callback address
+void b3direct_00312330(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); func_00312330(a0, a1, a2); }
 void b3gen_00313090(b3host::gp<void> self) { self.cast<CB3OnlineLobbyPage>()->OnKeyboardShow(); }
+void b3direct_00313090(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3OnlineLobbyPage>()->OnKeyboardShow(); }
 void b3gen_003131A0(b3host::gp<void> self) { self.cast<CB3OnlineLobbyPage>()->OnKeyboardCancel(); }
+void b3direct_003131A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3OnlineLobbyPage>()->OnKeyboardCancel(); }
 void b3gen_003146E0(b3host::gp<void> self) { self.cast<CB3OnlineLobbyPage>()->Release(); }
+void b3direct_003146E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3OnlineLobbyPage>()->Release(); }
 int b3gen_00316E30(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return self.cast<CB3OnlineLobbyPage>()->ChatMessageCallback(a0.cast<char>(), a1.cast<char>(), a2.cast<void>()); }
+std::uint64_t b3direct_00316E30(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3OnlineLobbyPage>()->ChatMessageCallback(a0.cast<char>(), a1.cast<char>(), a2.cast<void>()))); }
 void b3gen_003180A0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { func_003180A0(a0.cast<void>(), a1.cast<void>(), *a2.cast<const UnkStruct_003180A0_a2>()); }
 static const bool b3reg_0_003180A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *, const UnkStruct_003180A0_a2 &) -> decltype(func_003180A0(std::declval<void *>(), std::declval<void *>(), std::declval<const UnkStruct_003180A0_a2 &>()))>(&func_003180A0)), 0x003180A0u);   // native2: callback address
+void b3direct_003180A0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; func_003180A0(a0.cast<void>(), a1.cast<void>(), *a2.cast<const UnkStruct_003180A0_a2>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_D_01E3CD44::vfunc_CC(int p0, int p1) -> decltype(vfunc_CC(p0, p1)) { return b3host::vcall_this<decltype(vfunc_CC(p0, p1))>(this, offsetof(UnkStruct_D_01E3CD44, b3_vptr), 0xCCu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0xCC
-inline auto UnkStruct_D_01E89544::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E89544, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E8D450::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E8D450, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E8D490::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E8D490, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto UnkStruct_D_01E8EAF8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_D_01E8EAF8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto CB3ChatDisplayComponent::AddNewMessage(char* p0, unsigned short const* p1) -> decltype(AddNewMessage(p0, p1)) { return b3host::call_guest<decltype(AddNewMessage(p0, p1))>(0x00331FE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // AddNewMessage__23CB3ChatDisplayComponentFPcPCUs
-inline auto CB3BuddyDisplayComponent::MailSent(int p0) -> decltype(MailSent(p0)) { return b3host::call_guest<decltype(MailSent(p0))>(0x00366570u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // MailSent__24CB3BuddyDisplayComponentFi
-inline auto CB3OnScreenKeyboardComponent::SetAllowableCharacters(EGlobalStrings p0) -> decltype(SetAllowableCharacters(p0)) { return b3host::call_guest<decltype(SetAllowableCharacters(p0))>(0x0034CED0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetAllowableCharacters__28CB3OnScreenKeyboardComponentF14EGlobalStrings
-inline auto CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto UnkStruct_D_01E3CD44::vfunc_CC(int p0, int p1) -> decltype(vfunc_CC(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_CC(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(UnkStruct_D_01E3CD44, b3_vptr), 0xCCu, p0, p1); }   // T13 virtual, slot 0xCC
+inline auto UnkStruct_D_01E89544::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E89544, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E8D450::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E8D450, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E8D490::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E8D490, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_D_01E8EAF8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E8EAF8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto CB3ChatDisplayComponent::AddNewMessage(char* p0, unsigned short const* p1) -> decltype(AddNewMessage(p0, p1)) { return b3host::guest_fn<decltype(AddNewMessage(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00331FE0u>::call(this, p0, p1); }   // AddNewMessage__23CB3ChatDisplayComponentFPcPCUs
+inline auto CB3BuddyDisplayComponent::MailSent(int p0) -> decltype(MailSent(p0)) { return b3host::guest_fn<decltype(MailSent(p0))(decltype(this), decltype(p0)), 0x00366570u>::call(this, p0); }   // MailSent__24CB3BuddyDisplayComponentFi
+inline auto CB3OnScreenKeyboardComponent::SetAllowableCharacters(EGlobalStrings p0) -> decltype(SetAllowableCharacters(p0)) { return b3host::guest_fn<decltype(SetAllowableCharacters(p0))(decltype(this), decltype(p0)), 0x0034CED0u>::call(this, p0); }   // SetAllowableCharacters__28CB3OnScreenKeyboardComponentF14EGlobalStrings
+inline auto CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage[] = {
-    B3_NATIVE_ROW("_BanBuddyCallback__18CB3OnlineLobbyPageFbPv", 0x00312210u, 136u, b3gen_00312210, matched),
-    B3_NATIVE_ROW("_AddUserCallback__18CB3OnlineLobbyPageFbPv", 0x003122A0u, 136u, b3gen_003122A0, matched),
-    B3_NATIVE_ROW("func_00312330", 0x00312330u, 240u, b3gen_00312330, matched),
-    B3_NATIVE_ROW("OnKeyboardShow__18CB3OnlineLobbyPageFv", 0x00313090u, 264u, b3gen_00313090, matched),
-    B3_NATIVE_ROW("OnKeyboardCancel__18CB3OnlineLobbyPageFv", 0x003131A0u, 132u, b3gen_003131A0, matched),
-    B3_NATIVE_ROW("Release__18CB3OnlineLobbyPageFv", 0x003146E0u, 60u, b3gen_003146E0, matched),
-    B3_NATIVE_ROW("ChatMessageCallback__18CB3OnlineLobbyPageFPcPcPv", 0x00316E30u, 72u, b3gen_00316E30, matched),
-    B3_NATIVE_ROW("func_003180A0", 0x003180A0u, 68u, b3gen_003180A0, matched),
+    B3_NATIVE_ROW_D("_BanBuddyCallback__18CB3OnlineLobbyPageFbPv", 0x00312210u, 136u, b3gen_00312210, matched, b3direct_00312210, "IP:V"),
+    B3_NATIVE_ROW_D("_AddUserCallback__18CB3OnlineLobbyPageFbPv", 0x003122A0u, 136u, b3gen_003122A0, matched, b3direct_003122A0, "IP:V"),
+    B3_NATIVE_ROW_D("func_00312330", 0x00312330u, 240u, b3gen_00312330, matched, b3direct_00312330, "III:V"),
+    B3_NATIVE_ROW_D("OnKeyboardShow__18CB3OnlineLobbyPageFv", 0x00313090u, 264u, b3gen_00313090, matched, b3direct_00313090, "G:V"),
+    B3_NATIVE_ROW_D("OnKeyboardCancel__18CB3OnlineLobbyPageFv", 0x003131A0u, 132u, b3gen_003131A0, matched, b3direct_003131A0, "P:V"),
+    B3_NATIVE_ROW_D("Release__18CB3OnlineLobbyPageFv", 0x003146E0u, 60u, b3gen_003146E0, matched, b3direct_003146E0, "G:V"),
+    B3_NATIVE_ROW_D("ChatMessageCallback__18CB3OnlineLobbyPageFPcPcPv", 0x00316E30u, 72u, b3gen_00316E30, matched, b3direct_00316E30, "GPPP:I"),
+    B3_NATIVE_ROW_D("func_003180A0", 0x003180A0u, 68u, b3gen_003180A0, matched, b3direct_003180A0, "GGG:V"),
 };

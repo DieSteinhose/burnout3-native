@@ -1,347 +1,144 @@
 // sign.cpp -- see sign.h
+//
+// netstack (2026-12-13): the primitives are Monocypher 4.0.3's (src/third_party/monocypher-4.0.3, CC0 / BSD-2; taken
+// 2026-12-13): SHA-512, Ed25519 (RFC 8032, the SHA-512 one), X25519, compiled here in this one unit as C++ (its two
+// sources below), so every program that had this file's own implementation has Monocypher's instead with no build
+// change. Constant-time, audited (2017), with its own test vectors; this file keeps its API (sign.h) and the RFC
+// vectors of tests/test_launcher_sign.cpp check the change. Ours on top: Ed25519 public keys and R of small order are
+// refused (has_small_order), as libsodium refuses them -- Monocypher's cofactorless check takes (R = the neutral
+// element, S = 0) on any message for them.
 #include "sign.h"
 
+// Monocypher, as it ships (its two units; the macros they both define dropped between them)
+#include "../third_party/monocypher-4.0.3/monocypher.c"
+#undef COPY
+#undef FOR
+#undef MIN
+#undef WIPE_BUFFER
+#undef WIPE_CTX
+#undef ZERO
+#include "../third_party/monocypher-4.0.3/monocypher-ed25519.c"
+#undef COPY
+#undef FOR
+#undef MIN
+#undef WIPE_BUFFER
+#undef WIPE_CTX
+#undef ZERO
+
+#include <cstdlib>
 #include <cstring>
 
 namespace b3launcher::sign {
 
-// ---- SHA-512 (FIPS 180-4) ----
+void wipe(void* p, std::size_t n) { crypto_wipe(p, n); }
 
-namespace {
-inline std::uint64_t rotr(std::uint64_t x, int n) { return (x >> n) | (x << (64 - n)); }
-}  // namespace
+bool argon2id(std::uint8_t* out, std::uint32_t out_len, std::uint32_t kib, std::uint32_t passes, const void* pass, std::uint32_t pass_len,
+              const void* salt, std::uint32_t salt_len) {
+    if (kib < 8 || passes < 1 || salt_len < 8) return false;
+    void* work = std::malloc(static_cast<std::size_t>(kib) * 1024u);
+    if (!work) return false;
+    const crypto_argon2_config c{CRYPTO_ARGON2_ID, kib, passes, 1};
+    const crypto_argon2_inputs in{static_cast<const std::uint8_t*>(pass), static_cast<const std::uint8_t*>(salt), pass_len, salt_len};
+    crypto_argon2(out, out_len, work, c, in, crypto_argon2_no_extras);
+    std::free(work);
+    return true;
+}
 
-std::array<std::uint8_t, 64> sha512(const void* data, std::size_t len) {
-    // the first 64 bits of the fractional parts of the cube roots of the first 80 primes (k) and of the square roots of
-    // the first 8 (h), computed exactly with integer roots
-    static constexpr std::uint64_t k[80] = {
-        0x428a2f98d728ae22ull, 0x7137449123ef65cdull, 0xb5c0fbcfec4d3b2full, 0xe9b5dba58189dbbcull,
-        0x3956c25bf348b538ull, 0x59f111f1b605d019ull, 0x923f82a4af194f9bull, 0xab1c5ed5da6d8118ull,
-        0xd807aa98a3030242ull, 0x12835b0145706fbeull, 0x243185be4ee4b28cull, 0x550c7dc3d5ffb4e2ull,
-        0x72be5d74f27b896full, 0x80deb1fe3b1696b1ull, 0x9bdc06a725c71235ull, 0xc19bf174cf692694ull,
-        0xe49b69c19ef14ad2ull, 0xefbe4786384f25e3ull, 0x0fc19dc68b8cd5b5ull, 0x240ca1cc77ac9c65ull,
-        0x2de92c6f592b0275ull, 0x4a7484aa6ea6e483ull, 0x5cb0a9dcbd41fbd4ull, 0x76f988da831153b5ull,
-        0x983e5152ee66dfabull, 0xa831c66d2db43210ull, 0xb00327c898fb213full, 0xbf597fc7beef0ee4ull,
-        0xc6e00bf33da88fc2ull, 0xd5a79147930aa725ull, 0x06ca6351e003826full, 0x142929670a0e6e70ull,
-        0x27b70a8546d22ffcull, 0x2e1b21385c26c926ull, 0x4d2c6dfc5ac42aedull, 0x53380d139d95b3dfull,
-        0x650a73548baf63deull, 0x766a0abb3c77b2a8ull, 0x81c2c92e47edaee6ull, 0x92722c851482353bull,
-        0xa2bfe8a14cf10364ull, 0xa81a664bbc423001ull, 0xc24b8b70d0f89791ull, 0xc76c51a30654be30ull,
-        0xd192e819d6ef5218ull, 0xd69906245565a910ull, 0xf40e35855771202aull, 0x106aa07032bbd1b8ull,
-        0x19a4c116b8d2d0c8ull, 0x1e376c085141ab53ull, 0x2748774cdf8eeb99ull, 0x34b0bcb5e19b48a8ull,
-        0x391c0cb3c5c95a63ull, 0x4ed8aa4ae3418acbull, 0x5b9cca4f7763e373ull, 0x682e6ff3d6b2b8a3ull,
-        0x748f82ee5defb2fcull, 0x78a5636f43172f60ull, 0x84c87814a1f0ab72ull, 0x8cc702081a6439ecull,
-        0x90befffa23631e28ull, 0xa4506cebde82bde9ull, 0xbef9a3f7b2c67915ull, 0xc67178f2e372532bull,
-        0xca273eceea26619cull, 0xd186b8c721c0c207ull, 0xeada7dd6cde0eb1eull, 0xf57d4f7fee6ed178ull,
-        0x06f067aa72176fbaull, 0x0a637dc5a2c898a6ull, 0x113f9804bef90daeull, 0x1b710b35131c471bull,
-        0x28db77f523047d84ull, 0x32caab7b40c72493ull, 0x3c9ebe0a15c9bebcull, 0x431d67c49c100d4cull,
-        0x4cc5d4becb3e42b6ull, 0x597f299cfc657e2aull, 0x5fcb6fab3ad6faecull, 0x6c44198c4a475817ull,
-    };
-    std::uint64_t h[8] = {0x6a09e667f3bcc908ull, 0xbb67ae8584caa73bull, 0x3c6ef372fe94f82bull, 0xa54ff53a5f1d36f1ull,
-                          0x510e527fade682d1ull, 0x9b05688c2b3e6c1full, 0x1f83d9abfb41bd6bull, 0x5be0cd19137e2179ull};
-    const auto* p = static_cast<const std::uint8_t*>(data);
-    // the message, a 1 bit, zeros, and its length in bits (128-bit big-endian) to a multiple of 128 bytes
-    const std::size_t total = ((len + 17 + 127) / 128) * 128;
-    std::vector<std::uint8_t> m(total, 0);
-    if (len) std::memcpy(m.data(), p, len);
-    m[len] = 0x80;
-    const std::uint64_t bits = std::uint64_t(len) * 8;
-    for (int i = 0; i < 8; ++i) m[total - 1 - i] = std::uint8_t(bits >> (8 * i));
-    for (std::size_t off = 0; off < total; off += 128) {
-        std::uint64_t w[80];
-        for (int t = 0; t < 16; ++t) {
-            std::uint64_t v = 0;
-            for (int b = 0; b < 8; ++b) v = (v << 8) | m[off + std::size_t(8 * t + b)];
-            w[t] = v;
-        }
-        for (int t = 16; t < 80; ++t) {
-            const std::uint64_t s0 = rotr(w[t - 15], 1) ^ rotr(w[t - 15], 8) ^ (w[t - 15] >> 7);
-            const std::uint64_t s1 = rotr(w[t - 2], 19) ^ rotr(w[t - 2], 61) ^ (w[t - 2] >> 6);
-            w[t] = w[t - 16] + s0 + w[t - 7] + s1;
-        }
-        std::uint64_t a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
-        for (int t = 0; t < 80; ++t) {
-            const std::uint64_t S1 = rotr(e, 14) ^ rotr(e, 18) ^ rotr(e, 41);
-            const std::uint64_t ch = (e & f) ^ (~e & g);
-            const std::uint64_t t1 = hh + S1 + ch + k[t] + w[t];
-            const std::uint64_t S0 = rotr(a, 28) ^ rotr(a, 34) ^ rotr(a, 39);
-            const std::uint64_t maj = (a & b) ^ (a & c) ^ (b & c);
-            const std::uint64_t t2 = S0 + maj;
-            hh = g; g = f; f = e; e = d + t1; d = c; c = b; b = a; a = t1 + t2;
-        }
-        h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
-    }
-    std::array<std::uint8_t, 64> out{};
-    for (int i = 0; i < 8; ++i)
-        for (int b = 0; b < 8; ++b) out[std::size_t(8 * i + b)] = std::uint8_t(h[i] >> (56 - 8 * b));
+std::string aead_seal(const std::uint8_t key[32], const std::uint8_t nonce[12], const void* ad, std::size_t ad_len, const void* plain, std::size_t len) {
+    std::string out(len + 16, '\0');
+    crypto_aead_ctx ctx;
+    crypto_aead_init_ietf(&ctx, key, nonce);
+    std::uint8_t* o = reinterpret_cast<std::uint8_t*>(out.data());
+    crypto_aead_write(&ctx, o, o + len, static_cast<const std::uint8_t*>(ad), ad_len, static_cast<const std::uint8_t*>(plain), len);
+    crypto_wipe(&ctx, sizeof ctx);
     return out;
 }
 
-// ---- Ed25519 (RFC 8032) ----
-
-namespace {
-
-using u128 = unsigned __int128;
-
-// An element of GF(2^255 - 19): five 51-bit limbs (each may run a little over 51 bits between reductions)
-struct Fe { std::uint64_t v[5]; };
-constexpr std::uint64_t kMask51 = (std::uint64_t(1) << 51) - 1;
-
-Fe fe(std::uint64_t x) { return Fe{{x & kMask51, x >> 51, 0, 0, 0}}; }
-Fe carry(Fe a) {
-    for (int r = 0; r < 2; ++r) {
-        for (int i = 0; i < 4; ++i) { a.v[i + 1] += a.v[i] >> 51; a.v[i] &= kMask51; }
-        a.v[0] += 19 * (a.v[4] >> 51);
-        a.v[4] &= kMask51;
-    }
-    return a;
-}
-Fe add(const Fe& a, const Fe& b) {
-    Fe r;
-    for (int i = 0; i < 5; ++i) r.v[i] = a.v[i] + b.v[i];
-    return carry(r);
-}
-Fe sub(const Fe& a, const Fe& b) {   // a + 4p - b: no limb goes negative
-    static constexpr std::uint64_t four_p[5] = {4 * (kMask51 - 18), 4 * kMask51, 4 * kMask51, 4 * kMask51, 4 * kMask51};
-    Fe r;
-    for (int i = 0; i < 5; ++i) r.v[i] = a.v[i] + four_p[i] - b.v[i];
-    return carry(r);
-}
-Fe mul(const Fe& a, const Fe& b) {
-    u128 t[5] = {0, 0, 0, 0, 0};
-    for (int i = 0; i < 5; ++i)
-        for (int j = 0; j < 5; ++j) {
-            const u128 pr = u128(a.v[i]) * b.v[j];
-            if (i + j < 5) t[i + j] += pr;
-            else t[i + j - 5] += pr * 19;   // 2^255 = 19
-        }
-    Fe r;
-    u128 c = 0;
-    for (int i = 0; i < 5; ++i) {
-        t[i] += c;
-        r.v[i] = std::uint64_t(t[i]) & kMask51;
-        c = t[i] >> 51;
-    }
-    r.v[0] += std::uint64_t(c) * 19;
-    return carry(r);
-}
-Fe sq(const Fe& a) { return mul(a, a); }
-// a^e for an exponent given as 32 little-endian bytes
-Fe pow_bytes(const Fe& a, const std::uint8_t e[32]) {
-    Fe r = fe(1);
-    for (int i = 255; i >= 0; --i) {
-        r = sq(r);
-        if ((e[i / 8] >> (i % 8)) & 1) r = mul(r, a);
-    }
-    return r;
-}
-// the canonical 32 bytes (fully reduced below p)
-void fe_bytes(Fe a, std::uint8_t out[32]) {
-    a = carry(a);
-    // subtract p once if a >= p: a + 19 overflows 2^255 exactly then
-    std::uint64_t q = (a.v[0] + 19) >> 51;
-    for (int i = 1; i < 5; ++i) q = (a.v[i] + q) >> 51;
-    a.v[0] += 19 * q;
-    for (int i = 0; i < 4; ++i) { a.v[i + 1] += a.v[i] >> 51; a.v[i] &= kMask51; }
-    a.v[4] &= kMask51;
-    std::memset(out, 0, 32);
-    int bit = 0;
-    for (int i = 0; i < 5; ++i)
-        for (int b = 0; b < 51; ++b, ++bit)
-            if (bit < 256 && ((a.v[i] >> b) & 1)) out[bit / 8] |= std::uint8_t(1u << (bit % 8));
-}
-Fe fe_from_bytes(const std::uint8_t in[32]) {   // the low 255 bits
-    Fe r{{0, 0, 0, 0, 0}};
-    for (int bit = 0; bit < 255; ++bit)
-        if ((in[bit / 8] >> (bit % 8)) & 1) r.v[bit / 51] |= std::uint64_t(1) << (bit % 51);
-    return r;
-}
-bool fe_eq(const Fe& a, const Fe& b) {
-    std::uint8_t x[32], y[32];
-    fe_bytes(a, x);
-    fe_bytes(b, y);
-    return std::memcmp(x, y, 32) == 0;
-}
-bool fe_odd(const Fe& a) {
-    std::uint8_t x[32];
-    fe_bytes(a, x);
-    return x[0] & 1;
-}
-// p - 2 (inverse), (p - 5) / 8 (square root candidate), (p - 1) / 4 (sqrt(-1) = 2^((p-1)/4)), as little-endian bytes
-void exp_bytes(int which, std::uint8_t e[32]) {
-    // p = 2^255 - 19 = 0x7fff...ffed
-    std::uint8_t p[32];
-    std::memset(p, 0xff, 32);
-    p[0] = 0xed;
-    p[31] = 0x7f;
-    std::memcpy(e, p, 32);
-    auto sub_small = [&](unsigned v) {
-        for (int i = 0; i < 32 && v; ++i) {
-            const unsigned cur = e[i];
-            e[i] = std::uint8_t(cur - (v & 0xff));
-            v = (v >> 8) + (cur < (v & 0xff) ? 1u : 0u);
-        }
-    };
-    auto shr = [&](int n) {
-        for (int k = 0; k < n; ++k) {
-            for (int i = 0; i < 32; ++i) e[i] = std::uint8_t((e[i] >> 1) | (i + 1 < 32 ? (e[i + 1] & 1) << 7 : 0));
-        }
-    };
-    if (which == 0) sub_small(2);
-    else if (which == 1) { sub_small(5); shr(3); }
-    else { sub_small(1); shr(2); }
-}
-Fe inv(const Fe& a) {
-    std::uint8_t e[32];
-    exp_bytes(0, e);
-    return pow_bytes(a, e);
-}
-
-struct Point { Fe x, y, z, t; };   // extended coordinates: x = X/Z, y = Y/Z, x y = T/Z
-
-struct Curve {
-    Fe d, d2, sqrtm1;
-    Point base;
-    bool ok = false;
-};
-bool decode_point(const Curve& c, const std::uint8_t in[32], Point& out);
-const Curve& curve() {
-    static const Curve c = [] {
-        Curve k;
-        k.d = mul(sub(fe(0), fe(121665)), inv(fe(121666)));   // -121665 / 121666
-        k.d2 = add(k.d, k.d);
-        std::uint8_t e[32];
-        exp_bytes(2, e);
-        k.sqrtm1 = pow_bytes(fe(2), e);
-        // B: y = 4 / 5, x even
-        std::uint8_t yb[32];
-        fe_bytes(mul(fe(4), inv(fe(5))), yb);
-        k.ok = decode_point(k, yb, k.base);
-        return k;
-    }();
-    return c;
-}
-bool decode_point(const Curve& c, const std::uint8_t in[32], Point& out) {
-    std::uint8_t yb[32];
-    std::memcpy(yb, in, 32);
-    const bool sign = yb[31] >> 7;
-    yb[31] &= 0x7f;
-    // y must be below p
-    std::uint8_t pb[32];
-    std::memset(pb, 0xff, 32);
-    pb[0] = 0xed;
-    pb[31] = 0x7f;
-    for (int i = 31; i >= 0; --i) {
-        if (yb[i] < pb[i]) break;
-        if (yb[i] > pb[i]) return false;
-        if (i == 0) return false;   // y == p
-    }
-    const Fe y = fe_from_bytes(yb);
-    const Fe y2 = sq(y);
-    const Fe u = sub(y2, fe(1)), v = add(mul(c.d, y2), fe(1));
-    // x = u v^3 (u v^7)^((p-5)/8)
-    const Fe v3 = mul(sq(v), v), v7 = mul(sq(v3), v);
-    std::uint8_t e[32];
-    exp_bytes(1, e);
-    Fe x = mul(mul(u, v3), pow_bytes(mul(u, v7), e));
-    const Fe vx2 = mul(v, sq(x));
-    if (!fe_eq(vx2, u)) {
-        if (!fe_eq(vx2, sub(fe(0), u))) return false;
-        x = mul(x, c.sqrtm1);
-    }
-    const bool zero = fe_eq(x, fe(0));
-    if (zero && sign) return false;
-    if (fe_odd(x) != sign) x = sub(fe(0), x);
-    out = Point{x, y, fe(1), mul(x, y)};
+bool aead_open(const std::uint8_t key[32], const std::uint8_t nonce[12], const void* ad, std::size_t ad_len, const void* sealed, std::size_t len,
+               std::string* plain) {
+    if (len < 16) return false;
+    const std::size_t n = len - 16;
+    std::string p(n, '\0');
+    crypto_aead_ctx ctx;
+    crypto_aead_init_ietf(&ctx, key, nonce);
+    const std::uint8_t* c = static_cast<const std::uint8_t*>(sealed);
+    const int bad = crypto_aead_read(&ctx, reinterpret_cast<std::uint8_t*>(p.data()), c + n, static_cast<const std::uint8_t*>(ad), ad_len, c, n);
+    crypto_wipe(&ctx, sizeof ctx);
+    if (bad) return false;
+    if (plain) *plain = std::move(p);
     return true;
 }
-Point padd(const Curve& c, const Point& p, const Point& q) {
-    const Fe a = mul(sub(p.y, p.x), sub(q.y, q.x));
-    const Fe b = mul(add(p.y, p.x), add(q.y, q.x));
-    const Fe cc = mul(mul(p.t, c.d2), q.t);
-    const Fe dd = mul(add(p.z, p.z), q.z);
-    const Fe e = sub(b, a), f = sub(dd, cc), g = add(dd, cc), h = add(b, a);
-    return Point{mul(e, f), mul(g, h), mul(f, g), mul(e, h)};
-}
-Point scalar_mul(const Curve& c, const Point& p, const std::uint8_t s[32]) {
-    Point r{fe(0), fe(1), fe(1), fe(0)};   // the neutral element
-    for (int i = 255; i >= 0; --i) {
-        r = padd(c, r, r);
-        if ((s[i / 8] >> (i % 8)) & 1) r = padd(c, r, p);
-    }
-    return r;
-}
-void encode_point(const Point& p, std::uint8_t out[32]) {
-    const Fe zi = inv(p.z);
-    const Fe x = mul(p.x, zi), y = mul(p.y, zi);
-    fe_bytes(y, out);
-    if (fe_odd(x)) out[31] |= 0x80;
+
+void blake2b_keyed(std::uint8_t* out, std::size_t out_len, const void* key, std::size_t key_len, const void* msg, std::size_t len) {
+    crypto_blake2b_keyed(out, out_len, static_cast<const std::uint8_t*>(key), key_len, static_cast<const std::uint8_t*>(msg), len);
 }
 
-// The group order L = 2^252 + 27742317777372353535851937790883648493, little-endian
-constexpr std::uint8_t kL[32] = {0xed, 0xd3, 0xf5, 0x5c, 0x1a, 0x63, 0x12, 0x58, 0xd6, 0x9c, 0xf7, 0xa2, 0xde, 0xf9, 0xde, 0x14,
-                                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10};
+std::array<std::uint8_t, 64> sha512(const void* data, std::size_t len) {
+    std::array<std::uint8_t, 64> h{};
+    crypto_sha512(h.data(), static_cast<const std::uint8_t*>(data), len);
+    return h;
+}
 
-// a (little-endian, n bytes) mod L, by bytes from the top: r = r * 256 + byte, then r -= L while r >= L
-void mod_l(const std::uint8_t* a, std::size_t n, std::uint8_t out[32]) {
-    std::uint32_t r[9] = {};   // r < 256 L < 2^261: nine 32-bit limbs
-    std::uint32_t l[9] = {};
-    for (int i = 0; i < 32; ++i) l[i / 4] |= std::uint32_t(kL[i]) << (8 * (i % 4));
-    auto ge = [&]() {
-        for (int i = 8; i >= 0; --i) {
-            if (r[i] != l[i]) return r[i] > l[i];
-        }
-        return true;
+namespace {
+// An Ed25519 point encoding whose point has small order (1, 2, 4 or 8), the sign bit ignored: y = 0, 1, p - 1 and the two
+// order-8 ys, and y = p, p + 1 (non-canonical encodings of 0 and 1). As libsodium's list (our own code); the order-8
+// values checked with integer Edwards arithmetic (tests/test_launcher_sign.cpp ed25519_small_order_refused)
+bool has_small_order(const std::uint8_t e[32]) {
+    static const std::uint8_t kBad[7][32] = {
+        {0},                                                                                       // y = 0 (order 4)
+        {1},                                                                                       // y = 1 (the neutral element)
+        {0x26, 0xe8, 0x95, 0x8f, 0xc2, 0xb2, 0x27, 0xb0, 0x45, 0xc3, 0xf4, 0x89, 0xf2, 0xef, 0x98, 0xf0,
+         0xd5, 0xdf, 0xac, 0x05, 0xd3, 0xc6, 0x33, 0x39, 0xb1, 0x38, 0x02, 0x88, 0x6d, 0x53, 0xfc, 0x05},   // order 8
+        {0xc7, 0x17, 0x6a, 0x70, 0x3d, 0x4d, 0xd8, 0x4f, 0xba, 0x3c, 0x0b, 0x76, 0x0d, 0x10, 0x67, 0x0f,
+         0x2a, 0x20, 0x53, 0xfa, 0x2c, 0x39, 0xcc, 0xc6, 0x4e, 0xc7, 0xfd, 0x77, 0x92, 0xac, 0x03, 0x7a},   // order 8
+        {0xec, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+         0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f},   // y = p - 1 (order 2)
+        {0xed, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+         0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f},   // y = p (0, non-canonical)
+        {0xee, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+         0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f},   // y = p + 1 (1, non-canonical)
     };
-    for (std::size_t k = n; k-- > 0;) {
-        std::uint32_t c = a[k];
-        for (int i = 0; i < 9; ++i) {
-            const std::uint64_t v = (std::uint64_t(r[i]) << 8) | c;
-            r[i] = std::uint32_t(v);
-            c = std::uint32_t(v >> 32);
-        }
-        while (ge()) {
-            std::uint64_t borrow = 0;
-            for (int i = 0; i < 9; ++i) {
-                const std::uint64_t v = std::uint64_t(r[i]) - l[i] - borrow;
-                r[i] = std::uint32_t(v);
-                borrow = (v >> 63) & 1;
-            }
-        }
-    }
-    for (int i = 0; i < 32; ++i) out[i] = std::uint8_t(r[i / 4] >> (8 * (i % 4)));
-}
-bool below_l(const std::uint8_t s[32]) {
-    for (int i = 31; i >= 0; --i) {
-        if (s[i] != kL[i]) return s[i] < kL[i];
+    for (const auto& b : kBad) {
+        bool same = (e[31] & 0x7f) == b[31];
+        for (int i = 0; same && i < 31; ++i) same = e[i] == b[i];
+        if (same) return true;
     }
     return false;
 }
-
+// the 64-byte secret key (seed, public key) Monocypher signs with; the seed copied (Monocypher wipes its seed argument)
+void key_pair(const std::uint8_t seed[32], std::uint8_t sk[64], std::uint8_t pub[32]) {
+    std::uint8_t s[32];
+    std::memcpy(s, seed, 32);
+    crypto_ed25519_key_pair(sk, pub, s);   // (s wiped by it)
+}
 }  // namespace
 
-bool ed25519_verify(const std::uint8_t pub[32], const void* msg, std::size_t len, const std::uint8_t sig[64]) {
-    const Curve& c = curve();
-    if (!c.ok) return false;
-    Point a, r;
-    if (!decode_point(c, pub, a) || !decode_point(c, sig, r)) return false;
-    const std::uint8_t* s = sig + 32;
-    if (!below_l(s)) return false;
-    // k = SHA-512(R || A || M) mod L
-    std::vector<std::uint8_t> buf(64 + len);
-    std::memcpy(buf.data(), sig, 32);
-    std::memcpy(buf.data() + 32, pub, 32);
-    if (len) std::memcpy(buf.data() + 64, msg, len);
-    const std::array<std::uint8_t, 64> hk = sha512(buf.data(), buf.size());
-    std::uint8_t k[32];
-    mod_l(hk.data(), 64, k);
-    // [S]B == R + [k]A
-    const Point lhs = scalar_mul(c, c.base, s);
-    const Point rhs = padd(c, r, scalar_mul(c, a, k));
-    std::uint8_t le[32], re[32];
-    encode_point(lhs, le);
-    encode_point(rhs, re);
-    return std::memcmp(le, re, 32) == 0;
+void ed25519_public(const std::uint8_t seed[32], std::uint8_t pub[32]) {
+    std::uint8_t sk[64];
+    key_pair(seed, sk, pub);
+    crypto_wipe(sk, sizeof sk);
 }
+
+void ed25519_sign(const std::uint8_t seed[32], const void* msg, std::size_t len, std::uint8_t sig[64]) {
+    std::uint8_t sk[64], pub[32];
+    key_pair(seed, sk, pub);
+    crypto_ed25519_sign(sig, sk, static_cast<const std::uint8_t*>(msg), len);
+    crypto_wipe(sk, sizeof sk);
+}
+
+bool ed25519_verify(const std::uint8_t pub[32], const void* msg, std::size_t len, const std::uint8_t sig[64]) {
+    if (has_small_order(pub) || has_small_order(sig)) return false;   // (the key, and R)
+    return crypto_ed25519_check(sig, pub, static_cast<const std::uint8_t*>(msg), len) == 0;
+}
+
+bool x25519(std::uint8_t out[32], const std::uint8_t scalar[32], const std::uint8_t u[32]) {
+    crypto_x25519(out, scalar, u);
+    std::uint8_t acc = 0;   // (an all-zero secret: a point of small order: refused)
+    for (int i = 0; i < 32; ++i) acc |= out[i];
+    return acc != 0;
+}
+
+void x25519_public(std::uint8_t out[32], const std::uint8_t scalar[32]) { crypto_x25519_public_key(out, scalar); }
 
 // ---- base64, OpenSSH keys and signatures ----
 
@@ -368,6 +165,11 @@ bool base64_decode(std::string_view text, std::vector<std::uint8_t>& out) {
         }
     }
     return pad <= 2;
+}
+void ed25519_public_to_x25519(std::uint8_t out[32], const std::uint8_t pub[32]) { crypto_eddsa_to_x25519(out, pub); }
+void ed25519_seed_to_x25519(std::uint8_t out[32], const std::uint8_t seed[32]) {
+    const std::array<std::uint8_t, 64> h = sha512(seed, 32);
+    std::memcpy(out, h.data(), 32);
 }
 
 namespace {

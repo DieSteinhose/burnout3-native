@@ -47,9 +47,10 @@ using namespace b3gen_GtUnicode_00213A30;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00213A30(b3host::gp<void> a0) { return Length__10CGtUnicodeFPCUs(a0.cast<const UnkUChar>()); }
 static const bool b3reg_0_00213A30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const UnkUChar *) -> decltype(Length__10CGtUnicodeFPCUs(std::declval<const UnkUChar *>()))>(&Length__10CGtUnicodeFPCUs)), 0x00213A30u);   // native2: callback address
+std::uint64_t b3direct_00213A30(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Length__10CGtUnicodeFPCUs(a0.cast<const UnkUChar>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtUnicode_00213A30[] = {
-    B3_NATIVE_ROW("Length__10CGtUnicodeFPCUs", 0x00213A30u, 44u, b3gen_00213A30, matched),
+    B3_NATIVE_ROW_D("Length__10CGtUnicodeFPCUs", 0x00213A30u, 44u, b3gen_00213A30, matched, b3direct_00213A30, "P:I"),
 };

@@ -186,7 +186,7 @@ static inline void func_0042C600_inl4(UnkStruct_0042C600 * self)
 {
     UnkStruct_D_01E90240 * const g = &D_01E90240;
     if (self->field_230 == 0) {
-        const unsigned short * s = func_00271A00(&D_0051BA44, func_003EAE40(func_003EB060(func_0042C600_inl3(self)), 1));
+        const unsigned short * s = b3host::Seq{func_003EAE40(func_003EB060(func_0042C600_inl3(self)), 1), &D_0051BA44}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         func_003824D0(self->field_21C, CGtV2d(594, 380.0f), CGtV2d(1.0f, 1.0f), 26.0f, g->field_40, g->field_50,
                       s, 0x21, 1.5f, 3.402823466e+38f);
     }
@@ -237,17 +237,12 @@ extern "C" void func_0042C600(UnkStruct_0042C600 * self, ps2f dt)
         func_0042DAE0(self);
         if (self->field_25C == 9) {
             UnkStruct_D_01E90240 * const g = &D_01E90240;
-            const unsigned short * cls = func_00271A00(&D_0051BA44,
-                GetClassString__20CB3CarouselComponentF17EB3MenuCarClasses(self->field_258));
+            const unsigned short * cls = b3host::Seq{GetClassString__20CB3CarouselComponentF17EB3MenuCarClasses(self->field_258), &D_0051BA44}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
             void * tex __attribute__((uninitialized)); tex = func_0042C600_inl1(D_004D1768); /* decomp2host T8 */
             ps2f x __attribute__((uninitialized)); x = 594; /* decomp2host T8 */
-            CGt2dObjectImage_Prepare(self->field_22C, CGtV2d(x, 89.0f), CGtV2d(1.0f, 0.5f), D_004D1718, g->field_110,
-                                     tex, D_004D1728, D_004D1730, 0);
-            func_003824D0(self->field_218, CGtV2d(x - (8.0f + D_004D1718.marValues[0]), 76.0f), CGtV2d(1.0f, 0.0f),
-                          26.0f, g->field_40, g->field_50, cls, 0x21, 1.5f, 3.402823466e+38f);
-            CGt2dObjectImage_Prepare(self->field_228,
-                                     CGtV2d(self->field_218->mObjectSpace.mTopLeftPos.marValues[0] - 8.0f, 89.0f),
-                                     CGtV2d(1.0f, 0.5f), D_004D1718, g->field_110, tex, D_004D1720, D_004D1738, 0);
+            b3host::Seq{D_004D1730, D_004D1728, tex, g->field_110, D_004D1718, CGtV2d(1.0f, 0.5f), CGtV2d(x, 89.0f), self->field_22C}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7), 0); });
+            b3host::Seq{cls, g->field_50, g->field_40, CGtV2d(1.0f, 0.0f), CGtV2d(x - (8.0f + D_004D1718.marValues[0]), 76.0f), self->field_218}([&](auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), 26.0f, static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), 0x21, 1.5f, 3.402823466e+38f); });
+            b3host::Seq{D_004D1738, D_004D1720, tex, g->field_110, D_004D1718, CGtV2d(1.0f, 0.5f), CGtV2d(self->field_218->mObjectSpace.mTopLeftPos.marValues[0] - 8.0f, 89.0f), self->field_228}([&](auto&& b3o4_7, auto&& b3o4_6, auto&& b3o4_5, auto&& b3o4_4, auto&& b3o4_3, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), static_cast<decltype(b3o4_3)&&>(b3o4_3), static_cast<decltype(b3o4_4)&&>(b3o4_4), static_cast<decltype(b3o4_5)&&>(b3o4_5), static_cast<decltype(b3o4_6)&&>(b3o4_6), static_cast<decltype(b3o4_7)&&>(b3o4_7), 0); });
         }
         func_0042C600_inl4(self);
         break;
@@ -260,14 +255,15 @@ using namespace b3gen_func_0042C600;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0042C600(b3host::gp<void> a0, float a1) { func_0042C600(a0.cast<UnkStruct_0042C600>(), ps2f(a1)); }
 static const bool b3reg_0_0042C600 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0042C600 *, ps2f) -> decltype(func_0042C600(std::declval<UnkStruct_0042C600 *>(), std::declval<ps2f>()))>(&func_0042C600)), 0x0042C600u);   // native2: callback address
+void b3direct_0042C600(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_0042C600(a0.cast<UnkStruct_0042C600>(), ps2f(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0042C600::CB3VehicleList::GetCarID(b3gen_func_0042C600::EB3MenuCarClasses p0, int p1) -> decltype(GetCarID(p0, p1)) { return b3host::call_guest<decltype(GetCarID(p0, p1))>(0x00251C10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetCarID__14CB3VehicleListF17EB3MenuCarClassesi
+inline auto b3gen_func_0042C600::CB3VehicleList::GetCarID(b3gen_func_0042C600::EB3MenuCarClasses p0, int p1) -> decltype(GetCarID(p0, p1)) { return b3host::guest_fn<decltype(GetCarID(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00251C10u>::call(this, p0, p1); }   // GetCarID__14CB3VehicleListF17EB3MenuCarClassesi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0042C600[] = {
-    B3_NATIVE_ROW("func_0042C600", 0x0042C600u, 1880u, b3gen_0042C600, nonmatching),
+    B3_NATIVE_ROW_D("func_0042C600", 0x0042C600u, 1880u, b3gen_0042C600, nonmatching, b3direct_0042C600, "GF:V"),
 };

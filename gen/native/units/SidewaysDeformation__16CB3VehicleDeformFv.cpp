@@ -411,8 +411,8 @@ void CB3VehicleDeform::SidewaysDeformation()
     }
 
     // the side's other matrices about their own positions
-    field_14->field_700[lnExtraA] = func_003DE1F0_inl2(field_14->field_700[lnExtraA], lHalfRotate, field_14->field_700[lnExtraA].mPos);
-    field_14->field_700[lnExtraB] = func_003DE1F0_inl2(field_14->field_700[lnExtraB], lHalfRotate, field_14->field_700[lnExtraB].mPos);
+    field_14->field_700[lnExtraA] = b3host::Seq{field_14->field_700[lnExtraA].mPos, lHalfRotate, field_14->field_700[lnExtraA]}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003DE1F0_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
+    field_14->field_700[lnExtraB] = b3host::Seq{field_14->field_700[lnExtraB].mPos, lHalfRotate, field_14->field_700[lnExtraB]}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003DE1F0_inl2(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
     {
         int i = GetFlyingObjectIndex(field_18, (EVehicleFlyingBit)(lbFront ? 4 : 5));
         if (i >= 0 && field_14->field_4AC[6 + i] != 3 && field_14->field_4AC[6 + i] != 4) {
@@ -454,16 +454,17 @@ using namespace b3gen_SidewaysDeformation__16CB3VehicleDeformFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003DE1F0(b3host::gp<void> self) { self.cast<b3gen_SidewaysDeformation__16CB3VehicleDeformFv::CB3VehicleDeform>()->SidewaysDeformation(); }
+void b3direct_003DE1F0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_SidewaysDeformation__16CB3VehicleDeformFv::CB3VehicleDeform>()->SidewaysDeformation(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_SidewaysDeformation__16CB3VehicleDeformFv::CB3VehicleDeform::GetPivotPos(b3gen_SidewaysDeformation__16CB3VehicleDeformFv::EVirtualBoneIndex p0) -> decltype(GetPivotPos(p0)) { return b3host::call_guest<decltype(GetPivotPos(p0))>(0x003E0590u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex
-inline auto b3gen_SidewaysDeformation__16CB3VehicleDeformFv::CB3VehicleDeform::SetVirtualBoneMatrix(b3gen_SidewaysDeformation__16CB3VehicleDeformFv::EVirtualBoneIndex p0, GtMathPs2::CGtMatrix3x4* p1) -> decltype(SetVirtualBoneMatrix(p0, p1)) { return b3host::call_guest<decltype(SetVirtualBoneMatrix(p0, p1))>(0x003E6460u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // SetVirtualBoneMatrix__16CB3VehicleDeformF17EVirtualBoneIndexPQ29GtMathPs212CGtMatrix3x4
-inline auto b3gen_SidewaysDeformation__16CB3VehicleDeformFv::CB3VehicleDeform::GetAxisAngleBetweenAtVectors(GtMathPs2::CGtV3d p0, GtMathPs2::CGtV3d p1, b3host::ps2f* p2) -> decltype(GetAxisAngleBetweenAtVectors(p0, p1, p2)) { return b3host::call_guest<decltype(GetAxisAngleBetweenAtVectors(p0, p1, p2))>(0x003E0780u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // GetAxisAngleBetweenAtVectors__16CB3VehicleDeformFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPf
+inline auto b3gen_SidewaysDeformation__16CB3VehicleDeformFv::CB3VehicleDeform::GetPivotPos(b3gen_SidewaysDeformation__16CB3VehicleDeformFv::EVirtualBoneIndex p0) -> decltype(GetPivotPos(p0)) { return b3host::guest_fn<decltype(GetPivotPos(p0))(decltype(this), decltype(p0)), 0x003E0590u>::call(this, p0); }   // GetPivotPos__16CB3VehicleDeformF17EVirtualBoneIndex
+inline auto b3gen_SidewaysDeformation__16CB3VehicleDeformFv::CB3VehicleDeform::SetVirtualBoneMatrix(b3gen_SidewaysDeformation__16CB3VehicleDeformFv::EVirtualBoneIndex p0, GtMathPs2::CGtMatrix3x4* p1) -> decltype(SetVirtualBoneMatrix(p0, p1)) { return b3host::guest_fn<decltype(SetVirtualBoneMatrix(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x003E6460u>::call(this, p0, p1); }   // SetVirtualBoneMatrix__16CB3VehicleDeformF17EVirtualBoneIndexPQ29GtMathPs212CGtMatrix3x4
+inline auto b3gen_SidewaysDeformation__16CB3VehicleDeformFv::CB3VehicleDeform::GetAxisAngleBetweenAtVectors(GtMathPs2::CGtV3d p0, GtMathPs2::CGtV3d p1, b3host::ps2f* p2) -> decltype(GetAxisAngleBetweenAtVectors(p0, p1, p2)) { return b3host::guest_fn<decltype(GetAxisAngleBetweenAtVectors(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x003E0780u>::call(this, p0, p1, p2); }   // GetAxisAngleBetweenAtVectors__16CB3VehicleDeformFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SidewaysDeformation__16CB3VehicleDeformFv[] = {
-    B3_NATIVE_ROW("SidewaysDeformation__16CB3VehicleDeformFv", 0x003DE1F0u, 9120u, b3gen_003DE1F0, nonmatching),
+    B3_NATIVE_ROW_D("SidewaysDeformation__16CB3VehicleDeformFv", 0x003DE1F0u, 9120u, b3gen_003DE1F0, nonmatching, b3direct_003DE1F0, "G:V"),
 };

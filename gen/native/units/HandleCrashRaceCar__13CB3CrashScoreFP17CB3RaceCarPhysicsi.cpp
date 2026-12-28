@@ -68,9 +68,10 @@ using namespace b3gen_HandleCrashRaceCar__13CB3CrashScoreFP17CB3RaceCarPhysicsi;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003CD4D0(b3host::gp<void> a0, int a1) { HandleCrashRaceCar__13CB3CrashScoreFP17CB3RaceCarPhysicsi(a0.cast<UnkStruct_003CD4D0>(), a1); }
 static const bool b3reg_0_003CD4D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003CD4D0 *, int) -> decltype(HandleCrashRaceCar__13CB3CrashScoreFP17CB3RaceCarPhysicsi(std::declval<UnkStruct_003CD4D0 *>(), std::declval<int>()))>(&HandleCrashRaceCar__13CB3CrashScoreFP17CB3RaceCarPhysicsi)), 0x003CD4D0u);   // native2: callback address
+void b3direct_003CD4D0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); HandleCrashRaceCar__13CB3CrashScoreFP17CB3RaceCarPhysicsi(a0.cast<UnkStruct_003CD4D0>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_HandleCrashRaceCar__13CB3CrashScoreFP17CB3RaceCarPhysicsi[] = {
-    B3_NATIVE_ROW("HandleCrashRaceCar__13CB3CrashScoreFP17CB3RaceCarPhysicsi", 0x003CD4D0u, 268u, b3gen_003CD4D0, matched),
+    B3_NATIVE_ROW_D("HandleCrashRaceCar__13CB3CrashScoreFP17CB3RaceCarPhysicsi", 0x003CD4D0u, 268u, b3gen_003CD4D0, matched, b3direct_003CD4D0, "GI:V"),
 };

@@ -70,3 +70,4 @@ using namespace b3gen_B3EnvironmentManager_002BBFA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BBFA0(b3host::gp<void> self) { self.cast<b3gen_B3EnvironmentManager_002BBFA0::CB3EnvironmentManager>()->SunOcclusionTest(); }
+void b3direct_002BBFA0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3EnvironmentManager_002BBFA0::CB3EnvironmentManager>()->SunOcclusionTest(); }

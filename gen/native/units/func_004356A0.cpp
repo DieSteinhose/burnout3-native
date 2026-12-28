@@ -120,7 +120,7 @@ extern "C" void func_004356A0(UnkStruct_004356A0 * self)
     int layer __attribute__((uninitialized)); layer = self->field_10; /* decomp2host T8 */
     bool b910;
     if (func_0041E930(&D_01E33A8C) >= 0) {
-        UnkStruct_player_4356A0 * pl __attribute__((uninitialized)); pl = b3host::pcast<UnkStruct_player_4356A0>(GetPlayerByID__23CGtNetworkPlayerManagerCFi(&D_01E32AE0, func_0041E930(&D_01E33A8C))); /* decomp2host T8 */
+        UnkStruct_player_4356A0 * pl __attribute__((uninitialized)); pl = b3host::pcast<UnkStruct_player_4356A0>(b3host::Seq{func_0041E930(&D_01E33A8C), &D_01E32AE0}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GetPlayerByID__23CGtNetworkPlayerManagerCFi(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); })); /* decomp2host T8 */
         void * car;
         b3host::GuestLocalArray<unsigned short, (16)> b3_esc_buf; unsigned short (&buf)[16] = *b3_esc_buf; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<b3host::gp<const unsigned short>> b3_esc_name; b3host::gp<const unsigned short> &name = *b3_esc_name; /* decomp2host T31: escapes into guest memory */
@@ -140,17 +140,14 @@ extern "C" void func_004356A0(UnkStruct_004356A0 * self)
         }
         str = func_00271A00(&D_0051BA44, 0x7DB);
         val = b3host::icast<int>(func_0041E8D0(&D_01E33A8C));
-        func_00435CC0(self->field_28, &D_004D1B00, &name, &val, &str);
+        b3host::Seq{&str, &val, &name, &D_004D1B00, self->field_28}([&](auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00435CC0(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4)); });
         for (i = 0; i < 2; i++) {
             if ((&self->field_20)[i] == 0) {
                 (&self->field_20)[i] = scene->ConstructObject(layer, self->field_8);
             }
         }
-        func_001D6970(self->field_24, CGtV2d(-10.0f, -70.0f), CGtV2d(1.0f, 1.0f), 22.0f, g->field_40,
-                      D_00665ED0.field_0, self->field_28, shadow);
-        CGt2dObjectImage_Prepare(self->field_20, CGtV2d(self->field_24->mObjectSpace.mTopLeftPos.marValues[0] - 10.0f, -70.0f),
-                                 CGtV2d(1.0f, 1.0f), CGtV2d(14.0f, 14.0f), g->field_40, self->field_54,
-                                 D_01EA4810, D_01EA4818, 0);
+        b3host::Seq{shadow, self->field_28, D_00665ED0.field_0, g->field_40, CGtV2d(1.0f, 1.0f), CGtV2d(-10.0f, -70.0f), self->field_24}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_001D6970(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), 22.0f, static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7)); });
+        b3host::Seq{D_01EA4818, D_01EA4810, self->field_54, g->field_40, CGtV2d(14.0f, 14.0f), CGtV2d(1.0f, 1.0f), CGtV2d(self->field_24->mObjectSpace.mTopLeftPos.marValues[0] - 10.0f, -70.0f), self->field_20}([&](auto&& b3o3_7, auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), static_cast<decltype(b3o3_7)&&>(b3o3_7), 0); });
     } else {
         ps2f z __attribute__((uninitialized)); z = 0.0f; /* decomp2host T8 */
         ps2f t __attribute__((uninitialized)); t = func_0041E8C0(&D_01E33A8C); /* decomp2host T8 */
@@ -176,11 +173,8 @@ extern "C" void func_004356A0(UnkStruct_004356A0 * self)
             }
         }
         text = func_00271A00(&D_0051BA44, 0x84);
-        func_001D6970(self->field_24, CGtV2d(-10.0f, -70.0f), CGtV2d(1.0f, 1.0f), 22.0f, g->field_40,
-                      D_00665ED0.field_0, text, shadow);
-        CGt2dObjectImage_Prepare(self->field_20, CGtV2d(self->field_24->mObjectSpace.mTopLeftPos.marValues[0] - 10.0f, -70.0f),
-                                 CGtV2d(1.0f, 1.0f), D_004D1AF0, g->field_40, self->field_50,
-                                 CGtV2d(0.0f, 0.0f), CGtV2d(1.0f, 1.0f), 0);
+        b3host::Seq{shadow, text, D_00665ED0.field_0, g->field_40, CGtV2d(1.0f, 1.0f), CGtV2d(-10.0f, -70.0f), self->field_24}([&](auto&& b3o4_7, auto&& b3o4_6, auto&& b3o4_5, auto&& b3o4_4, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_001D6970(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), 22.0f, static_cast<decltype(b3o4_4)&&>(b3o4_4), static_cast<decltype(b3o4_5)&&>(b3o4_5), static_cast<decltype(b3o4_6)&&>(b3o4_6), static_cast<decltype(b3o4_7)&&>(b3o4_7)); });
+        b3host::Seq{CGtV2d(1.0f, 1.0f), CGtV2d(0.0f, 0.0f), self->field_50, g->field_40, D_004D1AF0, CGtV2d(1.0f, 1.0f), CGtV2d(self->field_24->mObjectSpace.mTopLeftPos.marValues[0] - 10.0f, -70.0f), self->field_20}([&](auto&& b3o5_7, auto&& b3o5_6, auto&& b3o5_5, auto&& b3o5_4, auto&& b3o5_3, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), static_cast<decltype(b3o5_3)&&>(b3o5_3), static_cast<decltype(b3o5_4)&&>(b3o5_4), static_cast<decltype(b3o5_5)&&>(b3o5_5), static_cast<decltype(b3o5_6)&&>(b3o5_6), static_cast<decltype(b3o5_7)&&>(b3o5_7), 0); });
     }
     done:
     ;
@@ -193,14 +187,15 @@ using namespace b3gen_func_004356A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_004356A0(b3host::gp<void> a0) { func_004356A0(a0.cast<UnkStruct_004356A0>()); }
 static const bool b3reg_0_004356A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_004356A0 *) -> decltype(func_004356A0(std::declval<UnkStruct_004356A0 *>()))>(&func_004356A0)), 0x004356A0u);   // native2: callback address
+void b3direct_004356A0(const void* a0_d) { b3host::hp a0{a0_d}; func_004356A0(a0.cast<UnkStruct_004356A0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_004356A0::UnkStruct_player_4356A0::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_this<decltype(vfunc_10())>(this, offsetof(b3gen_func_004356A0::UnkStruct_player_4356A0, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
+inline auto b3gen_func_004356A0::UnkStruct_player_4356A0::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_direct<decltype(vfunc_10()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_004356A0::UnkStruct_player_4356A0, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_004356A0[] = {
-    B3_NATIVE_ROW("func_004356A0", 0x004356A0u, 1028u, b3gen_004356A0, matched),
+    B3_NATIVE_ROW_D("func_004356A0", 0x004356A0u, 1028u, b3gen_004356A0, matched, b3direct_004356A0, "G:V"),
 };

@@ -112,9 +112,7 @@ void CB3HeadingComponent::Update(ps2f dt)
     case 5:
         if (field_27) {
             int icon = field_26 + 14;
-            CGt2dObjectImage_Prepare(field_14, CGtV2d(30.0f, 22.0f), CGtV2d(0.0f, 0.0f), CGtV2d(100.0f, 100.0f),
-                                     D_01E90240.field_110, D_01EA46B0[icon],
-                                     D_01EA4790.uv, D_01EA4798.uv, 0);
+            b3host::Seq{D_01EA4798.uv, D_01EA4790.uv, D_01EA46B0[icon], D_01E90240.field_110, CGtV2d(100.0f, 100.0f), CGtV2d(0.0f, 0.0f), CGtV2d(30.0f, 22.0f), field_14}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return CGt2dObjectImage_Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7), 0); });
             field_27 = 0;
         }
         if (field_18 == 0)
@@ -180,14 +178,15 @@ void CB3HeadingComponent::Update(ps2f dt)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00319490(b3host::gp<void> self, float a0) { self.cast<CB3HeadingComponent>()->Update(ps2f(a0)); }
+void b3direct_00319490(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3HeadingComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3Strings::GetString(int p0) -> decltype(GetString(p0)) { return b3host::call_guest<decltype(GetString(p0))>(0x00271A00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // func_00271A00
+inline auto CB3Strings::GetString(int p0) -> decltype(GetString(p0)) { return b3host::guest_fn<decltype(GetString(p0))(decltype(this), decltype(p0)), 0x00271A00u>::call(this, p0); }   // func_00271A00
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HeadingComponent_00319490[] = {
-    B3_NATIVE_ROW("Update__19CB3HeadingComponentFf", 0x00319490u, 1524u, b3gen_00319490, matched),
+    B3_NATIVE_ROW_D("Update__19CB3HeadingComponentFf", 0x00319490u, 1524u, b3gen_00319490, matched, b3direct_00319490, "PF:V"),
 };

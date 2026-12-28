@@ -166,9 +166,10 @@ using namespace b3gen_Update__16CB3StreamedTrackFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00302160(b3host::gp<void> a0) { return Update__16CB3StreamedTrackFv(a0.cast<UnkStruct_Update>()); }
 static const bool b3reg_0_00302160 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Update *) -> decltype(Update__16CB3StreamedTrackFv(std::declval<UnkStruct_Update *>()))>(&Update__16CB3StreamedTrackFv)), 0x00302160u);   // native2: callback address
+std::uint64_t b3direct_00302160(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Update__16CB3StreamedTrackFv(a0.cast<UnkStruct_Update>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__16CB3StreamedTrackFv[] = {
-    B3_NATIVE_ROW("Update__16CB3StreamedTrackFv", 0x00302160u, 1188u, b3gen_00302160, nonmatching),
+    B3_NATIVE_ROW_D("Update__16CB3StreamedTrackFv", 0x00302160u, 1188u, b3gen_00302160, nonmatching, b3direct_00302160, "G:I"),
 };

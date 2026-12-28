@@ -131,9 +131,10 @@ using namespace b3gen_rwa_rwastreamcreate;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002AD8E0(b3host::gp<void> a0) { return b3host::gp<void>(_rwaStreamFormatCreateFromPack(a0.cast<RwUInt8>())); }
 static const bool b3reg_0_002AD8E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_rwaStreamFormatCreateFromPack(std::declval<RwUInt8 *>()))>(&_rwaStreamFormatCreateFromPack)), 0x002AD8E0u);   // native2: callback address
+const void* b3direct_002AD8E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_rwaStreamFormatCreateFromPack(a0.cast<RwUInt8>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwastreamcreate[] = {
-    B3_NATIVE_ROW("_rwaStreamFormatCreateFromPack", 0x002AD8E0u, 1264u, b3gen_002AD8E0, rwa),
+    B3_NATIVE_ROW_D("_rwaStreamFormatCreateFromPack", 0x002AD8E0u, 1264u, b3gen_002AD8E0, rwa, b3direct_002AD8E0, "G:P"),
 };

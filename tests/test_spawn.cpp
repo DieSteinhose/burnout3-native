@@ -6,6 +6,8 @@
 #include "b3port/spawn.h"
 
 #include <atomic>
+#include <chrono>
+#include <future>
 #include <cstdint>
 #include <memory>
 #include <thread>
@@ -54,6 +56,42 @@ TEST(pool_strips_done_by_the_caller) {
     b3asset::bc_encode(b3asset::kBC3, rgba.data(), w, h, refused, 4);
     b3port::spawn_fail_for_tests(false);
     CHECK(!one.empty() && one == many && one == refused);
+}
+
+// fxworkers (P4): JobThread -- one kept thread, the jobs in order, their futures; refused: deferred, done at get
+TEST(job_thread_runs_in_order_on_one_thread) {
+    b3port::spawn_fail_for_tests(false);
+    std::vector<int> order;
+    std::thread::id ids[3];
+    {
+        b3port::JobThread w;
+        std::future<int> f[3];
+        for (int k = 0; k < 3; ++k) f[k] = w.run([k, &order, &ids] { order.push_back(k); ids[k] = std::this_thread::get_id(); return k * 10; });
+        for (int k = 0; k < 3; ++k) CHECK(f[k].get() == k * 10);
+    }
+    CHECK(order == (std::vector<int>{0, 1, 2}));
+    CHECK(ids[0] == ids[1] && ids[1] == ids[2] && ids[0] != std::this_thread::get_id());
+}
+TEST(job_thread_refused_defers_to_get) {
+    b3port::spawn_fail_for_tests(true);
+    {
+        b3port::JobThread w;
+        std::thread::id ran;
+        std::future<int> f = w.run([&ran] { ran = std::this_thread::get_id(); return 7; });
+        CHECK(f.wait_for(std::chrono::seconds(0)) == std::future_status::deferred && b3port::future_done(f));
+        CHECK(f.get() == 7 && ran == std::this_thread::get_id());
+    }
+    b3port::spawn_fail_for_tests(false);
+}
+TEST(job_thread_finishes_queued_jobs_on_destruction) {
+    b3port::spawn_fail_for_tests(false);
+    std::atomic<int> done{0};
+    std::future<void> last;
+    {
+        b3port::JobThread w;
+        for (int k = 0; k < 20; ++k) last = w.run([&done] { std::this_thread::sleep_for(std::chrono::microseconds(200)); ++done; });
+    }
+    CHECK(done.load() == 20);
 }
 
 TEST_MAIN("spawn (spawnsafe)")

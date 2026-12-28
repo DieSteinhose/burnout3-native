@@ -104,23 +104,24 @@ using namespace b3gen_B3OnlineLobbyPage_00316BE0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00316BE0(b3host::gp<void> self) { self.cast<b3gen_B3OnlineLobbyPage_00316BE0::CB3OnlineLobbyPage>()->UpdateKeyboard(); }
+void b3direct_00316BE0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineLobbyPage_00316BE0::CB3OnlineLobbyPage>()->UpdateKeyboard(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3InputManager::GetMenuButton(b3gen_B3OnlineLobbyPage_00316BE0::CB3MenuInput::EMenuControls p0, signed char p1) -> decltype(GetMenuButton(p0, p1)) { return b3host::call_guest<decltype(GetMenuButton(p0, p1))>(0x0022C810u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetMenuButton__15CB3InputManagerFQ212CB3MenuInput13EMenuControlsSc
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectShift() -> decltype(SelectShift()) { return b3host::call_guest<decltype(SelectShift())>(0x00350ED0u, b3host::ptr_arg(this)); }   // SelectShift__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectNextUp() -> decltype(SelectNextUp()) { return b3host::call_guest<decltype(SelectNextUp())>(0x00350900u, b3host::ptr_arg(this)); }   // SelectNextUp__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectCapsLock() -> decltype(SelectCapsLock()) { return b3host::call_guest<decltype(SelectCapsLock())>(0x00350E30u, b3host::ptr_arg(this)); }   // SelectCapsLock__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectNextDown() -> decltype(SelectNextDown()) { return b3host::call_guest<decltype(SelectNextDown())>(0x00350830u, b3host::ptr_arg(this)); }   // SelectNextDown__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectNextLeft() -> decltype(SelectNextLeft()) { return b3host::call_guest<decltype(SelectNextLeft())>(0x00350B60u, b3host::ptr_arg(this)); }   // SelectNextLeft__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectNextRight() -> decltype(SelectNextRight()) { return b3host::call_guest<decltype(SelectNextRight())>(0x003509C0u, b3host::ptr_arg(this)); }   // SelectNextRight__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
-inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::Select() -> decltype(Select()) { return b3host::call_guest<decltype(Select())>(0x00350F70u, b3host::ptr_arg(this)); }   // Select__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3InputManager::GetMenuButton(b3gen_B3OnlineLobbyPage_00316BE0::CB3MenuInput::EMenuControls p0, signed char p1) -> decltype(GetMenuButton(p0, p1)) { return b3host::guest_fn<decltype(GetMenuButton(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0022C810u>::call(this, p0, p1); }   // GetMenuButton__15CB3InputManagerFQ212CB3MenuInput13EMenuControlsSc
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectShift() -> decltype(SelectShift()) { return b3host::guest_fn<decltype(SelectShift())(decltype(this)), 0x00350ED0u>::call(this); }   // SelectShift__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectNextUp() -> decltype(SelectNextUp()) { return b3host::guest_fn<decltype(SelectNextUp())(decltype(this)), 0x00350900u>::call(this); }   // SelectNextUp__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectCapsLock() -> decltype(SelectCapsLock()) { return b3host::guest_fn<decltype(SelectCapsLock())(decltype(this)), 0x00350E30u>::call(this); }   // SelectCapsLock__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectNextDown() -> decltype(SelectNextDown()) { return b3host::guest_fn<decltype(SelectNextDown())(decltype(this)), 0x00350830u>::call(this); }   // SelectNextDown__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectNextLeft() -> decltype(SelectNextLeft()) { return b3host::guest_fn<decltype(SelectNextLeft())(decltype(this)), 0x00350B60u>::call(this); }   // SelectNextLeft__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::SelectNextRight() -> decltype(SelectNextRight()) { return b3host::guest_fn<decltype(SelectNextRight())(decltype(this)), 0x003509C0u>::call(this); }   // SelectNextRight__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto b3gen_B3OnlineLobbyPage_00316BE0::CB3OnScreenKeyboardComponent::Select() -> decltype(Select()) { return b3host::guest_fn<decltype(Select())(decltype(this)), 0x00350F70u>::call(this); }   // Select__28CB3OnScreenKeyboardComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00316BE0[] = {
-    B3_NATIVE_ROW("UpdateKeyboard__18CB3OnlineLobbyPageFv", 0x00316BE0u, 580u, b3gen_00316BE0, matched),
+    B3_NATIVE_ROW_D("UpdateKeyboard__18CB3OnlineLobbyPageFv", 0x00316BE0u, 580u, b3gen_00316BE0, matched, b3direct_00316BE0, "G:V"),
 };

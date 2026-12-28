@@ -143,9 +143,10 @@ using namespace b3gen_GtSoundBankManager_003840C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003840C0(b3host::gp<void> self, b3host::gp<void> a0, bool a1, bool a2, int a3) { return self.cast<b3gen_GtSoundBankManager_003840C0::CGtSoundBankManager>()->LoadBank(a0.cast<const char>(), a1, a2, a3); }
+std::uint64_t b3direct_003840C0(const void* self_d, const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); const bool a2 = b3host::detail::from_image<bool>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtSoundBankManager_003840C0::CGtSoundBankManager>()->LoadBank(a0.cast<const char>(), a1, a2, a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundBankManager_003840C0[] = {
-    B3_NATIVE_ROW("LoadBank__19CGtSoundBankManagerFPCcbbi", 0x003840C0u, 608u, b3gen_003840C0, matched),
+    B3_NATIVE_ROW_D("LoadBank__19CGtSoundBankManagerFPCcbbi", 0x003840C0u, 608u, b3gen_003840C0, matched, b3direct_003840C0, "GGIII:I"),
 };

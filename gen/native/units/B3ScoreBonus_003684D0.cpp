@@ -18,14 +18,15 @@ using namespace b3gen_B3ScoreBonus_003684D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003684D0(b3host::gp<void> self) { self.cast<b3gen_B3ScoreBonus_003684D0::CB3ScoreBonus>()->OnBoostLocked(); }
+void b3direct_003684D0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3ScoreBonus_003684D0::CB3ScoreBonus>()->OnBoostLocked(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ScoreBonus_003684D0::CB3ScoreBonus::OnEvent(b3gen_B3ScoreBonus_003684D0::EScoreBonusEvent p0, int p1, int p2, bool p3) -> decltype(OnEvent(p0, p1, p2, p3)) { return b3host::call_guest<decltype(OnEvent(p0, p1, p2, p3))>(0x00368EF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib
+inline auto b3gen_B3ScoreBonus_003684D0::CB3ScoreBonus::OnEvent(b3gen_B3ScoreBonus_003684D0::EScoreBonusEvent p0, int p1, int p2, bool p3) -> decltype(OnEvent(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(OnEvent(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00368EF0u>::call(this, p0, p1, p2, p3); }   // OnEvent__13CB3ScoreBonusF16EScoreBonusEventiib
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ScoreBonus_003684D0[] = {
-    B3_NATIVE_ROW("OnBoostLocked__13CB3ScoreBonusFv", 0x003684D0u, 20u, b3gen_003684D0, matched),
+    B3_NATIVE_ROW_D("OnBoostLocked__13CB3ScoreBonusFv", 0x003684D0u, 20u, b3gen_003684D0, matched, b3direct_003684D0, "P:V"),
 };

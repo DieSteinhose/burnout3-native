@@ -174,9 +174,10 @@ using namespace b3gen_FillInTargetPosition__11CB3AITargetFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014C5E0(b3host::gp<void> self) { self.cast<b3gen_FillInTargetPosition__11CB3AITargetFv::CB3AITarget>()->FillInTargetPosition(); }
+void b3direct_0014C5E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_FillInTargetPosition__11CB3AITargetFv::CB3AITarget>()->FillInTargetPosition(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_FillInTargetPosition__11CB3AITargetFv[] = {
-    B3_NATIVE_ROW("FillInTargetPosition__11CB3AITargetFv", 0x0014C5E0u, 1084u, b3gen_0014C5E0, nonmatching),
+    B3_NATIVE_ROW_D("FillInTargetPosition__11CB3AITargetFv", 0x0014C5E0u, 1084u, b3gen_0014C5E0, nonmatching, b3direct_0014C5E0, "G:V"),
 };

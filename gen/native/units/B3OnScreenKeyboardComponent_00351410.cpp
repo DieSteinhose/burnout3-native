@@ -78,9 +78,10 @@ using namespace b3gen_B3OnScreenKeyboardComponent_00351410;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00351410(b3host::gp<void> self, float a0) { self.cast<b3gen_B3OnScreenKeyboardComponent_00351410::CB3OnScreenKeyboardComponent>()->Update(ps2f(a0)); }
+void b3direct_00351410(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3OnScreenKeyboardComponent_00351410::CB3OnScreenKeyboardComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_00351410[] = {
-    B3_NATIVE_ROW("Update__28CB3OnScreenKeyboardComponentFf", 0x00351410u, 444u, b3gen_00351410, matched),
+    B3_NATIVE_ROW_D("Update__28CB3OnScreenKeyboardComponentFf", 0x00351410u, 444u, b3gen_00351410, matched, b3direct_00351410, "GF:V"),
 };

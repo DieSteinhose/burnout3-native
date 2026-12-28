@@ -36,13 +36,16 @@ void CB3WrongWayWall::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019D4B0(b3host::gp<void> self) { self.cast<CB3WrongWayWall>()->Construct(); }
+void b3direct_0019D4B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3WrongWayWall>()->Construct(); }
 void b3gen_0019B760(b3host::gp<void> self) { self.cast<CB3WrongWayWall>()->Release(); }
+void b3direct_0019B760(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3WrongWayWall>()->Release(); }
 void b3gen_0019B750(b3host::gp<void> self) { self.cast<CB3WrongWayWall>()->Destruct(); }
+void b3direct_0019B750(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3WrongWayWall>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3WrongWayWall[] = {
-    B3_NATIVE_ROW("Construct__15CB3WrongWayWallFv", 0x0019D4B0u, 20u, b3gen_0019D4B0, matched),
-    B3_NATIVE_ROW("Release__15CB3WrongWayWallFv", 0x0019B760u, 8u, b3gen_0019B760, matched),
-    B3_NATIVE_ROW("Destruct__15CB3WrongWayWallFv", 0x0019B750u, 8u, b3gen_0019B750, matched),
+    B3_NATIVE_ROW_D("Construct__15CB3WrongWayWallFv", 0x0019D4B0u, 20u, b3gen_0019D4B0, matched, b3direct_0019D4B0, "P:V"),
+    B3_NATIVE_ROW_D("Release__15CB3WrongWayWallFv", 0x0019B760u, 8u, b3gen_0019B760, matched, b3direct_0019B760, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__15CB3WrongWayWallFv", 0x0019B750u, 8u, b3gen_0019B750, matched, b3direct_0019B750, "P:V"),
 };

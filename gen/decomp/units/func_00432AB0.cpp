@@ -332,9 +332,10 @@ using namespace b3gen_func_00432AB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00432AB0(b3host::gp<void> a0, int a1) { return func_00432AB0(a0.cast<UnkStruct_00432AB0>(), a1); }
 static const bool b3reg_0_00432AB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00432AB0 *, int) -> decltype(func_00432AB0(std::declval<UnkStruct_00432AB0 *>(), std::declval<int>()))>(&func_00432AB0)), 0x00432AB0u);   // native2: callback address
+std::uint64_t b3direct_00432AB0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_00432AB0(a0.cast<UnkStruct_00432AB0>(), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00432AB0::CB3Profile::IsTrackUnlocked(b3host::ps2_ulong p0) -> decltype(IsTrackUnlocked(p0)) { return b3host::call_guest<decltype(IsTrackUnlocked(p0))>(0x0013A760u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackUnlocked__10CB3ProfileFUl
-inline auto b3gen_func_00432AB0::CB3TrackList::GetTrackRegion(b3host::ps2_ulong p0) -> decltype(GetTrackRegion(p0)) { return b3host::call_guest<decltype(GetTrackRegion(p0))>(0x00251870u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetTrackRegion__12CB3TrackListFUl
+inline auto b3gen_func_00432AB0::CB3Profile::IsTrackUnlocked(b3host::ps2_ulong p0) -> decltype(IsTrackUnlocked(p0)) { return b3host::guest_fn<decltype(IsTrackUnlocked(p0))(decltype(this), decltype(p0)), 0x0013A760u>::call(this, p0); }   // IsTrackUnlocked__10CB3ProfileFUl
+inline auto b3gen_func_00432AB0::CB3TrackList::GetTrackRegion(b3host::ps2_ulong p0) -> decltype(GetTrackRegion(p0)) { return b3host::guest_fn<decltype(GetTrackRegion(p0))(decltype(this), decltype(p0)), 0x00251870u>::call(this, p0); }   // GetTrackRegion__12CB3TrackListFUl

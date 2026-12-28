@@ -1,0 +1,68 @@
+# launcher_lang_allow.txt -- langfix: the texts tools/native/launcher_lang_check.sh lets through in every language:
+# English on purpose. One text a line, as the check writes it (<data>: the run's data folder, <exe>: the launcher's
+# folder), or "re:" and a Python regular expression the whole text must match. Names, codes, file names, paths,
+# addresses and the credits only: a word of the launcher's own belongs in the tables (include/b3settings/i18n.h).
+# addresses, the run's own folders and files, a path cut at its start
+re:https?://\S+
+re:<data>.*
+re:<dir>.*
+re:<exe>.*
+re:\.\.\.\S*[/\\]\S*
+# the credits: names of people and projects (their sentences are in the tables)
+Hidden Palace
+The Cutting Room Floor
+Takedawn (xenophobentx)
+sp00nznet: burnout3 and xboxrecomp
+burnout3-sw (antoxa2584x)
+Nahelam
+Nahelam: PS2 mods
+ThirteenAG and Aero_
+Banned. (not_kjb)
+bryan (Braia)
+escape209
+Fresh_Burnout3
+KaylinMajeure
+Nova
+paradisecity132969420
+Remco (SuperType1)
+Ronnie_GT1000
+Zezacle
+librw (aap)
+Burn3 (UwUCammie)
+PS2Recomp (ran-j)
+burnout3-pc (danielgomesvieira2000)
+Panda_Venom
+PCSX2 and mymcplus
+splat and decomp.me
+ps2tek and PS2SDK
+# the checks' own made-up names, drawn as the player's (the verbatim check: a mod "gold" described "Version 2", a
+# replay and a folder "Paint Pack"; Add to Steam's pictures), and the folder list's drive and system folders
+gold
+Version 2
+Paint Pack
+Paint Pack.b3replay
+re:Paint Pack\.b3replay   \|   \d+ bytes
+re:id verbatim-check  \|  .*
+hero.jpg
+my cover.png
+c
+d
+wsl
+wslg
+# the disc's car names (the game's own, in the disc's language)
+Bus
+City Bus
+Compact Type 1
+Dominator Super
+Muscle Type 1
+Oval Racer Special
+Tuk Tuk
+# the checks' own made-up mods, prototype cars, typing and canned answers
+Early Fire Truck
+SUV
+A made-up mod of the launcher's GET MODS check.
+A mod the launcher's walk check makes and removes.
+A script mod with settings rows (the launcher's walk check).
+abc
+no requests in a check run
+re:id (getmods-check|verbatim-check|launcher-walk)\S* +\|.*

@@ -96,9 +96,10 @@ using namespace b3gen_B3SoundRaceCar_0028DA40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028DA40(b3host::gp<void> a0, b3host::ps2_ulong a1) { Register__15CB3SoundRaceCarFUl(a0.cast<UnkStruct_Reg_S>(), a1); }
 static const bool b3reg_0_0028DA40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Reg_S *, b3host::ps2_ulong) -> decltype(Register__15CB3SoundRaceCarFUl(std::declval<UnkStruct_Reg_S *>(), std::declval<b3host::ps2_ulong>()))>(&Register__15CB3SoundRaceCarFUl)), 0x0028DA40u);   // native2: callback address
+void b3direct_0028DA40(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); Register__15CB3SoundRaceCarFUl(a0.cast<UnkStruct_Reg_S>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundRaceCar_0028DA40[] = {
-    B3_NATIVE_ROW("Register__15CB3SoundRaceCarFUl", 0x0028DA40u, 364u, b3gen_0028DA40, matched),
+    B3_NATIVE_ROW_D("Register__15CB3SoundRaceCarFUl", 0x0028DA40u, 364u, b3gen_0028DA40, matched, b3direct_0028DA40, "PI:V"),
 };

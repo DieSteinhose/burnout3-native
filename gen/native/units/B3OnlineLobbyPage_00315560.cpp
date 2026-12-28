@@ -159,18 +159,19 @@ using namespace b3gen_B3OnlineLobbyPage_00315560;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00315560(b3host::gp<void> a0) { func_00315560(a0.cast<UnkStruct_00315560>()); }
 static const bool b3reg_0_00315560 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00315560 *) -> decltype(func_00315560(std::declval<UnkStruct_00315560 *>()))>(&func_00315560)), 0x00315560u);   // native2: callback address
+void b3direct_00315560(const void* a0_d) { b3host::hp a0{a0_d}; func_00315560(a0.cast<UnkStruct_00315560>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLobbyPage_00315560::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineLobbyPage_00315560::CB3HUDSoundManager::FESelect() -> decltype(FESelect()) { return b3host::call_guest<decltype(FESelect())>(0x00285340u, b3host::ptr_arg(this)); }   // FESelect__18CB3HUDSoundManagerFv
-inline auto b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44::vfunc_B0(void* p0) -> decltype(vfunc_B0(p0)) { return b3host::vcall_this<decltype(vfunc_B0(p0))>(this, offsetof(b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44, b3_vptr), 0xB0u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xB0
-inline auto b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44::vfunc_B8(void* p0) -> decltype(vfunc_B8(p0)) { return b3host::vcall_this<decltype(vfunc_B8(p0))>(this, offsetof(b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44, b3_vptr), 0xB8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xB8
-inline auto b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44::vfunc_BC(void* p0) -> decltype(vfunc_BC(p0)) { return b3host::vcall_this<decltype(vfunc_BC(p0))>(this, offsetof(b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44, b3_vptr), 0xBCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xBC
+inline auto b3gen_B3OnlineLobbyPage_00315560::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineLobbyPage_00315560::CB3HUDSoundManager::FESelect() -> decltype(FESelect()) { return b3host::guest_fn<decltype(FESelect())(decltype(this)), 0x00285340u>::call(this); }   // FESelect__18CB3HUDSoundManagerFv
+inline auto b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44::vfunc_B0(void* p0) -> decltype(vfunc_B0(p0)) { return b3host::vcall_direct<decltype(vfunc_B0(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44, b3_vptr), 0xB0u, p0); }   // T13 virtual, slot 0xB0
+inline auto b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44::vfunc_B8(void* p0) -> decltype(vfunc_B8(p0)) { return b3host::vcall_direct<decltype(vfunc_B8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44, b3_vptr), 0xB8u, p0); }   // T13 virtual, slot 0xB8
+inline auto b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44::vfunc_BC(void* p0) -> decltype(vfunc_BC(p0)) { return b3host::vcall_direct<decltype(vfunc_BC(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineLobbyPage_00315560::UnkStruct_D_01E3CD44, b3_vptr), 0xBCu, p0); }   // T13 virtual, slot 0xBC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00315560[] = {
-    B3_NATIVE_ROW("func_00315560", 0x00315560u, 980u, b3gen_00315560, matched),
+    B3_NATIVE_ROW_D("func_00315560", 0x00315560u, 980u, b3gen_00315560, matched, b3direct_00315560, "G:V"),
 };

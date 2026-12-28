@@ -159,8 +159,9 @@ using namespace b3gen_RenderShadows__12CB3ShadowMgrFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003033F0(b3host::gp<void> self, int a0) { self.cast<b3gen_RenderShadows__12CB3ShadowMgrFi::CB3ShadowMgr>()->RenderShadows(a0); }
+void b3direct_003033F0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_RenderShadows__12CB3ShadowMgrFi::CB3ShadowMgr>()->RenderShadows(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderShadows__12CB3ShadowMgrFi::CB3ShadowMgr::RenderAmbientShadow(b3gen_RenderShadows__12CB3ShadowMgrFi::CB3VehicleEssentialParams* p0, GtMathPs2::CGtV3d p1, b3host::ps2f p2, b3host::ps2f p3) -> decltype(RenderAmbientShadow(p0, p1, p2, p3)) { return b3host::call_guest<decltype(RenderAmbientShadow(p0, p1, p2, p3))>(0x00303170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // RenderAmbientShadow__12CB3ShadowMgrFP25CB3VehicleEssentialParamsQ29GtMathPs26CGtV3dff
+inline auto b3gen_RenderShadows__12CB3ShadowMgrFi::CB3ShadowMgr::RenderAmbientShadow(b3gen_RenderShadows__12CB3ShadowMgrFi::CB3VehicleEssentialParams* p0, GtMathPs2::CGtV3d p1, b3host::ps2f p2, b3host::ps2f p3) -> decltype(RenderAmbientShadow(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(RenderAmbientShadow(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00303170u>::call(this, p0, p1, p2, p3); }   // RenderAmbientShadow__12CB3ShadowMgrFP25CB3VehicleEssentialParamsQ29GtMathPs26CGtV3dff

@@ -88,16 +88,17 @@ using namespace b3gen_GtFileSystem_002127A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002127A0(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(CGTFileSystem::FOpen(a0.cast<const char>(), a1.cast<const char>())); }
 static const bool b3reg_0_002127A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *, const char *) -> decltype(CGTFileSystem::FOpen(std::declval<const char *>(), std::declval<const char *>()))>(&CGTFileSystem::FOpen)), 0x002127A0u);   // native2: callback address
+const void* b3direct_002127A0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(CGTFileSystem::FOpen(a0.cast<const char>(), a1.cast<const char>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtFileSystem_002127A0::CGTFileSystem::GetFileSystemFromFileName(char const* p0) -> decltype(GetFileSystemFromFileName(p0)) { return b3host::call_guest<decltype(GetFileSystemFromFileName(p0))>(0x00212BD0u, b3host::stub_arg<decltype(p0)>(p0)); }   // GetFileSystemFromFileName__13CGTFileSystemFPCc
+inline auto b3gen_GtFileSystem_002127A0::CGTFileSystem::GetFileSystemFromFileName(char const* p0) -> decltype(GetFileSystemFromFileName(p0)) { return b3host::guest_fn<decltype(GetFileSystemFromFileName(p0))(decltype(p0)), 0x00212BD0u>::call(p0); }   // GetFileSystemFromFileName__13CGTFileSystemFPCc
 static const bool b3reg_1_00212BD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char const*) -> decltype(b3gen_GtFileSystem_002127A0::CGTFileSystem::GetFileSystemFromFileName(std::declval<char const*>()))>(&b3gen_GtFileSystem_002127A0::CGTFileSystem::GetFileSystemFromFileName)), 0x00212BD0u);   // native2: callback address
-inline auto b3gen_GtFileSystem_002127A0::CGTFileSystem::Open(char const* p0, unsigned int p1) -> decltype(Open(p0, p1)) { return b3host::call_guest<decltype(Open(p0, p1))>(0x00212890u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Open__13CGTFileSystemFPCcUi
+inline auto b3gen_GtFileSystem_002127A0::CGTFileSystem::Open(char const* p0, unsigned int p1) -> decltype(Open(p0, p1)) { return b3host::guest_fn<decltype(Open(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00212890u>::call(this, p0, p1); }   // Open__13CGTFileSystemFPCcUi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystem_002127A0[] = {
-    B3_NATIVE_ROW("FOpen__13CGTFileSystemFPCcPCc", 0x002127A0u, 240u, b3gen_002127A0, matched),
+    B3_NATIVE_ROW_D("FOpen__13CGTFileSystemFPCcPCc", 0x002127A0u, 240u, b3gen_002127A0, matched, b3direct_002127A0, "PP:P"),
 };

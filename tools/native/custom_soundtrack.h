@@ -92,8 +92,8 @@
 // as far as it stays clean). The folder's songs are measured on a worker thread from the scan on (b3music::
 // LoudnessService) and kept in music_loudness.txt beside pc_settings.ini (path, size, time: a changed file is measured
 // again, a gone one dropped at the load; B3NATIVE_MUSIC_LOUDNESS_FILE overrides it, "-": none); a song not measured yet
-// when it starts is measured then, in the game's prepare call, if small (LoudnessService::kNowBytes: a few hundred ms
-// at most); a bigger one plays as the file is until the worker (which takes it next) has it, then eases to its gain. A
+// when it starts plays as the file is until the worker (which takes it next) has it, then eases to its gain (review,
+// musicring: no song decoded on the game thread; offscreen checks still measure a small one then, as before). A
 // song's gain only depends on its file; only when a big unmeasured song's gain arrives depends on the timing.
 // The gain multiplies the stream gain above; Off: 1. B3NATIVE_MUSIC_LOUDNESS=0|1 overrides the setting (tests).
 #ifndef B3NATIVE_CUSTOM_SOUNDTRACK_H
@@ -101,12 +101,17 @@
 
 #include "custom_music.h"
 #include "b3port/fileio.h"   // fsrobust
+#include "b3port/spawn.h"   // spawnsafe (audit27: the scan's worker)
 #include "hook_table.h"
 #include "platform.h"
 #include "save_store.h"
 
 #include <algorithm>
 #include <atomic>
+#include <deque>
+#include <memory>
+#include <system_error>
+#include <thread>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -160,8 +165,14 @@ public:
                                    kInput = 0x004F50C0u, kMenuState = 0x01E90424u, kGetMenuConfirm = 0x0022CFE0u,
                                    kGetMenuBack = 0x0022CF60u, kSoundRandom = 0x004E2E78u, kInRace = 0x0064D370u,
                                    kGame = 0x004EE040u, kCrashCheck = 0x00131E40u;
-    static constexpr std::uint32_t kGameSongCount = 44, kEntry = 0x18, kMaxCustom = 200;
-    static constexpr std::uint32_t kStringBase = 0xF000u;   // custom song k: +4k title, +1 album, +2 artist (the disc has 0xFA5 ids)
+    // songs2000 (1.6.0): 2000 custom songs (was 200; the table moved to the arena's top block for it)
+    static constexpr std::uint32_t kGameSongCount = 44, kEntry = 0x18, kMaxCustom = 2000;
+    // func_003FC8C0's stream end done here for a custom song (run_stream): the game's own calls
+    static constexpr b3host::gaddr kStreamDone = 0x00385FE0u,   // func_00385FE0(stream): status +0x1D0 4 or 0
+                                   kFreeStream = 0x00386A60u,   // FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream
+                                   kStreamManager = 0x01E774E0u, kRadioTail = 0x003FC700u, kRadioOff = 0x0042B580u;
+    static constexpr std::uint32_t kStringBase = 0xF000u;   // custom song k: +4k title, +1 album, +2 artist (the disc has 0xFA5 ids;
+                                                            // songs2000: up to 0x10F3E, read as words everywhere [C func_00431160 lw])
     static constexpr b3host::gaddr kTable = GuestArena::kEaTraxSongs.address, kRing = GuestArena::kEaTraxText.address;
     static_assert((kGameSongCount + kMaxCustom) * kEntry <= GuestArena::kEaTraxSongs.size, "the song table fits its region");
     static constexpr std::uint32_t kRingSlot = 0x80, kRingSlots = GuestArena::kEaTraxText.size / kRingSlot - 1;
@@ -190,6 +201,7 @@ public:
     // replays (native_play): a folder's modes as digits in scan order (the store's, loaded when first asked), and a
     // replay's digits put in place of the store's for that folder (the file is then never written in this run)
     static std::string modes_digits(const std::string& folder);
+    static std::string modes_digits(const std::string& folder, const std::vector<std::string>& files);   // (files: list_audio_files's)
     static void seed_modes(const std::string& folder, const std::string& digits);
     // the store's file: B3NATIVE_MUSIC_MODES_FILE ("-": none, the modes kept for this run only), else
     // <user data>/music_modes.ini
@@ -229,6 +241,44 @@ private:
     // as before; only the custom song's own position waits). native_play sets it with the gate (both on the game thread)
     static void set_held(bool on) { held() = on; }
     static bool& held() { static bool h = false; return h; }
+    // M2 (replays): what the game learns from a custom song comes from the decode worker and the host's clock (when the
+    // song ends: a slow disk holds it silent at its start; the position the game asks for a resume point), and the game
+    // acts on it (the next song's pick and so its sound random numbers, the save's last-song byte). A recording keeps
+    // each as an event of its VBlank ("music_end", "music_pos" <value>; native_play takes them with take_events and
+    // writes them, with the replay option "music_events" 1); a playback of such a replay gives the game those, never the
+    // player's own (native_play hands them over with replayed() at their VBlank's hook, before the game's code of that
+    // VBlank runs). A replay without the option plays as before.
+    enum class Replay { kOff, kRecord, kPlay };
+    static Replay& replay_mode() { static Replay m = Replay::kOff; return m; }
+    struct Event {
+        std::uint64_t vblank;
+        std::string key, value;
+    };
+    static std::vector<Event> take_events() {
+        CustomSoundtrack* p = instance();
+        std::vector<Event> out;
+        if (p) out.swap(p->rec_events_);
+        return out;
+    }
+    static void replayed(const std::string& key, const std::string& value) {
+        CustomSoundtrack* p = instance();
+        if (!p) return;
+        if (key == "music_end") p->end_due_ = true;
+        else if (key == "music_pos") p->pos_due_.push_back(std::uint32_t(std::strtoul(value.c_str(), nullptr, 10)));
+        else if (key == "music_list") p->list_up_ = value == "up";   // review: the list as the recording had it from here
+    }
+    // review: each VBlank's hand-over begins here (native_play, before that VBlank's events): what the VBlank before was
+    // given and the game did not take is dropped, said in the log (a playback asking for one position fewer would
+    // otherwise be off by one from then on)
+    static void replay_vblank() {
+        CustomSoundtrack* p = instance();
+        if (!p || (!p->end_due_ && p->pos_due_.empty())) return;
+        std::printf("custom_music: VBlank %llu: the replay's %s%s%zu position%s not taken by the game: dropped\n",
+                    static_cast<unsigned long long>(vb()), p->end_due_ ? "song end" : "", p->end_due_ && !p->pos_due_.empty() ? " and " : "",
+                    p->pos_due_.size(), p->pos_due_.size() == 1 ? "" : "s");
+        p->end_due_ = false;
+        p->pos_due_.clear();
+    }
     // spu2thread: the song's share of `frames` output frames (Player::render), when the SPU2 mixer has rendered them
     // (a VBlank's, at the platform's VBlank hook: the song's position and end are the guest's, on its time); the
     // platform adds it to those frames when the host gets them (after the mixing thread's VBlank)
@@ -334,10 +384,41 @@ private:
     void loudness_start();                     // the worker on the folder's songs (Even out; once per folder)
     void loudness_song(bool may_measure);      // song_gain_ for the player's song
     static std::string loudness_file();
+    static std::string tags_file();   // tagcache
     float logged_vol_ = -1.0f, logged_cat_ = -1.0f, logged_user_ = -1.0f;   // B3NATIVE_MUSIC_LOG: the gain last logged
     bool logged_virtual_ = false;
     std::uint64_t held_frames_ = 0;   // gh30: output frames the song waited through (set_held)
+    std::vector<Event> rec_events_;     // M2: a recording's events not yet taken
+    bool end_due_ = false;              // M2: a playback's recorded song end, for this VBlank's update
+    std::deque<std::uint32_t> pos_due_; // M2: a playback's recorded positions, in order
+    bool list_up_ = false;              // review: a playback's custom list as the recording had it ("music_list" events)
+    bool refresh_waited(const std::string& folder);   // review: refresh, waiting for the scan (a playback's list goes up when the recording's did)
     std::string folder_;                       // the folder scanned
+    // audit27: the folder's scan (its files, the tag cache, the untagged files opened) -- on a worker in a live run (the
+    // game thread reads no file of the music folder), in place offscreen (set_decode_wait: the checks' same run each time)
+    struct ScanJob {
+        std::string folder;
+        std::thread th;
+        std::atomic<bool> done{false};
+        std::atomic<bool> stop{false};   // robust (M1): given up on (another folder, the end): the walk ends at its next file
+        std::vector<b3music::Track> tracks;
+        std::size_t found = 0, cached = 0;
+        std::vector<std::string> notes;   // (printed when the game thread takes the result: the files not listed, the save)
+        std::string why;
+        double ms = 0;
+    };
+    std::shared_ptr<ScanJob> scan_;            // (shared with its worker: one given up on is left to end by itself)
+    bool first_list_ = true;                   // no list taken yet this run (the first waits a moment for its scan)
+    bool first_waited_ = false;                // robust (M1): that moment is over (never a wait for ever on the game thread)
+    static void scan_folder(ScanJob& j);
+    static void scan_folder_(ScanJob& j);
+    static void give_up(std::shared_ptr<ScanJob>& j, int wait_ms);
+    // robust (M3): custom songs that will not open (the folder's drive gone after the scan): the list comes down (the
+    // game's own songs), said once in the log, and the folder is read again after a wait (1 minute, doubling up to 16)
+    b3music::SongBackoff backoff_;
+    bool open_pending_ = false;   // R2: a song started whose file's open on the worker is not known yet (update)
+    void take_scan(ScanJob& j);
+    void start_scan(const std::string& folder);
     std::vector<b3music::Track> tracks_;       // its songs (at most kMaxCustom)
     std::size_t found_ = 0;                    // the files found there (tracks_ is the first kMaxCustom)
     std::uint32_t listed_ = 0;                 // the custom songs in the table (0: the list is down)
@@ -360,6 +441,7 @@ private:
 };
 
 inline CustomSoundtrack::~CustomSoundtrack() {
+    give_up(scan_, 2000);   // audit27; robust (M1): a scan still going is told to stop and waited for 2 s, never for ever
     if (instance() != this) return;
     platform::set_music_overlay(nullptr, nullptr);
     instance() = nullptr;
@@ -378,6 +460,16 @@ inline CustomSoundtrack::~CustomSoundtrack() {
         std::printf("custom_music: limiter: %llu frames turned down (%.1f s), lowest gain %.3f\n",
                     static_cast<unsigned long long>(player_.limiter().limited()), double(player_.limiter().limited()) / b3music::kOutputRate,
                     double(player_.limiter().min_gain()));
+}
+
+// tagcache: the folder's scan results: B3NATIVE_MUSIC_TAGS_FILE ("-": none, every file read each scan), else beside
+// pc_settings.ini: music_tags.txt
+inline std::string CustomSoundtrack::tags_file() {
+    if (const char* e = std::getenv("B3NATIVE_MUSIC_TAGS_FILE"); e && *e) return std::string(e) == "-" ? std::string() : std::string(e);
+    const std::filesystem::path d = save::user_data_dir();
+    if (d.empty()) return {};
+    const std::u8string u = (d / "music_tags.txt").u8string();
+    return std::string(u.begin(), u.end());
 }
 
 // musicloud: the cache of measured songs: B3NATIVE_MUSIC_LOUDNESS_FILE ("-": none, measured for this run only), else
@@ -407,8 +499,8 @@ inline void CustomSoundtrack::loudness_song(bool may_measure) {
     bool cached = loud_.lookup(path, g);
     if (!cached && !may_measure) return;
     const auto t0 = std::chrono::steady_clock::now();
-    if (!cached && !loud_.need(path, g)) {   // a big song: the worker's next; gain 1 until its result (update())
-        std::printf("custom_music: VBlank %llu: loudness: a big file, measured in the background (as the file is until then)\n",
+    if (!cached && !loud_.need(path, g)) {   // the worker's next (review: never on the game thread live); gain 1 until its result (update())
+        std::printf("custom_music: VBlank %llu: loudness: not measured yet: measured in the background (as the file is until then)\n",
                     static_cast<unsigned long long>(vb()));
         return;
     }
@@ -434,10 +526,11 @@ inline std::string CustomSoundtrack::modes_file() {
     return std::string(u.begin(), u.end());
 }
 
-inline std::string CustomSoundtrack::modes_digits(const std::string& folder) {
+inline std::string CustomSoundtrack::modes_digits(const std::string& folder) { return modes_digits(folder, b3music::list_audio_files(folder)); }
+inline std::string CustomSoundtrack::modes_digits(const std::string& folder, const std::vector<std::string>& files) {
     Store& s = store();
     std::string d;
-    for (const std::string& f : b3music::list_audio_files(folder)) {
+    for (const std::string& f : files) {
         if (d.size() >= kMaxCustom) break;
         d.push_back(char('0' + (s.modes.get(folder, b3music::relative_key(folder, f)) & 7u)));
     }
@@ -488,6 +581,7 @@ inline bool CustomSoundtrack::install(HookTable& hooks, ConfigFn config) {
     const int m = mode(&folder);
     std::printf("custom_music: the EA Trax system takes a music folder (mode %s%s%s)\n",
                 m == kCustom ? "custom only" : m == kMixed ? "mixed" : "EA Trax only", folder.empty() ? "" : ", folder ", folder.c_str());
+    if (m != kEaTrax && !folder.empty() && !b3music::decode_wait()) start_scan(folder);   // audit27: scanned while the game boots
     return true;
 }
 
@@ -501,33 +595,143 @@ inline int CustomSoundtrack::mode(std::string* folder) const {
     return (m >= kEaTrax && m <= kMixed) ? m : kEaTrax;
 }
 
-inline bool CustomSoundtrack::refresh(const std::string& folder) {
-    if (folder == folder_) return !tracks_.empty();
-    folder_ = folder;
-    tracks_.clear();
-    found_ = 0;
-    if (playing_ >= 0) playing_ = -2;   // still playing, but no longer an index of tracks_
-    if (current_ >= 0) current_ = kSkip;   // robust2: nor is the radio's custom song (it ends at once, the game goes on)
-    if (folder.empty()) return false;
+// robust (M1): a scan no longer wanted: told to stop; joined if it ends within wait_ms, else left to end by itself (its
+// worker holds the job)
+inline void CustomSoundtrack::give_up(std::shared_ptr<ScanJob>& j, int wait_ms) {
+    if (!j) return;
+    j->stop = true;
+    for (int k = 0; k < wait_ms / 10 && !j->done; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    if (j->th.joinable()) {
+        if (j->done) j->th.join();
+        else j->th.detach();
+    }
+    j.reset();
+}
+
+// audit27: the scan itself (no game state: a worker's or in place). robust (M4): whatever it meets ends as a scan that
+// found nothing, with the reason, never an exception out of the worker (the program would end)
+inline void CustomSoundtrack::scan_folder(ScanJob& j) {
+    try {
+        scan_folder_(j);
+    } catch (const std::exception& e) {
+        j.tracks.clear();
+        j.why = std::string("the folder could not be read (") + e.what() + ")";
+    }
+}
+inline void CustomSoundtrack::scan_folder_(ScanJob& j) {
     const auto t0 = std::chrono::steady_clock::now();
-    std::string why;
-    std::vector<std::string> files = b3music::list_audio_files(folder, &why);
-    found_ = files.size();
+    // (checks: B3NATIVE_TEST_MUSIC_SCAN_MS=<ms> -- the scan this much slower, as a big or slow music folder)
+    static const long test_slow = [] { const char* e = b3music::test_switches() ? std::getenv("B3NATIVE_TEST_MUSIC_SCAN_MS") : nullptr; return e ? std::atol(e) : 0L; }();
+    for (long k = 0; k < test_slow / 10 && !j.stop; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    std::vector<b3music::AudioFile> files = b3music::list_audio_files_info(j.folder, &j.why, &j.stop);   // tagcache: with size and time
+    j.found = files.size();
     if (files.size() > kMaxCustom) files.resize(kMaxCustom);   // the first kMaxCustom by path
-    tracks_.reserve(files.size());
+    j.tracks.reserve(files.size());
+    // tagcache: a file unchanged since a scan (its path in the folder, size and time) is taken from music_tags.txt as
+    // that scan read it; the others are opened and read, and the file saved (the list the same either way)
+    b3music::TagCache tags;
+    tags.load(tags_file());
+    std::vector<std::string> rels;
+    rels.reserve(files.size());
     std::size_t bad = 0;
-    for (const std::string& f : files) {   // only files a decoder opens are listed (none: as EA Trax only)
-        std::string no;
-        if (!b3music::Decoder::open(f, &no)) {
-            if (++bad <= 5) std::printf("custom_music: %s: %s: not listed\n", f.c_str(), no.c_str());
+    for (const b3music::AudioFile& af : files) {   // only files a decoder opens are listed (none: as EA Trax only)
+        if (j.stop) return;   // robust (M1): given up on (nothing saved)
+        const std::string& f = af.path;
+        const std::string rel = b3music::relative_key(j.folder, f);   // (as music_modes.ini keys a song)
+        rels.push_back(rel);
+        b3music::TagCache::Entry e;
+        // R3: only a song that opened is taken from the cache, and only one that opened is kept in it. A file that would
+        // not open (a cloud file offline, a drive that dropped mid-scan, a file another program held) is opened again at
+        // each scan: kept as "not playable" it stayed out of EA TRAX on every later start, though the file was fine
+        // (Decoder::open's reason does not tell a read failure from a bad file; unplayable files are few: cheap)
+        if (af.known && tags.get(rel, af.size, af.time, e) && e.playable) {
+            ++j.cached;
+        } else {
+            std::string no;
+            e = b3music::TagCache::Entry{};
+            e.playable = b3music::Decoder::open(f, &no) != nullptr;
+            if (e.playable) e.tags = b3music::read_tags(f);
+            else e.why = no;
+            if (af.known && e.playable) tags.put(rel, af.size, af.time, e);
+        }
+        if (!e.playable) {
+            if (++bad <= 5) j.notes.push_back("custom_music: " + f + ": " + e.why + ": not listed");
             continue;
         }
-        tracks_.push_back(b3music::Track{f, b3music::read_tags(f)});
+        j.tracks.push_back(b3music::Track{f, e.tags});
     }
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    std::printf("custom_music: VBlank %llu: %zu songs in %s, %zu playable (%.0f ms)%s%s%s\n", static_cast<unsigned long long>(vb()), found_,
-                folder.c_str(), tracks_.size(), ms, found_ > kMaxCustom ? ": the first 200 are listed" : "", why.empty() ? "" : ": ", why.c_str());
+    if (j.stop) return;
+    tags.keep_only(rels);
+    std::string saved_why;
+    if (!tags_file().empty() && !tags.save(&saved_why))
+        j.notes.push_back("custom_music: the song tags not saved (" + saved_why + "): the next scan opens every file again");
+    j.ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+
+inline void CustomSoundtrack::start_scan(const std::string& folder) {
+    give_up(scan_, 0);   // (an older folder's: robust (M1): told to stop, never waited for on the game thread)
+    scan_ = std::make_shared<ScanJob>();
+    scan_->folder = folder;
+    try {   // spawnsafe: refused, scanned in place when the list is wanted
+        if (b3port::spawn_refused()) throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again));
+        scan_->th = std::thread([j = scan_] { scan_folder(*j); j->done = true; });
+    } catch (const std::system_error&) {
+        scan_.reset();
+    }
+}
+
+// the result taken on the game thread: the list, its log, the loudness worker
+inline void CustomSoundtrack::take_scan(ScanJob& j) {
+    tracks_ = std::move(j.tracks);
+    found_ = j.found;
+    for (const std::string& n : j.notes) std::printf("%s\n", n.c_str());
+    std::printf("custom_music: VBlank %llu: %zu songs in %s, %zu playable (%.0f ms, %zu of them from the tag cache)%s%s%s%s\n",
+                static_cast<unsigned long long>(vb()), found_, j.folder.c_str(), tracks_.size(), j.ms, j.cached,
+                found_ > kMaxCustom ? (": the first " + std::to_string(kMaxCustom) + " are listed").c_str() : "", j.why.empty() ? "" : ": ",
+                j.why.c_str(), b3music::decode_wait() ? "" : " (scanned on a worker)");
+    first_list_ = false;
     if (!loudness_ || loudness_()) loudness_start();   // musicloud
+}
+
+inline bool CustomSoundtrack::refresh(const std::string& folder) {
+    if (folder != folder_) {
+        folder_ = folder;
+        tracks_.clear();
+        found_ = 0;
+        if (playing_ >= 0) playing_ = -2;   // still playing, but no longer an index of tracks_
+        if (current_ >= 0) current_ = kSkip;   // robust2: nor is the radio's custom song (it ends at once, the game goes on)
+        if (folder.empty()) return false;
+        if (b3music::decode_wait()) {   // offscreen (the checks): in place, as before
+            ScanJob j;
+            j.folder = folder;
+            scan_folder(j);
+            take_scan(j);
+            return !tracks_.empty();
+        }
+        if (!scan_ || scan_->folder != folder) start_scan(folder);
+        if (!scan_) {   // (no thread to be had: in place)
+            ScanJob j;
+            j.folder = folder;
+            scan_folder(j);
+            take_scan(j);
+            return !tracks_.empty();
+        }
+    }
+    if (scan_ && scan_->folder == folder_) {   // audit27: a live run's scan
+        if (!scan_->done && first_list_ && !first_waited_) {
+            // the first list: the boot's scan, done by now as a rule; robust (M1): waited for 1.5 s at most (a big or slow
+            // folder: the game's own songs until it is done, its songs from the next song on)
+            first_waited_ = true;
+            for (int k = 0; k < 150 && !scan_->done; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            if (!scan_->done)
+                std::printf("custom_music: VBlank %llu: %s is still being read: its songs come when it is done\n",
+                            static_cast<unsigned long long>(vb()), folder_.c_str());
+        }
+        if (!scan_->done) return false;   // (a folder changed in a race: its songs from the next song on)
+        if (scan_->th.joinable()) scan_->th.join();   // (done: it has returned)
+        take_scan(*scan_);
+        scan_.reset();
+    }
     return !tracks_.empty();
 }
 
@@ -554,12 +758,30 @@ inline bool CustomSoundtrack::sync_list() {
         if (listed_) take_down();
         return false;
     }
-    if (!refresh(folder) || !regions_free()) {
-        if (listed_) take_down();
-        return false;
+    if (replay_mode() == Replay::kPlay) {
+        // review: a playback puts the list up and down where the recording did ("music_list"), whatever the scan's time
+        // (it is waited for here: the recording had its songs then) and the back-off's (M1, M3: the host's timing)
+        if (!list_up_ || !refresh_waited(folder) || !regions_free()) {
+            if (listed_) take_down();
+            return false;
+        }
+    } else {
+        if (backoff_.lost) {   // robust (M3): the folder's songs would not open: the game's own songs until it is read again
+            if (backoff_.off(vb())) {
+                if (listed_) take_down();
+                return false;
+            }
+            folder_.clear();   // read again (refresh)
+            std::printf("custom_music: VBlank %llu: %s looked at again\n", static_cast<unsigned long long>(vb()), folder.c_str());
+        }
+        if (!refresh(folder) || !regions_free()) {
+            if (listed_) take_down();
+            return false;
+        }
     }
     const std::uint32_t n = std::uint32_t(tracks_.size());
     if (listed_ == n && listed_folder_ == folder_) return true;
+    if (replay_mode() == Replay::kRecord) rec_events_.push_back({vb(), "music_list", "up"});   // review (replays)
     if (!listed_)   // the disc's 44 as they are now (from here on the table is their live copy)
         for (std::uint32_t k = 0; k < kGameSongCount * kEntry; k += 4)
             b3host::store<std::uint32_t>(kTable + k, b3host::load<std::uint32_t>(kGameSongs + k));
@@ -590,8 +812,16 @@ inline bool CustomSoundtrack::sync_list() {
     return true;
 }
 
+// review: refresh, and for a playback whose recording had the list up here, the scan waited for (60 s at most)
+inline bool CustomSoundtrack::refresh_waited(const std::string& folder) {
+    if (refresh(folder)) return true;
+    for (int k = 0; k < 6000 && scan_ && !scan_->done; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    return refresh(folder);
+}
+
 // the list down: the 44 songs' bits back to D_004A5600, the radio back on it
 inline void CustomSoundtrack::take_down() {
+    if (replay_mode() == Replay::kRecord) rec_events_.push_back({vb(), "music_list", "down"});   // review (replays)
     for (std::uint32_t k = 0; k < kGameSongCount; ++k)
         b3host::store<std::uint32_t>(kGameSongs + k * kEntry + 0x14u, b3host::load<std::uint32_t>(kTable + k * kEntry + 0x14u));
     const b3host::gaddr radio = 0x01E7A888u;
@@ -662,6 +892,7 @@ inline void CustomSoundtrack::end_virtual(const char* why) {
     virtual_ = 0;
     playing_ = -1;
     player_.close();
+    open_pending_ = false;   // (R2: a song closed before its open was known: neither played nor failed)
 }
 
 inline bool CustomSoundtrack::write_text(b3host::gaddr at, const std::string& utf8) {
@@ -797,18 +1028,55 @@ inline void CustomSoundtrack::song_allowed(const b3host::CallArgs& a, b3host::Ca
     if (b3host::load<std::uint32_t>(radio + 0xD8u) < kGameSongCount) r.v0 = u_long128{};
 }
 
-// func_003FC8C0(radio): at a custom song's end the game clears D_004F5040[song] bit 8 -- another option's byte: kept
+// func_003FC8C0(radio), the music stream every poll. Case 3 (playing) at the stream's end [C func_003FC8C0 hand-written,
+// asm 0x3FC8C0]: the entry's bit 8 cleared (+0x14 &= ~8), then D_004F5040[song] &= 0xF7 -- for a custom song (index
+// 44..2043) a byte past the options block's 44 (other globals: the options' last song 0x4F5077, the frame time
+// 0x4F50A0, the input manager 0x4F50C0 on, ... up to 0x4F583B), cleared while the calls after it ran (up to 1.5.2: put
+// back after them). songs2000: that case runs here for a custom song with the game's own calls in its order, without
+// that store: the entry's bit, the inline stop (+0xE8 &= 0xFE; a stream soundtrack (+0xBC): Stop, Release, FreeStream of
+// +0xC0, +0xD0 4 -> 5 and func_003FC700, +0xC8 = 6; else func_0042B580(radio + 8)), the next song (func_003FBDB0, a
+// long list's picks here) and its start (func_003FBC20), or the stop again when there is none. Every other state, a
+// custom song still playing and the game's songs: the game's function.
 inline void CustomSoundtrack::run_stream(const b3host::CallArgs& a, b3host::CallResult& r) {
     CustomSoundtrack* p = instance();
     const std::uint32_t radio = a.gpr[0].w[0];
     const std::uint32_t d8 = b3host::load<std::uint32_t>(radio + 0xD8u);
-    if (d8 < kGameSongCount || d8 >= kGameSongCount + kMaxCustom) {
+    if (d8 < kGameSongCount || d8 >= kGameSongCount + kMaxCustom || b3host::load<std::int32_t>(radio + 0xC8u) != 3) {
         p->run_stream_(a, r);
         return;
     }
-    const std::uint8_t keep = b3host::load<std::uint8_t>(kOptions + d8);
-    p->run_stream_(a, r);
-    b3host::store<std::uint8_t>(kOptions + d8, keep);
+    // func_00385FE0(stream) [C matched]: done when its status +0x1D0 is 4 or 0 -- read here (a guest call of our own would
+    // move the virtual clock; the game's function makes that call itself when it runs)
+    const std::uint32_t stream = b3host::load<std::uint32_t>(radio + 0xC0u);
+    const std::int32_t status = stream ? b3host::load<std::int32_t>(stream + 0x1D0u) : 0;
+    if (status != 4 && status != 0) {   // still playing: the game's (the volume, the tail)
+        p->run_stream_(a, r);
+        return;
+    }
+    const std::uint32_t entry = b3host::load<std::uint32_t>(radio + 0xC4u);
+    b3host::store<std::int32_t>(entry + 0x14u, b3host::load<std::int32_t>(entry + 0x14u) & -9);
+    auto stop = [radio]() {
+        b3host::store<std::uint8_t>(radio + 0xE8u, std::uint8_t(b3host::load<std::uint8_t>(radio + 0xE8u) & 0xFEu));
+        if (b3host::load<std::uint8_t>(radio + 0xBCu) != 0) {
+            if (const std::uint32_t s = b3host::load<std::uint32_t>(radio + 0xC0u)) {
+                b3host::call_guest<void>(kStop, s);
+                b3host::call_guest<int>(kRelease, s);
+                b3host::call_guest<void>(kFreeStream, kStreamManager, s);
+                b3host::store<std::uint32_t>(radio + 0xC0u, 0);
+            }
+            if (b3host::load<std::int32_t>(radio + 0xD0u) == 4) {
+                b3host::store<std::int32_t>(radio + 0xD0u, 5);
+                b3host::call_guest<void>(kRadioTail, radio);
+            }
+            b3host::store<std::int32_t>(radio + 0xC8u, 6);
+        } else {
+            b3host::call_guest<void>(kRadioOff, radio + 8u);
+        }
+    };
+    stop();
+    const int next = b3host::call_guest<int>(kNextSong, radio);
+    if (next != -1) b3host::call_guest<void>(kStartSong, radio, next);
+    else stop();
 }
 
 // the EA TRAX page's Update: confirm keeps the custom songs' modes, back puts them back (the page asks the input as here)
@@ -859,9 +1127,10 @@ inline void CustomSoundtrack::save_image(const b3host::CallArgs& a, b3host::Call
 }
 
 // func_00431160(page): the rows' numbers. The page prints each into unsigned short [3][3] at +0x4 (PrintUInt): a
-// number from 100 on (a long list) takes four units, its terminator landing in the next row's text or, for the last
-// row, in the two bytes after the array (+0x16, put back here). Each row's number text (the text objects at +0x20,
-// 0x50 bytes each, the string at +0x48) is then drawn from kNumbers with the whole number.
+// number from 100 on (a long list) takes four units (from 1000 on, songs2000: five), the rest landing in the next row's
+// text (printed after it) or, for the last row, in the bytes after the array (+0x16..+0x19, put back here). Each row's
+// number text (the text objects at +0x20, 0x50 bytes each, the string at +0x48) is then drawn from kNumbers (16 bytes
+// a row: four digits and the terminator) with the whole number.
 inline void CustomSoundtrack::page_rows(const b3host::CallArgs& a, b3host::CallResult& r) {
     CustomSoundtrack* p = instance();
     const std::uint32_t page = a.gpr[0].w[0];
@@ -869,18 +1138,19 @@ inline void CustomSoundtrack::page_rows(const b3host::CallArgs& a, b3host::CallR
         p->page_rows_(a, r);
         return;
     }
-    const std::uint16_t keep = b3host::load<std::uint16_t>(page + 0x16u);
+    const std::uint16_t keep_lo = b3host::load<std::uint16_t>(page + 0x16u), keep_hi = b3host::load<std::uint16_t>(page + 0x18u);
     p->page_rows_(a, r);
-    b3host::store<std::uint16_t>(page + 0x16u, keep);
+    b3host::store<std::uint16_t>(page + 0x16u, keep_lo);
+    b3host::store<std::uint16_t>(page + 0x18u, keep_hi);
     const std::int32_t top = b3host::load<std::int32_t>(page + 0x938u) - 1;
     const std::uint32_t count = b3host::load<std::uint32_t>(b3host::load<std::uint32_t>(page + 0x9BCu) + 4u);
     for (std::uint32_t i = 0; i < 3; ++i) {
         const std::int32_t idx = top + std::int32_t(i);
-        const b3host::gaddr at = kNumbers + 8u * i;
+        const b3host::gaddr at = kNumbers + 16u * i;
         char d[8] = {};
-        if (idx >= 0 && std::uint32_t(idx) < count) std::snprintf(d, sizeof d, "%u", unsigned(idx + 1) % 1000u);
+        if (idx >= 0 && std::uint32_t(idx) < count) std::snprintf(d, sizeof d, "%u", unsigned(idx + 1) % 10000u);
         std::uint32_t k = 0;
-        for (; d[k] && k < 3; ++k) b3host::store<std::uint16_t>(at + 2 * k, std::uint16_t(d[k]));
+        for (; d[k] && k < 4; ++k) b3host::store<std::uint16_t>(at + 2 * k, std::uint16_t(d[k]));
         b3host::store<std::uint16_t>(at + 2 * k, 0);
         b3host::store<std::uint32_t>(page + 0x20u + 0x50u * i + 0x48u, at);
     }
@@ -920,10 +1190,22 @@ inline void CustomSoundtrack::prepare(const b3host::CallArgs& a, b3host::CallRes
         const std::uint32_t at = a.gpr[3].w[0];   // the start sample (a resume: the position we answered)
         std::string why = "not a song of the music folder now";
         p->player_.close();
+        p->open_pending_ = false;   // (R2)
         if (p->current_ >= int(p->tracks_.size())) p->current_ = kSkip;   // robust2: never past the list (a folder change)
         const b3music::Mp3SeekCounts before = b3music::mp3_seek_counts();   // gh34
         const auto t0 = std::chrono::steady_clock::now();
-        if (p->current_ >= 0 && !p->player_.start(p->tracks_[std::size_t(p->current_)], at, &why)) p->player_.close();
+        // (checks: B3NATIVE_TEST_MUSIC_GONE_AT=<VBlank> -- from that VBlank every custom song fails to open, as when the music
+        // folder's drive goes away after the scan; a playback of such a recording follows the recording's events, not this)
+        static const std::uint64_t test_gone = [] { const char* e = b3music::test_switches() ? std::getenv("B3NATIVE_TEST_MUSIC_GONE_AT") : nullptr; return e ? std::strtoull(e, nullptr, 10) : 0ull; }();
+        if (p->current_ >= 0 && test_gone && vb() >= test_gone && b3music::decode_wait()) {
+            why = "test: the music folder's drive is gone";
+        } else if (p->current_ >= 0 && test_gone && vb() >= test_gone) {   // (R2: live, the open fails on the worker, as a lost drive's)
+            b3music::Track gone = p->tracks_[std::size_t(p->current_)];
+            gone.path += ".gone";
+            p->player_.start(gone, at, &why);
+        } else if (p->current_ >= 0 && !p->player_.start(p->tracks_[std::size_t(p->current_)], at, &why)) {
+            p->player_.close();
+        }
         if (at != 0 && p->player_.open()) {   // gh34: a resume (after a crash): its cost on the game thread
             const b3music::Mp3SeekCounts after = b3music::mp3_seek_counts();
             std::printf("custom_music: VBlank %llu: resumed at frame %u in %.1f ms%s\n", static_cast<unsigned long long>(vb()), at,
@@ -934,7 +1216,16 @@ inline void CustomSoundtrack::prepare(const b3host::CallArgs& a, b3host::CallRes
         p->playing_ = p->current_;
         if (!p->player_.open()) {   // the song ends at once (Update: status 4), the game goes on to its next
             std::printf("custom_music: VBlank %llu: %s: the song is skipped\n", static_cast<unsigned long long>(vb()), why.c_str());
+            if (p->current_ >= 0 && p->backoff_.failed(vb()))   // robust (M3)
+                std::printf("custom_music: VBlank %llu: %d songs of %s in a row would not play (%s): the game's own songs play; the folder "
+                            "is read again in %llu s\n", static_cast<unsigned long long>(vb()), b3music::SongBackoff::kAfter, p->folder_.c_str(),
+                            why.c_str(), static_cast<unsigned long long>(p->backoff_.wait / 60));
         } else {
+            // R2: a window's start() returns before the file is opened on the worker: the song counts as played (the
+            // back-off's run of failures reset) only once it opened (update); a failure there counts as one, so a music
+            // folder lost mid-session goes off after kAfter songs, as offscreen (opened here) already did
+            if (b3music::decode_wait()) p->backoff_.played();
+            else p->open_pending_ = true;
             if (at == 0) ++p->songs_played_;
             std::printf("custom_music: VBlank %llu: stream %08X plays %s (%u Hz, from frame %u)\n", static_cast<unsigned long long>(vb()), stream,
                         p->player_.track().path.c_str(), p->player_.source_rate(), at);
@@ -1023,10 +1314,28 @@ inline void CustomSoundtrack::update(const b3host::CallArgs& a, b3host::CallResu
         return;
     }
     const std::uint32_t s = b3host::load<std::uint32_t>(stream + 0x1D0u);
-    if ((s == 6 && (p->player_.finished() || !p->player_.open())) || s == 5) {
+    if (p->open_pending_) {   // R2 (prepare): the worker's open, known now
+        const int st = p->player_.open_state();
+        if (st != 0) p->open_pending_ = false;
+        if (st == 1) p->backoff_.played();
+        else if (st == 2) {
+            std::printf("custom_music: VBlank %llu: cannot decode %s: the song is skipped\n", static_cast<unsigned long long>(vb()),
+                        p->player_.track().path.c_str());
+            if (p->backoff_.failed(vb()))
+                std::printf("custom_music: VBlank %llu: %d songs of %s in a row would not play (cannot decode): the game's own songs play; "
+                            "the folder is read again in %llu s\n", static_cast<unsigned long long>(vb()), b3music::SongBackoff::kAfter,
+                            p->folder_.c_str(), static_cast<unsigned long long>(p->backoff_.wait / 60));
+        }
+    }
+    // M2: a playback of a replay with music events ends the song where the recording did
+    const bool ended = replay_mode() == Replay::kPlay ? p->end_due_ : (p->player_.finished() || !p->player_.open());
+    if ((s == 6 && ended) || s == 5) {
         b3host::store<std::uint32_t>(stream + 0x1D0u, 4);
-        if (s == 6)
+        if (s == 6) {
             std::printf("custom_music: VBlank %llu: custom song ended (%u ms)\n", static_cast<unsigned long long>(vb()), p->player_.position_ms());
+            if (replay_mode() == Replay::kRecord) p->rec_events_.push_back({vb(), "music_end", "1"});
+            p->end_due_ = false;
+        }
     }
     // ApplyVolumesAndPitch's values: the stream's volume x its category's gain, the category's pitch; then the SPU2
     // path's level (kStreamLevel) and CUSTOM MUSIC VOLUME (the header)
@@ -1071,7 +1380,14 @@ inline void CustomSoundtrack::position(const b3host::CallArgs& a, b3host::CallRe
     if (!p->is_virtual(stream)) { p->position_(a, r); return; }
     const std::uint32_t s = b3host::load<std::uint32_t>(stream + 0x1D0u);
     std::uint32_t v = 0;
-    if (s == 6 || s == 8) v = a.gpr[1].w[0] ? p->player_.position_ms() : std::uint32_t(p->player_.source_frame());
+    if (s == 6 || s == 8) {
+        v = a.gpr[1].w[0] ? p->player_.position_ms() : std::uint32_t(p->player_.source_frame());
+        if (replay_mode() == Replay::kPlay && !p->pos_due_.empty()) {   // M2: the recording's answer
+            v = p->pos_due_.front();
+            p->pos_due_.pop_front();
+        }
+        if (replay_mode() == Replay::kRecord) p->rec_events_.push_back({vb(), "music_pos", std::to_string(v)});
+    }
     r.v0 = u_long128{};
     r.v0.w[0] = v;
 }

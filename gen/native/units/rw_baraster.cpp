@@ -279,27 +279,34 @@ using namespace b3gen_rw_baraster;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001E7B40(int a0, unsigned int a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { return RwRasterRegisterPlugin(a0, a1, a2.cast<void>(), a3.cast<void>(), a4.cast<void>()); }
 static const bool b3reg_0_001E7B40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int, void *, void *, void *) -> decltype(RwRasterRegisterPlugin(std::declval<int>(), std::declval<unsigned int>(), std::declval<void *>(), std::declval<void *>(), std::declval<void *>()))>(&RwRasterRegisterPlugin)), 0x001E7B40u);   // native2: callback address
+std::uint64_t b3direct_001E7B40(std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; return b3host::detail::image_of<int>(static_cast<int>(RwRasterRegisterPlugin(a0, a1, a2.cast<void>(), a3.cast<void>(), a4.cast<void>()))); }
 b3host::gp<void> b3gen_001E74F0(int a0, int a1, int a2, int a3) { return b3host::gp<void>(RwRasterCreate(a0, a1, a2, a3)); }
 static const bool b3reg_0_001E74F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int, int) -> decltype(RwRasterCreate(std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&RwRasterCreate)), 0x001E74F0u);   // native2: callback address
+const void* b3direct_001E74F0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::hptr(RwRasterCreate(a0, a1, a2, a3)); }
 int b3gen_001E75F0(b3host::gp<void> a0) { return RwRasterDestroy(a0.cast<UnkStruct_RwRasterCreate>()); }
 static const bool b3reg_0_001E75F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwRasterCreate *) -> decltype(RwRasterDestroy(std::declval<UnkStruct_RwRasterCreate *>()))>(&RwRasterDestroy)), 0x001E75F0u);   // native2: callback address
+std::uint64_t b3direct_001E75F0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwRasterDestroy(a0.cast<UnkStruct_RwRasterCreate>()))); }
 b3host::gp<void> b3gen_001E7408(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwRasterOpen(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001E7408 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwRasterOpen(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwRasterOpen)), 0x001E7408u);   // native2: callback address
+const void* b3direct_001E7408(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwRasterOpen(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001E7BB8(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwRasterClose(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_001E7BB8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwRasterClose(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwRasterClose)), 0x001E7BB8u);   // native2: callback address
+const void* b3direct_001E7BB8(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwRasterClose(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_001E76C8(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(RwRasterSubRaster(a0.cast<UnkStruct_RwRasterSub>(), a1.cast<UnkStruct_RwRasterSub>(), a2.cast<UnkStruct_RwRect>())); }
 static const bool b3reg_0_001E76C8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwRasterSub *, UnkStruct_RwRasterSub *, UnkStruct_RwRect *) -> decltype(RwRasterSubRaster(std::declval<UnkStruct_RwRasterSub *>(), std::declval<UnkStruct_RwRasterSub *>(), std::declval<UnkStruct_RwRect *>()))>(&RwRasterSubRaster)), 0x001E76C8u);   // native2: callback address
+const void* b3direct_001E76C8(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::hptr(RwRasterSubRaster(a0.cast<UnkStruct_RwRasterSub>(), a1.cast<UnkStruct_RwRasterSub>(), a2.cast<UnkStruct_RwRect>())); }
 b3host::gp<void> b3gen_001E79D8(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return b3host::gp<void>(RwRasterShowRaster(a0.cast<UnkStruct_RwRasterSub>(), a1, a2)); }
 static const bool b3reg_0_001E79D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwRasterSub *, unsigned int, unsigned int) -> decltype(RwRasterShowRaster(std::declval<UnkStruct_RwRasterSub *>(), std::declval<unsigned int>(), std::declval<unsigned int>()))>(&RwRasterShowRaster)), 0x001E79D8u);   // native2: callback address
+const void* b3direct_001E79D8(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::hptr(RwRasterShowRaster(a0.cast<UnkStruct_RwRasterSub>(), a1, a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_baraster[] = {
-    B3_NATIVE_ROW("RwRasterRegisterPlugin", 0x001E7B40u, 68u, b3gen_001E7B40, rw),
-    B3_NATIVE_ROW("RwRasterCreate", 0x001E74F0u, 252u, b3gen_001E74F0, rw),
-    B3_NATIVE_ROW("RwRasterDestroy", 0x001E75F0u, 112u, b3gen_001E75F0, rw),
-    B3_NATIVE_ROW("_rwRasterOpen", 0x001E7408u, 216u, b3gen_001E7408, rw),
-    B3_NATIVE_ROW("_rwRasterClose", 0x001E7BB8u, 104u, b3gen_001E7BB8, rw),
-    B3_NATIVE_ROW("RwRasterSubRaster", 0x001E76C8u, 156u, b3gen_001E76C8, rw),
-    B3_NATIVE_ROW("RwRasterShowRaster", 0x001E79D8u, 100u, b3gen_001E79D8, rw),
+    B3_NATIVE_ROW_D("RwRasterRegisterPlugin", 0x001E7B40u, 68u, b3gen_001E7B40, rw, b3direct_001E7B40, "IIPPP:I"),
+    B3_NATIVE_ROW_D("RwRasterCreate", 0x001E74F0u, 252u, b3gen_001E74F0, rw, b3direct_001E74F0, "IIII:P"),
+    B3_NATIVE_ROW_D("RwRasterDestroy", 0x001E75F0u, 112u, b3gen_001E75F0, rw, b3direct_001E75F0, "P:I"),
+    B3_NATIVE_ROW_D("_rwRasterOpen", 0x001E7408u, 216u, b3gen_001E7408, rw, b3direct_001E7408, "GII:P"),
+    B3_NATIVE_ROW_D("_rwRasterClose", 0x001E7BB8u, 104u, b3gen_001E7BB8, rw, b3direct_001E7BB8, "GII:P"),
+    B3_NATIVE_ROW_D("RwRasterSubRaster", 0x001E76C8u, 156u, b3gen_001E76C8, rw, b3direct_001E76C8, "GPP:P"),
+    B3_NATIVE_ROW_D("RwRasterShowRaster", 0x001E79D8u, 100u, b3gen_001E79D8, rw, b3direct_001E79D8, "GII:P"),
 };

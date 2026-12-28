@@ -4,5 +4,6 @@
 #define B3PORT_NATIVE_WATCH_H
 #define B3PORT_NATIVE_WATCH(X) \
     X(0x00214610u) \
+    X(0x00219F20u) \
 
 #endif

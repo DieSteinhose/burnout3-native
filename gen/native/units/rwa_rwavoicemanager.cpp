@@ -423,36 +423,46 @@ using namespace b3gen_rwa_rwavoicemanager;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00294E20(b3host::gp<void> a0, unsigned int a1) { RwaVoiceManagerUpdateVoice(a0.cast<RwaVirtualVoiceState>(), a1); }
 static const bool b3reg_0_00294E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoiceState *, RwUInt32) -> decltype(RwaVoiceManagerUpdateVoice(std::declval<RwaVirtualVoiceState *>(), std::declval<RwUInt32>()))>(&RwaVoiceManagerUpdateVoice)), 0x00294E20u);   // native2: callback address
+void b3direct_00294E20(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); RwaVoiceManagerUpdateVoice(a0.cast<RwaVirtualVoiceState>(), a1); }
 void b3gen_00294F60(b3host::gp<void> a0) { _RwaVoiceManagerReInsertVoice(a0.cast<RwaVirtualVoiceState>()); }
 static const bool b3reg_0_00294F60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoiceState *) -> decltype(_RwaVoiceManagerReInsertVoice(std::declval<RwaVirtualVoiceState *>()))>(&_RwaVoiceManagerReInsertVoice)), 0x00294F60u);   // native2: callback address
+void b3direct_00294F60(const void* a0_d) { b3host::hp a0{a0_d}; _RwaVoiceManagerReInsertVoice(a0.cast<RwaVirtualVoiceState>()); }
 void b3gen_00295390(b3host::gp<void> a0) { _RwaVoiceManagerStopVoice(a0.cast<RwaVirtualVoiceState>()); }
 static const bool b3reg_0_00295390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoiceState *) -> decltype(_RwaVoiceManagerStopVoice(std::declval<RwaVirtualVoiceState *>()))>(&_RwaVoiceManagerStopVoice)), 0x00295390u);   // native2: callback address
+void b3direct_00295390(const void* a0_d) { b3host::hp a0{a0_d}; _RwaVoiceManagerStopVoice(a0.cast<RwaVirtualVoiceState>()); }
 int b3gen_002954A0(b3host::gp<void> a0) { return RwaVoiceManagerRegisterVoice(a0.cast<RwaVirtualVoice>()); }
 static const bool b3reg_0_002954A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaVirtualVoice *) -> decltype(RwaVoiceManagerRegisterVoice(std::declval<RwaVirtualVoice *>()))>(&RwaVoiceManagerRegisterVoice)), 0x002954A0u);   // native2: callback address
+std::uint64_t b3direct_002954A0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(RwaVoiceManagerRegisterVoice(a0.cast<RwaVirtualVoice>()))); }
 unsigned int b3gen_00295720(unsigned int a0, b3host::gp<void> a1) { return func_00295720(a0, a1.cast<RwUInt32>()); }
 static const bool b3reg_0_00295720 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32 *) -> decltype(func_00295720(std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&func_00295720)), 0x00295720u);   // native2: callback address
+std::uint64_t b3direct_00295720(std::uint64_t a0_d, const void* a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_00295720(a0, a1.cast<RwUInt32>()))); }
 void b3gen_00295730() { _rwaVoiceManagerUpdate(); }
 static const bool b3reg_0_00295730 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaVoiceManagerUpdate())>(&_rwaVoiceManagerUpdate)), 0x00295730u);   // native2: callback address
+void b3direct_00295730() { _rwaVoiceManagerUpdate(); }
 void b3gen_00295B30() { _rwaVoiceManagerUpdateTimeStamp(); }
 static const bool b3reg_0_00295B30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaVoiceManagerUpdateTimeStamp())>(&_rwaVoiceManagerUpdateTimeStamp)), 0x00295B30u);   // native2: callback address
+void b3direct_00295B30() { _rwaVoiceManagerUpdateTimeStamp(); }
 void b3gen_00295C10() { _rwaVoiceManagerCloseModule(); }
 static const bool b3reg_0_00295C10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaVoiceManagerCloseModule())>(&_rwaVoiceManagerCloseModule)), 0x00295C10u);   // native2: callback address
+void b3direct_00295C10() { _rwaVoiceManagerCloseModule(); }
 int b3gen_00295C30() { return _rwaVoiceManagerOpenModule(); }
 static const bool b3reg_0_00295C30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaVoiceManagerOpenModule())>(&_rwaVoiceManagerOpenModule)), 0x00295C30u);   // native2: callback address
+std::uint64_t b3direct_00295C30() { return b3host::detail::image_of<int>(static_cast<int>(_rwaVoiceManagerOpenModule())); }
 int b3gen_002954E0(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2) { return RwaVoiceManagerRegister(a0.cast<RwaObj>(), a1.cast<b3host::gp<RwaObj>>(), a2); }
 static const bool b3reg_0_002954E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, b3host::gp<RwaObj> *, RwUInt32) -> decltype(RwaVoiceManagerRegister(std::declval<RwaObj *>(), std::declval<b3host::gp<RwaObj> *>(), std::declval<RwUInt32>()))>(&RwaVoiceManagerRegister)), 0x002954E0u);   // native2: callback address
+std::uint64_t b3direct_002954E0(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(RwaVoiceManagerRegister(a0.cast<RwaObj>(), a1.cast<b3host::gp<RwaObj>>(), a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwavoicemanager[] = {
-    B3_NATIVE_ROW("RwaVoiceManagerUpdateVoice", 0x00294E20u, 316u, b3gen_00294E20, rwa),
-    B3_NATIVE_ROW("_RwaVoiceManagerReInsertVoice", 0x00294F60u, 1072u, b3gen_00294F60, rwa),
-    B3_NATIVE_ROW("_RwaVoiceManagerStopVoice", 0x00295390u, 260u, b3gen_00295390, rwa),
-    B3_NATIVE_ROW("RwaVoiceManagerRegisterVoice", 0x002954A0u, 60u, b3gen_002954A0, rwa),
-    B3_NATIVE_ROW("func_00295720", 0x00295720u, 16u, b3gen_00295720, rwa),
-    B3_NATIVE_ROW("_rwaVoiceManagerUpdate", 0x00295730u, 1024u, b3gen_00295730, rwa),
-    B3_NATIVE_ROW("_rwaVoiceManagerUpdateTimeStamp", 0x00295B30u, 212u, b3gen_00295B30, rwa),
-    B3_NATIVE_ROW("_rwaVoiceManagerCloseModule", 0x00295C10u, 32u, b3gen_00295C10, rwa),
-    B3_NATIVE_ROW("_rwaVoiceManagerOpenModule", 0x00295C30u, 60u, b3gen_00295C30, rwa),
-    B3_NATIVE_ROW("RwaVoiceManagerRegister", 0x002954E0u, 568u, b3gen_002954E0, rwa),
+    B3_NATIVE_ROW_D("RwaVoiceManagerUpdateVoice", 0x00294E20u, 316u, b3gen_00294E20, rwa, b3direct_00294E20, "GI:V"),
+    B3_NATIVE_ROW_D("_RwaVoiceManagerReInsertVoice", 0x00294F60u, 1072u, b3gen_00294F60, rwa, b3direct_00294F60, "G:V"),
+    B3_NATIVE_ROW_D("_RwaVoiceManagerStopVoice", 0x00295390u, 260u, b3gen_00295390, rwa, b3direct_00295390, "G:V"),
+    B3_NATIVE_ROW_D("RwaVoiceManagerRegisterVoice", 0x002954A0u, 60u, b3gen_002954A0, rwa, b3direct_002954A0, "G:I"),
+    B3_NATIVE_ROW_D("func_00295720", 0x00295720u, 16u, b3gen_00295720, rwa, b3direct_00295720, "IP:I"),
+    B3_NATIVE_ROW_D("_rwaVoiceManagerUpdate", 0x00295730u, 1024u, b3gen_00295730, rwa, b3direct_00295730, ":V"),
+    B3_NATIVE_ROW_D("_rwaVoiceManagerUpdateTimeStamp", 0x00295B30u, 212u, b3gen_00295B30, rwa, b3direct_00295B30, ":V"),
+    B3_NATIVE_ROW_D("_rwaVoiceManagerCloseModule", 0x00295C10u, 32u, b3gen_00295C10, rwa, b3direct_00295C10, ":V"),
+    B3_NATIVE_ROW_D("_rwaVoiceManagerOpenModule", 0x00295C30u, 60u, b3gen_00295C30, rwa, b3direct_00295C30, ":I"),
+    B3_NATIVE_ROW_D("RwaVoiceManagerRegister", 0x002954E0u, 568u, b3gen_002954E0, rwa, b3direct_002954E0, "PPI:I"),
 };

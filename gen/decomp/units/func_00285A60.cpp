@@ -93,8 +93,9 @@ using namespace b3gen_func_00285A60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00285A60(b3host::gp<void> a0) { func_00285A60(a0.cast<UnkStruct_00285A60>()); }
 static const bool b3reg_0_00285A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00285A60 *) -> decltype(func_00285A60(std::declval<UnkStruct_00285A60 *>()))>(&func_00285A60)), 0x00285A60u);   // native2: callback address
+void b3direct_00285A60(const void* a0_d) { b3host::hp a0{a0_d}; func_00285A60(a0.cast<UnkStruct_00285A60>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00285A60::CGtSoundVoiceManager::TriggerVoice(b3gen_func_00285A60::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_func_00285A60::CGtSoundVoiceManager::TriggerVoice(b3gen_func_00285A60::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams

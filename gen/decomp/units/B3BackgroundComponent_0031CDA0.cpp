@@ -63,10 +63,12 @@ void CB3BackgroundComponent::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031CDA0(b3host::gp<void> self) { self.cast<CB3BackgroundComponent>()->ReleaseObjects(); }
+void b3direct_0031CDA0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BackgroundComponent>()->ReleaseObjects(); }
 void b3gen_0031CF00(b3host::gp<void> self) { self.cast<CB3BackgroundComponent>()->Release(); }
+void b3direct_0031CF00(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BackgroundComponent>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dScene::DestructObject(int p0, CGt2dObject* p1) -> decltype(DestructObject(p0, p1)) { return b3host::call_guest<decltype(DestructObject(p0, p1))>(0x001D7560u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // DestructObject__10CGt2dSceneFiP11CGt2dObject
-inline auto CB3MenuComponentBase::Release() -> decltype(Release()) { return b3host::vcall_this<decltype(Release())>(this, offsetof(CB3MenuComponentBase, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto CGt2dScene::DestructObject(int p0, CGt2dObject* p1) -> decltype(DestructObject(p0, p1)) { return b3host::guest_fn<decltype(DestructObject(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001D7560u>::call(this, p0, p1); }   // DestructObject__10CGt2dSceneFiP11CGt2dObject
+inline auto CB3MenuComponentBase::Release() -> decltype(Release()) { return b3host::vcall_direct<decltype(Release()), std::remove_pointer_t<decltype(this)>>(this, offsetof(CB3MenuComponentBase, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC

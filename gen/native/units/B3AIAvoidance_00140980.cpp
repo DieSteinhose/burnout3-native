@@ -62,9 +62,10 @@ using namespace b3gen_B3AIAvoidance_00140980;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00140980(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3AIAvoidance_00140980::CB3AIAvoidanceMap>()->Prepare(a0.cast<CB3AICar>()); }
+std::uint64_t b3direct_00140980(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3AIAvoidance_00140980::CB3AIAvoidanceMap>()->Prepare(a0.cast<CB3AICar>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAvoidance_00140980[] = {
-    B3_NATIVE_ROW("Prepare__17CB3AIAvoidanceMapFP8CB3AICar", 0x00140980u, 176u, b3gen_00140980, matched),
+    B3_NATIVE_ROW_D("Prepare__17CB3AIAvoidanceMapFP8CB3AICar", 0x00140980u, 176u, b3gen_00140980, matched, b3direct_00140980, "PG:I"),
 };

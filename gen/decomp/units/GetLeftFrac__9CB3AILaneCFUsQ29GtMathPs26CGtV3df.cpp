@@ -96,3 +96,4 @@ using namespace b3gen_GetLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3df;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00145EF0(b3host::gp<void> self, unsigned short a0, b3host::gp<void> a1, float a2) { return static_cast<float>(self.cast<const b3gen_GetLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3df::CB3AILane>()->GetLeftFrac(a0, *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2))); }
+float b3direct_00145EF0(const void* self_d, std::uint64_t a0_d, const void* a1_d, float a2) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); b3host::hp a1{a1_d}; return static_cast<float>(self.cast<const b3gen_GetLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3df::CB3AILane>()->GetLeftFrac(a0, *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2))); }

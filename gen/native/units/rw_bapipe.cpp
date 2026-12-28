@@ -428,33 +428,42 @@ using namespace b3gen_rw_bapipe;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00210658(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return HeapSuperBlockReset(a0.cast<UnkStruct_rxHeapSuperBlock>(), a1.cast<UnkStruct_rxHeapSuperBlock>(), a2.cast<UnkStruct_RxHeap>()); }
 static const bool b3reg_0_00210658 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_rxHeapSuperBlock *, UnkStruct_rxHeapSuperBlock *, UnkStruct_RxHeap *) -> decltype(HeapSuperBlockReset(std::declval<UnkStruct_rxHeapSuperBlock *>(), std::declval<UnkStruct_rxHeapSuperBlock *>(), std::declval<UnkStruct_RxHeap *>()))>(&HeapSuperBlockReset)), 0x00210658u);   // native2: callback address
+std::uint64_t b3direct_00210658(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(HeapSuperBlockReset(a0.cast<UnkStruct_rxHeapSuperBlock>(), a1.cast<UnkStruct_rxHeapSuperBlock>(), a2.cast<UnkStruct_RxHeap>()))); }
 b3host::gp<void> b3gen_002113C8(unsigned int a0) { return b3host::gp<void>(RxHeapCreate(a0)); }
 static const bool b3reg_0_002113C8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(RxHeapCreate(std::declval<unsigned int>()))>(&RxHeapCreate)), 0x002113C8u);   // native2: callback address
+const void* b3direct_002113C8(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::hptr(RxHeapCreate(a0)); }
 void b3gen_00211560(b3host::gp<void> a0) { RxHeapDestroy(a0.cast<UnkStruct_RxHeap>()); }
 static const bool b3reg_0_00211560 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RxHeap *) -> decltype(RxHeapDestroy(std::declval<UnkStruct_RxHeap *>()))>(&RxHeapDestroy)), 0x00211560u);   // native2: callback address
+void b3direct_00211560(const void* a0_d) { b3host::hp a0{a0_d}; RxHeapDestroy(a0.cast<UnkStruct_RxHeap>()); }
 b3host::gp<void> b3gen_002116D0(b3host::gp<void> a0) { return b3host::gp<void>(RxRenderStateVectorSetDefaultRenderStateVector(a0.cast<UnkStruct_RxRenderStateVector>())); }
 static const bool b3reg_0_002116D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RxRenderStateVector *) -> decltype(RxRenderStateVectorSetDefaultRenderStateVector(std::declval<UnkStruct_RxRenderStateVector *>()))>(&RxRenderStateVectorSetDefaultRenderStateVector)), 0x002116D0u);   // native2: callback address
+const void* b3direct_002116D0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(RxRenderStateVectorSetDefaultRenderStateVector(a0.cast<UnkStruct_RxRenderStateVector>())); }
 int b3gen_0020F7E8() { return _rxPipelineOpen(); }
 static const bool b3reg_0_0020F7E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rxPipelineOpen())>(&_rxPipelineOpen)), 0x0020F7E8u);   // native2: callback address
+std::uint64_t b3direct_0020F7E8() { return b3host::detail::image_of<int>(static_cast<int>(_rxPipelineOpen())); }
 int b3gen_0020FE00() { return _rxPipelineClose(); }
 static const bool b3reg_0_0020FE00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rxPipelineClose())>(&_rxPipelineClose)), 0x0020FE00u);   // native2: callback address
+std::uint64_t b3direct_0020FE00() { return b3host::detail::image_of<int>(static_cast<int>(_rxPipelineClose())); }
 b3host::gp<void> b3gen_0020F040(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwRenderPipelineOpen(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_0020F040 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwRenderPipelineOpen(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwRenderPipelineOpen)), 0x0020F040u);   // native2: callback address
+const void* b3direct_0020F040(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwRenderPipelineOpen(a0.cast<void>(), a1, a2)); }
 b3host::gp<void> b3gen_0020F070(b3host::gp<void> a0, int a1, int a2) { return b3host::gp<void>(_rwRenderPipelineClose(a0.cast<void>(), a1, a2)); }
 static const bool b3reg_0_0020F070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(_rwRenderPipelineClose(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&_rwRenderPipelineClose)), 0x0020F070u);   // native2: callback address
+const void* b3direct_0020F070(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::hptr(_rwRenderPipelineClose(a0.cast<void>(), a1, a2)); }
 void b3gen_0020F0A0(b3host::gp<void> a0) { _rwPipeInitForCamera(a0.cast<void>()); }
 static const bool b3reg_0_0020F0A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(_rwPipeInitForCamera(std::declval<void *>()))>(&_rwPipeInitForCamera)), 0x0020F0A0u);   // native2: callback address
+void b3direct_0020F0A0(const void* a0_d) { b3host::hp a0{a0_d}; _rwPipeInitForCamera(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_bapipe[] = {
-    B3_NATIVE_ROW("HeapSuperBlockReset", 0x00210658u, 596u, b3gen_00210658, rw),
-    B3_NATIVE_ROW("RxHeapCreate", 0x002113C8u, 404u, b3gen_002113C8, rw),
-    B3_NATIVE_ROW("RxHeapDestroy", 0x00211560u, 156u, b3gen_00211560, rw),
-    B3_NATIVE_ROW("RxRenderStateVectorSetDefaultRenderStateVector", 0x002116D0u, 360u, b3gen_002116D0, rw),
-    B3_NATIVE_ROW("_rxPipelineOpen", 0x0020F7E8u, 180u, b3gen_0020F7E8, rw),
-    B3_NATIVE_ROW("_rxPipelineClose", 0x0020FE00u, 92u, b3gen_0020FE00, rw),
-    B3_NATIVE_ROW("_rwRenderPipelineOpen", 0x0020F040u, 48u, b3gen_0020F040, rw),
-    B3_NATIVE_ROW("_rwRenderPipelineClose", 0x0020F070u, 40u, b3gen_0020F070, rw),
-    B3_NATIVE_ROW("_rwPipeInitForCamera", 0x0020F0A0u, 8u, b3gen_0020F0A0, rw),
+    B3_NATIVE_ROW_D("HeapSuperBlockReset", 0x00210658u, 596u, b3gen_00210658, rw, b3direct_00210658, "PPP:I"),
+    B3_NATIVE_ROW_D("RxHeapCreate", 0x002113C8u, 404u, b3gen_002113C8, rw, b3direct_002113C8, "I:P"),
+    B3_NATIVE_ROW_D("RxHeapDestroy", 0x00211560u, 156u, b3gen_00211560, rw, b3direct_00211560, "P:V"),
+    B3_NATIVE_ROW_D("RxRenderStateVectorSetDefaultRenderStateVector", 0x002116D0u, 360u, b3gen_002116D0, rw, b3direct_002116D0, "G:P"),
+    B3_NATIVE_ROW_D("_rxPipelineOpen", 0x0020F7E8u, 180u, b3gen_0020F7E8, rw, b3direct_0020F7E8, ":I"),
+    B3_NATIVE_ROW_D("_rxPipelineClose", 0x0020FE00u, 92u, b3gen_0020FE00, rw, b3direct_0020FE00, ":I"),
+    B3_NATIVE_ROW_D("_rwRenderPipelineOpen", 0x0020F040u, 48u, b3gen_0020F040, rw, b3direct_0020F040, "GII:P"),
+    B3_NATIVE_ROW_D("_rwRenderPipelineClose", 0x0020F070u, 40u, b3gen_0020F070, rw, b3direct_0020F070, "GII:P"),
+    B3_NATIVE_ROW_D("_rwPipeInitForCamera", 0x0020F0A0u, 8u, b3gen_0020F0A0, rw, b3direct_0020F0A0, "P:V"),
 };

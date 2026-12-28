@@ -182,9 +182,10 @@ using namespace b3gen_func_0021F790;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021F790(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, float a4, unsigned short a5, unsigned short a6, b3host::gp<void> a7, int a8, bool a9) { func_0021F790(a0.cast<CB3VehicleRenderer>(), a1, a2.cast<const u_long128>(), a3.cast<CB3VehicleObject>(), ps2f(a4), a5, a6, a7.cast<const u_long128>(), a8, a9); }
 static const bool b3reg_0_0021F790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3VehicleRenderer *, int, const u_long128 *, CB3VehicleObject *, ps2f, unsigned short, unsigned short, const u_long128 *, int, bool) -> decltype(func_0021F790(std::declval<CB3VehicleRenderer *>(), std::declval<int>(), std::declval<const u_long128 *>(), std::declval<CB3VehicleObject *>(), std::declval<ps2f>(), std::declval<unsigned short>(), std::declval<unsigned short>(), std::declval<const u_long128 *>(), std::declval<int>(), std::declval<bool>()))>(&func_0021F790)), 0x0021F790u);   // native2: callback address
+void b3direct_0021F790(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, float a4, std::uint64_t a5_d, std::uint64_t a6_d, const void* a7_d, std::uint64_t a8_d, std::uint64_t a9_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const unsigned short a5 = b3host::detail::from_image<unsigned short>(a5_d); const unsigned short a6 = b3host::detail::from_image<unsigned short>(a6_d); b3host::hp a7{a7_d}; const int a8 = b3host::detail::from_image<int>(a8_d); const bool a9 = b3host::detail::from_image<bool>(a9_d); func_0021F790(a0.cast<CB3VehicleRenderer>(), a1, a2.cast<const u_long128>(), a3.cast<CB3VehicleObject>(), ps2f(a4), a5, a6, a7.cast<const u_long128>(), a8, a9); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0021F790[] = {
-    B3_NATIVE_ROW("func_0021F790", 0x0021F790u, 1044u, b3gen_0021F790, nonmatching),
+    B3_NATIVE_ROW_D("func_0021F790", 0x0021F790u, 1044u, b3gen_0021F790, nonmatching, b3direct_0021F790, "GIPPFIIGII:V"),
 };

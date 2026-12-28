@@ -48,14 +48,17 @@ void CB3SoundGameModeManager::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00289320(b3host::gp<void> self, float a0) { self.cast<CB3SoundGameModeManager>()->TriggerSpotDucker(ps2f(a0)); }
+void b3direct_00289320(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundGameModeManager>()->TriggerSpotDucker(ps2f(a0)); }
 void b3gen_00289AF0(b3host::gp<void> a0, int a1) { func_00289AF0(a0.cast<UnkStruct_00289AF0>(), a1); }
 static const bool b3reg_0_00289AF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00289AF0 *, int) -> decltype(func_00289AF0(std::declval<UnkStruct_00289AF0 *>(), std::declval<int>()))>(&func_00289AF0)), 0x00289AF0u);   // native2: callback address
+void b3direct_00289AF0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00289AF0(a0.cast<UnkStruct_00289AF0>(), a1); }
 void b3gen_00289B00(b3host::gp<void> self) { self.cast<CB3SoundGameModeManager>()->Destruct(); }
+void b3direct_00289B00(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundGameModeManager>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundGameModeManager[] = {
-    B3_NATIVE_ROW("TriggerSpotDucker__23CB3SoundGameModeManagerFf", 0x00289320u, 20u, b3gen_00289320, matched),
-    B3_NATIVE_ROW("func_00289AF0", 0x00289AF0u, 8u, b3gen_00289AF0, matched),
-    B3_NATIVE_ROW("Destruct__23CB3SoundGameModeManagerFv", 0x00289B00u, 48u, b3gen_00289B00, matched),
+    B3_NATIVE_ROW_D("TriggerSpotDucker__23CB3SoundGameModeManagerFf", 0x00289320u, 20u, b3gen_00289320, matched, b3direct_00289320, "PF:V"),
+    B3_NATIVE_ROW_D("func_00289AF0", 0x00289AF0u, 8u, b3gen_00289AF0, matched, b3direct_00289AF0, "PI:V"),
+    B3_NATIVE_ROW_D("Destruct__23CB3SoundGameModeManagerFv", 0x00289B00u, 48u, b3gen_00289B00, matched, b3direct_00289B00, "G:V"),
 };

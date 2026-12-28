@@ -258,14 +258,15 @@ using namespace b3gen_GtSphereTree_0035C3E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035C3E0(b3host::gp<void> self, b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { self.cast<b3gen_GtSphereTree_0035C3E0::CGtSphereTree>()->ForAllSpheresResult(*a0.cast<const CGtFrustum>(), b3host::gfn<bool(const CGtSphereTreeSphere *, EGtIntersectionResult, const CGtIntersectionResult &, void *)>::from_raw(a1), a2.cast<void>()); }
+void b3direct_0035C3E0(const void* self_d, const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; self.cast<b3gen_GtSphereTree_0035C3E0::CGtSphereTree>()->ForAllSpheresResult(*a0.cast<const CGtFrustum>(), b3host::gfn<bool(const CGtSphereTreeSphere *, EGtIntersectionResult, const CGtIntersectionResult &, void *)>::from_raw(a1), a2.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSphereTree_0035C3E0::CGtSphereTree::RecursiveFrustumTestResult(b3gen_GtSphereTree_0035C3E0::CGtSphereTreeSphere const* p0, b3gen_GtSphereTree_0035C3E0::EGtIntersectionResult p1) -> decltype(RecursiveFrustumTestResult(p0, p1)) { return b3host::call_guest<decltype(RecursiveFrustumTestResult(p0, p1))>(0x0035BD80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // RecursiveFrustumTestResult__13CGtSphereTreeFPC19CGtSphereTreeSphere21EGtIntersectionResult
+inline auto b3gen_GtSphereTree_0035C3E0::CGtSphereTree::RecursiveFrustumTestResult(b3gen_GtSphereTree_0035C3E0::CGtSphereTreeSphere const* p0, b3gen_GtSphereTree_0035C3E0::EGtIntersectionResult p1) -> decltype(RecursiveFrustumTestResult(p0, p1)) { return b3host::guest_fn<decltype(RecursiveFrustumTestResult(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0035BD80u>::call(this, p0, p1); }   // RecursiveFrustumTestResult__13CGtSphereTreeFPC19CGtSphereTreeSphere21EGtIntersectionResult
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSphereTree_0035C3E0[] = {
-    B3_NATIVE_ROW("ForAllSpheresResult__13CGtSphereTreeFRC10CGtFrustumPFPC19CGtSphereTreeSphere21EGtIntersectionResultRC21CGtIntersectionResultPv_bPv", 0x0035C3E0u, 1564u, b3gen_0035C3E0, matched),
+    B3_NATIVE_ROW_D("ForAllSpheresResult__13CGtSphereTreeFRC10CGtFrustumPFPC19CGtSphereTreeSphere21EGtIntersectionResultRC21CGtIntersectionResultPv_bPv", 0x0035C3E0u, 1564u, b3gen_0035C3E0, matched, b3direct_0035C3E0, "GGIG:V"),
 };

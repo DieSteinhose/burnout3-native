@@ -15,3 +15,4 @@ using namespace b3gen_ResetControllerDeadTime__20CB3ControllerMappingFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0012EEF0(b3host::gp<void> self) { self.cast<b3gen_ResetControllerDeadTime__20CB3ControllerMappingFv::CB3ControllerMapping>()->ResetControllerDeadTime(); }
+void b3direct_0012EEF0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_ResetControllerDeadTime__20CB3ControllerMappingFv::CB3ControllerMapping>()->ResetControllerDeadTime(); }

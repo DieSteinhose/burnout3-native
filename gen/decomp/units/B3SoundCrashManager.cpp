@@ -237,6 +237,9 @@ extern "C" void func_00281890(UnkStruct_00281890 * self)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027D240(b3host::gp<void> a0, b3host::gp<void> a1, float a2, int a3) { func_0027D240(a0.cast<void>(), *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2), a3); }
 static const bool b3reg_0_0027D240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, GtMathPs2::CGtV3d, ps2f, int) -> decltype(func_0027D240(std::declval<void *>(), std::declval<GtMathPs2::CGtV3d>(), std::declval<ps2f>(), std::declval<int>()))>(&func_0027D240)), 0x0027D240u);   // native2: callback address
+void b3direct_0027D240(const void* a0_d, const void* a1_d, float a2, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a3 = b3host::detail::from_image<int>(a3_d); func_0027D240(a0.cast<void>(), *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2), a3); }
 void b3gen_00281890(b3host::gp<void> a0) { func_00281890(a0.cast<UnkStruct_00281890>()); }
 static const bool b3reg_0_00281890 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00281890 *) -> decltype(func_00281890(std::declval<UnkStruct_00281890 *>()))>(&func_00281890)), 0x00281890u);   // native2: callback address
+void b3direct_00281890(const void* a0_d) { b3host::hp a0{a0_d}; func_00281890(a0.cast<UnkStruct_00281890>()); }
 void b3gen_0027BEF0(b3host::gp<void> self) { self.cast<CB3SoundCrashManager>()->FadeOutCrashStream(); }
+void b3direct_0027BEF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundCrashManager>()->FadeOutCrashStream(); }

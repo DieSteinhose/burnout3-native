@@ -144,15 +144,16 @@ using namespace b3gen_func_00318340;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00318340(b3host::gp<void> a0) { return func_00318340(a0.cast<UnkStruct_00318340>()); }
 static const bool b3reg_0_00318340 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00318340 *) -> decltype(func_00318340(std::declval<UnkStruct_00318340 *>()))>(&func_00318340)), 0x00318340u);   // native2: callback address
+std::uint64_t b3direct_00318340(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00318340(a0.cast<UnkStruct_00318340>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_D_01E3CD44::vfunc_64() -> decltype(vfunc_64()) { return b3host::vcall_this<decltype(vfunc_64())>(this, offsetof(UnkStruct_D_01E3CD44, b3_vptr), 0x64u); }   // T13 virtual, slot 0x64
-inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto UnkStruct_D_01E3CD44::vfunc_64() -> decltype(vfunc_64()) { return b3host::vcall_direct<decltype(vfunc_64()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_D_01E3CD44, b3_vptr), 0x64u); }   // T13 virtual, slot 0x64
+inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00318340[] = {
-    B3_NATIVE_ROW("func_00318340", 0x00318340u, 476u, b3gen_00318340, matched),
+    B3_NATIVE_ROW_D("func_00318340", 0x00318340u, 476u, b3gen_00318340, matched, b3direct_00318340, "G:I"),
 };

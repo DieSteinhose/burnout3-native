@@ -237,9 +237,10 @@ using namespace b3gen_GtSoundVirtualVoice_003884D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003884D0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_GtSoundVirtualVoice_003884D0::CGtSoundVirtualVoice>()->Update(a0.cast<const CGtSoundVoiceParams>()); }
+void b3direct_003884D0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_GtSoundVirtualVoice_003884D0::CGtSoundVirtualVoice>()->Update(a0.cast<const CGtSoundVoiceParams>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundVirtualVoice_003884D0::CGtSoundVirtualVoice::UpdatePause() -> decltype(UpdatePause()) { return b3host::call_guest<decltype(UpdatePause())>(0x003873C0u, b3host::ptr_arg(this)); }   // UpdatePause__20CGtSoundVirtualVoiceFv
-inline auto b3gen_GtSoundVirtualVoice_003884D0::CGtSoundWave::GetLength() const -> decltype(GetLength()) { return b3host::call_guest<decltype(GetLength())>(0x003894D0u, b3host::ptr_arg(this)); }   // GetLength__12CGtSoundWaveCFv
+inline auto b3gen_GtSoundVirtualVoice_003884D0::CGtSoundVirtualVoice::UpdatePause() -> decltype(UpdatePause()) { return b3host::guest_fn<decltype(UpdatePause())(decltype(this)), 0x003873C0u>::call(this); }   // UpdatePause__20CGtSoundVirtualVoiceFv
+inline auto b3gen_GtSoundVirtualVoice_003884D0::CGtSoundWave::GetLength() const -> decltype(GetLength()) { return b3host::guest_fn<decltype(GetLength())(decltype(this)), 0x003894D0u>::call(this); }   // GetLength__12CGtSoundWaveCFv

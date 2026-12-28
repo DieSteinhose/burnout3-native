@@ -18,9 +18,10 @@ void CB3GameData::SetStageID(b3host::ps2_ulong p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014EBC0(b3host::gp<void> self, b3host::ps2_ulong a0) { self.cast<CB3GameData>()->SetStageID(a0); }
+void b3direct_0014EBC0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); self.cast<CB3GameData>()->SetStageID(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GameData_0014EBC0[] = {
-    B3_NATIVE_ROW("SetStageID__11CB3GameDataFUl", 0x0014EBC0u, 16u, b3gen_0014EBC0, matched),
+    B3_NATIVE_ROW_D("SetStageID__11CB3GameDataFUl", 0x0014EBC0u, 16u, b3gen_0014EBC0, matched, b3direct_0014EBC0, "PI:V"),
 };

@@ -46,3 +46,4 @@ void CB3StreamedTrack::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003030F0(b3host::gp<void> self) { self.cast<CB3StreamedTrack>()->Construct(); }
+void b3direct_003030F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StreamedTrack>()->Construct(); }

@@ -49,11 +49,13 @@ void CB3StreamedTrack::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003030F0(b3host::gp<void> self) { self.cast<CB3StreamedTrack>()->Construct(); }
+void b3direct_003030F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StreamedTrack>()->Construct(); }
 void b3gen_003030E0(b3host::gp<void> self) { self.cast<CB3StreamedTrack>()->Destruct(); }
+void b3direct_003030E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StreamedTrack>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StreamedTrack[] = {
-    B3_NATIVE_ROW("Construct__16CB3StreamedTrackFv", 0x003030F0u, 120u, b3gen_003030F0, matched),
-    B3_NATIVE_ROW("Destruct__16CB3StreamedTrackFv", 0x003030E0u, 16u, b3gen_003030E0, matched),
+    B3_NATIVE_ROW_D("Construct__16CB3StreamedTrackFv", 0x003030F0u, 120u, b3gen_003030F0, matched, b3direct_003030F0, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__16CB3StreamedTrackFv", 0x003030E0u, 16u, b3gen_003030E0, matched, b3direct_003030E0, "P:V"),
 };

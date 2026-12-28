@@ -213,14 +213,15 @@ using namespace b3gen_Update__25CB3SoundStaticPassManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0041D3E0(b3host::gp<void> self) { self.cast<b3gen_Update__25CB3SoundStaticPassManagerFv::CB3SoundStaticPassManager>()->Update(); }
+void b3direct_0041D3E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__25CB3SoundStaticPassManagerFv::CB3SoundStaticPassManager>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__25CB3SoundStaticPassManagerFv::CB3StreamedTrack::IntersectLineNearestWithUnit(unsigned int p0, b3gen_Update__25CB3SoundStaticPassManagerFv::CGtLine const& p1, b3gen_Update__25CB3SoundStaticPassManagerFv::CGtPolygonIntersectionResult* p2) -> decltype(IntersectLineNearestWithUnit(p0, p1, p2)) { return b3host::call_guest<decltype(IntersectLineNearestWithUnit(p0, p1, p2))>(0x00301C80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // IntersectLineNearestWithUnit__16CB3StreamedTrackFUiRC7CGtLineP28CGtPolygonIntersectionResult
+inline auto b3gen_Update__25CB3SoundStaticPassManagerFv::CB3StreamedTrack::IntersectLineNearestWithUnit(unsigned int p0, b3gen_Update__25CB3SoundStaticPassManagerFv::CGtLine const& p1, b3gen_Update__25CB3SoundStaticPassManagerFv::CGtPolygonIntersectionResult* p2) -> decltype(IntersectLineNearestWithUnit(p0, p1, p2)) { return b3host::guest_fn<decltype(IntersectLineNearestWithUnit(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00301C80u>::call(this, p0, p1, p2); }   // IntersectLineNearestWithUnit__16CB3StreamedTrackFUiRC7CGtLineP28CGtPolygonIntersectionResult
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__25CB3SoundStaticPassManagerFv[] = {
-    B3_NATIVE_ROW("Update__25CB3SoundStaticPassManagerFv", 0x0041D3E0u, 1256u, b3gen_0041D3E0, nonmatching),
+    B3_NATIVE_ROW_D("Update__25CB3SoundStaticPassManagerFv", 0x0041D3E0u, 1256u, b3gen_0041D3E0, nonmatching, b3direct_0041D3E0, "G:V"),
 };

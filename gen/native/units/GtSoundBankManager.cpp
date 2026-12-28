@@ -110,17 +110,21 @@ void CGtSoundBankManager::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00384320(b3host::gp<void> self) { self.cast<CGtSoundBankManager>()->Update(); }
+void b3direct_00384320(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundBankManager>()->Update(); }
 void b3gen_00384330(b3host::gp<void> a0) { func_00384330(a0.cast<UnkStruct_00384330>()); }
 static const bool b3reg_0_00384330 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00384330 *) -> decltype(func_00384330(std::declval<UnkStruct_00384330 *>()))>(&func_00384330)), 0x00384330u);   // native2: callback address
+void b3direct_00384330(const void* a0_d) { b3host::hp a0{a0_d}; func_00384330(a0.cast<UnkStruct_00384330>()); }
 int b3gen_00384380(b3host::gp<void> a0, b3host::gp<void> a1) { return Prepare__19CGtSoundBankManagerFPv(a0.cast<UnkStruct_00384380>(), a1.cast<void>()); }
 static const bool b3reg_0_00384380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00384380 *, void *) -> decltype(Prepare__19CGtSoundBankManagerFPv(std::declval<UnkStruct_00384380 *>(), std::declval<void *>()))>(&Prepare__19CGtSoundBankManagerFPv)), 0x00384380u);   // native2: callback address
+std::uint64_t b3direct_00384380(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__19CGtSoundBankManagerFPv(a0.cast<UnkStruct_00384380>(), a1.cast<void>()))); }
 void b3gen_00384400(b3host::gp<void> self) { self.cast<CGtSoundBankManager>()->Destruct(); }
+void b3direct_00384400(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundBankManager>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundBankManager[] = {
-    B3_NATIVE_ROW("Update__19CGtSoundBankManagerFv", 0x00384320u, 8u, b3gen_00384320, matched),
-    B3_NATIVE_ROW("func_00384330", 0x00384330u, 72u, b3gen_00384330, matched),
-    B3_NATIVE_ROW("Prepare__19CGtSoundBankManagerFPv", 0x00384380u, 120u, b3gen_00384380, matched),
-    B3_NATIVE_ROW("Destruct__19CGtSoundBankManagerFv", 0x00384400u, 84u, b3gen_00384400, matched),
+    B3_NATIVE_ROW_D("Update__19CGtSoundBankManagerFv", 0x00384320u, 8u, b3gen_00384320, matched, b3direct_00384320, "P:V"),
+    B3_NATIVE_ROW_D("func_00384330", 0x00384330u, 72u, b3gen_00384330, matched, b3direct_00384330, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__19CGtSoundBankManagerFPv", 0x00384380u, 120u, b3gen_00384380, matched, b3direct_00384380, "PG:I"),
+    B3_NATIVE_ROW_D("Destruct__19CGtSoundBankManagerFv", 0x00384400u, 84u, b3gen_00384400, matched, b3direct_00384400, "P:V"),
 };

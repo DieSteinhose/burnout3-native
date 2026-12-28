@@ -135,15 +135,16 @@ using namespace b3gen_UpdateSlam__24CB3AIAggressionBehaviourFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0032FB30(b3host::gp<void> self) { self.cast<b3gen_UpdateSlam__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour>()->UpdateSlam(); }
+void b3direct_0032FB30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateSlam__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour>()->UpdateSlam(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateSlam__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour::StopAttacking(bool p0, bool p1) -> decltype(StopAttacking(p0, p1)) { return b3host::call_guest<decltype(StopAttacking(p0, p1))>(0x0032F550u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // StopAttacking__24CB3AIAggressionBehaviourFbb
-inline auto b3gen_UpdateSlam__24CB3AIAggressionBehaviourFv::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::call_guest<decltype(WasSlammedWithinTime(p0))>(0x00156170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // WasSlammedWithinTime__8CB3ScoreFf
+inline auto b3gen_UpdateSlam__24CB3AIAggressionBehaviourFv::CB3AIAggressionBehaviour::StopAttacking(bool p0, bool p1) -> decltype(StopAttacking(p0, p1)) { return b3host::guest_fn<decltype(StopAttacking(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0032F550u>::call(this, p0, p1); }   // StopAttacking__24CB3AIAggressionBehaviourFbb
+inline auto b3gen_UpdateSlam__24CB3AIAggressionBehaviourFv::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::guest_fn<decltype(WasSlammedWithinTime(p0))(decltype(this), decltype(p0)), 0x00156170u>::call(this, p0); }   // WasSlammedWithinTime__8CB3ScoreFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateSlam__24CB3AIAggressionBehaviourFv[] = {
-    B3_NATIVE_ROW("UpdateSlam__24CB3AIAggressionBehaviourFv", 0x0032FB30u, 596u, b3gen_0032FB30, nonmatching),
+    B3_NATIVE_ROW_D("UpdateSlam__24CB3AIAggressionBehaviourFv", 0x0032FB30u, 596u, b3gen_0032FB30, nonmatching, b3direct_0032FB30, "G:V"),
 };

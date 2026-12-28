@@ -52,17 +52,18 @@ void CB3ScrollingText2dObject::_Render(const CGt2dObject::CGt2dObjectSpace &spac
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031C990(b3host::gp<void> a0, b3host::gp<void> a1) { CB3ScrollingText2dObject::_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 static const bool b3reg_0_0031C990 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGt2dObject::CGt2dObjectSpace &, const void *) -> decltype(CB3ScrollingText2dObject::_Render(std::declval<const CGt2dObject::CGt2dObjectSpace &>(), std::declval<const void *>()))>(&CB3ScrollingText2dObject::_Render)), 0x0031C990u);   // native2: callback address
+void b3direct_0031C990(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; CB3ScrollingText2dObject::_Render(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<const void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::call_guest<decltype(SetTexture(p0))>(0x00219C90u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetTexture__12Gt2dRendererFP10CGtTexture
+inline auto Gt2dRenderer::SetTexture(CGtTexture* p0) -> decltype(SetTexture(p0)) { return b3host::guest_fn<decltype(SetTexture(p0))(decltype(p0)), 0x00219C90u>::call(p0); }   // SetTexture__12Gt2dRendererFP10CGtTexture
 static const bool b3reg_1_00219C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtTexture*) -> decltype(Gt2dRenderer::SetTexture(std::declval<CGtTexture*>()))>(&Gt2dRenderer::SetTexture)), 0x00219C90u);   // native2: callback address
-inline auto Gt2dRenderer::RenderTriStripFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4))>(0x00218D00u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // RenderTriStripFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
+inline auto Gt2dRenderer::RenderTriStripFlatTex(GtMathPs2::CGtV4d p0, GtMathPs2::CGtV2d const& p1, int p2, GtMathPs2::CGtV2d const* p3, GtMathPs2::CGtV2d const* p4) -> decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(RenderTriStripFlatTex(p0, p1, p2, p3, p4))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00218D00u>::call(p0, p1, p2, p3, p4); }   // RenderTriStripFlatTex__12Gt2dRendererFQ29GtMathPs26CGtV4dRCQ29GtMathPs26CGtV2diPCQ29GtMathPs26CGtV2dPCQ29GtMathPs26CGtV2d
 static const bool b3reg_3_00218D00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtMathPs2::CGtV4d, GtMathPs2::CGtV2d const&, int, GtMathPs2::CGtV2d const*, GtMathPs2::CGtV2d const*) -> decltype(Gt2dRenderer::RenderTriStripFlatTex(std::declval<GtMathPs2::CGtV4d>(), std::declval<GtMathPs2::CGtV2d const&>(), std::declval<int>(), std::declval<GtMathPs2::CGtV2d const*>(), std::declval<GtMathPs2::CGtV2d const*>()))>(&Gt2dRenderer::RenderTriStripFlatTex)), 0x00218D00u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HelpBarComponent_0031C990[] = {
-    B3_NATIVE_ROW("_Render__24CB3ScrollingText2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x0031C990u, 396u, b3gen_0031C990, matched),
+    B3_NATIVE_ROW_D("_Render__24CB3ScrollingText2dObjectFRCQ211CGt2dObject16CGt2dObjectSpacePCv", 0x0031C990u, 396u, b3gen_0031C990, matched, b3direct_0031C990, "PG:V"),
 };

@@ -113,6 +113,9 @@ struct Settings {
     // (a file from before the levels, true / false, reads as High / Off)
     int sparks = 3;                   // the sparks of scrapes and crashes
     int popcorn = 3;                  // CRASH DEBRIS: the small bits of a crash
+    // extraparticles (remaster-features §10): EXTRA PARTICLES, drawn only, off by default: more sparks, crash debris, smoke,
+    // dust, glass and fire (moved copies of the game's own particles, b3replay/sparks.h kExtra*). ini: `extra_particles`
+    bool extra_particles = false;
     bool damage = true;               // the game's deformation drawn (else pristine bodywork; physics untouched)
     bool glass_damage = true;         // cracked / broken glass drawn (else intact)
     // Camera (drawn only: the game's camera is retail; the view's tangents scaled, the eye dollied)
@@ -163,28 +166,28 @@ struct Settings {
     int tunnel_lights = 1;
     // ROAD ARROWS AT NIGHT (arrowglow, remaster-features §35.6), drawn only, night only: 1 Glow (default: the road-closure
     // boards -- the chasing arrows and the crosses -- glow at night in their bulbs' colour), 0 As by day (graded dark with
-    // the frame, lit only by headlights). On the page with EXPERIMENTAL NIGHT; the presets leave it
+    // the frame, lit only by headlights). On the page with EXTRAS' NIGHT; the presets leave it
     int road_arrows = 1;
     // WINDOW LIGHT COLOUR (windowtint, remaster-features §35.10), drawn only, night only: 0 As set (default: each windows
     // texture's tint from the night lights files), 1 Warm, 2 Neutral, 3 Cool (every lit window that colour), 4 Mixed (each
-    // window one of the three, at random, steady). On the page with EXPERIMENTAL NIGHT; the presets leave it
+    // window one of the three, at random, steady). On the page with EXTRAS' NIGHT; the presets leave it
     int window_light = 0;
     // ROAD REFLECTIONS (roadrefl, remaster-features §50), drawn only: 0 Off, 1 Low (a quarter-size trace), 2 High (half
-    // size; the default, the owner's 2026-12-10): the road mirrors the picture (cars, signs, lights; the sky), faint when
+    // size; the default, 2026-12-10): the road mirrors the picture (cars, signs, lights; the sky), faint when
     // dry, strong in the rain, long streaks of the lights at night. PS2 ORIGINAL and LOW set Off; the other presets leave it.
     // (The offscreen tools without a settings file keep it off: View::road_refl, $B3_ROAD_REFL)
     int road_reflections = 2;
     // LAMP SHADOWS (nightshadow, remaster-features §51), drawn only, night only: 0 Off (default), 1 Low (3 lamps, small
     // tiles), 2 High (6 lamps): the cars (with PROP SHADOWS the props too) cast shadows in the street lamps' pools. On the
-    // page with EXPERIMENTAL NIGHT; PS2 ORIGINAL and LOW set Off, the other presets leave it
+    // page with EXTRAS' NIGHT; PS2 ORIGINAL and LOW set Off, the other presets leave it
     int lamp_shadows = 0;
     // HEADLIGHT BEAMS (headbeam, remaster-features §53), drawn only, night only: 0 Classic (default: the round cone ahead), 1
-    // Shaped (a low beam's pattern: a wide fan, a hotspot far ahead, a soft cut-off above). On the page with EXPERIMENTAL
+    // Shaped (a low beam's pattern: a wide fan, a hotspot far ahead, a soft cut-off above). On the page with EXTRAS'
     // NIGHT; PS2 ORIGINAL and LOW set Classic, the other presets leave it
     int headlight_beams = 0;
     // LAMP HAZE (lamphaze, remaster-features §54), drawn only, night only: 0 Off (default), 1 Low (the nearest 8 lamps, a
     // quarter-size pass), 2 High (32, half size): the air glows round the street lamps, cones of light in the rain. On the
-    // page with EXPERIMENTAL NIGHT; PS2 ORIGINAL and LOW set Off, the other presets leave it
+    // page with EXTRAS' NIGHT; PS2 ORIGINAL and LOW set Off, the other presets leave it
     int lamp_haze = 0;
     // WEATHER (weather, remaster-features §38), drawn only: 0 Dry (default, the game's), 1 Rain (falling rain, wet roads,
     // spray, a grey sky). Held back with night mode until it is released: the row is not shown, the races stay dry
@@ -208,6 +211,13 @@ struct Settings {
     bool settings_back_keeps = true;  // settingsback: Back on the game's DRIVER DETAILS > SETTINGS pages keeps the changes (false:
                                       // the game's cancel; tools/native/settings_back.h)
                                       // that enters photo mode, as P does. The presets never touch it
+    // hdr (GitHub #44, include/b3gfx/hdr_map.h): HDR output on an HDR display (the system's HDR on), Off by default; drawn
+    // only. PAPER WHITE (SDR's white) and PEAK BRIGHTNESS in nits, 0 Auto (the system's own); HIGHLIGHTS 0 Classic (the
+    // part SDR clips stays clipped), 1 Enhanced (it goes brighter, up to the peak)
+    bool hdr = false;
+    int hdr_paper_white = 0;
+    int hdr_peak = 0;
+    int hdr_highlights = 1;
     bool battery_saver = false;       // effects2: BATTERY SAVER (opt-in): while the PC runs on battery, the frame rate is capped to 60
                                       // and the particle effects to Medium (host-only: native_play reads SDL's power state)
     bool launcher_at_start = true;    // launchskip1: the launcher (b3launcher) shows its window when it is started; false: it
@@ -221,7 +231,7 @@ struct Settings {
     // Sound output (audioq; src/audio/spu2_mixer_impl.h Limiter): 0 Clean (the default: a peak limiter instead of the
     // SPU2's hard clip on the final output, 1 ms later), 1 Original (the PS2's own clamped output). The sound only:
     // the game and its logs are the same either way (B3_AUDIO_HARD_CLIP=1 forces Original)
-    int sound_output = 0;
+    int sound_output = 0;   // audioq: SOUND OUTPUT (0 Clean, 1 Original, 2 Enhanced: soundc C6a)
     int custom_music_volume = 100;    // musicvol1: CUSTOM MUSIC VOLUME, 0..200 % in steps of 10: the custom songs only, on
                                       // top of RADIO VOLUME (100: as loud as the game's own songs; host audio only)
     int custom_music_loudness = 1;    // musicloud: CUSTOM MUSIC LOUDNESS, 0 Off (each file's own level), 1 Even out (each
@@ -258,7 +268,7 @@ struct Settings {
     // own pause menu (RESTART, then YES): INPUT-INJECTING, opt-in -- the game reads menu presses the player did not make
     int speedrun_timer = 0;
     int instant_restart = 0;
-    // replayview: RACE REPLAY (GAME > MODES; tools/native/replay_view.h): 0 off (the results pages and the game's replay
+    // replayview: RACE REPLAY (EXTRAS > REPLAYS; tools/native/replay_view.h): 0 off (the results pages and the game's replay
     // untouched), 1 a race's results page offers REPLAY, the game's own replay of the race. Applies at the next start
     int replays = 0;
     // gameopts (remaster-features §24; tools/native/game_options.h), GAMEPLAY-CHANGING, opt-in, off by default: both apply
@@ -275,6 +285,10 @@ struct Settings {
     // CRASHBREAKER AFTER (shown with crashbreaker_all on): the vehicles the player's crash must hit (the game's own crash
     // count, CB3CrashCombo's) before the breaker is ready, 0..3; 0: at once when the crash starts
     int crashbreaker_cars = 1;
+    // wreckcontact: WRECK CONTACT (GAME > GAMEPLAY), 0 Original (the game's: a wreck you touch hard crashes you), 1 Revenge
+    // (Burnout Revenge's: it does not, pushing it slows you down); the game options word's bit 13, the same races, latch,
+    // replay entry and records apart as MIRROR MODE's (tools/native/game_options.h)
+    int wreck_contact = 0;
     // party1: GAME > PARTY MODES (tools/native/party_modes.h), GAMEPLAY-CHANGING, off by default, the same races, latch,
     // replay entry and records apart as GAMEPLAY's. party_crazy_ai: CRAZY AI PHYSICS 0 off, 1 Basic, 2 Local Wildlife,
     // 3 Mayhem; party_moon_jump: MOON JUMP 0 off,
@@ -311,7 +325,7 @@ struct Settings {
     int adaptive_triggers = 0;
     int adaptive_triggers_strength = 100;
     // Car series on the shoulders (carsel1; src/native/input_keys.h ShoulderSeries; native_play). 1 on (the default since
-    // 2026-11-23, the owner's call): on the car select page, L1 / R1 presses reach the game as Left / Right (the page's own
+    // 2026-11-23, the decision): on the car select page, L1 / R1 presses reach the game as Left / Right (the page's own
     // series change) and small L1 / R1 glyphs (the device's buttons) are drawn beside its series arrows. 0 off: the reports
     // untouched, nothing drawn. INPUT-CHANGING (the game reads presses the player made on other buttons; the page itself
     // reads no shoulder button). An ini of version 1 with 0 is read as 1 (from_ini: 0 was only ever the old default)
@@ -359,7 +373,7 @@ struct Settings {
     bool extra_traffic_pattern = false;    // TRAFFIC PATTERN
     bool extra_rivals_cars = false;        // RIVALS' CARS
     bool extra_traffic_check = false;      // TRAFFIC CHECK (single races; two-player: traffic_check below)
-    // SINGLE EVENT: ELIMINATOR (SELECT MODE's fifth row; on by default: the owner's, 2026-11-23); MORE RIVALS (RACE's
+    // SINGLE EVENT: ELIMINATOR (SELECT MODE's fifth row; on by default: 2026-11-23); MORE RIVALS (RACE's
     // RIVALS up to 7: 8 cars)
     bool extra_eliminator = true;
     bool extra_more_rivals = false;
@@ -371,44 +385,137 @@ struct Settings {
     // wtextra (1.4.1): EXTRA CARS IN WORLD TOUR -- the CUSTOM / BETA cars on, each in World Tour's SELECT CAR of its donor's
     // class (always available; World Tour's progress counts, the records kept apart). Shown with CUSTOM or BETA on
     bool extra_world_tour_cars = false;
-    // extrascount (1.4.1, the owner's): EXTRAS COUNT FOR PROGRESS: races with the extras on count as the game's own (totals,
+    // customrivals (2026-12-14): RIVALS USE CUSTOM CARS -- the CUSTOM / BETA cars as rivals, each in a rival slot of its
+    // donor's class, at least one when one fits (SINGLE EVENT; World Tour with EXTRA CARS IN WORLD TOUR). A gameplay
+    // extra: the races' records kept apart. Shown with CUSTOM or BETA on; off by default. The word's bit 13
+    bool extra_custom_rivals = false;
+    // mixedtraffic (2026-12-20, a community request): TRAFFIC IN MIXED -- RIVALS' CARS Mixed draws
+    // from the TRAFFIC and TRAFFIC SPECIAL series too (traffic vehicles as rivals; only with RIVALS' CARS on). A gameplay
+    // extra: its races keep their records apart
+    bool extra_mixed_traffic = false;
+    // custcars (1.6.0): CUSTOM CARS IN THEIR SERIES -- on SINGLE EVENT's SELECT CAR each CUSTOM car is listed
+    // in its donor's class series after the game's cars (a class with more than its page holds goes on in "<CLASS> SERIES
+    // 2", ...), and no longer on CUSTOM (which keeps the cars of classes not shown). Shown with CUSTOM on; off by default.
+    // The word's bit 14
+    bool extra_custom_in_series = false;
+    // extrascount (1.4.1): EXTRAS COUNT FOR PROGRESS: races with the extras on count as the game's own (totals,
     // unlocks, records; ghosts and best times in the usual folders); an extra car's / a traffic vehicle's race still
     // keeps no game records (the save could not name the car). Off: kept apart, as before. The word's bit 30
     bool extras_count = false;
+    // records5 (tools/native/achievements.h): ACHIEVEMENT POPUPS (EXTRAS > PROGRESS): an achievement unlocked in a race shows
+    // a small "ACHIEVEMENT UNLOCKED" popup (drawn only; the achievements are kept either way)
+    bool achievement_popups = true;
+    // achl10n (1.6.0): PARTY MODES PROGRESS (EXTRAS > PROGRESS): races with the PARTY MODES count for the
+    // profile's progress (totals, unlocks) and for the achievements, their records still on a board of their own. Off
+    // (the default): they count for neither, as before (tools/native/records_rules.h). The word's bit 31
+    bool party_modes_count = false;
+    // unlockall (1.6.0): UNLOCK EVERYTHING (EXTRAS > PROGRESS): every car, event and track open (offline); its
+    // races count for nothing (progress, medals, achievements) and keep their records apart; the save untouched, the
+    // player's own unlocks back when it is off (tools/native/unlock_all.h). Read by native_play (b3r_unlock_everything)
+    bool unlock_everything = false;
+    // trackroom (EXTRAS > SELECT CAR > TRACK SHOWROOM; drawn only): SELECT CAR shows the chosen track's sky, sun and light
+    // around the car instead of the garage's (Single Event; the renderer's View::track_showroom). Off by default
+    bool track_showroom = false;
     // wttraffic (1.4.1): World Tour's race events with SELECT OPTIONS' TRAFFIC (the page's order: 0 Off, 1 Light, 2 Normal
     // -- the game's, the default --, 3 Busy, 4 Heavy, 5 Extreme) and TRAFFIC CHECK (0 Off, 1 Revenge, 2 Extreme), taken at
     // each event's load (not Crash events, not an event that gives the car); World Tour's progress and records count
     int world_tour_traffic = 2;
     int world_tour_traffic_check = 0;
+    // wtcolours (2026-12-20, a community request: rival colours, the World Tour rainbow): RIVAL
+    // COLOURS IN WORLD TOUR -- 0 Game (the default), 1 Chosen (CAR > RIVALS' RIVAL n PAINT), 2 Rainbow (each rival a paint
+    // its car has not in the event). Paint only (tools/native/wt_rival_colours.h): not in the EXTRAS word
+    int world_tour_rival_colours = 0;
     // CUSTOM / BETA series: 0 off, 1 on, -1 an install from before EXTRAS (pc_settings.ini version 1 or 2): on when the
     // folder already holds a usable car (resolve_extra_cars; the player put them there). The launcher's imports turn on
     int extra_custom_cars = 0;
     int extra_beta_cars = 0;
-    // EXPERIMENTAL (1.4.0, for feedback; race_time.h, weather §38): NIGHT and RAIN, each its own row. NIGHT gives SELECT
+    // EXTRAS > NIGHT AND RAIN (EXPERIMENTAL in 1.4.0-1.5; race_time.h, weather §38): NIGHT and RAIN, each its own row. NIGHT gives SELECT
     // OPTIONS a TIME OF DAY row (Day / Night), RAIN a WEATHER row (Clear / Rain); both: both rows (Night + Rain: night
-    // rain); neither: none (condrows, the owner's). MOON shows with NIGHT, RAIN VOLUME with RAIN. A Single Event race at
-    // night or in the rain counts as any (drawn only; the owner's). World Tour (shown with NIGHT / RAIN):
+    // rain); neither: none (condrows). MOON shows with NIGHT, RAIN VOLUME with RAIN. A Single Event race at
+    // night or in the rain counts as any (drawn only). World Tour (shown with NIGHT / RAIN):
     // 0 Off, 1 Always, 2 Random (each event's start); drawn only, so its progress and records count
     bool extra_night = false;
     bool extra_rain = false;
     int night_world_tour = 0;
     int rain_world_tour = 0;
+    // rainwet (1.6.0): with RAIN on, drawn only (the race is the game's): RAIN STRENGTH 0 Light, 1 Normal (the default:
+    // the rain as before), 2 Heavy -- the streaks, the spray, the lens drops, the wet road and cars, the sound. (The
+    // WIPERS row, rain_wipers, was taken out before 1.6.0: the key is read and ignored)
+    int rain_strength = 1;
     // hudmods (remaster-features §29): opt-in, all off by default.
     // RPM METER (src/b3replay/hudmods.h): a thin segmented bar of the engine revs under the race speedometer. Drawn only
     bool rpm_meter = false;
     // BOOST BAR SHAKE (src/b3replay/hudmods.h): the boost bar shakes while the car boosts, as in the game's April 2004
     // preview build. Drawn only
     bool boost_shake = false;
+    // BOOST MESSAGES (src/b3replay/hudmods.h; issue #43): 0 Shown (the game's), 1 Hidden -- the messages over the boost bar
+    // (DRIFT, NEAR MISS, ...) left out of the drawn HUD. Drawn only
+    int boost_messages = 0;
+    // POP-UPS (src/b3replay/hudmods.h): 0 Shown (the game's), 1 Hidden -- the centre award pop-ups (NUDGE!, TAKEDOWN! ...)
+    // left out of the drawn HUD. Drawn only
+    int popups = 0;
+    // issues #42 / #20 (tools/native/dj_modes.h; native_play): DJ IN SINGLE EVENT -- the DJ also talks in Single Event
+    // races (not Crash events); DJ TALKS -- 0 Any time (the game's), 1 Between songs (no break into a song). The row's
+    // Never is the game's own AUDIO > DJ option, saved in the profile, not here. Sound only
+    bool dj_single_event = false;
+    int dj_timing = 0;
     // TAKEDOWN STREAK PITCH (tools/native/takedown_pitch.h; native_play): outside World Tour the takedown sound climbs in
     // pitch once the takedowns since the last crash pass 10 (World Tour's takedown-target rule). Sound only
     bool takedown_pitch = false;
+    // boostmusic (BOOST MUSIC, AUDIO > RACE SOUNDS; Nova's idea, from Burnout 2; src/audio/boost_music.h): while you boost
+    // the music gets fuller (its bass and instruments come up). Sound only, off by default
+    bool boost_music = false;
     // Orbit style (orbitcam2; ChaseOrbit::Style): 0 Look (the default; as in Burnout Revenge: the stick's direction is where
     // the view looks, eased 10 % of the way every 1/60 s, held 0.4 s after the stick is let go, the field of view up to
     // 20 degrees narrower with the eye in front of the car), 1 Swing (orbitcam1's: the stick turns the view while held)
     int orbit_style = 0;
     // Rival paint (gh35; src/b3replay/rivalpaint.h): 0 Game (the default: the paint the game gives them), 1 Schemes (the
-    // other racers' cars in liveries from a list, a different one each, the same on a track every time). Drawn only
+    // other racers' cars in liveries from a list, a different one each, the same on a track every time), 2 Per car
+    // (rivalpercar: each car model always in its own scheme, wherever it races). Drawn only
     int rival_paint = 0;
+    // rivalpaints (2026-12-14, a player's report; owner: All cars by default): RIVAL EXTRA PAINTS -- the game gives a rival
+    // only its car's first 3 paints (SELECT CAR offers the player up to 6): 0 All cars, a rival AI car drawn in any paint
+    // SELECT CAR offers; 1 Modded cars, only a mod's car file or a CUSTOM / BETA car's; 2 Off. Drawn only
+    int rival_extra_paints = 0;
+    // eightcol (2026-12-20, a community request: eight colours and random rival colours): EIGHT COLOURS --
+    // the cars' paints 7 and 8 (the team liveries the game keeps for its online team races) join the choice: RIVAL EXTRA
+    // PAINTS draws from a car's first 8, a new pick every race. 0 Off (the default), 1 On. Drawn only
+    int eight_colours = 0;
+    // eightcol (review): each player's SELECT CAR paint through 8, kept per car -- "<player>:<car>=<the game's paint>:<shown>"
+    // entries, comma separated (car: the car file's "CLASS/CARn"; paints 0-based); the renderer restores the shown paint
+    // when SELECT CAR next shows that car in that game paint. Written by the renderer (PcPage::eight_pick)
+    std::string eight_paints;
+    // chooserivals (2026-12-16, a player's request): RIVALS' CARS Chosen's cars -- rival slot i's car: its index in the game's
+    // race vehicle list (0..66, the showroom's order), -1 Random (the game's pick); its paint 0..5, -1 the game's colour
+    int rival1_car = -1, rival2_car = -1, rival3_car = -1, rival4_car = -1, rival5_car = -1, rival6_car = -1, rival7_car = -1;
+    int rival1_paint = -1, rival2_paint = -1, rival3_paint = -1, rival4_paint = -1, rival5_paint = -1, rival6_paint = -1, rival7_paint = -1;
+    // (slot 1..7: the car, the paint)
+    int rival_car_of(int slot) const { const int* v[7] = {&rival1_car, &rival2_car, &rival3_car, &rival4_car, &rival5_car, &rival6_car, &rival7_car}; return slot >= 1 && slot <= 7 ? *v[slot - 1] : -1; }
+    int rival_paint_of(int slot) const { const int* v[7] = {&rival1_paint, &rival2_paint, &rival3_paint, &rival4_paint, &rival5_paint, &rival6_paint, &rival7_paint}; return slot >= 1 && slot <= 7 ? *v[slot - 1] : -1; }
+    // nemesis (tools/native/nemesis.h; CAR > RIVALS, off by default): the rival car that takes you down most is your nemesis
+    // (counted per profile in nemesis.txt in the save folder), in its own livery, labelled NEMESIS, announced at the race's
+    // start, dethroned when you take it down often enough. Drawn only and counted: the race and the records are the game's
+    bool nemesis = false;
+    // nemesisagg: NEMESIS AGGRESSION (EXTRAS > GAMEPLAY, off by default; it changes the race): with NEMESIS on, the race's
+    // nemesis kept at the game's own highest rival aggression (CB3AICar::IncreaseAggression); the game options word's bit
+    // 14, the same latch, replay entry and records apart as WRECK CONTACT's (tools/native/nemesis.h)
+    bool nemesis_aggression = false;
+    // aiopts (GitHub #26; tools/native/ai_options.h; EXTRAS > GAMEPLAY, all the game's by default; they change the race): the
+    // race-mode rivals' AI. ai_catchup: CATCH-UP 0 Game's, 1 Off; rival_aggression: RIVAL AGGRESSION 0 Game's, 1 Off, 2 Low,
+    // 3 High; rival_fights: RIVAL FIGHTS 0 Game's, 1 Off, 2 More; traffic_manners: TRAFFIC MANNERS 0 Game's, 1 Off, 2 Polite,
+    // 3 Polite, no lane changes near you. The game options word's bits 21..27, the same latch, replay entry and records apart
+    // as WRECK CONTACT's
+    int ai_catchup = 0, rival_aggression = 0, rival_fights = 0, traffic_manners = 0;
+    // trafficboom (tools/native/traffic_explosions.h; EXTRAS > GAMEPLAY, all off by default; they change the race): Burnout
+    // Revenge's traffic. crash_mass: CRASHING MASS 0 Original, 1 Revenge (a crashed vehicle heavier than a driving one);
+    // traffic_explosions: TRAFFIC EXPLOSIONS 0 Off, 1 Checked cars, 2 Hard hits, 3 Both (which wrecks blow up when they hit
+    // something hard enough); explosion_rivals: BLAST CATCHES RIVALS 0 As Crashbreaker (CRASHBREAKER IN EVERY MODE Full's
+    // rule), 1 Always, 2 Never; crashbreaker_tiers: CRASHBREAKER TIERS (the bigger your crash, the bigger the blast). The game
+    // options word's bits 15..20, the same latch, replay entry and records apart as WRECK CONTACT's
+    int crash_mass = 0;
+    int traffic_explosions = 0;
+    int explosion_rivals = 0;
+    bool crashbreaker_tiers = false;
     // Headlight damage (gh37; src/b3replay/lampdamage.h): 0 Off (the default), 1 On: a player's headlights flicker and go out
     // as the race car's health falls (the game's health: Road Rage, or races a mod gives its damage). Drawn only
     int headlight_damage = 0;
@@ -418,10 +525,18 @@ struct Settings {
     // Camera roll (camroll1; src/b3replay/orbitcam.h ChaseRoll): 0 off (the default), 1
     // subtle (up to 4 degrees), 2 strong (up to 8): in a race the chase camera leans into corners. Drawn only
     int camera_roll = 0;
+    // incar (a private branch until approved): BONNET CAMERA (the game's bumper view drawn as a bonnet view) and
+    // REAR-VIEW MIRROR (0 Off, 1 Bonnet camera: with it, 2 All views: the chase and bumper views too,
+    // 2026-12-14); drawn only, off by default
+    bool bonnet_camera = false;
+    int rear_mirror = 0;
     // Finish camera (finishcam1; src/b3replay/finishcam.h): 0 the game's (the default), 1
     // set pieces: after the finish line the race view cycles through 12 set pieces of camera angles round the line, 5 s
     // each (their offsets read from the disc's VDB.XML). Drawn only
     int finish_camera = 0;
+    // Takedown camera (takedowncam; src/b3replay/takedowncam.h): 0 Original (the game's, the default), 1 Revenge: while the
+    // game's takedown camera runs, the view is drawn from Burnout Revenge's takedown shots. Drawn only
+    int takedown_camera = 0;
     // options3: DRIVER LABELS over the rival cars (0 Off, 1 names, 2 names + distance, 3 distance; drawn only:
     // src/b3replay/driverlabels.h)
     int driver_labels = 0;
@@ -480,6 +595,11 @@ const char* preset_name(Preset p);
 // read as Highest, the new default (PS2 ORIGINAL / LOW / MEDIUM kept, with the game's TRAFFIC DISTANCE). Each step is keyed "version > 0 && version < N"; a file
 // without the line (written by hand, a test's) is taken as it is.
 inline constexpr int kIniVersion = 5;
+// eightcol: an eight_paints entry -- the shown paint saved for player `p`'s car `car` (-1: none; whatever the game's paint
+// is now: the player's choice comes back), and the list with that entry set (shown == game: removed; at most 128 entries,
+// the oldest dropped)
+int eight_paint_get(const std::string& list, int p, const std::string& car);
+std::string eight_paint_set(const std::string& list, int p, const std::string& car, int game, int shown);
 std::string to_ini(const Settings& s);
 // `version`: the file's `version` line (0: none)
 Settings from_ini(std::string_view text, std::vector<std::string>* warnings = nullptr, int* version = nullptr);
@@ -492,23 +612,31 @@ enum ExtraBit : std::uint32_t {
     kExtraTraffic = 1u << 0, kExtraLaps = 1u << 1, kExtraRoadRageRivals = 1u << 2, kExtraTimedElimination = 1u << 4, kExtraTransmission = 1u << 5,
     kExtraStart = 1u << 6, kExtraRivalStyle = 1u << 7, kExtraBurnoutPoints = 1u << 8, kExtraTimeLimit = 1u << 9,
     kExtraTrafficPattern = 1u << 10, kExtraRivalsCars = 1u << 11, kExtraTrafficCheck = 1u << 12,
+    kExtraCustomRivals = 1u << 13,   // customrivals: RIVALS USE CUSTOM CARS (only with CUSTOM or BETA on)
+    kExtraCustomInSeries = 1u << 14,   // custcars: CUSTOM CARS IN THEIR SERIES (only with CUSTOM on)
+    kExtraMixedTraffic = 1u << 15,     // mixedtraffic: TRAFFIC IN MIXED (only with RIVALS' CARS on)
     kExtraEliminator = 1u << 16, kExtraMoreRivals = 1u << 17, kExtraHeavyweights = 1u << 18, kExtraTrafficSeries = 1u << 19,
     kExtraCustomCars = 1u << 20, kExtraBetaCars = 1u << 21, kExtraCarViewer = 1u << 22,
-    kExtraNight = 1u << 23, kExtraRain = 1u << 24,   // EXPERIMENTAL
+    kExtraNight = 1u << 23, kExtraRain = 1u << 24,   // EXTRAS > NIGHT AND RAIN
     // World Tour (with NIGHT / RAIN): 0 Off, 1 Always, 2 Random in two bits each (extras_world_tour_night / _rain)
     kExtraNightWorldTour = 3u << 25, kExtraRainWorldTour = 3u << 27,
     kExtraWorldTourCars = 1u << 29,   // wtextra: EXTRA CARS IN WORLD TOUR (only with CUSTOM or BETA on)
     kExtraCount = 1u << 30,           // extrascount: EXTRAS COUNT FOR PROGRESS
+    kExtraPartyCount = 1u << 31,      // achl10n: PARTY MODES PROGRESS (records_rules.h party_modes_count_progress)
 };
 inline int extras_world_tour_night(std::uint32_t w) { return int(w >> 25 & 3u) % 3; }
 inline int extras_world_tour_rain(std::uint32_t w) { return int(w >> 27 & 3u) % 3; }
 inline constexpr std::uint32_t kExtraRaceRows = 0x1FF7u;   // bits 0..2, 4..12
 // "all" (B3NATIVE_EXTRAS=all, race_check's default, a recording from before EXTRAS): every extra but the experimental ones
 // and EXTRA CARS IN WORLD TOUR (wtextra: a recording from before it raced its World Tour cars as their donors), nor
-// EXTRAS COUNT FOR PROGRESS (extrascount: a recording from before it kept its races apart)
+// EXTRAS COUNT FOR PROGRESS (extrascount: a recording from before it kept its races apart), nor PARTY MODES PROGRESS
+// (achl10n: a recording from before it never counted a PARTY MODES race), nor RIVALS USE CUSTOM CARS (customrivals: a
+// recording from before it raced the game's cars only), nor CUSTOM CARS IN THEIR SERIES (custcars: a recording from before it
+// stepped SELECT CAR's series as they were), nor TRAFFIC IN MIXED (mixedtraffic: a recording from before it drew race classes only)
 inline constexpr std::uint32_t kExtrasAll = kExtraRaceRows | 0x7F0000u;
 inline constexpr std::uint32_t kExtrasMask = kExtrasAll | kExtraNight | kExtraRain | kExtraNightWorldTour | kExtraRainWorldTour |
-                                             kExtraWorldTourCars | kExtraCount;
+                                             kExtraWorldTourCars | kExtraCount | kExtraPartyCount | kExtraCustomRivals |
+                                             kExtraCustomInSeries | kExtraMixedTraffic;
 // The word. CUSTOM / BETA at -1 (not resolved yet) count as on: the game side then takes them when the folder has cars,
 // as before EXTRAS
 std::uint32_t extras_bits(const Settings& s);
@@ -520,7 +648,9 @@ bool resolve_extra_cars(Settings& s, bool custom_has_cars, bool beta_has_cars);
 // USB stick whose drive letter changes still finds them. load_file / save_file do it with the program's own folder.
 void paths_to_install(Settings& s, const std::filesystem::path& install);
 void paths_from_install(Settings& s, const std::filesystem::path& install);
-bool load_file(const std::string& path, Settings& s, std::string* why = nullptr);   // false: no file (s unchanged)
+// false: no file, or (*unread, saves160 P6) a file there that did not read -- never write a whole Settings over it then (s
+// unchanged); save_merged refuses after such a read
+bool load_file(const std::string& path, Settings& s, std::string* why = nullptr, bool* unread = nullptr);
 bool save_file(const std::string& path, const Settings& s, std::string* why = nullptr);
 // settingsui: the launcher and the game both edit pc_settings.ini; each writes only what it changed. `mine` with every
 // ini key it has as `base` (what this program last read or wrote) taken from `disk` (the file as it is now), the keys it
@@ -532,7 +662,10 @@ bool save_merged(const std::string& path, const Settings& base, Settings& mine, 
 // The HSET host record (published at kHostSetBase, the renderer reads it per tick):
 // {u32 'HSET', u32 serial, u32 payload bytes, u32 0}, then the payload (to_ini), padded to 16 bytes.
 constexpr std::uint32_t kHsetMagic = 0x54455348U;   // 'HSET'
-constexpr std::uint32_t kHsetMax = 0x1000U;         // header + payload
+// (Nothing has published the record since 1.0.0: the renderer reads the settings in process; captures from before keep
+// their 4 KB records, read by hud.cpp host_settings_decode with its own kHostSetMax. The cap here only bounds the encode /
+// decode pair: 8 KB, so a new ini key is not refused by a record no one writes.)
+constexpr std::uint32_t kHsetMax = 0x2000U;         // header + payload
 std::vector<std::uint8_t> hset_encode(const Settings& s, std::uint32_t serial);
 // Header only: serial and payload size, or nullopt when not a record.
 std::optional<std::uint32_t> hset_serial(const std::uint8_t* head16, std::uint32_t* bytes = nullptr);

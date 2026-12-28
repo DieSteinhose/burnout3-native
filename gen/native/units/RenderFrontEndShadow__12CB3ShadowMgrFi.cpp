@@ -124,9 +124,10 @@ using namespace b3gen_RenderFrontEndShadow__12CB3ShadowMgrFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00303750(b3host::gp<void> self, int a0) { self.cast<b3gen_RenderFrontEndShadow__12CB3ShadowMgrFi::CB3ShadowMgr>()->RenderFrontEndShadow(a0); }
+void b3direct_00303750(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_RenderFrontEndShadow__12CB3ShadowMgrFi::CB3ShadowMgr>()->RenderFrontEndShadow(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderFrontEndShadow__12CB3ShadowMgrFi[] = {
-    B3_NATIVE_ROW("RenderFrontEndShadow__12CB3ShadowMgrFi", 0x00303750u, 588u, b3gen_00303750, nonmatching),
+    B3_NATIVE_ROW_D("RenderFrontEndShadow__12CB3ShadowMgrFi", 0x00303750u, 588u, b3gen_00303750, nonmatching, b3direct_00303750, "PI:V"),
 };

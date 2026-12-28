@@ -16,6 +16,11 @@
 // Every read can block (a D-Bus round trip, a WinRT async call), so the game never calls a provider: the Poller does,
 // on its own thread, about once a second, and the game's thread only copies its last result (a mutex held for the copy).
 // A Poller that is not enabled releases its provider and makes no system calls at all.
+//
+// musicskip (1.6.0): the game's own music skip (the EA TRAX radio's L2 / View; the game has no "previous") goes to the
+// other app while it is the one playing (the game's music silent): Provider::command, on the poller's thread (asked
+// for by Poller::request from the game's thread, which only queues it), on the player the last read showed --
+// Windows: the session's TrySkipNextAsync / TrySkipPreviousAsync; Linux: MPRIS Player.Next / Previous; macOS: none.
 #ifndef B3NATIVE_NOW_PLAYING_H
 #define B3NATIVE_NOW_PLAYING_H
 
@@ -52,13 +57,34 @@ std::string describe(const Track& t);
 std::string encode(const Track& t);
 bool decode(const std::string& s, Track& t);
 
+enum class Command : int { kNext = 0, kPrevious = 1 };
+const char* command_name(Command c);   // "next", "previous"
+
 class Provider {
 public:
     virtual ~Provider() = default;
     virtual const char* name() const = 0;   // "Windows media sessions", "MPRIS", "file"
     // Reads what plays now. false (and *why): the read failed (tried again at the next poll); true with kNone: nothing.
     virtual bool read(Track& out, std::string* why) = 0;
+    // musicskip: the player the last read showed goes to its next / previous song. false and *why: not done (no
+    // player shown, the player refused, or the reader has no such call).
+    virtual bool command(Command c, std::string* why) {
+        (void)c;
+        if (why) *why = "this reader cannot control the player";
+        return false;
+    }
 };
+
+// musicskip: where a press of the game's music skip goes. `pressed`: the game's own reading of it this time;
+// `other_app_playing`: the game's music is silent because another app plays (OTHER MUSIC APPS on); `replay`: a replay
+// plays (its recorded songs: no player is told anything). The game sees `game`; `other_app`: the player is told.
+struct SkipRoute {
+    bool game = false;
+    bool other_app = false;
+};
+constexpr SkipRoute route_skip(bool pressed, bool other_app_playing, bool replay) {
+    return !pressed ? SkipRoute{false, false} : other_app_playing ? SkipRoute{false, !replay} : SkipRoute{true, false};
+}
 
 // The system's reader, or null and *why (no such interface here, or it cannot start). Create, use and destroy it on
 // one thread (Windows: it initialises WinRT on the thread that creates it).
@@ -95,6 +121,8 @@ public:
         std::string why;      // else why not
         std::string provider; // its name
         std::uint64_t reads = 0, failures = 0;
+        std::uint64_t commands = 0, command_failures = 0;   // musicskip: commands done / not done, and the last one's why
+        std::string command_why;
     };
     // threaded = false: no thread (tests call poll_once()); `every`: the time between reads
     explicit Poller(Factory factory, std::chrono::milliseconds every = std::chrono::milliseconds(1000), bool threaded = true);
@@ -105,6 +133,9 @@ public:
     void set_enabled(bool on);
     bool enabled() const;
     Snapshot snapshot() const;
+    // musicskip (any thread; never blocks on the player): queue a command for the poller's thread, which runs it before
+    // its next read (at most 4 waiting; more are dropped). Off: dropped, nothing is called.
+    void request(Command c);
     // One step of the thread's loop on the caller's thread (threaded = false only)
     void poll_once();
     std::uint64_t providers_created() const;
@@ -122,6 +153,7 @@ private:
     bool enabled_ = false, stop_ = false;
     std::uint64_t created_ = 0;
     unsigned failed_in_row_ = 0;
+    std::vector<Command> commands_;   // musicskip: waiting for the poller's thread
     std::thread thread_;
 
 public:

@@ -68,13 +68,16 @@ void CB3AIArbitrator::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019D6A0(b3host::gp<void> self) { self.cast<CB3AIArbitrator>()->Release(); }
+void b3direct_0019D6A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIArbitrator>()->Release(); }
 int b3gen_0019DC40(b3host::gp<void> self) { return self.cast<CB3AIArbitrator>()->Prepare(); }
+std::uint64_t b3direct_0019DC40(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3AIArbitrator>()->Prepare())); }
 void b3gen_0019DCB0(b3host::gp<void> self) { self.cast<CB3AIArbitrator>()->Construct(); }
+void b3direct_0019DCB0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIArbitrator>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIArbitrator[] = {
-    B3_NATIVE_ROW("Release__15CB3AIArbitratorFv", 0x0019D6A0u, 44u, b3gen_0019D6A0, matched),
-    B3_NATIVE_ROW("Prepare__15CB3AIArbitratorFv", 0x0019DC40u, 104u, b3gen_0019DC40, matched),
-    B3_NATIVE_ROW("Construct__15CB3AIArbitratorFv", 0x0019DCB0u, 72u, b3gen_0019DCB0, matched),
+    B3_NATIVE_ROW_D("Release__15CB3AIArbitratorFv", 0x0019D6A0u, 44u, b3gen_0019D6A0, matched, b3direct_0019D6A0, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__15CB3AIArbitratorFv", 0x0019DC40u, 104u, b3gen_0019DC40, matched, b3direct_0019DC40, "P:I"),
+    B3_NATIVE_ROW_D("Construct__15CB3AIArbitratorFv", 0x0019DCB0u, 72u, b3gen_0019DCB0, matched, b3direct_0019DCB0, "P:V"),
 };

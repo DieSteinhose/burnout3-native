@@ -143,17 +143,18 @@ using namespace b3gen_func_004471A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_004471A0(b3host::gp<void> a0) { func_004471A0(a0.cast<UnkStruct_004471A0>()); }
 static const bool b3reg_0_004471A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_004471A0 *) -> decltype(func_004471A0(std::declval<UnkStruct_004471A0 *>()))>(&func_004471A0)), 0x004471A0u);   // native2: callback address
+void b3direct_004471A0(const void* a0_d) { b3host::hp a0{a0_d}; func_004471A0(a0.cast<UnkStruct_004471A0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_004471A0::CB3PlayerCameraManager::GetTrackTime() -> decltype(GetTrackTime()) { return b3host::call_guest<decltype(GetTrackTime())>(0x002E7050u, b3host::ptr_arg(this)); }   // GetTrackTime__22CB3PlayerCameraManagerFv
-inline auto b3gen_func_004471A0::CB3PlayerCameraManager::SetActiveBehaviour(int p0) -> decltype(SetActiveBehaviour(p0)) { return b3host::call_guest<decltype(SetActiveBehaviour(p0))>(0x002E7150u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetActiveBehaviour__22CB3PlayerCameraManagerFi
-inline auto b3gen_func_004471A0::CB3PlayerCameraStatePlayer::SetupTransition(b3gen_func_004471A0::CB3PlayerCameraManager* p0) -> decltype(SetupTransition(p0)) { return b3host::call_guest<decltype(SetupTransition(p0))>(0x00447000u, b3host::stub_arg<decltype(p0)>(p0)); }   // SetupTransition__26CB3PlayerCameraStatePlayerFP22CB3PlayerCameraManager
+inline auto b3gen_func_004471A0::CB3PlayerCameraManager::GetTrackTime() -> decltype(GetTrackTime()) { return b3host::guest_fn<decltype(GetTrackTime())(decltype(this)), 0x002E7050u>::call(this); }   // GetTrackTime__22CB3PlayerCameraManagerFv
+inline auto b3gen_func_004471A0::CB3PlayerCameraManager::SetActiveBehaviour(int p0) -> decltype(SetActiveBehaviour(p0)) { return b3host::guest_fn<decltype(SetActiveBehaviour(p0))(decltype(this), decltype(p0)), 0x002E7150u>::call(this, p0); }   // SetActiveBehaviour__22CB3PlayerCameraManagerFi
+inline auto b3gen_func_004471A0::CB3PlayerCameraStatePlayer::SetupTransition(b3gen_func_004471A0::CB3PlayerCameraManager* p0) -> decltype(SetupTransition(p0)) { return b3host::guest_fn<decltype(SetupTransition(p0))(decltype(p0)), 0x00447000u>::call(p0); }   // SetupTransition__26CB3PlayerCameraStatePlayerFP22CB3PlayerCameraManager
 static const bool b3reg_3_00447000 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_func_004471A0::CB3PlayerCameraManager*) -> decltype(b3gen_func_004471A0::CB3PlayerCameraStatePlayer::SetupTransition(std::declval<b3gen_func_004471A0::CB3PlayerCameraManager*>()))>(&b3gen_func_004471A0::CB3PlayerCameraStatePlayer::SetupTransition)), 0x00447000u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_004471A0[] = {
-    B3_NATIVE_ROW("func_004471A0", 0x004471A0u, 456u, b3gen_004471A0, matched),
+    B3_NATIVE_ROW_D("func_004471A0", 0x004471A0u, 456u, b3gen_004471A0, matched, b3direct_004471A0, "G:V"),
 };

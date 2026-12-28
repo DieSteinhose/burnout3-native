@@ -107,9 +107,10 @@ using namespace b3gen_B3TrafficLane_0015FC70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0015FC70(b3host::gp<void> self, b3host::gp<void> a0) { return b3host::gp<void>(self.cast<b3gen_B3TrafficLane_0015FC70::CB3TrafficLane>()->GetNearestParamInSameLane(a0.cast<CB3TrafficParam>())); }
+const void* b3direct_0015FC70(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::hptr(self.cast<b3gen_B3TrafficLane_0015FC70::CB3TrafficLane>()->GetNearestParamInSameLane(a0.cast<CB3TrafficParam>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficLane_0015FC70[] = {
-    B3_NATIVE_ROW("GetNearestParamInSameLane__14CB3TrafficLaneFP15CB3TrafficParam", 0x0015FC70u, 816u, b3gen_0015FC70, matched),
+    B3_NATIVE_ROW_D("GetNearestParamInSameLane__14CB3TrafficLaneFP15CB3TrafficParam", 0x0015FC70u, 816u, b3gen_0015FC70, matched, b3direct_0015FC70, "PP:P"),
 };

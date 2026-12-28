@@ -331,16 +331,79 @@ void Canvas::store(std::uint8_t* rgba, int stride_px, int x0, int y0, int row0, 
         }
 }
 
+namespace {
+// photolang: the Latin-1 letters (U+00C0 .. U+00FF; lower case drawn as upper case) as a base letter of the font and a
+// mark over it (or a cedilla under it): the European languages' words in the stroke font
+enum Mark { kNone, kAcute, kGrave, kCircumflex, kDiaeresis, kTilde, kRing, kCedilla };
+struct Accented { const char* base; Mark mark; };
+Accented accented(unsigned cp) {
+    if (cp >= 0xE0 && cp <= 0xFE && cp != 0xF7) cp -= 0x20;   // (lower case: as upper case)
+    switch (cp) {
+    case 0xC0: return {"A", kGrave};      case 0xC1: return {"A", kAcute};     case 0xC2: return {"A", kCircumflex};
+    case 0xC3: return {"A", kTilde};      case 0xC4: return {"A", kDiaeresis}; case 0xC5: return {"A", kRing};
+    case 0xC6: return {"AE", kNone};      case 0xC7: return {"C", kCedilla};
+    case 0xC8: return {"E", kGrave};      case 0xC9: return {"E", kAcute};     case 0xCA: return {"E", kCircumflex};
+    case 0xCB: return {"E", kDiaeresis};
+    case 0xCC: return {"I", kGrave};      case 0xCD: return {"I", kAcute};     case 0xCE: return {"I", kCircumflex};
+    case 0xCF: return {"I", kDiaeresis};
+    case 0xD1: return {"N", kTilde};
+    case 0xD2: return {"O", kGrave};      case 0xD3: return {"O", kAcute};     case 0xD4: return {"O", kCircumflex};
+    case 0xD5: return {"O", kTilde};      case 0xD6: return {"O", kDiaeresis}; case 0xD8: return {"O", kNone};
+    case 0xD9: return {"U", kGrave};      case 0xDA: return {"U", kAcute};     case 0xDB: return {"U", kCircumflex};
+    case 0xDC: return {"U", kDiaeresis};
+    case 0xDD: return {"Y", kAcute};      case 0xDF: return {"SS", kNone};
+    default: return {nullptr, kNone};
+    }
+}
+// The mark's polylines over (or under) a letter whose middle is at cx (cap units)
+void mark(Mark k, float cx, std::vector<Line>& out) {
+    switch (k) {
+    case kAcute: out.push_back({{cx - 0.07f, -0.12f}, {cx + 0.1f, -0.3f}}); break;
+    case kGrave: out.push_back({{cx - 0.1f, -0.3f}, {cx + 0.07f, -0.12f}}); break;
+    case kCircumflex: out.push_back({{cx - 0.14f, -0.12f}, {cx, -0.28f}, {cx + 0.14f, -0.12f}}); break;
+    case kDiaeresis:
+        out.push_back({{cx - 0.13f, -0.22f}, {cx - 0.13f, -0.18f}});
+        out.push_back({{cx + 0.13f, -0.22f}, {cx + 0.13f, -0.18f}});
+        break;
+    case kTilde: out.push_back({{cx - 0.17f, -0.15f}, {cx - 0.07f, -0.25f}, {cx + 0.07f, -0.15f}, {cx + 0.17f, -0.25f}}); break;
+    case kRing: { Line l; arc(l, cx, -0.22f, 0.09f, 0.09f, 0, 360); out.push_back(l); break; }
+    case kCedilla: out.push_back({{cx, 1.0f}, {cx + 0.07f, 1.12f}, {cx - 0.06f, 1.24f}}); break;
+    case kNone: break;
+    }
+}
+}  // namespace
+
 float text(std::string_view s, float x, float top, float cap, float t, std::vector<Line>& out) {
     const float x_start = x;
-    for (std::size_t i = 0; i < s.size(); ++i) {
-        const Letter g = letter(s[i]);
+    auto put = [&](const Letter& g, bool more) {
         for (const Line& l : g.lines) {
             Line p;
             for (const Pt& q : l) p.push_back({x + q.x * cap, top + q.y * cap});
             out.push_back(std::move(p));
         }
-        x += g.width * cap + (i + 1 < s.size() ? t + 0.24f * cap : 0.0f);
+        x += g.width * cap + (more ? t + 0.24f * cap : 0.0f);
+    };
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c < 0x80) {   // (as it always was)
+            put(letter(s[i]), i + 1 < s.size());
+            continue;
+        }
+        // photolang: UTF-8; a letter the font draws with a mark, else a "?" for it, one per character (a name the stroke
+        // font cannot spell -- a folder, a zip in Japanese -- keeps its length and shows that letters are missing)
+        unsigned cp = 0, n = 0;
+        if (c >= 0xF0) { cp = c & 0x07u; n = 3; } else if (c >= 0xE0) { cp = c & 0x0Fu; n = 2; } else if (c >= 0xC0) { cp = c & 0x1Fu; n = 1; }
+        for (unsigned k = 0; k < n && i + 1 < s.size(); ++k) cp = cp << 6 | (static_cast<unsigned char>(s[++i]) & 0x3Fu);
+        const Accented a = n == 1 ? accented(cp) : Accented{nullptr, kNone};
+        if (!a.base) {
+            put(letter('?'), i + 1 < s.size());
+            continue;
+        }
+        for (const char* b = a.base; *b; ++b) {
+            Letter g = letter(*b);
+            if (!b[1]) mark(a.mark, 0.5f * g.width, g.lines);
+            put(g, b[1] || i + 1 < s.size());
+        }
     }
     return x - x_start;
 }

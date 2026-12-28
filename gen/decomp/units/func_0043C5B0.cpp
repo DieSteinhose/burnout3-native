@@ -128,9 +128,10 @@ using namespace b3gen_func_0043C5B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0043C5B0(b3host::gp<void> a0, int a1, int a2) { return func_0043C5B0(a0.cast<UnkStruct_0043C5B0>(), a1, a2); }
 static const bool b3reg_0_0043C5B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0043C5B0 *, int, int) -> decltype(func_0043C5B0(std::declval<UnkStruct_0043C5B0 *>(), std::declval<int>(), std::declval<int>()))>(&func_0043C5B0)), 0x0043C5B0u);   // native2: callback address
+std::uint64_t b3direct_0043C5B0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_0043C5B0(a0.cast<UnkStruct_0043C5B0>(), a1, a2))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0043C5B0::UnkStruct_5::vfunc_3C() -> decltype(vfunc_3C()) { return b3host::vcall_this<decltype(vfunc_3C())>(this, offsetof(b3gen_func_0043C5B0::UnkStruct_5, b3_vptr), 0x3Cu); }   // T13 virtual, slot 0x3C
-inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto b3gen_func_0043C5B0::UnkStruct_5::vfunc_3C() -> decltype(vfunc_3C()) { return b3host::vcall_direct<decltype(vfunc_3C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_0043C5B0::UnkStruct_5, b3_vptr), 0x3Cu); }   // T13 virtual, slot 0x3C
+inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv

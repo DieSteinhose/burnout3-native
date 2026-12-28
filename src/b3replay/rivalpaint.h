@@ -60,10 +60,23 @@ inline int rival_slot(std::uint32_t id) {
     return -1;
 }
 
+// A route folder's name for the rival paints' hashes: its last two components, upper case, '/' between ("US/C3_V1"
+// for ".../game/TRACKS/us/c3_v1" or "<image>\\TRACKS\\US\\C3_V1") -- never where the game is installed (the paints
+// depended on the game folder's or disc image's path, so two installs of one game drew other rival paints)
+inline std::string rival_route_name(const std::string& route) {
+    std::string p = route;
+    for (char& c : p) c = c == '\\' ? '/' : (c >= 'a' && c <= 'z') ? char(c - 'a' + 'A') : c;
+    while (!p.empty() && p.back() == '/') p.pop_back();
+    const std::size_t s1 = p.rfind('/');
+    if (s1 == std::string::npos || s1 == 0) return p;
+    const std::size_t s2 = p.rfind('/', s1 - 1);
+    return s2 == std::string::npos ? p : p.substr(s2 + 1);
+}
+
 // The scheme (an index into kRivalSchemes) of the race car `id` in a race on `route`: distinct for distinct slots
 inline std::size_t rival_scheme(const std::string& route, std::uint32_t id) {
-    std::uint64_t h = 0xCBF29CE484222325ull;   // FNV-1a of the route's name (case and slashes as given)
-    for (const char c : route) h = (h ^ std::uint8_t(c)) * 0x100000001B3ull;
+    std::uint64_t h = 0xCBF29CE484222325ull;   // FNV-1a of the route's name (rival_route_name: "US/C3_V1")
+    for (const char c : rival_route_name(route)) h = (h ^ std::uint8_t(c)) * 0x100000001B3ull;
     std::array<std::size_t, kRivalSchemes.size()> perm{};
     for (std::size_t k = 0; k < perm.size(); ++k) perm[k] = k;
     std::uint64_t x = h ? h : 1;
@@ -76,6 +89,32 @@ inline std::size_t rival_scheme(const std::string& route, std::uint32_t id) {
     // (slots 0..8 the permutation's first nine; any other car one of the last seven, 9..15)
     const std::size_t at = slot >= 0 ? std::size_t(slot) : 9 + std::size_t((id >> 4) * 2654435761u) % (perm.size() - 9);
     return perm[at];
+}
+
+// rivalpercar (RIVAL PAINT Per car, nemesis A): each car model always in its own scheme, wherever it races. `key` names the
+// model (its car file's folder and name, upper case: "SPRT/CAR6"; an extra car's own name); its preferred scheme is a hash
+// of it. A race's rivals in slot order each take their model's scheme, or the next one free when an earlier rival has it
+// (two rivals in one model, or two models with the same scheme): no two alike in a race, the same model always first in
+// line for its own. `taken` marks the schemes in use (in: the earlier rivals'; out: this one's too).
+inline std::size_t rival_car_scheme_of(const std::string& key) {
+    std::uint64_t h = 0xCBF29CE484222325ull;   // FNV-1a
+    for (const char c : key) h = (h ^ std::uint8_t(c)) * 0x100000001B3ull;
+    return std::size_t(h % kRivalSchemes.size());
+}
+inline std::size_t rival_car_scheme(const std::string& key, std::array<bool, kRivalSchemes.size()>& taken) {
+    std::size_t k = rival_car_scheme_of(key);
+    for (std::size_t n = 0; n < taken.size() && taken[k]; ++n) k = (k + 1) % taken.size();
+    taken[k] = true;
+    return k;
+}
+// The model's key from a car file's path: its last folder and its name without the extension, upper case ("SPRT/CAR6")
+inline std::string rival_car_key(const std::string& path) {
+    std::string p = path;
+    for (char& c : p) c = c == '\\' ? '/' : (c >= 'a' && c <= 'z') ? char(c - 'a' + 'A') : c;
+    const std::size_t dot = p.rfind('.'), slash = p.rfind('/');
+    if (dot != std::string::npos && (slash == std::string::npos || dot > slash)) p.erase(dot);
+    const std::size_t s2 = p.rfind('/', slash == std::string::npos || slash == 0 ? std::string::npos : slash - 1);
+    return s2 == std::string::npos ? p : p.substr(s2 + 1);
 }
 
 }  // namespace b3replay

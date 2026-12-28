@@ -34,9 +34,10 @@ using namespace b3gen_B3EffectsManager_002630F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002630F0(unsigned int a0, unsigned int a1) { return b3host::gp<void>(CB3EffectsManager::Alloc(a0, a1)); }
 static const bool b3reg_0_002630F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int) -> decltype(CB3EffectsManager::Alloc(std::declval<unsigned int>(), std::declval<unsigned int>()))>(&CB3EffectsManager::Alloc)), 0x002630F0u);   // native2: callback address
+const void* b3direct_002630F0(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(CB3EffectsManager::Alloc(a0, a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EffectsManager_002630F0[] = {
-    B3_NATIVE_ROW("Alloc__17CB3EffectsManagerFUiUi", 0x002630F0u, 44u, b3gen_002630F0, matched),
+    B3_NATIVE_ROW_D("Alloc__17CB3EffectsManagerFUiUi", 0x002630F0u, 44u, b3gen_002630F0, matched, b3direct_002630F0, "II:P"),
 };

@@ -89,9 +89,10 @@ using namespace b3gen_B3AICarPhysics_001D2790;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D2790(b3host::gp<void> a0) { GetDrivingControls__15CB3AICarPhysicsFv(a0.cast<UnkStruct_GDC_self>()); }
 static const bool b3reg_0_001D2790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_GDC_self *) -> decltype(GetDrivingControls__15CB3AICarPhysicsFv(std::declval<UnkStruct_GDC_self *>()))>(&GetDrivingControls__15CB3AICarPhysicsFv)), 0x001D2790u);   // native2: callback address
+void b3direct_001D2790(const void* a0_d) { b3host::hp a0{a0_d}; GetDrivingControls__15CB3AICarPhysicsFv(a0.cast<UnkStruct_GDC_self>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AICarPhysics_001D2790[] = {
-    B3_NATIVE_ROW("GetDrivingControls__15CB3AICarPhysicsFv", 0x001D2790u, 296u, b3gen_001D2790, matched),
+    B3_NATIVE_ROW_D("GetDrivingControls__15CB3AICarPhysicsFv", 0x001D2790u, 296u, b3gen_001D2790, matched, b3direct_001D2790, "P:V"),
 };

@@ -52,7 +52,14 @@ PORT_TRACKS = {"rwa": "src/libs/rwa",
                # boot2: Sony EE libraries (libgraph / libdma / libkernl pieces) the sky2 driver reaches, as C through b3hw
                "sce": "src/libs/sce",
                # boot2: the Logitech USB libraries (lgdev: wheels; lgcodec / lgkbm later) as C, the same way
-               "lg": "src/libs/lg"}
+               "lg": "src/libs/lg",
+               # online 0a: EA's DirtySock EE library (the online lobby client: TagField, sockets glue, the IRX's RPC
+               # stubs, ...) as C, the same way (docs/online-native.md section 1.6, src/libs/ea/README.md)
+               "ea": "src/libs/ea"}
+# online 0a: tracks generated for their unit tests only and left out of the native selection (tools/native/native_select.py).
+# Phase 0b (the lobby connect of `native_play --online` reaches DirtySock) put "ea" into the selection: empty now. Offline
+# nothing calls those functions.
+PORT_TRACKS_TEST_ONLY = set()
 
 SHADOW_HEADERS = {"b3/GtMath.h", "b3/GtMathPs2.h", "b3/GtMathPs2Quat.h", "b3/GtMathPs2Trig.h"}
 
@@ -873,6 +880,41 @@ def fnptr_params(params):
     return ", ".join(out) if changed else None
 
 
+T36_NAMES = set()   # every name T36 gave gfn parameters (header_fnptr_sync: the written headers' prototypes follow)
+
+
+def header_fnptr_sync(out, done, report):
+    """mac6 (2026-12-12): T36's definitions take b3host::gfn parameters; a header the units share (a port track's: EA
+    DirtySock's ea/dirtysock.h) still declared those functions with plain function pointers. GCC let the two extern "C"
+    declarations stand side by side; clang (the Mac's) refuses them ("conflicting types", then "no matching function" at
+    the calls). Each written header's extern "C" prototypes of those names get the same parameters as the definitions."""
+    if not T36_NAMES:
+        return
+    synced = []
+    for rel in sorted(done):
+        dst = os.path.join(out, "include", rel)
+        if not os.path.exists(dst):
+            continue
+        text = open(dst).read()
+        m = preproc_mask(mask(text))
+        edits = []
+        for pm_ in re.finditer(r'\bextern\s*"[ C]"\s*[^;{}()]*?\b([A-Za-z_]\w*)\s*\(', m):   # (mask: the "C" blanked)
+            if pm_.group(1) not in T36_NAMES:
+                continue
+            po = pm_.end() - 1
+            pc = match_paren(m, po)
+            if not re.match(r"\s*;", m[pc + 1:]):
+                continue
+            rp = fnptr_params(text[po + 1:pc])
+            if rp is not None:
+                edits.append((po + 1, pc, rp))
+                synced.append(pm_.group(1))
+        if edits:
+            open(dst, "w").write(apply(text, edits))
+    if synced:
+        report.append("mac6 header prototypes as T36's definitions: %s" % ", ".join(sorted(set(synced))))
+
+
 def fnptr_param_transforms(text, keep, report):
     """T36 (gen1): a kept definition's function-pointer parameters (CGtLobbyPS2DirtySock::ForAllLobbys' callback,
     IntersectLineWithUnit's result filter) become b3host::gfn<R(Args)>, in the definition and in the unit's declarations
@@ -897,6 +939,7 @@ def fnptr_param_transforms(text, keep, report):
         names.add(nm.group(1))
     if not names:
         return text
+    T36_NAMES.update(names)
     bodies = [(f[1], f[2]) for f in fns]
     for name in names:
         for dm in re.finditer(r"\b%s\s*\(" % re.escape(name), m):
@@ -1139,6 +1182,18 @@ def t46_local_arrays(text, report=None):
 # tools/native/check_returns.py (make check-returns) fails on any new case.
 _T47_FALL_OFF = 'b3host::draft_fall_off("%s"); /* decomp2host T47: retail leaves the caller\'s v0 here (%s) */ return %s;'
 T47_DRAFT_FIXES = {
+    # online M2: CGtLobbyPS2DirtySock::ForAllGames (the JOIN GAME page's list). The draft is declared int but ends with
+    # `vfunc_14();` and no return: flowing off a non-void function is undefined in C++, and GCC laid out the next block
+    # (a guest call to DispListIndex) after the call, so the page stopped there once the loop ended. Retail returns
+    # vfunc_14's v0 (jalr t9 = vtable slot 0x14, then b .L00339A2C to jr ra, 0x3398F8-0x339908); the draft declares
+    # vfunc_14 void, so the call is made here as the generator makes it (the vptr is the class's first word) with its
+    # result returned.
+    0x00339830: [
+        (r"\n    vfunc_14\(\);\n\}",
+         "\n    return b3host::vcall_this<int>(this, 0u, 0x14u);   /* decomp2host T47: retail returns vfunc_14's v0 "
+         "(0x339900); the draft fell off the end */\n}",
+         "end with no return"),
+    ],
     # CB3TabbedDisplayComponent::SetRecordsContentPanelContents (DRIVER DETAILS > RECORDS, the CAR column). Retail
     # places each car icon at y = 168 + D_004C9E88.y / 2 + 32 (i - 1), anchored at its left middle (0, 0.5), so the
     # icon's middle lies half an icon below the row's top, beside the name and time. The draft has 168 + 100 / 2 and
@@ -1172,6 +1227,33 @@ T47_DRAFT_FIXES = {
          "\n    return vfunc_14();   /* decomp2host T47: retail returns slot 0x14's v0 (jalr 0x339900, b 0x339908) */\n}",
          "return of vfunc_14"),
     ],
+    # online M3: CB3NetworkCar::Prepare (a remote player's car, vtable slot 8 of the race cars). Retail ends with a tail
+    # jump to CB3RaceCar::Prepare (j Prepare__10CB3RaceCarFv 0x15022C, sb in the delay slot), so its v0 is RaceCar's:
+    # 0 while that staged Prepare is not done. CB3World::Prepare (0x19A950, step 5) calls each car's slot 8 until it
+    # returns nonzero. The hand-written draft is void and calls RaceCar's Prepare as void: natively the world never
+    # got past step 5 (the online race's loading screen forever, RaceCar::Prepare run again every frame).
+    0x00150120: [
+        (r"\bvoid Prepare\(\);",
+         "int Prepare();   /* decomp2host T47: retail returns CB3RaceCar::Prepare's v0 (tail jump 0x15022C) */",
+         "Prepare's return type", ("decl", "CB3NetworkCar")),
+        (r"\bvoid CB3NetworkCar::Prepare\(\)",
+         "int CB3NetworkCar::Prepare()   /* decomp2host T47: returns RaceCar::Prepare's v0 */",
+         "Prepare's definition"),
+        (r"\n    Prepare__10CB3RaceCarFv\(this\);\n\}",
+         "\n    return b3host::guest_fn<int(CB3NetworkCar *), 0x00152AF0u>::call(this);   /* decomp2host T47: retail's tail "
+         "jump to CB3RaceCar::Prepare (j 0x152AF0, 0x15022C): its v0 is this function's */\n}",
+         "the tail call's result"),
+    ],
+    # online M4: CB3PhysicsManager::RemoveTrafficVehicle's online branch (D_01E65499, an entry of kind 4) stores the moved
+    # entry's address, field_70 + 48 * idx (retail: addu, sw $a2 0x0($v1), 0x1B85C0). The draft writes it
+    # `(char *)field_70 - -(t7)` with t7 an unsigned int: the PS2's 32-bit address arithmetic wraps to field_70 + t7, a
+    # 64-bit host's lands 4 GB below (a host pointer outside guest memory: the online race stopped at a traffic
+    # vehicle's removal). The offline branch's `- -(idx * 48)` is signed and right.
+    0x001B84A0: [
+        (r"char \* t9 = (b3host::pcast<char>\(field_70\)|\(char \*\)field_70) - -\(t7\);",
+         r"char * t9 = \1 + t7;   /* decomp2host T47: retail's addu (0x1B85B8): field_70 + 48 * idx, not wrapped below it */",
+         "the moved entry's address"),
+    ],
     # GetLockedRewardString__23CB3RewardImageComponentF18EB3RewardImageTypei: a type outside 0..3 branches straight to
     # the epilogue (b .L003F64C4, 0x3F6450) with v0 untouched
     0x003F6420: [
@@ -1196,6 +1278,15 @@ T47_DRAFT_FIXES = {
                                     "0")) + "\n}",
          "a defined return on the fall-off path"),
     ],
+}
+
+
+# online M3: T47 entries that change a function's own return type (its definition and its class's declaration) are
+# applied early, at the transform (before the unit and its guest-ABI wrappers are written from the definition heads:
+# the stub stage, where T47 runs otherwise, compiles the unit with them); the later pass leaves a function that already
+# carries its fix as it is.
+T47_EARLY = {
+    0x00150120,   # CB3NetworkCar::Prepare: returns CB3RaceCar::Prepare's v0 (tail jump 0x15022C)
 }
 
 
@@ -1238,15 +1329,20 @@ def t47_check_applied(units_dir, names, generated):
         ", ".join("0x%08X" % a for a in sorted(want)))
 
 
-def t47_draft_fixes(text, report=None):
+def t47_draft_fixes(text, report=None, only=None):
     """1.2.1 T47 (see T47_DRAFT_FIXES): in the marked function of each entry, each pattern (matched once) -> retail's
-    form. Returns (text, count)."""
+    form. Returns (text, count). only: these entries only (T47_EARLY); a function whose body already carries
+    `decomp2host T47` (the early pass fixed it) is left as it is."""
     n = 0
     for addr, fixes in T47_DRAFT_FIXES.items():
+        if only is not None and addr not in only:
+            continue
         r = _t47_region(text, addr)
         if not r:
             continue
         mk, lo, hi = r
+        if "decomp2host T47" in text[lo:hi]:
+            continue
         head, body = text[:mk.start()], text[lo:hi]
         for fix in fixes:
             pat, repl, what = fix[:3]
@@ -2927,6 +3023,68 @@ def escape_lint(text, guest_names=None, only_c=False):
                         dp = decl_in_scope(body, ma.group(1), mc.start())
                         hits.append((head.strip()[:90], "guest call %s(... %s ...)" % (mc.group(1) or mc.group(2), arg.strip()[:40]), ma.group(1), (f[1], f[2]),
                                      "param" if dp is None else f[1] + dp))
+        # (d) perfA (batch A, 2026-12-17): one local reached by two or more arguments of one guest call -- the same
+        # local, array or struct at any offset (`&local, &local + 6`, `&s.a, &s.b`, `&arr[0], &arr[3]`): the callee must
+        # see them alias, which ptr_arg's windows no longer give (a window per pointer: sharing by host proximity made
+        # the guest stack depend on the host compiler) -- such a local lives on the guest stack
+        # ruled (2026-12-18): an argument counts for a local only when it reaches the local's storage -- its address
+        # (`&x`, `&x.f`, `&x[k]`, `&x + 6`: a unary &), an array's bare name (it decays to its address; `a[i]`, `a.f`
+        # are element values), or an aggregate local as rule (c) reads it (the argument's start, after casts) -- never a
+        # scalar used by value (`addr >> 24`, `field_0[i]`: the EA units' retail frames moved: lobbyapi_update's bind)
+        if os.environ.get("DECOMP2HOST_T31C") == "1" and locals_:
+            loc_alt = "|".join(re.escape(n) for n in sorted(locals_, key=len, reverse=True))
+            amp_re = re.compile(r"(?<!&)&(?!&)\s*\(*\s*(%s)\b" % loc_alt)
+            arr_names = [n for n in locals_ if locals_[n]]
+            arr_re = re.compile(r"(?<![\w.>])(%s)\b(?!\s*(?:\[|\.|->))" % "|".join(re.escape(n) for n in sorted(arr_names, key=len, reverse=True))) if arr_names else None
+            agg_names = [n for n in locals_ if not locals_[n] and n in locals_types and not scalar(locals_types[n])]
+            agg_re_d = re.compile(r"^\s*(?:\([^()]*\)\s*)*&?\s*\(?\s*(%s)\b" % "|".join(re.escape(n) for n in sorted(agg_names, key=len, reverse=True))) if agg_names else None
+            CAST_WORDS = {"int", "char", "short", "long", "unsigned", "signed", "void", "float", "double", "bool", "const"}
+
+            def unary_amp(arg, at):
+                """the & at `at` is the address-of operator, not a binary and"""
+                k = at - 1
+                while k >= 0 and arg[k] in " \t\n":
+                    k -= 1
+                if k < 0 or arg[k] in "(,=+-*/?:!~<>|^%{[":
+                    return True
+                if arg[k] == ")":   # `(T *)&x` is a cast; `(a + b) & x` an and
+                    d_, q = 1, k - 1
+                    while q >= 0 and d_:
+                        d_ += 1 if arg[q] == ")" else -1 if arg[q] == "(" else 0
+                        q -= 1
+                    inner = arg[q + 2:k]
+                    return bool(re.fullmatch(r"\s*(?:const\s+)?[\w:<>, ]+?\s*\**\s*", inner)) and (
+                        "*" in inner or bool(set(inner.replace("*", " ").split()) & (CAST_WORDS | set(INT_TYPES) | ESCAPE_SCALARS)))
+                return False
+
+            def reached(arg):
+                out = set()
+                for ma_ in amp_re.finditer(arg):
+                    if unary_amp(arg, ma_.start()):
+                        out.add(ma_.group(1))
+                if arr_re is not None:
+                    out.update(m_.group(1) for m_ in arr_re.finditer(arg))
+                if agg_re_d is not None:
+                    ma_ = agg_re_d.match(arg)
+                    if ma_:
+                        out.add(ma_.group(1))
+                return out
+            callee_re_d = r"(?:\b(%s)|(?:->|\.)\s*(field_[0-9A-Fa-f]+))\s*\(" % ("|".join(re.escape(g) for g in guest_names) or "(?!x)x")
+            for mc in re.finditer(callee_re_d, body):
+                j, d = mc.end(), 1
+                while j < len(body) and d:
+                    d += 1 if body[j] == "(" else -1 if body[j] == ")" else 0
+                    j += 1
+                seen = {}
+                for arg in split_macro_args(body[mc.end():j - 1]):
+                    for nm_ in reached(arg):
+                        seen.setdefault(nm_, []).append(arg.strip())
+                for nm, args_ in seen.items():
+                    if len(args_) >= 2:
+                        dp = decl_in_scope(body, nm, mc.start())
+                        hits.append((head.strip()[:90], "guest call %s(... %s ...): one local, %d arguments" % (
+                            mc.group(1) or mc.group(2), ", ".join(a_[:24] for a_ in args_[:3]), len(args_)), nm, (f[1], f[2]),
+                            "param" if dp is None else f[1] + dp))
         # (b) a store of a local's address into a member of a non-local object
         # gen1: also a member of an element of a local array (`stack[0].field_0 = &root;`, CGtCollisionKDTree::
         # IntersectLineNearest 0x3BF720: the root node's host address in a gp field) and an element of a local array
@@ -2940,6 +3098,20 @@ def escape_lint(text, guest_names=None, only_c=False):
             dp = decl_in_scope(body, nm, ms.start())
             hits.append((head.strip()[:90], text[f[1] + ms.start():f[1] + ms.end()].strip()[:80], nm, (f[1], f[2]),
                          "param" if dp is None else f[1] + dp))
+        # (d) online 1: a local array's address (its bare name) or `&x` assigned to another ESCAPING local (`bp = buf;` in
+        # CB3OnlineGameCreatePage::Prepare 0x327310, then `&bp` handed to a guest call, which reads buf by that address): the
+        # target is a guest-stack holder, so what it holds must be a guest address too. Only when the left side is itself a
+        # local that this function already moves (the first pass found it), so plain host-pointer variables are untouched.
+        if not only_c:
+            for ml in re.finditer(r"(?<![\w.>])(%s)\s*=\s*(?!=)\s*\(*\s*%s" % (names, addr_of), body):
+                lhs = ml.group(1)
+                tail = body[ml.start(1) + len(lhs):ml.end()]
+                nm = re.search(r"[A-Za-z_]\w*", tail[tail.index("=") + 1:]).group(0)
+                if nm == lhs:
+                    continue
+                dp = decl_in_scope(body, nm, ml.start())
+                hits.append((head.strip()[:90], text[f[1] + ml.start():f[1] + ml.end()].strip()[:80], nm, (f[1], f[2]),
+                             "param" if dp is None else f[1] + dp))
     return hits
 
 
@@ -2947,6 +3119,9 @@ def escape_lint(text, guest_names=None, only_c=False):
 SPRINTF_SLACK = 32
 # the units (a name in their text) whose `unsigned short` strings a CGtUnicode Print* call fills get the same slack
 USHORT_SLACK_UNITS = ("func_00458AE0",)
+# online 1: a struct local whose decomp view is smaller than what a guest callee fills, by unit: {unit name: {type: bytes of
+# slack}}. func_0045D0B0 (the account page) gives `now` a 6-byte struct; func_00436460 (the RTC date) writes six shorts.
+STRUCT_SLACK = {"func_0045D0B0": {"UnkStruct_0045D0B0_now": 16}}
 
 
 def escape_fix(text, names):
@@ -3095,7 +3270,8 @@ def escape_fix(text, names):
                 elif init:
                     continue
             elif not init:
-                decl = "%sb3host::GuestLocal<%s> %s; %s &%s = *%s;" % (lead, t, fr, t, nm, fr)
+                ss = next((n for u, tt in STRUCT_SLACK.items() if u in text for ty, n in tt.items() if ty == t), 0)
+                decl = "%sb3host::GuestLocal<%s%s> %s; %s &%s = *%s;" % (lead, t, ", %d" % ss if ss else "", fr, t, nm, fr)
             elif init.startswith("("):
                 inner = init[1:init.rfind(")")] if init.endswith(")") else None
                 if inner is None or not inner.strip():
@@ -3750,8 +3926,127 @@ def port_scalar(t):
     return ("const " if c else "") + b if seen else t
 
 
-def wrapper_for(head, unit_text, addr, ns=None):
-    """Guest-ABI wrapper for the kept definition `head` (text before its body), after T1-T4."""
+# perfA (architecture audit §3.1, batch A): the direct entries (b3host/call.h DirectCall). For each wrapper, a twin
+# b3direct_ADDR with the wrapper's parameters in their canonical classes (P / G host pointer, I register image, F float
+# bits, Q 128-bit) and its plan string for the table row (B3_NATIVE_ROW_D). addr -> (twin name, plan)
+DIRECT_ROWS = {}
+# definitions that read the call's registers or stack image themselves get no direct entry (the ABI only)
+DIRECT_REFUSE = re.compile(r"\bCallArgs\b|\bstack_pointer\s*\(|\.gpr\s*\[|\bt_incoming\b|\bincoming\s*\(|\bva_start\b|"
+                           r"\b__builtin_apply\b|\b__builtin_return_address\b")
+
+
+def pointer_escapes(name, body, local_fns=frozenset()):
+    """perfA: whether a pointer / reference parameter `name` (or `this`) may leave the definition as a value -- stored,
+    cast, passed to a call, returned, its address or a member's address taken -- rather than only be dereferenced
+    (`p->f`, `p[i]`, `*p`, a reference's `r.f`). Conservative: any other use is an escape (G: the caller then passes a
+    host pointer only when it is a guest address, else that call takes the ABI)."""
+    b = mask(body)
+    for m in re.finditer(r"(?<![\w.])(?<!->)%s\b" % re.escape(name), b):
+        before = b[:m.start()].rstrip()
+        after = b[m.end():].lstrip()
+        if before.endswith("&") and not before.endswith("&&"):
+            return True                       # &p..., &r.f: an address rooted at the parameter
+        if after.startswith("->") or after.startswith("["):
+            continue                          # p->f, p[i]
+        if after.startswith(".") and not after.startswith("..."):
+            continue                          # r.f (a reference)
+        if before.endswith("*") and re.search(r"(?:^|[(=,;{}!&|?:+\-<>]|\breturn)\s*\*$", before):
+            continue                          # *p
+        if re.match(r"^(?:==|!=)\s*(?:0\b|nullptr\b|NULL\b)", after) or re.search(r"(?:\b0|\bnullptr|\bNULL)\s*(?:==|!=)$", before):
+            continue                          # compared with null
+        if re.match(r"^\)", after) and re.search(r"\b(?:if|while)\s*\($", before):
+            continue                          # if (p) / while (p)
+        if re.match(r"^\)\s*(?:&&|\|\||\?|\))", after) and re.search(r"(?:!|&&|\|\||\()\s*\($", before):
+            continue                          # ... && (p) ..., as a condition
+        if re.search(r"(?:^|[^!=<>])!\s*$", before) or re.match(r"^(?:&&|\|\||\?)", after) or re.search(r"(?:&&|\|\|)\s*$", before):
+            continue                          # !p, p && ..., ... || p
+        if re.match(r"^[,)]", after) and call_arg_ok(before, local_fns):
+            continue                          # an argument of a guest call: that call bounces or checks it itself
+        return True
+    return False
+
+
+def call_arg_ok(before, local_fns):
+    """perfA: `before` ends where an argument starts: is it an argument of a call to a function this unit does not define
+    (a guest call: DirectCall checks its G slots, the ABI bounces a host pointer, as before)? The callee's name is the
+    identifier before the call's `(`; a call defined in this unit, an inline helper (`_inl`), a cast or no call: no."""
+    d, j = 0, len(before) - 1
+    while j >= 0:   # back to the call's open parenthesis
+        c = before[j]
+        if c in ")]":
+            d += 1
+        elif c in "([":
+            if d == 0:
+                break
+            d -= 1
+        elif c in ";{}" and d == 0:
+            return False
+        j -= 1
+    if j < 0 or before[j] != "(":
+        return False
+    m = re.search(r"([A-Za-z_]\w*)\s*(?:<[^<>()]*>)?\s*$", before[:j])
+    if not m:
+        return False
+    fn = m.group(1)
+    if fn in ("if", "while", "for", "switch", "return", "sizeof", "decltype", "static_cast", "reinterpret_cast",
+              "const_cast", "icast", "pcast", "gp", "guest_address", "from_raw") or "_inl" in fn or fn in local_fns:
+        return False
+    return True
+
+
+def direct_twin(addr, wparams, wnames, wret, main_body, asserts, def_body, local_fns=frozenset()):
+    """perfA: (twin name, plan, definition) for the wrapper whose parts these are; None when it gets none."""
+    if def_body is not None and DIRECT_REFUSE.search(mask(def_body)):
+        return None
+    classes, dparams, pro = [], [], []
+    for wp, nm_src in zip(wparams, wnames):
+        t, nm = wp.rsplit(" ", 1)
+        if t == "b3host::gp<void>":
+            g = nm_src is not None and def_body is not None and pointer_escapes(nm_src, def_body, local_fns)
+            # (`this`: a member's address taken through the implicit this (`&field_10`) names no `this`: any address
+            # taken in the body makes it G)
+            if nm_src == "this" and def_body is not None and re.search(r"(?<![&\w)\]])&\s*(?!&)[A-Za-z_(]", mask(def_body)):
+                g = True
+            classes.append("G" if g else "P")
+            dparams.append("const void* %s_d" % nm)
+            pro.append("b3host::hp %s{%s_d};" % (nm, nm))
+        elif t == "float":
+            classes.append("F")
+            dparams.append(wp)
+        elif t == "u_long128":
+            classes.append("Q")
+            dparams.append(wp)
+        else:
+            classes.append("I")
+            dparams.append("std::uint64_t %s_d" % nm)
+            pro.append("const %s %s = b3host::detail::from_image<%s>(%s_d);" % (t, nm, t, nm))
+    if wret == "void":
+        rc, dret, b = "V", "void", main_body
+    elif wret == "float":
+        rc, dret, b = "F", "float", main_body
+    elif wret == "u_long128":
+        rc, dret, b = "Q", "u_long128", main_body
+    elif wret == "b3host::gp<void>":
+        rc, dret = "P", "const void*"
+        b = main_body.replace("return b3host::gp<void>(", "return b3host::hptr(")
+    else:
+        mr = re.match(r"^return (.*);$", main_body.strip(), re.S)
+        if not mr:
+            return None
+        rc, dret = "I", "std::uint64_t"
+        rt = re.sub(r"^const\s+", "", wret)
+        b = "return b3host::detail::image_of<%s>(static_cast<%s>(%s));" % (rt, rt, mr.group(1))
+    plan = "".join(classes) + ":" + rc
+    if len(plan) > 21:
+        return None
+    dname = "b3direct_%08X" % addr
+    ddef = "%s %s(%s) { %s }" % (dret, dname, ", ".join(dparams), " ".join(pro + asserts + [b]))
+    return dname, plan, ddef
+
+
+def wrapper_for(head, unit_text, addr, ns=None, def_body=None, local_fns=frozenset()):
+    """Guest-ABI wrapper for the kept definition `head` (text before its body), after T1-T4. perfA: with the
+    definition's body (def_body), its direct entry too (DIRECT_ROWS; the twin follows the wrapper in the returned text)."""
     h = re.sub(r"\s+", " ", head)
     is_c = 'extern "C"' in unit_text[:0] or h.startswith('extern "C"')
     h = re.sub(r"^extern\s*\"[^\"]*\"\s*", "", h)
@@ -3860,9 +4155,11 @@ def wrapper_for(head, unit_text, addr, ns=None):
     # The wrapper's own signature uses only ABI-neutral types (b3host::gp<void>, float, integers), so the generated
     # table header needs no decomp class declarations; the casts to the decomp types happen inside.
     wparams, args, asserts = [], [], []
+    wnames = []   # perfA: the definition's name for each wrapper parameter (this, a parameter's, None: unnamed / hidden)
     rtypes = []   # native2: the parameter types as declared (code_registration)
     if cls and not static:
         wparams.append("b3host::gp<void> self")
+        wnames.append("this")
     for k, p in enumerate(split_params(params)):
         if p == "...":
             # gen1: a C varargs definition (the decomp's empty debug-print stand-ins `void func_00447170(int, ...)
@@ -3880,6 +4177,10 @@ def wrapper_for(head, unit_text, addr, ns=None):
         elif not ptype or ptype in ("const", "unsigned", "signed", "struct", "class") or ptype.endswith("::"):
             ptype = p   # an unnamed parameter: the last word is part of the type (`UploadCodeAndStaticData(float)`)
         pname = "a%d" % k
+        b3_src_name = pm.group(2) if pm.group(2) and ptype != p else None   # perfA
+        # (a parameter by value is the definition's own copy: whatever its body does with it never reaches the caller's
+        # object, so only pointers and references can be G)
+        wnames.append(b3_src_name if re.search(r"[*&]\s*$", ptype.strip()) else None)
         rm = re.match(r"^(.*?)([\s*&]*)$", ptype)
         rtypes.append(scoped_keep(rm.group(1)) + rm.group(2))   # gen1: the registration's types as the wrapper's
         ptype = port_scalar(ptype)
@@ -3962,6 +4263,7 @@ def wrapper_for(head, unit_text, addr, ns=None):
         # a struct result goes through a hidden pointer in a0, ahead of `this`; v0 is not written [C docs/abi-mwcc-ee.md
         # §4]: the wrapper takes that pointer as its first parameter and returns void (the same registers)
         wparams.insert(0, "b3host::gp<void> ret")
+        wnames.insert(0, None)
         wret, body = "void", "*ret.cast<%s>() = %s;" % (gtq(gtmath_type(ret)), call)
     elif re.match(r"^(const )?(unsigned |signed )?(char|short|int|bool|b3host::ps2_long|b3host::ps2_ulong|u_long128)$", ret):
         wret, body = ret, "return %s;" % call
@@ -3975,16 +4277,24 @@ def wrapper_for(head, unit_text, addr, ns=None):
         # every struct result whatever its size]
         t = re.sub(r"^(const )?(struct |class )?", "", ret)
         wparams.insert(0, "b3host::gp<void> ret")
+        wnames.insert(0, None)
         wret, body = "void", "*ret.cast<%s>() = %s;" % (t, call)
     else:
         die("%08X: result type %s not supported by the wrapper generator" % (addr, ret))
+    twin = None
+    if def_body is not None and "..." not in rtypes and len(wnames) == len(wparams):
+        twin = direct_twin(addr, wparams, wnames, wret, body, asserts, def_body, local_fns)
     body = " ".join(asserts + [body])
     wname = "b3gen_%08X" % addr
     reg = ""
     if (not cls or static) and not is_ctor:
         # native2: a kept free / static definition handed to guest code as a callback maps to its own guest address
         reg = "\n" + code_registration("%s%s" % (qual, fname), rtypes, addr, 0)
-    return wname, "%s %s(%s) { %s }%s" % (wret, wname, ", ".join(wparams), body, reg)
+    wtext = "%s %s(%s) { %s }%s" % (wret, wname, ", ".join(wparams), body, reg)
+    if twin:
+        DIRECT_ROWS[addr] = (twin[0], twin[1])
+        wtext += "\n" + twin[2]
+    return wname, wtext
 
 
 # ---------------------------------------------------------------- calls to other game functions (port7)
@@ -5568,9 +5878,10 @@ def call_stubs(path, decomp, report, compiled=None, defined_elsewhere=frozenset(
         if (cls_simple, name) in VIRTUALS and not static:
             slot = VIRTUALS[(cls_simple, name)]
             ret = "decltype(%s(%s))" % (name, ", ".join(pnames))
-            stubs.append("inline auto %s(%s)%s -> %s { return b3host::vcall_this<%s>(this, offsetof(%s, b3_vptr), 0x%Xu%s); }"
-                         "   // T13 virtual, slot 0x%X" % (head, decls, " const" if const else "", ret, ret, qual, slot,
-                                                            "".join(", " + a for a in args), slot))
+            stubs.append("inline auto %s(%s)%s -> %s { return b3host::vcall_direct<%s, std::remove_pointer_t<decltype(this)>%s>(this, offsetof(%s, b3_vptr), 0x%Xu%s); }"
+                         "   // T13 virtual, slot 0x%X" % (head, decls, " const" if const else "", ret, ret,
+                                                            "".join(", decltype(%s)" % n_ for n_ in pnames), qual, slot,
+                                                            "".join(", " + n_ for n_ in pnames), slot))
             n_v += 1
             continue
         mg = mw_mangle(strip_ns(qual), name, params, const)
@@ -5590,9 +5901,11 @@ def call_stubs(path, decomp, report, compiled=None, defined_elsewhere=frozenset(
                 head, decls, addr, "".join(", " + a for a in this + args), decomp.funcs[addr][0]))
         else:
             ret = "decltype(%s(%s))" % (name, ", ".join(pnames))
-            stubs.append("inline auto %s(%s)%s -> %s { return b3host::call_guest<%s>(0x%08Xu%s); }   // %s" % (
-                head, decls, " const" if const else "", ret, ret, addr, "".join(", " + a for a in this + args),
-                decomp.funcs[addr][0]))
+            # perfA: through guest_fn's direct-or-ABI call with the declared parameter types
+            sig = ", ".join((["decltype(this)"] if this else []) + ["decltype(%s)" % n_ for n_ in pnames])
+            stubs.append("inline auto %s(%s)%s -> %s { return b3host::guest_fn<%s(%s), 0x%08Xu>::call(%s); }   // %s" % (
+                head, decls, " const" if const else "", ret, ret, sig, addr,
+                ", ".join((["this"] if this else []) + list(pnames)), decomp.funcs[addr][0]))
             if static:
                 stubs.append(code_registration(head, [x for x in ptypes if x != "void"], addr, len(stubs)))
         n_cpp += 1
@@ -5924,7 +6237,11 @@ def native_rows(out, units, entries):
             o.write("\n// ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)\n"
                     "#include \"b3host/native_rows.h\"\nextern const b3host::NativeRow %s[] = {\n" % sym)
             for name, addr, size, fnv, wname, track, _ in rows:
-                o.write("    B3_NATIVE_ROW(\"%s\", 0x%08Xu, %du, %s, %s),\n" % (name, addr, size, wname, track))
+                if addr in DIRECT_ROWS:   # perfA: with its direct entry
+                    o.write("    B3_NATIVE_ROW_D(\"%s\", 0x%08Xu, %du, %s, %s, %s, \"%s\"),\n" % (
+                        name, addr, size, wname, track, DIRECT_ROWS[addr][0], DIRECT_ROWS[addr][1]))
+                else:
+                    o.write("    B3_NATIVE_ROW(\"%s\", 0x%08Xu, %du, %s, %s),\n" % (name, addr, size, wname, track))
             o.write("};\n")
         syms.append((sym, len(rows)))
     with open(path, "w") as o:
@@ -6075,6 +6392,10 @@ def generate(decomp, sel, a, keep_going=False):
             out_text, at, fwd = t7_forward_declarations(out_text, at)
             out_text = out_text[:at] + glob_ns + "namespace %s {\n" % ns + reopen + fwd + out_text[at:] + "\n}  // namespace %s\nusing namespace %s;\n" % (ns, ns)
             report.append("namespace " + ns)
+        # online M3: the T47 entries that change a return type, before the unit and its wrappers are written (T47_EARLY)
+        out_text, n_t47e = t47_draft_fixes(out_text, report, only=T47_EARLY)
+        if n_t47e:
+            sys.stderr.write("decomp2host: T47 %s: %d statement(s) as retail (early)\n" % (os.path.basename(f), n_t47e))
         hdr = ("// GENERATED by tools/decomp2host/decomp2host.py from the decomp's %s. Do not edit.\n"
                "// Kept: %s\n#include \"b3gen/prelude.h\"\n" % (f, ", ".join("%08X %s" % (x[0], x[2]) for x in fns)))
         if re.search(r'#\s*include\s+"%s"' % re.escape(RANDOMISER_HEADER), out_text):   # mac5 T45
@@ -6091,11 +6412,16 @@ def generate(decomp, sel, a, keep_going=False):
                     k = tfns.index(hits[0])
                     tfns[k] = hits[0][:3] + (x[0],) + hits[0][4:]
         decl_lines = []
+        # perfA: the functions this unit defines (a pointer passed to one of them escapes: its body is not scanned)
+        unit_fns = frozenset(mf.group(1) for t_ in tfns for mf in [re.search(r"([A-Za-z_]\w*)\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*(?:const)?\s*$",
+                                                                       re.sub(r"\s+", " ", t_[4]))] if mf)
         for addr, track, name, size in fns:
             tf = [t for t in tfns if t[3] == addr]
             if not tf:
                 die("%08X: definition lost in the transform" % addr)
-            wname, wdef = wrapper_for(tf[0][4], out_text, addr, ns)
+            wname, wdef = wrapper_for(tf[0][4], out_text, addr, ns,
+                                      out_text[tf[0][1]:tf[0][2]] if os.environ.get("DECOMP2HOST_DIRECT", "1") == "1" else None,
+                                      unit_fns)
             fnv = fnv1a64(decomp.code(addr, size))
             wrappers.append((f, wdef))
             entries.append((name, addr, size, fnv, wname, track, f))
@@ -6127,6 +6453,10 @@ def generate(decomp, sel, a, keep_going=False):
             for w in ws:
                 o.write(w + "\n")
     _phase('wrappers')
+    sync_report = []
+    header_fnptr_sync(a.out, done, sync_report)   # mac6: the headers' prototypes as T36's definitions (clang)
+    for line in sync_report:
+        print("decomp2host: " + line)
     # calls to other game functions: one host compile per unit (in parallel), then stubs
     import concurrent.futures
     paths = [os.path.join(a.out, "units", unit_name(f) + ".cpp") for f in units]
@@ -6166,6 +6496,19 @@ def generate(decomp, sel, a, keep_going=False):
         if isinstance(n, GenError):
             drop(f, str(n).split("\n")[0])
     n_calls = [n for n in n_calls if not isinstance(n, GenError)]
+    # perfA (2026-12-17): a dropped unit is a hard error, here, before any later pass can fail on its absence
+    # (546 units dropped by a stub bug surfaced only as split_arrays "matched nothing"). config/gen_drop_allow.txt lists
+    # the units allowed to drop (one source file a line, `#` comments); empty: none (gen/native's failed.tsv is empty)
+    allow_path = os.path.join(PORT_ROOT, "config", "gen_drop_allow.txt")
+    allowed = set()
+    if os.path.exists(allow_path):
+        allowed = {l.split("#")[0].strip() for l in open(allow_path)} - {""}
+    bad = [(f, why) for f, why in failed if os.path.basename(f) not in allowed and f not in allowed]
+    if keep_going and bad and os.environ.get("DECOMP2HOST_ALLOW_DROPS") != "1":
+        sys.stderr.write("decomp2host: %d unit(s) dropped (config/gen_drop_allow.txt allows none of these; "
+                         "DECOMP2HOST_ALLOW_DROPS=1 lists them in failed.tsv instead):\n%s\n" % (
+                             len(bad), "\n".join("  %s: %s" % (os.path.basename(f), why[:300]) for f, why in bad[:40])))
+        sys.exit(1)
     units = {f: v for f, v in units.items() if f not in {x[0] for x in failed}}
     RAISE = raise_before
     for f, n in zip(units, n_calls):
@@ -6201,6 +6544,7 @@ def generate(decomp, sel, a, keep_going=False):
         os.remove(wpath)
     _phase('tables')
     split_arrays_pass(a.out)
+    arg_order_pass(a.out)   # perfA: one argument evaluation order on every compiler
     scrub_notes_refs(a.out)
     with open(os.path.join(a.out, "manifest.tsv"), "w") as o:
         o.write("address\ttrack\tname\tsource\tcode_bytes\tfnv1a64\ttransform notes\n")
@@ -6215,6 +6559,50 @@ def generate(decomp, sel, a, keep_going=False):
                       {int(l.split("\t", 1)[0], 16) for l in manifest if re.match(r"[0-9A-Fa-f]{8}\t", l)})
     _phase('manifest + prune')
     return len(entries), len(units)
+
+
+def arg_order_pass(out):
+    """perfA (2026-12-18): one argument evaluation order on every compiler (tools/decomp2host/argorder.py): each call of
+    the native generation's own definitions with two or more side-effecting arguments sequenced right to left (GCC's,
+    the validated order), found in clang's AST. Native generation only (DECOMP2HOST_T31C=1); DECOMP2HOST_ARG_ORDER=0
+    turns it off; DECOMP2HOST_CLANG names the clang (default: tools/mac/xc/x64-clang++-libcxx). Writes argorder.tsv."""
+    if os.environ.get("DECOMP2HOST_ARG_ORDER", "1") != "1" or os.environ.get("DECOMP2HOST_T31C") != "1":
+        return
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import argorder
+    import concurrent.futures
+    clang = os.environ.get("DECOMP2HOST_CLANG") or os.path.join(PORT_ROOT, "tools/mac/xc/x64-clang++-libcxx")
+    if subprocess.run([clang, "--version"], capture_output=True).returncode != 0:
+        die("argument order: no working clang (%s; set DECOMP2HOST_CLANG)" % clang)
+    flags = ["-std=c++20", "-fno-access-control", "-I" + os.path.join(out, "include"), "-I" + os.path.join(PORT_ROOT, "include"),
+             "-I" + os.path.join(PORT_ROOT, "include/gtmath"), "-DB3_PS2_FLOAT=1", "-DB3_BOUNCE_CANARY=1"]
+    d = os.path.join(out, "units")
+    def one(f):
+        path = os.path.join(d, f)
+        text = open(path, encoding="latin-1").read()
+        fns = []
+        for tf in top_level_functions(text):
+            h = re.sub(r"\s+", " ", tf[4])
+            if re.search(r"\bb3(?:gen|direct)_[0-9A-F]{8}\b", h):
+                continue
+            m = re.search(r"((?:[A-Za-z_]\w*::)*[A-Za-z_]\w*)\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*(?:const)?\s*$", h)
+            if m:
+                fns.append((m.group(1), m.group(1).split("::")[-1], tf[1], tf[2]))
+        st = {"functions": 0, "sites": 0, "skipped": 0, "units": 0}
+        res = argorder.unit_pass(path, fns, clang, flags, st, [0])
+        return f, st, res
+    units = sorted(f for f in os.listdir(d) if f.endswith(".cpp"))
+    total = {"functions": 0, "sites": 0, "skipped": 0, "units": 0}
+    rows = []
+    with concurrent.futures.ThreadPoolExecutor(max(1, min(8, os.cpu_count() or 1))) as ex:
+        for f, st, res in ex.map(one, units):
+            for k in total:
+                total[k] += st[k]
+            rows.extend("%s\t%s\t%s\t%s" % (f, callee, "sequenced" if ok else "left (macro / braces)", txt) for callee, txt, ok in res)
+    with open(os.path.join(out, "argorder.tsv"), "w") as o:
+        o.write("unit\tcallee\tdone\tcall\n" + "\n".join(rows) + ("\n" if rows else ""))
+    sys.stderr.write("decomp2host: argument order: %d calls sequenced right to left in %d units (%d functions looked at), "
+                     "%d left as written\n" % (total["sites"], total["units"], total["functions"], total["skipped"]))
 
 
 def split_arrays_pass(out):

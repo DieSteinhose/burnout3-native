@@ -76,7 +76,7 @@ extern "C" void func_00431160(UnkStruct_00431160 *self)
             b3host::GuestLocal<UnkStruct_00431160_a> b3_esc_la; UnkStruct_00431160_a &la = *b3_esc_la; /* decomp2host T31: escapes into guest memory */
             func_003FBB00(self->field_9B8, idx, self->field_9BC, &la, 0, 0);
             unsigned short *s;
-            Copy__10CGtUnicodeFPUsPCUs(s = self->field_110[i], func_00271A00(&D_0051BA44, la.field_10));
+            b3host::Seq{func_00271A00(&D_0051BA44, la.field_10), s = self->field_110[i]}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Copy__10CGtUnicodeFPUsPCUs(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
             Append__10CGtUnicodeFPUsPCUs(s, D_004E25F0);
             Append__10CGtUnicodeFPUsPCUs(s, func_00271A00(&D_0051BA44, la.field_8));
             Append__10CGtUnicodeFPUsPCUs(s, D_004E25F0);
@@ -96,7 +96,7 @@ extern "C" void func_00431160(UnkStruct_00431160 *self)
                 k = 3;
                 break;
             }
-            Copy__10CGtUnicodeFPUsPCUs(self->field_580[i], func_00271A00(&D_0051BA44, D_004D19E0[k]));
+            Copy__10CGtUnicodeFPUsPCUs(self->field_580[i], b3host::Seq{D_004D19E0[k], &D_0051BA44}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }));
         }
         CGtV4d c(1.0f, 1.0f, 1.0f, 1.0f);
         c.SetA(1.0f - 0.400000006f * (ps2f)(int)func_00431160_inl2(func_00431160_inl1(i - 1)));
@@ -116,9 +116,10 @@ using namespace b3gen_func_00431160;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00431160(b3host::gp<void> a0) { func_00431160(a0.cast<UnkStruct_00431160>()); }
 static const bool b3reg_0_00431160 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00431160 *) -> decltype(func_00431160(std::declval<UnkStruct_00431160 *>()))>(&func_00431160)), 0x00431160u);   // native2: callback address
+void b3direct_00431160(const void* a0_d) { b3host::hp a0{a0_d}; func_00431160(a0.cast<UnkStruct_00431160>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00431160[] = {
-    B3_NATIVE_ROW("func_00431160", 0x00431160u, 640u, b3gen_00431160, matched),
+    B3_NATIVE_ROW_D("func_00431160", 0x00431160u, 640u, b3gen_00431160, matched, b3direct_00431160, "P:V"),
 };

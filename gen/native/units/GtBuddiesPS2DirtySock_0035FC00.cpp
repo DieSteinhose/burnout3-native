@@ -128,9 +128,10 @@ using namespace b3gen_GtBuddiesPS2DirtySock_0035FC00;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0035FC00(b3host::gp<void> self, b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3) { return self.cast<b3gen_GtBuddiesPS2DirtySock_0035FC00::CGtBuddiesPS2DirtySock>()->GetAndRemoveMail(a0.cast<char>(), a1, a2.cast<char>(), a3.cast<char>()); }
+std::uint64_t b3direct_0035FC00(const void* self_d, const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtBuddiesPS2DirtySock_0035FC00::CGtBuddiesPS2DirtySock>()->GetAndRemoveMail(a0.cast<char>(), a1, a2.cast<char>(), a3.cast<char>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtBuddiesPS2DirtySock_0035FC00[] = {
-    B3_NATIVE_ROW("GetAndRemoveMail__22CGtBuddiesPS2DirtySockFPciPcPc", 0x0035FC00u, 292u, b3gen_0035FC00, matched),
+    B3_NATIVE_ROW_D("GetAndRemoveMail__22CGtBuddiesPS2DirtySockFPciPcPc", 0x0035FC00u, 292u, b3gen_0035FC00, matched, b3direct_0035FC00, "GPIPP:I"),
 };

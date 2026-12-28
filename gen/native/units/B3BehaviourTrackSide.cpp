@@ -51,17 +51,22 @@ void CB3BehaviourTrackSide::Construct(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00300BD0(b3host::gp<void> self, int a0) { self.cast<CB3BehaviourTrackSide>()->Construct(a0); }
+void b3direct_00300BD0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3BehaviourTrackSide>()->Construct(a0); }
 void b3gen_002FD2A0(b3host::gp<void> self) { self.cast<CB3BehaviourTrackSide>()->Destruct(); }
+void b3direct_002FD2A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourTrackSide>()->Destruct(); }
 void b3gen_002FD2B0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourTrackSide>()->Release(a0.cast<void>()); }
+void b3direct_002FD2B0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourTrackSide>()->Release(a0.cast<void>()); }
 void b3gen_00300BC0(b3host::gp<void> self, int a0, b3host::gp<void> a1, int a2) { self.cast<CB3BehaviourTrackSide>()->SetParameters(static_cast<EB3BehaviourType>(a0), a1.cast<CB3AttribsTrackSide>(), a2); }
+void b3direct_00300BC0(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3BehaviourTrackSide>()->SetParameters(static_cast<EB3BehaviourType>(a0), a1.cast<CB3AttribsTrackSide>(), a2); }
 void b3gen_002FD290(b3host::gp<void> self) { self.cast<CB3BehaviourTrackSide>()->Construct(); }
+void b3direct_002FD290(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourTrackSide>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourTrackSide[] = {
-    B3_NATIVE_ROW("Construct__21CB3BehaviourTrackSideFi", 0x00300BD0u, 8u, b3gen_00300BD0, matched),
-    B3_NATIVE_ROW("Destruct__21CB3BehaviourTrackSideFv", 0x002FD2A0u, 8u, b3gen_002FD2A0, matched),
-    B3_NATIVE_ROW("Release__21CB3BehaviourTrackSideFPv", 0x002FD2B0u, 8u, b3gen_002FD2B0, matched),
-    B3_NATIVE_ROW("SetParameters__21CB3BehaviourTrackSideF16EB3BehaviourTypeP19CB3AttribsTrackSidei", 0x00300BC0u, 12u, b3gen_00300BC0, matched),
-    B3_NATIVE_ROW("Construct__21CB3BehaviourTrackSideFv", 0x002FD290u, 8u, b3gen_002FD290, matched),
+    B3_NATIVE_ROW_D("Construct__21CB3BehaviourTrackSideFi", 0x00300BD0u, 8u, b3gen_00300BD0, matched, b3direct_00300BD0, "PI:V"),
+    B3_NATIVE_ROW_D("Destruct__21CB3BehaviourTrackSideFv", 0x002FD2A0u, 8u, b3gen_002FD2A0, matched, b3direct_002FD2A0, "P:V"),
+    B3_NATIVE_ROW_D("Release__21CB3BehaviourTrackSideFPv", 0x002FD2B0u, 8u, b3gen_002FD2B0, matched, b3direct_002FD2B0, "PP:V"),
+    B3_NATIVE_ROW_D("SetParameters__21CB3BehaviourTrackSideF16EB3BehaviourTypeP19CB3AttribsTrackSidei", 0x00300BC0u, 12u, b3gen_00300BC0, matched, b3direct_00300BC0, "PIGI:V"),
+    B3_NATIVE_ROW_D("Construct__21CB3BehaviourTrackSideFv", 0x002FD290u, 8u, b3gen_002FD290, matched, b3direct_002FD290, "P:V"),
 };

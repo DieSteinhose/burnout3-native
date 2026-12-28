@@ -75,14 +75,15 @@ using namespace b3gen_GtFileSystem_002126F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_002126F0(b3host::gp<void> a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3) { return CGTFileSystem::FWrite(a0.cast<const void>(), a1, a2, a3.cast<void>()); }
 static const bool b3reg_0_002126F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const void *, unsigned int, unsigned int, void *) -> decltype(CGTFileSystem::FWrite(std::declval<const void *>(), std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<void *>()))>(&CGTFileSystem::FWrite)), 0x002126F0u);   // native2: callback address
+std::uint64_t b3direct_002126F0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(CGTFileSystem::FWrite(a0.cast<const void>(), a1, a2, a3.cast<void>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtFileSystem_002126F0::UnkStruct_GtFS_file::vfunc_14(void const* p0, unsigned int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_GtFileSystem_002126F0::UnkStruct_GtFS_file, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_GtFileSystem_002126F0::UnkStruct_GtFS_file::vfunc_14(void const* p0, unsigned int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_GtFileSystem_002126F0::UnkStruct_GtFS_file, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystem_002126F0[] = {
-    B3_NATIVE_ROW("FWrite__13CGTFileSystemFPCvUiUiPv", 0x002126F0u, 64u, b3gen_002126F0, matched),
+    B3_NATIVE_ROW_D("FWrite__13CGTFileSystemFPCvUiUiPv", 0x002126F0u, 64u, b3gen_002126F0, matched, b3direct_002126F0, "PIIG:I"),
 };

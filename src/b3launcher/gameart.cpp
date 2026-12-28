@@ -2,11 +2,13 @@
 #include "gameart.h"
 
 #include "b3asset/discfs.h"
+#include "b3asset/usprogram.h"   // eudisc
 #include "b3asset/gs_memory.h"
 #include "b3asset/raster.h"
 #include "b3mod/mods.h"
 
 #include <algorithm>
+#include <exception>
 #include <cctype>
 #include <cstring>
 #include <fstream>
@@ -169,13 +171,24 @@ std::optional<std::uint32_t> ElfFile::u32(std::uint32_t va) const {
 bool load_game_fonts(const ElfFile& elf, GameFont (&fonts)[3], std::string* why) {
     for (int k = 0; k < 3; ++k) {
         const FontSlot& s = kSlots[k];
-        const auto def = elf.u32(s.def), dict = elf.u32(s.dict);
+        auto def = elf.u32(s.def), dict = elf.u32(s.dict);
+        // jpdisc: the Japanese disc's image (b3asset/usprogram.h jp_fonts): the small text's dictionary pointer 0 (the game
+        // is given the menus' at its start), the texture names the program's own (its pointers 0x4E1574 / 0x4E1578, the
+        // string 0x4B7378: "GlobalFont" ... in the US program, "JapanFont" ... in that image)
+        if (dict && *dict == 0 && k == 2) dict = elf.u32(kSlots[0].dict);
+        std::string tex = s.tex;
+        const std::optional<std::uint32_t> name_at = k == 0 ? elf.u32(0x004E1574u) : k == 1 ? elf.u32(0x004E1578u) : std::optional<std::uint32_t>(0x004B7378u);
+        if (const auto o = name_at ? elf.offset_of(*name_at, 1) : std::nullopt) {
+            std::string n;
+            for (std::size_t i = *o; i < elf.bytes.size() && elf.bytes[i] && n.size() < 32; ++i) n += char(elf.bytes[i]);
+            if (!n.empty()) tex = n;
+        }
         const auto def_at = def ? elf.offset_of(*def, 0x220) : std::nullopt;
         const auto dict_at = dict ? elf.offset_of(*dict, 16) : std::nullopt;
-        if (!def_at || !dict_at) return fail(why, std::string(s.tex) + ": not in this program (not the retail SLUS_210.50?)");
+        if (!def_at || !dict_at) return fail(why, tex + ": not in this program (not the retail SLUS_210.50?)");
         if (!parse_font_def(&elf.bytes[*def_at], elf.bytes.size() - *def_at, fonts[k], why)) return false;
-        if (rd32(&elf.bytes[*dict_at]) != kTxdMagic) return fail(why, std::string(s.tex) + ": no texture dictionary");
-        auto t = txd_texture(&elf.bytes[*dict_at], elf.bytes.size() - *dict_at, s.tex, why);
+        if (rd32(&elf.bytes[*dict_at]) != kTxdMagic) return fail(why, tex + ": no texture dictionary");
+        auto t = txd_texture(&elf.bytes[*dict_at], elf.bytes.size() - *dict_at, tex, why);
         if (!t) return false;
         fonts[k].tex = std::move(*t);
     }
@@ -255,7 +268,8 @@ const ArtImage* GameArt::image(const std::string& name) const {
     return it == images.end() ? nullptr : &it->second;
 }
 
-GameArt load_game_art(const fs::path& game_dir, const b3mod::Overlay* mods) {
+namespace {
+GameArt load_game_art_from(const fs::path& game_dir, const b3mod::Overlay* mods) {
     GameArt a;
     if (game_dir.empty()) {
         a.why = "no game data folder";
@@ -263,9 +277,10 @@ GameArt load_game_art(const fs::path& game_dir, const b3mod::Overlay* mods) {
     }
     {
         ElfFile elf;
-        const fs::path prog = find_ci(game_dir, "SLUS_210.50");
         std::string why;
-        if (prog.empty() || !read_all(prog, elf.bytes)) a.why = "no SLUS_210.50";
+        b3asset::usprogram::Program prog;   // eudisc: the US program, or its image made from a European disc's
+        if (!b3asset::usprogram::load(game_dir, prog)) a.why = "no SLUS_210.50";
+        else if ((elf.bytes = std::move(prog.elf)).empty()) a.why = "no SLUS_210.50";
         else if (!elf.parse(&why) || !load_game_fonts(elf, a.font, &why)) a.why = "fonts: " + why;
         else a.fonts = true;
     }
@@ -284,6 +299,19 @@ GameArt load_game_art(const fs::path& game_dir, const b3mod::Overlay* mods) {
             if (auto im = txd_texture(bytes.data(), bytes.size(), n)) a.images[n] = std::move(*im);
     }
     return a;
+}
+}  // namespace
+
+// discfix (D2): a damaged disc (its program, fonts or textures) gives the plain look, never the launcher's end -- at the
+// next start too, which loads the art of the disc remembered
+GameArt load_game_art(const fs::path& game_dir, const b3mod::Overlay* mods) {
+    try {
+        return load_game_art_from(game_dir, mods);
+    } catch (const std::exception& e) {
+        GameArt a;
+        a.why = std::string("the game data could not be read: ") + e.what();
+        return a;
+    }
 }
 
 }  // namespace b3launcher

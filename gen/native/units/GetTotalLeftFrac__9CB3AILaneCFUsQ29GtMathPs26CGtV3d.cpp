@@ -83,16 +83,17 @@ using namespace b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00146770(b3host::gp<void> self, unsigned short a0, b3host::gp<void> a1) { return static_cast<float>(self.cast<const b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d::CB3AILane>()->GetTotalLeftFrac(a0, *a1.cast<::GtMathPs2::CGtV3d>())); }
+float b3direct_00146770(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); b3host::hp a1{a1_d}; return static_cast<float>(self.cast<const b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d::CB3AILane>()->GetTotalLeftFrac(a0, *a1.cast<::GtMathPs2::CGtV3d>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d::CB3AILane::GetTotalWidth(unsigned short p0, unsigned short p1) const -> decltype(GetTotalWidth(p0, p1)) { return b3host::call_guest<decltype(GetTotalWidth(p0, p1))>(0x00148140u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetTotalWidth__9CB3AILaneCFUsUs
-inline auto b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d::CB3AILane::GetSidePosition(unsigned short p0, int p1, GtMathPs2::CGtV3d* p2) const -> decltype(GetSidePosition(p0, p1, p2)) { return b3host::call_guest<decltype(GetSidePosition(p0, p1, p2))>(0x00146880u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // GetSidePosition__9CB3AILaneCFUsiPQ29GtMathPs26CGtV3d
-inline auto b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d::CB3AILane::GetAvgForwardsVector(unsigned short p0, GtMathPs2::CGtV3d* p1) const -> decltype(GetAvgForwardsVector(p0, p1)) { return b3host::call_guest<decltype(GetAvgForwardsVector(p0, p1))>(0x00147D00u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d
+inline auto b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d::CB3AILane::GetTotalWidth(unsigned short p0, unsigned short p1) const -> decltype(GetTotalWidth(p0, p1)) { return b3host::guest_fn<decltype(GetTotalWidth(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00148140u>::call(this, p0, p1); }   // GetTotalWidth__9CB3AILaneCFUsUs
+inline auto b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d::CB3AILane::GetSidePosition(unsigned short p0, int p1, GtMathPs2::CGtV3d* p2) const -> decltype(GetSidePosition(p0, p1, p2)) { return b3host::guest_fn<decltype(GetSidePosition(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00146880u>::call(this, p0, p1, p2); }   // GetSidePosition__9CB3AILaneCFUsiPQ29GtMathPs26CGtV3d
+inline auto b3gen_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d::CB3AILane::GetAvgForwardsVector(unsigned short p0, GtMathPs2::CGtV3d* p1) const -> decltype(GetAvgForwardsVector(p0, p1)) { return b3host::guest_fn<decltype(GetAvgForwardsVector(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00147D00u>::call(this, p0, p1); }   // GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d", 0x00146770u, 264u, b3gen_00146770, nonmatching),
+    B3_NATIVE_ROW_D("GetTotalLeftFrac__9CB3AILaneCFUsQ29GtMathPs26CGtV3d", 0x00146770u, 264u, b3gen_00146770, nonmatching, b3direct_00146770, "GIP:F"),
 };

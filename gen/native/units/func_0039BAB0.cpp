@@ -97,8 +97,7 @@ extern "C" void func_0039BAB0(UnkStruct_0039BAB0 *self, int item)
     ps2f w = D_00665ED0.pFont->GetStringWidth(text);
     if (w * size > self->field_50)
         size = b3host::ee_div(self->field_50, w);
-    self->field_14[item]->Prepare(CGtV2d(self->field_44, y), CGtV2d(self->field_4C, 0.5f), size, colour,
-                                  D_00665ED0.pFont, text, D_004C9A20);
+    b3host::Seq{(self->field_14[item]).operator->(), D_004C9A20, text, D_00665ED0.pFont, colour, size, CGtV2d(self->field_4C, 0.5f), b3host::Seq{y, self->field_44}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); })}([&](auto&& b3o0_o, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o->Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6)); });
 }
 
 }  // namespace b3gen_func_0039BAB0
@@ -107,14 +106,15 @@ using namespace b3gen_func_0039BAB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0039BAB0(b3host::gp<void> a0, int a1) { func_0039BAB0(a0.cast<UnkStruct_0039BAB0>(), a1); }
 static const bool b3reg_0_0039BAB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0039BAB0 *, int) -> decltype(func_0039BAB0(std::declval<UnkStruct_0039BAB0 *>(), std::declval<int>()))>(&func_0039BAB0)), 0x0039BAB0u);   // native2: callback address
+void b3direct_0039BAB0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_0039BAB0(a0.cast<UnkStruct_0039BAB0>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0039BAB0::CB3FlashText2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, b3host::ps2f p2, GtMathPs2::CGtV4d p3, CGt2dFont const* p4, unsigned short const* p5, GtMathPs2::CGtV2d const& p6) -> decltype(Prepare(p0, p1, p2, p3, p4, p5, p6)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4, p5, p6))>(0x00372010u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5), b3host::stub_arg<decltype(p6)>(p6)); }   // Prepare__20CB3FlashText2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsRCQ29GtMathPs26CGtV2d
+inline auto b3gen_func_0039BAB0::CB3FlashText2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, b3host::ps2f p2, GtMathPs2::CGtV4d p3, CGt2dFont const* p4, unsigned short const* p5, GtMathPs2::CGtV2d const& p6) -> decltype(Prepare(p0, p1, p2, p3, p4, p5, p6)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4, p5, p6))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5), decltype(p6)), 0x00372010u>::call(this, p0, p1, p2, p3, p4, p5, p6); }   // Prepare__20CB3FlashText2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsRCQ29GtMathPs26CGtV2d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0039BAB0[] = {
-    B3_NATIVE_ROW("func_0039BAB0", 0x0039BAB0u, 536u, b3gen_0039BAB0, matched),
+    B3_NATIVE_ROW_D("func_0039BAB0", 0x0039BAB0u, 536u, b3gen_0039BAB0, matched, b3direct_0039BAB0, "GI:V"),
 };

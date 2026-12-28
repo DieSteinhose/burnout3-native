@@ -94,13 +94,17 @@ void CB3AICar::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00142350(b3host::gp<void> self) { return self.cast<CB3AICar>()->PrepareSound(); }
+std::uint64_t b3direct_00142350(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3AICar>()->PrepareSound())); }
 void b3gen_00143A80(b3host::gp<void> self) { self.cast<CB3AICar>()->StopCrashing(); }
+void b3direct_00143A80(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AICar>()->StopCrashing(); }
 void b3gen_00143AD0(b3host::gp<void> self) { self.cast<CB3AICar>()->Release(); }
+void b3direct_00143AD0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AICar>()->Release(); }
 float b3gen_00141BC0(b3host::gp<void> self, float a0) { return static_cast<float>(self.cast<CB3AICar>()->IncreaseAggression(ps2f(a0))); }
+float b3direct_00141BC0(const void* self_d, float a0) { b3host::hp self{self_d}; return static_cast<float>(self.cast<CB3AICar>()->IncreaseAggression(ps2f(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3AIDriver::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x001459E0u, b3host::ptr_arg(this)); }   // Release__11CB3AIDriverFv
-inline auto UnkStruct_00142350_2::vfunc_8(b3host::ps2_ulong p0, int p1) -> decltype(vfunc_8(p0, p1)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1))>(this, offsetof(UnkStruct_00142350_2, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x8
-inline auto CB3SoundRaceCarManager::RequestRaceCar(EB3RaceCarType p0) -> decltype(RequestRaceCar(p0)) { return b3host::call_guest<decltype(RequestRaceCar(p0))>(0x002EEFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RequestRaceCar__22CB3SoundRaceCarManagerF14EB3RaceCarType
+inline auto CB3AIDriver::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x001459E0u>::call(this); }   // Release__11CB3AIDriverFv
+inline auto UnkStruct_00142350_2::vfunc_8(b3host::ps2_ulong p0, int p1) -> decltype(vfunc_8(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(UnkStruct_00142350_2, b3_vptr), 0x8u, p0, p1); }   // T13 virtual, slot 0x8
+inline auto CB3SoundRaceCarManager::RequestRaceCar(EB3RaceCarType p0) -> decltype(RequestRaceCar(p0)) { return b3host::guest_fn<decltype(RequestRaceCar(p0))(decltype(this), decltype(p0)), 0x002EEFE0u>::call(this, p0); }   // RequestRaceCar__22CB3SoundRaceCarManagerF14EB3RaceCarType

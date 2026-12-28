@@ -68,9 +68,10 @@ using namespace b3gen_FTell__13CGTFileSystemFPv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00212580(b3host::gp<void> a0) { return CGTFileSystem::FTell(a0.cast<void>()); }
 static const bool b3reg_0_00212580 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(CGTFileSystem::FTell(std::declval<void *>()))>(&CGTFileSystem::FTell)), 0x00212580u);   // native2: callback address
+std::uint64_t b3direct_00212580(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(CGTFileSystem::FTell(a0.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_FTell__13CGTFileSystemFPv[] = {
-    B3_NATIVE_ROW("FTell__13CGTFileSystemFPv", 0x00212580u, 8u, b3gen_00212580, matched),
+    B3_NATIVE_ROW_D("FTell__13CGTFileSystemFPv", 0x00212580u, 8u, b3gen_00212580, matched, b3direct_00212580, "G:I"),
 };

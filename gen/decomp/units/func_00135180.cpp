@@ -131,10 +131,11 @@ using namespace b3gen_func_00135180;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00135180(b3host::gp<void> a0) { func_00135180(a0.cast<UnkStruct_00135180>()); }
 static const bool b3reg_0_00135180 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00135180 *) -> decltype(func_00135180(std::declval<UnkStruct_00135180 *>()))>(&func_00135180)), 0x00135180u);   // native2: callback address
+void b3direct_00135180(const void* a0_d) { b3host::hp a0{a0_d}; func_00135180(a0.cast<UnkStruct_00135180>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00135180::CB3HUDManager::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x001A0930u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__13CB3HUDManagerFf
-inline auto b3gen_func_00135180::UnkStruct_00135180_2::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_func_00135180::UnkStruct_00135180_2, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto b3gen_func_00135180::UnkStruct_00135180_2::vfunc_28() -> decltype(vfunc_28()) { return b3host::vcall_this<decltype(vfunc_28())>(this, offsetof(b3gen_func_00135180::UnkStruct_00135180_2, b3_vptr), 0x28u); }   // T13 virtual, slot 0x28
+inline auto b3gen_func_00135180::CB3HUDManager::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x001A0930u>::call(this, p0); }   // Update__13CB3HUDManagerFf
+inline auto b3gen_func_00135180::UnkStruct_00135180_2::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00135180::UnkStruct_00135180_2, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_func_00135180::UnkStruct_00135180_2::vfunc_28() -> decltype(vfunc_28()) { return b3host::vcall_direct<decltype(vfunc_28()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00135180::UnkStruct_00135180_2, b3_vptr), 0x28u); }   // T13 virtual, slot 0x28

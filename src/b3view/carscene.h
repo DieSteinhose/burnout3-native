@@ -63,6 +63,15 @@ struct CarModel {
 int car_lod_block(const std::vector<std::uint8_t>& file, int lod);
 bool load_car_model(b3gfx::Device& dev, const std::vector<std::uint8_t>& file, int palette, int lod, CarModel& out,
                     std::string* why);
+// thumbasync: load_car_model in two halves -- the decode (no device: any thread) and the upload with the rest of the model
+struct DecodedCar {
+    b3asset::Model model;
+    int lod = -1;
+    bool ok = false;
+    std::string why;
+};
+DecodedCar decode_car_model(const std::vector<std::uint8_t>& file, int palette, int lod);
+bool finish_car_model(b3gfx::Device& dev, const std::vector<std::uint8_t>& file, DecodedCar&& d, CarModel& out, std::string* why);
 
 // What RenderVehicle reads for one vehicle (world space).
 struct CarPose {

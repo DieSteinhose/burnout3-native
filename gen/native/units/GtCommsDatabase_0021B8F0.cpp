@@ -95,9 +95,10 @@ using namespace b3gen_GtCommsDatabase_0021B8F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021B8F0(b3host::gp<void> a0, b3host::gp<void> a1) { RemoveEntryCore__Q27GtComms16CGtCommsDatabaseFPQ27GtComms21CGtCommsDatabaseEntry(a0.cast<UnkStruct_vdb_db>(), a1.cast<UnkStruct_vdb_entry>()); }
 static const bool b3reg_0_0021B8F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_vdb_db *, UnkStruct_vdb_entry *) -> decltype(RemoveEntryCore__Q27GtComms16CGtCommsDatabaseFPQ27GtComms21CGtCommsDatabaseEntry(std::declval<UnkStruct_vdb_db *>(), std::declval<UnkStruct_vdb_entry *>()))>(&RemoveEntryCore__Q27GtComms16CGtCommsDatabaseFPQ27GtComms21CGtCommsDatabaseEntry)), 0x0021B8F0u);   // native2: callback address
+void b3direct_0021B8F0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; RemoveEntryCore__Q27GtComms16CGtCommsDatabaseFPQ27GtComms21CGtCommsDatabaseEntry(a0.cast<UnkStruct_vdb_db>(), a1.cast<UnkStruct_vdb_entry>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtCommsDatabase_0021B8F0[] = {
-    B3_NATIVE_ROW("RemoveEntryCore__Q27GtComms16CGtCommsDatabaseFPQ27GtComms21CGtCommsDatabaseEntry", 0x0021B8F0u, 20u, b3gen_0021B8F0, matched),
+    B3_NATIVE_ROW_D("RemoveEntryCore__Q27GtComms16CGtCommsDatabaseFPQ27GtComms21CGtCommsDatabaseEntry", 0x0021B8F0u, 20u, b3gen_0021B8F0, matched, b3direct_0021B8F0, "PP:V"),
 };

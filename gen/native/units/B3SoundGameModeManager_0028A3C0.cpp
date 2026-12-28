@@ -104,18 +104,19 @@ using namespace b3gen_B3SoundGameModeManager_0028A3C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028A3C0(b3host::gp<void> self, b3host::gp<void> b3_arg_a0) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ self.cast<b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundGameModeManager>()->Construct(a0.cast<RwaSPU2Output>()); }
+void b3direct_0028A3C0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundGameModeManager>()->Construct(a0.cast<RwaSPU2Output>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3HUDSoundManager::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00287240u, b3host::ptr_arg(this)); }   // Construct__18CB3HUDSoundManagerFv
-inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundESMManager::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x002FAF50u, b3host::ptr_arg(this)); }   // Construct__18CB3SoundESMManagerFv
-inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundCrashManager::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00282930u, b3host::ptr_arg(this)); }   // Construct__20CB3SoundCrashManagerFv
-inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundRaceCarManager::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x002ED690u, b3host::ptr_arg(this)); }   // Construct__22CB3SoundRaceCarManagerFv
-inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundTrafficManager::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00277360u, b3host::ptr_arg(this)); }   // Construct__22CB3SoundTrafficManagerFv
+inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3HUDSoundManager::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00287240u>::call(this); }   // Construct__18CB3HUDSoundManagerFv
+inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundESMManager::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x002FAF50u>::call(this); }   // Construct__18CB3SoundESMManagerFv
+inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundCrashManager::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00282930u>::call(this); }   // Construct__20CB3SoundCrashManagerFv
+inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundRaceCarManager::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x002ED690u>::call(this); }   // Construct__22CB3SoundRaceCarManagerFv
+inline auto b3gen_B3SoundGameModeManager_0028A3C0::CB3SoundTrafficManager::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00277360u>::call(this); }   // Construct__22CB3SoundTrafficManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundGameModeManager_0028A3C0[] = {
-    B3_NATIVE_ROW("Construct__23CB3SoundGameModeManagerFP13RwaSPU2Output", 0x0028A3C0u, 140u, b3gen_0028A3C0, matched),
+    B3_NATIVE_ROW_D("Construct__23CB3SoundGameModeManagerFP13RwaSPU2Output", 0x0028A3C0u, 140u, b3gen_0028A3C0, matched, b3direct_0028A3C0, "GP:V"),
 };

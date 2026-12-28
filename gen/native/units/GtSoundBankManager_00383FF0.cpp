@@ -65,16 +65,17 @@ using namespace b3gen_GtSoundBankManager_00383FF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00383FF0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_GtSoundBankManager_00383FF0::CGtSoundBankManager>()->UnloadBank(a0.cast<CGtSoundBank>()); }
+void b3direct_00383FF0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_GtSoundBankManager_00383FF0::CGtSoundBankManager>()->UnloadBank(a0.cast<CGtSoundBank>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundBankManager_00383FF0::CGtSoundBank::GetReferenceCount() -> decltype(GetReferenceCount()) { return b3host::call_guest<decltype(GetReferenceCount())>(0x00383ED0u, b3host::ptr_arg(this)); }   // GetReferenceCount__12CGtSoundBankFv
-inline auto b3gen_GtSoundBankManager_00383FF0::CGtSoundBank::SetReferenceCount(int p0) -> decltype(SetReferenceCount(p0)) { return b3host::call_guest<decltype(SetReferenceCount(p0))>(0x00383EE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetReferenceCount__12CGtSoundBankFi
-inline auto b3gen_GtSoundBankManager_00383FF0::CGtSoundBank::Unload() -> decltype(Unload()) { return b3host::call_guest<decltype(Unload())>(0x00383C10u, b3host::ptr_arg(this)); }   // Unload__12CGtSoundBankFv
+inline auto b3gen_GtSoundBankManager_00383FF0::CGtSoundBank::GetReferenceCount() -> decltype(GetReferenceCount()) { return b3host::guest_fn<decltype(GetReferenceCount())(decltype(this)), 0x00383ED0u>::call(this); }   // GetReferenceCount__12CGtSoundBankFv
+inline auto b3gen_GtSoundBankManager_00383FF0::CGtSoundBank::SetReferenceCount(int p0) -> decltype(SetReferenceCount(p0)) { return b3host::guest_fn<decltype(SetReferenceCount(p0))(decltype(this), decltype(p0)), 0x00383EE0u>::call(this, p0); }   // SetReferenceCount__12CGtSoundBankFi
+inline auto b3gen_GtSoundBankManager_00383FF0::CGtSoundBank::Unload() -> decltype(Unload()) { return b3host::guest_fn<decltype(Unload())(decltype(this)), 0x00383C10u>::call(this); }   // Unload__12CGtSoundBankFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundBankManager_00383FF0[] = {
-    B3_NATIVE_ROW("UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank", 0x00383FF0u, 200u, b3gen_00383FF0, matched),
+    B3_NATIVE_ROW_D("UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank", 0x00383FF0u, 200u, b3gen_00383FF0, matched, b3direct_00383FF0, "GG:V"),
 };

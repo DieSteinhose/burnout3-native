@@ -23,9 +23,10 @@ using namespace b3gen_libSharedLogin_a__21_00465300;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00465300(b3host::gp<void> a0) { return SLoginStatePreviousGet(a0.cast<int>()); }
 static const bool b3reg_0_00465300 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int *) -> decltype(SLoginStatePreviousGet(std::declval<int *>()))>(&SLoginStatePreviousGet)), 0x00465300u);   // native2: callback address
+std::uint64_t b3direct_00465300(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(SLoginStatePreviousGet(a0.cast<int>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_libSharedLogin_a__21_00465300[] = {
-    B3_NATIVE_ROW("SLoginStatePreviousGet", 0x00465300u, 20u, b3gen_00465300, matched),
+    B3_NATIVE_ROW_D("SLoginStatePreviousGet", 0x00465300u, 20u, b3gen_00465300, matched, b3direct_00465300, "P:I"),
 };

@@ -87,15 +87,7 @@ std::string describe_function(gaddr address);
 
 // The chain of native functions entered through dispatch (outermost first), on the thread running guest code.
 namespace native_chain {
-inline constexpr unsigned kMax = 256;
-inline thread_local gaddr t_chain[kMax];
-inline thread_local unsigned t_depth = 0;
-struct Scope {
-    explicit Scope(gaddr a) { if (t_depth < kMax) t_chain[t_depth] = a; ++t_depth; }
-    ~Scope() { --t_depth; }
-    Scope(const Scope&) = delete;
-    Scope& operator=(const Scope&) = delete;
-};
+// (kMax, t_chain, t_depth, Scope: b3host/call.h, perfA -- the direct calls push it too)
 std::vector<gaddr> snapshot();
 std::string format(const std::vector<gaddr>& chain);
 }  // namespace native_chain

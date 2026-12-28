@@ -54,9 +54,10 @@ using namespace b3gen_B3Im3DPS2_00365370;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00365370(bool a0) { B3Im3d::SetLineAntialiasing(a0); }
 static const bool b3reg_0_00365370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool) -> decltype(B3Im3d::SetLineAntialiasing(std::declval<bool>()))>(&B3Im3d::SetLineAntialiasing)), 0x00365370u);   // native2: callback address
+void b3direct_00365370(std::uint64_t a0_d) { const bool a0 = b3host::detail::from_image<bool>(a0_d); B3Im3d::SetLineAntialiasing(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Im3DPS2_00365370[] = {
-    B3_NATIVE_ROW("SetLineAntialiasing__6B3Im3dFb", 0x00365370u, 216u, b3gen_00365370, matched),
+    B3_NATIVE_ROW_D("SetLineAntialiasing__6B3Im3dFb", 0x00365370u, 216u, b3gen_00365370, matched, b3direct_00365370, "I:V"),
 };

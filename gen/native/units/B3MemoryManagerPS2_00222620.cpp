@@ -55,9 +55,10 @@ using namespace b3gen_B3MemoryManagerPS2_00222620;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00222620() { Destruct__19CB3MemoryManagerPS2Fv(); }
 static const bool b3reg_0_00222620 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Destruct__19CB3MemoryManagerPS2Fv())>(&Destruct__19CB3MemoryManagerPS2Fv)), 0x00222620u);   // native2: callback address
+void b3direct_00222620() { Destruct__19CB3MemoryManagerPS2Fv(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MemoryManagerPS2_00222620[] = {
-    B3_NATIVE_ROW("Destruct__19CB3MemoryManagerPS2Fv", 0x00222620u, 48u, b3gen_00222620, matched),
+    B3_NATIVE_ROW_D("Destruct__19CB3MemoryManagerPS2Fv", 0x00222620u, 48u, b3gen_00222620, matched, b3direct_00222620, ":V"),
 };

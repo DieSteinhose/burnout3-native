@@ -55,3 +55,4 @@ using namespace b3gen_GtUnicode_002139A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002139A0(b3host::gp<void> a0, int a1, b3host::gp<void> a2) { return b3host::gp<void>(CopyN__10CGtUnicodeFPUsiPCUs(a0.cast<UnkUChar>(), a1, a2.cast<const UnkUChar>())); }
 static const bool b3reg_0_002139A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkUChar *, int, const UnkUChar *) -> decltype(CopyN__10CGtUnicodeFPUsiPCUs(std::declval<UnkUChar *>(), std::declval<int>(), std::declval<const UnkUChar *>()))>(&CopyN__10CGtUnicodeFPUsiPCUs)), 0x002139A0u);   // native2: callback address
+const void* b3direct_002139A0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(CopyN__10CGtUnicodeFPUsiPCUs(a0.cast<UnkUChar>(), a1, a2.cast<const UnkUChar>())); }

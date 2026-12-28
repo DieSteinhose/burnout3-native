@@ -76,3 +76,4 @@ void CB3GameData::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014FF70(b3host::gp<void> self) { self.cast<CB3GameData>()->Construct(); }
+void b3direct_0014FF70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3GameData>()->Construct(); }

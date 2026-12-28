@@ -18,9 +18,10 @@ void CB3OnlineConnectingPage::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00346DE0(b3host::gp<void> self) { self.cast<CB3OnlineConnectingPage>()->Release(); }
+void b3direct_00346DE0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3OnlineConnectingPage>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineConnectingPage[] = {
-    B3_NATIVE_ROW("Release__23CB3OnlineConnectingPageFv", 0x00346DE0u, 8u, b3gen_00346DE0, matched),
+    B3_NATIVE_ROW_D("Release__23CB3OnlineConnectingPageFv", 0x00346DE0u, 8u, b3gen_00346DE0, matched, b3direct_00346DE0, "P:V"),
 };

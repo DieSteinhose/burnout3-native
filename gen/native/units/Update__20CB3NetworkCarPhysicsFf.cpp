@@ -340,16 +340,17 @@ using namespace b3gen_Update__20CB3NetworkCarPhysicsFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00268970(b3host::gp<void> self, float a0) { self.cast<b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics>()->Update(ps2f(a0)); }
+void b3direct_00268970(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics::WeWantToDoPhysics() -> decltype(WeWantToDoPhysics()) { return b3host::call_guest<decltype(WeWantToDoPhysics())>(0x00269B70u, b3host::ptr_arg(this)); }   // WeWantToDoPhysics__20CB3NetworkCarPhysicsFv
-inline auto b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics::WeWantToDoPhysics() -> decltype(WeWantToDoPhysics()) { return b3host::guest_fn<decltype(WeWantToDoPhysics())(decltype(this)), 0x00269B70u>::call(this); }   // WeWantToDoPhysics__20CB3NetworkCarPhysicsFv
+inline auto b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Update__20CB3NetworkCarPhysicsFf::CB3NetworkCarPhysics, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__20CB3NetworkCarPhysicsFf[] = {
-    B3_NATIVE_ROW("Update__20CB3NetworkCarPhysicsFf", 0x00268970u, 4604u, b3gen_00268970, nonmatching),
+    B3_NATIVE_ROW_D("Update__20CB3NetworkCarPhysicsFf", 0x00268970u, 4604u, b3gen_00268970, nonmatching, b3direct_00268970, "GF:V"),
 };

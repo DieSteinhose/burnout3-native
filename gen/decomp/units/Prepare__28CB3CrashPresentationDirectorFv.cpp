@@ -13,3 +13,4 @@ using namespace b3gen_Prepare__28CB3CrashPresentationDirectorFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0014E7C0(b3host::gp<void> self) { return self.cast<b3gen_Prepare__28CB3CrashPresentationDirectorFv::CB3CrashPresentationDirector>()->Prepare(); }
+std::uint64_t b3direct_0014E7C0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__28CB3CrashPresentationDirectorFv::CB3CrashPresentationDirector>()->Prepare())); }

@@ -74,9 +74,10 @@ using namespace b3gen_B3CoronaRendererPS2_00306D90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00306D90(b3host::gp<void> self) { self.cast<b3gen_B3CoronaRendererPS2_00306D90::CB3CoronaRenderer>()->RestoreRenderstates(); }
+void b3direct_00306D90(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CoronaRendererPS2_00306D90::CB3CoronaRenderer>()->RestoreRenderstates(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CoronaRendererPS2_00306D90[] = {
-    B3_NATIVE_ROW("RestoreRenderstates__17CB3CoronaRendererFv", 0x00306D90u, 100u, b3gen_00306D90, matched),
+    B3_NATIVE_ROW_D("RestoreRenderstates__17CB3CoronaRendererFv", 0x00306D90u, 100u, b3gen_00306D90, matched, b3direct_00306D90, "P:V"),
 };

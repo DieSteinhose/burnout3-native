@@ -220,14 +220,15 @@ using namespace b3gen_Create__17CB3TrafficVehicleF25ETrafficVehicleCategoriesUc;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001864F0(b3host::gp<void> self, int a0, unsigned char a1) { return self.cast<b3gen_Create__17CB3TrafficVehicleF25ETrafficVehicleCategoriesUc::CB3TrafficVehicle>()->Create(static_cast<ETrafficVehicleCategories>(a0), a1); }
+std::uint64_t b3direct_001864F0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned char a1 = b3host::detail::from_image<unsigned char>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Create__17CB3TrafficVehicleF25ETrafficVehicleCategoriesUc::CB3TrafficVehicle>()->Create(static_cast<ETrafficVehicleCategories>(a0), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Create__17CB3TrafficVehicleF25ETrafficVehicleCategoriesUc::CB3TrafficAxle::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0015FA60u, b3host::ptr_arg(this)); }   // Prepare__14CB3TrafficAxleFv
+inline auto b3gen_Create__17CB3TrafficVehicleF25ETrafficVehicleCategoriesUc::CB3TrafficAxle::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0015FA60u>::call(this); }   // Prepare__14CB3TrafficAxleFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Create__17CB3TrafficVehicleF25ETrafficVehicleCategoriesUc[] = {
-    B3_NATIVE_ROW("Create__17CB3TrafficVehicleF25ETrafficVehicleCategoriesUc", 0x001864F0u, 796u, b3gen_001864F0, nonmatching),
+    B3_NATIVE_ROW_D("Create__17CB3TrafficVehicleF25ETrafficVehicleCategoriesUc", 0x001864F0u, 796u, b3gen_001864F0, nonmatching, b3direct_001864F0, "GII:I"),
 };

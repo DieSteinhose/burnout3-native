@@ -523,7 +523,7 @@ TEST(every_string_translated) {
         "Every release's notes are also on the port's GitHub page, under Releases.",
         // settingsui: the launcher's tidy-up (the prompt bar, the Play page, the LAUNCHER and TEST tabs, the lines made of pieces)
         "Go back", "Bug report...", "Make a bug report?", "Make report", "With my save", "Click a row twice to open it", "LAUNCHER",
-        "TEST", "Left stick", "built {}", "Burnout 3 native port, a test build", "{} preset", "fullscreen", "window", "no MSAA",
+        "TEST", "Left stick", "built {}", "Burnout 3 native port", "{} preset", "fullscreen", "window", "no MSAA",
         "{} fps limit", "no HD pack", "HD pack", "HD pack off", "saved {}",
         "(an older profile-{} folder: read, and saved as a .sav at the first save)", "(new: the game makes it at its first save)",
         "An older profile-{} folder (read; saved as a .sav at the first save)", "Released {}", "Last checked {}", "Version {}",

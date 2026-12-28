@@ -1,0 +1,6 @@
+# lightsbake: the order the lights editor shares a region's texture lines in (the place files' save times in the
+# lights editor's folder, 2026-12-09, to the sub-second: an earlier place's line first, a later one's over it).
+# One region per line: <region>: <place> ... (the places without a file here, or new ones, come after, by name).
+US: C5 C1 C2 C3 M1 P1 P2
+EU: P1 C4 C3 M1 C1 C2 M2 P2
+AS: C2 C3 M1 C1

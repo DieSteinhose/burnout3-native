@@ -40,7 +40,7 @@ void CB3HUDSpriteUVs::Construct(const GtMathPs2::CGtV2d& p0, const GtMathPs2::CG
     L.uv0 = u;
     GtMathPs2::CGtV2d e = L.uv0 + b3host::ee_div(p1, p2);
     { GtMathPs2::CGtV2d *q = &L.uv1;
-    q->Set(e.X(), e.Y());
+    b3host::Seq{+(q), e.Y(), e.X()}([&](auto&& b3o0_o, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o->Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     if ((p3 & 1) != 0) {
         q->SetX(L.uv0.X());
         L.uv0.SetX(e.X());
@@ -60,9 +60,10 @@ using namespace b3gen_Construct__15CB3HUDSpriteUVsFRCQ29GtMathPs26CGtV2dRCQ29GtM
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019FE40(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3) { self.cast<b3gen_Construct__15CB3HUDSpriteUVsFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMa::CB3HUDSpriteUVs>()->Construct(*a0.cast<const GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>(), *a2.cast<const GtMathPs2::CGtV2d>(), a3); }
+void b3direct_0019FE40(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); self.cast<b3gen_Construct__15CB3HUDSpriteUVsFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMa::CB3HUDSpriteUVs>()->Construct(*a0.cast<const GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>(), *a2.cast<const GtMathPs2::CGtV2d>(), a3); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Construct__15CB3HUDSpriteUVsFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMa[] = {
-    B3_NATIVE_ROW("Construct__15CB3HUDSpriteUVsFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi", 0x0019FE40u, 236u, b3gen_0019FE40, nonmatching),
+    B3_NATIVE_ROW_D("Construct__15CB3HUDSpriteUVsFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi", 0x0019FE40u, 236u, b3gen_0019FE40, nonmatching, b3direct_0019FE40, "GPPPI:V"),
 };

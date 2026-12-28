@@ -28,9 +28,10 @@ int CB3NetworkPlayerStartCountdownMessage::Retrieve(int* p0, ps2f* p1, int* p2)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001A8550(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return self.cast<CB3NetworkPlayerStartCountdownMessage>()->Retrieve(a0.cast<int>(), a1.cast<ps2f>(), a2.cast<int>()); }
+std::uint64_t b3direct_001A8550(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3NetworkPlayerStartCountdownMessage>()->Retrieve(a0.cast<int>(), a1.cast<ps2f>(), a2.cast<int>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkPlayerStartCountdownMessage[] = {
-    B3_NATIVE_ROW("Retrieve__37CB3NetworkPlayerStartCountdownMessageFPiPfPi", 0x001A8550u, 108u, b3gen_001A8550, matched),
+    B3_NATIVE_ROW_D("Retrieve__37CB3NetworkPlayerStartCountdownMessageFPiPfPi", 0x001A8550u, 108u, b3gen_001A8550, matched, b3direct_001A8550, "PPPP:I"),
 };

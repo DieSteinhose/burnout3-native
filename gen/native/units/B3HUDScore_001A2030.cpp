@@ -55,9 +55,10 @@ using namespace b3gen_B3HUDScore_001A2030;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A2030(b3host::gp<void> self, int a0, int a1) { self.cast<b3gen_B3HUDScore_001A2030::CB3HUDScore>()->ShowScore(static_cast<CB3HUDScore::EScoreEvent>(a0), a1); }
+void b3direct_001A2030(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_B3HUDScore_001A2030::CB3HUDScore>()->ShowScore(static_cast<CB3HUDScore::EScoreEvent>(a0), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDScore_001A2030[] = {
-    B3_NATIVE_ROW("ShowScore__11CB3HUDScoreFQ211CB3HUDScore11EScoreEventi", 0x001A2030u, 208u, b3gen_001A2030, matched),
+    B3_NATIVE_ROW_D("ShowScore__11CB3HUDScoreFQ211CB3HUDScore11EScoreEventi", 0x001A2030u, 208u, b3gen_001A2030, matched, b3direct_001A2030, "GII:V"),
 };

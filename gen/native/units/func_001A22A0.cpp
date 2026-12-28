@@ -102,7 +102,7 @@ extern "C" void func_001A22A0(UnkStruct_001A22A0 *self, UnkStruct_001A22A0_msg *
         SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv(msg->field_4);
         switch (type) {
         case 1: {
-            b3host::GuestLocal<CGtV4d> b3_esc_c(b3host::copy_init, Interpolate(D_0066A4C0.field_60, D_0066A4C0.field_30, 0.25f)); CGtV4d &c = *b3_esc_c; /* decomp2host T31: escapes into guest memory */
+            b3host::GuestLocal<CGtV4d> b3_esc_c(b3host::copy_init, b3host::Seq{D_0066A4C0.field_30, D_0066A4C0.field_60}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Interpolate(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), 0.25f); })); CGtV4d &c = *b3_esc_c; /* decomp2host T31: escapes into guest memory */
             b3host::GuestLocal<CGtV4d> b3_esc_e; CGtV4d &e = *b3_esc_e; /* decomp2host T31: escapes into guest memory */
             e = D_0066A4C0.field_30;
             func_003824D0(msg->field_0, CGtV2d(0.0f, 0.0f), CGtV2d(0.5f, 0.0f), 28.0f, c,
@@ -113,8 +113,7 @@ extern "C" void func_001A22A0(UnkStruct_001A22A0 *self, UnkStruct_001A22A0_msg *
             {
                 UnkStruct_001A22A0_obj *o = msg->field_0;
                 func_003D0960(D_0066C4A0.field_0, 0x50, msg->field_8, 0);
-                func_003D0710(o, CGtV2d(0.0f, 0.0f), CGtV2d(0.5f, 0.0f), D_0066A4C0.field_10, 4, 2, 0, D_00665ED0.pFont, 32.0f, 580.0f,
-                              D_0066C4A0.field_0, false);
+                b3host::Seq{D_0066C4A0.field_0, D_00665ED0.pFont, D_0066A4C0.field_10, CGtV2d(0.5f, 0.0f), CGtV2d(0.0f, 0.0f), o}([&](auto&& b3o1_10, auto&& b3o1_7, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), 4, 2, 0, static_cast<decltype(b3o1_7)&&>(b3o1_7), 32.0f, 580.0f, static_cast<decltype(b3o1_10)&&>(b3o1_10), false); });
             }
             break;
         case 10:
@@ -123,8 +122,7 @@ extern "C" void func_001A22A0(UnkStruct_001A22A0 *self, UnkStruct_001A22A0_msg *
             {
                 UnkStruct_001A22A0_obj *o = msg->field_0;
                 func_003D0960(D_0066C4A0.field_0, 0x50, msg->field_8, 0);
-                func_003D0710(o, CGtV2d(0.0f, 0.0f), CGtV2d(0.5f, 0.0f), D_0066A4C0.field_10, 1, 2, 0, D_00665ED0.pFont, 32.0f, 580.0f,
-                              D_0066C4A0.field_0, false);
+                b3host::Seq{D_0066C4A0.field_0, D_00665ED0.pFont, D_0066A4C0.field_10, CGtV2d(0.5f, 0.0f), CGtV2d(0.0f, 0.0f), o}([&](auto&& b3o2_10, auto&& b3o2_7, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), 1, 2, 0, static_cast<decltype(b3o2_7)&&>(b3o2_7), 32.0f, 580.0f, static_cast<decltype(b3o2_10)&&>(b3o2_10), false); });
             }
             break;
         case 0x18:
@@ -135,11 +133,10 @@ extern "C" void func_001A22A0(UnkStruct_001A22A0 *self, UnkStruct_001A22A0_msg *
                     D_004E2700 = 1;
                 }
                 UnkStruct_001A22A0_obj *o = msg->field_0;
-                func_002F9690(o, CGtV2d(0.0f, 0.0f), 560.0f, CGtV2d(0.5f, 0.0f), D_0066A4C0.field_30, text, &D_0049A100, 3, 2);
+                b3host::Seq{&D_0049A100, text, D_0066A4C0.field_30, CGtV2d(0.5f, 0.0f), CGtV2d(0.0f, 0.0f), o}([&](auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_002F9690(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), 560.0f, static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), 3, 2); });
             } else {
                 UnkStruct_001A22A0_obj *o = msg->field_0;
-                func_003824D0(o, CGtV2d(0.0f, 0.0f), CGtV2d(0.5f, 0.0f), 30.0f, D_0066A4C0.field_30, D_0066A4C0.field_30,
-                              msg->field_8, 9, 1.25f, 580.0f);
+                b3host::Seq{msg->field_8, D_0066A4C0.field_30, D_0066A4C0.field_30, CGtV2d(0.5f, 0.0f), CGtV2d(0.0f, 0.0f), o}([&](auto&& b3o4_6, auto&& b3o4_5, auto&& b3o4_4, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), 30.0f, static_cast<decltype(b3o4_4)&&>(b3o4_4), static_cast<decltype(b3o4_5)&&>(b3o4_5), static_cast<decltype(b3o4_6)&&>(b3o4_6), 9, 1.25f, 580.0f); });
             }
             break;
         }
@@ -151,7 +148,7 @@ extern "C" void func_001A22A0(UnkStruct_001A22A0 *self, UnkStruct_001A22A0_msg *
     } else {
         msg->field_8C = msg->field_8C - dt;
         if (msg->field_8C < 0.0f) {
-            DestructObject__10CGt2dSceneFiP11CGt2dObject(b3host::pcast_elem<char>(self->field_4, self->field_1C) + 0x14, msg->field_98, msg->field_0);
+            b3host::Seq{msg->field_0, msg->field_98, b3host::pcast_elem<char>(self->field_4, self->field_1C) + 0x14}([&](auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return DestructObject__10CGt2dSceneFiP11CGt2dObject(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2)); });
             msg->field_0 = 0;
             return;
         }
@@ -165,9 +162,10 @@ using namespace b3gen_func_001A22A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A22A0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, b3host::gp<void> a3, bool a4, float a5) { func_001A22A0(a0.cast<UnkStruct_001A22A0>(), a1.cast<UnkStruct_001A22A0_msg>(), a2, a3.cast<const unsigned short>(), a4, ps2f(a5)); }
 static const bool b3reg_0_001A22A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A22A0 *, UnkStruct_001A22A0_msg *, int, const unsigned short *, bool, ps2f) -> decltype(func_001A22A0(std::declval<UnkStruct_001A22A0 *>(), std::declval<UnkStruct_001A22A0_msg *>(), std::declval<int>(), std::declval<const unsigned short *>(), std::declval<bool>(), std::declval<ps2f>()))>(&func_001A22A0)), 0x001A22A0u);   // native2: callback address
+void b3direct_001A22A0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, const void* a3_d, std::uint64_t a4_d, float a5) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; const bool a4 = b3host::detail::from_image<bool>(a4_d); func_001A22A0(a0.cast<UnkStruct_001A22A0>(), a1.cast<UnkStruct_001A22A0_msg>(), a2, a3.cast<const unsigned short>(), a4, ps2f(a5)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001A22A0[] = {
-    B3_NATIVE_ROW("func_001A22A0", 0x001A22A0u, 1108u, b3gen_001A22A0, matched),
+    B3_NATIVE_ROW_D("func_001A22A0", 0x001A22A0u, 1108u, b3gen_001A22A0, matched, b3direct_001A22A0, "PPIPIF:V"),
 };

@@ -211,8 +211,9 @@ using namespace b3gen_B3ParticleRendererPS2_00255240;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00255240(b3host::gp<void> self, int a0) { self.cast<b3gen_B3ParticleRendererPS2_00255240::CB3ParticleArray>()->Construct(static_cast<EParticleArrayID>(a0)); }
+void b3direct_00255240(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3ParticleRendererPS2_00255240::CB3ParticleArray>()->Construct(static_cast<EParticleArrayID>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ParticleRendererPS2_00255240::CB3ParticleArray::CB3ParticleBank::Construct(unsigned int p0) -> decltype(Construct(p0)) { return b3host::call_guest<decltype(Construct(p0))>(0x002558A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Construct__Q216CB3ParticleArray15CB3ParticleBankFUi
+inline auto b3gen_B3ParticleRendererPS2_00255240::CB3ParticleArray::CB3ParticleBank::Construct(unsigned int p0) -> decltype(Construct(p0)) { return b3host::guest_fn<decltype(Construct(p0))(decltype(this), decltype(p0)), 0x002558A0u>::call(this, p0); }   // Construct__Q216CB3ParticleArray15CB3ParticleBankFUi

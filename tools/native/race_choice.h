@@ -29,10 +29,12 @@
 #ifndef B3NATIVE_RACE_CHOICE_H
 #define B3NATIVE_RACE_CHOICE_H
 
+#include <array>
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -42,17 +44,21 @@ constexpr int kRaceMaxLaps = 8;
 constexpr int kRoadRageRivals = 3;      // the game's
 constexpr int kRoadRageMaxRivals = 5;   // the 6-car frame
 constexpr int kTimedEliminationSeconds = 24;   // elim1: TIMED ELIMINATION On
-constexpr int kRaceTrafficValues = 6;   // options3: Off, Light, Normal, Heavy, Busy, Extreme (stored values)
+// options3: Off, Light, Normal, Heavy, Busy, Extreme (stored values); bumper (2026-12-20, a community request:
+// full-track traffic): 6 Bumper to bumper, the valves x30 -- the traffic system's pool (254 vehicles) full near the player
+constexpr int kRaceTrafficValues = 7;
 constexpr int kRaceTimeLimits = 5;      // options3: Off, 1:00, 2:00, 3:00, 5:00
 inline int race_time_limit_seconds(int i) { static const int kS[kRaceTimeLimits] = {0, 60, 120, 180, 300}; return i >= 0 && i < kRaceTimeLimits ? kS[i] : 0; }
-constexpr int kRaceRivalCars = 9;       // options3: RIVALS' CARS: your class (the game's), Compact, Muscle, Coupe, Sports, Super, Heavyweights, Same as yours;
-                                         // mixedrivals: Mixed (each rival a different class, race_options.h pick_rival_cars)
+constexpr int kRaceRivalCars = 10;      // options3: RIVALS' CARS: your class (the game's), Compact, Muscle, Coupe, Sports, Super, Heavyweights, Same as yours;
+                                         // mixedrivals: Mixed (each rival a different class, race_options.h pick_rival_cars);
+                                         // chooserivals: Chosen (each rival the car PC SETTINGS > CAR > RIVALS names, else the game's pick)
 // RIVALS' CARS -> the car class the game's picker takes (EB3MenuCarClasses; -1: the player's, the game's own; -2: the
 // player's car for every rival)
 // (-1 the game's pick, -2 the player's car, -3 Mixed: a class per rival)
 constexpr int kRivalClassMixed = -3, kRaceRivalCarsMixed = 8;
-inline int race_rival_class(int cars) { static const int kC[kRaceRivalCars] = {-1, 0, 1, 2, 3, 4, 6, -2, kRivalClassMixed}; return cars >= 0 && cars < kRaceRivalCars ? kC[cars] : -1; }
-// mixedfix (1.4.1, the owner's): Mixed's classes -- Compact .. Super always (a class with no unlocked car too: the game's
+constexpr int kRivalClassChosen = -4, kRaceRivalCarsChosen = 9;   // chooserivals (-4: the game's pick, then each chosen slot written over it)
+inline int race_rival_class(int cars) { static const int kC[kRaceRivalCars] = {-1, 0, 1, 2, 3, 4, 6, -2, kRivalClassMixed, kRivalClassChosen}; return cars >= 0 && cars < kRaceRivalCars ? kC[cars] : -1; }
+// mixedfix (1.4.1): Mixed's classes -- Compact .. Super always (a class with no unlocked car too: the game's
 // picker then takes its locked cars, func_0030B6E0's second pass, as World Tour races cars you do not own yet), and
 // Heavyweights once one is unlocked (EB3MenuCarClasses; never class 5's two special cars)
 inline std::vector<int> mixed_rival_pool(bool heavyweight_unlocked) {
@@ -60,6 +66,16 @@ inline std::vector<int> mixed_rival_pool(bool heavyweight_unlocked) {
     if (heavyweight_unlocked) p.push_back(6);
     return p;
 }
+// mixedtraffic: TRAFFIC IN MIXED's pool -- the race classes and the TRAFFIC (7) and TRAFFIC SPECIAL (8) series
+constexpr int kMixedTrafficClass = 7, kMixedTrafficSpecialClass = 8;
+inline bool mixed_traffic_class(int c) { return c == kMixedTrafficClass || c == kMixedTrafficSpecialClass; }
+inline std::vector<int> mixed_rival_pool_traffic(std::vector<int> pool) {
+    pool.push_back(kMixedTrafficClass);
+    pool.push_back(kMixedTrafficSpecialClass);
+    return pool;
+}
+// mixedtraffic: a race whose Mixed drew a traffic vehicle keeps its records apart ("-mixed-traffic")
+constexpr std::uint64_t kMixedTrafficRecordBit = 1ull << 47;
 // mixedfix: `slots` rivals' classes drawn from `pool` without replacement (each rival a different class while classes
 // remain; past that the pool again), `random` the game's next random number
 template <class Random>
@@ -80,13 +96,14 @@ constexpr std::uint64_t kRaceWordTraffic = 0x3ull | 1ull << 16, kRaceWordLaps = 
                         kRaceWordTimed = 1ull << 9, kRaceWordManual = 1ull << 10, kRaceWordFlag = 1ull << 15,
                         kRaceWordStart = 1ull << 17, kRaceWordStyle = 1ull << 18, kRaceWordPoints = 1ull << 19,
                         kRaceWordLimit = 0x7ull << 20, kRaceWordSeed = 1ull << 23, kRaceWordCars = 0x7ull << 35,
-                        kRaceWordCarsMixed = 1ull << 38;   // mixedrivals
+                        kRaceWordCarsMixed = 1ull << 38,   // mixedrivals
+                        kRaceWordCarsChosen = 1ull << 45;  // chooserivals
 constexpr std::uint64_t kRaceWordMask = kRaceWordTraffic | kRaceWordLaps | kRaceWordRivals | kRaceWordTimed | kRaceWordManual |
                                         kRaceWordFlag | kRaceWordStart | kRaceWordStyle | kRaceWordPoints | kRaceWordLimit |
-                                        kRaceWordSeed | kRaceWordCars | kRaceWordCarsMixed;
+                                        kRaceWordSeed | kRaceWordCars | kRaceWordCarsMixed | kRaceWordCarsChosen;
 
 struct RaceChoice {
-    std::uint8_t traffic = 2;   // 0 Off, 1 Light, 2 Normal (the game's), 3 Heavy (x2), 4 Busy (x1.5), 5 Extreme (x5)
+    std::uint8_t traffic = 2;   // 0 Off, 1 Light, 2 Normal (the game's), 3 Heavy (x2), 4 Busy (x1.5), 5 Extreme (x5), 6 Bumper to bumper (x30)
     std::uint8_t laps = 0;      // 0: the track's own; else 1..kRaceMaxLaps (RACE)
     std::uint8_t rivals = 0;    // ROAD RAGE: 0 the game's (3); else 1, 2, 4, 5
     std::uint8_t time = 0;      // race_time.h kRaceTimeDefault / Day / Night (held back with night mode)
@@ -101,7 +118,7 @@ struct RaceChoice {
     std::uint8_t check = 0;     // trafficcheck: TRAFFIC CHECK, 0 Off (the game's), 1 Revenge, 2 Extreme (its records bits are
                                 // traffic_check_rules.h's, from the race's latched mode)
     // all of these as the game's: the race is the game's own (TIME OF DAY -- night, rain -- is drawn only: its races
-    // count as the game's, the owner's, 2026-11-23)
+    // count as the game's, 2026-11-23)
     bool gameplay_default() const {
         return traffic == 2 && laps == 0 && rivals == 0 && timed == 0 && manual == 0 && start == 0 && style == 0 &&
                points == 0 && limit == 0 && seed == 0 && cars == 0 && check == 0;
@@ -165,24 +182,24 @@ struct RaceChoice {
                std::uint64_t(rivals & 7u) << 6 | std::uint64_t(timed & 1u) << 9 | std::uint64_t(manual & 1u) << 10 |
                std::uint64_t(start & 1u) << 17 | std::uint64_t(style & 1u) << 18 | std::uint64_t(points & 1u) << 19 |
                std::uint64_t(limit & 7u) << 20 | std::uint64_t(seed & 1u) << 23 |
-               // mixedrivals: Mixed its own bit 38 (35-37 hold 1..7 only)
-               (cars == kRaceRivalCarsMixed ? std::uint64_t(1) << 38 : std::uint64_t(cars & 7u) << 35);
+               // mixedrivals: Mixed its own bit 38 (35-37 hold 1..7 only); chooserivals: Chosen its own bit 45
+               (cars == kRaceRivalCarsMixed ? kRaceWordCarsMixed : cars == kRaceRivalCarsChosen ? kRaceWordCarsChosen : std::uint64_t(cars & 7u) << 35);
     }
 };
 // The folder a record word's records go to: src/b3replay/records.h options_folder (the same bits; tested together)
 inline const char* race_traffic_name(int t) {   // (the log's)
-    static const char* const kN[kRaceTrafficValues] = {"Off", "Light", "Normal", "Heavy", "Busy", "Extreme"};
+    static const char* const kN[kRaceTrafficValues] = {"Off", "Light", "Normal", "Heavy", "Busy", "Extreme", "Bumper to bumper"};
     return t >= 0 && t < kRaceTrafficValues ? kN[t] : "Normal";
 }
 // The scale of the track's spawn rates (vehicles a minute per valve lane and category; the busy values: the game's 60 s
 // spawn interval as 40 / 30 / 12 s). extreme5 (2026-11-25): Extreme x5, was x3 -- x3 drew ~70 cars, little more than
 // Heavy; x5 ~110-120 (up to the game's 254 live vehicles), with the frame budget's headroom so it runs at full speed
 inline float race_traffic_scale(int t) {
-    static const float kS[kRaceTrafficValues] = {0.0f, 0.5f, 1.0f, 2.0f, 1.5f, 5.0f};
+    static const float kS[kRaceTrafficValues] = {0.0f, 0.5f, 1.0f, 2.0f, 1.5f, 5.0f, 30.0f};
     return t >= 0 && t < kRaceTrafficValues ? kS[t] : 1.0f;
 }
 // TRAFFIC's row order (the page's: lightest to heaviest) as stored values
-constexpr std::uint8_t kRaceTrafficOrder[kRaceTrafficValues] = {0, 1, 2, 4, 3, 5};
+constexpr std::uint8_t kRaceTrafficOrder[kRaceTrafficValues] = {0, 1, 2, 4, 3, 5, 6};
 
 enum class RaceRow : std::uint8_t { kTraffic, kLaps, kRivals, kTime, kTimed, kGearbox,
                                     kStart, kStyle, kPoints, kLimit, kSeed, kCars,   // (options3's after gearbox's 5)
@@ -198,7 +215,7 @@ constexpr unsigned kRaceRowKinds = 15;
 struct RaceWords {
     const char* code;
     const char* label[kRaceRowKinds];   // by RaceRow (upper case, as the game's)
-    const char* traffic[kRaceTrafficValues];   // by stored value: Off, Light, Normal, Heavy, Busy, Extreme
+    const char* traffic[kRaceTrafficValues];   // by stored value: Off, Light, Normal, Heavy, Busy, Extreme, Bumper to bumper
     const char* day;
     const char* night;
     const char* dflt;         // the tag of the default value, with its leading space
@@ -220,33 +237,37 @@ struct RaceWords {
 inline const RaceWords& race_words(const std::string& code) {
     static const RaceWords kWords[] = {
         {"", {"TRAFFIC", "LAPS", "RIVALS", "TIME OF DAY", "TIMED ELIMINATION", "TRANSMISSION", "START", "RIVAL STYLE", "BURNOUT POINTS", "TIME LIMIT", "TRAFFIC PATTERN", "RIVALS' CARS", "TRAFFIC CHECK", "MORE", "WEATHER"},
-         {"Off", "Light", "Normal", "Heavy", "Busy", "Extreme"}, "Day", "Night", " (Default)", "Rolling", "Standing", "Race",
+         {"Off", "Light", "Normal", "Heavy", "Busy", "Extreme", "Bumper to bumper"}, "Day", "Night", " (Default)", "Rolling", "Standing", "Race",
          "Takedowns", "All", "Off", "Fixed", "Varied", {"Off", "On"}, {"Automatic", "Manual"},
-         {"Your class", "Compact", "Muscle", "Coupe", "Sports", "Super", "Heavyweights", "Same as yours", "Mixed"}, {"Off", "Revenge", "Extreme"}, "Clear", "Rain"},
-        {"FR", {"TRAFIC", "TOURS", "RIVAUX", "HEURE", "\xC3\x89LIMINATION CHRONO", "TRANSMISSION", "D\xC3\xA9" "PART", "STYLE RIVAUX", "POINTS BURNOUT", "LIMITE DE TEMPS", "SCH\xC3\x89MA TRAFIC", "VOITURES RIVALES", "BOUSCULADE", "SUITE", "M\xC3\x89T\xC3\x89O"},
-         {"Aucun", "L\xC3\xA9ger", "Normal", "Dense", "Charg\xC3\xA9", "Extr\xC3\xAAme"}, "Jour", "Nuit", " (d\xC3\xA9" "faut)", "Lanc\xC3\xA9", "Arr\xC3\xAAt\xC3\xA9", "Course",
+         {"Your class", "Compact", "Muscle", "Coupe", "Sports", "Super", "Heavyweights", "Same as yours", "Mixed", "Chosen"}, {"Off", "Revenge", "Extreme"}, "Clear", "Rain"},
+        {"FR", {"TRAFIC", "TOURS", "RIVAUX", "HEURE", "\xC3\x89LIMINATION CHRONO", "TRANSMISSION", "D\xC3\xA9" "PART", "STYLE RIVAUX", "POINTS BURNOUT", "LIMITE TEMPS", "SCH\xC3\x89MA TRAFIC", "VOITURES RIVALES", "BOUSCULADE", "SUITE", "M\xC3\x89T\xC3\x89O"},
+         {"Aucun", "L\xC3\xA9ger", "Normal", "Dense", "Charg\xC3\xA9", "Extr\xC3\xAAme", "Pare-chocs coll\xC3\xA9s"}, "Jour", "Nuit", " (d\xC3\xA9" "faut)", "Lanc\xC3\xA9", "Arr\xC3\xAAt\xC3\xA9", "Course",
          "Takedowns", "Tous", "Non", "Fixe", "Variable", {"Non", "Oui"}, {"Automatique", "Manuelle"},
-         {"Votre classe", "Compacte", "Muscle", "Coup\xC3\xA9", "Sport", "Super", "Poids lourds", "Comme la v\xC3\xB4" "tre", "Mixte"}, {"Non", "Revenge", "Extr\xC3\xAAme"}, "D\xC3\xA9gag\xC3\xA9", "Pluie"},
+         {"Votre classe", "Compact", "Muscle", "Coup\xC3\xA9", "Sport", "Super", "Poids-lourds", "Comme la v\xC3\xB4" "tre", "Mixte", "Choisies"}, {"Non", "Revenge", "Extr\xC3\xAAme"}, "D\xC3\xA9gag\xC3\xA9", "Pluie"},
         {"GE", {"VERKEHR", "RUNDEN", "RIVALEN", "TAGESZEIT", "ZEIT-ELIMINIERUNG", "GETRIEBE", "START", "RIVALEN-STIL", "BURNOUT-PUNKTE", "ZEITLIMIT", "VERKEHRSMUSTER", "RIVALEN-AUTOS", "VERKEHR RAMMEN", "MEHR", "WETTER"},
-         {"Aus", "Leicht", "Normal", "Dicht", "Viel", "Extrem"}, "Tag", "Nacht", " (Standard)", "Fliegend", "Stehend", "Rennen",
-         "Takedowns", "Alle", "Aus", "Fest", "Wechselnd", {"Aus", "An"}, {"Automatik", "Manuell"},
-         {"Deine Klasse", "Kompakt", "Muscle", "Coup\xC3\xA9", "Sport", "Super", "Schwergewichte", "Wie deins", "Gemischt"}, {"Aus", "Revenge", "Extrem"}, "Klar", "Regen"},
-        {"IT", {"TRAFFICO", "GIRI", "RIVALI", "ORARIO", "ELIMINAZIONE A TEMPO", "CAMBIO", "PARTENZA", "STILE RIVALI", "PUNTI BURNOUT", "LIMITE TEMPO", "SCHEMA TRAFFICO", "AUTO RIVALI", "SPINTA AL TRAFFICO", "ALTRO", "METEO"},
-         {"Assente", "Leggero", "Normale", "Intenso", "Trafficato", "Estremo"}, "Giorno", "Notte", " (default)", "Lanciata", "Da fermo", "Gara",
+         {"Aus", "Leicht", "Normal", "Dicht", "Viel", "Extrem", "Dicht an dicht"}, "Tag", "Nacht", " (Standard)", "Fliegend", "Stehend", "Rennen",
+         "Takedowns", "Alle", "Aus", "Fest", "Wechselnd", {"Aus", "Ein"}, {"Automatik", "Manuell"},
+         {"Deine Klasse", "Compact", "Muscle", "Coup\xC3\xA9", "Sport", "Super", "Heavyweights", "Wie deins", "Gemischt", "Gew\xC3\xA4hlt"}, {"Aus", "Revenge", "Extrem"}, "Klar", "Regen"},
+        {"IT", {"TRAFFIC", "GIRI", "RIVALI", "ORARIO", "ELIMINAZIONE A TEMPO", "CAMBIO", "PARTENZA", "STILE RIVALI", "PUNTI BURNOUT", "TEMPO LIMITE", "SCHEMA TRAFFICO", "AUTO RIVALI", "SPINTA AL TRAFFICO", "ALTRO", "METEO"},
+         {"Assente", "Leggero", "Normale", "Intenso", "Trafficato", "Estremo", "Paraurti a paraurti"}, "Giorno", "Notte", " (default)", "Lanciata", "Da fermo", "Gara",
          "Takedown", "Tutti", "No", "Fisso", "Variabile", {"No", "S\xC3\xAC"}, {"Automatico", "Manuale"},
-         {"Tua classe", "Compatta", "Muscle", "Coup\xC3\xA9", "Sportiva", "Super", "Pesi massimi", "Come la tua", "Misto"}, {"No", "Revenge", "Estremo"}, "Sereno", "Pioggia"},
-        {"SP", {"TR\xC3\x81" "FICO", "VUELTAS", "RIVALES", "HORA", "ELIMINACI\xC3\x93N POR TIEMPO", "CAMBIO", "SALIDA", "ESTILO RIVALES", "PUNTOS BURNOUT", "L\xC3\x8D" "MITE TIEMPO", "PATR\xC3\x93N TR\xC3\x81" "FICO", "COCHES RIVALES", "EMBESTIR TR\xC3\x81" "FICO", "M\xC3\x81S", "CLIMA"},
-         {"Nada", "Ligero", "Normal", "Denso", "Abundante", "Extremo"}, "D\xC3\xAD" "a", "Noche", " (predet.)", "Lanzada", "Parada", "Carrera",
+         {"Tua classe", "Compact", "Muscle", "Coup\xC3\xA9", "Sportiva", "Super", "Heavyweight", "Come la tua", "Misto", "Scelte"}, {"No", "Revenge", "Estremo"}, "Sereno", "Pioggia"},
+        {"SP", {"TR\xC3\x81" "FICO", "VUELTAS", "RIVALES", "HORA", "ELIMINACI\xC3\x93N POR TIEMPO", "CAMBIO", "SALIDA", "ESTILO RIVALES", "PUNTOS DE BURNOUT", "L\xC3\x8D" "MITE DE TIEMPO", "PATR\xC3\x93N TR\xC3\x81" "FICO", "COCHES RIVALES", "EMBESTIR TR\xC3\x81" "FICO", "M\xC3\x81S", "CLIMA"},
+         {"Nada", "Ligero", "Normal", "Denso", "Abundante", "Extremo", "Parachoques pegados"}, "D\xC3\xAD" "a", "Noche", " (predet.)", "Lanzada", "Parada", "Carrera",
          "Takedowns", "Todos", "No", "Fijo", "Variable", {"No", "S\xC3\xAD"}, {"Autom\xC3\xA1tico", "Manual"},
-         {"Tu clase", "Compacto", "Muscle", "Coup\xC3\xA9", "Deportivo", "S\xC3\xBA" "per", "Pesos pesados", "Como el tuyo", "Mixto"}, {"No", "Revenge", "Extremo"}, "Despejado", "Lluvia"},
-        {"DU", {"VERKEER", "RONDES", "RIVALEN", "TIJDSTIP", "ELIMINATIE OP TIJD", "VERSNELLINGSBAK", "START", "RIVALENSTIJL", "BURNOUT-PUNTEN", "TIJDLIMIET", "VERKEERSPATROON", "RIVALENAUTO'S", "VERKEER RAMMEN", "MEER", "WEER"},
-         {"Uit", "Licht", "Normaal", "Druk", "Veel", "Extreem"}, "Dag", "Nacht", " (standaard)", "Vliegend", "Staand", "Race",
+         {"Tu clase", "Compacto", "Muscle", "Coup\xC3\xA9", "Deportivo", "Supercoche", "Pesos pesados", "Como el tuyo", "Mixto", "Elegidos"}, {"No", "Revenge", "Extremo"}, "Despejado", "Lluvia"},
+        {"DU", {"VERKEER", "RONDEN", "RIVALEN", "TIJDSTIP", "ELIMINATIE OP TIJD", "VERSNELLINGSBAK", "START", "RIVALENSTIJL", "BURNOUT PUNTEN", "TIJDLIMIET", "VERKEERSPATROON", "RIVALENAUTO'S", "VERKEER RAMMEN", "MEER", "WEER"},
+         {"Uit", "Licht", "Normaal", "Druk", "Veel", "Extreem", "Bumper aan bumper"}, "Dag", "Nacht", " (standaard)", "Vliegend", "Staand", "Race",
          "Takedowns", "Alle", "Uit", "Vast", "Wisselend", {"Uit", "Aan"}, {"Automaat", "Handgeschakeld"},
-         {"Jouw klasse", "Compact", "Muscle", "Coup\xC3\xA9", "Sport", "Super", "Zwaargewichten", "Zoals de jouwe", "Gemengd"}, {"Uit", "Revenge", "Extreem"}, "Helder", "Regen"},
+         {"Jouw klasse", "Compact", "Muscle", "Coup\xC3\xA9", "Sport", "Super", "Zwaargewichten", "Zoals de jouwe", "Gemengd", "Gekozen"}, {"Uit", "Revenge", "Extreem"}, "Helder", "Regen"},
         {"SW", {"TRAFIK", "VARV", "RIVALER", "TID P\xC3\x85 DYGNET", "TIDSELIMINERING", "V\xC3\x84XELL\xC3\x85" "DA", "START", "RIVALSTIL", "BURNOUT-PO\xC3\x84NG", "TIDSGR\xC3\x84NS", "TRAFIKM\xC3\x96NSTER", "RIVALERNAS BILAR", "KNUFFA TRAFIK", "MER", "V\xC3\x84" "DER"},
-         {"Av", "L\xC3\xA4tt", "Normal", "T\xC3\xA4t", "Mycket", "Extrem"}, "Dag", "Natt", " (standard)", "Flygande", "St\xC3\xA5" "ende", "Race",
+         {"Av", "L\xC3\xA4tt", "Normal", "T\xC3\xA4t", "Mycket", "Extrem", "K\xC3\xB6 i alla filer"}, "Dag", "Natt", " (standard)", "Flygande", "St\xC3\xA5" "ende", "Race",
          "Takedowns", "Alla", "Av", "Fast", "Varierande", {"Av", "P\xC3\xA5"}, {"Automat", "Manuell"},
-         {"Din klass", "Kompakt", "Muscle", "Kup\xC3\xA9", "Sport", "Super", "Tungviktare", "Som din", "Blandat"}, {"Av", "Revenge", "Extrem"}, "Klart", "Regn"},
+         {"Din klass", "Kompakt", "Muskelbil", "Kup\xC3\xA9", "Sport", "Superbil", "Tungviktare", "Som din", "Blandat", "Valda"}, {"Av", "Revenge", "Extrem"}, "Klart", "Regn"},
+        {"JA", {"TRAFFIC", "ラップ数", "ライバル", "デイ/ナイト", "タイム エリミネーション", "トランスミッション", "スタート", "ライバルスタイル", "バーンアウト ポイント", "タイムリミット", "TRAFFICパターン", "ライバルのクルマ", "TRAFFICチェック", "その他", "ウェザー"},   // jpgame: the Japanese disc's (kJA's words; its font's characters only)
+         {"オフ", "少なめ", "ノーマル", "大量", "多め", "エクストリーム", "じゅうたい"}, "デイ", "ナイト", " (デフォルト)", "ローリング", "スタンディング", "レース",
+         "テイクダウン", "すべて", "オフ", "いつも同じ", "レースごとに変わる", {"オフ", "オン"}, {"オート", "マニュアル"},
+         {"自分のクラス", "Compact", "Muscle", "Coupe", "Sports", "Super", "HEAVYWEIGHT", "自分と同じ", "ミックス", "指定"}, {"オフ", "リベンジ", "エクストリーム"}, "クリア", "レイン"},
     };
     for (const RaceWords& w : kWords)
         if (code == w.code) return w;
@@ -276,7 +297,7 @@ constexpr int kRacePageMaxRows = 9;
 // - TIME ATTACK: one page, TRAFFIC, TRANSMISSION (+ TIME OF DAY, + WEATHER), TRAFFIC PATTERN, START, TRAFFIC CHECK
 // - ROAD RAGE: RIVALS, TRAFFIC, TRANSMISSION, TIME LIMIT, BURNOUT POINTS, START | RIVALS' CARS, TRAFFIC PATTERN,
 //   TRAFFIC CHECK (+ TIME OF DAY, + WEATHER)
-// condrows (2026-11-23, the owner's): TIME OF DAY (Day / Night, with EXTRAS' NIGHT) and WEATHER (Clear / Rain, with
+// condrows (2026-11-23): TIME OF DAY (Day / Night, with EXTRAS' NIGHT) and WEATHER (Clear / Rain, with
 // RAIN) are two rows, one after the other; with both, Night + Rain is night rain. Every page still fits (TIME ATTACK's
 // one page exactly: its 2 + 7)
 // - CRASH: none
@@ -355,7 +376,7 @@ inline void race_row_default(RaceRow r, RaceChoice& c) {
     case RaceRow::kCheck: c.check = 0; break;
     case RaceRow::kPage: break;
     // (the rain half off, the night half as chosen: Day / Night as a value of its own -- 0 is the settings' pair, which
-    // may be Night; Fable's review)
+    // may be Night; review)
     case RaceRow::kWeather: c.time = std::uint8_t(c.time == 4 ? 2 : c.time == 3 ? 1 : c.time); break;
     }
 }
@@ -531,6 +552,38 @@ inline int race_bgd_laps(const std::uint8_t* f, std::size_t size, std::uint64_t 
         return std::int32_t(u32(h + 0x3B8));
     }
     return 0;
+}
+
+// wtcolours (tools/native/wt_rival_colours.h): RIVAL COLOURS IN WORLD TOUR Rainbow.
+// The rule (tests): the paints for rivals with car ids `cars`, the player's car `player_car` in `player_paint` (-1: none
+// in the event), Rainbow over the first `paints` (6, or 8 with EIGHT COLOURS). A paint's "look": on most retail cars
+// paints 4-6 copy 1-3, so 0 and 3, 1 and 4, 2 and 5 count as one look; 7 and 8 their own. In slot order each rival takes
+// the first paint in the order 1 2 3 7 8 4 5 6 whose look its car does not have yet in this event (the player's
+// included), else the first its car does not have exactly, else the order's (slot)th
+inline std::vector<int> wt_rainbow(const std::vector<std::uint64_t>& cars, std::uint64_t player_car, int player_paint, int paints) {
+    static constexpr std::array<int, 8> kOrder8 = {0, 1, 2, 6, 7, 3, 4, 5};
+    static constexpr std::array<int, 6> kOrder6 = {0, 1, 2, 3, 4, 5};
+    const int* order = paints >= 8 ? kOrder8.data() : kOrder6.data();
+    const int n = paints >= 8 ? 8 : 6;
+    auto look = [](int p) { return p < 6 ? p % 3 : p; };
+    std::map<std::uint64_t, std::array<bool, 8>> looks, exact;
+    if (player_paint >= 0 && player_paint < 8) {
+        looks[player_car][std::size_t(look(player_paint))] = true;
+        exact[player_car][std::size_t(player_paint)] = true;
+    }
+    std::vector<int> out;
+    for (std::size_t k = 0; k < cars.size(); ++k) {
+        auto& l = looks[cars[k]];
+        auto& e = exact[cars[k]];
+        int pick = -1;
+        for (int i = 0; i < n && pick < 0; ++i) if (!l[std::size_t(look(order[i]))]) pick = order[i];
+        for (int i = 0; i < n && pick < 0; ++i) if (!e[std::size_t(order[i])]) pick = order[i];
+        if (pick < 0) pick = order[k % std::size_t(n)];
+        l[std::size_t(look(pick))] = true;
+        e[std::size_t(pick)] = true;
+        out.push_back(pick);
+    }
+    return out;
 }
 
 }  // namespace b3native

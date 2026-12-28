@@ -60,6 +60,12 @@ for s in $SCEN; do
     if [ "$a" = "$b" ]; then same=equal; else same=DIFFERENT; fi
     echo "replay_check: $s ${f%.gz} ($n lines): recorded $a, replayed $b $same"
   done
+  # M2: a recording whose custom songs were late (a slow music folder: an open, the scan, songs that would not play) is
+  # played back with the recording's song ends, positions and list -- the same game -- but its sound is not the recording's
+  # (the recording heard silence where the playback has the song): the audio item is expected to differ, said so
+  late=$(cat_of "$d/rec/$s/native_play.log.gz" | grep -m1 -o 'custom_music: a slow [a-z]* of\|is still being read\|in a row would not play' | head -1)
+  EXP=""; [ -n "$late" ] && EXP="$s:audio"
+  EXPECTED="$EXP" EXPECTED_WHY="the recording's custom songs were late (\"${late}\"): the game's state is compared, its sound is not" \
   SHOT_TOL=${SHOT_TOL-64:8:4} FLAKE_TAG=replay FLAKE_WITH_OLD=1 FLAKE_EXTRA="$d/session.b3replay" tools/golden/compare.sh "$d/rec" "$d/play" > "$d/compare.txt" 2>&1
   rm -rf "$d/rec/$s/shot_png" "$d/play/$s/shot_png"
   [ "${KEEP_TRACE:-0}" = 1 ] || rm -f "$d/rec/$s"/trace*.raw.gz

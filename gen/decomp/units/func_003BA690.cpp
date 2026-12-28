@@ -18,3 +18,4 @@ using namespace b3gen_func_003BA690;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003BA690() { OnChallengeFinishDriving__24CB3ChampionshipChallengeFv(); }
 static const bool b3reg_0_003BA690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(OnChallengeFinishDriving__24CB3ChampionshipChallengeFv())>(&OnChallengeFinishDriving__24CB3ChampionshipChallengeFv)), 0x003BA690u);   // native2: callback address
+void b3direct_003BA690() { OnChallengeFinishDriving__24CB3ChampionshipChallengeFv(); }

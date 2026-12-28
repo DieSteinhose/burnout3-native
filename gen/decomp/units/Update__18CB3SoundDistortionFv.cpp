@@ -120,9 +120,10 @@ using namespace b3gen_Update__18CB3SoundDistortionFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FCA60(b3host::gp<void> self) { self.cast<b3gen_Update__18CB3SoundDistortionFv::CB3SoundDistortion>()->Update(); }
+void b3direct_002FCA60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__18CB3SoundDistortionFv::CB3SoundDistortion>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__18CB3SoundDistortionFv::CB3SoundDistortion::CalculateDistance(GtMathPs2::CGtV3d* p0, GtMathPs2::CGtV3d* p1) -> decltype(CalculateDistance(p0, p1)) { return b3host::call_guest<decltype(CalculateDistance(p0, p1))>(0x002FCDB0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // CalculateDistance__18CB3SoundDistortionFPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d
-inline auto b3gen_Update__18CB3SoundDistortionFv::CB3SoundDistortion::CalculateGainPair(b3host::ps2f p0, b3host::ps2f p1, bool p2, b3host::ps2f* p3, b3host::ps2f* p4) -> decltype(CalculateGainPair(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(CalculateGainPair(p0, p1, p2, p3, p4))>(0x002FC1E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // CalculateGainPair__18CB3SoundDistortionFffbPfPf
+inline auto b3gen_Update__18CB3SoundDistortionFv::CB3SoundDistortion::CalculateDistance(GtMathPs2::CGtV3d* p0, GtMathPs2::CGtV3d* p1) -> decltype(CalculateDistance(p0, p1)) { return b3host::guest_fn<decltype(CalculateDistance(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002FCDB0u>::call(this, p0, p1); }   // CalculateDistance__18CB3SoundDistortionFPQ29GtMathPs26CGtV3dPQ29GtMathPs26CGtV3d
+inline auto b3gen_Update__18CB3SoundDistortionFv::CB3SoundDistortion::CalculateGainPair(b3host::ps2f p0, b3host::ps2f p1, bool p2, b3host::ps2f* p3, b3host::ps2f* p4) -> decltype(CalculateGainPair(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(CalculateGainPair(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x002FC1E0u>::call(this, p0, p1, p2, p3, p4); }   // CalculateGainPair__18CB3SoundDistortionFffbPfPf

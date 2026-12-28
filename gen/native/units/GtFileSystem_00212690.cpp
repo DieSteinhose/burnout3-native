@@ -75,14 +75,15 @@ using namespace b3gen_GtFileSystem_00212690;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned int b3gen_00212690(b3host::gp<void> a0, b3host::gp<void> a1) { return CGTFileSystem::FPuts(a0.cast<const char>(), a1.cast<void>()); }
 static const bool b3reg_0_00212690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const char *, void *) -> decltype(CGTFileSystem::FPuts(std::declval<const char *>(), std::declval<void *>()))>(&CGTFileSystem::FPuts)), 0x00212690u);   // native2: callback address
+std::uint64_t b3direct_00212690(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(CGTFileSystem::FPuts(a0.cast<const char>(), a1.cast<void>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtFileSystem_00212690::UnkStruct_GtFS_file::vfunc_14(void const* p0, unsigned int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_GtFileSystem_00212690::UnkStruct_GtFS_file, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_GtFileSystem_00212690::UnkStruct_GtFS_file::vfunc_14(void const* p0, unsigned int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_GtFileSystem_00212690::UnkStruct_GtFS_file, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystem_00212690[] = {
-    B3_NATIVE_ROW("FPuts__13CGTFileSystemFPCcPv", 0x00212690u, 72u, b3gen_00212690, matched),
+    B3_NATIVE_ROW_D("FPuts__13CGTFileSystemFPCcPv", 0x00212690u, 72u, b3gen_00212690, matched, b3direct_00212690, "PG:I"),
 };

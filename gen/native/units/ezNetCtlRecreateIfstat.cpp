@@ -93,9 +93,10 @@ using namespace b3gen_ezNetCtlRecreateIfstat;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00344F90(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { ezNetCtlRecreateIfstat(a0.cast<char>(), a1.cast<UnkStruct_ezStat>(), a2.cast<UnkStruct_ezOut>()); }
 static const bool b3reg_0_00344F90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char *, UnkStruct_ezStat *, UnkStruct_ezOut *) -> decltype(ezNetCtlRecreateIfstat(std::declval<char *>(), std::declval<UnkStruct_ezStat *>(), std::declval<UnkStruct_ezOut *>()))>(&ezNetCtlRecreateIfstat)), 0x00344F90u);   // native2: callback address
+void b3direct_00344F90(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; ezNetCtlRecreateIfstat(a0.cast<char>(), a1.cast<UnkStruct_ezStat>(), a2.cast<UnkStruct_ezOut>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ezNetCtlRecreateIfstat[] = {
-    B3_NATIVE_ROW("ezNetCtlRecreateIfstat", 0x00344F90u, 696u, b3gen_00344F90, nonmatching),
+    B3_NATIVE_ROW_D("ezNetCtlRecreateIfstat", 0x00344F90u, 696u, b3gen_00344F90, nonmatching, b3direct_00344F90, "GPG:V"),
 };

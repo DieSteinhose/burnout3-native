@@ -161,4 +161,6 @@ void CB3TrafficSystem::Construct()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00163E90(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { func_00163E90(a0.cast<UnkStruct_00163E90>(), a1.cast<UnkStruct_00163E90_a1>(), a2); }
 static const bool b3reg_0_00163E90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00163E90 *, UnkStruct_00163E90_a1 *, int) -> decltype(func_00163E90(std::declval<UnkStruct_00163E90 *>(), std::declval<UnkStruct_00163E90_a1 *>(), std::declval<int>()))>(&func_00163E90)), 0x00163E90u);   // native2: callback address
+void b3direct_00163E90(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); func_00163E90(a0.cast<UnkStruct_00163E90>(), a1.cast<UnkStruct_00163E90_a1>(), a2); }
 void b3gen_00167B90(b3host::gp<void> self) { self.cast<CB3TrafficSystem>()->Construct(); }
+void b3direct_00167B90(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficSystem>()->Construct(); }

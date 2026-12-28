@@ -113,10 +113,10 @@ extern "C" void func_003E6C20(UnkStruct_003E6C20_self * self, int idx, UnkStruct
     case 4:
     case 5:
         ext.SetZ((ps2f)GetWindscreenPos__16CB3VehicleDeformFbb(self, 0, 1).Z());
-        ext.SetY(func_003E6C20_addyf(pos.Y(), func_003E6C20_subzz(pos.Z(), ext.Z()) * 0.5f));
+        ext.SetY(b3host::Seq{b3host::Seq{ext.Z(), pos.Z()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003E6C20_subzz(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }) * 0.5f, pos.Y()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003E6C20_addyf(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }));
         break;
     }
-    XAxisType nx = func_003E6C20_addxx(pos.X(), func_003E6C20_subxx(pos.X(), ext.X()) * 1.4f);
+    XAxisType nx = b3host::Seq{b3host::Seq{ext.X(), pos.X()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_003E6C20_subxx(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }) * 1.4f, pos.X()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003E6C20_addxx(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     p = pos;
     p.SetX(nx);
     if (idx != 6)
@@ -137,9 +137,10 @@ using namespace b3gen_func_003E6C20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E6C20(b3host::gp<void> a0, int a1, b3host::gp<void> a2) { func_003E6C20(a0.cast<UnkStruct_003E6C20_self>(), a1, a2.cast<UnkStruct_003E6C20_box>()); }
 static const bool b3reg_0_003E6C20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003E6C20_self *, int, UnkStruct_003E6C20_box *) -> decltype(func_003E6C20(std::declval<UnkStruct_003E6C20_self *>(), std::declval<int>(), std::declval<UnkStruct_003E6C20_box *>()))>(&func_003E6C20)), 0x003E6C20u);   // native2: callback address
+void b3direct_003E6C20(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; func_003E6C20(a0.cast<UnkStruct_003E6C20_self>(), a1, a2.cast<UnkStruct_003E6C20_box>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003E6C20[] = {
-    B3_NATIVE_ROW("func_003E6C20", 0x003E6C20u, 816u, b3gen_003E6C20, nonmatching),
+    B3_NATIVE_ROW_D("func_003E6C20", 0x003E6C20u, 816u, b3gen_003E6C20, nonmatching, b3direct_003E6C20, "GIP:V"),
 };

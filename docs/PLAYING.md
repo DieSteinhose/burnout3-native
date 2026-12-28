@@ -22,8 +22,27 @@ places that do. You play from your own copy of the disc. The port reads your cop
 
 ### Your own copy of the game
 
-**Burnout 3: Takedown for PlayStation 2, the US release (NTSC-U, SLUS-21050).** Other regions and versions do not
-work. The launcher checks the game program on your disc and tells you if it is a different one.
+**Burnout 3: Takedown for PlayStation 2: the US release (NTSC-U, SLUS-21050), a European one (PAL: SLES-52584
+with English, Spanish, Dutch and Swedish; SLES-52585 with French, German and Italian), the Korean one (SLKA-25206,
+the English game), or the Japanese one (SLPM-65719).** Other regions and versions do not work yet. The launcher checks the game program on your disc and tells you if it is a different one.
+
+**From a European disc** the port runs the same game as from the US disc: it takes what it needs from your disc's own
+program, checks it, and plays at 60 Hz. The game is in your disc's languages (choose one with **LANGUAGE**; UK English
+or French until you do), nothing to import. On the French, German and Italian disc the Crash FM DJ speaks your
+disc's language (that disc has no English DJ; the game's own DJ setting still turns him off). The menu art, the
+loading screens and some car models are your disc's own versions, which differ slightly from the US disc's.
+
+**From the Korean disc** the port runs the same way: the game in English, with that disc's menu art and loading
+screens.
+
+**From the Japanese disc** the port runs the same way, in Japanese: the game's text in that disc's own fonts, the
+Crash FM DJ in Japanese, and that disc's movies, menu art and loading screens. Its language is Japanese; English can
+be imported (SETTINGS > GAME > IMPORT LANGUAGES, from the European disc with English, SLES-52584). The other European languages can't be
+shown with that disc's font, so they aren't offered there.
+The port's own rows and pages (the options it adds to the game, SETTINGS' PC pages) and the launcher are in Japanese
+too, the ONLINE pages included. The launcher
+shows Japanese text in its own Japanese font (Noto Sans JP, which comes with the port). In online and two-player
+sessions a Japanese copy plays with the other discs' copies too, each player in their own language.
 
 You can give the port the game in either of two forms:
 
@@ -34,11 +53,18 @@ You can give the port the game in either of two forms:
 
 Section 2 shows how to make either one from your disc.
 
-**Other languages.** The game runs from the US disc, in English. If you also own a European copy (PAL), the launcher's
-**Settings > GAME > LANGUAGE AND UNITS > IMPORT LANGUAGES** copies its languages once (French, German, Italian, Spanish, Dutch, Swedish
-or UK English, whichever your disc has; two small files each), and **LANGUAGE** then switches the game's menus,
-messages and hints to one of them, from the next start. The launcher and the port's own SETTINGS page follow the same choice (a few live status lines stay in English). English
-stays the default; the European disc is not needed afterwards.
+**Other languages.** From the US disc the game runs in English. If you also own a European copy (PAL), the launcher's
+**Settings > GAME > LANGUAGE AND UNITS > IMPORT LANGUAGES** copies its languages once (French, German, Italian,
+Spanish, Dutch, Swedish or UK English, whichever your disc has; two small files each), and **LANGUAGE** then switches
+the game's menus, messages and hints to one of them, from the next start. The launcher and the port's own pages follow
+the same choice; names (of mods, files, songs, keys and the disc's cars), mod makers' own texts, some error details as
+the system gives them, and the developer and mod tools in the game window stay as they are. English stays the default;
+the European disc is not needed afterwards. LANGUAGE also lists the European languages you haven't imported: picking
+one says it needs the European disc and offers IMPORT LANGUAGES (or Cancel, which keeps your language).
+
+Since the port runs from a European disc itself, the launcher remembers the disc you imported from: if your LANGUAGE is
+on that disc, the game moves onto it once, and the Play page says "Now playing from your European disc" (**Change**
+picks another disc or image). Replays recorded from the US disc still play from it.
 
 **The DJ in your language.** The European discs also have the Crash FM DJ in French, German and Italian (the
 Fr, De, It disc) and Spanish (the En, Es, Nl, Sv disc). After you choose the disc in IMPORT LANGUAGES, a **DJ VOICE**
@@ -54,16 +80,17 @@ have the English voices, as on their own discs.
 
 | | Windows | Linux | Mac |
 |---|---|---|---|
-| System | Windows 10 or 11, 64-bit | 64-bit Linux on an x86-64 PC (not ARM), glibc 2.35 or newer: for example Ubuntu 22.04 or newer, Debian 12, Fedora 36 or newer, Linux Mint 21 or newer, Arch, SteamOS 3 (Steam Deck) | A Mac with Apple Silicon (M1 or later); the macOS version the app's `README-TESTERS.txt` names |
+| System | Windows 10 or 11, 64-bit | 64-bit Linux on an x86-64 PC (not ARM), glibc 2.35 or newer: for example Ubuntu 22.04 or newer, Debian 12, Fedora 36 or newer, Linux Mint 21 or newer, Arch, SteamOS 3 (Steam Deck) | A Mac with Apple Silicon (M1 or later); the macOS version the app's `README.txt` names |
 | Graphics | A graphics card and driver with **Vulkan** (1.0 or newer) | A graphics driver with **Vulkan** (1.0 or newer), and the Vulkan loader (`libvulkan.so.1`) | Metal (every Apple Silicon Mac has it) |
 | Other | | An X11 or Wayland desktop; sound through PipeWire, PulseAudio or ALSA | Nothing else: SDL 3 is inside the app |
 | How you get it | A zip from the [Releases](../../../releases) page | A tarball from the [Releases](../../../releases) page | A disk image (`.dmg`) from the [Releases](../../../releases) page, or build it yourself (section 3) |
 
 The exact minimum CPU, memory and graphics card are **not yet measured**. As a guide: on a current desktop PC (an
-RTX 4080 SUPER) the game draws several hundred frames per second in a window, far above the game's own 60. On a slow
-PC a race can fall behind real time, and the sound then stutters; section 9 says what to try.
+RTX 4080 SUPER) the game draws several hundred frames per second in a window, far above the game's own 60, and it
+still holds full speed when it is allowed only 4, or even 2, of that processor's threads. On a slow PC a race can fall
+behind real time, and the sound then stutters; section 9 says what to try.
 
-The download itself is small (the test builds were about 23 MB). Your disc image or folder is the big part, and it
+The download itself is small (about 50 MB). Your disc image or folder is the big part, and it
 stays where you put it.
 
 ## 2. Making a disc image of your own disc
@@ -201,7 +228,8 @@ own. It only changes the port's own files, never your disc.
   time. Down on the last row shows the rest of the page.
 - **Left / Right** change the value of the row you are on, or move along a row of buttons.
 - **Enter / A** presses, **Esc / B** goes back to the list of pages, **Tab / LB / RB** change the page, and
-  **PgUp / PgDn / LT / RT** change the Settings tab or the Showroom's car.
+  **PgUp / PgDn / LT / RT** change a page's tab (Settings, Controllers, Game Data, HD Textures, Music and Stats have
+  tabs) or the Showroom's car.
 - With the mouse, click a row's value on its left half to step it back, and use the wheel to scroll.
 
 **With a controller only** (a Steam Deck in Gaming Mode, a PC by the TV), everything works without a keyboard or a
@@ -227,15 +255,17 @@ mouse:
 
 | Page | What it is for |
 |---|---|
-| **Play** | **START GAME**, or **START IN SAFE MODE** (section 9). It shows whether your game data, save file and settings are in order, how the last run ended, and which mods are on. It also has **Start the game directly next time** (below), **Bug report...** (section 9) and **Quit**, and says when a newer version of the port is out. |
+| **Play** | **START GAME**, or **START IN SAFE MODE** (section 9). It shows whether your game data, save file and settings are in order, how the last run ended, and which mods are on. It also has **Start the game directly next time** (below), **Bug report...** (section 9) and **Quit**, and says when a newer version of the port is out. When your graphics driver is old enough to draw things wrongly (NVIDIA, AMD or Intel), a note under START GAME says so, with a **Driver page** button to the maker's download page (section 9, Common problems). |
+| **Online** | Your **player name** (ONLINE needs one), your **player key** (**Export key...** keeps a copy or moves it to another PC; **Import key...** brings one in, and the key you had is kept as a backup) and **ROUTER PORT**. Online play itself is in the game: section 5, Playing online. |
 | **Game Data** | Your disc image or folder, with a check of every file the game needs. |
-| **Saves** | Your save files: which one the game uses, export, and importing PS2 saves (section 6). |
+| **Saves** | Your save files: which one the game uses, export, importing PS2, Xbox and Takedawn saves, and the records and achievements kept aside when another save replaced a file (section 6). |
 | **Settings** | The same settings as the game's own SETTINGS page, in the same tabs, saved to the same file; the controls, the music folder and the HD pack have a row that opens their own launcher page. The last tab, **LAUNCHER**, holds the launcher's own: **OPEN THE LAUNCHER AT START**, **CHECK FOR UPDATES** (see below), **Add to Steam** and **Reset all settings**. |
 | **Controllers** | Two tabs: **TEST**, your connected controllers live, with a button test and a rumble test; **BINDINGS**, the keys and buttons for each player, which you can change (section 5). |
-| **HD Textures** | Choose an HD texture pack. **Download and install** gets Panda_Venom's Burnout 3: Takedown USA HD Remaster for you from GitHub: about 950 MB to download and 2.4 GB on the disk. The download is checked against the SHA-256 the port checked before anything is unpacked, installed into `hd-pack/SLUS-21050` in your data folder (**Change folder...** picks another place), and chosen as your pack, as choosing its folder by hand does. A download that stops (no connection, **Cancel**, the launcher closed) continues where it stopped the next time; **Delete partial download** throws it away. With a pack already installed or chosen, **Download again...** asks first. The creator's post and Ko-fi page are linked below it, and you can still download the pack yourself and choose its folder. Packs made for PCSX2 work as they are (their `.dds` and `.png` files): choose the pack's `SLUS-21050` folder, its `replacements` folder, or the folder above it. It is used from the next start. A pack that offers several versions of one texture in separate folders (colour options) uses the first in name order: copy the ones you want into a folder of their own, as for PCSX2. Packs of `.png` (or BC7 `.dds`) files take about four times the graphics memory of the usual compressed ones: HD TEXTURE MEMORY (Settings > GRAPHICS > TEXTURES) packs them when they load on a graphics card with less than 6 GB of its own memory (Auto), always (Compressed), or never (Full quality). In the game, F4 switches the pack off and on at once, to compare. **Import Xbox textures...** builds a pack on your PC from your own Xbox disc image of the game (`.iso` or `.xiso`), for players who want to use their Xbox disc. It is a small improvement: some building fronts, signs and car paint are somewhat sharper, in the PS2 colours; an HD texture pack looks far better. It takes about a minute and about 90 MB, and nothing is downloaded. Your own HD pack and the mods' textures come first; XBOX TEXTURES (Settings > GRAPHICS > TEXTURES) turns the import off, F4 switches it with the rest, and **Remove** deletes it. The game keeps the pack's textures as it converted them (`cache/hd/` in your data folder, up to 2 GB), so a car or truck seen before appears without a stutter and later races load faster; the page shows its size, and **Clear cache** empties it. |
+| **HD Textures** | Choose an HD texture pack. **Download and install** gets Panda_Venom's Burnout 3: Takedown USA HD Remaster for you from GitHub: about 950 MB to download and 2.4 GB on the disk. The download is checked against the SHA-256 the port checked before anything is unpacked, installed into `hd-pack/SLUS-21050` in your data folder (**Change folder...** picks another place), and chosen as your pack, as choosing its folder by hand does. A download that stops (no connection, **Cancel**, the launcher closed) continues where it stopped the next time; **Delete partial download** throws it away. With a pack already installed or chosen, **Download again...** asks first. The creator's post and Ko-fi page are linked below it, and you can still download the pack yourself and choose its folder. The pack works from a European disc too: the four textures that are different there (the Dominator Muscle's livery, an icon on CRASH NAV, two loading screens) take the pack's replacements for the US ones. Packs made for PCSX2 work as they are (their `.dds` and `.png` files): choose the pack's `SLUS-21050` folder, its `replacements` folder, or the folder above it (PCSX2's `dumps` are left out; see section 8, "PCSX2 texture mods"). It is used from the next start. A pack that offers several versions of one texture in separate folders (colour options) uses the first in name order: copy the ones you want into a folder of their own, as for PCSX2. Packs of `.png` (or BC7 `.dds`) files take about four times the graphics memory of the usual compressed ones: HD TEXTURE MEMORY (Settings > GRAPHICS > TEXTURES) packs them when they load on a graphics card with less than 6 GB of its own memory (Auto), always (Compressed), or never (Full quality). In the game, F4 switches the pack off and on at once, to compare. **Import Xbox textures...** builds a pack on your PC from your own Xbox disc image of the game (`.iso` or `.xiso`), for players who want to use their Xbox disc. It is a small improvement: some building fronts, signs and car paint are somewhat sharper, in the PS2 colours; an HD texture pack looks far better. It takes about a minute and about 90 MB, and nothing is downloaded. Your own HD pack and the mods' textures come first; XBOX TEXTURES (Settings > GRAPHICS > TEXTURES) turns the import off, F4 switches it with the rest, and **Remove** deletes it. The game keeps the pack's textures as it converted them (`cache/hd/` in your data folder, up to 2 GB), so a car or truck seen before appears without a stutter and later races load faster; the page shows its size, and **Clear cache** empties it. |
 | **Music** | Your own music on the game's radio (section 7). |
 | **Mods** | Install mods, turn them on or off, and set their order (section 8). |
-| **Stats** | Each profile's stats as the game saved them, and 13 achievements worked out from them. |
+| **Get Mods** | Mods the port's maintainer has checked: install, update or uninstall them (section 8). |
+| **Stats** | Each profile's stats as the game saved them, and its achievements: 13 worked out from the save's stats, then the port's own (Base and Extras), each with the day it was unlocked. RECORDS: the save file's records, and each records board of the races kept apart, track by track and junction by junction (a track opens to its five entries); the tracks' and cars' names show once the game has run with that save folder. Read only. |
 | **Showroom** | Every player car on your disc in 3D on a turntable, with the game's names. Drag or use the right stick to turn it, the mouse wheel to come nearer or go back, and left / right for the next car. The series row above it groups the cars as SELECT CAR does, your custom cars in the same pages of 19 (CUSTOM, CUSTOM 2, ...). The cars use the same HD textures as the game: your HD pack when HD TEXTURES is on, and the textures of the mods you have turned on. |
 | **Replays** | Sessions you recorded (turn on **RECORD REPLAYS** first: section 7). Play one back, exactly as it was played, or delete it. |
 | **What's new** | The release notes of your version, then the earlier releases' notes, newest first. When an update is out, its notes (from its release page on GitHub, shown as plain text) come first, with the update's buttons. After an update, a dot beside **What's new** in the list of pages shows there is something new, until you open the page. |
@@ -354,7 +384,7 @@ The same key can do one thing while you drive and another in the menus.
 | Space | boost (hold it as you crash for Impact Time and Aftertouch) | confirm |
 | Left Shift or R | boost | |
 | Enter, keypad Enter or Z | accelerate | confirm |
-| Escape | pause | Start (and resume) |
+| Escape | pause | Start (and resume); at the title screen Enter and Space start too |
 | Backspace or C | change camera | back |
 | Q | look back | |
 | E or 3 | Crashbreaker | |
@@ -366,7 +396,8 @@ The same key can do one thing while you drive and another in the menus.
 While you crash, the steering and up / down keys steer the wreck (Aftertouch).
 
 The **mouse** works in the game's menus. Point at a row to select it, left-click to choose it, right-click to go
-back, and use the wheel to scroll. You can also click the prompts at the bottom of the screen. In a race the mouse
+back, and use the wheel to scroll. You can also click the prompts at the bottom of the screen. On pages of options
+(SELECT OPTIONS, the game's own SETTINGS), click the small arrows beside a value to change it. In a race the mouse
 does nothing. On the profile name screen you can **type** the name with your keyboard.
 
 ### Gamepad (defaults)
@@ -492,7 +523,7 @@ These are the defaults. Each one can be moved to any key, and most to a controll
 | F3 | change the FPS counter's view: minimal, standard, detailed, off |
 | F4 | switch the HD textures off and on at once, to compare them with the original ones (only when an HD texture pack is in use; a note at the top of the screen says HD TEXTURES ON or OFF). It lasts until the game closes: the HD TEXTURES setting stays as you set it |
 | F10 | make a bug report (section 9) |
-| F9 | the tuning overlay in a race, only when **DEVELOPER MODS** is on (section 7) |
+| F9 | the tuning overlay in a race, only when **DEVELOPER MODS** is on (section 7); not online |
 | P (gamepad: L3 + R3) | photo mode, while the game is paused (the PHOTO MODE row in the pause menu does the same; section 7) |
 | P on SELECT CAR (gamepad: Circle, or the button labelled Y on the Xbox and Nintendo layouts) | the car paint panel (section 7) |
 | Tab in DRIVER DETAILS > REWARDS > GARAGE (gamepad: Select, or L2 + R2 + Square) | the car viewer (section 7) |
@@ -527,14 +558,141 @@ Go to **SETTINGS > CONTROLS > BINDINGS** in the game, or the launcher's **Contro
   controls can always be reached. The in-game page follows your bindings (it reads the same buttons the game does),
   and the mouse works in it too, so clear a control freely: RESET ALL CONTROLS undoes it.
 
+### Gyro steering
+
+On a controller with motion sensors (a DualSense, a DualShock 4, a Switch Pro Controller, a Steam Deck), you can steer
+by moving the controller. The rows are in SETTINGS > CONTROLS > BINDINGS with that player's controller chosen as the
+device, and on the launcher's Controllers page (with a live readout of the pad), each player on their own:
+
+- **GYRO STEERING**: **Off** (the default), **Mix** (the controller's movement adds to the left stick's steering) or
+  **Replace** (it steers instead of the stick). Only while you drive: menus, the pause menu and the D-pad are unchanged.
+  It changes your input, so it is off until you turn it on; replays play it back exactly.
+- **GYRO AXIS**: **Tilt** (the default: lean the controller like a steering wheel; level is straight) or **Turn** (turn
+  it left and right; straight is where you start driving).
+- **GYRO SENSITIVITY** (100 % by default): how far to move for full lock: 100 % is 40 degrees of tilt (30 of turn), 200 %
+  half that.
+- **GYRO DEAD ZONE** (2 degrees by default): how far the controller moves from straight before it steers.
+- **GYRO RECENTRE** (the touchpad press by default): the button that makes the controller's present position straight.
+  It still does what it is bound to as well.
+
 ### Two players
 
 A second gamepad is **player 2**, for the game's local multiplayer (the split-screen races and the other two-player
 modes). The first gamepad connected is player 1 (together with the keyboard and the mouse), and the second one is
-player 2. With one gamepad or none, nothing changes. Unplugging player 2's pad is the same as pulling a pad out of the PS2's second port, and the game says so in
-its own way. Plug it back in to carry on. Player 2 can also play on the keyboard: give player 2 some keys in the
+player 2. With one gamepad or none, nothing changes. Unplugging a player's pad pauses the game, which says that the
+controller is disconnected: plug it back in to carry on. Player 2 can also play on the keyboard: give player 2 some keys in the
 controls settings (they have none at first).
 **SPLIT SCREEN** (SETTINGS > DISPLAY > LAYOUT) puts the two players' views top / bottom (the game's own, the default) or side by side.
+
+### Playing online
+
+**ONLINE** on the main menu takes you straight to the ONLINE page. There is nothing to sign up for: up to six players
+race between their own PCs, over the internet or on your own network; a small games list of the port's (on Cloudflare)
+only helps find open games (see Privacy, below). First set a **player
+name** on the launcher's **Online** page (without one, ONLINE tells you to). Other players see your name with a number
+(`Max#0427`) only when two players share a name.
+Players on the US, European, Japanese and Korean discs play together in the same games; each sees their own disc's
+language and art.
+
+- **QUICK MATCH** puts you in an open game; if there isn't one, it offers to create one for others to join.
+- **CREATE GAME** makes your own game: mode, track, laps and cars, how many players (2 to 6) and who can join (anyone,
+  or friends only). Race, Road Rage and Party Crash take up to six players; Team Crush and Double Impact are games for
+  two, as in the original. In a Race the host also chooses **TAKEDOWNS**: Original (the game's rule) or Easier, where a
+  slammed player crashes as easily as in Road Rage; the waiting room shows it before you ready up. QUICK MATCH games
+  use Original.
+- **FIND GAMES** lists the open games: **ALL** (on the internet), **NEARBY** (on your own network) and **FRIENDS**;
+  switch between them with L1 and R1 (Q and R on a keyboard). Square refreshes the list and Circle sets the highest
+  ping to show. A game you can't join is greyed: full, another version, or other mods.
+- **JOIN WITH CODE** takes you to a game from its host's code (eight letters and numbers, like `NP83-GTDE`); the keypad
+  can paste one. It also takes a **long code** pasted whole (LONG CODE in the waiting room's options, below): it holds
+  the host's address, so it works without the internet lookup the short code needs, for example when more than one
+  player answers a short code.
+- **FRIENDS**: your friends, and whether each is online, in a game or hosting one; Cross invites a friend, or joins the
+  game a friend hosts. The list says *Checking...* at first and changes by itself while it's open, within about half a
+  minute to a minute. Square opens its **OPTIONS**: **ADD FROM RECENT PLAYERS**, **ADD BY CODE** (your friend's code
+  from their MY CODE), **REMOVE A FRIEND** and **MY CODE**. You see that a friend is online only after one game
+  together: until then their row says **PLAY TOGETHER ONCE**, and that first game is joined with the room's code.
+- **YOUR ONLINE RACES** (RECORDS) shows your own races against each player: how many, and who finished ahead.
+- **In the waiting room**: R1 (T on a keyboard) opens the chat, Enter sends. Square (V) copies the game's code for the
+  host, and marks you READY or NOT READY when you joined. Each player's ping shows beside their name. The host starts
+  the race with Start (Space); if someone isn't ready, the game asks "Start anyway?". Circle (X) opens the room's
+  options (change car, copy the code, LONG CODE, which puts the game's long code into the chat (on the clipboard in
+  STREAMER MODE), invite a friend; for the host, the game's settings and who can join), and Cross
+  (Enter) on another player opens their card (add or remove a friend, mute; for the host, kick).
+- **Road Rage teams**: a player who joins goes to the smaller team (BLUE when they're even); each player's team shows
+  beside their car, and **SWITCH TEAMS** in the room's options changes yours. A rematch keeps the teams. The race starts
+  only with someone on each team; the room says which team needs more players.
+- **Before and after the race**: a GET READY band shows who has loaded. On RESULTS, places and times come in as
+  players finish, with the others' laps and distance while they're still racing, and the chat. **To the room** takes
+  everyone back to the waiting room for a rematch with the same players. You can leave from the room, from GET READY
+  and from RESULTS. If the host leaves, the game ends for everyone: the others are told "*name* left, so the game
+  ended" and go back to the ONLINE page. A player who leaves the race is shown as left, and the race goes on. A
+  connection that drops during a race comes back into it (in our tests, cuts of up to 40 seconds for a player and 20
+  seconds for the host): the race goes on and everyone gets the same RESULTS; while it is cut, the other cars stand
+  still on your screen, then jump to where they are. If the connection can't come back (for example while a race is
+  loading), it says **CONNECTION LOST**; CONNECTION CHECK in the ONLINE page's options tells you what is in the way.
+- **Options** (Circle on the ONLINE page): **MY CODE**, to send to friends; **STREAMER MODE**, which keeps your code
+  (and codes typed into the chat) off the screen; **INVITES**, to turn friends' invites off; **ROUTER PORT**;
+  **CONNECTION CHECK**, which says whether players on the internet can join your games, and what to do if they can't;
+  **CHANGE NUMBER**, **GET A NEW CODE**, and **SHOW ME ONLINE TO FRIENDS** (On: your friends see when you are in
+  ONLINE; Off: nobody does).
+
+**TWO-PLAYER MODES** (the last row on the ONLINE page) plays the game's own two-player modes with a friend on another
+PC, each of you on your own full screen:
+
+- One of you chooses **HOST**. The screen shows a code for this game: twelve letters and numbers, like
+  `NP83-GTDE-4K7Q` (your own code and four new ones each time you host). Give it to your friend; **COPY CODE** puts it
+  on the clipboard.
+- The other chooses **JOIN WITH CODE** and types it. The host is asked "*name* wants to join your two-player game" and
+  answers **Yes** or **No**.
+- After Yes, both games restart together (as after APPLY AND RESTART) and land where the host's START AT setting puts
+  them. From there it's the game's own two-player play: the host is player 1 and picks the mode on the main menu, each
+  of you plays with your own controller, and each PC shows only its own player's view. You hear both players' sounds,
+  as on a shared screen.
+- The two-player game uses **the host's save, on a temporary copy** on both PCs. Nothing from it is written to either
+  player's own save, and the temporary copy is deleted when the game ends.
+- Both games need the same version of the port (if they differ, you're told before anything restarts). Each of you
+  keeps your own language and voices. A US, European, Japanese or Korean disc play together: the European release
+  tuned the cars' crash damage slightly differently, so for the two-player game both PCs use the host's disc's (each
+  still shows its own disc's text, art and cars).
+- **To stop:** player 1 chooses ONLINE on the main menu and answers Yes to "Leave the two-player game and go online?",
+  or either player quits the game. The other player's game says the two-player game ended and goes back to the ONLINE
+  page, on your own save as before. If one game stops answering, the other waits up to 30 seconds first: after a few
+  seconds it says WAITING FOR A FRIEND, and Back (Esc) leaves. When your friend's PC keeps falling behind (the game
+  running slowly there for a while), yours shows THE OTHER PLAYER'S GAME IS RUNNING SLOWLY.
+
+Everyone in a game needs the same version of the port and the same gameplay mods: FIND GAMES greys a game of another
+version or with other mods, and joining one with other mods says which. If the host plays without mods, it names yours:
+turn them off on the launcher's Mods page and start the game again.
+
+**Hosting for players on the internet.** Your router has to let them in. ROUTER PORT (Auto) asks the router to open
+the game's ports; if it can't, forward UDP ports 47100-47101 to your PC, or play with friends who can host. If Windows
+asks whether to let the game through its firewall, allow it. If that question was closed or answered Block, the
+ONLINE page says so when you open it ("Windows Firewall blocks this game on this network ...", with the kind of
+network: Public, Private or Domain): allow `native_play.exe` in Windows Security > Firewall & network protection >
+Allow an app through firewall, ticking it in that network's column, then run CONNECTION CHECK again.
+
+**Privacy.** Each player has a key made on their own PC. A game's messages are sealed, so nobody in between can read
+or change them, and nobody can pretend to be you. The game sends nothing for online play until you choose ONLINE.
+Then:
+
+- **The other players in a game** get, directly from your PC: your player name and number, your public key (the
+  player key itself never leaves your PC), your internet address and port, your car and settings, the room's chat and
+  the race. STREAMER MODE hides your code on screen, not your address.
+- **Friends** get your invites, and when they ask, whether you are online or in a game and where. They find you
+  through the DHT (below) under an id only your friends have; its nodes see an address under that id, not your name.
+  Your friend list stays on your PC. With SHOW ME ONLINE TO FRIENDS Off nothing is announced, and friends who ask get
+  no answer, so you show as offline.
+- **Listed publicly**, only while you host an Anyone game (QUICK MATCH's too) that waits for players: its address and
+  port, your player name, number and public key, the seats and players, whether it's open or full, and a fingerprint
+  of its mods. The listing goes into the public BitTorrent DHT and the port's games list (hosted by Cloudflare, with no
+  logs of its own); the list drops a game about two and a half minutes after its last announcement, and the DHT's
+  entries expire by themselves. A Friends only game is never listed. There is no other switch for the public listing:
+  WHO CAN JOIN Friends only is the way to keep a game off it.
+- **Services** the game asks while you are in ONLINE: the DHT's public start nodes, then other DHT nodes; public STUN
+  servers (two of Google's, one of Cloudflare's) for your internet address; and your own router (UPnP, NAT-PMP or
+  PCP) for that address and, while you host, to open the game's ports for at most an hour, closed again at the end.
+  ROUTER PORT Off in the options stops both router questions.
 
 ## 6. Saves
 
@@ -570,7 +728,7 @@ Inside it:
 | `logs/` | a log and a controls recording for each of your last 10 runs |
 | `screenshots/` | the pictures F12 takes |
 | `replays/` | recorded sessions, when RECORD REPLAYS is on |
-| `ghosts/` | your best Time Attack laps, when GHOST is on (`modded-<set>/`: made with gameplay-changing mods, section 8; `options-…/`: races with SELECT OPTIONS' or GAMEPLAY's options, e.g. `options-mirror/`) |
+| `ghosts/` | your best Time Attack laps, when GHOST is on (`modded-<set>/`: made with gameplay-changing mods, section 8; `options-…/`: races with SELECT OPTIONS' or GAMEPLAY's options, e.g. `options-mirror/`; with many options on, the folder's name is shortened to its first options and a code, and its `options.txt` lists them all) |
 | `speedrun/` | your best times, when SPEEDRUN TIMER is on (`modded-<set>/` likewise) |
 | `cache/` | what the game converted once and reads back: `hd/` the HD pack's textures (up to 2 GB; **Clear cache** on the launcher's HD Textures page), `traffic/` the TRAFFIC series' cars |
 | `mods/` | installed mods |
@@ -647,17 +805,36 @@ connected, say), the game tells you and runs without saving.
 
 You can bring your own progress over from a PS2 memory card or from PCSX2:
 
-- a PS2 save exported as **`.psu`** or **`.max`** (the formats PS2 save tools make);
+- a PS2 save exported as **`.psu`**, **`.max`**, **`.xps`** or **`.sps`** (the formats PS2 save tools make);
 - a PCSX2 memory card file (**`.ps2`**), or a PCSX2 **folder** memory card. The card in PCSX2's first slot is
   usually **`Mcd001.ps2`**, in PCSX2's `memcards` folder: `Documents\PCSX2\memcards` on Windows,
   `~/.config/PCSX2/memcards` on Linux (`~/.var/app/net.pcsx2.PCSX2/config/PCSX2/memcards` for the Flatpak),
   `~/Library/Application Support/PCSX2/memcards` on a Mac. When that folder is there, the import starts in it;
 - a `.sav` exported from this port.
 
+Saves from the **European** (PAL), **Japanese** and **Korean** releases work too: the save is the same in every release, so the
+import takes it as this game's save as it is (the launcher says where it came from and which profiles it holds).
+
+**Xbox saves** and **Takedawn saves** work too. The Xbox game keeps each of its three profiles as a file of its own:
+**`Profile 1`** (to `Profile 3`) in an Xbox save folder (`UDATA\4541005b\<save>\`, as an Xbox save manager or a
+hard disk copy gives it); Takedawn keeps the same files as **`Profile_1`**, **`Profile_2`** and so on. Import a profile
+file, the Xbox save folder (or `UDATA`, or the `4541005b` folder: every profile in it), or a **`.zip`** of it. Up to
+three profiles go into one file here, in their Profile 1, 2, 3 order, with the records and settings of the one played
+last. The Xbox's signature is not needed (it can only be checked on an Xbox). When Takedawn's own save folder is on this
+computer (`%APPDATA%\Takedawn\UDATA\4541005b` on Windows; on Linux and macOS inside a Wine or Steam Proton prefix), the
+Saves page says **Takedawn saves found**, with their profiles' names, and imports them with one button. Takedawn's folder
+is only read: nothing there is changed.
+
 On the launcher's **Saves** page, press **Import into file N...** (for a file), or **Import a folder card...** (for a
-PCSX2 folder card). The launcher asks before it replaces the file in use, and keeps the old one as
+PCSX2 folder card, or an Xbox save folder). The launcher asks before it replaces the file in use, and keeps the old one as
 `profile-N.sav.bak`. In the game, SETTINGS > SAVES > IMPORT SAVE does the same, and it applies at the next start.
 **Export file N...** writes a copy of the file in use wherever you like.
+
+When a save of another profile replaces a file, that file's records and achievements are put aside with the old save,
+and they come back if you import that save again (the Saves page shows how much is kept, and can remove it). After an
+import in the game, the races you play in the rest of that session keep no records; start the game again first. A
+`.max` save holds no dates, so importing the same `.max` again also puts the file's progress aside (it comes back if you
+import the previous save again).
 
 ### Backups
 
@@ -721,38 +898,69 @@ Everything the port adds to the game itself (modes, rows, series, gameplay chang
 with its own On / Off, and **all of it is off** on a new install but ELIMINATOR: the front end and the races are the
 game's, with SELECT MODE's fifth mode. Turn on what you want:
 
-- **PROGRESS**: **EXTRAS COUNT FOR PROGRESS** (off by default). Off, a race with an extra that changes gameplay (the
-  SELECT OPTIONS rows, MORE RIVALS, HEAVYWEIGHTS, MIRROR MODE, the PARTY MODES, TRAFFIC CHECK, DEFORMATION, a
-  gameplay-changing mod, ...) is kept apart: no game records, nothing towards your profile, its ghosts and best times in
-  a folder of their own. On, such races count like the game's own: your totals, unlocks and records, with your ghosts
-  and best times in the usual folders. A race in a custom, BETA or traffic car still keeps its records, ghosts and best
-  times apart (your save cannot name such a car), but counts towards your totals and unlocks. A replay remembers the
-  setting it was recorded with.
+- **PROGRESS**: **RECORDS WITH EXTRAS** (Own boards by default; it was EXTRAS COUNT FOR PROGRESS). A race with an extra
+  that changes gameplay (the SELECT OPTIONS rows, MORE RIVALS, HEAVYWEIGHTS, MIRROR MODE, TRAFFIC CHECK, DEFORMATION, a
+  gameplay-changing mod, ...) always counts towards your profile's totals and unlocks; only the PARTY MODES do not (unless
+  PARTY MODES PROGRESS, below, is on).
+  **Own boards**: its records are kept apart -- not on your save's records but on a records board of their own (a file
+  beside your save, in `records/<save>/`, one for each set of options), its ghosts and best times in a folder of their
+  own. DRIVER DETAILS > RECORDS shows each board: press **RECORDS BOARD** (F7; Square on a PlayStation controller, X on
+  an Xbox one; the page's prompt bar shows it as **Boards** once you have a board) to go from your records to each
+  board in turn -- its name is shown under the table -- and back; after
+  such a race its results page tags the new records of its board. **Your records**: its records count like the game's
+  own, with your ghosts and best times in the usual folders, and the PARTY MODES count towards your totals and unlocks.
+  A race in a custom, BETA or traffic car still keeps its records, ghosts and best times apart (your save cannot name
+  such a car). A replay remembers the setting it was recorded with, and a replay made before progress always counted
+  plays as it was recorded.
+  **PARTY MODES PROGRESS** (Off by default): On, a race with any of the PARTY MODES counts towards your profile's totals
+  and unlocks and for the achievements, like any other race; its records stay on a board of their own. Off: such a race
+  counts for neither, as before. Applies from the next race; a replay plays as it was recorded.
+  **UNLOCK EVERYTHING** (Off by default): every car, event and track is open, in World Tour, Single Event and two-player
+  games. Races while it is on count for nothing (no medals, unlocks, totals or achievements) and keep their records on a
+  board of their own; your save is never changed by it, and turning it off brings your own unlocks back.
+  **ACHIEVEMENT POPUPS** (On by default): the port's achievements (the launcher's STATS > ACHIEVEMENTS lists them) are
+  judged after each race and kept beside your save (`achievements/`); when one is unlocked, "ACHIEVEMENT UNLOCKED" and its
+  name show for a few seconds on the results page. Off: no popup, the achievements are still kept. A replay never
+  unlocks one; the PARTY MODES give none of the Base ones (unless PARTY MODES PROGRESS is on). The achievements' names
+  and descriptions are in the language of the menus (SETTINGS > GAME > LANGUAGE), with the game's own words for its
+  terms (Takedown, Crashbreaker, Road Rage, ...).
 - **SINGLE EVENT**: ELIMINATOR (a fifth mode on SELECT MODE; on by default), MORE RIVALS (RACE's RIVALS up to 7).
 - **SELECT OPTIONS**: each extra row of the page on its own (TRAFFIC, LAPS, ROAD RAGE RIVALS, TIMED ELIMINATION,
   TRANSMISSION, START with the BOOST START, RIVAL STYLE, BURNOUT POINTS, TIME LIMIT, TRAFFIC PATTERN, RIVALS' CARS,
   TRAFFIC CHECK). With none on, SELECT OPTIONS is the game's page; with a few, they fit on one page.
 - **SELECT CAR**: HEAVYWEIGHTS in every mode (the game: Crash only), the TRAFFIC series, your CUSTOM CARS, the BETA
   CARS (these two apply at the next start; importing cars in the launcher turns them on), **EXTRA CARS IN WORLD TOUR**
-  (shown with CUSTOM or BETA on: those cars in World Tour too, below), the CAR VIEWER in YOUR GARAGE.
-- **WORLD TOUR**: **TRAFFIC IN WORLD TOUR** (Off, Light, Normal: the game's, Busy, Heavy, Extreme) and **TRAFFIC CHECK IN
+  (shown with CUSTOM or BETA on: those cars in World Tour too, below), **RIVALS USE CUSTOM CARS** (shown with CUSTOM or
+  BETA on: those cars as rivals too, below), **CUSTOM CARS IN THEIR SERIES** (shown with CUSTOM on: those cars among
+  the game's, below), the CAR VIEWER in YOUR GARAGE, and **TRACK
+  SHOWROOM** (off by default; drawn only): in a Single Event and in World Tour, SELECT CAR shows your car on the chosen
+  track, standing on the road at the race's start, under the track's sky and light, instead of in the garage. The
+  garage shows while the track loads; two-player and online races keep it. With it, pressing Select no longer shows the
+  loading screen: your car pulls away from where it stands while the camera swings round, in one move, to its place
+  behind the car in time for GO.
+- **WORLD TOUR**: **TRAFFIC IN WORLD TOUR** (Off, Light, Normal: the game's, Busy, Heavy, Extreme, Bumper to bumper) and **TRAFFIC CHECK IN
   WORLD TOUR** (Off, Revenge, Extreme), as SELECT OPTIONS' TRAFFIC and TRAFFIC CHECK rows, for World Tour's race events,
   Face-Offs included (each taken as the event starts, a Grand Prix's for all its races; not in Crash events or in events
   that give you a car, such as the Special Events). Unlike the other gameplay extras, your World Tour progress and
-  records count as usual with them.
+  records count as usual with them. **RIVAL COLOURS IN WORLD TOUR** (Game by default, Chosen, Rainbow) paints World
+  Tour's rivals: Chosen in the paints you set in SETTINGS > CAR > RIVAL 1 PAINT to RIVAL 5 PAINT, Rainbow each rival in
+  a colour its car doesn't have yet in the event, so a race of one car model is a rainbow. Only the paint changes.
 - **GAMEPLAY**: MIRROR MODE, CRASHBREAKER IN EVERY MODE, TRAFFIC CHECK (2 PLAYERS), DEFORMATION, ROAD RAGE PARTS, and
   **NO IDLE PAUSE** / **NO EVENT TIME LIMIT** (the game pauses a race after 5 minutes without input and ends an event
   still running after 25 to 40 minutes; these turn that off).
 - **PARTY MODES** and **RACE REPLAY**.
-- **EXPERIMENTAL**: **NIGHT** gives SELECT OPTIONS a **TIME OF DAY** row (Day / Night) and **RAIN** a **WEATHER** row
+- **NIGHT AND RAIN**: **NIGHT** gives SELECT OPTIONS a **TIME OF DAY** row (Day / Night) and **RAIN** a **WEATHER** row
   (Clear / Rain); with both on, Night and Rain together make a race in the rain at night. They also show MOON and ROAD ARROWS
   AT NIGHT (GRAPHICS > LIGHTING: Glow, the default, lights the flashing arrow and cross boards that close off lanes; As by
   day leaves them dark until your headlights reach them), WINDOW LIGHT COLOUR (GRAPHICS > LIGHTING: the lit windows' colour;
-  As set, the default, keeps each building's own, or choose Warm, Neutral, Cool or Mixed for all) and RAIN VOLUME (AUDIO).
+  As set, the default, keeps each building's own; Warm, Neutral or Cool makes every lit window that colour; Mixed spreads the three over the town, a building mostly one) and RAIN VOLUME (AUDIO).
   With them, **NIGHT IN WORLD TOUR** and **RAIN IN WORLD TOUR** (Off / Always / Random, each event as it starts) take
-  World Tour into the dark or the rain. Night and rain only change what you see, so your progress and records count as
-  usual. A work in progress, in this
-  version for your feedback.
+  World Tour into the dark or the rain. With RAIN on, **RAIN STRENGTH** (Light / Normal / Heavy, Normal by default) sets
+  how hard it rains (the falling rain, the spray, the drops on the lens, how wet the road and the cars look, the sound).
+  In the rain the cars look wet: the paint
+  darker and glossier, beads of water that stretch and run back at speed, a film with rivulets on the windows, darker
+  tyres; after a long tunnel the beads thin out and come back outside. Night and rain only change what you see, so your
+  progress and records count as usual. They stay off until you turn them on.
 
 A race with a gameplay extra keeps its results apart from your records, as before. A replay plays with the extras it was
 recorded with, whatever the page says now. The small conveniences stay on by default: the car series on L1 / R1, the
@@ -771,11 +979,22 @@ car stats, the garage and orbit cameras.
   thousands of sparks is the heaviest picture the game draws, so these are the rows to lower on a weak PC, a handheld
   or a laptop. It is drawn only: the crash itself is the same. The same particles stay on screen from one frame to the
   next, so nothing flickers. The QUALITY PRESET sets them: LOW is Low, MEDIUM is Medium, the others High.
+- **EXTRA PARTICLES** (SETTINGS > EFFECTS, off by default): more sparks, crash debris, smoke, dust, glass and fire than the
+  game makes, and a fireball when a car is wrecked, in every mode (the game shows one only where its own gameplay blows a
+  car up, as Crash mode's Crashbreaker does). It is drawn only: the crash itself is the same. Big crashes cost more to
+  draw, so leave it off on a weak PC; battery saver and the LOW and PS2 ORIGINAL presets turn it off.
 - **RENDER SCALE** (SETTINGS > GRAPHICS): 200%, 150%, 125%, 100% (the default), 85%, 75%, 67% or 50%. Below 100% the 3D picture is
   drawn at that share of the window and scaled up, which a weak graphics chip draws faster; the HUD and menus stay sharp.
   LOW uses 75%. Above 100% it is drawn larger and scaled down (supersampling): smoother edges, less shimmer on thin wires
   and fences, at a large cost for the graphics card (200% draws four times the pixels); 150% and 200% want a card with
   plenty of memory. In a very large window it is held to what the graphics card can take.
+- **HDR** (SETTINGS > DISPLAY > HDR, off by default): the picture in HDR on an HDR display. Turn HDR on in the system's
+  display settings first (Windows: Settings > System > Display > Use HDR; running the Windows HDR Calibration app helps).
+  Colours, menus and the HUD stay as without HDR; only the brightest parts the game draws (lamps, the sun, sparks,
+  explosions) go brighter. **PAPER WHITE** is how bright white is (Auto: Windows' "SDR content brightness"), **PEAK
+  BRIGHTNESS** the brightest the highlights go (Auto: what the display reports; set it to your display's peak), and
+  **HIGHLIGHTS** Classic keeps them at white as without HDR. Screenshots and photos stay normal pictures. On Linux, HDR
+  needs a Wayland desktop with HDR support.
 - **BATTERY SAVER** (SETTINGS > DISPLAY > WINDOW, off by default): while the PC runs on battery, the frame rate is held to 60 and the
   sparks and crash debris are drawn at Medium at most. Plugged in again, your settings are back. Nothing is changed in
   the game or your saved settings.
@@ -818,8 +1037,24 @@ car stats, the garage and orbit cameras.
   launcher's Showroom shows your custom paint and finish.
 - **RIVAL PAINT** (the CAR tab, RIVALS): Schemes paints the other racers' cars in liveries from a list of colour schemes
   (a body colour with its decals and wheels in matching colours), a different one for each car in a race. On a track they
-  get the same schemes every time, in the race, its replay and photo mode alike. Game (the default) keeps the paint the
-  game gives them. Drawn only.
+  get the same schemes every time, in the race, its replay and photo mode alike. **Per car** gives each car model its
+  own livery for good: wherever it races, the same car wears the same scheme, so you know it again. Game (the default)
+  keeps the paint the game gives them. Drawn only.
+- **RIVAL EXTRA PAINTS** (the CAR tab, RIVALS; **All cars** by default, Modded cars, Off): the game paints a rival with one
+  of its car's first three colours; with this, a rival with the game's paint can wear any of the colours SELECT CAR offers
+  for that car, so two rivals in the same model still differ. The same race looks the same every time, replays and
+  photo mode too. Modded cars does it only for cars from a mod and your custom and BETA cars. Drawn only.
+- **EIGHT COLOURS** (the CAR tab, RIVALS; Off by default): most cars have two more paints, 7 and 8, the team colours the
+  game keeps for its online team races. With this on they join the choice: on SELECT CAR, Square (Color) goes on past
+  paint 6 to 7 and 8, then back to 1, and your car races in it (kept for each car from one start to the next); RIVAL EXTRA PAINTS draws the rivals in any
+  of their car's eight paints, picked anew every race (the same in its replay), and RIVAL 1 PAINT to RIVAL 5 PAINT go
+  up to 8. Drawn only: in an online race the others see the game's own paint (6 at most), and in online team races
+  the game's team colours are always kept.
+- **NEMESIS** (the CAR tab, RIVALS; Off by default): the rival car that takes you down most becomes your nemesis. When it
+  races against you it wears its own black and red livery, its label reads NEMESIS, and the race starts with YOUR
+  NEMESIS IS HERE. Take it down three times to dethrone it; the next rival in line takes over. It is counted for each
+  profile of each save file (in `nemesis.txt` in the save folder). Your races and records are not changed. To have it
+  come after you as well, turn on NEMESIS AGGRESSION (EXTRAS > GAMEPLAY).
 - **The paint panel on SELECT CAR**: the page shows one more prompt, **Paint**. Press it (Circle on a PlayStation
   controller; the button labelled Y on the Xbox and Nintendo layouts -- the top one on an Xbox pad, the left one on a
   Nintendo pad; the P key on the keyboard) to open a small panel over the page. **LAYER**
@@ -841,8 +1076,6 @@ car stats, the garage and orbit cameras.
   CONTROLS > BINDINGS (PLAYER: Shortcuts); a controller uses its menus' Circle, so a Custom controller layout with nothing on Circle in the menus has
   no button for the panel (P on the keyboard still opens it).
 
-- **Night and rain** are in this version as experimental options: SETTINGS > EXTRAS > EXPERIMENTAL (see Extras above).
-  They are still being finished.
 - **SURFACE DETAIL** (SETTINGS > GRAPHICS, section LIGHTING, off by default): relief and a sheen on the road, kerbs and walls from
   their textures, lit by the sun. (AMBIENT OCCLUSION is held back in this version while it is being fixed.)
 - **SUN SHADOWS** (SETTINGS > GRAPHICS, section LIGHTING, off by default): real shadows of the cars on the road, cast by
@@ -871,6 +1104,23 @@ car stats, the garage and orbit cameras.
 - **SPEED UNITS** (SETTINGS > GAME > LANGUAGE AND UNITS): MPH (the default, as the US game) or KM/H. The speedometer, the distance messages,
   records and stats then use kilometres and metres. The speedometer changes from the next race.
 
+### More settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| **CAMERA HEIGHT** (DISPLAY > CAMERA) | Game | Raises the chase camera above the game's height: +0.25 m to +1 m. |
+| **LATENCY MODE** (DISPLAY > SMOOTHNESS) | Auto | How the picture follows the game's 60 steps a second. **Low**: the least input delay; **Smooth**: the steadiest motion; **Newest**: the newest step, no blending. Auto picks Low in a window. From the next start. |
+| **PREDICTION** (DISPLAY > SMOOTHNESS) | Auto | How far Low mode looks past the newest game step (0 to 100 % of a step). From the next start. |
+| **DISTANT TEXTURES** (GRAPHICS > IMAGE) | PC | **PS2**: the track's textures soften with distance as on the PS2, at the same distances whatever your resolution. **PC**: as sharp as the screen allows. PS2 ORIGINAL sets PS2. |
+| **DITHER** (GRAPHICS > IMAGE) | Off | A fine pattern that hides the steps in smooth gradients such as the sky. |
+| **SKID MARKS**, **SUN AND LENS FLARE**, **CAR AND TRAFFIC LIGHTS** (GRAPHICS > WORLD) | On | The tyre marks on the road; the sun's glow and its lens flare; the glow of head, tail and traffic lights and of the boost flame. |
+| **POST QUALITY** (EFFECTS > POST) | PC | **PC** draws the blur and the bloom at your window's resolution; **PS2** at the console's own buffer sizes. The PS2 ORIGINAL, LOW and MEDIUM presets set PS2. |
+| **GLASS DAMAGE** (EFFECTS > CRASHES) | On | Cracked and broken car glass; Off draws the glass intact. |
+| **REFLECTION MAP** (CAR > CAR LOOK) | PC | **PS2**: the reflections of the game's own pass come from a small round map, as on the PS2: softer and smoother over the body. **PC**: sharp. PS2 ORIGINAL sets PS2. |
+| **PAUSE WHEN UNFOCUSED** (GAME > STARTING AND LOADING) | On | The game holds while its window is in the background (never while you are online: the other players' games go on). |
+
+All of them change only what you see: the game plays the same.
+
 ### Widescreen and field of view
 
 - The port fills any window shape, ultrawide included. **RACE HUD LAYOUT** (SETTINGS > DISPLAY) puts the race HUD at the screen's
@@ -894,6 +1144,14 @@ through 12 set pieces of angles around the finish line, 5 seconds each: cameras 
 drive away, then the line itself as the others finish, instead of the game's single shot. The angles come from the game's own data on your
 disc, left over from an early version of the game. One player only (not the split screen); the results and everything
 else are as before. **Game** (the default) keeps the game's shot.
+
+### Bonnet camera and rear-view mirror
+
+SETTINGS > DISPLAY > CAMERA > **BONNET CAMERA** turns the game's bumper view (the camera button) into a view from just
+above your car's bonnet, with the bonnet in the bottom of the picture. **REAR-VIEW MIRROR** adds a mirror at the top of
+the picture showing the road behind you: **Bonnet camera** with the bonnet camera only, **All views** in the chase and
+bumper views too. The HUD's position and lap counters sit level with the mirror. Neither is used in split screen,
+replays, photo mode or the look-back view. Both are off by default and change only the picture.
 
 ### Photo mode
 
@@ -938,7 +1196,7 @@ PAUSE MENU** setting (SETTINGS > GAME > INTERFACE, on by default) can hide the r
 Choose a **MUSIC FOLDER** of MP3, FLAC, Ogg Vorbis or WAV files (subfolders count too), then the **PLAYLIST**: EA
 Trax only (the original and the default), Custom only, or Mixed. Your songs play through the game's own radio, with
 its volume, shuffle and the EA TRAX popup showing each song's title, artist and album. Your songs are also listed
-after the game's 44 on the game's own EA TRAX page (DRIVER DETAILS > SETTINGS > EA GAMES TRAX; the first 200 of the
+after the game's 44 on the game's own EA TRAX page (DRIVER DETAILS > SETTINGS > EA GAMES TRAX; the first 2000 of the
 folder), where each one is set to ALL, RACE ONLY, MENU ONLY or OFF like the game's songs; Custom only plays
 only yours. Changes apply from the next song. **CUSTOM MUSIC VOLUME** (0% to 200% in steps of 10, default 100%) sets
 how loud your songs play, on top of the game's RADIO VOLUME: your songs follow RADIO VOLUME (DRIVER DETAILS > SETTINGS >
@@ -946,11 +1204,14 @@ AUDIO) and the radio's fades exactly like the game's songs, and at 100% a song p
 Up to twice as loud. A limiter keeps loud songs from clipping; the game's songs and the DJ do not change. It applies at
 once. **CUSTOM MUSIC LOUDNESS** (Even out by default, or Off) evens out a folder of songs from different sources: each
 song is measured once (EBU R128 loudness, in the background from the start, a few hundred milliseconds of work per song,
-kept in music_loudness.txt next to pc_settings.ini so it is done once; a changed file is measured again) and played at
+kept in music_loudness.txt next to pc_settings.ini so it is done once; a changed file is measured again; the songs' names
+are kept the same way in music_tags.txt, so a large folder opens quickly after its first time) and played at
 the level of the game's own songs, a quiet file raised and a loud one turned down. A quiet song with loud peaks (a
 dynamic, older master) is raised only as far as it stays clean. Off plays each file at its own level. It applies at
 once. **OTHER MUSIC APPS** (Windows and Linux, off by default) shows the song Spotify, a browser or any other player is
-playing in the same popup; that music still plays from its own app, so turn the game's RADIO VOLUME down to hear only it.
+playing in the same popup. While that app plays, the game's own music is silent, and the game's music skip button (L2 on
+a PlayStation 2 layout, View / Back on Xbox, L3 on PlayStation) skips to that app's next song instead. The music itself
+still plays from its own app. The game has no "previous song" button, so going back is done in the app.
 
 ### Eliminator in Single Event
 
@@ -971,19 +1232,28 @@ SINGLE EVENT's **SELECT OPTIONS** page has more rows under the game's REGION, TR
 in **SETTINGS > EXTRAS > SELECT OPTIONS** (all off by default). Move to them with Up / Down and change them with Left /
 Right, as the game's own rows:
 
-- **TRAFFIC** (Race, Time Attack, Road Rage): Off, Light, Normal (the game's), Busy, Heavy or Extreme (one and a half,
-  two and five times the game's traffic).
+- **TRAFFIC** (Race, Time Attack, Road Rage): Off, Light, Normal (the game's), Busy, Heavy, Extreme (one and a half,
+  two and five times the game's traffic) or **Bumper to bumper**: as much traffic as the game can hold, about 250
+  vehicles around you (four times Extreme on some tracks), every lane filled. It is heavy on the PC: about half the
+  frame rate of Extreme on a fast graphics card, so a slower PC may need lower graphics settings for it. The game can
+  also use about 4 GB of memory in such a race (about 3 GB at Extreme), so close other big programs on a PC with 8 GB.
 - **TRAFFIC PATTERN** (Race, Time Attack, Road Rage): Fixed (the game's: the same traffic in every race on a track) or
   Varied (a new pattern each race).
 - **LAPS** (Race): 1 to 8. The track's own count is marked "(Default)". Point-to-point tracks keep their one lap.
 - **RIVALS** (Road Rage): 1 to 5 (3 is the game's). Race already has its own RIVALS row.
 - **RIVALS** (Race, the game's own row): goes up to **7** with SETTINGS > EXTRAS > **MORE RIVALS** on: 8 cars on the grid. The game's own field is
-  5 rivals; the 6th and 7th drive the same cars as two of the others, in another paint. The two extra cars start
+  5 rivals; the 6th and 7th drive the same cars as two of the others, in another paint, and drive like them. The two extra cars start
   behind the grid (or ahead of it where a wall is behind).
 - **RIVALS' CARS** (Race, Road Rage): Your class (the game's: rivals from your car's series), one series for all of
   them (Compact, Muscle, Coupe, Sports, Super, Heavyweights), Same as yours (every rival in your car, in other
   colours), or Mixed (each rival from a different series, picked at random: Compact, Muscle, Coupe, Sports and Super,
-  and Heavyweights once you have unlocked one; a series you have no car in yet still races its cars).
+  and Heavyweights once you have unlocked one; a series you have no car in yet still races its cars; with SETTINGS >
+  EXTRAS > **TRAFFIC IN MIXED** on, the TRAFFIC and TRAFFIC SPECIAL series too, so a rival can race in a car, van, bus
+  or big rig from the traffic, its records kept apart), or **Chosen**
+  (Race only): each rival in the car and paint you pick in SETTINGS > CAR > **RIVAL 1** to **RIVAL 5** (shown with
+  RIVALS' CARS on): any car you have unlocked, or Random for the game's own pick; its paint 1 to 6, or 1 to 8 with
+  EIGHT COLOURS (five rivals in one car, each in another paint, make a rainbow). With MORE RIVALS, rivals 6 and 7 are
+  the game's pick.
 - **START** (Race, Time Attack, Road Rage): Rolling (the game's) or Standing. With a standing start, press Continue
   again when the cars are lined up. A standing start has the game's own **BOOST START**: hold the brake and the
   accelerator through the countdown, let go of the accelerator in the last half second before GO, then floor it before
@@ -1007,13 +1277,13 @@ fit):
   CARS, TRAFFIC PATTERN, TRAFFIC CHECK, MORE.
 
 What you set on either page counts, whichever page shows when you continue. The page opens on page 1 each time.
-With NIGHT on (EXTRAS > EXPERIMENTAL), a **TIME OF DAY** row (Day or Night) joins the last page (in Time Attack, after
+With NIGHT on (EXTRAS > NIGHT AND RAIN), a **TIME OF DAY** row (Day or Night) joins the last page (in Time Attack, after
 TRANSMISSION), and with RAIN on a **WEATHER** row (Clear or Rain) after it. Day and Clear are the game's. They only
 change the picture and sound, so these races count as any. A choice whose switch you turn off goes back to Day or Clear.
 
 The options last until you leave SINGLE EVENT. With the defaults the race is exactly the game's. A race with any other
-value in these rows, or more than 5 Race rivals, changes gameplay, so it keeps no game records and does not count towards your
-profile's totals and unlocks (unless EXTRAS COUNT FOR PROGRESS is on). Your ghosts and best times from it go to a folder of their own
+value in these rows, or more than 5 Race rivals, changes gameplay, so it keeps no game records (unless RECORDS WITH EXTRAS is
+Your records); it still counts towards your profile's totals and unlocks. Your ghosts and best times from it go to a folder of their own
 (`ghosts/options-.../`, `speedrun/options-.../`), so normal play never sees them. Crash mode has no option rows and is
 not affected.
 
@@ -1034,8 +1304,8 @@ only once your profile has unlocked a heavyweight, and a locked one stays locked
 to use it: the other series are unchanged.
 
 The heavyweight drives as it does in Crash mode, and your rivals are heavyweights too. A heavyweight is not a race
-car, so a race with one keeps no game records and does not count towards your profile's totals and unlocks (unless
-EXTRAS COUNT FOR PROGRESS is on). Your
+car, so a race with one keeps no game records (unless RECORDS WITH EXTRAS is Your records); it still counts towards your
+profile's totals and unlocks. Your
 ghosts and best times from it go to a folder of their own (`ghosts/options-heavyweights/`,
 `speedrun/options-heavyweights/`; with race options or Eliminator as well, one folder for both, e.g.
 `options-heavyweights-traffic-off`), so normal play never sees them. World Tour, Crash mode and Multiplayer are not
@@ -1058,15 +1328,16 @@ their ghosts and best times apart and add nothing to your driver's records.
 SINGLE EVENT's **SELECT OPTIONS** has a **TRAFFIC CHECK** row (Race, Time Attack, Road Rage and Eliminator; Off by
 default) with its row on in SETTINGS > EXTRAS > SELECT OPTIONS; two-player races take SETTINGS > EXTRAS > GAMEPLAY >
 **TRAFFIC CHECK (2 PLAYERS)** (it applies from the next race). **Revenge** plays traffic
-as Burnout Revenge does: ram a car, van or lorry going your way at 75 mph or more and it is launched ahead instead of
-wrecking you, a hard hit or a shunt alike. Big rigs, buses, oncoming and crossing traffic still crash you. **Extreme**:
+as Burnout Revenge does: ram a car, van or lorry going your way, or one standing still, at any speed and it is launched
+ahead instead of wrecking you, a hard hit or a shunt alike (a nudge at walking pace just pushes it). Big rigs, buses,
+trams, oncoming and crossing traffic still crash you; the vehicles you can't check blink their hazard lights. **Extreme**:
 any traffic hit that would crash you shoves the traffic aside instead, oncoming and big rigs too (walls still crash
 you). In both, the car you checked never crashes you, nor does anything it wrecks on down the line. Each check gives 30 boost (half a near miss) and 50 points and builds a chain, shown as TRAFFIC
 CHECK with stars by the boost bar, with GOOD / GREAT / EXTREME CHECKING as it grows. A car you checked that wrecks an
 oncoming car scores TRICK SHOT, a truck or bus SKILL SHOT, an oncoming truck or bus EXTREME SHOT, each with extra boost.
 Five seconds without a new one ends the chain and its total shows on the big sign; crashing loses it. A car you
 checked that hits a rival in the next ten seconds takes the rival out, and the takedown is yours. It changes gameplay,
-so these races keep no game records and do not count towards your profile (unless EXTRAS COUNT FOR PROGRESS is on); their ghosts and best times go to a folder
+so these races keep no game records (unless RECORDS WITH EXTRAS is Your records), though they count towards your profile's totals and unlocks; their ghosts and best times go to a folder
 with the race's options (`options-trafficcheck`, `options-trafficcheck-extreme`). World Tour, Crash party, Crash mode
 and online play are the game's.
 
@@ -1083,9 +1354,8 @@ ride height; its chase camera is kept behind it and above its roof (the taxi's s
 bigger than the one whose camera it uses (the motorhome) is seen from outside at any FIELD OF VIEW, and the road ahead
 stays in view when you boost. The heavyweights' camera sits above their roof too. Its small picture in the list is drawn from its own model (the game has no pictures of traffic vehicles),
 and its name is the game's own. Your CAR PAINT colours apply to it as to a race car, on SELECT CAR and in the race (a
-vehicle with a single livery, such as the taxis, keeps it). Your rivals are race cars of that kind. A race with a traffic vehicle keeps no game records and
-does not count towards your profile's totals and unlocks (with EXTRAS COUNT FOR PROGRESS on it counts towards them, its
-records still apart); your ghosts and best times from it go to
+vehicle with a single livery, such as the taxis, keeps it). Your rivals are race cars of that kind. A race with a traffic vehicle keeps no game records
+(whatever RECORDS WITH EXTRAS says) but counts towards your profile's totals and unlocks; your ghosts and best times from it go to
 `ghosts/options-trafficcars/` and `speedrun/options-trafficcars/` (one folder with any race options). The first time you pick a traffic vehicle the port makes its race file from your
 disc's files and keeps it in your data folder (`cache/traffic`). World Tour and Multiplayer are not affected. Replays
 record and play back the choice.
@@ -1130,6 +1400,22 @@ there. Your World Tour progress counts as usual (medals, unlocks, totals); its r
 stored in your save. SELECT CAR can hold about 20 extra cars at once: in a class with more, the first ones in folder
 order are offered (the log says how many were left out), so keep fewer custom cars per class if you want them all.
 
+**As rivals.** With SETTINGS > EXTRAS > **RIVALS USE CUSTOM CARS** on (off by default), the CUSTOM and BETA cars race
+against you too: each rival may be one of them in place of a car of its donor's class (a Compact-based mod car among the
+Compacts, and so on, in a Mixed field too), and whenever one fits the field at least one of them is there. A custom car
+is in at most two places of a race. It works in SINGLE EVENT (not with RIVALS' CARS: Same as yours, which gives every
+rival your car) and, with EXTRA CARS IN WORLD TOUR on, in World Tour (not in a Face-Off, whose rival's car is the prize;
+a Grand Prix keeps the same rivals in every race). Each drives as its donor; as its car file may differ from the
+donor's, the race keeps its records apart, like other gameplay extras.
+
+**In their series.** With SETTINGS > EXTRAS > **CUSTOM CARS IN THEIR SERIES** on (off by default), SINGLE EVENT's
+SELECT CAR lists each CUSTOM car in the series of its donor's class, after the game's own cars (a Compact-based mod car
+in COMPACT SERIES, and so on), and no longer in CUSTOM. A series page holds 20 cars: a class with more custom cars than
+fit goes on in **<CLASS> SERIES 2** (then 3, ...) right after it. CUSTOM is left with only the cars whose class
+SELECT CAR doesn't show in that mode (heavyweight-based cars where HEAVYWEIGHTS isn't offered, for example), and isn't
+there at all when none are left. BETA stays as it is. SELECT CAR opens on the car you last chose, wherever it is
+listed. The cars drive, race and keep their records just as they do from CUSTOM.
+
 **Car packs.** A pack made to replace the game's cars (files like `PVEH/COMP/CAR7.BGV`, as a .zip or a folder) can be
 added with **Import car pack...** in the same place: the cars it changes become cars of their own, never in place of
 the game's. Before anything is written the launcher shows what the pack has, by group (cut cars, new models, early
@@ -1138,7 +1424,12 @@ already have in the BETA series and cars imported before are left out, and the l
 series go into BETA. A pack's handling and camera changes are not used. Packs are listed one line each, with
 **Remove**. CUSTOM shows 19 cars a page (CUSTOM, CUSTOM 2, ...: press Right for the next page), up to 2000 cars (106 pages).
 If your game data has more vehicles installed than the disc (a community pack's vehicle list), the custom cars make
-room for themselves while they are shown or raced (Game Data says how full the game's list is).
+room for themselves while they are shown or raced (Game Data says how full the game's list is). A car that still finds
+no room shows **(NO ROOM)** after its name on SELECT CAR; in a race it would drive as the car it replaces. A file the
+game can't race with is not imported, and Game Data says why after its name, in your language: too short for a
+vehicle file or cut short, too large for the game's room for a car, a part of the car missing, its header giving
+the wrong size, or its sound bank unreadable, broken or the wrong size. A car file from a prototype disc is pointed
+to Beta / Prototype cars.
 
 ### Prototype cars (the BETA series)
 
@@ -1177,7 +1468,8 @@ game cannot use.
 ### Watching a race again (RACE REPLAY)
 
 With SETTINGS > EXTRAS > REPLAYS > **RACE REPLAY** on, the results page of a race shows one more prompt, **Replay** (F6 on
-the keyboard, Square on a PlayStation controller, X on an Xbox or Nintendo one). Press it to watch the race you have
+the keyboard, Square on a PlayStation controller, X on an Xbox or Nintendo one; SETTINGS > CONTROLS can move it to
+another key or button). Press it to watch the race you have
 just driven again: the game's own replay, which runs the whole race once more from its start, your car driven exactly
 as you drove it and the other cars as they raced you. Slow motion for takedowns and Aftertouch comes back as it
 happened. Press the same button again to go back to the results page, or let the replay run: three seconds after the
@@ -1214,11 +1506,20 @@ never get in the way of driving.
 
 | Setting | What it does |
 |---|---|
-| **RUMBLE** (SETTINGS > CONTROLS > FEEDBACK) | The game's own vibration on your gamepads, for both players, with **RUMBLE STRENGTH** and **TRIGGER RUMBLE** (the trigger motors of Xbox One and Series pads). On Windows, TRIGGER RUMBLE applies at the next start: it makes the game read controllers through Windows' raw input (with XInput alongside), the way that reaches an Xbox pad's trigger motors. With it off, controllers are read as before. The game's VIBRATION option in Driver Details still applies. |
+| **RUMBLE** (SETTINGS > CONTROLS > FEEDBACK) | The game's own vibration on your gamepads, for both players, with **RUMBLE STRENGTH** and **TRIGGER RUMBLE** (the trigger motors of Xbox One and Series pads). On Windows, TRIGGER RUMBLE makes the game read controllers through Windows' raw input (with XInput alongside), the way that reaches an Xbox pad's trigger motors; turning it on or off opens the controllers again at once, each staying with its player. With it off, controllers are read as before. The game's VIBRATION option in Driver Details still applies. |
 | **GHOST: Best lap** (SETTINGS > GAME > MODES) | In Time Attack, your best lap on the track races with you as a see-through car. It is only drawn: the other cars and the game never know it is there. |
-| **MIRROR MODE** (SETTINGS > EXTRAS > GAMEPLAY) | Single Event and two-player races on mirrored tracks: the world is drawn reversed left to right and the steering follows, so left still steers left on the screen. The HUD is not mirrored; the writing on signs is. These races keep their results apart (no records, profile totals or unlocks; ghosts and best times in an `options-mirror` folder). Applies from the next race. |
+| **MIRROR MODE** (SETTINGS > EXTRAS > GAMEPLAY) | Single Event and two-player races on mirrored tracks: the world is drawn reversed left to right and the steering follows, so left still steers left on the screen. The game's sound is swapped left and right with the picture (a car passing on the left of the screen is heard on the left), the game's own music included (your own songs are not); the swap is made while the race loads. The HUD is not mirrored; the writing on signs is. These races keep their results apart (no game records; ghosts and best times in an `options-mirror` folder); they count towards your profile's totals and unlocks. Applies from the next race. |
 | **DEFORMATION** (SETTINGS > EXTRAS > GAMEPLAY) | How much the cars' bodies crumple when they hit something, in Single Event and two-player races (World Tour and online stay as the game): None, 50%, 100% (the game's), 150% or 200%. Any other amount changes the race after the first hard hit, so these races keep their results apart (an `options-deformation-…` folder). Applies from the next race. |
 | **CRASHBREAKER IN EVERY MODE** (SETTINGS > EXTRAS > GAMEPLAY) | After a crash in a Single Event or two-player Race, Time Attack or Road Rage, the Crashbreaker button blows your wreck up as in Crash mode, wrecking the traffic around it (with Traffic only, rivals are not taken down by it). These races keep their results apart (an `options-crashbreaker` folder). Applies from the next race. **CRASHBREAKER AFTER** (shown under it) sets how many vehicles your crash must hit first: 0 ready at once, 1 (the default) as soon as your crash involves a vehicle (the one you crash into counts), up to 3. **Full** also wrecks the rivals and the other player caught in the blast, each counted as your Aftertouch Takedown. While your crash has the Crashbreaker ready, the race HUD shows Crash mode's CRASHBREAKER prompt. |
+| **WRECK CONTACT** (SETTINGS > EXTRAS > GAMEPLAY) | What touching a wreck does to you in Single Event and two-player races. **Original** (the default): hit a crashed car, or crashed traffic, hard and you crash too, as the game always did. **Revenge**: as in Burnout Revenge, a wreck never crashes you; pushing it slows you down (not the traffic you checked yourself with TRAFFIC CHECK). Your own wreck still takes rivals down with Aftertouch, and the rivals still crash on wrecks. These races keep their results apart (an `options-wreck-contact` folder). Applies from the next race. |
+| **CRASHING MASS** (SETTINGS > EXTRAS > GAMEPLAY) | How heavy a crashed vehicle is in Single Event and two-player races. **Original** (the default): as heavy as when it drove. **Revenge**: as in Burnout Revenge, a wreck is heavier (cars by half again, vans twice, lorries and buses three times), so it ploughs through the traffic it hits. These races keep their results apart (an `options-crashing-mass` folder). Applies from the next race. |
+| **TRAFFIC EXPLOSIONS** (SETTINGS > EXTRAS > GAMEPLAY) | Wrecks that blow up when they hit something, in Single Event and two-player races, wrecking the traffic around them. **Checked cars**: a car you check (TRAFFIC CHECK) explodes when it hits another vehicle. **Hard hits**: any wreck explodes in a big enough hit. **Both**: the two. The harder the hit, the bigger the blast. **BLAST CATCHES RIVALS** (shown under it): **As Crashbreaker** (the default: only with CRASHBREAKER IN EVERY MODE on Full), **Always** or **Never**; a rival wrecked by a car you checked counts as your takedown, and your own car is never caught. Off by default. These races keep their results apart (an `options-traffic-explosions` folder). Applies from the next race. |
+| **CRASHBREAKER TIERS** (SETTINGS > EXTRAS > GAMEPLAY) | The more vehicles your crash has hit when you press CRASHBREAKER, the bigger the blast: your car's own up to 2 vehicles, a bigger one from 3, the biggest from 6. In Crash mode and with CRASHBREAKER IN EVERY MODE. Off by default. These races keep their results apart (an `options-crashbreaker-tiers` folder). Applies from the next race. |
+| **NEMESIS AGGRESSION** (SETTINGS > EXTRAS > GAMEPLAY) | With **NEMESIS** on (the CAR tab, RIVALS), your nemesis hunts you: it drives as the rivals in Road Rage do, at the highest aggression the game gives a rival, so it keeps up with you, comes back after every attack and tries to take you down. The other rivals drive as the game made them, and nothing about the cars' handling changes. Off by default. These races keep their results apart (an `options-nemesis-aggression` folder). Applies from the next race. |
+| **CATCH-UP** (SETTINGS > EXTRAS > GAMEPLAY) | The rivals' catch-up in Single Event and two-player races. **Game's** (the default): a rival behind you gets a burst of speed to come back at you, and later in the race a rival near you holds back to just below your speed. **Off**: every rival drives its own race, so one you leave behind stays behind and one ahead of you does not wait for you. Road Rage's rivals are the game's. These races keep their records apart. |
+| **RIVAL AGGRESSION** (SETTINGS > EXTRAS > GAMEPLAY) | How hard the rivals go after you in Single Event and two-player races. **Off**: they never attack you, they only race. **Low**: they attack less often and give up sooner. **Game's** (the default). **High**: they attack more often, from further away, and keep at it. Road Rage's rivals and a NEMESIS AGGRESSION nemesis are the game's. These races keep their records apart. |
+| **RIVAL FIGHTS** (SETTINGS > EXTRAS > GAMEPLAY) | Whether the rivals fight each other in Single Event and two-player races. **Off**: never. **Game's** (the default): a rival attacking you turns on another rival it rubs against. **More**: rivals also pick fights with rivals near them. These races keep their records apart. |
+| **TRAFFIC MANNERS** (SETTINGS > EXTRAS > GAMEPLAY) | How the traffic reacts to you in Single Event and two-player races. **Off**: it never moves aside for you. **Game's** (the default): a vehicle you are about to clip edges aside, further when you sound the horn. **Polite**: it moves aside earlier and further, as if you always sounded the horn. **Polite, no lane changes**: and no vehicle near you changes lane in front of you. Fewer near misses, so less boost. Not with KAMIKAZE TRAFFIC. These races keep their records apart. |
 | **PARTY MODES** (SETTINGS > EXTRAS > PARTY MODES) | For fun, in Single Event and two-player races. **CRAZY AI PHYSICS**: the rivals' physics go haywire (Basic, Local Wildlife: they tumble without crashing, Mayhem: a rival that flips over blows up). **MOON JUMP**: hold the 4 key to lift your car into the air. **CRASH ON DEMAND**: the 5 key crashes your car. **AI DRIVER BUTTON**: the 6 key hands your car to the game's AI driver and back. **KAMIKAZE TRAFFIC**: traffic throws itself at the race cars (lots of wrecks). **TUK-TUKS**: in Single Event (Crash events too) you and every rival drive the tuk-tuk from the city traffic (its races go with the traffic vehicles' results, `options-trafficcars`). A controller button for each (or other keys) is set in SETTINGS > CONTROLS > BINDINGS (PLAYER: Shortcuts). Races with these keep their results apart (an `options-party` folder). Applies from the next race. |
 | **INSTANT RESTART** (SETTINGS > CONTROLS > DRIVING) | F5, or Select + Start on a gamepad, restarts the event while you drive. It goes through the game's own pause menu (RESTART, YES), so the game gets menu presses you did not make. |
 | **BOOST Toggle** (SETTINGS > CONTROLS > DRIVING) | See Accessibility above. |
@@ -1232,13 +1533,31 @@ These do not change the game (all off by default but CRASH CAMERA, which is on a
   in a race.
 - **CRASH CAMERA** (SETTINGS > DISPLAY > CAMERA) is on, as the game; turned off, the view stays behind your car when you crash
   instead of cutting to the crash camera. The crash itself is the game's.
-- **RECORD REPLAYS** keeps each session as a small replay file that plays back exactly (the launcher's Replays page).
+- **RECORD REPLAYS** keeps each session as a small replay file that plays back exactly (the launcher's Replays page),
+  in the version of the port that recorded it: the Replays page marks a replay from another version **CANNOT PLAY**
+  and says which version made it.
   Watching a replay never changes your own ghosts or best times.
   The newest 20 are kept.
 - **RPM METER** (SETTINGS > DISPLAY > RACE HUD) draws a thin bar of the engine revs under the speedometer, red near the rev limit.
 - **BOOST BAR SHAKE** (SETTINGS > DISPLAY > RACE HUD) makes the boost bar shake while you boost, as in the game's 2004 preview.
+- **BOOST MESSAGES** (SETTINGS > DISPLAY > RACE HUD) set to **Hidden** leaves out the messages over the boost bar (DRIFT,
+  NEAR MISS, ONCOMING ...), which can cover your car with a raised camera. You earn the same boost.
+- **POP-UPS** (SETTINGS > DISPLAY > RACE HUD) set to **Hidden** leaves out the big messages in the middle of the screen
+  (TAKEDOWN!, NUDGE!, SLAM! ...) with their score. An Eliminator's "6th PLACE ELIMINATED!" still shows. You earn the same
+  boost and score.
+- **DJ IN SINGLE EVENT** (SETTINGS > AUDIO > DJ) lets the Crash FM DJ talk in Single Event races too (the game has him in
+  World Tour only), not in Crash events.
+- **DJ TALKS** (SETTINGS > AUDIO > DJ): **Any time** is the game's way, where the DJ also breaks into a song now and then;
+  **Between songs** keeps him to the start of a race and the gaps between songs; **Never** silences him (the same as the
+  game's own DJ option in DRIVER DETAILS > SETTINGS > AUDIO, which this row follows).
 - **TAKEDOWN STREAK PITCH** (SETTINGS > AUDIO > RACE SOUNDS): outside World Tour, each takedown after your 10th since your last
   crash sounds higher, as World Tour's takedown targets do. A crash starts the count again.
+- **BOOST MUSIC** (SETTINGS > AUDIO > RACE SOUNDS; off by default): while you boost, the music gets fuller, its bass and
+  instruments coming up, as in Burnout 2; the game's songs and your own alike. Never in the menus or while paused.
+- **SOUND OUTPUT** (SETTINGS > AUDIO > OUTPUT): **Clean** (the default) turns the loudest moments (a crash over the
+  engines and the music) down for an instant instead of clipping them. **Original** is the game's own output, which
+  crackles when it clips. **Enhanced** is Clean with every sound resampled more finely than the original did, for
+  clearer high notes. Sound only.
 - **START AT** (SETTINGS > GAME > STARTING AND LOADING): skip the intro films and start on the title screen, or go straight to the
   main menu with profile 1, 2 or 3 loaded.
 
@@ -1294,11 +1613,55 @@ unsafe (its card says "Unsafe script": it may write the game's memory and call i
 the same way.
 
 A card that says **"Changes gameplay"** marks a mod whose times and replays are kept apart from normal play (unless
-SETTINGS > EXTRAS > EXTRAS COUNT FOR PROGRESS is on): while
+SETTINGS > EXTRAS > RECORDS WITH EXTRAS is Your records): while
 such a mod is on, your ghosts and best times go to folders of that mod set (`ghosts/modded-<set>/`,
 `speedrun/modded-<set>/`, named by the gameplay-changing mods only, so turning a texture or sound mod on or off
 keeps them), and normal play never sees them; a replay made with it plays only with the same mods. Safe mode
 (section 9) always starts without mods.
+
+**Races with gameplay mods keep their own records.** A card that says **"Races with this mod keep their own records"**
+(and why) marks a mod that changes how the game plays: a tuning preset, code or a script that changes the game, or a
+game file the game's rules read that is not the one on the disc you play -- `DATA/VDB.XML` (the tuning values: the
+cars' handling, the AI, boost), a track's `GAMEDATA.BGD` (its AI lanes), the race and car lists, or a track whose
+collision differs from the disc's. What is only seen or heard counts as usual: car mods (whatever their shape), texture
+packs, skies, a track's new looks that keep its collision, sounds, music, movies and texts, and any file your disc
+does not have (a readme in the mod's folder). A race played with a
+gameplay mod on, or with the tuning console's values changed (from the first change, its car page's FREEZE DAMAGE,
+INFINITE BOOST and boost rate included; after RESET ALL the next event counts again), keeps its records on a board of
+its own, as the GAMEPLAY options do (DRIVER DETAILS > RECORDS, RECORDS BOARD), unlocks no achievements, and counts
+towards your totals and unlocks as those options' races do; RECORDS WITH EXTRAS does not change that. (Takedowns made
+only in such races do not fill FULL GARAGE BRAWLER or TOUR GUIDE: those need a normal race's takedown in each series or
+track.) The game starts such a race with the line "GAMEPLAY MODS ON: RACES KEEP THEIR OWN RECORDS", once per start.
+Races already in your records stay as they are.
+
+### PCSX2 texture mods (HD packs, car paints)
+
+Texture mods and HD packs made for PCSX2 work as they are: the port reads PCSX2's replacement files (`.dds` and
+`.png`, named after the texture as PCSX2 names it) and puts them where PCSX2 would.
+
+1. Choose the folder on the launcher's **HD Textures** page, or in the game at SETTINGS > GRAPHICS > TEXTURES >
+   HD TEXTURE PACK. Any of these works: PCSX2's own `textures` folder, the game's `SLUS-21050` folder in it (on a
+   European disc `SLES-52584` or `SLES-52585`, which are read first), its `replacements` folder, or a mod's folder.
+   Only replacements are read: the `dumps` folder PCSX2 writes beside them holds the game's own textures, and is left
+   out. From PCSX2's `textures` folder, only this game's folders are read.
+2. Start the game. HD TEXTURES (the same tab) must be on; F4 switches the textures off and on at once, to compare.
+
+**Several mods at once:** copy their files into one `replacements` folder, as for PCSX2. When two have a file of the
+same name, the first in name order is used. A mod installed on the launcher's **Mods** page with a `[textures]`
+folder (see the [modding guide](modding/README.md)) comes before your HD pack.
+
+**Car paint mods:** in PCSX2 each colour of a car is a texture of its own (the file name includes the colour's
+palette), and the port uses the same file for the same colour: pick that colour on SELECT CAR. The port's own
+**CAR PAINT** (Custom) and the paint panel's colours are drawn over any car texture, a mod's too: leave CAR PAINT on
+Game to see a mod's paint as it was made.
+
+**Not read yet:** PCSX2's "region" files (a name with a part such as `-r1a2b3c4-`); the log counts them when a folder
+has some. Mip-level files (`-mip1`, `-mip2` ...) are not needed: the port makes the smaller levels from each file.
+
+**For modders:** start the game with the environment variable `B3_HD_KEYLOG=1` set, and its log (section 9) lists
+every texture as it is looked up: the texture's name in the game, the file name a replacement needs, and the file it
+found or "not in the pack". On Windows: `set B3_HD_KEYLOG=1` in a command prompt, then start `Burnout3Launcher.exe`
+from the same prompt and the game from it; on Linux and Mac: `B3_HD_KEYLOG=1 ./b3launcher` from a terminal.
 
 Want to make mods? Start with the [modding guide](modding/README.md).
 
@@ -1340,15 +1703,19 @@ If the game crashed, just make the report afterwards: the crashed run's log is i
 The zip holds the logs and controls recordings of your last 5 runs, your settings files, the port's version, and a
 short description of your system (the OS, CPU, memory, graphics card and driver, and display). It holds **no game
 data** and **no save file**, unless you choose **With my save** when you make it on the launcher's Play page (which helps
-when the problem depends on your progress). Your user name is taken out of the folder paths in it (they read `C:\Users\<user>\...` or `~/...`). Nothing
-is ever sent anywhere by itself: you send the report yourself.
+when the problem depends on your progress). Your user name is taken out of the folder paths in it (they read `C:\Users\<user>\...` or `~/...`). For online
+play, your player name is in it (the launcher's settings and the logs), but not your key or the last join code you
+typed in the launcher; the logs show a short tag in place of any game's code, short or long. Nothing is ever sent
+anywhere by itself: you send the report yourself.
 
 ### Common problems
 
 | Problem | What to do |
 |---|---|
 | **The game window closes at once, or there is no picture.** | Most often, the graphics driver has no Vulkan. **Windows:** install the newest driver from your graphics card maker's own website. **Linux:** check with `vulkaninfo --summary` (from the `vulkan-tools` package). To install the loader and the open drivers, use `sudo apt install libvulkan1 mesa-vulkan-drivers` (Ubuntu, Debian, Mint), `sudo dnf install vulkan-loader mesa-vulkan-drivers` (Fedora), or `sudo pacman -S vulkan-icd-loader vulkan-radeon` (Arch; `vulkan-intel` for Intel, `nvidia-utils` for NVIDIA). NVIDIA cards need NVIDIA's own driver: the open "nouveau" driver is too slow or has no Vulkan. Then make a bug report from the launcher. |
-| **"SLUS_210.50 is not the US Burnout 3: Takedown program"** | Your disc is another region or version (or the copy is damaged). The port runs only the US disc, SLUS-21050. A copy of its program patched for a community online server is accepted too: the port runs the same game with it (online play is not in the port). |
+| **"SLUS_210.50 is not the US Burnout 3: Takedown program"** | Your disc is another region or version (or the copy is damaged). The port runs the US disc, SLUS-21050, and the European SLES-52584 and SLES-52585. A copy of its program patched for a community online server is accepted too: the port runs the same game with it (online play is not in the port). |
+| **A box at the start says the game's text in a language can't be used** | That language's text file is damaged (an import that was cut short, or a damaged disc image). The game shows another language instead (English from the US disc; a European or Japanese disc's own default). Import the language again (SETTINGS > GAME > LANGUAGE AND UNITS > IMPORT LANGUAGES); if it comes from the disc you play from, make the disc image again. The run log names the file and what is wrong in it. Fan translations of the European discs work. |
+| **"The disc image is incomplete (it ends inside ...)"** | The image is cut short (a copy or dump that was interrupted). The port refuses it with a message instead of crashing: make the image again (section 2). |
 | **"Not the game's folder: no ..." or "Not a disc image"** | The launcher did not find the game's files where you pointed it. Choose the folder that directly holds `SLUS_210.50`, `DATA`, `TRACKS` and the rest, or the `.iso` file itself. If the game is one folder further down, the launcher says where. |
 | **"The disc image is incomplete"** | The image was cut short. Make it again (section 2). |
 | **Windows: "The renderer ... b3render.dll was found, but Windows could not start it (error 1114)"** | Another program's DLL failed to start inside the game: most often an overlay, recorder, performance monitor or security tool that puts itself into games, or a `.dll` file added to the game folder. Close such programs (or exclude `native_play.exe` from them), keep only the files from the download in the game folder, and try again. The run log (Logs, above) lists the DLLs involved: attach the bug report. |
@@ -1359,6 +1726,7 @@ is ever sent anywhere by itself: you send the report yourself.
 | **Linux: no file picker opens** | Install `xdg-desktop-portal` (with your desktop's portal) or `zenity`. You can also use **Type a path...** in the launcher. |
 | **The game closes and the log or crash report says "guest memory overrun"** | The game tried to read or write past the end of the console's memory, and the port stopped it there before it could do any harm. Please send a bug report from the launcher (Make a bug report on the Play page): it has what we need to fix it. Until a fix is out, **START IN SAFE MODE** runs without this check (so does the safe mode the game picks by itself after such a crash), or set the environment variable `B3_GUEST_GUARDS=0` to turn it off with your own settings. The game may then still crash or misbehave at that point. |
 | **The race falls behind or the sound stutters** | Lower the QUALITY PRESET, set a FRAME RATE LIMIT, or try safe mode. If that helps, please send a bug report: it tells us what your PC needed. |
+| **Cars look see-through, or the picture looks wrong in places** | Most often an old graphics driver: update it from your graphics card maker's site (the launcher's Play page says when yours is old and opens the right page). Turning ANTI-ALIASING off may help until then. |
 | **Races run in slow motion although the frame rate is high** | The game itself needs more of the processor than it gets (an older processor, 4 threads or fewer). Set FRAME RATE LIMIT to 60 (Auto does on such a processor), turn ANTI-ALIASING off, use Windows' High performance power plan and close other programs. To show us where the time goes, start the game once with the environment variable `B3_SAMPLE` set to a file (e.g. `%USERPROFILE%\b3sample.txt`), race a lap, quit, and attach that file to a bug report. |
 
 ## 10. Known issues
@@ -1366,24 +1734,31 @@ is ever sent anywhere by itself: you send the report yourself.
 These are the problems we know about in the current build. Please report them anyway when you run into them, with a
 bug report.
 
-- **Night and rain (SETTINGS > EXTRAS > EXPERIMENTAL) are experimental:** still being finished. Tell us what you
-  think.
-- **The Signature Takedown's flash** (issue #17) is still being looked into.
-- **Online play does not work yet.** Picking ONLINE on the main menu shows a message box that reads "Online play is
-  coming soon."; OK takes you back. The original servers are long gone, and online play is coming in a future release.
-- **Distant traffic** can still visibly appear on the road ahead (it now fades in over a short moment).
+- **Online: strict routers.** Some networks share one internet address in a way that can't be reached from outside
+  (phone hotspots, some workplaces and some internet providers). If both your network and the host's are like that, or
+  one is and the other only lets in replies, JOIN WITH CODE can't reach the game (some router pairings can't connect).
+  Ask the other player to host, or forward UDP 47100-47101 on one side. Once players are in a game, the host passes on
+  the traffic of any two who can't reach each other directly.
+- **Online: finding games.** ALL and QUICK MATCH find games across the internet through the port's games list and the
+  public DHT, which can take a few seconds; a game made a moment ago may not be listed yet. NEARBY finds games on your own network at once.
+- **Online and IPv6.** Two players who both have IPv6 connect over it (the game prefers it: there's no router mapping in
+  the way). A join code carries an IPv4 address, so JOIN WITH CODE needs IPv4.
+- **Online: not in it yet:** voice chat and online leaderboards. YOUR ONLINE RACES shows your own races.
+- **Distant traffic** can still appear on the road ahead where the game starts it, close by; it fades in over a short
+  moment. TRAFFIC DISTANCE Far (the default) draws the traffic out to about 500 m.
 - **Some thin menu text** (for example the takedown checklist under Driver Details > Trophies) can be hard to read at
   some window sizes.
 - **The game's own profile list holds three profiles per save file.** Use more save files (section 6) for more
   profiles.
-- **A few button prompts** (the Aftertouch hint, and button names written inside the game's text) still show the
-  PlayStation buttons whichever pad you use.
 - **The Crashbreaker explosion** is drawn in part: its brief full-screen orange flash is (SCREEN FLASHES Reduced limits it),
   So are the smoke, dust, glass and fire particles (at a lighter share than the SPARKS and CRASH DEBRIS levels: High draws half of them). The flying debris pieces of a crash (the game's debris array) are
   not drawn yet.
 - **Replays:** a session that ended in a crash of the game (or was killed) is kept up to its last 10 seconds: the
-  replay is saved every 10 seconds of play while it records. The Replays list shows the date and length, but not the track. A replay made with your own music plays back only with the same music settings and
-  folder.
+  replay is saved every 10 seconds of play while it records. The Replays list shows the date and length, but not the track. A replay plays only in the version of the port that
+  recorded it (one from an earlier release doesn't play in a newer one): play it in that version. A replay made with your own music plays back only with the same music settings and
+  folder. A replay recorded from the US (or Korean) disc does not play the same from a European disc, nor the other
+  way: the European release tuned the cars' crash damage, so its crashes fall differently. A replay recorded from the
+  Japanese disc plays from the Japanese disc (its text and voices are its own).
 - **Mac:** the Mac app has been played less than the Windows build, and photo mode's depth of field has never run on
   a Mac (if it fails, it simply turns itself off). The app is not notarized, so its first start needs **Open Anyway**
   (section 3). If the frame rate in the game is low, try SETTINGS > DISPLAY > FRAMES IN

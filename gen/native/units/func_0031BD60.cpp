@@ -101,14 +101,15 @@ using namespace b3gen_func_0031BD60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031BD60(b3host::gp<void> a0, int a1, bool a2) { func_0031BD60(a0.cast<CB3HelpBarComponent>(), a1, a2); }
 static const bool b3reg_0_0031BD60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3HelpBarComponent *, int, bool) -> decltype(func_0031BD60(std::declval<CB3HelpBarComponent *>(), std::declval<int>(), std::declval<bool>()))>(&func_0031BD60)), 0x0031BD60u);   // native2: callback address
+void b3direct_0031BD60(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const bool a2 = b3host::detail::from_image<bool>(a2_d); func_0031BD60(a0.cast<CB3HelpBarComponent>(), a1, a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0031BD60::CB3SoundGameModeManager::TriggerSpotDucker(b3host::ps2f p0) -> decltype(TriggerSpotDucker(p0)) { return b3host::call_guest<decltype(TriggerSpotDucker(p0))>(0x00289320u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerSpotDucker__23CB3SoundGameModeManagerFf
+inline auto b3gen_func_0031BD60::CB3SoundGameModeManager::TriggerSpotDucker(b3host::ps2f p0) -> decltype(TriggerSpotDucker(p0)) { return b3host::guest_fn<decltype(TriggerSpotDucker(p0))(decltype(this), decltype(p0)), 0x00289320u>::call(this, p0); }   // TriggerSpotDucker__23CB3SoundGameModeManagerFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0031BD60[] = {
-    B3_NATIVE_ROW("func_0031BD60", 0x0031BD60u, 480u, b3gen_0031BD60, matched),
+    B3_NATIVE_ROW_D("func_0031BD60", 0x0031BD60u, 480u, b3gen_0031BD60, matched, b3direct_0031BD60, "PII:V"),
 };

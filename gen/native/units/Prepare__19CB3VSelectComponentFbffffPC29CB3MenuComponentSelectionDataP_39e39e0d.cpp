@@ -91,15 +91,16 @@ bool CB3VSelectComponent::Prepare(bool b, ps2f x, ps2f f1, ps2f f2, ps2f f3, ps2
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003210D0(b3host::gp<void> self, bool a0, float a1, float a2, float a3, float a4, float a5, b3host::gp<void> a6, b3host::gp<void> a7, bool a8) { return self.cast<CB3VSelectComponent>()->Prepare(a0, ps2f(a1), ps2f(a2), ps2f(a3), ps2f(a4), ps2f(a5), a6.cast<const CB3MenuComponentSelectionData>(), a7.cast<CB3VSelectComponentEntryData>(), a8); }
+std::uint64_t b3direct_003210D0(const void* self_d, std::uint64_t a0_d, float a1, float a2, float a3, float a4, float a5, const void* a6_d, const void* a7_d, std::uint64_t a8_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a6{a6_d}; b3host::hp a7{a7_d}; const bool a8 = b3host::detail::from_image<bool>(a8_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3VSelectComponent>()->Prepare(a0, ps2f(a1), ps2f(a2), ps2f(a3), ps2f(a4), ps2f(a5), a6.cast<const CB3MenuComponentSelectionData>(), a7.cast<CB3VSelectComponentEntryData>(), a8))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::call_guest<decltype(ConstructChild())>(0x001D5D60u, b3host::ptr_arg(this)); }   // ConstructChild__10CGt2dFrameFv
-inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::call_guest<decltype(SetIdentity())>(0x001D5DC0u, b3host::ptr_arg(this)); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
+inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::guest_fn<decltype(ConstructChild())(decltype(this)), 0x001D5D60u>::call(this); }   // ConstructChild__10CGt2dFrameFv
+inline auto CGt2dFrame::CGt2dFrameSpace::SetIdentity() -> decltype(SetIdentity()) { return b3host::guest_fn<decltype(SetIdentity())(decltype(this)), 0x001D5DC0u>::call(this); }   // SetIdentity__Q210CGt2dFrame15CGt2dFrameSpaceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__19CB3VSelectComponentFbffffPC29CB3MenuComponentSelectionDataP_39e39e0d[] = {
-    B3_NATIVE_ROW("Prepare__19CB3VSelectComponentFbffffPC29CB3MenuComponentSelectionDataP28CB3VSelectComponentEntryData", 0x003210D0u, 852u, b3gen_003210D0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__19CB3VSelectComponentFbffffPC29CB3MenuComponentSelectionDataP28CB3VSelectComponentEntryData", 0x003210D0u, 852u, b3gen_003210D0, nonmatching, b3direct_003210D0, "GIFFFFFGGI:I"),
 };

@@ -69,8 +69,9 @@ using namespace b3gen_B3PropPhysics_001BE8F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BE8F0(b3host::gp<void> self) { self.cast<b3gen_B3PropPhysics_001BE8F0::CB3PropPhysics>()->Construct(); }
+void b3direct_001BE8F0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PropPhysics_001BE8F0::CB3PropPhysics>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PropPhysics_001BE8F0::CB3ConvexHullProp::Initialise() -> decltype(Initialise()) { return b3host::call_guest<decltype(Initialise())>(0x002B9670u, b3host::ptr_arg(this)); }   // Initialise__17CB3ConvexHullPropFv
+inline auto b3gen_B3PropPhysics_001BE8F0::CB3ConvexHullProp::Initialise() -> decltype(Initialise()) { return b3host::guest_fn<decltype(Initialise())(decltype(this)), 0x002B9670u>::call(this); }   // Initialise__17CB3ConvexHullPropFv

@@ -31,9 +31,10 @@ using namespace b3gen_B3AIDriver_001459E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001459E0(b3host::gp<void> self) { self.cast<b3gen_B3AIDriver_001459E0::CB3AIDriver>()->Release(); }
+void b3direct_001459E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AIDriver_001459E0::CB3AIDriver>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIDriver_001459E0[] = {
-    B3_NATIVE_ROW("Release__11CB3AIDriverFv", 0x001459E0u, 44u, b3gen_001459E0, matched),
+    B3_NATIVE_ROW_D("Release__11CB3AIDriverFv", 0x001459E0u, 44u, b3gen_001459E0, matched, b3direct_001459E0, "P:V"),
 };

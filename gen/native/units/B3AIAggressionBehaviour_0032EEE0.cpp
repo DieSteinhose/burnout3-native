@@ -60,9 +60,10 @@ using namespace b3gen_B3AIAggressionBehaviour_0032EEE0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0032EEE0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3AIAggressionBehaviour_0032EEE0::CB3AIAggressionBehaviour>()->DoAggressiveHornBlast(static_cast<EAggressiveHornBlashReason>(a0)); }
+void b3direct_0032EEE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3AIAggressionBehaviour_0032EEE0::CB3AIAggressionBehaviour>()->DoAggressiveHornBlast(static_cast<EAggressiveHornBlashReason>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAggressionBehaviour_0032EEE0[] = {
-    B3_NATIVE_ROW("DoAggressiveHornBlast__24CB3AIAggressionBehaviourF26EAggressiveHornBlashReason", 0x0032EEE0u, 488u, b3gen_0032EEE0, matched),
+    B3_NATIVE_ROW_D("DoAggressiveHornBlast__24CB3AIAggressionBehaviourF26EAggressiveHornBlashReason", 0x0032EEE0u, 488u, b3gen_0032EEE0, matched, b3direct_0032EEE0, "PI:V"),
 };

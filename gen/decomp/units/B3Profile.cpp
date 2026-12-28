@@ -155,14 +155,18 @@ unsigned char CB3Profile::IsTrackUnlocked(b3host::ps2_ulong p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned char b3gen_0013A760(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<CB3Profile>()->IsTrackUnlocked(a0); }
+std::uint64_t b3direct_0013A760(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<CB3Profile>()->IsTrackUnlocked(a0))); }
 void b3gen_00136E00(b3host::gp<void> a0) { func_00136E00(a0.cast<UnkStruct_00136E00>()); }
 static const bool b3reg_0_00136E00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00136E00 *) -> decltype(func_00136E00(std::declval<UnkStruct_00136E00 *>()))>(&func_00136E00)), 0x00136E00u);   // native2: callback address
+void b3direct_00136E00(const void* a0_d) { b3host::hp a0{a0_d}; func_00136E00(a0.cast<UnkStruct_00136E00>()); }
 float b3gen_0013A560(b3host::gp<void> a0, b3host::gp<void> a1) { return static_cast<float>(func_0013A560(a0.cast<UnkStruct_0013A560>(), a1.cast<UnkStruct_0013A560_a1>())); }
 static const bool b3reg_0_0013A560 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0013A560 *, UnkStruct_0013A560_a1 *) -> decltype(func_0013A560(std::declval<UnkStruct_0013A560 *>(), std::declval<UnkStruct_0013A560_a1 *>()))>(&func_0013A560)), 0x0013A560u);   // native2: callback address
+float b3direct_0013A560(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return static_cast<float>(func_0013A560(a0.cast<UnkStruct_0013A560>(), a1.cast<UnkStruct_0013A560_a1>())); }
 void b3gen_0013A570(b3host::gp<void> a0) { func_0013A570(a0.cast<UnkStruct_0013A570>()); }
 static const bool b3reg_0_0013A570 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0013A570 *) -> decltype(func_0013A570(std::declval<UnkStruct_0013A570 *>()))>(&func_0013A570)), 0x0013A570u);   // native2: callback address
+void b3direct_0013A570(const void* a0_d) { b3host::hp a0{a0_d}; func_0013A570(a0.cast<UnkStruct_0013A570>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3TrackList::DoesTrackExist(b3host::ps2_ulong p0) -> decltype(DoesTrackExist(p0)) { return b3host::call_guest<decltype(DoesTrackExist(p0))>(0x00251E10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // DoesTrackExist__12CB3TrackListFUl
+inline auto CB3TrackList::DoesTrackExist(b3host::ps2_ulong p0) -> decltype(DoesTrackExist(p0)) { return b3host::guest_fn<decltype(DoesTrackExist(p0))(decltype(this), decltype(p0)), 0x00251E10u>::call(this, p0); }   // DoesTrackExist__12CB3TrackListFUl

@@ -33,7 +33,7 @@ static inline CGtV3d func_002BF5F0_inl4(const CGtV3d &a, const CGtV3d &o)
 // 0x002BF5F0
 int GtIntersection::IntersectLine(const CGtLine &line, CGtSphere s)
 {
-    ps2f rr = func_002BF5F0_inl1(s.Radius(), s.Radius());
+    ps2f rr = b3host::Seq{s.Radius(), s.Radius()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002BF5F0_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     ps2f de = func_002BF5F0_inl4(s.Position(), line.field_10).GetSquaredLength();
     CGtV3d st = line.field_0;
     CGtV3d d0 = func_002BF5F0_inl4(s.Position(), st);
@@ -59,9 +59,10 @@ using namespace b3gen_IntersectLine__14GtIntersectionFRC7CGtLineQ29GtMathPs29CGt
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002BF5F0(b3host::gp<void> a0, b3host::gp<void> a1) { return GtIntersection::IntersectLine(*a0.cast<const CGtLine>(), *a1.cast<::GtMathPs2::CGtSphere>()); }
 static const bool b3reg_0_002BF5F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtLine &, CGtSphere) -> decltype(GtIntersection::IntersectLine(std::declval<const CGtLine &>(), std::declval<CGtSphere>()))>(&GtIntersection::IntersectLine)), 0x002BF5F0u);   // native2: callback address
+std::uint64_t b3direct_002BF5F0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(GtIntersection::IntersectLine(*a0.cast<const CGtLine>(), *a1.cast<::GtMathPs2::CGtSphere>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectLine__14GtIntersectionFRC7CGtLineQ29GtMathPs29CGtSphere[] = {
-    B3_NATIVE_ROW("IntersectLine__14GtIntersectionFRC7CGtLineQ29GtMathPs29CGtSphere", 0x002BF5F0u, 436u, b3gen_002BF5F0, nonmatching),
+    B3_NATIVE_ROW_D("IntersectLine__14GtIntersectionFRC7CGtLineQ29GtMathPs29CGtSphere", 0x002BF5F0u, 436u, b3gen_002BF5F0, nonmatching, b3direct_002BF5F0, "PP:I"),
 };

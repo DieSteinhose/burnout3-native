@@ -5775,3 +5775,4 @@
 0025BBC0 nonmatching   # func_0025BBC0 (mac5: as 0025B450)
 003B0870 nonmatching   # func_003B0870 (satnav challenge icons; mac5: proven per call, worldtour 261 calls equal)
 00364B70 matched       # mac5: RenderTrilist__6B3Im3dFPC13CB3Im3dVertexi (crash mode; per call 29700 / 29700 equal to retail)
+0043B770 nonmatching   # func_0043B770 (online M4: the online race's results table, reached after an online race only; the archived near-miss draft, logic believed right: not proven per call)

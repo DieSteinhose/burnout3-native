@@ -1,5 +1,6 @@
 // sevenzip.cpp -- see sevenzip.h
 #include "sevenzip.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include "b3port/fileio.h"   // fsrobust: UTF-8 names, files opened wide on Windows
 
@@ -136,8 +137,7 @@ std::string method_problem(const std::string& m) {
                        : m == std::string("\x04\x02\x02", 3)     ? "BZip2"
                        : m == std::string("\x04\x01\x09", 3)     ? "Deflate64"
                                                                  : nullptr;
-    return std::string("the archive is packed with a method this launcher does not unpack (") + (name ? name : hex(m).c_str()) +
-           "): pack it with LZMA or LZMA2, 7-Zip's usual ones";
+    return b3settings::fill("the archive is packed with a method this launcher does not unpack ({}): pack it with LZMA or LZMA2, 7-Zip's usual ones", {name ? std::string(name) : hex(m)});
 }
 
 struct Streams {   // a streams info (the main one, or an encoded header's)
@@ -754,7 +754,7 @@ std::string check_name(std::string_view name) {
         if (end == std::string_view::npos) end = name.size();
         const std::string_view part = name.substr(at, end - at);
         if (part.empty()) return "an empty part in its path";
-        if (part == "." || part == "..") return "\"" + std::string(part) + "\" in its path";
+        if (part == "." || part == "..") return b3settings::fill("\"{}\" in its path", {std::string(part)});
         for (const char c : part) {
             const auto u = static_cast<unsigned char>(c);
             if (u < 0x20 || u == 0x7F) return "a control character in it";

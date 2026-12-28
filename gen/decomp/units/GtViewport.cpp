@@ -89,6 +89,10 @@ void CGtViewport::Construct(int p0, int p1, int p2)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00211DD0(b3host::gp<void> self, int a0, int a1, int a2) { self.cast<CGtViewport>()->Construct(a0, a1, a2); }
+void b3direct_00211DD0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CGtViewport>()->Construct(a0, a1, a2); }
 void b3gen_00211CB0(b3host::gp<void> self, float a0) { self.cast<CGtViewport>()->SetAspectRatio(ps2f(a0)); }
+void b3direct_00211CB0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CGtViewport>()->SetAspectRatio(ps2f(a0)); }
 void b3gen_00211D50(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtViewport>()->SetCamera(a0.cast<CGtCamera>()); }
+void b3direct_00211D50(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtViewport>()->SetCamera(a0.cast<CGtCamera>()); }
 int b3gen_00211D60(b3host::gp<void> self) { return self.cast<CGtViewport>()->Prepare(); }
+std::uint64_t b3direct_00211D60(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtViewport>()->Prepare())); }

@@ -147,15 +147,16 @@ using namespace b3gen_B3SFIOCallbacksPS2_00360B30;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00360B30(b3host::gp<void> a0, b3host::gp<void> a1) { return CB3SFIOCallbacks::SFIOProcessCallback(a0.cast<SFIOProcessE>(), a1.cast<int>()); }
 static const bool b3reg_0_00360B30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(SFIOProcessE *, int *) -> decltype(CB3SFIOCallbacks::SFIOProcessCallback(std::declval<SFIOProcessE *>(), std::declval<int *>()))>(&CB3SFIOCallbacks::SFIOProcessCallback)), 0x00360B30u);   // native2: callback address
+std::uint64_t b3direct_00360B30(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(CB3SFIOCallbacks::SFIOProcessCallback(a0.cast<SFIOProcessE>(), a1.cast<int>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SFIOCallbacksPS2_00360B30::CMemoryDevicePS2::GetFreeSpace() -> decltype(GetFreeSpace()) { return b3host::call_guest<decltype(GetFreeSpace())>(0x0030A7B0u, b3host::ptr_arg(this)); }   // GetFreeSpace__16CMemoryDevicePS2Fv
-inline auto b3gen_B3SFIOCallbacksPS2_00360B30::CMemoryDevicePS2::Sync(b3gen_B3SFIOCallbacksPS2_00360B30::EMemDevPollOrWait p0, int* p1) -> decltype(Sync(p0, p1)) { return b3host::call_guest<decltype(Sync(p0, p1))>(0x0030A130u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Sync__16CMemoryDevicePS2F17EMemDevPollOrWaitPi
+inline auto b3gen_B3SFIOCallbacksPS2_00360B30::CMemoryDevicePS2::GetFreeSpace() -> decltype(GetFreeSpace()) { return b3host::guest_fn<decltype(GetFreeSpace())(decltype(this)), 0x0030A7B0u>::call(this); }   // GetFreeSpace__16CMemoryDevicePS2Fv
+inline auto b3gen_B3SFIOCallbacksPS2_00360B30::CMemoryDevicePS2::Sync(b3gen_B3SFIOCallbacksPS2_00360B30::EMemDevPollOrWait p0, int* p1) -> decltype(Sync(p0, p1)) { return b3host::guest_fn<decltype(Sync(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0030A130u>::call(this, p0, p1); }   // Sync__16CMemoryDevicePS2F17EMemDevPollOrWaitPi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SFIOCallbacksPS2_00360B30[] = {
-    B3_NATIVE_ROW("SFIOProcessCallback__16CB3SFIOCallbacksFP12SFIOProcessEPi", 0x00360B30u, 1300u, b3gen_00360B30, matched),
+    B3_NATIVE_ROW_D("SFIOProcessCallback__16CB3SFIOCallbacksFP12SFIOProcessEPi", 0x00360B30u, 1300u, b3gen_00360B30, matched, b3direct_00360B30, "PG:I"),
 };

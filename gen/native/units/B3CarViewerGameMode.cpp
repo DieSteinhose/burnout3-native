@@ -76,18 +76,20 @@ using namespace b3gen_B3CarViewerGameMode;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024FDA0(b3host::gp<void> a0) { func_0024FDA0(a0.cast<UnkStruct_0024FDA0>()); }
 static const bool b3reg_0_0024FDA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0024FDA0 *) -> decltype(func_0024FDA0(std::declval<UnkStruct_0024FDA0 *>()))>(&func_0024FDA0)), 0x0024FDA0u);   // native2: callback address
+void b3direct_0024FDA0(const void* a0_d) { b3host::hp a0{a0_d}; func_0024FDA0(a0.cast<UnkStruct_0024FDA0>()); }
 void b3gen_0024D4D0(b3host::gp<void> a0) { func_0024D4D0(a0.cast<UnkStruct_0024D4D0>()); }
 static const bool b3reg_0_0024D4D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0024D4D0 *) -> decltype(func_0024D4D0(std::declval<UnkStruct_0024D4D0 *>()))>(&func_0024D4D0)), 0x0024D4D0u);   // native2: callback address
+void b3direct_0024D4D0(const void* a0_d) { b3host::hp a0{a0_d}; func_0024D4D0(a0.cast<UnkStruct_0024D4D0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3CarViewerGameMode::UnkStruct_0024D4D0_1::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_B3CarViewerGameMode::UnkStruct_0024D4D0_1, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto b3gen_B3CarViewerGameMode::UnkStruct_0024FDA0_1::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_this<decltype(vfunc_8())>(this, offsetof(b3gen_B3CarViewerGameMode::UnkStruct_0024FDA0_1, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
+inline auto b3gen_B3CarViewerGameMode::UnkStruct_0024D4D0_1::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3CarViewerGameMode::UnkStruct_0024D4D0_1, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3CarViewerGameMode::UnkStruct_0024FDA0_1::vfunc_8() -> decltype(vfunc_8()) { return b3host::vcall_direct<decltype(vfunc_8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3CarViewerGameMode::UnkStruct_0024FDA0_1, b3_vptr), 0x8u); }   // T13 virtual, slot 0x8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CarViewerGameMode[] = {
-    B3_NATIVE_ROW("func_0024FDA0", 0x0024FDA0u, 60u, b3gen_0024FDA0, matched),
-    B3_NATIVE_ROW("func_0024D4D0", 0x0024D4D0u, 72u, b3gen_0024D4D0, matched),
+    B3_NATIVE_ROW_D("func_0024FDA0", 0x0024FDA0u, 60u, b3gen_0024FDA0, matched, b3direct_0024FDA0, "G:V"),
+    B3_NATIVE_ROW_D("func_0024D4D0", 0x0024D4D0u, 72u, b3gen_0024D4D0, matched, b3direct_0024D4D0, "G:V"),
 };

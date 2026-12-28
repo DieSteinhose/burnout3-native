@@ -114,9 +114,10 @@ using namespace b3gen_UpdateSpinAnimationOut__27CB3HUDPrimaryMessageHandlerFP27C
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003D4C70(b3host::gp<void> a0) { return UpdateSpinAnimationOut__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler(a0.cast<UnkStruct_003D4C70>()); }
 static const bool b3reg_0_003D4C70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003D4C70 *) -> decltype(UpdateSpinAnimationOut__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler(std::declval<UnkStruct_003D4C70 *>()))>(&UpdateSpinAnimationOut__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler)), 0x003D4C70u);   // native2: callback address
+std::uint64_t b3direct_003D4C70(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(UpdateSpinAnimationOut__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler(a0.cast<UnkStruct_003D4C70>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateSpinAnimationOut__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler[] = {
-    B3_NATIVE_ROW("UpdateSpinAnimationOut__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler", 0x003D4C70u, 836u, b3gen_003D4C70, matched),
+    B3_NATIVE_ROW_D("UpdateSpinAnimationOut__27CB3HUDPrimaryMessageHandlerFP27CB3HUDPrimaryMessageHandler", 0x003D4C70u, 836u, b3gen_003D4C70, matched, b3direct_003D4C70, "P:I"),
 };

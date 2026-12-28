@@ -42,9 +42,10 @@ using namespace b3gen_func_004469E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_004469E0(b3host::gp<void> a0) { return static_cast<float>(GetFOV__17CB3CameraKeyFrameFv(a0.cast<UnkStruct_004469E0>())); }
 static const bool b3reg_0_004469E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_004469E0 *) -> decltype(GetFOV__17CB3CameraKeyFrameFv(std::declval<UnkStruct_004469E0 *>()))>(&GetFOV__17CB3CameraKeyFrameFv)), 0x004469E0u);   // native2: callback address
+float b3direct_004469E0(const void* a0_d) { b3host::hp a0{a0_d}; return static_cast<float>(GetFOV__17CB3CameraKeyFrameFv(a0.cast<UnkStruct_004469E0>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_004469E0[] = {
-    B3_NATIVE_ROW("GetFOV__17CB3CameraKeyFrameFv", 0x004469E0u, 96u, b3gen_004469E0, matched),
+    B3_NATIVE_ROW_D("GetFOV__17CB3CameraKeyFrameFv", 0x004469E0u, 96u, b3gen_004469E0, matched, b3direct_004469E0, "P:F"),
 };

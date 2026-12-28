@@ -29,9 +29,10 @@ int CGtInputDevicePS2DualShock2::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00215620(b3host::gp<void> self) { return self.cast<CGtInputDevicePS2DualShock2>()->Prepare(); }
+std::uint64_t b3direct_00215620(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CGtInputDevicePS2DualShock2>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputDevicePS2DualShock2[] = {
-    B3_NATIVE_ROW("Prepare__27CGtInputDevicePS2DualShock2Fv", 0x00215620u, 64u, b3gen_00215620, matched),
+    B3_NATIVE_ROW_D("Prepare__27CGtInputDevicePS2DualShock2Fv", 0x00215620u, 64u, b3gen_00215620, matched, b3direct_00215620, "P:I"),
 };

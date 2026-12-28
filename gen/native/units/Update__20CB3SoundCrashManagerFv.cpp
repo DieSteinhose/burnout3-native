@@ -188,19 +188,20 @@ using namespace b3gen_Update__20CB3SoundCrashManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00281160(b3host::gp<void> self) { self.cast<b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager>()->Update(); }
+void b3direct_00281160(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateFire() -> decltype(UpdateFire()) { return b3host::call_guest<decltype(UpdateFire())>(0x0027AB00u, b3host::ptr_arg(this)); }   // UpdateFire__20CB3SoundCrashManagerFv
-inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateSteam() -> decltype(UpdateSteam()) { return b3host::call_guest<decltype(UpdateSteam())>(0x0027AD10u, b3host::ptr_arg(this)); }   // UpdateSteam__20CB3SoundCrashManagerFv
-inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateCrashStream(bool p0) -> decltype(UpdateCrashStream(p0)) { return b3host::call_guest<decltype(UpdateCrashStream(p0))>(0x0027B820u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UpdateCrashStream__20CB3SoundCrashManagerFb
-inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateKerbBounces() -> decltype(UpdateKerbBounces()) { return b3host::call_guest<decltype(UpdateKerbBounces())>(0x0027BF00u, b3host::ptr_arg(this)); }   // UpdateKerbBounces__20CB3SoundCrashManagerFv
-inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateDeadMansHorn() -> decltype(UpdateDeadMansHorn()) { return b3host::call_guest<decltype(UpdateDeadMansHorn())>(0x0027AF60u, b3host::ptr_arg(this)); }   // UpdateDeadMansHorn__20CB3SoundCrashManagerFv
-inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateParticulateGlass() -> decltype(UpdateParticulateGlass()) { return b3host::call_guest<decltype(UpdateParticulateGlass())>(0x0027C070u, b3host::ptr_arg(this)); }   // UpdateParticulateGlass__20CB3SoundCrashManagerFv
+inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateFire() -> decltype(UpdateFire()) { return b3host::guest_fn<decltype(UpdateFire())(decltype(this)), 0x0027AB00u>::call(this); }   // UpdateFire__20CB3SoundCrashManagerFv
+inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateSteam() -> decltype(UpdateSteam()) { return b3host::guest_fn<decltype(UpdateSteam())(decltype(this)), 0x0027AD10u>::call(this); }   // UpdateSteam__20CB3SoundCrashManagerFv
+inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateCrashStream(bool p0) -> decltype(UpdateCrashStream(p0)) { return b3host::guest_fn<decltype(UpdateCrashStream(p0))(decltype(this), decltype(p0)), 0x0027B820u>::call(this, p0); }   // UpdateCrashStream__20CB3SoundCrashManagerFb
+inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateKerbBounces() -> decltype(UpdateKerbBounces()) { return b3host::guest_fn<decltype(UpdateKerbBounces())(decltype(this)), 0x0027BF00u>::call(this); }   // UpdateKerbBounces__20CB3SoundCrashManagerFv
+inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateDeadMansHorn() -> decltype(UpdateDeadMansHorn()) { return b3host::guest_fn<decltype(UpdateDeadMansHorn())(decltype(this)), 0x0027AF60u>::call(this); }   // UpdateDeadMansHorn__20CB3SoundCrashManagerFv
+inline auto b3gen_Update__20CB3SoundCrashManagerFv::CB3SoundCrashManager::UpdateParticulateGlass() -> decltype(UpdateParticulateGlass()) { return b3host::guest_fn<decltype(UpdateParticulateGlass())(decltype(this)), 0x0027C070u>::call(this); }   // UpdateParticulateGlass__20CB3SoundCrashManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__20CB3SoundCrashManagerFv[] = {
-    B3_NATIVE_ROW("Update__20CB3SoundCrashManagerFv", 0x00281160u, 1832u, b3gen_00281160, nonmatching),
+    B3_NATIVE_ROW_D("Update__20CB3SoundCrashManagerFv", 0x00281160u, 1832u, b3gen_00281160, nonmatching, b3direct_00281160, "G:V"),
 };

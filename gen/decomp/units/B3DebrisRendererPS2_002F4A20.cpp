@@ -71,9 +71,10 @@ using namespace b3gen_B3DebrisRendererPS2_002F4A20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F4A20(b3host::gp<void> self, int a0) { self.cast<b3gen_B3DebrisRendererPS2_002F4A20::CB3DebrisArray>()->ConstructGeometryData(static_cast<EDebrisGeometry>(a0)); }
+void b3direct_002F4A20(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3DebrisRendererPS2_002F4A20::CB3DebrisArray>()->ConstructGeometryData(static_cast<EDebrisGeometry>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3DebrisRendererPS2_002F4A20::CB3EffectsManager::Alloc(unsigned int p0, unsigned int p1) -> decltype(Alloc(p0, p1)) { return b3host::call_guest<decltype(Alloc(p0, p1))>(0x002630F0u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Alloc__17CB3EffectsManagerFUiUi
+inline auto b3gen_B3DebrisRendererPS2_002F4A20::CB3EffectsManager::Alloc(unsigned int p0, unsigned int p1) -> decltype(Alloc(p0, p1)) { return b3host::guest_fn<decltype(Alloc(p0, p1))(decltype(p0), decltype(p1)), 0x002630F0u>::call(p0, p1); }   // Alloc__17CB3EffectsManagerFUiUi
 static const bool b3reg_1_002630F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int) -> decltype(b3gen_B3DebrisRendererPS2_002F4A20::CB3EffectsManager::Alloc(std::declval<unsigned int>(), std::declval<unsigned int>()))>(&b3gen_B3DebrisRendererPS2_002F4A20::CB3EffectsManager::Alloc)), 0x002630F0u);   // native2: callback address

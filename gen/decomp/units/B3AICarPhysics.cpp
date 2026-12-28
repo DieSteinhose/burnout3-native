@@ -93,5 +93,7 @@ using namespace b3gen_B3AICarPhysics;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D2D10(b3host::gp<void> a0) { Construct__15CB3AICarPhysicsFv(a0.cast<UnkStruct_001D2D10>()); }
 static const bool b3reg_0_001D2D10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D2D10 *) -> decltype(Construct__15CB3AICarPhysicsFv(std::declval<UnkStruct_001D2D10 *>()))>(&Construct__15CB3AICarPhysicsFv)), 0x001D2D10u);   // native2: callback address
+void b3direct_001D2D10(const void* a0_d) { b3host::hp a0{a0_d}; Construct__15CB3AICarPhysicsFv(a0.cast<UnkStruct_001D2D10>()); }
 void b3gen_001D28C0(b3host::gp<void> a0, float a1) { func_001D28C0(a0.cast<UnkStruct_001D28C0>(), ps2f(a1)); }
 static const bool b3reg_0_001D28C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D28C0 *, ps2f) -> decltype(func_001D28C0(std::declval<UnkStruct_001D28C0 *>(), std::declval<ps2f>()))>(&func_001D28C0)), 0x001D28C0u);   // native2: callback address
+void b3direct_001D28C0(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_001D28C0(a0.cast<UnkStruct_001D28C0>(), ps2f(a1)); }

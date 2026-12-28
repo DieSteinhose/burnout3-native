@@ -23,6 +23,10 @@
 namespace b3replay::warm {
 
 constexpr std::size_t kMaxEntries = 256;   // per kind
+// perfwarm (2026-12-16): the 2D stage's keys every session makes (the menus' and the race HUD's 0x042 / 0x044 / 0x048, SELECT
+// REGION's globe batches 0x444 / 0xC44: every warm_cache.txt of real sessions on the dev PC held only these), made at the
+// start even with no file (a first session, a new install, a check run): each cost a 10-19 ms hitch at its first draw
+inline constexpr int kDefaultOverlay[] = {0x042, 0x044, 0x048, 0x444, 0xC44};
 
 struct Cache {
     std::set<int> overlay;

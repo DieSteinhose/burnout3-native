@@ -178,9 +178,10 @@ using namespace b3gen_B3MenuChoices_0030C2C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0030C2C0(b3host::gp<void> self, int a0) { return b3host::gp<void>(self.cast<b3gen_B3MenuChoices_0030C2C0::CB3MenuChoices>()->RequestOnePlayerGameMode(a0)); }
+const void* b3direct_0030C2C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::hptr(self.cast<b3gen_B3MenuChoices_0030C2C0::CB3MenuChoices>()->RequestOnePlayerGameMode(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3MenuChoices_0030C2C0::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::call_guest<decltype(GetTrackIndexFromID(p0))>(0x002518E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetTrackIndexFromID__12CB3TrackListFUl
-inline auto b3gen_B3MenuChoices_0030C2C0::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::call_guest<decltype(CreateTrackPathFromIndex(p0, p1, p2))>(0x00251A30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci
+inline auto b3gen_B3MenuChoices_0030C2C0::CB3TrackList::GetTrackIndexFromID(b3host::ps2_ulong p0) -> decltype(GetTrackIndexFromID(p0)) { return b3host::guest_fn<decltype(GetTrackIndexFromID(p0))(decltype(this), decltype(p0)), 0x002518E0u>::call(this, p0); }   // GetTrackIndexFromID__12CB3TrackListFUl
+inline auto b3gen_B3MenuChoices_0030C2C0::CB3TrackList::CreateTrackPathFromIndex(int p0, char* p1, int p2) -> decltype(CreateTrackPathFromIndex(p0, p1, p2)) { return b3host::guest_fn<decltype(CreateTrackPathFromIndex(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x00251A30u>::call(this, p0, p1, p2); }   // CreateTrackPathFromIndex__12CB3TrackListFiPci

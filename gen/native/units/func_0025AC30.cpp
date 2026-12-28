@@ -166,7 +166,7 @@ extern "C" void func_0025AC30(CB3EffectsManager *self, CB3VehiclePhysics *lpVehi
         lLocal.SetZ(GtMath::Max(0.0f, (ps2f)(lpBody->field_FF0.Z() + 0.25f)));
         b3host::GuestLocal<CGtV3d> b3_esc_lPos(b3host::copy_init, TransformPoint(*lpVehicleMatrix, lLocal)); CGtV3d &lPos = *b3_esc_lPos; /* decomp2host T31: escapes into guest memory */
         b3host::GuestLocal<CGtV3d> b3_esc_lDirection(b3host::copy_init, lpVehicleMatrix->mUp); CGtV3d &lDirection = *b3_esc_lDirection; /* decomp2host T31: escapes into guest memory */
-        lPos.SetY(GtMath::Min((ps2f)lPos.Y(), (ps2f)(lpVehicleMatrix->mPos.Y() - lrHeight)));
+        lPos.SetY(b3host::Seq{(ps2f)(lpVehicleMatrix->mPos.Y() - lrHeight), (ps2f)lPos.Y()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }));
         func_00399EC0(D_01EA4BB0, &lPos, &lDirection, &lVelocity);
         lpVehiclePhysics->field_CC4->field_1015 &= ~4;
     }
@@ -213,8 +213,8 @@ extern "C" void func_0025AC30(CB3EffectsManager *self, CB3VehiclePhysics *lpVehi
     lVelocityInheritanceRandomiser.mVecA = lVelocity * 0.3f;                    // [C] D_004E127C
     lVelocityInheritanceRandomiser.mVecB = lVelocityInheritanceRandomiser.mVecA - lVelocity * 0.1f;   // [C] D_004E1278
     ps2f lrSpin = 2.0f * lpSpawnParams->field_18;
-    CGtV4d lMin(-0.8f, -lrSpin, 0.5f * lLighting.mrDirectional, 0.1f * lLighting.mrAmbient);    // [C] D_004E12DC, D_004E1278
-    CGtV4d lMax(-1.2f, lrSpin, 3.5f * lLighting.mrDirectional, 0.6f * lLighting.mrAmbient);     // [C] D_004E12E0, D_004E0E94
+    CGtV4d lMin = b3host::Seq{0.1f * lLighting.mrAmbient, 0.5f * lLighting.mrDirectional, -lrSpin}([&](auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1) -> CGtV4d { return CGtV4d(-0.8f, static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3)); });    // [C] D_004E12DC, D_004E1278
+    CGtV4d lMax = b3host::Seq{0.6f * lLighting.mrAmbient, 3.5f * lLighting.mrDirectional, lrSpin}([&](auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1) -> CGtV4d { return CGtV4d(-1.2f, static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3)); });     // [C] D_004E12E0, D_004E0E94
     CV4dRandomiser lParamsRandomiser;
     lParamsRandomiser.mVecA = (lMin + lMin) - lMax;
     lParamsRandomiser.mVecB = lMax - lMin;
@@ -251,9 +251,10 @@ template <> struct b3host::abi::lone_float<CB3EffectsManager::CLighting> { stati
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0025AC30(b3host::gp<void> a0, b3host::gp<void> a1, std::uint64_t a2) { func_0025AC30(a0.cast<CB3EffectsManager>(), a1.cast<CB3VehiclePhysics>(), b3host::by_value<CB3EffectsManager::CLighting>(a2)); }
 static const bool b3reg_0_0025AC30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3EffectsManager *, CB3VehiclePhysics *, CB3EffectsManager::CLighting) -> decltype(func_0025AC30(std::declval<CB3EffectsManager *>(), std::declval<CB3VehiclePhysics *>(), std::declval<CB3EffectsManager::CLighting>()))>(&func_0025AC30)), 0x0025AC30u);   // native2: callback address
+void b3direct_0025AC30(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const std::uint64_t a2 = b3host::detail::from_image<std::uint64_t>(a2_d); func_0025AC30(a0.cast<CB3EffectsManager>(), a1.cast<CB3VehiclePhysics>(), b3host::by_value<CB3EffectsManager::CLighting>(a2)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0025AC30[] = {
-    B3_NATIVE_ROW("func_0025AC30", 0x0025AC30u, 2068u, b3gen_0025AC30, nonmatching),
+    B3_NATIVE_ROW_D("func_0025AC30", 0x0025AC30u, 2068u, b3gen_0025AC30, nonmatching, b3direct_0025AC30, "PPI:V"),
 };

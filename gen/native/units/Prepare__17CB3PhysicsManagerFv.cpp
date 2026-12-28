@@ -328,14 +328,15 @@ using namespace b3gen_Prepare__17CB3PhysicsManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001B9850(b3host::gp<void> self) { return self.cast<b3gen_Prepare__17CB3PhysicsManagerFv::CB3PhysicsManager>()->Prepare(); }
+std::uint64_t b3direct_001B9850(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Prepare__17CB3PhysicsManagerFv::CB3PhysicsManager>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__17CB3PhysicsManagerFv::UnkStruct_PP_vt::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_this<decltype(vfunc_B8())>(this, offsetof(b3gen_Prepare__17CB3PhysicsManagerFv::UnkStruct_PP_vt, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8
+inline auto b3gen_Prepare__17CB3PhysicsManagerFv::UnkStruct_PP_vt::vfunc_B8() -> decltype(vfunc_B8()) { return b3host::vcall_direct<decltype(vfunc_B8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Prepare__17CB3PhysicsManagerFv::UnkStruct_PP_vt, b3_vptr), 0xB8u); }   // T13 virtual, slot 0xB8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__17CB3PhysicsManagerFv[] = {
-    B3_NATIVE_ROW("Prepare__17CB3PhysicsManagerFv", 0x001B9850u, 2600u, b3gen_001B9850, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__17CB3PhysicsManagerFv", 0x001B9850u, 2600u, b3gen_001B9850, nonmatching, b3direct_001B9850, "G:I"),
 };

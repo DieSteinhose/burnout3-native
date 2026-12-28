@@ -88,9 +88,10 @@ using namespace b3gen_Initialise__20CGtCameraFrustumBaseFP8RwCamera;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00334750(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_Initialise__20CGtCameraFrustumBaseFP8RwCamera::CGtCameraFrustumBase>()->Initialise(a0.cast<RwCamera>()); }
+void b3direct_00334750(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Initialise__20CGtCameraFrustumBaseFP8RwCamera::CGtCameraFrustumBase>()->Initialise(a0.cast<RwCamera>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Initialise__20CGtCameraFrustumBaseFP8RwCamera[] = {
-    B3_NATIVE_ROW("Initialise__20CGtCameraFrustumBaseFP8RwCamera", 0x00334750u, 504u, b3gen_00334750, matched),
+    B3_NATIVE_ROW_D("Initialise__20CGtCameraFrustumBaseFP8RwCamera", 0x00334750u, 504u, b3gen_00334750, matched, b3direct_00334750, "PP:V"),
 };

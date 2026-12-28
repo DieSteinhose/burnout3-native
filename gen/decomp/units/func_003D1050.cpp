@@ -34,3 +34,4 @@ using namespace b3gen_func_003D1050;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_003D1050(b3host::gp<void> a0, b3host::ps2_ulong a1) { return b3host::gp<void>(GetTrackRecords__10CB3RecordsFUl(a0.cast<UnkStruct_003D1050>(), a1)); }
 static const bool b3reg_0_003D1050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003D1050 *, b3host::ps2_ulong) -> decltype(GetTrackRecords__10CB3RecordsFUl(std::declval<UnkStruct_003D1050 *>(), std::declval<b3host::ps2_ulong>()))>(&GetTrackRecords__10CB3RecordsFUl)), 0x003D1050u);   // native2: callback address
+const void* b3direct_003D1050(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); return b3host::hptr(GetTrackRecords__10CB3RecordsFUl(a0.cast<UnkStruct_003D1050>(), a1)); }

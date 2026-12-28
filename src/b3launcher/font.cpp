@@ -1,8 +1,12 @@
 // font.cpp -- see font.h
 #include "font.h"
 
+#include "b3port/fileio.h"
+#include "b3port/user_dir.h"
+
 #include "gameart.h"
 #include "b3settings/page.h"
+#include "b3settings/line_break.h"   // jpui
 
 #include <algorithm>
 #include <cmath>
@@ -76,6 +80,57 @@ std::string env(const char* n) {
 }
 
 }  // namespace
+
+std::vector<std::string> cjk_font_candidates() {
+    std::vector<std::string> c;
+    if (!env("B3LAUNCHER_FONT_CJK").empty()) c.push_back(env("B3LAUNCHER_FONT_CJK"));
+    // the port's own (assets/fonts: Noto Sans JP, a JIS X 0208 subset, SIL OFL 1.1; tools/release/make_jp_font.py), beside
+    // the program in a package (fonts/; a Mac app's Resources/fonts), or the source tree's when run from build/
+    {
+        const fs::path exe = b3io::exe_dir();
+        for (const fs::path& d : {exe / "fonts", exe / ".." / "Resources" / "fonts", exe / "assets" / "fonts", exe / ".." / "assets" / "fonts"}) {
+            std::error_code ec;
+            if (fs::is_regular_file(d / "NotoSansJP-JIS0208.otf", ec)) {
+                c.push_back(b3io::u8string(d / "NotoSansJP-JIS0208.otf"));
+                break;
+            }
+        }
+    }
+#if defined(_WIN32)
+    std::string win = env("WINDIR");
+    if (win.empty()) win = "C:\\Windows";
+    for (const char* f : {"YuGothM.ttc", "YuGothR.ttc", "meiryo.ttc", "msgothic.ttc"}) c.push_back(win + "\\Fonts\\" + f);
+#elif defined(__APPLE__)
+    c.push_back("/System/Library/Fonts/\xE3\x83\x92\xE3\x83\xA9\xE3\x82\xAE\xE3\x83\x8E\xE8\xA7\x92\xE3\x82\xB4\xE3\x82\xB7"
+                "\xE3\x83\x83\xE3\x82\xAF W3.ttc");   // (Hiragino Kaku Gothic W3)
+    c.push_back("/System/Library/Fonts/Hiragino Sans GB.ttc");
+    c.push_back("/Library/Fonts/Arial Unicode.ttf");
+#else
+    static const char* const names[] = {"NotoSansCJK-Regular.ttc", "NotoSansCJKjp-Regular.otf", "NotoSansJP-Regular.otf",
+                                        "NotoSansJP-Regular.ttf", "ipagp.ttf", "ipag.ttf", "VL-Gothic-Regular.ttf",
+                                        "DroidSansFallbackFull.ttf", "DroidSansJapanese.ttf"};
+    std::vector<fs::path> roots = {"/usr/share/fonts", "/usr/local/share/fonts"};
+    if (!env("HOME").empty()) {
+        roots.push_back(fs::path(env("HOME")) / ".local/share/fonts");
+        roots.push_back(fs::path(env("HOME")) / ".fonts");
+    }
+    std::map<std::string, std::string> found;
+    for (const fs::path& r : roots) {
+        std::error_code ec;
+        std::size_t seen = 0;
+        for (fs::recursive_directory_iterator it(r, fs::directory_options::skip_permission_denied, ec), end;
+             !ec && it != end && ++seen < 20000; it.increment(ec)) {
+            const std::string n = it->path().filename().string();
+            for (const char* a : names)
+                if (n == a && !found.count(n)) found[n] = it->path().string();
+        }
+    }
+    for (const char* a : names)
+        if (found.count(a)) c.push_back(found[a]);
+    for (const char* f : {"YuGothM.ttc", "meiryo.ttc", "msgothic.ttc"}) c.push_back(std::string("/mnt/c/Windows/Fonts/") + f);   // WSL
+#endif
+    return c;
+}
 
 std::vector<std::pair<std::string, std::string>> font_candidates() {
     std::vector<std::pair<std::string, std::string>> c;
@@ -177,24 +232,26 @@ bool Text::load() {
     return false;
 }
 
+void Text::drop_textures() {
+    cache_.clear();
+    cjk_cache_.clear();
+}
+
 void Text::set_scale(float scale) {
     if (std::fabs(scale - scale_) < 1e-3f) return;
     scale_ = scale;
     cache_.clear();
+    cjk_cache_.clear();
 }
 
-Text::Baked* Text::baked(float size, bool bold) {
-    if (regular_.empty()) return nullptr;
-    const bool use_bold = bold && face_bold_;
-    const int px = std::max(6, int(std::lround(size * scale_)));
-    const auto key = std::make_pair(px, use_bold);
-    if (auto it = cache_.find(key); it != cache_.end()) return it->second.get();
-    auto b = std::make_unique<Baked>();
-    b->cps = codepoints();
+namespace {
+// An atlas of `cps` from the face `data` at `px` pixels per em (null: none fits 4096 x 4096)
+template <class B>
+std::unique_ptr<B> bake_atlas(SDL_Renderer* r_, const std::vector<unsigned char>& data, std::vector<int> cps, int px) {
+    auto b = std::make_unique<B>();
+    b->cps = std::move(cps);
     b->chars.resize(b->cps.size());
     b->px = float(px);
-    b->face = use_bold ? face_bold_.get() : face_regular_.get();
-    const std::vector<unsigned char>& data = use_bold ? bold_ : regular_;
     for (int dim = 256; dim <= 4096; dim *= 2) {
         std::vector<unsigned char> alpha(std::size_t(dim) * std::size_t(dim));
         stbtt_pack_context pc;
@@ -202,10 +259,11 @@ Text::Baked* Text::baked(float size, bool bold) {
         stbtt_PackSetOversampling(&pc, px < 24 ? 2 : 1, 1);   // small text: horizontal subpixel positions
         stbtt_pack_range range{};
         range.font_size = STBTT_POINT_SIZE(float(px));
-        range.array_of_unicode_codepoints = b->cps.data();
+        range.array_of_unicode_codepoints = b->cps.data();   // (the helper's own list)
         range.num_chars = int(b->cps.size());
         range.chardata_for_range = b->chars.data();
-        const int ok = stbtt_PackFontRanges(&pc, data.data(), stbtt_GetFontOffsetForIndex(data.data(), 0), &range, 1);
+        // (the face's index, 0: the first in a collection -- jpdisc: not its byte offset, which a .ttc's is not 0 for)
+        const int ok = stbtt_PackFontRanges(&pc, data.data(), 0, &range, 1);
         stbtt_PackEnd(&pc);
         if (!ok) continue;
         std::vector<unsigned char> rgba(alpha.size() * 4);
@@ -222,8 +280,68 @@ Text::Baked* Text::baked(float size, bool bold) {
         break;
     }
     if (!b->tex) return nullptr;
+    return b;
+}
+}  // namespace
+
+Text::Baked* Text::baked(float size, bool bold) {
+    if (regular_.empty()) return nullptr;
+    const bool use_bold = bold && face_bold_;
+    const int px = std::max(6, int(std::lround(size * scale_)));
+    const auto key = std::make_pair(px, use_bold);
+    if (auto it = cache_.find(key); it != cache_.end()) return it->second.get();
+    auto b = bake_atlas<Baked>(r_, use_bold ? bold_ : regular_, codepoints(), px);
+    if (!b) return nullptr;
+    b->face = use_bold ? face_bold_.get() : face_regular_.get();
     Baked* out = b.get();
     cache_[key] = std::move(b);
+    return out;
+}
+
+// jpdisc: the fallback face (cjk_font_candidates), loaded the first time a character needs it
+bool Text::cjk_has(int cp) const { return face_cjk_ && std::binary_search(cjk_cps_.begin(), cjk_cps_.end(), cp); }
+void Text::cjk_want(std::string_view s) {
+    static const std::vector<int> base = codepoints();
+    static std::set<int> missing;   // (characters no face has: looked up once)
+    bool added = false;
+    for (std::size_t i = 0; i < s.size();) {
+        const int cp = next_cp(s, i);
+        if (cp < 0x80 || std::binary_search(base.begin(), base.end(), cp) || std::binary_search(cjk_cps_.begin(), cjk_cps_.end(), cp) ||
+            missing.count(cp))
+            continue;
+        if (!cjk_tried_) {
+            cjk_tried_ = true;
+            for (const std::string& path : cjk_font_candidates()) {
+                std::vector<unsigned char> d;
+                if (!read_file(path, d)) continue;
+                cjk_ = std::move(d);
+                auto f = std::make_unique<FaceInfo>();
+                if (!stbtt_InitFont(&f->info, cjk_.data(), stbtt_GetFontOffsetForIndex(cjk_.data(), 0))) { cjk_.clear(); continue; }
+                int asc = 0, desc = 0, gap = 0;
+                stbtt_GetFontVMetrics(&f->info, &asc, &desc, &gap);
+                const float em = stbtt_ScaleForMappingEmToPixels(&f->info, 1.0f);
+                f->ascent = float(asc) * em;
+                f->descent = float(desc) * em;
+                face_cjk_ = std::move(f);
+                std::fprintf(stderr, "[launcher] text: the face for characters the first one lacks: %s\n", path.c_str());
+                break;
+            }
+        }
+        if (!face_cjk_ || !stbtt_FindGlyphIndex(&face_cjk_->info, cp)) { missing.insert(cp); continue; }
+        cjk_cps_.insert(std::upper_bound(cjk_cps_.begin(), cjk_cps_.end(), cp), cp);
+        added = true;
+    }
+    if (added) cjk_cache_.clear();
+}
+Text::Baked* Text::cjk_baked(float size) {
+    if (!face_cjk_ || cjk_cps_.empty()) return nullptr;
+    const int px = std::max(6, int(std::lround(size * scale_)));
+    if (auto it = cjk_cache_.find(px); it != cjk_cache_.end()) return it->second.get();
+    auto b = bake_atlas<Baked>(r_, cjk_, cjk_cps_, px);
+    if (!b) return nullptr;
+    b->face = face_cjk_.get();
+    Baked* out = b.get();
+    cjk_cache_[px] = std::move(b);
     return out;
 }
 
@@ -302,7 +420,12 @@ float Text::head(std::string_view s, float x, float y, float size, SDL_FColor c,
 // settingsui: B3LAUNCHER_UNTRANSLATED=1 prints each text drawn in a language that its table leaves as it is (once
 // each, to stderr): the list a translator needs. Names, paths and numbers are among them by nature.
 std::string Text::tr(std::string_view s) const {
-    std::string t = b3settings::translate_text(std::string(s), language_);
+    std::vector<std::string> lack;
+    std::string t = b3settings::translate_text(std::string(s), language_, missing_ ? &lack : nullptr);
+    // langfix: what the tables lack, unless the text is a translation as a whole (one made earlier, looked up again:
+    // its sentences split where the translation has ". ", "21. Juni")
+    if (!lack.empty() && !b3settings::is_translation(std::string(s), language_))
+        for (const std::string& m : lack) missing_->push_back(language_ + '\t' + m);
     static const bool log = [] {
         const char* e = std::getenv("B3LAUNCHER_UNTRANSLATED");
         return e && e[0] == '1';
@@ -326,10 +449,17 @@ float Text::width(std::string_view s, float size, bool bold) {
     }
     Baked* b = baked(size, bold);
     if (!b) return float(s.size()) * 8.0f * (size / 10.0f);
+    cjk_want(s);   // jpdisc: characters the face's atlas lacks from the fallback face's
+    Baked* cb = cjk_baked(size);
     float x = 0;
     int prev = 0;
     for (std::size_t i = 0; i < s.size();) {
         const int cp = next_cp(s, i);
+        if (cb && cjk_has(cp)) {
+            x += cb->chars[std::size_t(cb->index(cp))].xadvance;
+            prev = 0;
+            continue;
+        }
         const stbtt_packedchar& pc = b->chars[std::size_t(b->index(cp))];
         if (prev) x += float(stbtt_GetCodepointKernAdvance(&b->face->info, prev, cp)) * stbtt_ScaleForMappingEmToPixels(&b->face->info, b->px);
         x += pc.xadvance;
@@ -338,13 +468,24 @@ float Text::width(std::string_view s, float size, bool bold) {
     return x / scale_;
 }
 
+// langfix: Japanese runs its sentences on without a space ("。" then the next): a space after one, from sentences put
+// together with " ", goes
+static std::string japanese_tidy(std::string_view s) {
+    std::string o(s);
+    for (std::size_t at = 0; (at = o.find("\xE3\x80\x82 ", at)) != std::string::npos;) o.erase(at + 3, 1);
+    return o;
+}
+
 float Text::draw(std::string_view s, float x, float y, float size, SDL_FColor c, bool bold) {
     if (is_verbatim(s)) {   // settingsui: the player's own text, as it is
+        if (raw_seen_ && !raw_ && !document_ && !language_.empty() && !made_.count(std::string(s.substr(1))))   // langfix
+            raw_seen_->push_back(language_ + '\t' + std::string(s.substr(1)));
         Raw raw(*this);
+        if (language_ == "JA") return draw(japanese_tidy(s.substr(1)), x, y, size, c, bold);
         return draw(s.substr(1), x, y, size, c, bold);
     }
     if (translating()) {
-        const std::string t = tr(s);
+        const std::string t = language_ == "JA" ? japanese_tidy(tr(s)) : tr(s);
         Raw raw(*this);
         return draw(t, x, y, size, c, bold);
     }
@@ -378,19 +519,23 @@ float Text::draw(std::string_view s, float x, float y, float size, SDL_FColor c,
     float px = std::round(x * scale_);
     const float base = std::round(y * scale_ + (lh_px - (asc - desc)) * 0.5f + asc);
     const float x0 = px;
-    std::vector<SDL_Vertex> v, sv;   // the glyphs, their shadow (drawn first)
-    std::vector<int> idx, si;
+    std::vector<SDL_Vertex> v, sv, cv, csv;   // the glyphs, their shadow (drawn first); jpdisc: the fallback face's
+    std::vector<int> idx, si, ci, csi;
+    cjk_want(s);
+    Baked* cb = cjk_baked(size);
     v.reserve(s.size() * 4);
     idx.reserve(s.size() * 6);
     int prev = 0;
     const float kern_scale = stbtt_ScaleForMappingEmToPixels(&b->face->info, em);
     for (std::size_t i = 0; i < s.size();) {
         const int cp = next_cp(s, i);
-        if (prev) px += float(stbtt_GetCodepointKernAdvance(&b->face->info, prev, cp)) * kern_scale;
-        prev = cp;
+        const bool fb = cb && cjk_has(cp);   // jpdisc: from the fallback face (no kerning across faces)
+        if (prev && !fb) px += float(stbtt_GetCodepointKernAdvance(&b->face->info, prev, cp)) * kern_scale;
+        prev = fb ? 0 : cp;
         float qx = px, qy = base;
         stbtt_aligned_quad q;
-        stbtt_GetPackedQuad(b->chars.data(), b->aw, b->ah, b->index(cp), &qx, &qy, &q, 0);
+        if (fb) stbtt_GetPackedQuad(cb->chars.data(), cb->aw, cb->ah, cb->index(cp), &qx, &qy, &q, 0);
+        else stbtt_GetPackedQuad(b->chars.data(), b->aw, b->ah, b->index(cp), &qx, &qy, &q, 0);
         if (cp != ' ') {
             const float inv = 1.0f / scale_;
             // the slant (bold = the menus' italic): x moves right with the height above the baseline
@@ -406,14 +551,16 @@ float Text::draw(std::string_view s, float x, float y, float size, SDL_FColor c,
             const bool light = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b > 0.35f;
             if (bold && light) {   // the game's dark edge under light menu text, a pixel or two down-right
                 const float d = std::max(1.0f, std::round(em / 22.0f));
-                quad(d, d, SDL_FColor{0.0f, 0.02f, 0.06f, 0.75f * c.a}, sv, si);
+                quad(d, d, SDL_FColor{0.0f, 0.02f, 0.06f, 0.75f * c.a}, fb ? csv : sv, fb ? csi : si);
             }
-            quad(0, 0, c, v, idx);
+            quad(0, 0, c, fb ? cv : v, fb ? ci : idx);
         }
         px = qx;
     }
     if (!sv.empty()) SDL_RenderGeometry(r_, b->tex, sv.data(), int(sv.size()), si.data(), int(si.size()));
+    if (!csv.empty()) SDL_RenderGeometry(r_, cb->tex, csv.data(), int(csv.size()), csi.data(), int(csi.size()));
     if (!v.empty()) SDL_RenderGeometry(r_, b->tex, v.data(), int(v.size()), idx.data(), int(idx.size()));
+    if (!cv.empty()) SDL_RenderGeometry(r_, cb->tex, cv.data(), int(cv.size()), ci.data(), int(ci.size()));
     return (px - x0) / scale_;
 }
 
@@ -421,10 +568,15 @@ std::vector<std::string> Text::wrap(std::string_view s, float size, float max_w,
     // the whole text translated, then wrapped; its lines are drawn as they are (settingsui: marked verbatim, so a line
     // is not looked up again; the player's own text likewise)
     if (is_verbatim(s) || translating()) {
-        const std::string t = is_verbatim(s) ? std::string(s.substr(1)) : tr(s);
+        if (raw_seen_ && !raw_ && !document_ && !language_.empty() && is_verbatim(s)) raw_seen_->push_back(language_ + '\t' + std::string(s.substr(1)));   // langfix
+        std::string t = is_verbatim(s) ? std::string(s.substr(1)) : tr(s);
+        if (language_ == "JA") t = japanese_tidy(t);   // langfix
         Raw raw(*this);
         std::vector<std::string> lines = wrap(t, size, max_w, bold);
-        for (std::string& l : lines) l = verbatim(l);
+        for (std::string& l : lines) {
+            if (raw_seen_ && lines.size() > 1) made_.insert(l);   // langfix: its lines are this text, recorded whole above
+            l = verbatim(l);
+        }
         return lines;
     }
     std::vector<std::string> lines;
@@ -433,6 +585,15 @@ std::vector<std::string> Text::wrap(std::string_view s, float size, float max_w,
         std::size_t nl = s.find('\n', at);
         if (nl == std::string_view::npos) nl = s.size();
         const std::string_view para = s.substr(at, nl - at);
+        if (b3settings::line_break::has_cjk(para)) {   // jpui: Japanese also breaks between its characters
+            const auto fits = [&](const std::string& t) { return width(t, size, bold) <= max_w; };
+            const std::vector<std::string> l = b3settings::line_break::wrap(para, fits);
+            lines.insert(lines.end(), l.begin(), l.end());
+            if (l.empty()) lines.emplace_back();
+            if (nl == s.size()) break;
+            at = nl + 1;
+            continue;
+        }
         std::string line;
         std::size_t p = 0;
         while (p < para.size()) {
@@ -483,10 +644,12 @@ std::string Text::elide(std::string_view s, float size, float max_w, bool bold) 
         Raw raw(*this);
         return verbatim(elide(s.substr(1), size, max_w, bold));
     }
-    if (translating()) {
+    if (translating()) {   // (langfix: the result marked as it is, so that drawing it does not look it up again)
         const std::string t = tr(s);
         Raw raw(*this);
-        return elide(t, size, max_w, bold);
+        std::string cut = elide(t, size, max_w, bold);
+        if (raw_seen_ && cut != t) made_.insert(cut);   // langfix: a cut translation (recorded whole above)
+        return verbatim(cut);
     }
     if (width(s, size, bold) <= max_w) return std::string(s);
     // keep the end of a path (its last folders say the most): "...rest"

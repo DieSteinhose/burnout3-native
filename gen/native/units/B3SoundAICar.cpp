@@ -101,20 +101,24 @@ void CB3SoundAICar::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028BF40(b3host::gp<void> self) { self.cast<CB3SoundAICar>()->Construct(); }
+void b3direct_0028BF40(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundAICar>()->Construct(); }
 void b3gen_0028B9D0(b3host::gp<void> self) { self.cast<CB3SoundAICar>()->Unregister(); }
+void b3direct_0028B9D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundAICar>()->Unregister(); }
 void b3gen_0028BB30(b3host::gp<void> self) { self.cast<CB3SoundAICar>()->Release(); }
+void b3direct_0028BB30(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundAICar>()->Release(); }
 void b3gen_0028BAC0(b3host::gp<void> self) { self.cast<CB3SoundAICar>()->Destruct(); }
+void b3direct_0028BAC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundAICar>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtSoundBankManager::UnloadBank(CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::call_guest<decltype(UnloadBank(p0))>(0x00383FF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
+inline auto CGtSoundBankManager::UnloadBank(CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::guest_fn<decltype(UnloadBank(p0))(decltype(this), decltype(p0)), 0x00383FF0u>::call(this, p0); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundAICar[] = {
-    B3_NATIVE_ROW("Construct__13CB3SoundAICarFv", 0x0028BF40u, 76u, b3gen_0028BF40, matched),
-    B3_NATIVE_ROW("Unregister__13CB3SoundAICarFv", 0x0028B9D0u, 68u, b3gen_0028B9D0, matched),
-    B3_NATIVE_ROW("Release__13CB3SoundAICarFv", 0x0028BB30u, 132u, b3gen_0028BB30, matched),
-    B3_NATIVE_ROW("Destruct__13CB3SoundAICarFv", 0x0028BAC0u, 108u, b3gen_0028BAC0, matched),
+    B3_NATIVE_ROW_D("Construct__13CB3SoundAICarFv", 0x0028BF40u, 76u, b3gen_0028BF40, matched, b3direct_0028BF40, "P:V"),
+    B3_NATIVE_ROW_D("Unregister__13CB3SoundAICarFv", 0x0028B9D0u, 68u, b3gen_0028B9D0, matched, b3direct_0028B9D0, "P:V"),
+    B3_NATIVE_ROW_D("Release__13CB3SoundAICarFv", 0x0028BB30u, 132u, b3gen_0028BB30, matched, b3direct_0028BB30, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__13CB3SoundAICarFv", 0x0028BAC0u, 108u, b3gen_0028BAC0, matched, b3direct_0028BAC0, "P:V"),
 };

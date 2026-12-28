@@ -179,10 +179,11 @@ using namespace b3gen_EndRender__19CB3ParticleRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00254580() { EndRender__19CB3ParticleRendererFv(); }
 static const bool b3reg_0_00254580 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(EndRender__19CB3ParticleRendererFv())>(&EndRender__19CB3ParticleRendererFv)), 0x00254580u);   // native2: callback address
+void b3direct_00254580() { EndRender__19CB3ParticleRendererFv(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_EndRender__19CB3ParticleRendererFv::CB3TextureCollectionPS2::AddTexture(b3gen_EndRender__19CB3ParticleRendererFv::CGtTexture* p0) -> decltype(AddTexture(p0)) { return b3host::call_guest<decltype(AddTexture(p0))>(0x00378F90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddTexture__23CB3TextureCollectionPS2FP10CGtTexture
-inline auto b3gen_EndRender__19CB3ParticleRendererFv::CB3TextureCollectionPS2::Initialise() -> decltype(Initialise()) { return b3host::call_guest<decltype(Initialise())>(0x00378FF0u, b3host::ptr_arg(this)); }   // Initialise__23CB3TextureCollectionPS2Fv
-inline auto b3gen_EndRender__19CB3ParticleRendererFv::CB3TextureCollectionPS2::Upload() -> decltype(Upload()) { return b3host::call_guest<decltype(Upload())>(0x00378EA0u, b3host::ptr_arg(this)); }   // Upload__23CB3TextureCollectionPS2Fv
+inline auto b3gen_EndRender__19CB3ParticleRendererFv::CB3TextureCollectionPS2::AddTexture(b3gen_EndRender__19CB3ParticleRendererFv::CGtTexture* p0) -> decltype(AddTexture(p0)) { return b3host::guest_fn<decltype(AddTexture(p0))(decltype(this), decltype(p0)), 0x00378F90u>::call(this, p0); }   // AddTexture__23CB3TextureCollectionPS2FP10CGtTexture
+inline auto b3gen_EndRender__19CB3ParticleRendererFv::CB3TextureCollectionPS2::Initialise() -> decltype(Initialise()) { return b3host::guest_fn<decltype(Initialise())(decltype(this)), 0x00378FF0u>::call(this); }   // Initialise__23CB3TextureCollectionPS2Fv
+inline auto b3gen_EndRender__19CB3ParticleRendererFv::CB3TextureCollectionPS2::Upload() -> decltype(Upload()) { return b3host::guest_fn<decltype(Upload())(decltype(this)), 0x00378EA0u>::call(this); }   // Upload__23CB3TextureCollectionPS2Fv

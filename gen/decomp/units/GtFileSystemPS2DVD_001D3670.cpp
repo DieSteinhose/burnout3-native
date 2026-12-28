@@ -44,3 +44,4 @@ using namespace b3gen_GtFileSystemPS2DVD_001D3670;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D3670(b3host::gp<void> a0) { Close__13CGtFilePS2DVDFv(a0.cast<UnkStruct_001D3670>()); }
 static const bool b3reg_0_001D3670 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D3670 *) -> decltype(Close__13CGtFilePS2DVDFv(std::declval<UnkStruct_001D3670 *>()))>(&Close__13CGtFilePS2DVDFv)), 0x001D3670u);   // native2: callback address
+void b3direct_001D3670(const void* a0_d) { b3host::hp a0{a0_d}; Close__13CGtFilePS2DVDFv(a0.cast<UnkStruct_001D3670>()); }

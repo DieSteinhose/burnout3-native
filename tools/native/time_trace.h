@@ -5,6 +5,7 @@
 // B3NATIVE_TIME_TRACE=<hex>,<hex>,... (native_play): each listed native entry is wrapped (a bound hook on the hook
 // table's port layer, hook_table.h); every call writes one line
 //   <address> v<VBlank at entry> c<virtual EE cycles at entry>-<at exit> a <a0> <a1> <a2> <a3> -> <v0 low word>
+// (perfA: an argument register the call did not set is "-")
 // to $B3NATIVE_TIME_TRACE_FILE (default stderr). The cycles are the platform's virtual time (b3host cost counter plus
 // the time a waiting thread skipped), so two builds whose traces are equal line for line called these functions at the
 // same virtual times, spent the same time inside them (interrupt handlers that ran inside included) and returned the
@@ -52,7 +53,7 @@ public:
             set.push_back(bind_hook(a, HookLayer::kPort, &call, &slots_.back()));
         }
         const char* f = std::getenv("B3NATIVE_TIME_TRACE_FILE");
-        out_ = f && *f ? std::fopen(f, "w") : stderr;
+        out_ = f && *f ? std::fopen(f, "wb") : stderr;
         if (!out_) { std::fprintf(stderr, "time_trace: cannot open %s\n", f); return false; }
         std::string error;
         if (!hooks.install("port:time_trace", set, &error)) { std::fprintf(stderr, "time_trace: %s\n", error.c_str()); return false; }
@@ -74,8 +75,15 @@ private:
         const unsigned long long v = platform::vblank_count(), c0 = platform::virtual_cycles();
         next(a, r);
         const unsigned long long c1 = platform::virtual_cycles();
-        std::fprintf(s.trace->out_, "%08X v%llu c%llu-%llu a %08X %08X %08X %08X -> %08X\n", s.address, v, c0, c1, a.gpr[0].w[0],
-                     a.gpr[1].w[0], a.gpr[2].w[0], a.gpr[3].w[0], r.v0.w[0]);
+        // perfA (batch A): only the registers the call set (CallArgs::n_gpr, the caller's declared parameters);
+        // the rest are pass-through values the callee never reads -- whatever an enclosing call's entry left, which
+        // depended on how that call was entered -- shown as "-"
+        char g[4][9];
+        for (unsigned k = 0; k < 4; ++k) {
+            if (k < a.n_gpr) std::snprintf(g[k], sizeof g[k], "%08X", a.gpr[k].w[0]);
+            else std::snprintf(g[k], sizeof g[k], "-");
+        }
+        std::fprintf(s.trace->out_, "%08X v%llu c%llu-%llu a %s %s %s %s -> %08X\n", s.address, v, c0, c1, g[0], g[1], g[2], g[3], r.v0.w[0]);
     }
     std::vector<Slot> slots_;
     std::FILE* out_ = nullptr;

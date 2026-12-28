@@ -22,3 +22,4 @@ using namespace b3gen_func_002E5E10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E5E10(b3host::gp<void> a0) { Construct__18CB3BehaviourRotateFv(a0.cast<CB3CameraBehaviour>()); }
 static const bool b3reg_0_002E5E10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3CameraBehaviour *) -> decltype(Construct__18CB3BehaviourRotateFv(std::declval<CB3CameraBehaviour *>()))>(&Construct__18CB3BehaviourRotateFv)), 0x002E5E10u);   // native2: callback address
+void b3direct_002E5E10(const void* a0_d) { b3host::hp a0{a0_d}; Construct__18CB3BehaviourRotateFv(a0.cast<CB3CameraBehaviour>()); }

@@ -115,7 +115,10 @@ using namespace b3gen_GtSoundManager;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00384FD0(b3host::gp<void> a0) { func_00384FD0(a0.cast<void>()); }
 static const bool b3reg_0_00384FD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00384FD0(std::declval<void *>()))>(&func_00384FD0)), 0x00384FD0u);   // native2: callback address
+void b3direct_00384FD0(const void* a0_d) { b3host::hp a0{a0_d}; func_00384FD0(a0.cast<void>()); }
 void b3gen_00384FF0(b3host::gp<void> a0) { func_00384FF0(a0.cast<void>()); }
 static const bool b3reg_0_00384FF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00384FF0(std::declval<void *>()))>(&func_00384FF0)), 0x00384FF0u);   // native2: callback address
+void b3direct_00384FF0(const void* a0_d) { b3host::hp a0{a0_d}; func_00384FF0(a0.cast<void>()); }
 int b3gen_00385090(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3, int a4) { return Prepare__15CGtSoundManagerFPvPvii(a0.cast<UnkStruct_00385090>(), a1.cast<void>(), a2.cast<void>(), a3, a4); }
 static const bool b3reg_0_00385090 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00385090 *, void *, void *, int, int) -> decltype(Prepare__15CGtSoundManagerFPvPvii(std::declval<UnkStruct_00385090 *>(), std::declval<void *>(), std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&Prepare__15CGtSoundManagerFPvPvii)), 0x00385090u);   // native2: callback address
+std::uint64_t b3direct_00385090(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(Prepare__15CGtSoundManagerFPvPvii(a0.cast<UnkStruct_00385090>(), a1.cast<void>(), a2.cast<void>(), a3, a4))); }

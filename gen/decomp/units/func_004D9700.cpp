@@ -37,3 +37,4 @@ using namespace b3gen_func_004D9700;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_004D9700() { func_004D9700(); }
 static const bool b3reg_0_004D9700 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_004D9700())>(&func_004D9700)), 0x004D9700u);   // native2: callback address
+void b3direct_004D9700() { func_004D9700(); }

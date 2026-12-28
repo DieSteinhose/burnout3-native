@@ -90,14 +90,15 @@ void CB3OnlineLoginToLobbyState::HandleLoggingIntoServerEvents(EB3MenuFlowFSMEve
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034B800(b3host::gp<void> self, int a0) { self.cast<CB3OnlineLoginToLobbyState>()->HandleLoggingIntoServerEvents(static_cast<EB3MenuFlowFSMEvents>(a0)); }
+void b3direct_0034B800(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3OnlineLoginToLobbyState>()->HandleLoggingIntoServerEvents(static_cast<EB3MenuFlowFSMEvents>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3OnlineSelectPersonaPage::Prepare(char* p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x003418F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__26CB3OnlineSelectPersonaPageFPc
+inline auto CB3OnlineSelectPersonaPage::Prepare(char* p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x003418F0u>::call(this, p0); }   // Prepare__26CB3OnlineSelectPersonaPageFPc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLoginToLobbyState[] = {
-    B3_NATIVE_ROW("HandleLoggingIntoServerEvents__26CB3OnlineLoginToLobbyStateF20EB3MenuFlowFSMEvents", 0x0034B800u, 456u, b3gen_0034B800, matched),
+    B3_NATIVE_ROW_D("HandleLoggingIntoServerEvents__26CB3OnlineLoginToLobbyStateF20EB3MenuFlowFSMEvents", 0x0034B800u, 456u, b3gen_0034B800, matched, b3direct_0034B800, "GI:V"),
 };

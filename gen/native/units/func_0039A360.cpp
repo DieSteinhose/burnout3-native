@@ -113,7 +113,7 @@ extern "C" void func_0039A360(CB3ExplosionManager *self, const CGtMatrix3x4 *m, 
     ps2f k = 0.5f + 0.5f * ((ps2f)d.X() / (ps2f)d.Z());
     ps2f ik = b3host::ee_div(1.0f, k);
     CGtV3d wc = m->mPos + m->mRight * c.X() + m->mUp * c.Y() + m->mAt * c.Z();
-    CGtV3d sc(ik, 1.0f, k);
+    CGtV3d sc = b3host::Seq{k, ik}([&](auto&& b3o0_2, auto&& b3o0_0) -> CGtV3d { return CGtV3d(static_cast<decltype(b3o0_0)&&>(b3o0_0), 1.0f, static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
     CGtV3d hs = d * sc * 0.5f;
     b3host::GuestLocal<CGtMatrix3x4> b3_esc_burst; CGtMatrix3x4 &burst = *b3_esc_burst; /* decomp2host T31: escapes into guest memory */
     burst.mRight = m->mRight * hs.X();
@@ -134,8 +134,8 @@ extern "C" void func_0039A360(CB3ExplosionManager *self, const CGtMatrix3x4 *m, 
         void *pool = D_01D9D200 + e->field_0 * 0x150 + 0x170;
         CGtV3d base1 = hi1;
         CGtV3d range1 = hi1 - lo1;
-        CGtV3d hi2(e->field_30, 1.0f, e->field_20);
-        CGtV3d lo2(e->field_2C, e->field_24, -e->field_20);
+        CGtV3d hi2 = b3host::Seq{e->field_20, e->field_30}([&](auto&& b3o1_2, auto&& b3o1_0) -> CGtV3d { return CGtV3d(static_cast<decltype(b3o1_0)&&>(b3o1_0), 1.0f, static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
+        CGtV3d lo2 = b3host::Seq{-e->field_20, e->field_24, e->field_2C}([&](auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> CGtV3d { return CGtV3d(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2)); });
         CGtV3d base2 = hi2;
         CGtV3d range2 = hi2 - lo2;
         for (int j = 0; j < n; j++) {
@@ -144,7 +144,7 @@ extern "C" void func_0039A360(CB3ExplosionManager *self, const CGtMatrix3x4 *m, 
             ps2f t = (ps2f)j * dt;
             ps2f f = t + t - t * t;
             ps2f time = *b3host::pcast<ps2f>((D_01D9D200 + 0x1F848));
-            CGtV4d s = SinCosFast2((ps2f)a.X(), (ps2f)a.Y());
+            CGtV4d s = b3host::Seq{(ps2f)a.Y(), (ps2f)a.X()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return SinCosFast2(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
             ps2f rad = e->field_10 + f * (e->field_14 - e->field_10);
             CGtV3d dir;
             dir.SetX(s.X() * s.W());
@@ -154,8 +154,7 @@ extern "C" void func_0039A360(CB3ExplosionManager *self, const CGtMatrix3x4 *m, 
             CGtV3d vdir = dir * e->field_1C;
             b3host::GuestLocal<CGtV3d> b3_esc_pos(b3host::copy_init, TransformPoint(burst, dir)); CGtV3d &pos = *b3_esc_pos; /* decomp2host T31: escapes into guest memory */
             b3host::GuestLocal<CGtV3d> b3_esc_vel(b3host::copy_init, TransformVector(rot, vdir) + lpush * a.Z()); CGtV3d &vel = *b3_esc_vel; /* decomp2host T31: escapes into guest memory */
-            if (!func_00254A90(pool, &pos, &vel, D_004E1E80, true, (time + e->field_8) + f * e->field_C, (ps2f)b.X(), 0.0f,
-                               (ps2f)b.Y(), 1.0f, (ps2f)b.Z()))
+            if (!b3host::Seq{(ps2f)b.Z(), (ps2f)b.Y(), (ps2f)b.X(), (time + e->field_8) + f * e->field_C, D_004E1E80, &vel, &pos, pool}([&](auto&& b3o4_10, auto&& b3o4_8, auto&& b3o4_6, auto&& b3o4_5, auto&& b3o4_3, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_00254A90(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2), static_cast<decltype(b3o4_3)&&>(b3o4_3), true, static_cast<decltype(b3o4_5)&&>(b3o4_5), static_cast<decltype(b3o4_6)&&>(b3o4_6), 0.0f, static_cast<decltype(b3o4_8)&&>(b3o4_8), 1.0f, static_cast<decltype(b3o4_10)&&>(b3o4_10)); }))
                 break;
         }
     }
@@ -168,7 +167,7 @@ extern "C" void func_0039A360(CB3ExplosionManager *self, const CGtMatrix3x4 *m, 
     while (n != 0) {
         n--;
         CGtV3d a = func_0039A360_inl3(base, range, func_0039A360_inl2());
-        CGtV4d s = SinCosFast2((ps2f)a.X(), (ps2f)a.Y());
+        CGtV4d s = b3host::Seq{(ps2f)a.Y(), (ps2f)a.X()}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return SinCosFast2(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
         b3host::GuestLocal<CGtV3d> b3_esc_dir; CGtV3d &dir = *b3_esc_dir; /* decomp2host T31: escapes into guest memory */
         dir.SetX(s.X() * s.W());
         dir.SetY(s.Z());
@@ -185,9 +184,10 @@ using namespace b3gen_func_0039A360;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0039A360(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, float a4) { func_0039A360(a0.cast<CB3ExplosionManager>(), a1.cast<const CGtMatrix3x4>(), a2.cast<const CGtV3d>(), a3.cast<const CGtV3d>(), ps2f(a4)); }
 static const bool b3reg_0_0039A360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3ExplosionManager *, const CGtMatrix3x4 *, const CGtV3d *, const CGtV3d *, ps2f) -> decltype(func_0039A360(std::declval<CB3ExplosionManager *>(), std::declval<const CGtMatrix3x4 *>(), std::declval<const CGtV3d *>(), std::declval<const CGtV3d *>(), std::declval<ps2f>()))>(&func_0039A360)), 0x0039A360u);   // native2: callback address
+void b3direct_0039A360(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, float a4) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; func_0039A360(a0.cast<CB3ExplosionManager>(), a1.cast<const CGtMatrix3x4>(), a2.cast<const CGtV3d>(), a3.cast<const CGtV3d>(), ps2f(a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0039A360[] = {
-    B3_NATIVE_ROW("func_0039A360", 0x0039A360u, 2496u, b3gen_0039A360, nonmatching),
+    B3_NATIVE_ROW_D("func_0039A360", 0x0039A360u, 2496u, b3gen_0039A360, nonmatching, b3direct_0039A360, "PGPPF:V"),
 };

@@ -144,9 +144,10 @@ using namespace b3gen_B3PhysicsManager_001BA280;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BA280(b3host::gp<void> self) { self.cast<b3gen_B3PhysicsManager_001BA280::CB3PhysicsManager>()->Construct(); }
+void b3direct_001BA280(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PhysicsManager_001BA280::CB3PhysicsManager>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManager_001BA280[] = {
-    B3_NATIVE_ROW("Construct__17CB3PhysicsManagerFv", 0x001BA280u, 564u, b3gen_001BA280, matched),
+    B3_NATIVE_ROW_D("Construct__17CB3PhysicsManagerFv", 0x001BA280u, 564u, b3gen_001BA280, matched, b3direct_001BA280, "G:V"),
 };

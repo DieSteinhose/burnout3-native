@@ -58,17 +58,17 @@ void CB3EnvironmentManager::SunPos2BearingAndAltitude(ps2f * p0, ps2f * p1, CGtV
             ps2f x1 = p.X();
             ps2f z1 = p.Z();
             if (x1 > z1) {
-                b = 0.1591549367f * func_0011E358(p.Z(), p.X());
+                b = 0.1591549367f * b3host::Seq{p.X(), p.Z()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
             } else {
-                b = 0.25f - 0.1591549367f * func_0011E358(p.X(), p.Z());
+                b = 0.25f - 0.1591549367f * b3host::Seq{p.Z(), p.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
             }
         } else {
             ps2f nx = func_002BB830_negx(p.X());
             ps2f z1 = p.Z();
             if (nx < z1) {
-                b = 0.25f + 0.1591549367f * func_0011E358(func_002BB830_negx(p.X()), p.Z());
+                b = 0.25f + 0.1591549367f * b3host::Seq{p.Z(), func_002BB830_negx(p.X())}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
             } else {
-                b = 0.5f - 0.1591549367f * func_0011E358(p.Z(), func_002BB830_negx(p.X()));
+                b = 0.5f - 0.1591549367f * b3host::Seq{func_002BB830_negx(p.X()), p.Z()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
             }
         }
     } else {
@@ -77,17 +77,17 @@ void CB3EnvironmentManager::SunPos2BearingAndAltitude(ps2f * p0, ps2f * p1, CGtV
             ps2f x1 = p.X();
             ps2f z1 = p.Z();
             if (x1 < z1) {
-                b = 0.5f + 0.1591549367f * func_0011E358(func_002BB830_negz(p.Z()), func_002BB830_negx(p.X()));
+                b = 0.5f + 0.1591549367f * b3host::Seq{func_002BB830_negx(p.X()), func_002BB830_negz(p.Z())}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
             } else {
-                b = 0.75f - 0.1591549367f * func_0011E358(func_002BB830_negx(p.X()), func_002BB830_negz(p.Z()));
+                b = 0.75f - 0.1591549367f * b3host::Seq{func_002BB830_negz(p.Z()), func_002BB830_negx(p.X())}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
             }
         } else {
             ps2f x1 = p.X();
             ps2f nz = func_002BB830_negz(p.Z());
             if (x1 < nz) {
-                b = 0.75f + 0.1591549367f * func_0011E358(p.X(), func_002BB830_negz(p.Z()));
+                b = 0.75f + 0.1591549367f * b3host::Seq{func_002BB830_negz(p.Z()), p.X()}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
             } else {
-                b = 1.0f - 0.1591549367f * func_0011E358(func_002BB830_negz(p.Z()), p.X());
+                b = 1.0f - 0.1591549367f * b3host::Seq{p.X(), func_002BB830_negz(p.Z())}([&](auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); });
             }
         }
     }
@@ -100,9 +100,10 @@ using namespace b3gen_SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BB830(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<b3gen_SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29GtMathPs26CGtV3d::CB3EnvironmentManager>()->SunPos2BearingAndAltitude(a0.cast<ps2f>(), a1.cast<ps2f>(), *a2.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_002BB830(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29GtMathPs26CGtV3d::CB3EnvironmentManager>()->SunPos2BearingAndAltitude(a0.cast<ps2f>(), a1.cast<ps2f>(), *a2.cast<::GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29GtMathPs26CGtV3d", 0x002BB830u, 852u, b3gen_002BB830, nonmatching),
+    B3_NATIVE_ROW_D("SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29GtMathPs26CGtV3d", 0x002BB830u, 852u, b3gen_002BB830, nonmatching, b3direct_002BB830, "PPPP:V"),
 };

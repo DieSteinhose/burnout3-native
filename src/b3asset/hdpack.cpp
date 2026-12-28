@@ -1,5 +1,7 @@
+#include "b3live/loadtrace.h"   // loadcache: $B3_LOAD_TRACE
 #include "b3port/spawn.h"   // spawnsafe
 #include "b3asset/hdpack.h"
+#include "b3asset/hdalias.h"
 
 #include <algorithm>
 #include <atomic>
@@ -1111,6 +1113,12 @@ HdTextures* hd_enable(const std::string& dir, bool off, const std::vector<std::s
     if (!why.empty()) std::fprintf(stderr, "hd pack: %s\n", why.c_str());
     std::fprintf(stderr, "hd pack %s: %zu replacements indexed (%zu DDS, %zu PNG; %zu other files) in %.0f ms\n", names.c_str(),
                  instance.pack.files.size(), instance.pack.dds_files, instance.pack.png_files, instance.pack.skipped, ms_since(t0));
+    if (!instance.pack.layout.empty()) std::fprintf(stderr, "hd pack: %s\n", instance.pack.layout.c_str());   // pcsx2mods
+    if (instance.pack.region_files)
+        std::fprintf(stderr, "hd pack: %zu files use PCSX2's region names (a texture hashed over part of its area): not read yet\n",
+                     instance.pack.region_files);
+    if (instance.pack.mip_files)
+        std::fprintf(stderr, "hd pack: %zu PCSX2 mip-level files (-mip<n>) left aside: the levels are made from each base file\n", instance.pack.mip_files);
     // hdkey: the player's pack (after the mods'; a folder that is not there is left out of dirs) and the Xbox import
     // below it keep the originals for the HD TEXTURES key: from the first folder that is not a mod's
     for (std::size_t i = 0; i < instance.pack.dirs.size(); ++i)
@@ -1171,7 +1179,7 @@ void hd_prefetch_data(const std::vector<std::pair<std::string, Bytes>>& files, c
     if (g_hd) g_hd->prefetch_data(files, 8, go, budget_ms, stopped);
 }
 
-void hd_report() {
+void hd_report(const char* when) {
     if (!g_hd) return;
     if (!hd_cache_dir().empty()) {   // hdcache
         const bool all = hd_cache_flush();
@@ -1181,8 +1189,8 @@ void hd_report() {
                      double(c.written_bytes) / 1048576.0, all ? "" : " (some still queued)", (unsigned long long)c.corrupt, (unsigned long long)c.evicted,
                      (unsigned long long)c.failed, double(c.total) / 1048576.0);
     }
-    std::fprintf(stderr, "hd pack: %zu rasters looked up, %zu replaced (%zu files decoded, %zu failed, %zu with alpha held to the original's coverage / maximum%s, %zu originals kept); keys %.0f ms, DDS %.0f ms\n",
-                 g_hd->lookups, g_hd->hits, g_hd->files_loaded, g_hd->failures, g_hd->masked, g_hd->raw_alpha ? ", B3_HD_RAW_ALPHA: off" : "",
+    std::fprintf(stderr, "hd pack (%s): %zu rasters looked up, %zu replaced (%zu files decoded, %zu failed, %zu with alpha held to the original's coverage / maximum%s, %zu originals kept); keys %.0f ms, DDS %.0f ms\n",
+                 when, g_hd->lookups, g_hd->hits, g_hd->files_loaded, g_hd->failures, g_hd->masked, g_hd->raw_alpha ? ", B3_HD_RAW_ALPHA: off" : "",
                  g_hd->originals, g_hd->key_ms, g_hd->load_ms);
     if (g_encoded_files)   // texpack: HD TEXTURE MEMORY
         std::fprintf(stderr, "hd pack: %zu PNG / BC7 files encoded to BC1 / BC3 at load (%.1f MB)\n", g_encoded_files.load(),
@@ -1214,6 +1222,9 @@ bool HdTextures::keeps_original(const std::string& path) const {
 
 bool HdTextures::open(const std::vector<std::string>& folders, std::string* why) {
     const std::lock_guard<Lock> lk(mu_);
+    ++generation_;   // loadcache (review): a read with mu_ released sees it changed (disk_hit)
+    disk_mem_.clear();   // (R40: another pack's chains not kept)
+    disk_mem_bytes_ = 0;
     cache_.clear();
     raw_alpha = std::getenv("B3_HD_RAW_ALPHA") != nullptr;
     prepared_.clear();
@@ -1224,8 +1235,18 @@ bool HdTextures::open(const std::vector<std::string>& folders, std::string* why)
     return pack.open(folders, why);
 }
 
+// loadcache: $B3_LOADCACHE=0 (its A / B switch, as the renderer's View::loadcache_on): the scan on one thread and the
+// disk entries read under mu_, as before
+static bool hd_loadcache_on() {
+    static const bool on = [] { const char* e = std::getenv("B3_LOADCACHE"); return !(e && e[0] == '0'); }();
+    return on;
+}
+thread_local int t_apply_depth = 0;
+std::function<void()>& HdTextures::test_read_gap() { static std::function<void()> f; return f; }
+std::function<void()>& HdTextures::test_scan_gap() { static std::function<void()> f; return f; }   // loadcache: apply's nesting on this thread (1: mu_ held once, disk_hit may release it)
 bool HdTextures::apply(const GsMemory& gs, DecodedRaster& r, std::uint32_t cbp_add) {
     const std::lock_guard<Lock> lk(mu_);
+    struct Depth { Depth() { ++t_apply_depth; } ~Depth() { --t_apply_depth; } } depth;
     const auto t_apply = std::chrono::steady_clock::now();
     const bool hit = apply_(gs, r, cbp_add);
     apply_ms += ms_since(t_apply);
@@ -1238,10 +1259,20 @@ bool HdTextures::apply_(const GsMemory& gs, DecodedRaster& r, std::uint32_t cbp_
     const auto t0 = std::chrono::steady_clock::now();
     const std::string* path = hd_lookup(pack, gs, r.hdr, cbp_add);
     key_ms += ms_since(t0);
+    if (static const bool keylog = std::getenv("B3_HD_KEYLOG") != nullptr; keylog) {   // pcsx2mods: modders' diagnostic (PLAYING.md)
+        HdKey k;
+        const bool ok = hd_key(gs, r.hdr, cbp_add, 1, k);
+        // one line per texture looked up: its name in the game, the PCSX2 file name a replacement needs, and whether the
+        // pack has it (a palette's own name per paint: each car colour is its own file)
+        std::fprintf(stderr, "hd key: %s (palette offset %u): %s%s\n", r.hdr.name.c_str(), cbp_add, ok ? hd_key_name(k).c_str() : "(no key)",
+                     path ? (" -> " + *path).c_str() : " (not in the pack)");
+    }
     if (!path) return false;
     std::uint64_t dkey = 0, dcheck = 0;   // hdcache: the converted result from the disk, the file not read at all
     const bool disk_on = disk_key(*path, r, t_compress, dkey, dcheck);
+    const std::uint64_t gen = generation_;
     if (disk_on && disk_hit(*path, dkey, dcheck, r)) return true;
+    if (generation_ != gen) return false;   // (review: reopened while disk_hit had mu_ released: `path` is gone with the old list)
     const std::shared_ptr<const Source> file = source(*path);
     if (!file) { ++failures; return false; }
     const std::size_t masked_before = masked;
@@ -1267,7 +1298,7 @@ bool HdTextures::disk_key(const std::string& path, const DecodedRaster& r, bool 
         const std::uintmax_t n = fs::file_size(p, e1);
         const auto t = fs::last_write_time(p, e2);
         std::string id;
-        if (!e1 && !e2) {   // (Fable) + the first and last 4 KB's hash: the same size and time is not always the same file
+        if (!e1 && !e2) {   // (review) + the first and last 4 KB's hash: the same size and time is not always the same file
             id = std::to_string(n) + "|" + std::to_string(static_cast<long long>(t.time_since_epoch().count()));
             std::uint8_t buf[8192];
             std::size_t got = 0;
@@ -1311,6 +1342,19 @@ bool HdTextures::disk_hit(const std::string& path, std::uint64_t key, std::uint6
     std::shared_ptr<const std::vector<Image>> chain;
     bool m = false;
     std::vector<Image> levels;
+    // loadcache: at apply's depth 1 the entry is read and checked with mu_ released (the vehicles' decode workers took
+    // turns on it, ~900 entries a race with an HD pack); one reader per key: a thread that finds the key being read waits
+    // for that reader and takes its chain (a BC one: kept in disk_mem_), else reads it itself
+    // (review) mu_ released means the pack may be opened again meanwhile (another HD pack chosen: the same object, its
+    // file list rebuilt): the path is a copy, and a generation that open() bumps, changed when mu_ is taken back, makes
+    // the read a miss (apply then stops: its own path pointed into the old list)
+    const bool release = t_apply_depth == 1 && hd_loadcache_on();
+    const std::string path_copy = path;
+    const std::uint64_t gen = generation_;
+    if (release) {
+        while (reading_.count(key) && !disk_mem_.count(key)) read_wait_.cv.wait(mu_);
+        if (generation_ != gen) return false;
+    }
     if (auto p = disk_mem_.find(key); p != disk_mem_.end()) {
         chain = p->second.chain;
         m = p->second.masked;
@@ -1320,35 +1364,48 @@ bool HdTextures::disk_hit(const std::string& path, std::uint64_t key, std::uint6
             const std::lock_guard<std::mutex> lk(d.m);
             f = entry_path(d.dir, key);
         }
-        const auto t0 = std::chrono::steady_clock::now();
+        struct Unlocked {   // (mu_ released for the read; taken again, and the waiters woken, on every way out)
+            HdTextures& h; std::uint64_t key; bool on;
+            Unlocked(HdTextures& x, std::uint64_t k, bool o) : h(x), key(k), on(o) { if (on) { h.reading_.insert(key); h.mu_.unlock(); } }
+            ~Unlocked() { if (on) { h.mu_.lock(); h.reading_.erase(key); h.read_wait_.cv.notify_all(); } }
+        };
         std::vector<std::uint8_t> bytes;
-        if (std::FILE* fp = b3io::fopen(f, "rb")) {
-            std::fseek(fp, 0, SEEK_END);
-            const long n = std::ftell(fp);
-            std::fseek(fp, 0, SEEK_SET);
-            if (n > 0) {
-                bytes.resize(std::size_t(n));
-                if (std::fread(bytes.data(), 1, bytes.size(), fp) != bytes.size()) bytes.clear();
-            }
-            std::fclose(fp);
-        } else {
-            ++d.misses;
-            return false;
-        }
         DiskEntry e;
-        if (!read_entry(bytes, key, check, e)) {   // damaged (or another key's): converted again and written anew
-            ++d.corrupt;
-            ++d.misses;
-            std::error_code ec;
-            std::filesystem::remove(f, ec);
-            return false;
+        const auto t0 = std::chrono::steady_clock::now();
+        {
+            const Unlocked unlocked(*this, key, release);
+            if (release && test_read_gap()) test_read_gap()();   // (tests: a reopen in the gap)
+            if (std::FILE* fp = b3io::fopen(f, "rb")) {
+                std::fseek(fp, 0, SEEK_END);
+                const long n = std::ftell(fp);
+                std::fseek(fp, 0, SEEK_SET);
+                if (n > 0) {
+                    bytes.resize(std::size_t(n));
+                    if (std::fread(bytes.data(), 1, bytes.size(), fp) != bytes.size()) bytes.clear();
+                }
+                std::fclose(fp);
+            } else {
+                ++d.misses;
+                return false;
+            }
+            if (!read_entry(bytes, key, check, e)) {   // damaged (or another key's): converted again and written anew
+                ++d.corrupt;
+                ++d.misses;
+                std::error_code ec;
+                std::filesystem::remove(f, ec);
+                return false;
+            }
         }
+        if (generation_ != gen) return false;   // (the pack opened again during the read: nothing of it is used)
         d.read_ns += std::uint64_t(ms_since(t0) * 1e6);
         d.read_bytes += bytes.size();
+        if (b3loadtrace::on())   // (R40's measurement: every entry read from the disk, its time and what is held)
+            b3loadtrace::mark("hd disk read: %.2f ms, %zu bytes, held %.1f MB, key %016llx", ms_since(t0), bytes.size(),
+                              double(disk_mem_bytes_) / 1048576.0, static_cast<unsigned long long>(key));
         m = e.masked;
         if (e.levels.front().bc) {
             chain = std::make_shared<const std::vector<Image>>(std::move(e.levels));
-            disk_mem_[key] = Prepared{chain, m};
+            if (disk_mem_.insert_or_assign(key, Prepared{chain, m}).second) disk_mem_bytes_ += chain_bytes(*chain);   // (R40)
         } else {
             levels = std::move(e.levels);
         }
@@ -1359,7 +1416,7 @@ bool HdTextures::disk_hit(const std::string& path, std::uint64_t key, std::uint6
     }
     ++d.hits;
     // as replace_'s end
-    if (keeps_original(path)) {   // hdkey
+    if (keeps_original(path_copy)) {   // hdkey
         r.original = std::move(r.levels);
         ++originals;
     }
@@ -1382,7 +1439,10 @@ void HdTextures::disk_store(std::uint64_t key, std::uint64_t check, const Decode
     auto e = std::make_shared<DiskEntry>();
     e->levels = r.levels;   // (BC blocks shared; an RGBA8 level copied: the write is on the worker)
     e->masked = m;
-    if (!e->levels.empty() && e->levels.front().bc) disk_mem_[key] = Prepared{std::make_shared<const std::vector<Image>>(e->levels), m};
+    if (!e->levels.empty() && e->levels.front().bc) {
+        if (disk_mem_.insert_or_assign(key, Prepared{std::make_shared<const std::vector<Image>>(e->levels), m}).second)
+            disk_mem_bytes_ += chain_bytes(e->levels);   // (R40)
+    }
     std::filesystem::path f;
     {
         const std::lock_guard<std::mutex> lk(disk().m);
@@ -1663,7 +1723,7 @@ std::size_t HdTextures::prefetch_data(const std::vector<std::pair<std::string, B
     if (stopped) *stopped = false;
     if (pack.files.empty()) return 0;
     const auto t0 = std::chrono::steady_clock::now();
-    std::atomic<bool> halt{false};   // hdcache (Fable): no new raster past the caller's wait or budget
+    std::atomic<bool> halt{false};   // hdcache (review): no new raster past the caller's wait or budget
     const auto stop = [&]() {
         if (halt.load(std::memory_order_relaxed)) return true;
         if ((go && !go()) || (budget_ms > 0 && ms_since(t0) > budget_ms)) halt = true;
@@ -1677,63 +1737,117 @@ std::size_t HdTextures::prefetch_data(const std::vector<std::pair<std::string, B
     std::optional<NoHook> no_hook(std::in_place);
     // hdgpu: per file, the BC chains its rasters will ask for (built on the threads as well) and whether the RGBA8
     // decode is needed (no BC device, or a raster the alpha rule may change)
-    struct Todo { std::string path; std::vector<Job> jobs; std::vector<std::string> keys; bool decode = false; std::vector<DecodedRaster> rules; };
+    // loadcache: `refs` the rasters (file, offset, paint) to be written to the disk cache once converted (below)
+    struct Ref { std::size_t fi, o; std::uint32_t add; };
+    struct Todo { std::string path; std::vector<Job> jobs; std::vector<std::string> keys; bool decode = false; std::vector<DecodedRaster> rules; std::vector<Ref> refs; };
     std::vector<Todo> todo;
     std::unordered_map<std::string, std::size_t> at;
-    GsMemory gs;
     std::filesystem::path disk_dir;   // hdcache: a raster whose converted result is on the disk needs nothing here
     {
         const std::lock_guard<std::mutex> lk(disk().m);
         disk_dir = disk().dir;
     }
-    for (const auto& [name, f] : files) {
-        if (stop()) break;
-        for (std::size_t o : find_rasters(f)) {
+    // loadcache: the scan per file on threads (each its own GsMemory and no-hook scope; the cache checks under mu_ as before,
+    // the disk entry's existence outside it), then its candidates merged in the files' order under mu_: the same todo as
+    // the one-thread scan made (13 vehicle files, ~2000 raster paints decoded for their keys: 0.33 s on one thread)
+    // loadcache: the conversions written to the disk cache, as apply writes them (its own key and result: apply run on the
+    // raster here): prefetch converts every paint of a race's vehicle files, the disk cache held only the paints drawn,
+    // so each race converted the others again (13 files: 21 replacements, ~0.24 s with a warm cache on the RTX)
+    const bool persist = g_compressed && !disk_dir.empty() && hd_loadcache_on();
+    struct Cand { std::string p; Job job; bool decode; bool rule; DecodedRaster rc; Ref ref; bool keyed; };   // (p a copy: review)
+    std::uint64_t scan_gen;
+    {
+        const std::lock_guard<Lock> lk(mu_);
+        scan_gen = generation_;
+    }
+    std::vector<std::vector<Cand>> cands(files.size());
+    std::atomic<std::size_t> scanned{0}, on_disk{0}, next_file{0};
+    const auto scan = [&]() {
+        const HdNoHookScope plain;   // (this thread's decodes are plain ones)
+        GsMemory gsx;
+        for (std::size_t fi; (fi = next_file.fetch_add(1)) < files.size();) {
             if (stop()) break;
-            RasterHeader h;
-            if (!read_raster_header(f, o, h)) continue;
-            for (int v = 0; v < std::max<int>(1, h.palettes); ++v) {
-                DecodedRaster r;
-                const std::uint32_t add = palette_cbp_add(f, o, v);
-                if (!decode_raster_clut(f, o, gs, r, add) || r.levels.empty()) continue;
-                const std::string* p = hd_lookup(pack, gs, r.hdr, add);
-                if (!p) continue;
-                std::unique_lock<Lock> lk(mu_);
-                if (cache_.count(*p)) continue;
-                if (!disk_dir.empty()) {   // (the car and track rasters are converted under HdCompressScope: compress)
+            const Bytes f = files[fi].second;
+            for (std::size_t o : find_rasters(f)) {
+                if (stop()) break;
+                RasterHeader h;
+                if (!read_raster_header(f, o, h)) continue;
+                for (int v = 0; v < std::max<int>(1, h.palettes); ++v) {
+                    DecodedRaster r;
+                    const std::uint32_t add = palette_cbp_add(f, o, v);
+                    ++scanned;
+                    if (!decode_raster_clut(f, o, gsx, r, add) || r.levels.empty()) continue;
+                    if (test_scan_gap()) test_scan_gap()();   // (tests: a reopen between rasters)
+                    std::string path;   // (review: the lookup, the generation and the path's copy in one hold of mu_)
                     std::uint64_t key = 0, check = 0;
-                    std::error_code ec;
-                    if (disk_key(*p, r, g_compressed, key, check) && (disk_mem_.count(key) || std::filesystem::exists(entry_path(disk_dir, key), ec))) continue;
-                }
-                auto [it, fresh] = at.emplace(*p, todo.size());
-                if (fresh) todo.push_back(Todo{*p, {}, {}, false});
-                Todo& t = todo[it->second];
-                const Job job = job_of(r.hdr);
-                if (!g_compressed || (job.tcc && !raw_alpha && rule_may_change(r))) {
-                    t.decode = true;   // the alpha rule runs on it (with BC: here, on the threads, onto this chain's colour)
-                    if (!g_compressed) continue;
-                    if (!prepared_.count(rule_key(*p, job, r))) {
-                        DecodedRaster rc;
-                        rc.hdr = r.hdr;
-                        rc.levels.push_back(r.levels[0]);
-                        rc.max_alpha = r.max_alpha;
-                        t.rules.push_back(std::move(rc));
+                    bool keyed = false;
+                    {
+                        std::unique_lock<Lock> lk(mu_);
+                        if (generation_ != scan_gen) { halt = true; break; }   // (the pack opened again: this scan is dropped)
+                        const std::string* p = hd_lookup(pack, gsx, r.hdr, add);
+                        if (!p) continue;
+                        path = *p;
+                        if (cache_.count(path)) continue;
+                        if (!disk_dir.empty()) {   // (the car and track rasters are converted under HdCompressScope: compress)
+                            keyed = disk_key(path, r, g_compressed, key, check);
+                            if (keyed && disk_mem_.count(key)) { ++on_disk; continue; }
+                        }
                     }
-                }
-                const std::string key = chain_key(*p, job);
-                if (!prepared_.count(key) && std::find(t.keys.begin(), t.keys.end(), key) == t.keys.end()) {
-                    t.jobs.push_back(job);
-                    t.keys.push_back(key);
+                    std::error_code ec;
+                    if (keyed && std::filesystem::exists(entry_path(disk_dir, key), ec)) { ++on_disk; continue; }
+                    Cand c{std::move(path), job_of(r.hdr), false, false, {}, Ref{fi, o, add}, keyed};
+                    if (!g_compressed || (c.job.tcc && !raw_alpha && rule_may_change(r))) {
+                        c.decode = true;   // the alpha rule runs on it (with BC: on the threads below, onto this chain's colour)
+                        if (g_compressed) {
+                            c.rule = true;
+                            c.rc.hdr = r.hdr;
+                            c.rc.levels.push_back(std::move(r.levels[0]));
+                            c.rc.max_alpha = r.max_alpha;
+                        }
+                    }
+                    cands[fi].push_back(std::move(c));
                 }
             }
         }
+    };
+    {
+        std::vector<std::thread> scanners;
+        const int n = hd_loadcache_on() ? std::clamp(threads, 1, std::min(16, int(files.size()))) : 1;
+        for (int k = 1; k < n; ++k)   // spawnsafe: a refused thread is no scanner (this one does the rest)
+            if (!b3port::try_thread(scanners, scan)) break;
+        scan();
+        for (auto& t : scanners) t.join();
     }
+    {
+        std::unique_lock<Lock> lk(mu_);
+        if (generation_ != scan_gen) cands.clear();   // (review: the pack opened again during the scan: nothing of it kept)
+        for (auto& list : cands)
+            for (Cand& c : list) {
+                if (cache_.count(c.p)) continue;
+                auto [it, fresh] = at.emplace(c.p, todo.size());
+                if (fresh) todo.push_back(Todo{c.p, {}, {}, false, {}, {}});
+                Todo& t = todo[it->second];
+                if (c.keyed && persist) t.refs.push_back(c.ref);
+                if (c.decode) {
+                    t.decode = true;
+                    if (!g_compressed) continue;
+                    if (c.rule && !prepared_.count(rule_key(c.p, c.job, c.rc))) t.rules.push_back(std::move(c.rc));
+                }
+                const std::string key = chain_key(c.p, c.job);
+                if (!prepared_.count(key) && std::find(t.keys.begin(), t.keys.end(), key) == t.keys.end()) {
+                    t.jobs.push_back(c.job);
+                    t.keys.push_back(key);
+                }
+            }
+    }
+    cands.clear();
     no_hook.reset();
+    const double scan_ms = ms_since(t0);
     struct Got { std::shared_ptr<const Source> src; };
     std::vector<Got> got(todo.size());
     std::size_t next = 0;
     std::mutex m;
-    // (Fable) the workers: mu_ only briefly (prepared_'s stores, replace_'s own lookups), never ident_ / disk_mem_ /
+    // (review) the workers: mu_ only briefly (prepared_'s stores, replace_'s own lookups), never ident_ / disk_mem_ /
     // touched_, disk_key or apply; prefetch_data holds no mu_ while they run (its scan locks per raster, the merge after
     // the join), so it must not be called with mu_ held (apply never calls it): the workers would wait on it forever
     auto work = [&]() {
@@ -1751,6 +1865,7 @@ std::size_t HdTextures::prefetch_data(const std::vector<std::pair<std::string, B
             for (const Job& j : t.jobs) chains.push_back(bc_chain(*got[i].src, j, 1, &t.path));
             {
                 const std::lock_guard<Lock> lk(mu_);
+                if (generation_ != scan_gen) continue;   // (review: the pack opened again meanwhile: its results not kept)
                 for (std::size_t k = 0; k < chains.size(); ++k)
                     if (chains[k]) prepared_[t.keys[k]] = Prepared{chains[k], false};
             }
@@ -1762,6 +1877,19 @@ std::size_t HdTextures::prefetch_data(const std::vector<std::pair<std::string, B
                 all = replace_(t.path, got[i].src, rc, true, scratch) && all;
             }
             t_rows = rows;
+            if (!t.refs.empty()) {   // loadcache (persist, above): apply on each raster, its file and chains ready
+                {
+                    const std::lock_guard<Lock> lk(mu_);
+                    if (generation_ == scan_gen) cache_.emplace(t.path, got[i].src);   // (apply's source(): this file, not read again)
+                }
+                const HdNoHookScope plain;
+                const HdCompressScope bc;   // (as the car and track decodes: their key and result)
+                GsMemory gsx;
+                for (const Ref& ref : t.refs) {
+                    DecodedRaster r;
+                    if (decode_raster_clut(files[ref.fi].second, ref.o, gsx, r, ref.add) && !r.levels.empty()) apply(gsx, r, ref.add);
+                }
+            }
             if (g_compressed && all && got[i].src->info.fmt <= kBC3) got[i].src->drop();   // built: the decode goes (decoded() redoes it)
         }
     };
@@ -1773,12 +1901,17 @@ std::size_t HdTextures::prefetch_data(const std::vector<std::pair<std::string, B
     for (auto& t : pool) t.join();
     const std::lock_guard<Lock> lk(mu_);
     std::size_t loaded = 0;
-    for (std::size_t i = 0; i < todo.size(); ++i) {
+    // R39: only the files a worker took (the first `next`); one never taken (the caller's wait or budget ended first) is
+    // left out, so its first draw reads and converts it -- a null here means "could not be read" to source(), and the
+    // cars using it kept the PS2 textures until the next route
+    for (std::size_t i = 0; i < todo.size() && i < next && generation_ == scan_gen; ++i) {
         if (got[i].src) ++loaded;
         cache_.emplace(todo[i].path, std::move(got[i].src));
     }
     files_loaded += loaded;
     load_ms += ms_since(t0);
+    b3loadtrace::mark("hd prepare: %zu files, scan %.1f ms (%zu rasters decoded, %zu already in the disk cache), %zu replacements converted, "
+                      "all %.1f ms", files.size(), scan_ms, scanned.load(), on_disk.load(), todo.size(), ms_since(t0));
     if (stopped) *stopped = halt.load();
     return loaded;
 }
@@ -1791,7 +1924,8 @@ bool HdPack::open(const std::vector<std::string>& folders, std::string* why) {
     dir = folders.empty() ? std::string() : folders.front();
     dirs.clear();
     files.clear();
-    skipped = dds_files = png_files = repeats_ = 0;
+    skipped = dds_files = png_files = repeats_ = region_files = mip_files = 0;
+    layout.clear();
     bool any = false;
     std::string notes;
     for (const std::string& f : folders) {
@@ -1822,6 +1956,85 @@ std::string hd_string(const std::filesystem::path& p) {
 }
 }  // namespace
 
+namespace {
+std::mutex g_disc_m;
+std::string g_disc_program;   // pcsx2mods: the running disc's program (set_hd_disc_program)
+
+std::string lower_ascii(std::string t) {
+    for (char& c : t) c = char(std::tolower(static_cast<unsigned char>(c)));
+    return t;
+}
+// The parts of a file name's stem between '-'
+std::vector<std::string> name_parts(const std::string& filename) {
+    const std::string stem = filename.substr(0, filename.find('.'));
+    std::vector<std::string> parts;
+    for (std::size_t a = 0;;) {
+        const std::size_t b = stem.find('-', a);
+        parts.push_back(stem.substr(a, b == std::string::npos ? std::string::npos : b - a));
+        if (b == std::string::npos) break;
+        a = b + 1;
+    }
+    return parts;
+}
+// PCSX2's mip-level file of a replacement ("...-mip<n>"): its base level's file is the one read
+bool hd_mip_name(const std::string& filename) {
+    const std::vector<std::string> parts = name_parts(lower_ascii(filename));
+    const std::string& t = parts.back();
+    return parts.size() >= 3 && t.size() > 3 && t.compare(0, 3, "mip") == 0 && t.find_first_not_of("0123456789", 3) == std::string::npos;
+}
+}  // namespace
+
+void set_hd_disc_program(const std::string& program) {
+    std::lock_guard<std::mutex> l(g_disc_m);
+    g_disc_program = program;
+}
+
+std::vector<std::string> hd_serial_order() {
+    std::string p;
+    {
+        std::lock_guard<std::mutex> l(g_disc_m);
+        p = g_disc_program;
+    }
+    if (p == "SLES_525.84") return {"SLES-52584", "SLES-52585", "SLUS-21050"};
+    if (p == "SLES_525.85") return {"SLES-52585", "SLES-52584", "SLUS-21050"};
+    return {"SLUS-21050", "SLES-52584", "SLES-52585"};
+}
+
+bool hd_region_name(const std::string& filename) {
+    const std::vector<std::string> parts = name_parts(lower_ascii(filename));
+    for (std::size_t k = 1; k < parts.size(); ++k)
+        if (parts[k].size() > 1 && parts[k][0] == 'r' && parts[k].find_first_not_of("0123456789abcdefx", 1) == std::string::npos) return true;
+    return false;
+}
+
+std::vector<std::string> hd_pack_roots(const std::string& folder, const std::vector<std::string>& serials, std::string* note) {
+    namespace fs = std::filesystem;
+    const auto sub = [&](const fs::path& in, const char* name) -> fs::path {   // a sub-folder by name, any case
+        std::error_code e;
+        for (fs::directory_iterator it(in, fs::directory_options::skip_permission_denied, e), end; !e && it != end; it.increment(e))
+            if (it->is_directory(e) && lower_ascii(hd_string(it->path().filename())) == name) return it->path();
+        return {};
+    };
+    if (const fs::path r = sub(hd_path(folder), "replacements"); !r.empty()) {   // a game's PCSX2 folder: replacements/ alone
+        if (note) *note = "PCSX2's layout: " + hd_string(r) + " read (dumps/ left out)";
+        return {hd_string(r)};
+    }
+    std::vector<std::string> roots;
+    std::string names;
+    for (const std::string& serial : serials) {   // PCSX2's textures/ folder: the game's serial folders, the disc's first
+        const fs::path d = sub(hd_path(folder), lower_ascii(serial).c_str());
+        if (d.empty()) continue;
+        const fs::path r = sub(d, "replacements");
+        roots.push_back(hd_string(r.empty() ? d : r));
+        names += (names.empty() ? "" : ", ") + roots.back();
+    }
+    if (!roots.empty()) {
+        if (note) *note = "PCSX2's textures folder: " + names + " read, in that order (dumps/ left out)";
+        return roots;
+    }
+    return {folder};
+}
+
 bool HdPack::add(const std::string& folder, std::string* why) {
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -1829,19 +2042,30 @@ bool HdPack::add(const std::string& folder, std::string* why) {
     // texpack: .dds and .png (PCSX2 loads both; community packs ship PNG), in path order: a pack that holds one key in
     // several sub-folders (colour variants, an extracted archive beside its own copy) picks the same file on every
     // system (was: the directory's own order, which differs between file systems), and the repeats are counted
+    // pcsx2mods: PCSX2's folders (hd_pack_roots): replacements/ and the game's serial folders, never a dumps/ below them
+    std::string layout_note;
+    const std::vector<std::string> roots = hd_pack_roots(folder, hd_serial_order(), &layout_note);
+    if (!layout_note.empty()) layout += (layout.empty() ? "" : "; ") + layout_note;
     std::vector<fs::path> found;
-    for (fs::recursive_directory_iterator it(hd_path(folder), fs::directory_options::skip_permission_denied, ec), end; it != end;
-         it.increment(ec)) {
-        if (ec) break;
-        if (it->is_regular_file(ec)) found.push_back(it->path());
+    for (const std::string& root : roots) {
+        std::vector<fs::path> here;
+        for (fs::recursive_directory_iterator it(hd_path(root), fs::directory_options::skip_permission_denied, ec), end; it != end;
+             it.increment(ec)) {
+            if (ec) break;
+            if (it->is_directory(ec) && lower_ascii(hd_string(it->path().filename())) == "dumps") {   // PCSX2's originals
+                it.disable_recursion_pending();
+                continue;
+            }
+            if (it->is_regular_file(ec)) here.push_back(it->path());
+        }
+        // texpack review: by the paths' UTF-8 bytes, the same order on every system (fs::path compares native strings);
+        // pcsx2mods: each root's files after the earlier root's (the disc's serial first)
+        std::vector<std::pair<std::string, fs::path>> by;
+        by.reserve(here.size());
+        for (fs::path& p : here) by.emplace_back(hd_string(p), std::move(p));
+        std::sort(by.begin(), by.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
+        for (auto& e : by) found.push_back(std::move(e.second));
     }
-    // texpack review: by the paths' UTF-8 bytes, the same order on every system (fs::path compares native strings)
-    std::vector<std::pair<std::string, fs::path>> by_name;
-    by_name.reserve(found.size());
-    for (fs::path& p : found) by_name.emplace_back(hd_string(p), std::move(p));
-    std::sort(by_name.begin(), by_name.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
-    found.clear();
-    for (auto& e : by_name) found.push_back(std::move(e.second));
     std::size_t repeats = 0;
     std::string example;
     for (const fs::path& p : found) {
@@ -1849,6 +2073,10 @@ bool HdPack::add(const std::string& folder, std::string* why) {
         const std::string name = hd_string(p.filename());
         std::string ext = hd_string(p.extension());
         for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+        if (ext == ".dds" || ext == ".png") {   // pcsx2mods: PCSX2's other names, counted apart
+            if (hd_mip_name(name)) { ++mip_files; continue; }
+            if (hd_region_name(name)) { ++region_files; continue; }
+        }
         if ((ext != ".dds" && ext != ".png") || !parse_hd_name(name, k)) { ++skipped; continue; }
         const auto r = files.emplace(k, hd_string(p));   // first one wins, as PCSX2's map insert (and an earlier folder's)
         if (r.second) {
@@ -1870,7 +2098,14 @@ bool HdPack::add(const std::string& folder, std::string* why) {
 
 const std::string* HdPack::find(const HdKey& k) const {
     const auto it = files.find(k);
-    return it == files.end() ? nullptr : &it->second;
+    if (it != files.end()) return &it->second;
+    // hdeu: a European disc's own version of a texture the pack replaces for the US disc (hdalias.h)
+    for (const HdAlias& a : kHdEuAliases)
+        if (a.tex == k.tex && a.clut == k.clut && a.bits == k.bits) {
+            const auto us = files.find(HdKey{a.us_tex, a.us_clut, a.us_bits});
+            return us == files.end() ? nullptr : &us->second;
+        }
+    return nullptr;
 }
 
 // ---- DDS ----

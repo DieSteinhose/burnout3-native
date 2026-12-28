@@ -102,9 +102,9 @@ body:
             prev = layer->field_0;
             if (f) {
                 CGtV2d sum __attribute__((uninitialized)); sum = f->field_20 + f->field_28; /* decomp2host T8 */
-                b3host::GuestLocal<CGtV2d> b3_esc_lo(GtMath::Min(f->field_20.marValues[0], sum.marValues[0]), GtMath::Min(f->field_20.marValues[1], sum.marValues[1])); CGtV2d &lo = *b3_esc_lo; /* decomp2host T31: escapes into guest memory */
+                b3host::GuestLocal<CGtV2d> b3_esc_lo = b3host::Seq{GtMath::Min(f->field_20.marValues[1], sum.marValues[1]), GtMath::Min(f->field_20.marValues[0], sum.marValues[0])}([&](auto&& b3o0_1, auto&& b3o0_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }); CGtV2d &lo = *b3_esc_lo; /* decomp2host T31: escapes into guest memory */
                 UnkStruct_Gt2dSceneFrame * g __attribute__((uninitialized)); g = b3host::pcast<UnkStruct_Gt2dSceneFrame>(layer->field_c); /* decomp2host T8 */
-                b3host::GuestLocal<CGtV2d> b3_esc_hi(GtMath::Max(g->field_20.marValues[0], sum.marValues[0]), GtMath::Max(g->field_20.marValues[1], sum.marValues[1])); CGtV2d &hi = *b3_esc_hi; /* decomp2host T31: escapes into guest memory */
+                b3host::GuestLocal<CGtV2d> b3_esc_hi = b3host::Seq{GtMath::Max(g->field_20.marValues[1], sum.marValues[1]), GtMath::Max(g->field_20.marValues[0], sum.marValues[0])}([&](auto&& b3o1_1, auto&& b3o1_0) -> b3host::GuestLocal<CGtV2d> { return b3host::GuestLocal<CGtV2d>(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }); CGtV2d &hi = *b3_esc_hi; /* decomp2host T31: escapes into guest memory */
                 SetClipRegion__12Gt2dRendererFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2d(lo, hi);
             } else {
                 ResetClipRegion__12Gt2dRendererFv();
@@ -136,9 +136,10 @@ test:
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D75C0(b3host::gp<void> self) { self.cast<CGt2dScene>()->Render(); }
+void b3direct_001D75C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGt2dScene>()->Render(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Render__10CGt2dSceneFv[] = {
-    B3_NATIVE_ROW("Render__10CGt2dSceneFv", 0x001D75C0u, 804u, b3gen_001D75C0, nonmatching),
+    B3_NATIVE_ROW_D("Render__10CGt2dSceneFv", 0x001D75C0u, 804u, b3gen_001D75C0, nonmatching, b3direct_001D75C0, "P:V"),
 };

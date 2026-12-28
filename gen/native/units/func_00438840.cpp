@@ -61,14 +61,15 @@ using namespace b3gen_func_00438840;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00438840(b3host::gp<void> a0) { func_00438840(a0.cast<UnkStruct_00438840>()); }
 static const bool b3reg_0_00438840 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00438840 *) -> decltype(func_00438840(std::declval<UnkStruct_00438840 *>()))>(&func_00438840)), 0x00438840u);   // native2: callback address
+void b3direct_00438840(const void* a0_d) { b3host::hp a0{a0_d}; func_00438840(a0.cast<UnkStruct_00438840>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3InputManager::GetDeadInputTime(signed char p0) -> decltype(GetDeadInputTime(p0)) { return b3host::call_guest<decltype(GetDeadInputTime(p0))>(0x0022BAE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetDeadInputTime__15CB3InputManagerFSc
+inline auto CB3InputManager::GetDeadInputTime(signed char p0) -> decltype(GetDeadInputTime(p0)) { return b3host::guest_fn<decltype(GetDeadInputTime(p0))(decltype(this), decltype(p0)), 0x0022BAE0u>::call(this, p0); }   // GetDeadInputTime__15CB3InputManagerFSc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00438840[] = {
-    B3_NATIVE_ROW("func_00438840", 0x00438840u, 204u, b3gen_00438840, matched),
+    B3_NATIVE_ROW_D("func_00438840", 0x00438840u, 204u, b3gen_00438840, matched, b3direct_00438840, "P:V"),
 };

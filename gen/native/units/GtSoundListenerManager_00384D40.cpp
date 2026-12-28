@@ -49,14 +49,15 @@ using namespace b3gen_GtSoundListenerManager_00384D40;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00384D40(b3host::gp<void> self, unsigned int a0) { return self.cast<b3gen_GtSoundListenerManager_00384D40::CGtSoundListenerManager>()->Prepare(a0); }
+std::uint64_t b3direct_00384D40(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtSoundListenerManager_00384D40::CGtSoundListenerManager>()->Prepare(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundListenerManager_00384D40::UnkStruct_00384D40_2::vfunc_C(int p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_this<decltype(vfunc_C(p0))>(this, offsetof(b3gen_GtSoundListenerManager_00384D40::UnkStruct_00384D40_2, b3_vptr), 0xCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xC
+inline auto b3gen_GtSoundListenerManager_00384D40::UnkStruct_00384D40_2::vfunc_C(int p0) -> decltype(vfunc_C(p0)) { return b3host::vcall_direct<decltype(vfunc_C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_GtSoundListenerManager_00384D40::UnkStruct_00384D40_2, b3_vptr), 0xCu, p0); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundListenerManager_00384D40[] = {
-    B3_NATIVE_ROW("Prepare__23CGtSoundListenerManagerFUi", 0x00384D40u, 152u, b3gen_00384D40, matched),
+    B3_NATIVE_ROW_D("Prepare__23CGtSoundListenerManagerFUi", 0x00384D40u, 152u, b3gen_00384D40, matched, b3direct_00384D40, "PI:I"),
 };

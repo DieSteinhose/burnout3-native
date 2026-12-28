@@ -108,8 +108,9 @@ using namespace b3gen_func_00222CA0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00222CA0(b3host::gp<void> a0) { func_00222CA0(a0.cast<UnkStruct_00222CA0>()); }
 static const bool b3reg_0_00222CA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00222CA0 *) -> decltype(func_00222CA0(std::declval<UnkStruct_00222CA0 *>()))>(&func_00222CA0)), 0x00222CA0u);   // native2: callback address
+void b3direct_00222CA0(const void* a0_d) { b3host::hp a0{a0_d}; func_00222CA0(a0.cast<UnkStruct_00222CA0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00222CA0::CGtTextureCache::InvalidateCurrentTexture() -> decltype(InvalidateCurrentTexture()) { return b3host::call_guest<decltype(InvalidateCurrentTexture())>(0x00221570u, b3host::ptr_arg(this)); }   // InvalidateCurrentTexture__15CGtTextureCacheFv
+inline auto b3gen_func_00222CA0::CGtTextureCache::InvalidateCurrentTexture() -> decltype(InvalidateCurrentTexture()) { return b3host::guest_fn<decltype(InvalidateCurrentTexture())(decltype(this)), 0x00221570u>::call(this); }   // InvalidateCurrentTexture__15CGtTextureCacheFv

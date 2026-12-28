@@ -51,9 +51,10 @@ using namespace b3gen_B3StageLogic_00395930;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00395930(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3StageLogic_00395930::CB3StageLogic>()->OnPostCrashReset(a0.cast<CB3RaceCarPhysics>()); }
+void b3direct_00395930(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3StageLogic_00395930::CB3StageLogic>()->OnPostCrashReset(a0.cast<CB3RaceCarPhysics>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StageLogic_00395930[] = {
-    B3_NATIVE_ROW("OnPostCrashReset__13CB3StageLogicFP17CB3RaceCarPhysics", 0x00395930u, 60u, b3gen_00395930, matched),
+    B3_NATIVE_ROW_D("OnPostCrashReset__13CB3StageLogicFP17CB3RaceCarPhysics", 0x00395930u, 60u, b3gen_00395930, matched, b3direct_00395930, "PP:V"),
 };

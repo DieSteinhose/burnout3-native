@@ -80,9 +80,10 @@ using namespace b3gen__BuildBatchData__24C2dObjectBoostBarMessageFRCQ211CGt2dObj
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001A6000(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return C2dObjectBoostBarMessage::_BuildBatchData(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), *a1.cast<const CGtV2d>(), a2.cast<const C2dObjectBoostBarMessage::C2dObjectBoostBarMessageData>()); }
 static const bool b3reg_0_001A6000 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGt2dObject::CGt2dObjectSpace &, const CGtV2d &, const C2dObjectBoostBarMessage::C2dObjectBoostBarMessageData *) -> decltype(C2dObjectBoostBarMessage::_BuildBatchData(std::declval<const CGt2dObject::CGt2dObjectSpace &>(), std::declval<const CGtV2d &>(), std::declval<const C2dObjectBoostBarMessage::C2dObjectBoostBarMessageData *>()))>(&C2dObjectBoostBarMessage::_BuildBatchData)), 0x001A6000u);   // native2: callback address
+std::uint64_t b3direct_001A6000(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(C2dObjectBoostBarMessage::_BuildBatchData(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), *a1.cast<const CGtV2d>(), a2.cast<const C2dObjectBoostBarMessage::C2dObjectBoostBarMessageData>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__BuildBatchData__24C2dObjectBoostBarMessageFRCQ211CGt2dObject16CGt2dOb_10f61235[] = {
-    B3_NATIVE_ROW("_BuildBatchData__24C2dObjectBoostBarMessageFRCQ211CGt2dObject16CGt2dObjectSpaceRCQ29GtMathPs26CGtV2dPCQ224C2dObjectBoostBarMessage28C2dObjectBoostBarMessageData", 0x001A6000u, 652u, b3gen_001A6000, nonmatching),
+    B3_NATIVE_ROW_D("_BuildBatchData__24C2dObjectBoostBarMessageFRCQ211CGt2dObject16CGt2dObjectSpaceRCQ29GtMathPs26CGtV2dPCQ224C2dObjectBoostBarMessage28C2dObjectBoostBarMessageData", 0x001A6000u, 652u, b3gen_001A6000, nonmatching, b3direct_001A6000, "PGP:I"),
 };

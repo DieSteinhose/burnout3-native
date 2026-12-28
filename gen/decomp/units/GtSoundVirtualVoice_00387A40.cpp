@@ -44,3 +44,4 @@ using namespace b3gen_GtSoundVirtualVoice_00387A40;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00387A40(b3host::gp<void> self) { self.cast<b3gen_GtSoundVirtualVoice_00387A40::CGtSoundVirtualVoice>()->Stop(); }
+void b3direct_00387A40(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtSoundVirtualVoice_00387A40::CGtSoundVirtualVoice>()->Stop(); }

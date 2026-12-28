@@ -31,7 +31,7 @@ struct UnkStruct_001CBF30_tri { CGtV3d field_0; CGtV3d field_10; CGtV3d field_20
 // [G] a ramp triangle: three corners and the unit normal of (a - b) x (a - c)
 static inline void func_001CBF30_inl1(UnkStruct_001CBF30_tri &t, const CGtV3d &a, const CGtV3d &b, const CGtV3d &c)
 {
-    CGtV3d n = func_001CBF30_cross(func_001CBF30_sub(a, b), func_001CBF30_sub(a, c));
+    CGtV3d n = b3host::Seq{func_001CBF30_sub(a, c), func_001CBF30_sub(a, b)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001CBF30_cross(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     func_001CBF30_norm(n);
     t.field_0 = a;
     t.field_10 = b;
@@ -84,9 +84,10 @@ using namespace b3gen_ApplyCrashRamp__17CB3VehiclePhysicsFPQ29GtMathPs212CGtMatr
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001CBE90(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, bool a2) { self.cast<b3gen_ApplyCrashRamp__17CB3VehiclePhysicsFPQ29GtMathPs212CGtMatrix3x4PQ29GtM_f2860d85::CB3VehiclePhysics>()->ApplyCrashRamp(a0.cast<CGtMatrix3x4>(), a1.cast<CGtV3d>(), a2); }
+void b3direct_001CBE90(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); self.cast<b3gen_ApplyCrashRamp__17CB3VehiclePhysicsFPQ29GtMathPs212CGtMatrix3x4PQ29GtM_f2860d85::CB3VehiclePhysics>()->ApplyCrashRamp(a0.cast<CGtMatrix3x4>(), a1.cast<CGtV3d>(), a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ApplyCrashRamp__17CB3VehiclePhysicsFPQ29GtMathPs212CGtMatrix3x4PQ29GtM_f2860d85[] = {
-    B3_NATIVE_ROW("ApplyCrashRamp__17CB3VehiclePhysicsFPQ29GtMathPs212CGtMatrix3x4PQ29GtMathPs26CGtV3db", 0x001CBE90u, 872u, b3gen_001CBE90, nonmatching),
+    B3_NATIVE_ROW_D("ApplyCrashRamp__17CB3VehiclePhysicsFPQ29GtMathPs212CGtMatrix3x4PQ29GtMathPs26CGtV3db", 0x001CBE90u, 872u, b3gen_001CBE90, nonmatching, b3direct_001CBE90, "GPGI:V"),
 };

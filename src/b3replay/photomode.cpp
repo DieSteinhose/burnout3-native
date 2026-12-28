@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <initializer_list>
 
 namespace b3replay {
 
@@ -517,6 +518,28 @@ PhotoKeys photo_keys_from(const b3native::input::PortControls& b) {
     padkey(PortAction::PhotoHelp, K.pad_hide);
     padkey(PortAction::PhotoExit, K.pad_exit);
     padkey(PortAction::PhotoMotion, K.pad_motion);   // photoblur
+    {   // photosticks: MOVE and LOOK as a stick when one stick's four directions are bound to them (swapped sticks show
+        // the other), else the inputs by name
+        const auto stick = [&](std::initializer_list<PortAction> four, std::string& text) {
+            int which = -2;
+            std::string t;
+            for (PortAction a : four) {
+                const auto& l = b.pad[std::size_t(a)];
+                for (PadInput in : l) {
+                    const std::string n = b3native::input::pad_input_label(in, b3native::input::PadStyle::PlayStation);
+                    if (t.find(n) == std::string::npos) t += (t.empty() ? "" : "/") + n;
+                }
+                int s = -1;
+                if (l.size() == 1 && l[0] >= PadInput::LeftXNeg && l[0] <= PadInput::LeftYPos) s = 0;
+                if (l.size() == 1 && l[0] >= PadInput::RightXNeg && l[0] <= PadInput::RightYPos) s = 1;
+                which = (which == -2 || which == s) ? s : -1;
+            }
+            text = which < 0 ? (t.empty() ? std::string("-") : t) : std::string();
+            return which < 0 ? -1 : which;
+        };
+        K.pad_move_stick = stick({PortAction::PhotoForward, PortAction::PhotoBackward, PortAction::PhotoLeft, PortAction::PhotoRight}, K.pad_move_text);
+        K.pad_look_stick = stick({PortAction::PhotoLookUp, PortAction::PhotoLookDown, PortAction::PhotoLookLeft, PortAction::PhotoLookRight}, K.pad_look_text);
+    }
     {
         const auto& m = b.pad[std::size_t(PortAction::PhotoMotion)];
         const auto chord = [&](PortAction a, PadInput dir) {
@@ -873,7 +896,8 @@ PhotoUi PhotoMode::ui() const {
     return ui_;
 }
 
-void PhotoMode::draw_help(b3gfx::Device& dev, int w, int h, float dt, PromptDevice device, int hud_size, std::vector<b3gfx::DrawItem>& out) {
+void PhotoMode::draw_help(b3gfx::Device& dev, int w, int h, float dt, PromptDevice device, int hud_size, std::vector<b3gfx::DrawItem>& out,
+                          const std::string& language, const GameFace* face) {
     PhotoHudData data;
     PhotoUi ui;
     PhotoKeys keys;
@@ -886,6 +910,7 @@ void PhotoMode::draw_help(b3gfx::Device& dev, int w, int h, float dt, PromptDevi
         }
         ui = ui_;
         keys = keys_;
+        keys.language = language;   // photolang
         data.fov_deg = float(std::lround(cam_.fov * 180.0f / kPi));
         data.roll_deg = cam_.roll * 180.0f / kPi;
         data.dof_on = dof_.on;
@@ -898,7 +923,7 @@ void PhotoMode::draw_help(b3gfx::Device& dev, int w, int h, float dt, PromptDevi
         data.shutters = PhotoMotion::kShutters;
         data.shutter_den = motion_.denominator();
     }
-    hud_.draw_list(dev, w, h, dt, ui, data, device, keys, hud_size, out);
+    hud_.draw_list(dev, w, h, dt, ui, data, device, keys, hud_size, out, face);
 }
 
 }  // namespace b3replay

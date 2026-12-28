@@ -21,9 +21,10 @@ using namespace b3gen_B3PageTextComponent_00379230;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00379230(b3host::gp<void> a0) { return GetNumLines__20CB3PageTextComponentFv(a0.cast<UnkStruct_a166_pc>()); }
 static const bool b3reg_0_00379230 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a166_pc *) -> decltype(GetNumLines__20CB3PageTextComponentFv(std::declval<UnkStruct_a166_pc *>()))>(&GetNumLines__20CB3PageTextComponentFv)), 0x00379230u);   // native2: callback address
+std::uint64_t b3direct_00379230(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(GetNumLines__20CB3PageTextComponentFv(a0.cast<UnkStruct_a166_pc>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PageTextComponent_00379230[] = {
-    B3_NATIVE_ROW("GetNumLines__20CB3PageTextComponentFv", 0x00379230u, 72u, b3gen_00379230, matched),
+    B3_NATIVE_ROW_D("GetNumLines__20CB3PageTextComponentFv", 0x00379230u, 72u, b3gen_00379230, matched, b3direct_00379230, "P:I"),
 };

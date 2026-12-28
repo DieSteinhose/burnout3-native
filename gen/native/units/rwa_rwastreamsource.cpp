@@ -202,8 +202,8 @@ extern "C" RwUInt32 _rwaStreamSourceGetStreamPacket(RwaObj *obj, RwUInt32 output
     if (func_002A7630_inl1(s, 0x1A0) & 0x8000)
         return b3host::icast<unsigned int>(pk);
     RwUInt8 *fmt = b3host::pcast<RwUInt8>(func_002A7630_inl1(b3host::pcast<void>(func_002A7630_inl1(s, 0x124)), 0x18));
-    RwUInt32 total = RwaWaveFormatGetSamples(b3host::pcast<const void>(func_002A7630_inl1(fmt, 0x14)), func_002A7630_inl1(b3host::pcast<void>(func_002A7630_inl1(fmt, 0x14)), 8));
-    RwUInt32 per = RwaWaveFormatGetSamples(b3host::pcast<const void>(func_002A7630_inl1(fmt, 0x14)), func_002A7630_inl1(fmt, 0x20));
+    RwUInt32 total = b3host::Seq{func_002A7630_inl1(b3host::pcast<void>(func_002A7630_inl1(fmt, 0x14)), 8), b3host::pcast<const void>(func_002A7630_inl1(fmt, 0x14))}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return RwaWaveFormatGetSamples(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    RwUInt32 per = b3host::Seq{func_002A7630_inl1(fmt, 0x20), b3host::pcast<const void>(func_002A7630_inl1(fmt, 0x14))}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return RwaWaveFormatGetSamples(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     pk[2] = total - func_002A7630_inl1(b3host::pcast<void>(pos), 4) * per;
     RwUInt32 ch = (b3host::pcast<RwUInt8>(func_002A7630_inl1(fmt, 0x14)))[0xD];
     pk[2] = (ch * (pk[2] * *b3host::pcast<RwUInt16>((fmt + 0x1A)))) / func_002A7630_inl1(fmt, 0xC);
@@ -756,8 +756,7 @@ extern "C" void _RwaStreamSourceFileOpCallback(RwUInt32 handle, RwUInt32 result,
         }
         fl |= 8;
         fl |= 0x80;
-        _rwaRwStreamFindChunk(b3host::pcast<RwUInt32>(func_002A7630_inl1(s, 0x28)), s + 0x28, func_002A7630_inl1(s, 0x8C), b3host::pcast<RwUInt32>((s + 0x8C)),
-                              (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, b3host::icast<unsigned int>(s));
+        b3host::Seq{b3host::icast<unsigned int>(s), (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, b3host::pcast<RwUInt32>((s + 0x8C)), func_002A7630_inl1(s, 0x8C), s + 0x28, b3host::pcast<RwUInt32>(func_002A7630_inl1(s, 0x28))}([&](auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return _rwaRwStreamFindChunk(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5)); });
         return;
     } else if (fl & 0x80) {
         fl &= ~0x80u;
@@ -765,14 +764,12 @@ extern "C" void _RwaStreamSourceFileOpCallback(RwUInt32 handle, RwUInt32 result,
             RwUInt32 t = func_002A7630_inl1(s, 0x8C);
             if (t == 0x80D) {
                 fl |= 0x80;
-                _rwaRwStreamFindChunk(b3host::pcast<RwUInt32>(func_002A7630_inl1(s, 0x28)), s + 0x28, 0x80E, b3host::pcast<RwUInt32>((s + 0x8C)),
-                                      (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, b3host::icast<unsigned int>(s));
+                b3host::Seq{b3host::icast<unsigned int>(s), (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, b3host::pcast<RwUInt32>((s + 0x8C)), s + 0x28, b3host::pcast<RwUInt32>(func_002A7630_inl1(s, 0x28))}([&](auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return _rwaRwStreamFindChunk(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), 0x80E, static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5)); });
                 return;
             }
             if (t == 0x80E) {
                 fl |= 0x100;
-                func_002A19C0(s + 0x28, b3host::icast<unsigned int>((s + 0x128)), 0x14, (UnkFn_002A9750)_RwaStreamSourceFileOpCallback,
-                              b3host::icast<unsigned int>(s));
+                b3host::Seq{b3host::icast<unsigned int>(s), (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, b3host::icast<unsigned int>((s + 0x128)), s + 0x28}([&](auto&& b3o4_4, auto&& b3o4_3, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_002A19C0(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), 0x14, static_cast<decltype(b3o4_3)&&>(b3o4_3), static_cast<decltype(b3o4_4)&&>(b3o4_4)); });
                 return;
             }
         }
@@ -797,8 +794,7 @@ extern "C" void _RwaStreamSourceFileOpCallback(RwUInt32 handle, RwUInt32 result,
         }
         func_002A7630_inl1(s, 0x124) = (*b3host::pcast<UnkFn_002AA4BC>((s + 0x110)))(size, func_002A7630_inl1(s, 0x118));
         if (func_002A7630_inl1(s, 0x124)) {
-            func_002A19C0(s + 0x28, func_002A7630_inl1(s, 0x124), size, (UnkFn_002A9750)_RwaStreamSourceFileOpCallback,
-                          b3host::icast<unsigned int>(s));
+            b3host::Seq{b3host::icast<unsigned int>(s), (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, size, func_002A7630_inl1(s, 0x124), s + 0x28}([&](auto&& b3o5_4, auto&& b3o5_3, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_002A19C0(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), static_cast<decltype(b3o5_3)&&>(b3o5_3), static_cast<decltype(b3o5_4)&&>(b3o5_4)); });
             return;
         }
         func_002A9CF0_inl1(s, status | 1);
@@ -818,7 +814,7 @@ extern "C" void _RwaStreamSourceFileOpCallback(RwUInt32 handle, RwUInt32 result,
         if (func_002A7630_inl1(s, 0x138))
             name = func_002A7630_inl1(s, 0x124) + us;
         if (uuid && func_002A7630_inl1(s, 0x13C) &&
-            !RwaUUIDCompare(b3host::pcast<const RwaUUID>(uuid), b3host::pcast<const RwaUUID>(func_002A7630_inl1(s, 0x13C))))
+            !b3host::Seq{b3host::pcast<const RwaUUID>(func_002A7630_inl1(s, 0x13C)), b3host::pcast<const RwaUUID>(uuid)}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return RwaUUIDCompare(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); }))
             match = 1;
         if (name && func_002A7630_inl1(s, 0x140) &&
             !(*b3host::pcast<UnkFn_002AA5B8>((ourGlobals + 0x114)))(name, func_002A7630_inl1(s, 0x140)))
@@ -835,8 +831,7 @@ extern "C" void _RwaStreamSourceFileOpCallback(RwUInt32 handle, RwUInt32 result,
             fl |= 0x100;
             _rwaUniqueIDInitialize(b3host::pcast<RwaUniqueID>((s + 0x13C)));
             RwUInt32 pos = _rwaRwStreamGetPos(s + 0x28);
-            func_002A1980(s + 0x28, pos - (func_002A7630_inl1(s, 0x130) + func_002A7630_inl1(s, 0x138)),
-                          (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, b3host::icast<unsigned int>(s));
+            b3host::Seq{b3host::icast<unsigned int>(s), (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, pos - (func_002A7630_inl1(s, 0x130) + func_002A7630_inl1(s, 0x138)), s + 0x28}([&](auto&& b3o7_3, auto&& b3o7_2, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_002A1980(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), static_cast<decltype(b3o7_2)&&>(b3o7_2), static_cast<decltype(b3o7_3)&&>(b3o7_3)); });
         }
         return;
     } else if (fl & 0x200) {
@@ -863,8 +858,7 @@ extern "C" void _RwaStreamSourceFileOpCallback(RwUInt32 handle, RwUInt32 result,
             return;
         }
         fl |= 0x800;
-        _rwaRwStreamReadChunkHeader(s + 0x28, b3host::pcast<RwUInt32>((s + 0x8C)), (UnkFn_002A9750)_RwaStreamSourceFileOpCallback,
-                                    b3host::icast<unsigned int>(s));
+        b3host::Seq{b3host::icast<unsigned int>(s), (UnkFn_002A9750)_RwaStreamSourceFileOpCallback, b3host::pcast<RwUInt32>((s + 0x8C)), s + 0x28}([&](auto&& b3o8_3, auto&& b3o8_2, auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return _rwaRwStreamReadChunkHeader(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1), static_cast<decltype(b3o8_2)&&>(b3o8_2), static_cast<decltype(b3o8_3)&&>(b3o8_3)); });
         return;
     } else if (fl & 0x800) {
         RwUInt8 *desc = b3host::pcast<RwUInt8>(func_002A7630_inl1(s, 0x124));
@@ -1692,7 +1686,7 @@ extern "C" void _RwaStreamSourceReinterleave(RwUInt8 *s)
         }
     }
     if (func_002A7630_inl1(s, 0x18C) == 2 && nrec)
-        _RwaSPU2WaveIOPReinterleave(func_002A7630_inl1(s, 0x190), func_002A7630_inl1(s, 0x194), nrec);
+        b3host::Seq{nrec, func_002A7630_inl1(s, 0x194), func_002A7630_inl1(s, 0x190)}([&](auto&& b3o9_2, auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return _RwaSPU2WaveIOPReinterleave(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1), static_cast<decltype(b3o9_2)&&>(b3o9_2)); });
 }
 
 // Flag 0x8000 of the source into *out (the getter of func_002A7390).
@@ -1838,135 +1832,178 @@ using namespace b3gen_rwa_rwastreamsource;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002A7360(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002A7360(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002A7360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(func_002A7360(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&func_002A7360)), 0x002A7360u);   // native2: callback address
+const void* b3direct_002A7360(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(func_002A7360(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002A7830(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(_RwaStreamSourceGetParams(a0.cast<RwaObj>(), a1.cast<RwUInt32>())); }
 static const bool b3reg_0_002A7830 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32 *) -> decltype(_RwaStreamSourceGetParams(std::declval<RwaObj *>(), std::declval<RwUInt32 *>()))>(&_RwaStreamSourceGetParams)), 0x002A7830u);   // native2: callback address
+const void* b3direct_002A7830(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(_RwaStreamSourceGetParams(a0.cast<RwaObj>(), a1.cast<RwUInt32>())); }
 void b3gen_002A7AD0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { _RwaStreamSourceOpenFunc(a0.cast<RwUInt8>(), a1, a2.cast<RwUInt8>()); }
 static const bool b3reg_0_002A7AD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32, RwUInt8 *) -> decltype(_RwaStreamSourceOpenFunc(std::declval<RwUInt8 *>(), std::declval<RwUInt32>(), std::declval<RwUInt8 *>()))>(&_RwaStreamSourceOpenFunc)), 0x002A7AD0u);   // native2: callback address
+void b3direct_002A7AD0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; _RwaStreamSourceOpenFunc(a0.cast<RwUInt8>(), a1, a2.cast<RwUInt8>()); }
 b3host::gp<void> b3gen_002A72D0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaStreamSourceSetFlush(a0.cast<RwaObj>(), a1, a2.cast<RwBool>())); }
 static const bool b3reg_0_002A72D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwBool *) -> decltype(_RwaStreamSourceSetFlush(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwBool *>()))>(&_RwaStreamSourceSetFlush)), 0x002A72D0u);   // native2: callback address
+const void* b3direct_002A72D0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaStreamSourceSetFlush(a0.cast<RwaObj>(), a1, a2.cast<RwBool>())); }
 b3host::gp<void> b3gen_002A7310(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaStreamSourceSetOutputConnection(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002A7310 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(_RwaStreamSourceSetOutputConnection(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&_RwaStreamSourceSetOutputConnection)), 0x002A7310u);   // native2: callback address
+const void* b3direct_002A7310(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaStreamSourceSetOutputConnection(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002A7390(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002A7390(a0.cast<RwaObj>(), a1, a2.cast<RwBool>())); }
 static const bool b3reg_0_002A7390 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwBool *) -> decltype(func_002A7390(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwBool *>()))>(&func_002A7390)), 0x002A7390u);   // native2: callback address
+const void* b3direct_002A7390(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(func_002A7390(a0.cast<RwaObj>(), a1, a2.cast<RwBool>())); }
 b3host::gp<void> b3gen_002A74A0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaStreamSourceSetStreamPos(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002A74A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(_RwaStreamSourceSetStreamPos(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&_RwaStreamSourceSetStreamPos)), 0x002A74A0u);   // native2: callback address
+const void* b3direct_002A74A0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaStreamSourceSetStreamPos(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 unsigned int b3gen_002A7630(b3host::gp<void> a0, unsigned int a1) { return _rwaStreamSourceGetStreamPacket(a0.cast<RwaObj>(), a1); }
 static const bool b3reg_0_002A7630 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32) -> decltype(_rwaStreamSourceGetStreamPacket(std::declval<RwaObj *>(), std::declval<RwUInt32>()))>(&_rwaStreamSourceGetStreamPacket)), 0x002A7630u);   // native2: callback address
+std::uint64_t b3direct_002A7630(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_rwaStreamSourceGetStreamPacket(a0.cast<RwaObj>(), a1))); }
 void b3gen_002A77B0(b3host::gp<void> a0, b3host::gp<void> a1) { _RwaSourceStreamPacketCompletionCallback(a0.cast<RwUInt32>(), a1.cast<RwaObj>()); }
 static const bool b3reg_0_002A77B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32 *, RwaObj *) -> decltype(_RwaSourceStreamPacketCompletionCallback(std::declval<RwUInt32 *>(), std::declval<RwaObj *>()))>(&_RwaSourceStreamPacketCompletionCallback)), 0x002A77B0u);   // native2: callback address
+void b3direct_002A77B0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; _RwaSourceStreamPacketCompletionCallback(a0.cast<RwUInt32>(), a1.cast<RwaObj>()); }
 b3host::gp<void> b3gen_002A78E0(b3host::gp<void> a0) { return b3host::gp<void>(_RwaStreamSourceStartExecute(a0.cast<RwaObj>())); }
 static const bool b3reg_0_002A78E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *) -> decltype(_RwaStreamSourceStartExecute(std::declval<RwaObj *>()))>(&_RwaStreamSourceStartExecute)), 0x002A78E0u);   // native2: callback address
+const void* b3direct_002A78E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(_RwaStreamSourceStartExecute(a0.cast<RwaObj>())); }
 int b3gen_002A7BA0(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return _RwaStreamSourceDestroy(a0.cast<RwaObj>(), a1, a2); }
 static const bool b3reg_0_002A7BA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32) -> decltype(_RwaStreamSourceDestroy(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&_RwaStreamSourceDestroy)), 0x002A7BA0u);   // native2: callback address
+std::uint64_t b3direct_002A7BA0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(_RwaStreamSourceDestroy(a0.cast<RwaObj>(), a1, a2))); }
 unsigned int b3gen_002A8180(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2) { return __rwaStreamSourceGetSamplePosUsingPos(a0.cast<RwUInt8>(), a1.cast<RwUInt32>(), a2); }
 static const bool b3reg_0_002A8180 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32 *, RwUInt32) -> decltype(__rwaStreamSourceGetSamplePosUsingPos(std::declval<RwUInt8 *>(), std::declval<RwUInt32 *>(), std::declval<RwUInt32>()))>(&__rwaStreamSourceGetSamplePosUsingPos)), 0x002A8180u);   // native2: callback address
+std::uint64_t b3direct_002A8180(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(__rwaStreamSourceGetSamplePosUsingPos(a0.cast<RwUInt8>(), a1.cast<RwUInt32>(), a2))); }
 void b3gen_002A8BA0(b3host::gp<void> a0, unsigned int a1) { __rwaStreamSourceUnlockStreamBlock(a0.cast<RwUInt8>(), a1); }
 static const bool b3reg_0_002A8BA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32) -> decltype(__rwaStreamSourceUnlockStreamBlock(std::declval<RwUInt8 *>(), std::declval<RwUInt32>()))>(&__rwaStreamSourceUnlockStreamBlock)), 0x002A8BA0u);   // native2: callback address
+void b3direct_002A8BA0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); __rwaStreamSourceUnlockStreamBlock(a0.cast<RwUInt8>(), a1); }
 unsigned int b3gen_002A8D10(b3host::gp<void> a0, b3host::gp<void> a1) { return __rwaStreamSourceLockStreamBlock(a0.cast<RwUInt8>(), a1.cast<RwUInt32>()); }
 static const bool b3reg_0_002A8D10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32 *) -> decltype(__rwaStreamSourceLockStreamBlock(std::declval<RwUInt8 *>(), std::declval<RwUInt32 *>()))>(&__rwaStreamSourceLockStreamBlock)), 0x002A8D10u);   // native2: callback address
+std::uint64_t b3direct_002A8D10(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(__rwaStreamSourceLockStreamBlock(a0.cast<RwUInt8>(), a1.cast<RwUInt32>()))); }
 unsigned int b3gen_002A87B0(b3host::gp<void> a0) { return __rwaStreamSourceRead(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002A87B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(__rwaStreamSourceRead(std::declval<RwUInt8 *>()))>(&__rwaStreamSourceRead)), 0x002A87B0u);   // native2: callback address
+std::uint64_t b3direct_002A87B0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(__rwaStreamSourceRead(a0.cast<RwUInt8>()))); }
 void b3gen_002A9890(b3host::gp<void> a0) { __rwaStreamSourceProcess(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002A9890 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(__rwaStreamSourceProcess(std::declval<RwUInt8 *>()))>(&__rwaStreamSourceProcess)), 0x002A9890u);   // native2: callback address
+void b3direct_002A9890(const void* a0_d) { b3host::hp a0{a0_d}; __rwaStreamSourceProcess(a0.cast<RwUInt8>()); }
 void b3gen_002A9750(b3host::gp<void> a0) { _RwaStreamSourceExecuteRequest(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002A9750 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaStreamSourceExecuteRequest(std::declval<RwUInt8 *>()))>(&_RwaStreamSourceExecuteRequest)), 0x002A9750u);   // native2: callback address
+void b3direct_002A9750(const void* a0_d) { b3host::hp a0{a0_d}; _RwaStreamSourceExecuteRequest(a0.cast<RwUInt8>()); }
 void b3gen_002A8220(b3host::gp<void> a0) { __rwaStreamSourceFlush(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002A8220 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(__rwaStreamSourceFlush(std::declval<RwUInt8 *>()))>(&__rwaStreamSourceFlush)), 0x002A8220u);   // native2: callback address
+void b3direct_002A8220(const void* a0_d) { b3host::hp a0{a0_d}; __rwaStreamSourceFlush(a0.cast<RwUInt8>()); }
 void b3gen_002A9CF0(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, b3host::gp<void> a4) { _RwaStreamSourceFileOpCallback(a0, a1, a2, a3, a4.cast<RwUInt8>()); }
 static const bool b3reg_0_002A9CF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32, RwUInt8 *) -> decltype(_RwaStreamSourceFileOpCallback(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt8 *>()))>(&_RwaStreamSourceFileOpCallback)), 0x002A9CF0u);   // native2: callback address
+void b3direct_002A9CF0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); b3host::hp a4{a4_d}; _RwaStreamSourceFileOpCallback(a0, a1, a2, a3, a4.cast<RwUInt8>()); }
 int b3gen_002A83E0(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return __rwaStreamSourceSeek(a0.cast<RwUInt8>(), a1, a2); }
 static const bool b3reg_0_002A83E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32, RwUInt32) -> decltype(__rwaStreamSourceSeek(std::declval<RwUInt8 *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&__rwaStreamSourceSeek)), 0x002A83E0u);   // native2: callback address
+std::uint64_t b3direct_002A83E0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(__rwaStreamSourceSeek(a0.cast<RwUInt8>(), a1, a2))); }
 unsigned int b3gen_002A86A0(b3host::gp<void> a0) { return _RwaStreamSourceGetLastBlockSize(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002A86A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaStreamSourceGetLastBlockSize(std::declval<RwUInt8 *>()))>(&_RwaStreamSourceGetLastBlockSize)), 0x002A86A0u);   // native2: callback address
+std::uint64_t b3direct_002A86A0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(_RwaStreamSourceGetLastBlockSize(a0.cast<RwUInt8>()))); }
 int b3gen_002A74D0(b3host::gp<void> a0, b3host::gp<void> a1) { return _rwaStreamSourceSetStreamPos(a0.cast<RwaObj>(), a1.cast<RwUInt32>()); }
 static const bool b3reg_0_002A74D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32 *) -> decltype(_rwaStreamSourceSetStreamPos(std::declval<RwaObj *>(), std::declval<RwUInt32 *>()))>(&_rwaStreamSourceSetStreamPos)), 0x002A74D0u);   // native2: callback address
+std::uint64_t b3direct_002A74D0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(_rwaStreamSourceSetStreamPos(a0.cast<RwaObj>(), a1.cast<RwUInt32>()))); }
 void b3gen_002AABB0(b3host::gp<void> a0) { _RwaStreamSourceFree(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002AABB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaStreamSourceFree(std::declval<RwUInt8 *>()))>(&_RwaStreamSourceFree)), 0x002AABB0u);   // native2: callback address
+void b3direct_002AABB0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaStreamSourceFree(a0.cast<RwUInt8>()); }
 void b3gen_002AABA0(b3host::gp<void> a0) { __rwaStreamSourceDestroy(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002AABA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(__rwaStreamSourceDestroy(std::declval<RwUInt8 *>()))>(&__rwaStreamSourceDestroy)), 0x002AABA0u);   // native2: callback address
+void b3direct_002AABA0(const void* a0_d) { b3host::hp a0{a0_d}; __rwaStreamSourceDestroy(a0.cast<RwUInt8>()); }
 int b3gen_002AAD70(b3host::gp<void> a0, b3host::gp<void> a1) { return __rwaStreamSourceCreate(a0.cast<RwUInt8>(), a1.cast<RwUInt32>()); }
 static const bool b3reg_0_002AAD70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32 *) -> decltype(__rwaStreamSourceCreate(std::declval<RwUInt8 *>(), std::declval<RwUInt32 *>()))>(&__rwaStreamSourceCreate)), 0x002AAD70u);   // native2: callback address
+std::uint64_t b3direct_002AAD70(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(__rwaStreamSourceCreate(a0.cast<RwUInt8>(), a1.cast<RwUInt32>()))); }
 void b3gen_002AB070(unsigned int a0, unsigned int a1) { func_002AB070(a0, a1); }
 static const bool b3reg_0_002AB070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32) -> decltype(func_002AB070(std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&func_002AB070)), 0x002AB070u);   // native2: callback address
+void b3direct_002AB070(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); func_002AB070(a0, a1); }
 unsigned int b3gen_002AB0D0(unsigned int a0, unsigned int a1) { return func_002AB0D0(a0, a1); }
 static const bool b3reg_0_002AB0D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32) -> decltype(func_002AB0D0(std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&func_002AB0D0)), 0x002AB0D0u);   // native2: callback address
+std::uint64_t b3direct_002AB0D0(std::uint64_t a0_d, std::uint64_t a1_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_002AB0D0(a0, a1))); }
 b3host::gp<void> b3gen_002A7C00(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaStreamSourceCreate(a0.cast<RwaObj>(), a1.cast<RwaObj>(), a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002A7C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwaObj *, RwUInt32 *) -> decltype(_RwaStreamSourceCreate(std::declval<RwaObj *>(), std::declval<RwaObj *>(), std::declval<RwUInt32 *>()))>(&_RwaStreamSourceCreate)), 0x002A7C00u);   // native2: callback address
+const void* b3direct_002A7C00(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::hptr(_RwaStreamSourceCreate(a0.cast<RwaObj>(), a1.cast<RwaObj>(), a2.cast<RwUInt32>())); }
 void b3gen_002A7DC0(b3host::gp<void> a0) { _RwaStreamSourceRegisterCommon(a0.cast<RwaObjDef>()); }
 static const bool b3reg_0_002A7DC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjDef *) -> decltype(_RwaStreamSourceRegisterCommon(std::declval<RwaObjDef *>()))>(&_RwaStreamSourceRegisterCommon)), 0x002A7DC0u);   // native2: callback address
+void b3direct_002A7DC0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaStreamSourceRegisterCommon(a0.cast<RwaObjDef>()); }
 b3host::gp<void> b3gen_002AD140() { return b3host::gp<void>(RwaStreamSourceInterfaceRegister()); }
 static const bool b3reg_0_002AD140 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaStreamSourceInterfaceRegister())>(&RwaStreamSourceInterfaceRegister)), 0x002AD140u);   // native2: callback address
+const void* b3direct_002AD140() { return b3host::hptr(RwaStreamSourceInterfaceRegister()); }
 b3host::gp<void> b3gen_002AD1C0() { return b3host::gp<void>(func_002AD1C0()); }
 static const bool b3reg_0_002AD1C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_002AD1C0())>(&func_002AD1C0)), 0x002AD1C0u);   // native2: callback address
+const void* b3direct_002AD1C0() { return b3host::hptr(func_002AD1C0()); }
 b3host::gp<void> b3gen_002A80B0() { return b3host::gp<void>(RwaStreamSourceRegister()); }
 static const bool b3reg_0_002A80B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaStreamSourceRegister())>(&RwaStreamSourceRegister)), 0x002A80B0u);   // native2: callback address
+const void* b3direct_002A80B0() { return b3host::hptr(RwaStreamSourceRegister()); }
 void b3gen_002A8FC0(b3host::gp<void> a0) { _RwaStreamSourceReinterleave(a0.cast<RwUInt8>()); }
 static const bool b3reg_0_002A8FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *) -> decltype(_RwaStreamSourceReinterleave(std::declval<RwUInt8 *>()))>(&_RwaStreamSourceReinterleave)), 0x002A8FC0u);   // native2: callback address
+void b3direct_002A8FC0(const void* a0_d) { b3host::hp a0{a0_d}; _RwaStreamSourceReinterleave(a0.cast<RwUInt8>()); }
 b3host::gp<void> b3gen_002A7370(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(func_002A7370(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002A7370 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(func_002A7370(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&func_002A7370)), 0x002A7370u);   // native2: callback address
+const void* b3direct_002A7370(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(func_002A7370(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002A73D0(b3host::gp<void> a0, unsigned int a1, b3host::gp<void> a2) { return b3host::gp<void>(_RwaStreamSourceGetStreamPos(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 static const bool b3reg_0_002A73D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwUInt32, RwUInt32 *) -> decltype(_RwaStreamSourceGetStreamPos(std::declval<RwaObj *>(), std::declval<RwUInt32>(), std::declval<RwUInt32 *>()))>(&_RwaStreamSourceGetStreamPos)), 0x002A73D0u);   // native2: callback address
+const void* b3direct_002A73D0(const void* a0_d, std::uint64_t a1_d, const void* a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); b3host::hp a2{a2_d}; return b3host::hptr(_RwaStreamSourceGetStreamPos(a0.cast<RwaObj>(), a1, a2.cast<RwUInt32>())); }
 b3host::gp<void> b3gen_002A7D80() { return b3host::gp<void>(RwaStreamSourceUnregister()); }
 static const bool b3reg_0_002A7D80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaStreamSourceUnregister())>(&RwaStreamSourceUnregister)), 0x002A7D80u);   // native2: callback address
+const void* b3direct_002A7D80() { return b3host::hptr(RwaStreamSourceUnregister()); }
 unsigned int b3gen_002A9A60(b3host::gp<void> a0, unsigned int a1) { return __rwaStreamSourceGetSegmentIndexByName(a0.cast<RwUInt8>(), a1); }
 static const bool b3reg_0_002A9A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32) -> decltype(__rwaStreamSourceGetSegmentIndexByName(std::declval<RwUInt8 *>(), std::declval<RwUInt32>()))>(&__rwaStreamSourceGetSegmentIndexByName)), 0x002A9A60u);   // native2: callback address
+std::uint64_t b3direct_002A9A60(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(__rwaStreamSourceGetSegmentIndexByName(a0.cast<RwUInt8>(), a1))); }
 unsigned int b3gen_002A9B00(b3host::gp<void> a0, unsigned int a1) { return __rwaStreamSourceGetSegmentIndexByUUID(a0.cast<RwUInt8>(), a1); }
 static const bool b3reg_0_002A9B00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32) -> decltype(__rwaStreamSourceGetSegmentIndexByUUID(std::declval<RwUInt8 *>(), std::declval<RwUInt32>()))>(&__rwaStreamSourceGetSegmentIndexByUUID)), 0x002A9B00u);   // native2: callback address
+std::uint64_t b3direct_002A9B00(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(__rwaStreamSourceGetSegmentIndexByUUID(a0.cast<RwUInt8>(), a1))); }
 void b3gen_002A9B90(b3host::gp<void> a0, unsigned int a1) { __rwaStreamSourceSetSegmentByName(a0.cast<RwUInt8>(), a1); }
 static const bool b3reg_0_002A9B90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32) -> decltype(__rwaStreamSourceSetSegmentByName(std::declval<RwUInt8 *>(), std::declval<RwUInt32>()))>(&__rwaStreamSourceSetSegmentByName)), 0x002A9B90u);   // native2: callback address
+void b3direct_002A9B90(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); __rwaStreamSourceSetSegmentByName(a0.cast<RwUInt8>(), a1); }
 void b3gen_002A9C40(b3host::gp<void> a0, unsigned int a1) { __rwaStreamSourceSetSegmentByUUID(a0.cast<RwUInt8>(), a1); }
 static const bool b3reg_0_002A9C40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt8 *, RwUInt32) -> decltype(__rwaStreamSourceSetSegmentByUUID(std::declval<RwUInt8 *>(), std::declval<RwUInt32>()))>(&__rwaStreamSourceSetSegmentByUUID)), 0x002A9C40u);   // native2: callback address
+void b3direct_002A9C40(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); __rwaStreamSourceSetSegmentByUUID(a0.cast<RwUInt8>(), a1); }
 void b3gen_002AB010(b3host::gp<void> a0) { __rwaStreamSourceCreationParamsInit(a0.cast<RwUInt32>()); }
 static const bool b3reg_0_002AB010 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32 *) -> decltype(__rwaStreamSourceCreationParamsInit(std::declval<RwUInt32 *>()))>(&__rwaStreamSourceCreationParamsInit)), 0x002AB010u);   // native2: callback address
+void b3direct_002AB010(const void* a0_d) { b3host::hp a0{a0_d}; __rwaStreamSourceCreationParamsInit(a0.cast<RwUInt32>()); }
 b3host::gp<void> b3gen_002AD130() { return b3host::gp<void>(RwaStreamSourceInterfaceUnregister()); }
 static const bool b3reg_0_002AD130 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaStreamSourceInterfaceUnregister())>(&RwaStreamSourceInterfaceUnregister)), 0x002AD130u);   // native2: callback address
+const void* b3direct_002AD130() { return b3host::hptr(RwaStreamSourceInterfaceUnregister()); }
 b3host::gp<void> b3gen_002AD1B0() { return b3host::gp<void>(func_002AD1B0()); }
 static const bool b3reg_0_002AD1B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_002AD1B0())>(&func_002AD1B0)), 0x002AD1B0u);   // native2: callback address
+const void* b3direct_002AD1B0() { return b3host::hptr(func_002AD1B0()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwastreamsource[] = {
-    B3_NATIVE_ROW("func_002A7360", 0x002A7360u, 16u, b3gen_002A7360, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceGetParams", 0x002A7830u, 176u, b3gen_002A7830, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceOpenFunc", 0x002A7AD0u, 196u, b3gen_002A7AD0, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceSetFlush", 0x002A72D0u, 64u, b3gen_002A72D0, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceSetOutputConnection", 0x002A7310u, 80u, b3gen_002A7310, rwa),
-    B3_NATIVE_ROW("func_002A7390", 0x002A7390u, 56u, b3gen_002A7390, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceSetStreamPos", 0x002A74A0u, 44u, b3gen_002A74A0, rwa),
-    B3_NATIVE_ROW("_rwaStreamSourceGetStreamPacket", 0x002A7630u, 384u, b3gen_002A7630, rwa),
-    B3_NATIVE_ROW("_RwaSourceStreamPacketCompletionCallback", 0x002A77B0u, 128u, b3gen_002A77B0, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceStartExecute", 0x002A78E0u, 484u, b3gen_002A78E0, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceDestroy", 0x002A7BA0u, 96u, b3gen_002A7BA0, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceGetSamplePosUsingPos", 0x002A8180u, 152u, b3gen_002A8180, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceUnlockStreamBlock", 0x002A8BA0u, 368u, b3gen_002A8BA0, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceLockStreamBlock", 0x002A8D10u, 680u, b3gen_002A8D10, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceRead", 0x002A87B0u, 1000u, b3gen_002A87B0, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceProcess", 0x002A9890u, 460u, b3gen_002A9890, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceExecuteRequest", 0x002A9750u, 320u, b3gen_002A9750, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceFlush", 0x002A8220u, 448u, b3gen_002A8220, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceFileOpCallback", 0x002A9CF0u, 3748u, b3gen_002A9CF0, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceSeek", 0x002A83E0u, 700u, b3gen_002A83E0, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceGetLastBlockSize", 0x002A86A0u, 264u, b3gen_002A86A0, rwa),
-    B3_NATIVE_ROW("_rwaStreamSourceSetStreamPos", 0x002A74D0u, 348u, b3gen_002A74D0, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceFree", 0x002AABB0u, 448u, b3gen_002AABB0, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceDestroy", 0x002AABA0u, 8u, b3gen_002AABA0, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceCreate", 0x002AAD70u, 668u, b3gen_002AAD70, rwa),
-    B3_NATIVE_ROW("func_002AB070", 0x002AB070u, 92u, b3gen_002AB070, rwa),
-    B3_NATIVE_ROW("func_002AB0D0", 0x002AB0D0u, 140u, b3gen_002AB0D0, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceCreate", 0x002A7C00u, 384u, b3gen_002A7C00, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceRegisterCommon", 0x002A7DC0u, 740u, b3gen_002A7DC0, rwa),
-    B3_NATIVE_ROW("RwaStreamSourceInterfaceRegister", 0x002AD140u, 112u, b3gen_002AD140, rwa),
-    B3_NATIVE_ROW("func_002AD1C0", 0x002AD1C0u, 112u, b3gen_002AD1C0, rwa),
-    B3_NATIVE_ROW("RwaStreamSourceRegister", 0x002A80B0u, 196u, b3gen_002A80B0, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceReinterleave", 0x002A8FC0u, 1924u, b3gen_002A8FC0, rwa),
-    B3_NATIVE_ROW("func_002A7370", 0x002A7370u, 20u, b3gen_002A7370, rwa),
-    B3_NATIVE_ROW("_RwaStreamSourceGetStreamPos", 0x002A73D0u, 208u, b3gen_002A73D0, rwa),
-    B3_NATIVE_ROW("RwaStreamSourceUnregister", 0x002A7D80u, 52u, b3gen_002A7D80, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceGetSegmentIndexByName", 0x002A9A60u, 148u, b3gen_002A9A60, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceGetSegmentIndexByUUID", 0x002A9B00u, 144u, b3gen_002A9B00, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceSetSegmentByName", 0x002A9B90u, 172u, b3gen_002A9B90, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceSetSegmentByUUID", 0x002A9C40u, 164u, b3gen_002A9C40, rwa),
-    B3_NATIVE_ROW("__rwaStreamSourceCreationParamsInit", 0x002AB010u, 92u, b3gen_002AB010, rwa),
-    B3_NATIVE_ROW("RwaStreamSourceInterfaceUnregister", 0x002AD130u, 12u, b3gen_002AD130, rwa),
-    B3_NATIVE_ROW("func_002AD1B0", 0x002AD1B0u, 12u, b3gen_002AD1B0, rwa),
+    B3_NATIVE_ROW_D("func_002A7360", 0x002A7360u, 16u, b3gen_002A7360, rwa, b3direct_002A7360, "GIP:P"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceGetParams", 0x002A7830u, 176u, b3gen_002A7830, rwa, b3direct_002A7830, "GP:P"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceOpenFunc", 0x002A7AD0u, 196u, b3gen_002A7AD0, rwa, b3direct_002A7AD0, "GIG:V"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceSetFlush", 0x002A72D0u, 64u, b3gen_002A72D0, rwa, b3direct_002A72D0, "GIP:P"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceSetOutputConnection", 0x002A7310u, 80u, b3gen_002A7310, rwa, b3direct_002A7310, "GIP:P"),
+    B3_NATIVE_ROW_D("func_002A7390", 0x002A7390u, 56u, b3gen_002A7390, rwa, b3direct_002A7390, "GIP:P"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceSetStreamPos", 0x002A74A0u, 44u, b3gen_002A74A0, rwa, b3direct_002A74A0, "GIG:P"),
+    B3_NATIVE_ROW_D("_rwaStreamSourceGetStreamPacket", 0x002A7630u, 384u, b3gen_002A7630, rwa, b3direct_002A7630, "GI:I"),
+    B3_NATIVE_ROW_D("_RwaSourceStreamPacketCompletionCallback", 0x002A77B0u, 128u, b3gen_002A77B0, rwa, b3direct_002A77B0, "PG:V"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceStartExecute", 0x002A78E0u, 484u, b3gen_002A78E0, rwa, b3direct_002A78E0, "G:P"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceDestroy", 0x002A7BA0u, 96u, b3gen_002A7BA0, rwa, b3direct_002A7BA0, "GII:I"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceGetSamplePosUsingPos", 0x002A8180u, 152u, b3gen_002A8180, rwa, b3direct_002A8180, "GPI:I"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceUnlockStreamBlock", 0x002A8BA0u, 368u, b3gen_002A8BA0, rwa, b3direct_002A8BA0, "GI:V"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceLockStreamBlock", 0x002A8D10u, 680u, b3gen_002A8D10, rwa, b3direct_002A8D10, "GP:I"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceRead", 0x002A87B0u, 1000u, b3gen_002A87B0, rwa, b3direct_002A87B0, "G:I"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceProcess", 0x002A9890u, 460u, b3gen_002A9890, rwa, b3direct_002A9890, "G:V"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceExecuteRequest", 0x002A9750u, 320u, b3gen_002A9750, rwa, b3direct_002A9750, "G:V"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceFlush", 0x002A8220u, 448u, b3gen_002A8220, rwa, b3direct_002A8220, "G:V"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceFileOpCallback", 0x002A9CF0u, 3748u, b3gen_002A9CF0, rwa, b3direct_002A9CF0, "IIIIG:V"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceSeek", 0x002A83E0u, 700u, b3gen_002A83E0, rwa, b3direct_002A83E0, "GII:I"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceGetLastBlockSize", 0x002A86A0u, 264u, b3gen_002A86A0, rwa, b3direct_002A86A0, "G:I"),
+    B3_NATIVE_ROW_D("_rwaStreamSourceSetStreamPos", 0x002A74D0u, 348u, b3gen_002A74D0, rwa, b3direct_002A74D0, "GP:I"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceFree", 0x002AABB0u, 448u, b3gen_002AABB0, rwa, b3direct_002AABB0, "G:V"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceDestroy", 0x002AABA0u, 8u, b3gen_002AABA0, rwa, b3direct_002AABA0, "G:V"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceCreate", 0x002AAD70u, 668u, b3gen_002AAD70, rwa, b3direct_002AAD70, "GP:I"),
+    B3_NATIVE_ROW_D("func_002AB070", 0x002AB070u, 92u, b3gen_002AB070, rwa, b3direct_002AB070, "II:V"),
+    B3_NATIVE_ROW_D("func_002AB0D0", 0x002AB0D0u, 140u, b3gen_002AB0D0, rwa, b3direct_002AB0D0, "II:I"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceCreate", 0x002A7C00u, 384u, b3gen_002A7C00, rwa, b3direct_002A7C00, "GPP:P"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceRegisterCommon", 0x002A7DC0u, 740u, b3gen_002A7DC0, rwa, b3direct_002A7DC0, "G:V"),
+    B3_NATIVE_ROW_D("RwaStreamSourceInterfaceRegister", 0x002AD140u, 112u, b3gen_002AD140, rwa, b3direct_002AD140, ":P"),
+    B3_NATIVE_ROW_D("func_002AD1C0", 0x002AD1C0u, 112u, b3gen_002AD1C0, rwa, b3direct_002AD1C0, ":P"),
+    B3_NATIVE_ROW_D("RwaStreamSourceRegister", 0x002A80B0u, 196u, b3gen_002A80B0, rwa, b3direct_002A80B0, ":P"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceReinterleave", 0x002A8FC0u, 1924u, b3gen_002A8FC0, rwa, b3direct_002A8FC0, "G:V"),
+    B3_NATIVE_ROW_D("func_002A7370", 0x002A7370u, 20u, b3gen_002A7370, rwa, b3direct_002A7370, "GIP:P"),
+    B3_NATIVE_ROW_D("_RwaStreamSourceGetStreamPos", 0x002A73D0u, 208u, b3gen_002A73D0, rwa, b3direct_002A73D0, "GIP:P"),
+    B3_NATIVE_ROW_D("RwaStreamSourceUnregister", 0x002A7D80u, 52u, b3gen_002A7D80, rwa, b3direct_002A7D80, ":P"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceGetSegmentIndexByName", 0x002A9A60u, 148u, b3gen_002A9A60, rwa, b3direct_002A9A60, "GI:I"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceGetSegmentIndexByUUID", 0x002A9B00u, 144u, b3gen_002A9B00, rwa, b3direct_002A9B00, "GI:I"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceSetSegmentByName", 0x002A9B90u, 172u, b3gen_002A9B90, rwa, b3direct_002A9B90, "GI:V"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceSetSegmentByUUID", 0x002A9C40u, 164u, b3gen_002A9C40, rwa, b3direct_002A9C40, "GI:V"),
+    B3_NATIVE_ROW_D("__rwaStreamSourceCreationParamsInit", 0x002AB010u, 92u, b3gen_002AB010, rwa, b3direct_002AB010, "P:V"),
+    B3_NATIVE_ROW_D("RwaStreamSourceInterfaceUnregister", 0x002AD130u, 12u, b3gen_002AD130, rwa, b3direct_002AD130, ":P"),
+    B3_NATIVE_ROW_D("func_002AD1B0", 0x002AD1B0u, 12u, b3gen_002AD1B0, rwa, b3direct_002AD1B0, ":P"),
 };

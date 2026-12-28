@@ -71,9 +71,10 @@ using namespace b3gen_CopyToScreen__13CB3RadialBlurFUlUlUlUliiii;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F9F50(b3host::gp<void> self, b3host::ps2_ulong a0, b3host::ps2_ulong a1, b3host::ps2_ulong a2, b3host::ps2_ulong a3, int a4, int a5, int a6, int a7) { self.cast<b3gen_CopyToScreen__13CB3RadialBlurFUlUlUlUliiii::CB3RadialBlur>()->CopyToScreen(a0, a1, a2, a3, a4, a5, a6, a7); }
+void b3direct_002F9F50(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); const b3host::ps2_ulong a2 = b3host::detail::from_image<b3host::ps2_ulong>(a2_d); const b3host::ps2_ulong a3 = b3host::detail::from_image<b3host::ps2_ulong>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); const int a6 = b3host::detail::from_image<int>(a6_d); const int a7 = b3host::detail::from_image<int>(a7_d); self.cast<b3gen_CopyToScreen__13CB3RadialBlurFUlUlUlUliiii::CB3RadialBlur>()->CopyToScreen(a0, a1, a2, a3, a4, a5, a6, a7); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CopyToScreen__13CB3RadialBlurFUlUlUlUliiii[] = {
-    B3_NATIVE_ROW("CopyToScreen__13CB3RadialBlurFUlUlUlUliiii", 0x002F9F50u, 468u, b3gen_002F9F50, nonmatching),
+    B3_NATIVE_ROW_D("CopyToScreen__13CB3RadialBlurFUlUlUlUliiii", 0x002F9F50u, 468u, b3gen_002F9F50, nonmatching, b3direct_002F9F50, "PIIIIIIII:V"),
 };

@@ -73,9 +73,10 @@ using namespace b3gen_IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereRC
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00274DC0(b3host::gp<void> a0, b3host::gp<void> a1) { return GtIntersection::IntersectSphere(*a0.cast<::GtMathPs2::CGtSphere>(), *a1.cast<const CGtAxisAlignedBox>()); }
 static const bool b3reg_0_00274DC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtSphere, const CGtAxisAlignedBox &) -> decltype(GtIntersection::IntersectSphere(std::declval<CGtSphere>(), std::declval<const CGtAxisAlignedBox &>()))>(&GtIntersection::IntersectSphere)), 0x00274DC0u);   // native2: callback address
+std::uint64_t b3direct_00274DC0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(GtIntersection::IntersectSphere(*a0.cast<::GtMathPs2::CGtSphere>(), *a1.cast<const CGtAxisAlignedBox>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereRC17CGtAxisAlignedBox[] = {
-    B3_NATIVE_ROW("IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereRC17CGtAxisAlignedBox", 0x00274DC0u, 264u, b3gen_00274DC0, nonmatching),
+    B3_NATIVE_ROW_D("IntersectSphere__14GtIntersectionFQ29GtMathPs29CGtSphereRC17CGtAxisAlignedBox", 0x00274DC0u, 264u, b3gen_00274DC0, nonmatching, b3direct_00274DC0, "PP:I"),
 };

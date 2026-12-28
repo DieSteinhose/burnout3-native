@@ -157,14 +157,15 @@ using namespace b3gen_B3ChatDisplayComponent_003322F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003322F0(b3host::gp<void> self, int a0) { return self.cast<b3gen_B3ChatDisplayComponent_003322F0::CB3ChatDisplayComponent>()->PrepareWithoutStrings(static_cast<EB3ChatDisplayOrientation>(a0)); }
+std::uint64_t b3direct_003322F0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3ChatDisplayComponent_003322F0::CB3ChatDisplayComponent>()->PrepareWithoutStrings(static_cast<EB3ChatDisplayOrientation>(a0)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ChatDisplayComponent_003322F0::CB3ChatDisplayComponent::SetOrientation(b3gen_B3ChatDisplayComponent_003322F0::EB3ChatDisplayOrientation p0) -> decltype(SetOrientation(p0)) { return b3host::call_guest<decltype(SetOrientation(p0))>(0x00332610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetOrientation__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation
+inline auto b3gen_B3ChatDisplayComponent_003322F0::CB3ChatDisplayComponent::SetOrientation(b3gen_B3ChatDisplayComponent_003322F0::EB3ChatDisplayOrientation p0) -> decltype(SetOrientation(p0)) { return b3host::guest_fn<decltype(SetOrientation(p0))(decltype(this), decltype(p0)), 0x00332610u>::call(this, p0); }   // SetOrientation__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ChatDisplayComponent_003322F0[] = {
-    B3_NATIVE_ROW("PrepareWithoutStrings__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation", 0x003322F0u, 640u, b3gen_003322F0, matched),
+    B3_NATIVE_ROW_D("PrepareWithoutStrings__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation", 0x003322F0u, 640u, b3gen_003322F0, matched, b3direct_003322F0, "GI:I"),
 };

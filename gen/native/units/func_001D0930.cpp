@@ -42,7 +42,7 @@ extern "C" ps2f func_001D0930(ps2f e, UnkStruct_001D0930 *body, const CGtV3d &p0
     CGtV3d c = func_001D0930_inl1(r, n);
     CGtV3d t = TransformVector(body->field_30, c);
     CGtV3d c2 = func_001D0930_inl1(t, r);
-    ps2f den = func_001D0930_inl2(DotProduct(c2, n), b3host::ee_div(1.0f, body->field_B4));
+    ps2f den = b3host::Seq{b3host::ee_div(1.0f, body->field_B4), DotProduct(c2, n)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001D0930_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     ps2f j = b3host::ee_div(num, den);
     *out = n * fabsf(j);
     return j;
@@ -54,9 +54,10 @@ using namespace b3gen_func_001D0930;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_001D0930(float a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5) { return static_cast<float>(func_001D0930(ps2f(a0), a1.cast<UnkStruct_001D0930>(), *a2.cast<const CGtV3d>(), *a3.cast<const CGtV3d>(), *a4.cast<const CGtV3d>(), a5.cast<CGtV3d>())); }
 static const bool b3reg_0_001D0930 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f, UnkStruct_001D0930 *, const CGtV3d &, const CGtV3d &, const CGtV3d &, CGtV3d *) -> decltype(func_001D0930(std::declval<ps2f>(), std::declval<UnkStruct_001D0930 *>(), std::declval<const CGtV3d &>(), std::declval<const CGtV3d &>(), std::declval<const CGtV3d &>(), std::declval<CGtV3d *>()))>(&func_001D0930)), 0x001D0930u);   // native2: callback address
+float b3direct_001D0930(float a0, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d) { b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; return static_cast<float>(func_001D0930(ps2f(a0), a1.cast<UnkStruct_001D0930>(), *a2.cast<const CGtV3d>(), *a3.cast<const CGtV3d>(), *a4.cast<const CGtV3d>(), a5.cast<CGtV3d>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001D0930[] = {
-    B3_NATIVE_ROW("func_001D0930", 0x001D0930u, 344u, b3gen_001D0930, nonmatching),
+    B3_NATIVE_ROW_D("func_001D0930", 0x001D0930u, 344u, b3gen_001D0930, nonmatching, b3direct_001D0930, "FPGPGP:F"),
 };

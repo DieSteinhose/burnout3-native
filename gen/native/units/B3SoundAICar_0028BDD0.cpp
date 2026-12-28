@@ -138,17 +138,18 @@ using namespace b3gen_B3SoundAICar_0028BDD0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0028BDD0(b3host::gp<void> self, b3host::ps2_ulong a0, int a1) { return self.cast<b3gen_B3SoundAICar_0028BDD0::CB3SoundAICar>()->Prepare(a0, a1); }
+std::uint64_t b3direct_0028BDD0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3SoundAICar_0028BDD0::CB3SoundAICar>()->Prepare(a0, a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundAICar_0028BDD0::CB3SoundESMManager::RequestESM(bool p0) -> decltype(RequestESM(p0)) { return b3host::call_guest<decltype(RequestESM(p0))>(0x002FAE90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RequestESM__18CB3SoundESMManagerFb
-inline auto b3gen_B3SoundAICar_0028BDD0::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::call_guest<decltype(LoadBank(p0, p1, p2, p3))>(0x003840C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
-inline auto b3gen_B3SoundAICar_0028BDD0::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::call_guest<decltype(ForgetMe(p0))>(0x003872E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ForgetMe__20CGtSoundVirtualVoiceFf
-inline auto b3gen_B3SoundAICar_0028BDD0::UnkStruct_0028BDD0_2::vfunc_8(int p0, b3host::ps2_ulong p1, int p2) -> decltype(vfunc_8(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2))>(this, offsetof(b3gen_B3SoundAICar_0028BDD0::UnkStruct_0028BDD0_2, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0x8
+inline auto b3gen_B3SoundAICar_0028BDD0::CB3SoundESMManager::RequestESM(bool p0) -> decltype(RequestESM(p0)) { return b3host::guest_fn<decltype(RequestESM(p0))(decltype(this), decltype(p0)), 0x002FAE90u>::call(this, p0); }   // RequestESM__18CB3SoundESMManagerFb
+inline auto b3gen_B3SoundAICar_0028BDD0::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(LoadBank(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003840C0u>::call(this, p0, p1, p2, p3); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
+inline auto b3gen_B3SoundAICar_0028BDD0::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::guest_fn<decltype(ForgetMe(p0))(decltype(this), decltype(p0)), 0x003872E0u>::call(this, p0); }   // ForgetMe__20CGtSoundVirtualVoiceFf
+inline auto b3gen_B3SoundAICar_0028BDD0::UnkStruct_0028BDD0_2::vfunc_8(int p0, b3host::ps2_ulong p1, int p2) -> decltype(vfunc_8(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(b3gen_B3SoundAICar_0028BDD0::UnkStruct_0028BDD0_2, b3_vptr), 0x8u, p0, p1, p2); }   // T13 virtual, slot 0x8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundAICar_0028BDD0[] = {
-    B3_NATIVE_ROW("Prepare__13CB3SoundAICarFUli", 0x0028BDD0u, 364u, b3gen_0028BDD0, matched),
+    B3_NATIVE_ROW_D("Prepare__13CB3SoundAICarFUli", 0x0028BDD0u, 364u, b3gen_0028BDD0, matched, b3direct_0028BDD0, "GII:I"),
 };

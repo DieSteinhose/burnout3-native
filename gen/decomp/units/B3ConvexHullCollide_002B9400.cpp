@@ -34,9 +34,10 @@ using namespace b3gen_B3ConvexHullCollide_002B9400;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002B9400(b3host::gp<void> a0) { return CB3ConvexHullCollide::CollideHulls(a0.cast<CB3HullCollideParams>()); }
 static const bool b3reg_0_002B9400 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3HullCollideParams *) -> decltype(CB3ConvexHullCollide::CollideHulls(std::declval<CB3HullCollideParams *>()))>(&CB3ConvexHullCollide::CollideHulls)), 0x002B9400u);   // native2: callback address
+std::uint64_t b3direct_002B9400(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(CB3ConvexHullCollide::CollideHulls(a0.cast<CB3HullCollideParams>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ConvexHullCollide_002B9400::CB3ConvexHullCollide::DoCollideHullToHull(b3gen_B3ConvexHullCollide_002B9400::CB3HullCollideParams* p0) -> decltype(DoCollideHullToHull(p0)) { return b3host::call_guest<decltype(DoCollideHullToHull(p0))>(0x002B8920u, b3host::stub_arg<decltype(p0)>(p0)); }   // DoCollideHullToHull__20CB3ConvexHullCollideFP20CB3HullCollideParams
+inline auto b3gen_B3ConvexHullCollide_002B9400::CB3ConvexHullCollide::DoCollideHullToHull(b3gen_B3ConvexHullCollide_002B9400::CB3HullCollideParams* p0) -> decltype(DoCollideHullToHull(p0)) { return b3host::guest_fn<decltype(DoCollideHullToHull(p0))(decltype(p0)), 0x002B8920u>::call(p0); }   // DoCollideHullToHull__20CB3ConvexHullCollideFP20CB3HullCollideParams
 static const bool b3reg_1_002B8920 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3gen_B3ConvexHullCollide_002B9400::CB3HullCollideParams*) -> decltype(b3gen_B3ConvexHullCollide_002B9400::CB3ConvexHullCollide::DoCollideHullToHull(std::declval<b3gen_B3ConvexHullCollide_002B9400::CB3HullCollideParams*>()))>(&b3gen_B3ConvexHullCollide_002B9400::CB3ConvexHullCollide::DoCollideHullToHull)), 0x002B8920u);   // native2: callback address

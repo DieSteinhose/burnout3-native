@@ -97,9 +97,10 @@ using namespace b3gen_B3VehiclePhysics_001CB780;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001CB780(b3host::gp<void> self, bool a0, float a1) { return self.cast<b3gen_B3VehiclePhysics_001CB780::CB3VehiclePhysics>()->IsVehicleTouchingHorizontalSurface(a0, ps2f(a1)); }
+std::uint64_t b3direct_001CB780(const void* self_d, std::uint64_t a0_d, float a1) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3VehiclePhysics_001CB780::CB3VehiclePhysics>()->IsVehicleTouchingHorizontalSurface(a0, ps2f(a1)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehiclePhysics_001CB780[] = {
-    B3_NATIVE_ROW("IsVehicleTouchingHorizontalSurface__17CB3VehiclePhysicsFbf", 0x001CB780u, 680u, b3gen_001CB780, matched),
+    B3_NATIVE_ROW_D("IsVehicleTouchingHorizontalSurface__17CB3VehiclePhysicsFbf", 0x001CB780u, 680u, b3gen_001CB780, matched, b3direct_001CB780, "GIF:I"),
 };

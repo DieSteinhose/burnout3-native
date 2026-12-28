@@ -105,9 +105,10 @@ using namespace b3gen_CollideWithWorld__14CB3PropPhysicsFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BDF60(b3host::gp<void> self) { self.cast<b3gen_CollideWithWorld__14CB3PropPhysicsFv::CB3PropPhysics>()->CollideWithWorld(); }
+void b3direct_001BDF60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_CollideWithWorld__14CB3PropPhysicsFv::CB3PropPhysics>()->CollideWithWorld(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CollideWithWorld__14CB3PropPhysicsFv[] = {
-    B3_NATIVE_ROW("CollideWithWorld__14CB3PropPhysicsFv", 0x001BDF60u, 680u, b3gen_001BDF60, nonmatching),
+    B3_NATIVE_ROW_D("CollideWithWorld__14CB3PropPhysicsFv", 0x001BDF60u, 680u, b3gen_001BDF60, nonmatching, b3direct_001BDF60, "G:V"),
 };

@@ -159,3 +159,4 @@ using namespace b3gen_Prepare__25CB3BehaviourRaceCarFollowFPv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002E4A40(b3host::gp<void> a0, b3host::gp<void> a1) { return Prepare__25CB3BehaviourRaceCarFollowFPv(a0.cast<UnkStruct_002E3440>(), a1.cast<void>()); }
 static const bool b3reg_0_002E4A40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002E3440 *, void *) -> decltype(Prepare__25CB3BehaviourRaceCarFollowFPv(std::declval<UnkStruct_002E3440 *>(), std::declval<void *>()))>(&Prepare__25CB3BehaviourRaceCarFollowFPv)), 0x002E4A40u);   // native2: callback address
+std::uint64_t b3direct_002E4A40(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__25CB3BehaviourRaceCarFollowFPv(a0.cast<UnkStruct_002E3440>(), a1.cast<void>()))); }

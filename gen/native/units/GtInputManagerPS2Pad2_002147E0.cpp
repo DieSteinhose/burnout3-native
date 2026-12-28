@@ -58,14 +58,15 @@ using namespace b3gen_GtInputManagerPS2Pad2_002147E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002147E0(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<b3gen_GtInputManagerPS2Pad2_002147E0::CGtInputManagerPS2Pad2>()->UnbindFromPort(a0.cast<CGtInputDevicePS2Pad2>(), static_cast<EGtPS2InputPort>(a1)); }
+void b3direct_002147E0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_GtInputManagerPS2Pad2_002147E0::CGtInputManagerPS2Pad2>()->UnbindFromPort(a0.cast<CGtInputDevicePS2Pad2>(), static_cast<EGtPS2InputPort>(a1)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtInputManagerPS2Pad2_002147E0::CGtInputDevicePS2Pad2::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_this<decltype(vfunc_18())>(this, offsetof(b3gen_GtInputManagerPS2Pad2_002147E0::CGtInputDevicePS2Pad2, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
+inline auto b3gen_GtInputManagerPS2Pad2_002147E0::CGtInputDevicePS2Pad2::vfunc_18() -> decltype(vfunc_18()) { return b3host::vcall_direct<decltype(vfunc_18()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_GtInputManagerPS2Pad2_002147E0::CGtInputDevicePS2Pad2, b3_vptr), 0x18u); }   // T13 virtual, slot 0x18
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputManagerPS2Pad2_002147E0[] = {
-    B3_NATIVE_ROW("UnbindFromPort__22CGtInputManagerPS2Pad2FP21CGtInputDevicePS2Pad215EGtPS2InputPort", 0x002147E0u, 144u, b3gen_002147E0, matched),
+    B3_NATIVE_ROW_D("UnbindFromPort__22CGtInputManagerPS2Pad2FP21CGtInputDevicePS2Pad215EGtPS2InputPort", 0x002147E0u, 144u, b3gen_002147E0, matched, b3direct_002147E0, "PGI:V"),
 };

@@ -81,9 +81,10 @@ using namespace b3gen_AllowCollision__17CB3PhysicsManagerFR13CB3ActiveBodyR13CB3
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001B4810(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return self.cast<b3gen_AllowCollision__17CB3PhysicsManagerFR13CB3ActiveBodyR13CB3ActiveBody::CB3PhysicsManager>()->AllowCollision(*a0.cast<CB3ActiveBody>(), *a1.cast<CB3ActiveBody>()); }
+std::uint64_t b3direct_001B4810(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_AllowCollision__17CB3PhysicsManagerFR13CB3ActiveBodyR13CB3ActiveBody::CB3PhysicsManager>()->AllowCollision(*a0.cast<CB3ActiveBody>(), *a1.cast<CB3ActiveBody>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_AllowCollision__17CB3PhysicsManagerFR13CB3ActiveBodyR13CB3ActiveBody[] = {
-    B3_NATIVE_ROW("AllowCollision__17CB3PhysicsManagerFR13CB3ActiveBodyR13CB3ActiveBody", 0x001B4810u, 672u, b3gen_001B4810, nonmatching),
+    B3_NATIVE_ROW_D("AllowCollision__17CB3PhysicsManagerFR13CB3ActiveBodyR13CB3ActiveBody", 0x001B4810u, 672u, b3gen_001B4810, nonmatching, b3direct_001B4810, "GGG:I"),
 };

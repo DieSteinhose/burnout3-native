@@ -91,14 +91,15 @@ using namespace b3gen_B3HUDTimer_003C2640;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003C2640(b3host::gp<void> self, float a0) { self.cast<b3gen_B3HUDTimer_003C2640::CB3HUDTimer>()->Update(ps2f(a0)); }
+void b3direct_003C2640(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3HUDTimer_003C2640::CB3HUDTimer>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3HUDTimer_003C2640::CB3HUDTimer::PrepareTimerObject() -> decltype(PrepareTimerObject()) { return b3host::call_guest<decltype(PrepareTimerObject())>(0x003C23A0u, b3host::ptr_arg(this)); }   // PrepareTimerObject__11CB3HUDTimerFv
+inline auto b3gen_B3HUDTimer_003C2640::CB3HUDTimer::PrepareTimerObject() -> decltype(PrepareTimerObject()) { return b3host::guest_fn<decltype(PrepareTimerObject())(decltype(this)), 0x003C23A0u>::call(this); }   // PrepareTimerObject__11CB3HUDTimerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDTimer_003C2640[] = {
-    B3_NATIVE_ROW("Update__11CB3HUDTimerFf", 0x003C2640u, 176u, b3gen_003C2640, matched),
+    B3_NATIVE_ROW_D("Update__11CB3HUDTimerFf", 0x003C2640u, 176u, b3gen_003C2640, matched, b3direct_003C2640, "PF:V"),
 };

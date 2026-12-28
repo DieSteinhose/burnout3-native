@@ -127,7 +127,7 @@ void CB3HUDTakedowns::PrepareTakedownsObjects()
     PrintInt__10CGtUnicodeFPUsii(field_44, field_38, 0, 0);
     field_3C = field_34->field_80;
     ps2f t = 0.75f;
-    func_003824D0(field_24, CGtV2d(8.0f + (field_20->field_0 + field_20->field_8), 47.0f), CGtV2d(0.0f, D_00665ED0.field_0->field_10), 56.0f, mgr->field_60, GtMathPs2::Interpolate(mgr->field_60, mgr->field_30, t), field_44, 1, 1.5f, 3.402823466e+38f);
+    b3host::Seq{field_44, GtMathPs2::Interpolate(mgr->field_60, mgr->field_30, t), mgr->field_60, CGtV2d(0.0f, D_00665ED0.field_0->field_10), CGtV2d(8.0f + (field_20->field_0 + field_20->field_8), 47.0f), field_24}([&](auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), 56.0f, static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), 1, 1.5f, 3.402823466e+38f); });
     if (field_94 != 0) {
         UnkStruct_003A21C0_scene * scene = &field_4[field_1C].field_14;
         int layer = field_10 + 1;
@@ -141,16 +141,16 @@ void CB3HUDTakedowns::PrepareTakedownsObjects()
         if (next != 4 && field_3C != 0) {
             b3host::GuestLocalArray<char, (0x10)> b3_esc_buf; char (&buf)[0x10] = *b3_esc_buf; /* decomp2host T31: escapes into guest memory */
             b3host::GuestLocalArray<unsigned short, (0x10)> b3_esc_wbuf; unsigned short (&wbuf)[0x10] = *b3_esc_wbuf; /* decomp2host T31: escapes into guest memory */
-            const unsigned short *text = func_00271A00(&D_0051BA44, _kaeMedalNames[next]);
+            const unsigned short *text = b3host::Seq{_kaeMedalNames[next], &D_0051BA44}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
             int v = field_34->field_80[next];
             ps2f size = func_003A21C0_inl1(20.0f, 30.0f, field_40 / 0.1f);
             strcpy(buf, D_004C9CB0);
             ConvertUTF8toUTF16Fast__10CGtUnicodeFPCUcPUsi(buf, wbuf, 0xF);
             PrintInt__10CGtUnicodeFPUsii(Copy__10CGtUnicodeFPUsPCUs(field_54, wbuf), v, 0, 0);
             ps2f y = 2.0f + (field_20->field_4 + field_20->field_C);
-            func_001D6AD0(field_28, CGtV2d(0.0f, y), CGtV2d(0.0f, 0.0f), size, mgr->field_20, D_00665ED0.field_0, text, &CGtV2d(2.0f, 2.0f), 2);
+            b3host::Seq{&CGtV2d(2.0f, 2.0f), text, D_00665ED0.field_0, mgr->field_20, size, CGtV2d(0.0f, 0.0f), CGtV2d(0.0f, y), field_28}([&](auto&& b3o2_7, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_001D6AD0(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), static_cast<decltype(b3o2_7)&&>(b3o2_7), 2); });
             ps2f x = func_003A21C0_inl2(field_28);
-            func_001D6AD0(field_2C, CGtV2d(x, y), CGtV2d(0.0f, 0.0f), size, mgr->field_20, D_00665ED0.field_0, field_54, &CGtV2d(2.0f, 2.0f), 2);
+            b3host::Seq{&CGtV2d(2.0f, 2.0f), field_54, D_00665ED0.field_0, mgr->field_20, size, CGtV2d(0.0f, 0.0f), b3host::Seq{y, x}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); }), field_2C}([&](auto&& b3o3_7, auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_001D6AD0(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), static_cast<decltype(b3o3_7)&&>(b3o3_7), 2); });
             int f = scene->field_2C[layer].field_0;
             (*b3host::pcast<b3host::gp<UnkStruct_003A21C0_layer> const>(&scene->field_2C))[layer].field_0 = f & -2;
         } else {
@@ -165,9 +165,10 @@ using namespace b3gen_PrepareTakedownsObjects__15CB3HUDTakedownsFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A21C0(b3host::gp<void> self) { self.cast<b3gen_PrepareTakedownsObjects__15CB3HUDTakedownsFv::CB3HUDTakedowns>()->PrepareTakedownsObjects(); }
+void b3direct_003A21C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_PrepareTakedownsObjects__15CB3HUDTakedownsFv::CB3HUDTakedowns>()->PrepareTakedownsObjects(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PrepareTakedownsObjects__15CB3HUDTakedownsFv[] = {
-    B3_NATIVE_ROW("PrepareTakedownsObjects__15CB3HUDTakedownsFv", 0x003A21C0u, 848u, b3gen_003A21C0, nonmatching),
+    B3_NATIVE_ROW_D("PrepareTakedownsObjects__15CB3HUDTakedownsFv", 0x003A21C0u, 848u, b3gen_003A21C0, nonmatching, b3direct_003A21C0, "G:V"),
 };

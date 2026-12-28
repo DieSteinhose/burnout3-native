@@ -396,8 +396,9 @@ using namespace b3gen_func_00285C00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00285C00(b3host::gp<void> a0, int a1, int a2, int a3) { func_00285C00(a0.cast<UnkStruct_00285C00>(), a1, a2, a3); }
 static const bool b3reg_0_00285C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00285C00 *, int, int, int) -> decltype(func_00285C00(std::declval<UnkStruct_00285C00 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_00285C00)), 0x00285C00u);   // native2: callback address
+void b3direct_00285C00(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); func_00285C00(a0.cast<UnkStruct_00285C00>(), a1, a2, a3); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00285C00::CB3SoundGameModeManager::TriggerSpotDucker(b3host::ps2f p0) -> decltype(TriggerSpotDucker(p0)) { return b3host::call_guest<decltype(TriggerSpotDucker(p0))>(0x00289320u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerSpotDucker__23CB3SoundGameModeManagerFf
+inline auto b3gen_func_00285C00::CB3SoundGameModeManager::TriggerSpotDucker(b3host::ps2f p0) -> decltype(TriggerSpotDucker(p0)) { return b3host::guest_fn<decltype(TriggerSpotDucker(p0))(decltype(this), decltype(p0)), 0x00289320u>::call(this, p0); }   // TriggerSpotDucker__23CB3SoundGameModeManagerFf

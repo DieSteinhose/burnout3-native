@@ -49,11 +49,13 @@ void CB3OnScreenKeyboardComponent::RegisterKeyboardCallbacks()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034D8A0(b3host::gp<void> self) { self.cast<CB3OnScreenKeyboardComponent>()->UnRegisterKeyboardCallbacks(); }
+void b3direct_0034D8A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3OnScreenKeyboardComponent>()->UnRegisterKeyboardCallbacks(); }
 void b3gen_0034D8D0(b3host::gp<void> self) { self.cast<CB3OnScreenKeyboardComponent>()->RegisterKeyboardCallbacks(); }
+void b3direct_0034D8D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3OnScreenKeyboardComponent>()->RegisterKeyboardCallbacks(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent[] = {
-    B3_NATIVE_ROW("UnRegisterKeyboardCallbacks__28CB3OnScreenKeyboardComponentFv", 0x0034D8A0u, 36u, b3gen_0034D8A0, matched),
-    B3_NATIVE_ROW("RegisterKeyboardCallbacks__28CB3OnScreenKeyboardComponentFv", 0x0034D8D0u, 52u, b3gen_0034D8D0, matched),
+    B3_NATIVE_ROW_D("UnRegisterKeyboardCallbacks__28CB3OnScreenKeyboardComponentFv", 0x0034D8A0u, 36u, b3gen_0034D8A0, matched, b3direct_0034D8A0, "P:V"),
+    B3_NATIVE_ROW_D("RegisterKeyboardCallbacks__28CB3OnScreenKeyboardComponentFv", 0x0034D8D0u, 52u, b3gen_0034D8D0, matched, b3direct_0034D8D0, "G:V"),
 };

@@ -42,8 +42,8 @@ static inline ps2f func_0041DD70_inl2(ps2f a, ps2f b, ps2f t) { ps2f d = b - a; 
 extern "C" void _SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBezierSectionP16CGtBezierSection(
     CGtBezierSection * sec, CGtBezierSection * left, CGtBezierSection * right)
 {
-    CGtV4d xs(sec->pt[0].X(), sec->pt[1].X(), sec->pt[2].X(), sec->pt[3].X());
-    CGtV4d ys(sec->pt[0].Y(), sec->pt[1].Y(), sec->pt[2].Y(), sec->pt[3].Y());
+    CGtV4d xs = b3host::Seq{sec->pt[3].X(), sec->pt[2].X(), sec->pt[1].X(), sec->pt[0].X()}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> CGtV4d { return CGtV4d(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3)); });
+    CGtV4d ys = b3host::Seq{sec->pt[3].Y(), sec->pt[2].Y(), sec->pt[1].Y(), sec->pt[0].Y()}([&](auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> CGtV4d { return CGtV4d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3)); });
     CGtV4d rx;
     CGtV4d ry;
     func_0041DD70_inl1(_kTransposedLeftSubCurveMatrix, xs, ys, rx, ry);
@@ -55,7 +55,7 @@ extern "C" void _SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP1
     left->pt[2].SetY(ry.Z());
     left->pt[3].SetX(rx.W());
     left->pt[3].SetY(ry.W());
-    left->field_20 = CGtV2d(sec->field_20.X(), func_0041DD70_inl2(sec->field_20.X(), sec->field_20.Y(), 0.5f));
+    left->field_20 = b3host::Seq{b3host::Seq{sec->field_20.Y(), sec->field_20.X()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_0041DD70_inl2(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), 0.5f); }), sec->field_20.X()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     func_0041DD70_inl1(_kTransposedRightSubCurveMatrix, xs, ys, rx, ry);
     right->pt[0].SetX(rx.X());
     right->pt[0].SetY(ry.X());
@@ -65,7 +65,7 @@ extern "C" void _SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP1
     right->pt[2].SetY(ry.Z());
     right->pt[3].SetX(rx.W());
     right->pt[3].SetY(ry.W());
-    right->field_20 = CGtV2d(left->field_20.Y(), sec->field_20.Y());
+    right->field_20 = b3host::Seq{sec->field_20.Y(), left->field_20.Y()}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); });
 }
 
 
@@ -78,9 +78,10 @@ using namespace b3gen__SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSec
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0041DD70(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { _SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBezierSectionP16CGtBezierSection(a0.cast<CGtBezierSection>(), a1.cast<CGtBezierSection>(), a2.cast<CGtBezierSection>()); }
 static const bool b3reg_0_0041DD70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtBezierSection *, CGtBezierSection *, CGtBezierSection *) -> decltype(_SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBezierSectionP16CGtBezierSection(std::declval<CGtBezierSection *>(), std::declval<CGtBezierSection *>(), std::declval<CGtBezierSection *>()))>(&_SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBezierSectionP16CGtBezierSection)), 0x0041DD70u);   // native2: callback address
+void b3direct_0041DD70(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; _SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBezierSectionP16CGtBezierSection(a0.cast<CGtBezierSection>(), a1.cast<CGtBezierSection>(), a2.cast<CGtBezierSection>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBe_aa3651c6[] = {
-    B3_NATIVE_ROW("_SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBezierSectionP16CGtBezierSection", 0x0041DD70u, 544u, b3gen_0041DD70, nonmatching),
+    B3_NATIVE_ROW_D("_SubdivideCurveSection__16CGt2dBezierCurveFP16CGtBezierSectionP16CGtBezierSectionP16CGtBezierSection", 0x0041DD70u, 544u, b3gen_0041DD70, nonmatching, b3direct_0041DD70, "PPP:V"),
 };

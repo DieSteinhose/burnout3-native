@@ -43,7 +43,9 @@ public:
     std::shared_ptr<const HostUi> ui(const std::shared_ptr<const HostFonts>& fonts,
                                      const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures, int choice,
                                      std::uint8_t opacity, bool setting_night, PromptDevice d, std::uint16_t key,
-                                     b3native::input::PadInput pad, const std::string& language);
+                                     b3native::input::PadInput pad, const std::string& language,
+                                     const std::string& text = {},   // records3: this text instead of DAY / NIGHT
+                                     float right = kRaceTimeRight, float mid = kRaceTimeMid, std::uint32_t rgb = kRaceTimeText);   // records5
 
 private:
     struct Key {
@@ -56,6 +58,9 @@ private:
         std::uint16_t key = 0;
         b3native::input::PadInput pad = b3native::input::PadInput::None;
         std::string language;
+        std::string text;   // records3
+        float right = kRaceTimeRight, mid = kRaceTimeMid;   // records5
+        std::uint32_t rgb = kRaceTimeText;
         bool operator==(const Key&) const = default;
     } built_key_;
     std::shared_ptr<const HostUi> built_;
@@ -119,12 +124,32 @@ class DriverLabels {
 public:
     // The labels as host-UI quads (View::host_ui_list slot 1), cover 4 (over the wide picture); null for none, the
     // setting Off or before the game's fonts are captured
+    // nemesis: `nemesis` the nemesis's label text (its label in red, shown with the setting Off too); `banner` the race start's
+    // line (empty: none), large, at the top of the picture
     std::shared_ptr<const HostUi> ui(const std::shared_ptr<const HostFonts>& fonts,
                                      const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures,
-                                     const std::vector<DriverLabel>& labels, int mode, int speed_units);
+                                     const std::vector<DriverLabel>& labels, int mode, int speed_units,
+                                     const std::u16string& nemesis = u"NEMESIS", const std::u16string& banner = {});
 
 private:
     std::uint32_t serial_ = 0;
+};
+
+// gameplay mods (tools/native/mods_apart.h): "GAMEPLAY MODS ON: RACES KEEP THEIR OWN RECORDS" in the player's language,
+// in the game's font (so a Japanese disc's player reads it in Japanese), two lines split at its colon, white with a dark
+// outline, centred low in the page's picture (kModsLineTop: under the titles of the event and loading pages, above the
+// loading page's bar and its moving cars and the prompt bar). live.cpp shows it once per start, at the first race kept apart for gameplay mods.
+constexpr float kModsLineMid = 320.0f, kModsLineTop = 298.0f, kModsLineH = 18.0f, kModsLineGap = 4.0f;
+class GameplayModsLine {
+public:
+    std::shared_ptr<const HostUi> ui(const std::shared_ptr<const HostFonts>& fonts,
+                                     const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures, const std::string& language);
+
+private:
+    const HostFonts* fonts_ = nullptr;
+    std::uint32_t font_serial_ = 0, serial_ = 0;
+    std::string language_;
+    std::shared_ptr<const HostUi> built_;
 };
 
 // replayview (tools/native/replay_view.h): the REPLAY prompt on a race's results page (the record 'HRV1' state 1): the
@@ -133,16 +158,26 @@ private:
 constexpr float kReplayPromptRight = 500.0f, kReplayPromptMid = 418.5f, kReplayPromptH = 25.0f, kReplayPromptGlyphH = 19.0f;
 class ReplayPrompt {
 public:
+    // online (2026-12-13): the same prompt for another button and word at another place (the waiting room's Start)
+    ReplayPrompt(PadButton button = PadButton::kSquare, const char* word = "Replay", float right = kReplayPromptRight, const char* tag = "replayprompt")
+        : button_(button), word_(word), right_(right), tag_(tag) {}
     // null while hidden (`shown` false) or before the game's fonts are captured; `key`: the REPLAY key (0 none)
+    // readfix (N20): `pad` the glyph of the button bound on a pad (-1: this prompt's own button; -2: none bound, nothing
+    // shown on a pad)
     std::shared_ptr<const HostUi> ui(const std::shared_ptr<const HostFonts>& fonts,
                                      const std::map<std::uint64_t, std::shared_ptr<const HudTexture>>& textures, bool shown,
-                                     PromptDevice d, std::uint16_t key, const std::string& language);
+                                     PromptDevice d, std::uint16_t key, const std::string& language, int pad = -1);
 
 private:
+    PadButton button_;
+    const char* word_;
+    float right_;
+    const char* tag_;
     const HostFonts* fonts_ = nullptr;
     std::uint32_t font_serial_ = 0;
     PromptDevice device_ = PromptDevice::kPlayStation;
     std::uint16_t key_ = 0;
+    int pad_ = -1;
     std::string language_;
     std::shared_ptr<const HostUi> built_;
     std::shared_ptr<const HostUi::Image> glyph_;

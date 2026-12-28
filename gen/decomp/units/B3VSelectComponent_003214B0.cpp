@@ -16,3 +16,4 @@ void CB3VSelectComponent::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003214B0(b3host::gp<void> self) { self.cast<CB3VSelectComponent>()->Construct(); }
+void b3direct_003214B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3VSelectComponent>()->Construct(); }

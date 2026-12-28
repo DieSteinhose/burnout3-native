@@ -242,16 +242,17 @@ using namespace b3gen_B3OnlineJoinGamePage_0032AAB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0032AAB0(b3host::gp<void> self, b3host::gp<void> b3_arg_a0, b3host::gp<void> b3_arg_a1, b3host::gp<void> b3_arg_a2, int a3, bool a4) { b3host::GuestLocal<b3host::gp<void>> b3_esc_a0(b3host::copy_init, b3_arg_a0); b3host::gp<void> &a0 = *b3_esc_a0; /* decomp2host T31: a parameter escaping into guest memory */ b3host::GuestLocal<b3host::gp<void>> b3_esc_a1(b3host::copy_init, b3_arg_a1); b3host::gp<void> &a1 = *b3_esc_a1; /* decomp2host T31: a parameter escaping into guest memory */ b3host::GuestLocal<b3host::gp<void>> b3_esc_a2(b3host::copy_init, b3_arg_a2); b3host::gp<void> &a2 = *b3_esc_a2; /* decomp2host T31: a parameter escaping into guest memory */ return self.cast<b3gen_B3OnlineJoinGamePage_0032AAB0::CB3OnlineJoinGamePage>()->Prepare(a0.cast<char>(), a1.cast<char>(), a2.cast<char>(), a3, a4); }
+std::uint64_t b3direct_0032AAB0(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3OnlineJoinGamePage_0032AAB0::CB3OnlineJoinGamePage>()->Prepare(a0.cast<char>(), a1.cast<char>(), a2.cast<char>(), a3, a4))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineJoinGamePage_0032AAB0::UnkStruct_Net::vfunc_44(int p0, int p1, int p2, void* p3, void* p4) -> decltype(vfunc_44(p0, p1, p2, p3, p4)) { return b3host::vcall_this<decltype(vfunc_44(p0, p1, p2, p3, p4))>(this, offsetof(b3gen_B3OnlineJoinGamePage_0032AAB0::UnkStruct_Net, b3_vptr), 0x44u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // T13 virtual, slot 0x44
-inline auto b3gen_B3OnlineJoinGamePage_0032AAB0::UnkStruct_Net::vfunc_A0(char* p0) -> decltype(vfunc_A0(p0)) { return b3host::vcall_this<decltype(vfunc_A0(p0))>(this, offsetof(b3gen_B3OnlineJoinGamePage_0032AAB0::UnkStruct_Net, b3_vptr), 0xA0u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xA0
-inline auto b3gen_B3OnlineJoinGamePage_0032AAB0::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto b3gen_B3OnlineJoinGamePage_0032AAB0::UnkStruct_Net::vfunc_44(int p0, int p1, int p2, void* p3, void* p4) -> decltype(vfunc_44(p0, p1, p2, p3, p4)) { return b3host::vcall_direct<decltype(vfunc_44(p0, p1, p2, p3, p4)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)>(this, offsetof(b3gen_B3OnlineJoinGamePage_0032AAB0::UnkStruct_Net, b3_vptr), 0x44u, p0, p1, p2, p3, p4); }   // T13 virtual, slot 0x44
+inline auto b3gen_B3OnlineJoinGamePage_0032AAB0::UnkStruct_Net::vfunc_A0(char* p0) -> decltype(vfunc_A0(p0)) { return b3host::vcall_direct<decltype(vfunc_A0(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineJoinGamePage_0032AAB0::UnkStruct_Net, b3_vptr), 0xA0u, p0); }   // T13 virtual, slot 0xA0
+inline auto b3gen_B3OnlineJoinGamePage_0032AAB0::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineJoinGamePage_0032AAB0[] = {
-    B3_NATIVE_ROW("Prepare__21CB3OnlineJoinGamePageFPcPcPcib", 0x0032AAB0u, 832u, b3gen_0032AAB0, matched),
+    B3_NATIVE_ROW_D("Prepare__21CB3OnlineJoinGamePageFPcPcPcib", 0x0032AAB0u, 832u, b3gen_0032AAB0, matched, b3direct_0032AAB0, "GPGPII:I"),
 };

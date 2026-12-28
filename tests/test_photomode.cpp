@@ -4,11 +4,16 @@
 
 #include "glyphdraw.h"
 #include "photohud.h"
+#include "photo_words.h"   // photolang
+#include "gameface.h"   // photolang
+#include "b3settings/i18n.h"   // photolang: the JA table's letters
 #include "photomode.h"
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -672,6 +677,227 @@ TEST(game_time_follows_the_polls) {
 }
 
 // photohud1: the photo UI's plates stay on screen, inside the margins and apart, at every aspect, HUD SIZE and device
+// photosticks: MOVE / LOOK show the stick moved (the set's stick inside four arrows), the one the bindings use: the
+// defaults left / right, swapped sticks the other, anything but one stick's four directions by name
+TEST(photo_ui_sticks_follow_the_bindings) {
+    using b3native::input::PadInput;
+    using b3native::input::PortAction;
+    const b3replay::PhotoKeys def = b3replay::photo_keys_from(b3native::input::default_port());
+    CHECK(def.pad_move_stick == 0 && def.pad_look_stick == 1 && def.pad_move_text.empty() && def.pad_look_text.empty());
+    b3native::input::PortControls b = b3native::input::default_port();
+    b.pad[std::size_t(PortAction::PhotoForward)] = {PadInput::RightYNeg};
+    b.pad[std::size_t(PortAction::PhotoBackward)] = {PadInput::RightYPos};
+    b.pad[std::size_t(PortAction::PhotoLeft)] = {PadInput::RightXNeg};
+    b.pad[std::size_t(PortAction::PhotoRight)] = {PadInput::RightXPos};
+    b.pad[std::size_t(PortAction::PhotoLookUp)] = {PadInput::LeftYNeg};
+    b.pad[std::size_t(PortAction::PhotoLookDown)] = {PadInput::LeftYPos};
+    b.pad[std::size_t(PortAction::PhotoLookLeft)] = {PadInput::LeftXNeg};
+    b.pad[std::size_t(PortAction::PhotoLookRight)] = {PadInput::LeftXPos};
+    const b3replay::PhotoKeys sw = b3replay::photo_keys_from(b);
+    CHECK(sw.pad_move_stick == 1 && sw.pad_look_stick == 0);
+    const auto labels = b3replay::PhotoHud::strip_labels(b3replay::PromptDevice::kXbox, sw);
+    const auto at = [&](const char* t) { return std::find(labels.begin(), labels.end(), t) - labels.begin(); };
+    CHECK(at("R STICK") < at("L STICK"));   // MOVE (first) the right stick
+    // one direction on the D-pad: not one stick, the inputs by name
+    b.pad[std::size_t(PortAction::PhotoLeft)] = {PadInput::DpadLeft};
+    const b3replay::PhotoKeys mx = b3replay::photo_keys_from(b);
+    CHECK(mx.pad_move_stick == -1 && !mx.pad_move_text.empty() && mx.pad_look_stick == 0);
+    const auto ml = b3replay::PhotoHud::strip_labels(b3replay::PromptDevice::kXbox, mx);
+    CHECK(std::find(ml.begin(), ml.end(), mx.pad_move_text) != ml.end());
+    // nothing bound: a dash
+    for (PortAction a : {PortAction::PhotoForward, PortAction::PhotoBackward, PortAction::PhotoLeft, PortAction::PhotoRight})
+        b.pad[std::size_t(a)].clear();
+    CHECK(b3replay::photo_keys_from(b).pad_move_text == "-");
+}
+
+// photosticks: the strip's controls stay inside its plate and its rows -- the layout counts each icon as wide as the set
+// draws it (the PlayStation's SELECT / START pills ran past the plate's right edge at 800 x 600), and MOVE / LOOK's
+// stick icons, taller than a row (their arrows in the gap between rows), never touch the row below or above: no light
+// ink in the right margin, none in the top and bottom margins' outer part, and in every gap each column keeps a clear pixel
+// photolang: the languages of photo mode's words (photo_words.h)
+constexpr const char* kPhotoLanguages[] = {"", "FR", "GE", "IT", "SP", "DU", "SW"};
+
+// photolang: every word in every language; a `{}` where English has one; every letter one the stroke font draws (ASCII
+// or a Latin-1 letter: glyphdraw.cpp accented), so nothing is left out of a word
+TEST(photo_words_every_language) {
+    using b3replay::PhotoWord;
+    for (const char* lang : kPhotoLanguages)
+        for (int k = 0; k < int(PhotoWord::kCount); ++k) {
+            const std::string w = b3replay::photo_word(PhotoWord(k), lang), en = b3replay::photo_word(PhotoWord(k), "");
+            CHECK(!w.empty());
+            CHECK((w.find("{}") != std::string::npos) == (en.find("{}") != std::string::npos));
+            CHECK(std::string(lang).empty() || b3replay::photo_words(lang).code == std::string(lang));
+            for (std::size_t i = 0; i < w.size();) {   // each code point alone draws strokes
+                const unsigned char c = static_cast<unsigned char>(w[i]);
+                const std::size_t n = c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4;
+                const std::string one = w.substr(i, n);
+                std::vector<b3replay::glyph::Line> l;
+                b3replay::glyph::text(one, 0, 0, 10, 1, l);
+                if (one != " ") CHECK(!l.empty());
+                i += n;
+            }
+        }
+    // the accented capitals: as wide as their letter, with the mark's strokes on top
+    std::vector<b3replay::glyph::Line> plain, marked;
+    CHECK_NEAR(b3replay::glyph::text_width("\xC3\x89", 10, 1), b3replay::glyph::text_width("E", 10, 1), 1e-4);
+    b3replay::glyph::text("E", 0, 0, 10, 1, plain);
+    b3replay::glyph::text("\xC3\x89", 0, 0, 10, 1, marked);
+    CHECK(marked.size() == plain.size() + 1);
+    CHECK_NEAR(b3replay::glyph::text_width("STRA\xC3\x9F" "E", 10, 1), b3replay::glyph::text_width("STRASSE", 10, 1), 1e-4);
+    // a letter the stroke font has not (a name in Japanese): a "?" for each character, not for each byte, nor left out
+    CHECK_NEAR(b3replay::glyph::text_width("\xE6\x9D\xB1\xE4\xBA\xAC.ZIP", 10, 1), b3replay::glyph::text_width("??.ZIP", 10, 1), 1e-4);
+    std::vector<b3replay::glyph::Line> jp, qm;
+    b3replay::glyph::text("\xE6\x9D\xB1\xE4\xBA\xAC.ZIP", 0, 0, 10, 1, jp);
+    b3replay::glyph::text("??.ZIP", 0, 0, 10, 1, qm);
+    CHECK(jp.size() == qm.size());
+}
+
+// photolang (review): the game font's copy is made again when its texture's pixels change, the pointers alike
+TEST(game_face_key_follows_the_pixels) {
+    std::vector<std::uint8_t> a(256 * 256 * 4, 0);
+    for (std::size_t i = 0; i < a.size(); ++i) a[i] = std::uint8_t(i * 7);
+    std::vector<std::uint8_t> b = a, c = a;
+    for (std::size_t i = 0; i < b.size(); i += 1000) b[i] = std::uint8_t(b[i] + 1);   // (another font: many bytes)
+    c.back() = std::uint8_t(c.back() + 1);
+    const std::uint64_t ka = b3replay::face_pixels_key(a, 256, 256);
+    CHECK(ka == b3replay::face_pixels_key(std::vector<std::uint8_t>(a), 256, 256));
+    CHECK(ka != b3replay::face_pixels_key(b, 256, 256));
+    CHECK(ka != b3replay::face_pixels_key(c, 256, 256));                              // (the last byte too)
+    CHECK(ka != b3replay::face_pixels_key(a, 512, 128));                              // (the size)
+}
+
+// photolang: a stand-in for the game's font (gameface.h): a white block per letter of `text` (and the digits, space)
+b3replay::GameFace stand_in_face(const std::string& text) {
+    b3replay::GameFace f;
+    f.img_w = f.img_h = 16;
+    f.rgba.assign(16 * 16 * 4, 255);   // (all white, opaque: every glyph a filled block)
+    f.scale_x = f.scale_y = 1;
+    std::u16string codes = b3replay::face_u16(text + "0123456789+-/ ");
+    for (char16_t c : codes) {
+        if (f.exact(c)) continue;
+        b3replay::GameFace::Glyph g;
+        g.code = c;
+        g.u0 = 2, g.v0 = 2, g.u1 = 12, g.v1 = 12;
+        g.w = 10, g.h = 12, g.ox = 0, g.oy = 0, g.advance = 11;
+        f.glyphs.push_back(g);
+    }
+    f.line = 12;
+    f.serial = 1;
+    return f;
+}
+
+// photolang: Japanese in the game's font -- every letter one the JA table has (the Japanese disc's font draws them); with
+// the font the words are drawn with it; without it, or with a letter missing, English (never an empty box)
+TEST(photo_words_japanese_in_the_game_font) {
+    using b3replay::PhotoHud;
+    using b3replay::PhotoWord;
+    std::string ja_table;
+    for (const b3settings::i18n::Table& t : b3settings::i18n::kTables)
+        if (std::string(t.code) == "JA")
+            for (std::size_t k = 0; k < t.count; ++k) ja_table += t.entries[k].text;
+    std::string all;
+    for (int k = 0; k < int(PhotoWord::kCount); ++k) {
+        const std::string w = b3replay::photo_word(PhotoWord(k), "JA");
+        CHECK(!w.empty() && b3replay::photo_words("JA").code == std::string("JA"));
+        for (char16_t c : b3replay::face_u16(w))
+            if (c >= 0x80) CHECK(b3replay::face_u16(ja_table).find(c) != std::u16string::npos);
+        all += w;
+    }
+    const b3replay::GameFace face = stand_in_face(all);
+    CHECK(face.ok() && b3replay::face_draws(&face, all));
+    b3replay::PhotoKeys ja;
+    ja.language = "JA";
+    const PhotoHud::Layout l = PhotoHud::layout(1280, 720, 0, b3replay::PromptDevice::kXbox, ja, b3replay::PhotoUi::kFull, &face);
+    CHECK(!l.readouts.empty() && !l.strip.empty());
+    int pw = 0, ph = 0;
+    std::vector<std::uint8_t> with_face, english, no_face;
+    PhotoHud::picture_readouts(l, b3replay::PhotoHudData{}, b3replay::PromptDevice::kXbox, ja, pw, ph, with_face, &face);
+    // no font: the English words (the same picture as English's)
+    b3replay::PhotoKeys en;
+    const PhotoHud::Layout le = PhotoHud::layout(1280, 720, 0, b3replay::PromptDevice::kXbox, en, b3replay::PhotoUi::kFull);
+    const PhotoHud::Layout ln = PhotoHud::layout(1280, 720, 0, b3replay::PromptDevice::kXbox, ja, b3replay::PhotoUi::kFull, nullptr);
+    CHECK(ln == le);
+    PhotoHud::picture_readouts(le, b3replay::PhotoHudData{}, b3replay::PromptDevice::kXbox, en, pw, ph, english);
+    PhotoHud::picture_readouts(ln, b3replay::PhotoHudData{}, b3replay::PromptDevice::kXbox, ja, pw, ph, no_face, nullptr);
+    CHECK(no_face == english);
+    CHECK(with_face != english);
+    // a font lacking one letter: English too
+    b3replay::GameFace part = face;
+    part.glyphs.erase(part.glyphs.begin());
+    CHECK(PhotoHud::layout(1280, 720, 0, b3replay::PromptDevice::kXbox, ja, b3replay::PhotoUi::kFull, &part) == le);
+    // the strip in Japanese at the sizes and devices the others are checked at: it fits
+    for (const auto& sz : {std::pair{800, 600}, std::pair{1280, 720}, std::pair{1920, 1080}})
+        for (b3replay::PromptDevice d : {b3replay::PromptDevice::kKeyboard, b3replay::PromptDevice::kXbox}) {
+            const PhotoHud::Layout lj = PhotoHud::layout(sz.first, sz.second, 0, d, ja, b3replay::PhotoUi::kFull, &face);
+            CHECK(!lj.strip.empty() && lj.readouts.x >= lj.margin - 0.5f && lj.strip.y >= lj.readouts.y + lj.readouts.h);
+            std::vector<std::uint8_t> px;
+            PhotoHud::picture_strip(lj, d, ja, pw, ph, px, &face);
+            CHECK(pw == int(lj.strip.w) && ph == int(lj.strip.h));
+        }
+}
+
+// photolang: the readouts' columns as wide as the words: English's as they were; a longer language's wider, the plate
+// grown to the left, on the screen
+TEST(photo_ui_readouts_fit_the_words) {
+    using b3replay::PhotoHud;
+    const b3replay::PhotoKeys en;
+    const PhotoHud::Layout le = PhotoHud::layout(1280, 720, 0, b3replay::PromptDevice::kKeyboard, en, b3replay::PhotoUi::kFull);
+    CHECK_NEAR(le.readouts.w, std::ceil(288.0f * le.scale), 0.5);   // (English: 2 x 12 + 54 + 8 + 124 + 8 + 70 units)
+    for (const char* lang : kPhotoLanguages) {
+        b3replay::PhotoKeys k;
+        k.language = lang;
+        const PhotoHud::Layout l = PhotoHud::layout(1280, 720, 0, b3replay::PromptDevice::kKeyboard, k, b3replay::PhotoUi::kFull);
+        CHECK(l.readouts.w >= le.readouts.w - 0.5f);
+        CHECK(l.readouts.x >= l.margin - 0.5f);
+    }
+}
+
+TEST(photo_ui_icons_inside_the_strip) {
+    using b3replay::PhotoHud;
+    using b3replay::PromptDevice;
+    int gaps = 0;
+    for (const char* lang : kPhotoLanguages) {   // photolang: in every language's words
+    b3replay::PhotoKeys keys;
+    keys.language = lang;
+    for (const auto& sz : {std::pair{800, 600}, std::pair{1024, 576}, std::pair{1280, 720}, std::pair{1920, 1080}, std::pair{3440, 1440}})
+        for (int hud = 0; hud < 4; ++hud)
+            for (PromptDevice d : {PromptDevice::kPlayStation, PromptDevice::kPlayStationModern, PromptDevice::kXbox, PromptDevice::kNintendo,
+                                   PromptDevice::kGeneric}) {
+                const PhotoHud::Layout l = PhotoHud::layout(sz.first, sz.second, hud, d, keys, b3replay::PhotoUi::kFull);
+                int pw = 0, ph = 0;
+                std::vector<std::uint8_t> px;
+                PhotoHud::picture_strip(l, d, keys, pw, ph, px);
+                const auto light = [&](int x, int y) {
+                    const std::uint8_t* q = &px[(std::size_t(y) * std::size_t(pw) + std::size_t(x)) * 4];
+                    return q[3] > 128 && q[0] > 150 && q[1] > 150 && q[2] > 150;
+                };
+                const auto ink = [&](int x, int y) {   // anything drawn over the plate's dark fill
+                    const std::uint8_t* q = &px[(std::size_t(y) * std::size_t(pw) + std::size_t(x)) * 4];
+                    return q[3] > 128 && std::max({q[0], q[1], q[2]}) > 90;
+                };
+                const float s = l.scale, pad = 12.0f * s, tok = 25.0f * s, gap = 7.0f * s;
+                int bad = 0;
+                for (int y = 4; y < ph - 4; ++y)   // the right margin
+                    for (int x = pw - int(0.7f * pad); x < pw - 4; ++x) bad += light(x, y);
+                for (int x = int(pad); x < pw - int(pad); ++x)   // the top and bottom margins' outer part
+                    for (int y = 3; y < int(0.4f * pad); ++y) bad += light(x, y) + light(x, ph - 1 - y);
+                CHECK(bad == 0);
+                for (int r = 0; r + 1 < l.rows; ++r) {   // between rows: a clear pixel in every column
+                    const int y0 = int(std::ceil(pad + float(r) * (tok + gap) + tok)), y1 = int(std::floor(pad + float(r + 1) * (tok + gap)));
+                    int touching = 0;
+                    for (int x = int(pad); x < pw - int(pad); ++x) {
+                        bool clear = false;
+                        for (int y = y0; y < y1 && !clear; ++y) clear = !ink(x, y);
+                        touching += !clear;
+                    }
+                    CHECK(touching == 0);
+                    ++gaps;
+                }
+            }
+    }
+    CHECK(gaps > 0);
+}
+
 TEST(photo_ui_layout_fits_every_aspect) {
     using b3replay::PhotoHud;
     using b3replay::PhotoUi;
@@ -679,8 +905,10 @@ TEST(photo_ui_layout_fits_every_aspect) {
     const int sizes[][2] = {{800, 600}, {960, 720}, {1280, 1024}, {1280, 720}, {1920, 1080}, {2560, 1080}, {3440, 1440}, {3840, 1080}, {5120, 1440}, {1024, 576}};
     const PromptDevice devs[] = {PromptDevice::kKeyboard, PromptDevice::kPlayStation, PromptDevice::kXbox, PromptDevice::kNintendo,
                                  PromptDevice::kGeneric, PromptDevice::kPlayStationModern};
-    const b3replay::PhotoKeys keys;
     int checked = 0;
+    for (const char* lang : kPhotoLanguages) {   // photolang: in every language's words
+    b3replay::PhotoKeys keys;
+    keys.language = lang;
     for (const auto& sz : sizes)
         for (int hud = 0; hud < 4; ++hud)
             for (PromptDevice d : devs) {
@@ -712,7 +940,8 @@ TEST(photo_ui_layout_fits_every_aspect) {
                 CHECK(pw == int(l.readouts.w) && ph == int(l.readouts.h));
                 ++checked;
             }
-    CHECK(checked == 10 * 4 * 6);
+    }
+    CHECK(checked == 10 * 4 * 6 * int(std::size(kPhotoLanguages)));
 }
 
 TEST(photo_ui_states) {

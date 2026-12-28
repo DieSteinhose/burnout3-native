@@ -71,12 +71,14 @@ extern "C" void func_002FB240(UnkStruct_002FB240 * self)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FB220(b3host::gp<void> self) { self.cast<CB3SoundESMGraphInputs>()->Construct(); }
+void b3direct_002FB220(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundESMGraphInputs>()->Construct(); }
 void b3gen_002FB240(b3host::gp<void> a0) { func_002FB240(a0.cast<UnkStruct_002FB240>()); }
 static const bool b3reg_0_002FB240 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002FB240 *) -> decltype(func_002FB240(std::declval<UnkStruct_002FB240 *>()))>(&func_002FB240)), 0x002FB240u);   // native2: callback address
+void b3direct_002FB240(const void* a0_d) { b3host::hp a0{a0_d}; func_002FB240(a0.cast<UnkStruct_002FB240>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundESMStruct[] = {
-    B3_NATIVE_ROW("Construct__22CB3SoundESMGraphInputsFv", 0x002FB220u, 32u, b3gen_002FB220, matched),
-    B3_NATIVE_ROW("func_002FB240", 0x002FB240u, 148u, b3gen_002FB240, matched),
+    B3_NATIVE_ROW_D("Construct__22CB3SoundESMGraphInputsFv", 0x002FB220u, 32u, b3gen_002FB220, matched, b3direct_002FB220, "P:V"),
+    B3_NATIVE_ROW_D("func_002FB240", 0x002FB240u, 148u, b3gen_002FB240, matched, b3direct_002FB240, "G:V"),
 };

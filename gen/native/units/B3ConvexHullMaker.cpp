@@ -43,9 +43,10 @@ void CB3ConvexHullMaker::MakeConvexHull(CB3ConvexHull* p0, ps2f* p1, CB3ConvexHu
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D8D60(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<CB3ConvexHullMaker>()->MakeConvexHull(a0.cast<CB3ConvexHull>(), a1.cast<ps2f>(), a2.cast<CB3ConvexHullVertex>()); }
+void b3direct_003D8D60(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<CB3ConvexHullMaker>()->MakeConvexHull(a0.cast<CB3ConvexHull>(), a1.cast<ps2f>(), a2.cast<CB3ConvexHullVertex>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ConvexHullMaker[] = {
-    B3_NATIVE_ROW("MakeConvexHull__18CB3ConvexHullMakerFP13CB3ConvexHullPfP19CB3ConvexHullVertex", 0x003D8D60u, 72u, b3gen_003D8D60, matched),
+    B3_NATIVE_ROW_D("MakeConvexHull__18CB3ConvexHullMakerFP13CB3ConvexHullPfP19CB3ConvexHullVertex", 0x003D8D60u, 72u, b3gen_003D8D60, matched, b3direct_003D8D60, "GGPG:V"),
 };

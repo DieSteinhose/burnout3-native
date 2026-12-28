@@ -328,9 +328,10 @@ using namespace b3gen_SetupTable__28CB3OnScreenKeyboardComponentFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034F860(b3host::gp<void> self) { self.cast<b3gen_SetupTable__28CB3OnScreenKeyboardComponentFv::CB3OnScreenKeyboardComponent>()->SetupTable(); }
+void b3direct_0034F860(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_SetupTable__28CB3OnScreenKeyboardComponentFv::CB3OnScreenKeyboardComponent>()->SetupTable(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetupTable__28CB3OnScreenKeyboardComponentFv[] = {
-    B3_NATIVE_ROW("SetupTable__28CB3OnScreenKeyboardComponentFv", 0x0034F860u, 4036u, b3gen_0034F860, nonmatching),
+    B3_NATIVE_ROW_D("SetupTable__28CB3OnScreenKeyboardComponentFv", 0x0034F860u, 4036u, b3gen_0034F860, nonmatching, b3direct_0034F860, "G:V"),
 };

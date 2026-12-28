@@ -55,14 +55,15 @@ using namespace b3gen_B3SoundHUDManager_00286C00;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00286C00(b3host::gp<void> self) { self.cast<b3gen_B3SoundHUDManager_00286C00::CB3HUDSoundManager>()->Release(); }
+void b3direct_00286C00(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundHUDManager_00286C00::CB3HUDSoundManager>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundHUDManager_00286C00::CGtSoundBankManager::UnloadBank(b3gen_B3SoundHUDManager_00286C00::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::call_guest<decltype(UnloadBank(p0))>(0x00383FF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
+inline auto b3gen_B3SoundHUDManager_00286C00::CGtSoundBankManager::UnloadBank(b3gen_B3SoundHUDManager_00286C00::CGtSoundBank* p0) -> decltype(UnloadBank(p0)) { return b3host::guest_fn<decltype(UnloadBank(p0))(decltype(this), decltype(p0)), 0x00383FF0u>::call(this, p0); }   // UnloadBank__19CGtSoundBankManagerFP12CGtSoundBank
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundHUDManager_00286C00[] = {
-    B3_NATIVE_ROW("Release__18CB3HUDSoundManagerFv", 0x00286C00u, 84u, b3gen_00286C00, matched),
+    B3_NATIVE_ROW_D("Release__18CB3HUDSoundManagerFv", 0x00286C00u, 84u, b3gen_00286C00, matched, b3direct_00286C00, "P:V"),
 };

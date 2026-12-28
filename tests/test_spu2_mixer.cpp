@@ -138,12 +138,17 @@ double thdn_db(int kind, double src_rate, double tone) {
     uint64_t counter = 0;
     while (true) {
         const uint64_t pos = counter >> 12;
-        if (pos + 4 >= uint64_t(n_in)) break;
+        if (pos + 10 >= uint64_t(n_in)) break;
         const uint32_t frac = uint32_t(counter & 0xFFF);
         const int32_t a = in[pos], b = in[pos + 1], c = in[pos + 2], d = in[pos + 3];
         double y;
         if (kind == 0) y = Spu2MixerImpl::gauss(frac >> 4, a, b, c, d);   // the newest at pos + 3, as the voice's window
         else if (kind == 1) y = b + (c - b) * (frac / 4096.0);            // linear between the window's middle two
+        else if (kind == 3 && pos >= 6) {   // soundc C6a: Enhanced's windowed sinc, the queue around the same point
+            int16_t q[32] = {};
+            for (int j = -6; j <= 9; ++j) q[(pos + uint64_t(j)) & 31] = static_cast<int16_t>(in[pos + uint64_t(j)]);
+            y = Spu2MixerImpl::sinc_interp(q, uint32_t(pos), frac, pitch);
+        } else if (kind == 3) { counter += pitch; continue; }
         else y = frac < 2048 ? b : c;                                     // nearest
         out.push_back(y);
         counter += pitch;
@@ -172,9 +177,12 @@ TEST(voice_resampling_quality) {
     const Case cases[] = {{22050, 1000}, {22050, 5000}, {32000, 1000}, {32000, 8000}, {44100, 1000}, {44100, 12000}};
     for (const Case& c : cases) {
         const double g = thdn_db(0, c.rate, c.tone), l = thdn_db(1, c.rate, c.tone), nn = thdn_db(2, c.rate, c.tone);
-        std::printf("  %5.0f Hz source, %5.0f Hz tone: THD+N Gaussian %6.1f dB, linear %6.1f dB, nearest %6.1f dB\n", c.rate, c.tone, g, l, nn);
+        const double sn = thdn_db(3, c.rate, c.tone);   // soundc C6a: Enhanced
+        std::printf("  %5.0f Hz source, %5.0f Hz tone: THD+N Gaussian %6.1f dB, linear %6.1f dB, nearest %6.1f dB, Enhanced sinc %6.1f dB\n",
+                    c.rate, c.tone, g, l, nn, sn);
         CHECK(g < nn);              // better than nearest everywhere
         if (c.tone <= 1000) CHECK(g < -60.0);   // a low tone: clean
+        CHECK(sn < g - 6.0);        // Enhanced: cleaner than the Gaussian everywhere
     }
 }
 
@@ -282,6 +290,65 @@ TEST(voice_render_dc_block) {
     // (gauss of four 1792s) * 0x7FFF >> 15: the table rows sum to 0x7F7F..0x7F81
     CHECK(out >= (1792 * 0x7F7F >> 15) - 5 && out <= (1792 * 0x7F81 >> 15));
     CHECK(ram16(m, 0x600 + 39) == 0);   // voice 3 silent
+}
+
+// oldbugs (MIRROR MODE): the host output's left and right swapped, the change made only once the output has been silent
+// for kMirrorQuiet frames (never under a playing sound: no click). Two DC voices on core 0: voice 1 left only, voice 3
+// right only and half as loud
+TEST(mirror_swaps_at_silence) {
+    // sound from `key` on; mirror asked for at `ask`; the frame at `at` read
+    const auto run = [](uint64_t key, uint64_t ask, bool mirror, uint64_t at) {
+        Spu2MixerImpl m;
+        m.set_hard_clip(true);   // (the hardware's sums, sample for sample)
+        graph(m);
+        std::vector<uint8_t> b = block(0x04, 2, 0x77);
+        for (uint32_t a = 0x6000; a < 0x6400; a += 16) put(m, a, b);
+        std::vector<int16_t> o;
+        const auto go = [&](uint64_t t) { run_to(m, t); const std::vector<int16_t> d = drain(m); o.insert(o.end(), d.begin(), d.end()); };
+        for (const uint64_t t : {std::min(key, ask), std::max(key, ask)}) {
+            go(t);
+            if (t == ask) m.set_mirror(mirror);
+            if (t == key) {
+                key_on(m, 1, 0x6000, 0x1000);
+                key_on(m, 3, 0x6000, 0x1000, 0x00FF, 0x0000, 0x1FFF);
+                m.set_param(m.time(), entry(sd::VP_VOLR, 1), 0);
+                m.set_param(m.time(), entry(sd::VP_VOLL, 3), 0);
+            }
+        }
+        go(at + 1);
+        return std::pair<int, int>(o[2 * at], o[2 * at + 1]);
+    };
+    const auto plain = run(600, 0, false, 700);
+    const auto quiet = run(600, 0, true, 700);      // asked in silence: swapped once the sound starts
+    const auto loud = run(0, 100, true, 700);       // asked while it plays: not swapped (no silence came)
+    std::printf("  mirror: plain L %d R %d; asked in silence L %d R %d; asked under sound L %d R %d\n", plain.first, plain.second,
+                quiet.first, quiet.second, loud.first, loud.second);
+    CHECK(plain.first > 100 && plain.second > 100 && plain.first != plain.second);   // (both voices sound, unequal)
+    CHECK(quiet.first == plain.second && quiet.second == plain.first);   // swapped
+    CHECK(loud == run(0, 100, false, 700));                               // under sound: as without it
+}
+
+// mirrorfix: MIRROR MODE asked for before the mixer exists (the platform's MirrorRequest), then the mixer made: the swap is
+// still made (at the output's first silence); and a mixer made again later gets it again
+TEST(mirror_asked_before_the_mixer) {
+    b3audio::MirrorRequest req;
+    req.set(true, nullptr);   // (no mixer yet: kept)
+    for (int round = 0; round < 2; ++round) {
+        Spu2MixerImpl m;
+        m.set_hard_clip(true);
+        graph(m);
+        req.attach(&m);
+        CHECK(req.told);
+        run_to(m, 600);   // (silence: the swap made)
+        CHECK(m.mirror());
+        std::vector<uint8_t> b = block(0x04, 2, 0x77);
+        for (uint32_t a = 0x6000; a < 0x6400; a += 16) put(m, a, b);
+        key_on(m, 1, 0x6000, 0x1000);
+        m.set_param(m.time(), entry(sd::VP_VOLR, 1), 0);   // (left only: heard on the right)
+        run_to(m, 700);
+        const std::vector<int16_t> o = drain(m);
+        CHECK(o.size() >= 2 * 650 && o[2 * 650] == 0 && o[2 * 650 + 1] > 100);
+    }
 }
 
 TEST(voice_end_without_loop) {
@@ -668,7 +735,7 @@ std::uint64_t mixer_fingerprint() {
     return h;
 }
 
-// spu2opt (Fable): the FIRs sum only kFirTap's taps; every other index of the table is 0 (half-band), and the
+// spu2opt (review): the FIRs sum only kFirTap's taps; every other index of the table is 0 (half-band), and the
 // up-sampler's odd-sample path takes the centre (19) alone: the tap list tied to the table
 TEST(reverb_fir_tap_list) {
     const int16_t* fir = Spu2MixerImpl::reverb_fir();

@@ -246,15 +246,15 @@ static inline CGtMatrix3x4 CreateRotationMatrixOnPrincipleAxisWithoutSinCos(CGtV
     func_0021E6F0_inl1(lTemp, lSinCosOneMinusCosOne.W());
     lTemp *= lSinCosOneMinusCosOne.Z();
     CGtV3d lAxisSin = axis * lSinCosOneMinusCosOne.X();
-    func_0021E6F0_inl5(lRotateMatrix.mRight, func_0021E6F0_inl2(lSinCosOneMinusCosOne.W(), lTemp.X()));
+    func_0021E6F0_inl5(lRotateMatrix.mRight, b3host::Seq{lTemp.X(), lSinCosOneMinusCosOne.W()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0021E6F0_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }));
     lRotateMatrix.mRight.SetY(lAxisSin.Z());
     lRotateMatrix.mRight.SetZ(-lAxisSin.Y());
     lRotateMatrix.mUp.SetX(func_0021E6F0_inl8(lAxisSin.Z()));
-    func_0021E6F0_inl6(lRotateMatrix.mUp, func_0021E6F0_inl3(lSinCosOneMinusCosOne.W(), lTemp.Y()));
+    func_0021E6F0_inl6(lRotateMatrix.mUp, b3host::Seq{lTemp.Y(), lSinCosOneMinusCosOne.W()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0021E6F0_inl3(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }));
     lRotateMatrix.mUp.SetZ(lAxisSin.X());
     lRotateMatrix.mAt.SetX(lAxisSin.Y());
     lRotateMatrix.mAt.SetY(-lAxisSin.X());
-    func_0021E6F0_inl7(lRotateMatrix.mAt, func_0021E6F0_inl4(lSinCosOneMinusCosOne.W(), lTemp.Z()));
+    func_0021E6F0_inl7(lRotateMatrix.mAt, b3host::Seq{lTemp.Z(), lSinCosOneMinusCosOne.W()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_0021E6F0_inl4(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }));
     lRotateMatrix.mPos.Zero();
     return lRotateMatrix;
 }
@@ -432,14 +432,15 @@ using namespace b3gen_RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentia
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021E6F0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, int a2) { self.cast<b3gen_RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16C_b1cce06b::CB3VehicleRenderer>()->RenderVehicle(a0.cast<const CB3VehicleEssentialParams>(), a1.cast<const CB3VehicleParams>(), static_cast<EVehicleLOD>(a2)); }
+void b3direct_0021E6F0(const void* self_d, const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<b3gen_RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16C_b1cce06b::CB3VehicleRenderer>()->RenderVehicle(a0.cast<const CB3VehicleEssentialParams>(), a1.cast<const CB3VehicleParams>(), static_cast<EVehicleLOD>(a2)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16C_b1cce06b::CB3VehicleRenderer::SetTexture(b3gen_RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16C_b1cce06b::CGtTexture* p0, int p1) -> decltype(SetTexture(p0, p1)) { return b3host::call_guest<decltype(SetTexture(p0, p1))>(0x0021FF60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // SetTexture__18CB3VehicleRendererFP10CGtTexturei
+inline auto b3gen_RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16C_b1cce06b::CB3VehicleRenderer::SetTexture(b3gen_RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16C_b1cce06b::CGtTexture* p0, int p1) -> decltype(SetTexture(p0, p1)) { return b3host::guest_fn<decltype(SetTexture(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0021FF60u>::call(this, p0, p1); }   // SetTexture__18CB3VehicleRendererFP10CGtTexturei
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16C_b1cce06b[] = {
-    B3_NATIVE_ROW("RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16CB3VehicleParams11EVehicleLOD", 0x0021E6F0u, 4244u, b3gen_0021E6F0, nonmatching),
+    B3_NATIVE_ROW_D("RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16CB3VehicleParams11EVehicleLOD", 0x0021E6F0u, 4244u, b3gen_0021E6F0, nonmatching, b3direct_0021E6F0, "PPPI:V"),
 };

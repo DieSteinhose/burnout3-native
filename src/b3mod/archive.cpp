@@ -522,6 +522,7 @@ InstallResult install_items(std::vector<Item>& items, const std::string& source,
         if (n.size() < prefix.size() || lower_ascii(n.substr(0, prefix.size())) != prefix_ci) continue;
         n = n.substr(prefix.size());
         if (n.empty()) continue;
+        if (e == ini) n = kManifestName;   // R42: "Mod.ini", "MOD.INI" taken in any case, written as mod.ini (discover's exact name)
         // a files pack: its game folders under data/ (the mod's files root), a loose file beside it
         if (files_pack && (e->dir || n.find('/') != std::string::npos)) n = "data/" + n;
         const fs::path dst = tmp / path_from_utf8(n);

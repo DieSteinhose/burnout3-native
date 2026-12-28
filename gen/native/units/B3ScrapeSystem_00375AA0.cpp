@@ -124,19 +124,20 @@ using namespace b3gen_B3ScrapeSystem_00375AA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00375AA0(b3host::gp<void> self) { self.cast<b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeSystem>()->Render(); }
+void b3direct_00375AA0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeSystem>()->Render(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::BeginRender() -> decltype(BeginRender()) { return b3host::call_guest<decltype(BeginRender())>(0x00376260u); }   // BeginRender__17CB3ScrapeRendererFv
+inline auto b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::BeginRender() -> decltype(BeginRender()) { return b3host::guest_fn<decltype(BeginRender())(), 0x00376260u>::call(); }   // BeginRender__17CB3ScrapeRendererFv
 static const bool b3reg_1_00376260 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::BeginRender())>(&b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::BeginRender)), 0x00376260u);   // native2: callback address
-inline auto b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::Render(b3host::gp<b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeEmitter>* p0, int p1, b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeParams* p2, b3gen_B3ScrapeSystem_00375AA0::EB3ScrapeType p3) -> decltype(Render(p0, p1, p2, p3)) { return b3host::call_guest<decltype(Render(p0, p1, p2, p3))>(0x00375F90u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // Render__17CB3ScrapeRendererFPP16CB3ScrapeEmitteriP15CB3ScrapeParams13EB3ScrapeType
+inline auto b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::Render(b3host::gp<b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeEmitter>* p0, int p1, b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeParams* p2, b3gen_B3ScrapeSystem_00375AA0::EB3ScrapeType p3) -> decltype(Render(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(Render(p0, p1, p2, p3))(decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00375F90u>::call(p0, p1, p2, p3); }   // Render__17CB3ScrapeRendererFPP16CB3ScrapeEmitteriP15CB3ScrapeParams13EB3ScrapeType
 static const bool b3reg_3_00375F90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::gp<b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeEmitter>*, int, b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeParams*, b3gen_B3ScrapeSystem_00375AA0::EB3ScrapeType) -> decltype(b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::Render(std::declval<b3host::gp<b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeEmitter>*>(), std::declval<int>(), std::declval<b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeParams*>(), std::declval<b3gen_B3ScrapeSystem_00375AA0::EB3ScrapeType>()))>(&b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::Render)), 0x00375F90u);   // native2: callback address
-inline auto b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::EndRender() -> decltype(EndRender()) { return b3host::call_guest<decltype(EndRender())>(0x00376230u); }   // EndRender__17CB3ScrapeRendererFv
+inline auto b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::EndRender() -> decltype(EndRender()) { return b3host::guest_fn<decltype(EndRender())(), 0x00376230u>::call(); }   // EndRender__17CB3ScrapeRendererFv
 static const bool b3reg_5_00376230 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::EndRender())>(&b3gen_B3ScrapeSystem_00375AA0::CB3ScrapeRenderer::EndRender)), 0x00376230u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ScrapeSystem_00375AA0[] = {
-    B3_NATIVE_ROW("Render__15CB3ScrapeSystemFv", 0x00375AA0u, 328u, b3gen_00375AA0, matched),
+    B3_NATIVE_ROW_D("Render__15CB3ScrapeSystemFv", 0x00375AA0u, 328u, b3gen_00375AA0, matched, b3direct_00375AA0, "G:V"),
 };

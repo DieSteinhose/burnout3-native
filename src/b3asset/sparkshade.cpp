@@ -1,3 +1,6 @@
+#include "b3host/ps2float_hw.h"
+#include "b3host/fenv.h"
+#include <optional>
 #include "b3asset/sparkshade.h"
 
 #include <cstring>
@@ -8,6 +11,29 @@ namespace b3asset {
 
 namespace {
 namespace fr = b3fp::ref;
+// perffx (audit §2.4, 2026-12-17): the per-vertex functions' VU operations in hardware -- b3fp::vufast (each value
+// b3fp::ref's bit for bit under Ps2FloatEnv: test_vufloat), inside a PsEnv scope; the per-frame set-up (the EE FPU's
+// divides round to nearest: fpu_div) stays on ref in the host's own environment
+namespace fv {
+using b3fp::vufast::add;
+using b3fp::vufast::sub;
+using b3fp::vufast::mul;
+using b3fp::vufast::madd;
+using b3fp::vufast::msub;
+using b3fp::vufast::vu_div;
+using b3fp::vufast::vu_sqrt;
+using b3fp::vufast::vu_rsqrt;
+using b3fp::ref::clamp;
+using b3fp::ref::chop;
+using b3fp::ref::max;
+using b3fp::ref::min;
+}  // namespace fv
+struct PsEnv {   // the PS2 float environment while vufast's hardware forms run (none with B3_VU0_FLOAT=ref)
+#if defined(B3HOST_HAVE_PS2_FLOAT_ENV)
+    std::optional<b3host::Ps2FloatEnv> env;
+    PsEnv() { if (b3fp::vufast::kHw) env.emplace(); }
+#endif
+};
 using u32 = std::uint32_t;
 using u64 = std::uint64_t;
 constexpr u32 kZero = 0, kOne = 0x3F800000u, kHalf = 0x3F000000u;
@@ -224,67 +250,70 @@ bool spark_array_renderable(const SparkParams& p, u32 now, u32 last_normal, u32 
 }
 
 void spark_segments(const SparkVuStatic& st, int k, u32 itop, const u32* blocks, int nblocks, std::vector<SparkSegment>& out) {
+    const PsEnv ps_env_;
     out.clear();
     const u32 tk = st.frame_row(k, 5)[0], tk1 = st.frame_row(k + 1, 5)[0];
     const u32 a0u = st.q[1][1], g = st.q[1][3];
-    const u32 t29 = fr::add(kZero, tk);                       // 0x0011 addx vf29, vf01(0), vf15x
-    const u32 dt = fr::sub(tk, tk1);                          // 0x0012 subx.x vf26, vf15, vf16x
-    const u32 life = fr::mul(fr::chop(double(std::int32_t(std::int16_t(itop)))), a0u);   // 0x000C mfir, 0x0010 itof0, 0x0014
-    const u32 t27 = fr::add(kZero, tk1);                      // 0x0015
-    const u32 t30 = fr::sub(t29, dt);                         // 0x0016
-    const u32 t31 = fr::sub(t29, life);                       // 0x0018
-    const u32 half[4] = {kZero, fr::mul(fr::add(kZero, g), kHalf), kZero, fr::mul(g, kHalf)};   // 0x0013/0x0014/0x0017/0x0019
+    const u32 t29 = fv::add(kZero, tk);                       // 0x0011 addx vf29, vf01(0), vf15x
+    const u32 dt = fv::sub(tk, tk1);                          // 0x0012 subx.x vf26, vf15, vf16x
+    const u32 life = fv::mul(fv::chop(double(std::int32_t(std::int16_t(itop)))), a0u);   // 0x000C mfir, 0x0010 itof0, 0x0014
+    const u32 t27 = fv::add(kZero, tk1);                      // 0x0015
+    const u32 t30 = fv::sub(t29, dt);                         // 0x0016
+    const u32 t31 = fv::sub(t29, life);                       // 0x0018
+    const u32 half[4] = {kZero, fv::mul(fv::add(kZero, g), kHalf), kZero, fv::mul(g, kHalf)};   // 0x0013/0x0014/0x0017/0x0019
     for (int b = 0; b < nblocks; ++b) {
         const u32* B = blocks + 36 * b;
         for (int j = 0; j < 4; ++j) {
             const u32 ts = B[j];
             // 0x001C: ts - (t_k - L) (dead at t_k unless > 0); 0x001D: t_k+1 - ts (born after t_k+1 unless > 0)
-            if (!positive(fr::sub(ts, t31)) || !positive(fr::sub(t27, ts))) continue;
-            const u32 a0 = fr::sub(t29, ts), a1 = fr::sub(t30, ts);
-            const u32 sq0 = fr::mul(a0, a0), sq1 = fr::mul(a1, a1);
+            if (!positive(fv::sub(ts, t31)) || !positive(fv::sub(t27, ts))) continue;
+            const u32 a0 = fv::sub(t29, ts), a1 = fv::sub(t30, ts);
+            const u32 sq0 = fv::mul(a0, a0), sq1 = fv::mul(a1, a1);
             const u32* P = B + 4 + 8 * j;
             const u32* V = P + 4;
             SparkSegment s;
             s.spark = 4 * b + j;
             for (int l = 0; l < 4; ++l) {
-                u32 acc = fr::add(P[l], kZero);       // addax ACC, p, vf00x
-                acc = fr::madd(acc, V[l], a0);        // maddax ACC, v, a0
-                s.head[l] = fr::madd(acc, half[l], sq0);
-                acc = fr::msub(acc, V[l], dt);        // msubax ACC, v, dt
-                s.tail[l] = fr::madd(acc, half[l], sq1);
+                u32 acc = fv::add(P[l], kZero);       // addax ACC, p, vf00x
+                acc = fv::madd(acc, V[l], a0);        // maddax ACC, v, a0
+                s.head[l] = fv::madd(acc, half[l], sq0);
+                acc = fv::msub(acc, V[l], dt);        // msubax ACC, v, dt
+                s.tail[l] = fv::madd(acc, half[l], sq1);
             }
-            s.head[1] = fr::max(s.head[1], s.head[3]);   // 0x0026 maxw.y (head, before the store)
-            s.tail[1] = fr::max(s.tail[1], s.tail[3]);   // 0x004F maxw.y (tail, after the reload)
+            s.head[1] = fv::max(s.head[1], s.head[3]);   // 0x0026 maxw.y (head, before the store)
+            s.tail[1] = fv::max(s.tail[1], s.tail[3]);   // 0x004F maxw.y (tail, after the reload)
             out.push_back(s);
         }
     }
 }
 
 void spark_st(const SparkVuStatic& st, int k, u32 s[2], u32 t[2]) {
+    const PsEnv ps_env_;
     const u32 t0 = st.frame_row(0, 5)[0];
-    const u32 acc = fr::add(kZero, st.q[0][0]);                            // 0x008F addax.x ACC, vf00, vf24x
-    s[0] = fr::madd(acc, fr::sub(t0, st.frame_row(k, 5)[0]), st.q[0][3]);       // 0x0088, 0x0090
-    s[1] = fr::madd(acc, fr::sub(t0, st.frame_row(k + 1, 5)[0]), st.q[0][3]);   // 0x0089, 0x0093
+    const u32 acc = fv::add(kZero, st.q[0][0]);                            // 0x008F addax.x ACC, vf00, vf24x
+    s[0] = fv::madd(acc, fv::sub(t0, st.frame_row(k, 5)[0]), st.q[0][3]);       // 0x0088, 0x0090
+    s[1] = fv::madd(acc, fv::sub(t0, st.frame_row(k + 1, 5)[0]), st.q[0][3]);   // 0x0089, 0x0093
     t[0] = st.q[0][1];
     t[1] = st.q[0][2];
 }
 
 void spark_project(const SparkVuStatic& st, int k, const std::vector<SparkSegment>& segs, std::vector<SparkQuad>& out,
                    std::vector<int>* culled, bool screen) {
+    const PsEnv ps_env_;
     out.clear();
     if (culled) culled->clear();
     const u32 *R = st.frame_row(k, 0), *R1 = st.frame_row(k + 1, 0);   // rows: R + 4 r
     auto xf = [](const u32* M, const u32 p[4], u32 c[4]) {
         for (int l = 0; l < 4; ++l) {
-            u32 acc = fr::add(M[12 + l], kZero);   // addax ACC, row3, vf00x
-            acc = fr::madd(acc, M[l], p[0]);
-            acc = fr::madd(acc, M[4 + l], p[1]);
-            c[l] = fr::madd(acc, M[8 + l], p[2]);
+            u32 acc = fv::add(M[12 + l], kZero);   // addax ACC, row3, vf00x
+            acc = fv::madd(acc, M[l], p[0]);
+            acc = fv::madd(acc, M[4 + l], p[1]);
+            c[l] = fv::madd(acc, M[8 + l], p[2]);
         }
     };
     const u32 *f4 = st.frame_row(k, 4), *g4 = st.frame_row(k + 1, 4);
-    const u32 sk[2] = {fr::add(kZero, f4[2]), fr::add(kZero, f4[3])};   // 0x0077/0x0078 vf30.xy
-    const u32 sk1[2] = {fr::add(kZero, g4[2]), fr::add(kZero, g4[3])};  // 0x007B/0x007C vf31.xy
+    const u32 sk[2] = {fv::add(kZero, f4[2]), fv::add(kZero, f4[3])};   // 0x0077/0x0078 vf30.xy
+    const u32 sk1[2] = {fv::add(kZero, g4[2]), fv::add(kZero, g4[3])};  // 0x007B/0x007C vf31.xy
     const u32 width = st.q[1][2];                                        // 0x007C vf30.z = 913.z
     const u32* cam = st.q[2];                                            // 0x007D vf23 = 914
     u32 s[2], t[2];
@@ -298,29 +327,29 @@ void spark_project(const SparkVuStatic& st, int k, const std::vector<SparkSegmen
             if (culled) culled->push_back(g.spark);
             continue;
         }
-        const u32 A[3] = {fr::mul(q.clip_head[0], f4[0]), fr::mul(q.clip_head[1], f4[1]), q.clip_head[3]};   // 0x0079/0x007A
-        const u32 B[3] = {fr::mul(q.clip_tail[0], g4[0]), fr::mul(q.clip_tail[1], g4[1]), q.clip_tail[3]};
-        const u32 d[3] = {fr::sub(B[0], A[0]), fr::sub(B[1], A[1]), fr::sub(B[2], A[2])};               // 0x007E
-        const u32 c[3] = {fr::msub(fr::mul(d[1], B[2]), B[1], d[2]),                                     // 0x0082/0x0083
-                          fr::msub(fr::mul(d[2], B[0]), B[2], d[0]),
-                          fr::msub(fr::mul(d[0], B[1]), B[0], d[1])};
-        const u32 sq[3] = {fr::mul(c[0], c[0]), fr::mul(c[1], c[1]), fr::mul(c[2], c[2])};               // 0x0087
-        const u32 n2 = fr::madd(fr::add(sq[2], sq[0]), kOne, sq[1]);                                     // 0x008B/0x008C
-        const u32 Q = fr::vu_rsqrt(width, n2);                                                           // 0x0090 rsqrt
+        const u32 A[3] = {fv::mul(q.clip_head[0], f4[0]), fv::mul(q.clip_head[1], f4[1]), q.clip_head[3]};   // 0x0079/0x007A
+        const u32 B[3] = {fv::mul(q.clip_tail[0], g4[0]), fv::mul(q.clip_tail[1], g4[1]), q.clip_tail[3]};
+        const u32 d[3] = {fv::sub(B[0], A[0]), fv::sub(B[1], A[1]), fv::sub(B[2], A[2])};               // 0x007E
+        const u32 c[3] = {fv::msub(fv::mul(d[1], B[2]), B[1], d[2]),                                     // 0x0082/0x0083
+                          fv::msub(fv::mul(d[2], B[0]), B[2], d[0]),
+                          fv::msub(fv::mul(d[0], B[1]), B[0], d[1])};
+        const u32 sq[3] = {fv::mul(c[0], c[0]), fv::mul(c[1], c[1]), fv::mul(c[2], c[2])};               // 0x0087
+        const u32 n2 = fv::madd(fv::add(sq[2], sq[0]), kOne, sq[1]);                                     // 0x008B/0x008C
+        const u32 Q = fv::vu_rsqrt(width, n2);                                                           // 0x0090 rsqrt
         u32 n[3];
-        for (int l = 0; l < 3; ++l) n[l] = fr::mul(fr::add(c[l], kZero), Q);                            // 0x008A, 0x009D
+        for (int l = 0; l < 3; ++l) n[l] = fv::mul(fv::add(c[l], kZero), Q);                            // 0x008A, 0x009D
         for (int l = 0; l < 3; ++l) {
-            q.corner[0][l] = fr::add(A[l], n[l]);
-            q.corner[1][l] = fr::sub(A[l], n[l]);
-            q.corner[2][l] = fr::add(B[l], n[l]);
-            q.corner[3][l] = fr::sub(B[l], n[l]);
+            q.corner[0][l] = fv::add(A[l], n[l]);
+            q.corner[1][l] = fv::sub(A[l], n[l]);
+            q.corner[2][l] = fv::add(B[l], n[l]);
+            q.corner[3][l] = fv::sub(B[l], n[l]);
         }
         for (int v = 0; v < 4; ++v) {
             if (screen) {
                 const u32* sc = v < 2 ? sk : sk1;
-                const u32 r = fr::vu_div(kOne, q.corner[v][2]);   // ERCPR (corners 0, 3) / DIV 1.0 (1, 2): the same quotient
-                const u32 scr[3] = {fr::mul(q.corner[v][0], sc[0]), fr::mul(q.corner[v][1], sc[1]), cam[3]};   // vf19..22
-                for (int l = 0; l < 3; ++l) q.v[v].xyz[l] = ftoi4(fr::madd(fr::add(cam[l], kZero), scr[l], r));
+                const u32 r = fv::vu_div(kOne, q.corner[v][2]);   // ERCPR (corners 0, 3) / DIV 1.0 (1, 2): the same quotient
+                const u32 scr[3] = {fv::mul(q.corner[v][0], sc[0]), fv::mul(q.corner[v][1], sc[1]), cam[3]};   // vf19..22
+                for (int l = 0; l < 3; ++l) q.v[v].xyz[l] = ftoi4(fv::madd(fv::add(cam[l], kZero), scr[l], r));
             }
             q.v[v].s = s[v >> 1];
             q.v[v].t = t[v & 1];

@@ -169,9 +169,10 @@ using namespace b3gen_UpdateWheelStates__17CB3RaceCarPhysicsFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BF170(b3host::gp<void> a0) { UpdateWheelStates__17CB3RaceCarPhysicsFv(a0.cast<UnkStruct_001BF170_self>()); }
 static const bool b3reg_0_001BF170 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001BF170_self *) -> decltype(UpdateWheelStates__17CB3RaceCarPhysicsFv(std::declval<UnkStruct_001BF170_self *>()))>(&UpdateWheelStates__17CB3RaceCarPhysicsFv)), 0x001BF170u);   // native2: callback address
+void b3direct_001BF170(const void* a0_d) { b3host::hp a0{a0_d}; UpdateWheelStates__17CB3RaceCarPhysicsFv(a0.cast<UnkStruct_001BF170_self>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateWheelStates__17CB3RaceCarPhysicsFv[] = {
-    B3_NATIVE_ROW("UpdateWheelStates__17CB3RaceCarPhysicsFv", 0x001BF170u, 1040u, b3gen_001BF170, nonmatching),
+    B3_NATIVE_ROW_D("UpdateWheelStates__17CB3RaceCarPhysicsFv", 0x001BF170u, 1040u, b3gen_001BF170, nonmatching, b3direct_001BF170, "G:V"),
 };

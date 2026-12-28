@@ -91,7 +91,7 @@ static inline void func_002EC8F0_inl2(CB3BehaviourFlyAround * self, UnkStruct_00
         CGtMatrix3x4 r = l * ti;
         self->field_50 = r.mPos.GetLength();
         self->field_5C = GtMath::ASinDeg(b3host::ee_div((ps2f)r.mPos.Y(), self->field_50));
-        self->field_54 = 57.29578f * func_0011E358(-r.mPos.X(), -r.mPos.Z());
+        self->field_54 = 57.29578f * b3host::Seq{-r.mPos.Z(), -r.mPos.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0011E358(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     }
 }
 
@@ -119,9 +119,10 @@ using namespace b3gen_Prepare__21CB3BehaviourFlyAroundFPv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002EC8F0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_Prepare__21CB3BehaviourFlyAroundFPv::CB3BehaviourFlyAround>()->Prepare(a0.cast<void>()); }
+std::uint64_t b3direct_002EC8F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__21CB3BehaviourFlyAroundFPv::CB3BehaviourFlyAround>()->Prepare(a0.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__21CB3BehaviourFlyAroundFPv[] = {
-    B3_NATIVE_ROW("Prepare__21CB3BehaviourFlyAroundFPv", 0x002EC8F0u, 2504u, b3gen_002EC8F0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__21CB3BehaviourFlyAroundFPv", 0x002EC8F0u, 2504u, b3gen_002EC8F0, nonmatching, b3direct_002EC8F0, "GG:I"),
 };

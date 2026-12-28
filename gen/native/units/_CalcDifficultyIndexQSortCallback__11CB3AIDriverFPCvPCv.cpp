@@ -18,9 +18,10 @@ using namespace b3gen__CalcDifficultyIndexQSortCallback__11CB3AIDriverFPCvPCv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00144E20(b3host::gp<void> a0, b3host::gp<void> a1) { return CB3AIDriver::_CalcDifficultyIndexQSortCallback(a0.cast<const void>(), a1.cast<const void>()); }
 static const bool b3reg_0_00144E20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const void *, const void *) -> decltype(CB3AIDriver::_CalcDifficultyIndexQSortCallback(std::declval<const void *>(), std::declval<const void *>()))>(&CB3AIDriver::_CalcDifficultyIndexQSortCallback)), 0x00144E20u);   // native2: callback address
+std::uint64_t b3direct_00144E20(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(CB3AIDriver::_CalcDifficultyIndexQSortCallback(a0.cast<const void>(), a1.cast<const void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows__CalcDifficultyIndexQSortCallback__11CB3AIDriverFPCvPCv[] = {
-    B3_NATIVE_ROW("_CalcDifficultyIndexQSortCallback__11CB3AIDriverFPCvPCv", 0x00144E20u, 80u, b3gen_00144E20, matched),
+    B3_NATIVE_ROW_D("_CalcDifficultyIndexQSortCallback__11CB3AIDriverFPCvPCv", 0x00144E20u, 80u, b3gen_00144E20, matched, b3direct_00144E20, "GG:I"),
 };

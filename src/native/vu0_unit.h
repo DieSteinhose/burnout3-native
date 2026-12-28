@@ -41,6 +41,8 @@ public:
     std::uint8_t* data_bytes() { return reinterpret_cast<std::uint8_t*>(data_); }   // 256 qwords
     void micro_changed() { ++micro_gen_; }
     void call(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc = 0);
+    void call_plain(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc = 0);   // perf37: call() without B3_VU0_POISON
+    void time_report(std::FILE* out, const char* prefix) const;   // perf 3.7 (dev): B3_VU0_TIME=1's table (vu0_unit.cpp)
     void vif0_word(std::uint32_t addr, std::uint32_t w);   // dev builds (B3_VU0_INTERP): one VIF0 word, MPG to micro memory
     // H4 (the device-state work): a VIF0 transfer (CHCR, TADR; CGtVu0CodeManager's chain, CHCR 0x145) loads the
     // retail VU0 image whose DMA chain is at TADR -- one of the four the generated programs cover (0x4787D0,
@@ -75,6 +77,7 @@ private:
     Timing timing_;
     Aot aot_;
     bool strict_ = false;
+    bool stats_ = false;                  // B3_VU0_STATS=1: the per-entry rows (report); perfvu0: not kept otherwise
     std::uint64_t calls_ = 0, timing_diffs_ = 0;
     std::uint64_t generated_ = 0, interpreted_ = 0, uncovered_ = 0, aot_checked_ = 0, aot_diffs_ = 0;
     std::map<std::uint64_t, EntryStats> by_entry_;   // (caller pc << 16) | entry
@@ -84,8 +87,9 @@ private:
     std::uint64_t last_key_ = 0;
     const vu0aot::Image* who_img_ = nullptr;
     std::uint32_t who_img_pc_ = 0;
-    std::uint32_t vif_mpg_left_ = 0, vif_mpg_addr_ = 0, vif_mpg_lower_ = 0;
-    bool vif_mpg_have_lower_ = false;
+    // (used by the interpreter builds only: B3_VU0_INTERP)
+    [[maybe_unused]] std::uint32_t vif_mpg_left_ = 0, vif_mpg_addr_ = 0, vif_mpg_lower_ = 0;
+    [[maybe_unused]] bool vif_mpg_have_lower_ = false;
     std::uint64_t vif_mpg_pairs_ = 0, vif_words_ = 0;
     std::uint32_t upload_pairs_ = 0;      // pairs 0 .. upload_pairs_-1 written since the last MPG to pair 0
     std::uint64_t micro_gen_ = 1, aot_gen_ = 0;   // aot_image_ is valid for micro generation aot_gen_
@@ -94,6 +98,8 @@ private:
     std::uint64_t sha_lookups_ = 0;
     std::uint64_t vif0_uploads_ = 0, vif0_checked_ = 0;
     const vu0aot::Image* aot_lookup();
+    void call_untimed(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc);
+    EntryStats& entry_stats(const vu0aot::Image* found, std::uint32_t caller_pc, std::uint32_t entry);
     [[noreturn]] void no_program(std::uint32_t entry, std::uint32_t caller_pc, const vu0aot::Image* img) const;
     struct Interp;                        // the interpreter cores (B3_VU0_INTERP=1 only; null otherwise)
     std::unique_ptr<Interp> interp_;

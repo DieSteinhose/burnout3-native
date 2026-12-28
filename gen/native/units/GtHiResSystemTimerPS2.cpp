@@ -75,21 +75,26 @@ using namespace b3gen_GtHiResSystemTimerPS2;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003753B0(int a0, int a1) { return Prepare__19CGtHiResSystemTimerFbi(a0, a1); }
 static const bool b3reg_0_003753B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(Prepare__19CGtHiResSystemTimerFbi(std::declval<int>(), std::declval<int>()))>(&Prepare__19CGtHiResSystemTimerFbi)), 0x003753B0u);   // native2: callback address
+std::uint64_t b3direct_003753B0(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(Prepare__19CGtHiResSystemTimerFbi(a0, a1))); }
 void b3gen_003753D0() { Construct__19CGtHiResSystemTimerFv(); }
 static const bool b3reg_0_003753D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(Construct__19CGtHiResSystemTimerFv())>(&Construct__19CGtHiResSystemTimerFv)), 0x003753D0u);   // native2: callback address
+void b3direct_003753D0() { Construct__19CGtHiResSystemTimerFv(); }
 void b3gen_003752E0() { func_003752E0(); }
 static const bool b3reg_0_003752E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003752E0())>(&func_003752E0)), 0x003752E0u);   // native2: callback address
+void b3direct_003752E0() { func_003752E0(); }
 void b3gen_003752F0() { func_003752F0(); }
 static const bool b3reg_0_003752F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003752F0())>(&func_003752F0)), 0x003752F0u);   // native2: callback address
+void b3direct_003752F0() { func_003752F0(); }
 void b3gen_00375300(int a0) { Update__19CGtHiResSystemTimerFi(a0); }
 static const bool b3reg_0_00375300 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(Update__19CGtHiResSystemTimerFi(std::declval<int>()))>(&Update__19CGtHiResSystemTimerFi)), 0x00375300u);   // native2: callback address
+void b3direct_00375300(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); Update__19CGtHiResSystemTimerFi(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtHiResSystemTimerPS2[] = {
-    B3_NATIVE_ROW("Prepare__19CGtHiResSystemTimerFbi", 0x003753B0u, 24u, b3gen_003753B0, matched),
-    B3_NATIVE_ROW("Construct__19CGtHiResSystemTimerFv", 0x003753D0u, 24u, b3gen_003753D0, matched),
-    B3_NATIVE_ROW("func_003752E0", 0x003752E0u, 8u, b3gen_003752E0, matched),
-    B3_NATIVE_ROW("func_003752F0", 0x003752F0u, 8u, b3gen_003752F0, matched),
-    B3_NATIVE_ROW("Update__19CGtHiResSystemTimerFi", 0x00375300u, 176u, b3gen_00375300, matched),
+    B3_NATIVE_ROW_D("Prepare__19CGtHiResSystemTimerFbi", 0x003753B0u, 24u, b3gen_003753B0, matched, b3direct_003753B0, "II:I"),
+    B3_NATIVE_ROW_D("Construct__19CGtHiResSystemTimerFv", 0x003753D0u, 24u, b3gen_003753D0, matched, b3direct_003753D0, ":V"),
+    B3_NATIVE_ROW_D("func_003752E0", 0x003752E0u, 8u, b3gen_003752E0, matched, b3direct_003752E0, ":V"),
+    B3_NATIVE_ROW_D("func_003752F0", 0x003752F0u, 8u, b3gen_003752F0, matched, b3direct_003752F0, ":V"),
+    B3_NATIVE_ROW_D("Update__19CGtHiResSystemTimerFi", 0x00375300u, 176u, b3gen_00375300, matched, b3direct_00375300, "I:V"),
 };

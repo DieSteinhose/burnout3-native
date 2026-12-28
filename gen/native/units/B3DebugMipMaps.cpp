@@ -25,12 +25,14 @@ void CB3DebugMipMaps::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035EF90(b3host::gp<void> self) { self.cast<CB3DebugMipMaps>()->Construct(); }
+void b3direct_0035EF90(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3DebugMipMaps>()->Construct(); }
 void b3gen_0035EF80() { CB3DebugMipMaps::Destruct(); }
 static const bool b3reg_0_0035EF80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3DebugMipMaps::Destruct())>(&CB3DebugMipMaps::Destruct)), 0x0035EF80u);   // native2: callback address
+void b3direct_0035EF80() { CB3DebugMipMaps::Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DebugMipMaps[] = {
-    B3_NATIVE_ROW("Construct__15CB3DebugMipMapsFv", 0x0035EF90u, 8u, b3gen_0035EF90, matched),
-    B3_NATIVE_ROW("Destruct__15CB3DebugMipMapsFv", 0x0035EF80u, 8u, b3gen_0035EF80, matched),
+    B3_NATIVE_ROW_D("Construct__15CB3DebugMipMapsFv", 0x0035EF90u, 8u, b3gen_0035EF90, matched, b3direct_0035EF90, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__15CB3DebugMipMapsFv", 0x0035EF80u, 8u, b3gen_0035EF80, matched, b3direct_0035EF80, ":V"),
 };

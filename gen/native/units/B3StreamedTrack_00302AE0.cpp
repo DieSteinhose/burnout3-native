@@ -59,15 +59,16 @@ using namespace b3gen_B3StreamedTrack_00302AE0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00302AE0(b3host::gp<void> a0) { return UpdateStreamLowFSM__16CB3StreamedTrackFv(a0.cast<UnkStruct_us_self>()); }
 static const bool b3reg_0_00302AE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_us_self *) -> decltype(UpdateStreamLowFSM__16CB3StreamedTrackFv(std::declval<UnkStruct_us_self *>()))>(&UpdateStreamLowFSM__16CB3StreamedTrackFv)), 0x00302AE0u);   // native2: callback address
+std::uint64_t b3direct_00302AE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(UpdateStreamLowFSM__16CB3StreamedTrackFv(a0.cast<UnkStruct_us_self>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3StreamedTrack_00302AE0::UnkStruct_us_mgr::vfunc_10(b3gen_B3StreamedTrack_00302AE0::CB3StreamedTrackLODAndCollisionData* p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_this<decltype(vfunc_10(p0, p1))>(this, offsetof(b3gen_B3StreamedTrack_00302AE0::UnkStruct_us_mgr, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x10
-inline auto b3gen_B3StreamedTrack_00302AE0::UnkStruct_us_mgr::vfunc_18(b3host::ps2_ulong p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_B3StreamedTrack_00302AE0::UnkStruct_us_mgr, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3StreamedTrack_00302AE0::UnkStruct_us_mgr::vfunc_10(b3gen_B3StreamedTrack_00302AE0::CB3StreamedTrackLODAndCollisionData* p0, int p1) -> decltype(vfunc_10(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_10(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3StreamedTrack_00302AE0::UnkStruct_us_mgr, b3_vptr), 0x10u, p0, p1); }   // T13 virtual, slot 0x10
+inline auto b3gen_B3StreamedTrack_00302AE0::UnkStruct_us_mgr::vfunc_18(b3host::ps2_ulong p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3StreamedTrack_00302AE0::UnkStruct_us_mgr, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StreamedTrack_00302AE0[] = {
-    B3_NATIVE_ROW("UpdateStreamLowFSM__16CB3StreamedTrackFv", 0x00302AE0u, 304u, b3gen_00302AE0, matched),
+    B3_NATIVE_ROW_D("UpdateStreamLowFSM__16CB3StreamedTrackFv", 0x00302AE0u, 304u, b3gen_00302AE0, matched, b3direct_00302AE0, "P:I"),
 };

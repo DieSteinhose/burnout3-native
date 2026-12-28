@@ -149,20 +149,21 @@ using namespace b3gen_B3OnlineMenuPage_00323740;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00323740(b3host::gp<void> self) { self.cast<b3gen_B3OnlineMenuPage_00323740::CB3OnlineMenuPage>()->Update(); }
+void b3direct_00323740(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineMenuPage_00323740::CB3OnlineMenuPage>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineMenuPage_00323740::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::call_guest<decltype(GetMenuBack(p0))>(0x0022CF60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuBack__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineMenuPage_00323740::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::call_guest<decltype(GetMenuDown(p0))>(0x0022CE60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuDown__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineMenuPage_00323740::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineMenuPage_00323740::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::call_guest<decltype(GetMenuUp(p0))>(0x0022CEE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuUp__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E3CD44::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E3CD44, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E3CD44::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_this<decltype(vfunc_58())>(this, offsetof(b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E3CD44, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
-inline auto b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineMenuPage_00323740::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::guest_fn<decltype(GetMenuBack(p0))(decltype(this), decltype(p0)), 0x0022CF60u>::call(this, p0); }   // GetMenuBack__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineMenuPage_00323740::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::guest_fn<decltype(GetMenuDown(p0))(decltype(this), decltype(p0)), 0x0022CE60u>::call(this, p0); }   // GetMenuDown__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineMenuPage_00323740::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineMenuPage_00323740::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::guest_fn<decltype(GetMenuUp(p0))(decltype(this), decltype(p0)), 0x0022CEE0u>::call(this, p0); }   // GetMenuUp__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E3CD44::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E3CD44, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E3CD44::vfunc_58() -> decltype(vfunc_58()) { return b3host::vcall_direct<decltype(vfunc_58()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E3CD44, b3_vptr), 0x58u); }   // T13 virtual, slot 0x58
+inline auto b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineMenuPage_00323740::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineMenuPage_00323740[] = {
-    B3_NATIVE_ROW("Update__17CB3OnlineMenuPageFv", 0x00323740u, 708u, b3gen_00323740, matched),
+    B3_NATIVE_ROW_D("Update__17CB3OnlineMenuPageFv", 0x00323740u, 708u, b3gen_00323740, matched, b3direct_00323740, "G:V"),
 };

@@ -3,6 +3,8 @@
 // nested share; Off draws none. Nothing here reads a game file.
 #include "test.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <memory>
 #include <set>
@@ -89,11 +91,11 @@ struct Sparks {
         const u32 tag[4] = {0, 0x802A4000u, 0x42424242u, 0};
         std::memcpy(c.spark_d1e31a20, tag, 16);
     }
-    int quads(int level, std::vector<b3gfx::Vertex>* out = nullptr) const {
+    int quads(int level, std::vector<b3gfx::Vertex>* out = nullptr, int clones = 0) const {
         std::vector<b3gfx::Vertex> v;
         std::vector<u32> i;
         b3replay::SparkStats s;
-        b3replay::build_sparks(c, cam914, v, i, &s, level);
+        b3replay::build_sparks(c, cam914, v, i, &s, level, clones);
         if (out) *out = v;
         CHECK(v.size() == 4 * std::size_t(s.quads) && i.size() == 6 * std::size_t(s.quads));
         return s.quads;
@@ -275,6 +277,79 @@ TEST(popcorn_sprites_per_level) {
     for (const auto& k : centres(vs[1])) CHECK(ch.count(k) == 1);
     for (const auto& k : centres(vs[2])) CHECK(ch.count(k) == 1);
     CHECK(b3replay::debris_size_scale(1) > b3replay::debris_size_scale(2) && b3replay::debris_size_scale(2) > 1.0f);
+    // extraparticles: the bits twice more (kExtraPopcornClones), High's own sprites among them
+    {
+        std::vector<b3gfx::Vertex> ve;
+        std::vector<std::uint32_t> idx;
+        std::vector<b3replay::PopcornDraw> draws;
+        const int ne = b3replay::build_popcorn(c, game, trail_cam, 10.0f, view, ve, idx, draws, 3, b3replay::kExtraPopcornClones);
+        CHECK(ne > n[3] * 2 && ne <= n[3] * (1 + b3replay::kExtraPopcornClones));
+        const auto ce = centres(ve);
+        for (const auto& k : ch) CHECK(ce.count(k) == 1);
+    }
+}
+
+// extraparticles: EXTRA PARTICLES' copies of the 0x90 record blocks (sparks, popcorn)
+TEST(extra_particles_clone_blocks) {
+    using b3replay::clone_blocks;
+    std::vector<u32> w(36 * 2, 0);
+    for (int i = 0; i < 8; ++i) {
+        u32* B = w.data() + 36 * (i / 4);
+        const int j = i & 3;
+        B[j] = t::fbits(i == 5 ? -9999.0f : 9.5f);   // particle 5 never used
+        const float v[8] = {1.0f + float(i), 2.0f, 3.0f, 1.5f, 4.0f, 5.0f, -3.0f, 6.0f};
+        for (int k = 0; k < 8; ++k) B[4 + 8 * j + k] = t::fbits(v[k]);
+    }
+    std::vector<u32> a = w, b = w, c = w;
+    clone_blocks(a.data(), 2, 0x1234u, 1);
+    clone_blocks(b.data(), 2, 0x1234u, 1);
+    clone_blocks(c.data(), 2, 0x1234u, 2);
+    CHECK(a == b);   // fixed per particle and copy: no flicker
+    CHECK(a != c);   // the second copy is another one
+    int moved = 0;
+    for (int i = 0; i < 8; ++i) {
+        const u32* B0 = w.data() + 36 * (i / 4);
+        const u32* B1 = a.data() + 36 * (i / 4);
+        const int j = i & 3;
+        const u32 *p0 = B0 + 4 + 8 * j, *p1 = B1 + 4 + 8 * j, *v0 = B0 + 8 + 8 * j, *v1 = B1 + 8 + 8 * j;
+        CHECK(B1[j] == B0[j]);   // the spawn time is the game's
+        if (i == 5) {   // a dead particle stays untouched
+            for (int k = 0; k < 8; ++k) CHECK(p1[k] == p0[k]);
+            continue;
+        }
+        // the height, the bounce lanes and the vertical velocity are the game's
+        CHECK(p1[1] == p0[1] && p1[3] == p0[3] && v1[1] == v0[1] && v1[3] == v0[3]);
+        // the start within kCloneOffset in x and z
+        CHECK(std::fabs(t::bitsf(p1[0]) - t::bitsf(p0[0])) <= b3replay::kCloneOffset + 1e-6f);
+        CHECK(std::fabs(t::bitsf(p1[2]) - t::bitsf(p0[2])) <= b3replay::kCloneOffset + 1e-6f);
+        // the horizontal velocity turned by at most kCloneSpread, scaled 0.8..1.2
+        const double x0 = t::bitsf(v0[0]), z0 = t::bitsf(v0[2]), x1 = t::bitsf(v1[0]), z1 = t::bitsf(v1[2]);
+        const double s0 = std::hypot(x0, z0), s1 = std::hypot(x1, z1);
+        CHECK(s1 >= 0.8 * s0 - 1e-4 && s1 <= 1.2 * s0 + 1e-4);
+        const double turn = std::acos(std::clamp((x0 * x1 + z0 * z1) / (s0 * s1), -1.0, 1.0));
+        CHECK(turn <= double(b3replay::kCloneSpread) + 1e-4);
+        if (turn > 1e-3) ++moved;
+    }
+    CHECK(moved >= 5);
+    for (int i = 0; i < 1000; ++i) {
+        const float u = b3replay::clone_unit(std::uint32_t(i), 1 + i % 3, i % 4);
+        CHECK(u >= -1.0f && u <= 1.0f);
+    }
+}
+
+TEST(extra_particles_more_sparks_and_debris) {
+    Sparks s;
+    const int high = s.quads(3), extra = s.quads(3, nullptr, b3replay::kExtraSparkClones);
+    CHECK(high > 100);
+    // each spark drawn again (a copy the camera culls is not drawn: a little under twice)
+    CHECK(extra > high * 3 / 2 && extra <= high * (1 + b3replay::kExtraSparkClones));
+    // the game's own quads are all still there: the build without copies is the build it always was
+    std::vector<b3gfx::Vertex> v0, v1;
+    s.quads(3, &v0);
+    s.quads(3, &v1, 0);
+    CHECK(v0.size() == v1.size() && std::memcmp(v0.data(), v1.data(), v0.size() * sizeof(b3gfx::Vertex)) == 0);
+    // a lower level thins the copies with their sparks
+    CHECK(s.quads(1, nullptr, 1) < s.quads(3, nullptr, 1));
 }
 
 TEST_MAIN("effect levels (effects2)")

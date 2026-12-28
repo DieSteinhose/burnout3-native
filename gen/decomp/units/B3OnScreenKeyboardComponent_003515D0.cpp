@@ -98,10 +98,11 @@ using namespace b3gen_B3OnScreenKeyboardComponent_003515D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003515D0(b3host::gp<void> self, bool a0) { return self.cast<b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent>()->PrepareObjects(a0); }
+std::uint64_t b3direct_003515D0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent>()->PrepareObjects(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dScene::ConstructObject(int p0, CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::call_guest<decltype(ConstructObject(p0, p1))>(0x001D7580u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame
-inline auto b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent::SetupTable() -> decltype(SetupTable()) { return b3host::call_guest<decltype(SetupTable())>(0x0034F860u, b3host::ptr_arg(this)); }   // SetupTable__28CB3OnScreenKeyboardComponentFv
-inline auto b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent::SetupKeys(bool p0, bool p1, bool p2) -> decltype(SetupKeys(p0, p1, p2)) { return b3host::call_guest<decltype(SetupKeys(p0, p1, p2))>(0x0034F300u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // SetupKeys__28CB3OnScreenKeyboardComponentFbbb
+inline auto CGt2dScene::ConstructObject(int p0, CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::guest_fn<decltype(ConstructObject(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001D7580u>::call(this, p0, p1); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame
+inline auto b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent::SetupTable() -> decltype(SetupTable()) { return b3host::guest_fn<decltype(SetupTable())(decltype(this)), 0x0034F860u>::call(this); }   // SetupTable__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_B3OnScreenKeyboardComponent_003515D0::CB3OnScreenKeyboardComponent::SetupKeys(bool p0, bool p1, bool p2) -> decltype(SetupKeys(p0, p1, p2)) { return b3host::guest_fn<decltype(SetupKeys(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x0034F300u>::call(this, p0, p1, p2); }   // SetupKeys__28CB3OnScreenKeyboardComponentFbbb

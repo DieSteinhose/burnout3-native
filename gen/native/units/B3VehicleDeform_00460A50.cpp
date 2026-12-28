@@ -86,9 +86,10 @@ using namespace b3gen_B3VehicleDeform_00460A50;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00460A50(b3host::gp<void> self, float a0, float a1, float a2, float a3, float a4, float a5, b3host::gp<void> a6) { self.cast<b3gen_B3VehicleDeform_00460A50::CB3VehicleDeform>()->RenderSquare(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3), ps2f(a4), ps2f(a5), a6.cast<CGtV4d>()); }
+void b3direct_00460A50(const void* self_d, float a0, float a1, float a2, float a3, float a4, float a5, const void* a6_d) { b3host::hp self{self_d}; b3host::hp a6{a6_d}; self.cast<b3gen_B3VehicleDeform_00460A50::CB3VehicleDeform>()->RenderSquare(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3), ps2f(a4), ps2f(a5), a6.cast<CGtV4d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehicleDeform_00460A50[] = {
-    B3_NATIVE_ROW("RenderSquare__16CB3VehicleDeformFffffffPQ29GtMathPs26CGtV4d", 0x00460A50u, 460u, b3gen_00460A50, matched),
+    B3_NATIVE_ROW_D("RenderSquare__16CB3VehicleDeformFffffffPQ29GtMathPs26CGtV4d", 0x00460A50u, 460u, b3gen_00460A50, matched, b3direct_00460A50, "PFFFFFFP:V"),
 };

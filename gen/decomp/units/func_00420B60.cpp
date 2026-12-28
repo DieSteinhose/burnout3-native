@@ -30,8 +30,9 @@ using namespace b3gen_func_00420B60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00420B60(b3host::gp<void> a0) { func_00420B60(a0.cast<void>()); }
 static const bool b3reg_0_00420B60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00420B60(std::declval<void *>()))>(&func_00420B60)), 0x00420B60u);   // native2: callback address
+void b3direct_00420B60(const void* a0_d) { b3host::hp a0{a0_d}; func_00420B60(a0.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CMemoryDevicePS2::Sync(EMemDevPollOrWait p0, int* p1) -> decltype(Sync(p0, p1)) { return b3host::call_guest<decltype(Sync(p0, p1))>(0x0030A130u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Sync__16CMemoryDevicePS2F17EMemDevPollOrWaitPi
+inline auto CMemoryDevicePS2::Sync(EMemDevPollOrWait p0, int* p1) -> decltype(Sync(p0, p1)) { return b3host::guest_fn<decltype(Sync(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0030A130u>::call(this, p0, p1); }   // Sync__16CMemoryDevicePS2F17EMemDevPollOrWaitPi

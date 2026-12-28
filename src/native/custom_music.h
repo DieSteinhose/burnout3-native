@@ -10,7 +10,10 @@
 #define B3NATIVE_CUSTOM_MUSIC_H
 
 #include <atomic>
+#include <condition_variable>
+#include <deque>
 #include <cstddef>
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <map>
@@ -61,6 +64,43 @@ Tags read_tags(const std::string& path);
 std::vector<Track> scan_folder(const std::string& dir, std::string* why = nullptr);
 // scan_folder's paths without their tags (the same files, the same order; the launcher's Music page counts them).
 std::vector<std::string> list_audio_files(const std::string& dir, std::string* why = nullptr);
+// tagcache: the same files with their size and time as the folder's walk gives them (Windows: from the directory
+// entry itself, no second look at each file; the time as LoudnessCache::stat gives it); `known` false: not read
+struct AudioFile {
+    std::string path;
+    std::uint64_t size = 0;
+    std::int64_t time = 0;
+    bool known = false;
+};
+// robust (M3): custom songs that will not open, in a row (the folder's drive gone after the scan): after kAfter of them
+// the folder is off (the game's own songs) for a wait that doubles each time it happens again (from `first` VBlanks up
+// to 16 times that); a song that plays starts it over
+struct SongBackoff {
+    static constexpr int kAfter = 3;
+    int run = 0;                  // the songs in a row that would not open
+    bool lost = false;            // the folder is off
+    std::uint64_t until = 0, wait = 0;
+    // a song that would not open: true when the folder goes off with it (the one log line)
+    bool failed(std::uint64_t vb, std::uint64_t first = 3600) {
+        if (lost || ++run < kAfter) return false;
+        lost = true;
+        wait = wait ? std::min<std::uint64_t>(wait * 2, first * 16) : first;
+        until = vb + wait;
+        return true;
+    }
+    void played() { run = 0, wait = 0; }
+    // the folder off now; false (lost cleared: it is read again) once its wait is over
+    bool off(std::uint64_t vb) {
+        if (!lost) return false;
+        if (vb < until) return true;
+        lost = false;
+        run = 0;
+        return false;
+    }
+};
+
+// (stop: when set, the walk ends at its next file: a scan given up on)
+std::vector<AudioFile> list_audio_files_info(const std::string& dir, std::string* why = nullptr, const std::atomic<bool>* stop = nullptr);
 
 // ---- the custom songs' EA TRAX modes (remaster-features §6.3) ----
 // The game's per-song bits (the profile's D_004F5040 [0..43], the song table's +0x14 [C decomp func_00431050 /
@@ -111,6 +151,9 @@ public:
     // Interleaved stereo float (mono doubled, more channels: the first two); returns the frames read, 0 at the end.
     std::size_t read(float* lr, std::size_t frames);
     virtual bool seek(std::uint64_t frame) = 0;
+    // musicring: whether a 0 from read() is the song's end (a file's decoder: always; the decode-ahead stream: only at the
+    // end -- before it, nothing decoded yet: silence, the song held where it is)
+    virtual bool at_end() const { return true; }
 
 protected:
     virtual std::size_t read_native(float* out, std::size_t frames) = 0;   // channels_ interleaved
@@ -205,6 +248,41 @@ constexpr double kLoudnessTarget = -10.0;
 constexpr double kMaxBoost = 12.0, kMaxCut = 20.0, kLimitAllowance = 3.0;   // dB
 float loudness_gain(double lufs, double peak);
 
+// tagcache (1.6.0): what the folder's scan learns of a file -- whether a decoder opens it (else why not) and its tags --
+// keyed by its path relative to the music folder, its size and its modification time, kept in a text file beside
+// pc_settings.ini (music_tags.txt), so a scan opens only new and changed files. The entries are exactly what
+// Decoder::open and read_tags give for the unchanged file, so the list (which files, their order, their texts) is the
+// same with or without the file; only the scan is faster. One line per file, tab separated: playable (1 / 0), size,
+// time, path, title, artist, album, why ('\\', tab and newline escaped as \\, \t, \n); a first line "# b3 music tags 1";
+// any other line that does not parse is ignored (that file read again). Not thread-safe (the game's thread only).
+class TagCache {
+public:
+    struct Entry {
+        bool playable = false;
+        std::string why;   // not playable: the decoder's reason
+        Tags tags;
+    };
+    bool load(const std::string& file);    // false: no file (the cache empty) or a different version
+    bool save(std::string* why = nullptr);  // through a temporary and a rename; nothing when unchanged
+    bool get(const std::string& rel, std::uint64_t size, std::int64_t time, Entry& e) const;
+    void put(const std::string& rel, std::uint64_t size, std::int64_t time, const Entry& e);
+    // only these paths kept (the files the last scan saw: a gone one dropped)
+    void keep_only(const std::vector<std::string>& rels);
+    std::string text() const;
+    void parse(const std::string& text);
+    std::size_t size() const { return recs_.size(); }
+    static constexpr const char* kHeader = "# b3 music tags 1";
+private:
+    struct Rec {
+        std::uint64_t size = 0;
+        std::int64_t time = 0;
+        Entry e;
+    };
+    std::string file_;
+    std::map<std::string, Rec> recs_;
+    bool dirty_ = false;
+};
+
 // The measured songs, keyed by path, size and modification time (a changed file is measured again); kept in a text
 // file (one song per line, tab separated: LUFS, peak, size, time, path; '#' lines are comments). Thread-safe.
 // The values are kept at the file's precision even when just measured, so a song plays at the same gain whether it
@@ -214,10 +292,15 @@ public:
     struct Entry {
         double lufs = 0.0, peak = 0.0;
     };
-    bool load(const std::string& file);   // false: no such file (the cache then empty) or unreadable
+    // false: no such file (the cache then empty) or unreadable. prune: the songs no longer there dropped now (one file
+    // system call per song: LoudnessService leaves it to its worker, prune_missing)
+    bool load(const std::string& file, bool prune = true);
+    void prune_missing();   // the songs no longer there dropped (saved with the next change); the lock not held while looking
     bool save(std::string* why = nullptr);   // through a temporary and a rename; nothing when unchanged since
     void set_file(const std::string& file);
     bool get(const std::string& path, Entry& e) const;   // false: not measured (or the file changed since)
+    // audit27: the entry kept for `path` without looking at the file (no stat: a live run's game thread); false: none
+    bool get_unchecked(const std::string& path, Entry& e) const;
     void put(const std::string& path, double lufs, double peak);   // the file's size and time read now
     std::string text() const;
     bool parse(const std::string& text);
@@ -237,11 +320,11 @@ private:
 };
 
 // The folder's songs measured on a worker thread (in list order, the cached ones skipped), the cache saved as it goes;
-// stop() cancels a measure under way (a quit or a new folder never waits for a long file). need() measures a small
-// song (kNowBytes) on the caller's thread when the worker has not reached it yet; a bigger one goes to the front of the
-// worker's list and need() returns false (the caller plays it at gain 1 and takes the worker's result when lookup()
-// has it: the game's thread never stalls for seconds). The gains only depend on the files; only when a big song's
-// gain arrives depends on the timing.
+// stop() cancels a measure under way (a quit or a new folder never waits for a long file). A song the worker has not
+// reached yet goes to the front of its list and need() returns false (the caller plays it at gain 1 and takes the
+// worker's result when lookup() has it: review, musicring -- the game's thread decodes no song). Only with
+// set_decode_wait (offscreen checks: the same run every time) need() measures a small song (kNowBytes) on the
+// caller's thread, as before. The gains only depend on the files; only when a song's gain arrives depends on the timing.
 class LoudnessService {
 public:
     ~LoudnessService() { stop(); }
@@ -254,30 +337,82 @@ public:
     bool need(const std::string& path, float& gain);
     static constexpr std::uint64_t kNowBytes = 12u << 20;   // MP3 / Ogg (the lossless formats: x5): ~5 min at 320 kbps
     std::uint64_t now_bytes = kNowBytes;                     // (tests)
-    std::size_t measured() const { return measured_.load(); }   // songs measured in this run (both threads)
-    LoudnessCache& cache() { return cache_; }
+    std::size_t measured() const { return core_->measured.load(); }   // songs measured in this run (both threads)
+    LoudnessCache& cache() { return core_->cache; }
+    // review (as the folder scan): stop() waits this long for the worker (a song being opened on a dead network share);
+    // past it the worker is left to end by itself, holding what it uses (Core, its Job)
+    static constexpr int kStopWaitMs = 2000;
 private:
-    void run();
-    LoudnessCache cache_;
-    std::string cache_file_;
-    std::mutex m_;
-    std::vector<std::string> todo_;
-    std::string first_;          // need()'s big song: the worker's next (m_)
-    bool running_ = false;       // the worker is in its loop (m_)
+    struct Job {   // one worker's list and its own stop (a worker left to end never sees the next one's)
+        std::vector<std::string> todo;
+        std::atomic<bool> stop{false}, done{false};
+    };
+    struct Core {   // what the worker shares with the service
+        LoudnessCache cache;
+        std::string cache_file;
+        std::mutex m;
+        std::string first;              // need()'s big song: the worker's next (m)
+        bool running = false;           // the current worker is in its loop (m)
+        std::shared_ptr<Job> job;       // the current worker's (m)
+        std::atomic<bool> prune{false};   // review: the cache's gone songs dropped on the worker (set_cache_file)
+        // audit27: the gains the worker found good this run (the file as measured: size and time checked there), what a
+        // live run's lookup() takes first (m)
+        std::map<std::string, float> checked;
+        void checked_put(const std::string& path);   // (the worker: the path's gain into checked, from the cache)
+        std::atomic<std::size_t> measured{0};
+    };
+    static void run(const std::shared_ptr<Core>& c, const std::shared_ptr<Job>& j);
+    std::shared_ptr<Core> core_ = std::make_shared<Core>();
+    std::shared_ptr<Job> job_;
     std::thread worker_;
-    std::atomic<bool> stop_{false};
-    std::atomic<std::size_t> measured_{0};
 };
 
 // One song at the output rate, driven by the game's music stream (prepare, play, pause, stop, the volume each poll).
+// musicring (Nova's stutter, 1.5.2: the song decoded inside the mixer's render, its file read there: a slow read -- a
+// music folder in OneDrive -- held the game thread and ran the sound dry): the song opened and decoded on a worker,
+// kAheadFrames ahead of the mixer into a ring; the mixer only copies from it (no file, no decoder there). A read the ring
+// cannot serve yet gives 0 (at_end() false): silence, the song held where it is, never a wait -- except with
+// set_decode_wait (offscreen checks: the mixer waits for the worker, so a run's sound is the same as decoding in place:
+// the golden's). A slow open or read (over kSlowMs) is logged ("custom_music: a slow read ...")
+class StreamDecoder final : public Decoder {
+public:
+    static constexpr std::size_t kAheadFrames = 4 * 48000;   // decoded ahead (~4 s; ~1.5 MB of stereo floats)
+    static constexpr int kSlowMs = 50;
+    StreamDecoder(const std::string& path, std::uint64_t at_frame);
+    ~StreamDecoder() override;   // the worker told to stop and left to end on its own (a read in a slow file never waited for)
+    bool ready() const;          // opened (rate known) or failed
+    bool failed() const;
+    int open_state() const;      // R2: 0 not opened yet, 1 opened, 2 failed (any thread; changes nothing)
+    void wait_ready() const;     // (set_decode_wait) until ready()
+    std::uint64_t started_at() const;   // the frame it started from (at_frame, or 0 if that seek failed)
+    void set_loop(bool on);      // at the end, on again from frame 0 (the game's looped segment) without a gap
+    // musicflake: this many frames decoded and waiting (or the song's end found, or a failure): the next reads of them
+    // come from memory (tests: a live player paced by the worker, not by the clock)
+    bool decoded_ahead(std::size_t frames) const;
+    bool seek(std::uint64_t frame) override;
+    bool at_end() const override;
+    struct State;
+private:
+    std::size_t read_native(float* out, std::size_t frames) override;
+    std::shared_ptr<State> st_;
+};
+void set_decode_wait(bool on);
+// the checks' music test switches (B3NATIVE_TEST_MUSIC_*) are read only when set (native_play --strict)
+void set_test_switches(bool on);
+bool test_switches();   // offscreen checks: the mixer waits for the decode-ahead worker (identical sound)
+bool decode_wait();
+
 class Player {
 public:
     bool start(const Track& t, std::uint64_t at_frame, std::string* why = nullptr);   // opened, positioned, not playing
-    void play(bool loop) { playing_ = true; paused_ = false; loop_ = loop; }
+    void play(bool loop) { playing_ = true; paused_ = false; loop_ = loop; if (dec_) dec_->set_loop(loop); }
     void pause(bool on) { paused_ = on; }
     void stop() { playing_ = false; }
     void close();
     bool open() const { return dec_ != nullptr; }
+    // R2: whether the song's file opened on the decode worker: 0 not known yet, 1 yes, 2 no (a window's start() returns
+    // before the worker's open; the failure then ends the song at its first render)
+    int open_state() const { return dec_ ? dec_->open_state() : 2; }
     bool playing() const { return playing_ && !paused_; }
     bool finished() const { return finished_; }
     void set_gain(float g) { gain_target_ = g < 0.0f ? 0.0f : (g > 4.0f ? 4.0f : g); }
@@ -294,13 +429,23 @@ public:
     const Limiter& limiter() const { return lim_; }
     std::uint64_t source_frame() const;            // the song's position in its own frames
     std::uint32_t position_ms() const;
-    unsigned source_rate() const { return dec_ ? dec_->rate() : 0; }
+    unsigned source_rate() const { return dec_ ? dec_->rate() : 0; }   // (musicring: 0 until the worker opened it)
+    // musicflake: the next `out_frames` output frames' source decoded ahead (opened, and their frames waiting): a mix of
+    // them adds no silence for a worker behind (tests)
+    bool decoded_ahead(std::size_t out_frames) const {
+        if (!dec_) return true;
+        if (!dec_->ready()) return false;
+        const double need = double(out_frames) * double(dec_->rate()) / double(kOutputRate) * double(pitch_) + 8.0;
+        return dec_->decoded_ahead(std::size_t(need));
+    }
     const Track& track() const { return track_; }
     std::uint64_t frames_mixed() const { return mixed_; }   // output frames of song mixed in (all songs)
     std::uint64_t peak() const { return peak_; }            // the largest |sample| added (s16 units, before saturation)
 
 private:
-    std::unique_ptr<Decoder> dec_;
+    std::unique_ptr<StreamDecoder> dec_;   // (musicring: decoded ahead on its worker)
+    bool based_ = false;                   // (musicring: rs_ set to the frame the stream really started from)
+    bool restarted_ = false;               // review: looped round, nothing played since (nothing again: the song ends)
     Resampler rs_;
     Track track_;
     bool playing_ = false, paused_ = false, loop_ = false, finished_ = false;

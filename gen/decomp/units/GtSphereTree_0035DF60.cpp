@@ -52,9 +52,10 @@ using namespace b3gen_GtSphereTree_0035DF60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035DF60(b3host::gp<void> self) { self.cast<b3gen_GtSphereTree_0035DF60::CGtSphereTree>()->Update(); }
+void b3direct_0035DF60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtSphereTree_0035DF60::CGtSphereTree>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSphereTree_0035DF60::CGtSphereTree::Integrate(b3gen_GtSphereTree_0035DF60::CGtSphereTreeSphere* p0, b3gen_GtSphereTree_0035DF60::RwLinkList* p1, b3gen_GtSphereTree_0035DF60::CGtSphereTreeSphere* p2, int p3) -> decltype(Integrate(p0, p1, p2, p3)) { return b3host::call_guest<decltype(Integrate(p0, p1, p2, p3))>(0x0035DBB0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSphereTreeSpherei
-inline auto b3gen_GtSphereTree_0035DF60::CGtSphereTree::Recompute(b3gen_GtSphereTree_0035DF60::CGtSphereTreeSphere* p0) -> decltype(Recompute(p0)) { return b3host::call_guest<decltype(Recompute(p0))>(0x0035D960u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere
+inline auto b3gen_GtSphereTree_0035DF60::CGtSphereTree::Integrate(b3gen_GtSphereTree_0035DF60::CGtSphereTreeSphere* p0, b3gen_GtSphereTree_0035DF60::RwLinkList* p1, b3gen_GtSphereTree_0035DF60::CGtSphereTreeSphere* p2, int p3) -> decltype(Integrate(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(Integrate(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x0035DBB0u>::call(this, p0, p1, p2, p3); }   // Integrate__13CGtSphereTreeFP19CGtSphereTreeSphereP10RwLinkListP19CGtSphereTreeSpherei
+inline auto b3gen_GtSphereTree_0035DF60::CGtSphereTree::Recompute(b3gen_GtSphereTree_0035DF60::CGtSphereTreeSphere* p0) -> decltype(Recompute(p0)) { return b3host::guest_fn<decltype(Recompute(p0))(decltype(this), decltype(p0)), 0x0035D960u>::call(this, p0); }   // Recompute__13CGtSphereTreeFP19CGtSphereTreeSphere

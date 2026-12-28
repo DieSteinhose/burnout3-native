@@ -414,12 +414,19 @@ int CB3ManagedMemoryBlock::GetMemoryBlock(int p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E8750(b3host::gp<void> a0) { func_003E8750(a0.cast<UnkStruct_003E8750>()); }
 static const bool b3reg_0_003E8750 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003E8750 *) -> decltype(func_003E8750(std::declval<UnkStruct_003E8750 *>()))>(&func_003E8750)), 0x003E8750u);   // native2: callback address
+void b3direct_003E8750(const void* a0_d) { b3host::hp a0{a0_d}; func_003E8750(a0.cast<UnkStruct_003E8750>()); }
 int b3gen_003E8760(b3host::gp<void> self, int a0) { return self.cast<CB3MemoryManager>()->AcquireMemoryLayout(static_cast<EB3MemoryLayout>(a0)); }
+std::uint64_t b3direct_003E8760(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3MemoryManager>()->AcquireMemoryLayout(static_cast<EB3MemoryLayout>(a0)))); }
 void b3gen_003E87A0(b3host::gp<void> a0) { func_003E87A0(a0.cast<UnkStruct_003E87A0>()); }
 static const bool b3reg_0_003E87A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003E87A0 *) -> decltype(func_003E87A0(std::declval<UnkStruct_003E87A0 *>()))>(&func_003E87A0)), 0x003E87A0u);   // native2: callback address
+void b3direct_003E87A0(const void* a0_d) { b3host::hp a0{a0_d}; func_003E87A0(a0.cast<UnkStruct_003E87A0>()); }
 int b3gen_003E8B70(b3host::gp<void> a0) { return func_003E8B70(a0.cast<UnkStruct_003E8B70>()); }
 static const bool b3reg_0_003E8B70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003E8B70 *) -> decltype(func_003E8B70(std::declval<UnkStruct_003E8B70 *>()))>(&func_003E8B70)), 0x003E8B70u);   // native2: callback address
+std::uint64_t b3direct_003E8B70(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_003E8B70(a0.cast<UnkStruct_003E8B70>()))); }
 void b3gen_003E8B80(b3host::gp<void> a0) { Update__21CB3ManagedMemoryBlockFi(a0.cast<UnkStruct_003E8B80>()); }
 static const bool b3reg_0_003E8B80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003E8B80 *) -> decltype(Update__21CB3ManagedMemoryBlockFi(std::declval<UnkStruct_003E8B80 *>()))>(&Update__21CB3ManagedMemoryBlockFi)), 0x003E8B80u);   // native2: callback address
+void b3direct_003E8B80(const void* a0_d) { b3host::hp a0{a0_d}; Update__21CB3ManagedMemoryBlockFi(a0.cast<UnkStruct_003E8B80>()); }
 void b3gen_003E8BA0(b3host::gp<void> self, int a0) { self.cast<CB3ManagedMemoryBlock>()->ReleaseMemoryBlock(a0); }
+void b3direct_003E8BA0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3ManagedMemoryBlock>()->ReleaseMemoryBlock(a0); }
 int b3gen_003E8BB0(b3host::gp<void> self, int a0) { return self.cast<CB3ManagedMemoryBlock>()->GetMemoryBlock(a0); }
+std::uint64_t b3direct_003E8BB0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3ManagedMemoryBlock>()->GetMemoryBlock(a0))); }

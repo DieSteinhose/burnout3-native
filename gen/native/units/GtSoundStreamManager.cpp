@@ -149,21 +149,27 @@ extern "C" int Prepare__21CGtSoundStreamManagerFPvii(UnkStruct_00386CF0 * self, 
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003869D0(b3host::gp<void> self) { self.cast<CGtSoundStreamManager>()->StopAll(); }
+void b3direct_003869D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundStreamManager>()->StopAll(); }
 void b3gen_00386CB0(b3host::gp<void> self) { self.cast<CGtSoundStreamManager>()->Update(); }
+void b3direct_00386CB0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundStreamManager>()->Update(); }
 void b3gen_00386A10(b3host::gp<void> self, bool a0) { self.cast<CGtSoundStreamManager>()->PauseAll(a0); }
+void b3direct_00386A10(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<CGtSoundStreamManager>()->PauseAll(a0); }
 void b3gen_00386C50(b3host::gp<void> self) { self.cast<CGtSoundStreamManager>()->Destruct(); }
+void b3direct_00386C50(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundStreamManager>()->Destruct(); }
 void b3gen_00386C90(b3host::gp<void> a0) { func_00386C90(a0.cast<UnkStruct_00386C90>()); }
 static const bool b3reg_0_00386C90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386C90 *) -> decltype(func_00386C90(std::declval<UnkStruct_00386C90 *>()))>(&func_00386C90)), 0x00386C90u);   // native2: callback address
+void b3direct_00386C90(const void* a0_d) { b3host::hp a0{a0_d}; func_00386C90(a0.cast<UnkStruct_00386C90>()); }
 int b3gen_00386CF0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3) { return Prepare__21CGtSoundStreamManagerFPvii(a0.cast<UnkStruct_00386CF0>(), a1.cast<UnkStruct_00386CF0_e1>(), a2, a3); }
 static const bool b3reg_0_00386CF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386CF0 *, UnkStruct_00386CF0_e1 *, int, int) -> decltype(Prepare__21CGtSoundStreamManagerFPvii(std::declval<UnkStruct_00386CF0 *>(), std::declval<UnkStruct_00386CF0_e1 *>(), std::declval<int>(), std::declval<int>()))>(&Prepare__21CGtSoundStreamManagerFPvii)), 0x00386CF0u);   // native2: callback address
+std::uint64_t b3direct_00386CF0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(Prepare__21CGtSoundStreamManagerFPvii(a0.cast<UnkStruct_00386CF0>(), a1.cast<UnkStruct_00386CF0_e1>(), a2, a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundStreamManager[] = {
-    B3_NATIVE_ROW("StopAll__21CGtSoundStreamManagerFv", 0x003869D0u, 64u, b3gen_003869D0, matched),
-    B3_NATIVE_ROW("Update__21CGtSoundStreamManagerFv", 0x00386CB0u, 64u, b3gen_00386CB0, matched),
-    B3_NATIVE_ROW("PauseAll__21CGtSoundStreamManagerFb", 0x00386A10u, 76u, b3gen_00386A10, matched),
-    B3_NATIVE_ROW("Destruct__21CGtSoundStreamManagerFv", 0x00386C50u, 64u, b3gen_00386C50, matched),
-    B3_NATIVE_ROW("func_00386C90", 0x00386C90u, 20u, b3gen_00386C90, matched),
-    B3_NATIVE_ROW("Prepare__21CGtSoundStreamManagerFPvii", 0x00386CF0u, 84u, b3gen_00386CF0, matched),
+    B3_NATIVE_ROW_D("StopAll__21CGtSoundStreamManagerFv", 0x003869D0u, 64u, b3gen_003869D0, matched, b3direct_003869D0, "P:V"),
+    B3_NATIVE_ROW_D("Update__21CGtSoundStreamManagerFv", 0x00386CB0u, 64u, b3gen_00386CB0, matched, b3direct_00386CB0, "P:V"),
+    B3_NATIVE_ROW_D("PauseAll__21CGtSoundStreamManagerFb", 0x00386A10u, 76u, b3gen_00386A10, matched, b3direct_00386A10, "PI:V"),
+    B3_NATIVE_ROW_D("Destruct__21CGtSoundStreamManagerFv", 0x00386C50u, 64u, b3gen_00386C50, matched, b3direct_00386C50, "P:V"),
+    B3_NATIVE_ROW_D("func_00386C90", 0x00386C90u, 20u, b3gen_00386C90, matched, b3direct_00386C90, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__21CGtSoundStreamManagerFPvii", 0x00386CF0u, 84u, b3gen_00386CF0, matched, b3direct_00386CF0, "PGII:I"),
 };

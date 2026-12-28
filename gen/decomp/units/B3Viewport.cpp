@@ -37,4 +37,6 @@ void CB3Viewport::Construct(int p0, int p1, int p2)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00251800(b3host::gp<void> self) { self.cast<CB3Viewport>()->Update(); }
+void b3direct_00251800(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Viewport>()->Update(); }
 void b3gen_00251840(b3host::gp<void> self, int a0, int a1, int a2) { self.cast<CB3Viewport>()->Construct(a0, a1, a2); }
+void b3direct_00251840(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); self.cast<CB3Viewport>()->Construct(a0, a1, a2); }

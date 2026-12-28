@@ -80,7 +80,7 @@ void CB3AILane::GetAvgForwardsVector(unsigned short s, CGtV3d * out) const
         d1 = l->field_0[s + 3].field_2;
         c0 = l->field_0[s + 2].field_0;
     }
-    *out = func_00147D00_inl2(func_00147D00_inl4(c0, c1, d0, d1), func_00147D00_inl3(l, s));
+    *out = b3host::Seq{func_00147D00_inl3(l, s), func_00147D00_inl4(c0, c1, d0, d1)}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00147D00_inl2(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
 }
 
 }  // namespace b3gen_GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d
@@ -88,9 +88,10 @@ using namespace b3gen_GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00147D00(b3host::gp<void> self, unsigned short a0, b3host::gp<void> a1) { self.cast<const b3gen_GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d::CB3AILane>()->GetAvgForwardsVector(a0, a1.cast<CGtV3d>()); }
+void b3direct_00147D00(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); b3host::hp a1{a1_d}; self.cast<const b3gen_GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d::CB3AILane>()->GetAvgForwardsVector(a0, a1.cast<CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d", 0x00147D00u, 392u, b3gen_00147D00, nonmatching),
+    B3_NATIVE_ROW_D("GetAvgForwardsVector__9CB3AILaneCFUsPQ29GtMathPs26CGtV3d", 0x00147D00u, 392u, b3gen_00147D00, nonmatching, b3direct_00147D00, "PIP:V"),
 };

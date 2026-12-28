@@ -230,8 +230,9 @@ using namespace b3gen_B3SoundTrafficVehicle_00278F20;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00278F20(b3host::gp<void> self, int a0, b3host::gp<void> a1, signed char a2) { self.cast<b3gen_B3SoundTrafficVehicle_00278F20::CB3SoundTrafficVehicle>()->Activate(a0, a1.cast<CB3TrafficVehicle>(), a2); }
+void b3direct_00278F20(const void* self_d, std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; const signed char a2 = b3host::detail::from_image<signed char>(a2_d); self.cast<b3gen_B3SoundTrafficVehicle_00278F20::CB3SoundTrafficVehicle>()->Activate(a0, a1.cast<CB3TrafficVehicle>(), a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTrafficVehicle_00278F20::CB3SoundTrafficVehicle::Deactivate() -> decltype(Deactivate()) { return b3host::call_guest<decltype(Deactivate())>(0x00278E70u, b3host::ptr_arg(this)); }   // Deactivate__22CB3SoundTrafficVehicleFv
+inline auto b3gen_B3SoundTrafficVehicle_00278F20::CB3SoundTrafficVehicle::Deactivate() -> decltype(Deactivate()) { return b3host::guest_fn<decltype(Deactivate())(decltype(this)), 0x00278E70u>::call(this); }   // Deactivate__22CB3SoundTrafficVehicleFv

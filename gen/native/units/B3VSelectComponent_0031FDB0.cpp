@@ -27,11 +27,13 @@ void CB3VSelectComponent::SetItemEnabled(int item, bool enabled)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031FDB0(b3host::gp<void> self, bool a0, bool a1) { self.cast<CB3VSelectComponent>()->ForceLead(a0, a1); }
+void b3direct_0031FDB0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<CB3VSelectComponent>()->ForceLead(a0, a1); }
 void b3gen_0031FE40(b3host::gp<void> self, int a0, bool a1) { self.cast<CB3VSelectComponent>()->SetItemEnabled(a0, a1); }
+void b3direct_0031FE40(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); self.cast<CB3VSelectComponent>()->SetItemEnabled(a0, a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VSelectComponent_0031FDB0[] = {
-    B3_NATIVE_ROW("ForceLead__19CB3VSelectComponentFbb", 0x0031FDB0u, 144u, b3gen_0031FDB0, matched),
-    B3_NATIVE_ROW("SetItemEnabled__19CB3VSelectComponentFib", 0x0031FE40u, 44u, b3gen_0031FE40, matched),
+    B3_NATIVE_ROW_D("ForceLead__19CB3VSelectComponentFbb", 0x0031FDB0u, 144u, b3gen_0031FDB0, matched, b3direct_0031FDB0, "PII:V"),
+    B3_NATIVE_ROW_D("SetItemEnabled__19CB3VSelectComponentFib", 0x0031FE40u, 44u, b3gen_0031FE40, matched, b3direct_0031FE40, "PII:V"),
 };

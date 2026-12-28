@@ -8,6 +8,7 @@
 #ifndef B3NATIVE_DATE_FORMAT_H
 #define B3NATIVE_DATE_FORMAT_H
 
+#include "game_words_seen.h"   // onlscreens W3
 #include "hook_table.h"
 #include "platform.h"
 
@@ -16,6 +17,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <vector>
 
 namespace b3native {
@@ -78,9 +80,10 @@ inline void DateFormat::lookup(const b3host::CallArgs& a, b3host::CallResult& r)
         return w;
     }();
     if (!watch.empty() && std::find(watch.begin(), watch.end(), a.gpr[1].w[0]) != watch.end()) {
-        static std::uint64_t n = 0;
-        if (++n <= 50) std::printf("string_log: VBlank %llu: string %u (0x%X) looked up\n", static_cast<unsigned long long>(platform::vblank_count()), a.gpr[1].w[0], a.gpr[1].w[0]);
+        static std::map<std::uint32_t, std::uint64_t> n;   // the first 50 lookups of each id
+        if (++n[a.gpr[1].w[0]] <= 50) std::printf("string_log: VBlank %llu: string %u (0x%X) looked up\n", static_cast<unsigned long long>(platform::vblank_count()), a.gpr[1].w[0], a.gpr[1].w[0]);
     }
+    b3native::game_words::seen(a.gpr[1].w[0]);   // (onlscreens W3: the end-of-race word the game chose)
     if (a.gpr[1].w[0] == kDateString && !p->disabled_ && p->format() == 1) {
         if (!p->written_) {   // "%2/%1/%3" in UTF-16, once, where nothing else is
             for (b3host::gaddr k = 0; k < GuestArena::kDateFormat.size; k += 4)

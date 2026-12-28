@@ -125,18 +125,18 @@ void CB3SoundSkidModel::Update(const CB3RaceCar* p0)
     local.field_144 = (b3host::pcast<char>(&(b3host::pcast<UnkStruct_0028EA10_e1>(t4))[(t6 + -1)]) + 0x820);
     local.field_14C = (b3host::pcast<char>(&(b3host::pcast<UnkStruct_0028EA10_e1>(t4))[(t4->field_1169 + -2)]) + 0x820);
     u_long128 p30 = p0->field_30.mData;
-    local.field_130.mData = a234_add(a234_add(p30, a234_mul(p0->field_0.mData, t0)), a234_mul(p0->field_20.mData, t2));
-    local.field_120.mData = a234_add(a234_sub(p30, a234_mul(p0->field_0.mData, t0)), a234_mul(p0->field_20.mData, t2));
+    local.field_130.mData = b3host::Seq{a234_mul(p0->field_20.mData, t2), a234_add(p30, a234_mul(p0->field_0.mData, t0))}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return a234_add(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    local.field_120.mData = b3host::Seq{a234_mul(p0->field_20.mData, t2), a234_sub(p30, a234_mul(p0->field_0.mData, t0))}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return a234_add(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     u_long128 t7 = t4->field_B0;
     local.field_90.mData = t7;
     *b3host::pcast<u_long128>(&local.field_10) = t7;
-    Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPP20CGtSoundVirtualVoiceQ29GtMathPs26CGtV3dbPfPfbbb(this, b3host::pcast<b3host::gp<const CB3Wheel>>((b3host::pcast<char>(&local) + 0x140)), local.field_1C, &local.field_90, &p0->field_20, b3host::pcast<b3host::gp<CGtSoundVirtualVoice>>((b3host::pcast<char>(this) + 0xC)), &local.field_130, 1, b3host::pcast<ps2f>((b3host::pcast<char>(this) + 0x24)), 0, t5, t1, ((~t4->field_14C8) == 0));
+    b3host::Seq{((~t4->field_14C8) == 0), t1, t5, b3host::pcast<ps2f>((b3host::pcast<char>(this) + 0x24)), &local.field_130, b3host::pcast<b3host::gp<CGtSoundVirtualVoice>>((b3host::pcast<char>(this) + 0xC)), &p0->field_20, &local.field_90, local.field_1C, b3host::pcast<b3host::gp<const CB3Wheel>>((b3host::pcast<char>(&local) + 0x140)), this}([&](auto&& b3o2_12, auto&& b3o2_11, auto&& b3o2_10, auto&& b3o2_8, auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPP20CGtSoundVirtualVoiceQ29GtMathPs26CGtV3dbPfPfbbb(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6), 1, static_cast<decltype(b3o2_8)&&>(b3o2_8), 0, static_cast<decltype(b3o2_10)&&>(b3o2_10), static_cast<decltype(b3o2_11)&&>(b3o2_11), static_cast<decltype(b3o2_12)&&>(b3o2_12)); });
     u_long128 t8 = t4->field_B0;
     unsigned char t9 = p0->field_18EA;
     local.field_80.mData = t8;
     int t10 = t4->field_14C8;
     *b3host::pcast<u_long128>(&local.field_0) = t8;
-    Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPP20CGtSoundVirtualVoiceQ29GtMathPs26CGtV3dbPfPfbbb(this, b3host::pcast<b3host::gp<const CB3Wheel>>((b3host::pcast<char>(&local) + 0x148)), local.field_C, &local.field_80, &p0->field_20, b3host::pcast<b3host::gp<CGtSoundVirtualVoice>>((b3host::pcast<char>(this) + 0x18)), &local.field_120, 0, b3host::pcast<ps2f>((b3host::pcast<char>(this) + 0x2C)), 0, t9, t1, ((~t10) == 0));
+    b3host::Seq{((~t10) == 0), t1, t9, b3host::pcast<ps2f>((b3host::pcast<char>(this) + 0x2C)), &local.field_120, b3host::pcast<b3host::gp<CGtSoundVirtualVoice>>((b3host::pcast<char>(this) + 0x18)), &p0->field_20, &local.field_80, local.field_C, b3host::pcast<b3host::gp<const CB3Wheel>>((b3host::pcast<char>(&local) + 0x148)), this}([&](auto&& b3o3_12, auto&& b3o3_11, auto&& b3o3_10, auto&& b3o3_8, auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_3, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return Update__17CB3SoundSkidModelFPPC8CB3WheelfQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dPP20CGtSoundVirtualVoiceQ29GtMathPs26CGtV3dbPfPfbbb(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), static_cast<decltype(b3o3_3)&&>(b3o3_3), static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), 0, static_cast<decltype(b3o3_8)&&>(b3o3_8), 0, static_cast<decltype(b3o3_10)&&>(b3o3_10), static_cast<decltype(b3o3_11)&&>(b3o3_11), static_cast<decltype(b3o3_12)&&>(b3o3_12)); });
 }
 
 }  // namespace b3gen_Update__17CB3SoundSkidModelFPC10CB3RaceCar
@@ -144,9 +144,10 @@ using namespace b3gen_Update__17CB3SoundSkidModelFPC10CB3RaceCar;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028EA10(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_Update__17CB3SoundSkidModelFPC10CB3RaceCar::CB3SoundSkidModel>()->Update(a0.cast<const CB3RaceCar>()); }
+void b3direct_0028EA10(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Update__17CB3SoundSkidModelFPC10CB3RaceCar::CB3SoundSkidModel>()->Update(a0.cast<const CB3RaceCar>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__17CB3SoundSkidModelFPC10CB3RaceCar[] = {
-    B3_NATIVE_ROW("Update__17CB3SoundSkidModelFPC10CB3RaceCar", 0x0028EA10u, 452u, b3gen_0028EA10, nonmatching),
+    B3_NATIVE_ROW_D("Update__17CB3SoundSkidModelFPC10CB3RaceCar", 0x0028EA10u, 452u, b3gen_0028EA10, nonmatching, b3direct_0028EA10, "GG:V"),
 };

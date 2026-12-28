@@ -32,3 +32,4 @@ using namespace b3gen_func_003EAD20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003EAD20(b3host::ps2_ulong a0) { return FindTrafficVehicle__23CB3HardCodedVehicleListFUl(a0); }
 static const bool b3reg_0_003EAD20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(FindTrafficVehicle__23CB3HardCodedVehicleListFUl(std::declval<b3host::ps2_ulong>()))>(&FindTrafficVehicle__23CB3HardCodedVehicleListFUl)), 0x003EAD20u);   // native2: callback address
+std::uint64_t b3direct_003EAD20(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(FindTrafficVehicle__23CB3HardCodedVehicleListFUl(a0))); }

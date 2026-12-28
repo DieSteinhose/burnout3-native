@@ -37,6 +37,9 @@ struct GameStage {
     int index = 0;                // position in the directory
     std::uint64_t id = 0;
     std::vector<std::array<float, 3>> starts;   // nonzero start positions (+0x30 of each 0x50 entry) [L]
+    // trackroom: the same entries' first three 16-byte rows (+0x00 / +0x10 / +0x20, xyz each), the spot's axes X, Y, Z as a
+    // CGtMatrix3x4's rows ahead of its position [L: the layout CB3CrashModeRampStruct has]; one per entry in `starts`
+    std::vector<std::array<float, 9>> start_axes;
     std::vector<CrashRamp> ramps;
     std::vector<CrashPickup> pickups;
 };

@@ -28,6 +28,8 @@
 
 namespace b3replay {
 
+struct GameFace;   // gameface.h (photolang)
+
 // The photo mode keys in one table, read by the camera's step() and by the controls strip alike, so what the strip
 // shows is what the keys do. The defaults are the keys documented in docs/PLAYING.md; `*_alt` is a second key doing the
 // same (0: none). A remapping of them goes through this table.
@@ -56,13 +58,19 @@ struct PhotoKeys {
     std::uint16_t shot = SDL_SCANCODE_F12;                                     // the window's screenshot key (not ours to take)
     // the gamepad controls of the strip (rebind2: from the bindings, photomode.h photo_keys_from); the defaults are the layout in
     // the text above
-    PhotoPadKey pad_up{PadButton::kR2}, pad_down{PadButton::kL2}, pad_fast{PadButton::kCross}, pad_roll_ccw{PadButton::kL1},
-        pad_roll_cw{PadButton::kR1}, pad_dof{PadButton::kSelect}, pad_blur{PadButton::kStart}, pad_target{PadButton::kL3},
-        pad_reset{PadButton::kSquare}, pad_hide{PadButton::kTriangle}, pad_exit{PadButton::kCircle};
+    PhotoPadKey pad_up{PadButton::kR2, {}}, pad_down{PadButton::kL2, {}}, pad_fast{PadButton::kCross, {}}, pad_roll_ccw{PadButton::kL1, {}},
+        pad_roll_cw{PadButton::kR1, {}}, pad_dof{PadButton::kSelect, {}}, pad_blur{PadButton::kStart, {}}, pad_target{PadButton::kL3, {}},
+        pad_reset{PadButton::kSquare, {}}, pad_hide{PadButton::kTriangle, {}}, pad_exit{PadButton::kCircle, {}};
     // photoblur: the motion button; the shutter's chords. `pad_shutter_dpad`: they are the motion button with the D-pad
     // left / right (the defaults; the strip shows the button and the D-pad), else their own chips
-    PhotoPadKey pad_motion{PadButton::kR3}, pad_shutter_faster{PadButton::kR3}, pad_shutter_slower{PadButton::kR3};
+    PhotoPadKey pad_motion{PadButton::kR3, {}}, pad_shutter_faster{PadButton::kR3, {}}, pad_shutter_slower{PadButton::kR3, {}};
     bool pad_shutter_dpad = true;
+    // photosticks: the stick that moves the camera and the one that turns it (0 left, 1 right; -1: not one stick's four
+    // directions, then `pad_move_text` / `pad_look_text` name what is bound)
+    int pad_move_stick = 0, pad_look_stick = 1;
+    std::string pad_move_text, pad_look_text;
+    // photolang: the language of the strip's and the readouts' words (photo_words.h; the PC SETTINGS language, "": English)
+    std::string language;
     bool operator==(const PhotoKeys&) const = default;
 };
 
@@ -99,18 +107,20 @@ public:
         bool operator==(const Layout&) const = default;
     };
     // The plates' places in a `w` x `h` window at HUD SIZE level `hud_size` (a11y.h) for `device`'s controls and `ui`.
-    static Layout layout(int w, int h, int hud_size, PromptDevice device, const PhotoKeys& keys, PhotoUi ui);
+    // (photolang: `face`, the game's font (gameface.h) for Japanese words; none, or one lacking a letter: English words)
+    static Layout layout(int w, int h, int hud_size, PromptDevice device, const PhotoKeys& keys, PhotoUi ui, const GameFace* face = nullptr);
     // The plates' pictures (straight RGBA rows) for a layout: `w` x `h` is the layout rectangle's size
     static void picture_readouts(const Layout& l, const PhotoHudData& d, PromptDevice device, const PhotoKeys& keys, int& w, int& h,
-                                 std::vector<std::uint8_t>& rgba);
-    static void picture_strip(const Layout& l, PromptDevice device, const PhotoKeys& keys, int& w, int& h, std::vector<std::uint8_t>& rgba);
+                                 std::vector<std::uint8_t>& rgba, const GameFace* face = nullptr);
+    static void picture_strip(const Layout& l, PromptDevice device, const PhotoKeys& keys, int& w, int& h, std::vector<std::uint8_t>& rgba,
+                              const GameFace* face = nullptr);
     // The key (scancode) of each control of the strip, in the order the strip lists them: for tests (the strip shows the
     // keys of `keys`, never fixed names)
     static std::vector<std::string> strip_labels(PromptDevice device, const PhotoKeys& keys);
 
     // Render thread: advance by `dt` seconds and append the plates' draw items (window pixels) to `out`
     void draw_list(b3gfx::Device& dev, int w, int h, float dt, PhotoUi ui, const PhotoHudData& data, PromptDevice device,
-                   const PhotoKeys& keys, int hud_size, std::vector<b3gfx::DrawItem>& out);
+                   const PhotoKeys& keys, int hud_size, std::vector<b3gfx::DrawItem>& out, const GameFace* face = nullptr);
     // photo mode entered: the plates slide in again
     void restart() { readouts_.shown = strip_.shown = 0; }
     // the plates' opacity (0..1) now: for tests
@@ -140,6 +150,7 @@ private:
     Layout built_strip_layout_;
     PromptDevice built_strip_device_ = PromptDevice::kKeyboard;
     PhotoKeys built_strip_keys_;
+    std::uint32_t layout_face_ = 0, built_face_ = 0, built_strip_face_ = 0;   // photolang: the game font's serial (0: none)
 };
 
 }  // namespace b3replay

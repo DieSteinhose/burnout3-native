@@ -232,15 +232,18 @@ using namespace b3gen_rw_skyinst;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0020B238() { _rwSkyUnOverloadPipelines(); }
 static const bool b3reg_0_0020B238 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwSkyUnOverloadPipelines())>(&_rwSkyUnOverloadPipelines)), 0x0020B238u);   // native2: callback address
+void b3direct_0020B238() { _rwSkyUnOverloadPipelines(); }
 void b3gen_002089B0() { initVu1DispatchStuff(); }
 static const bool b3reg_0_002089B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(initVu1DispatchStuff())>(&initVu1DispatchStuff)), 0x002089B0u);   // native2: callback address
+void b3direct_002089B0() { initVu1DispatchStuff(); }
 void b3gen_0020B1E8() { _rwSkyOverloadPipelines(); }
 static const bool b3reg_0_0020B1E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwSkyOverloadPipelines())>(&_rwSkyOverloadPipelines)), 0x0020B1E8u);   // native2: callback address
+void b3direct_0020B1E8() { _rwSkyOverloadPipelines(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_skyinst[] = {
-    B3_NATIVE_ROW("_rwSkyUnOverloadPipelines", 0x0020B238u, 8u, b3gen_0020B238, rw),
-    B3_NATIVE_ROW("initVu1DispatchStuff", 0x002089B0u, 920u, b3gen_002089B0, rw),
-    B3_NATIVE_ROW("_rwSkyOverloadPipelines", 0x0020B1E8u, 80u, b3gen_0020B1E8, rw),
+    B3_NATIVE_ROW_D("_rwSkyUnOverloadPipelines", 0x0020B238u, 8u, b3gen_0020B238, rw, b3direct_0020B238, ":V"),
+    B3_NATIVE_ROW_D("initVu1DispatchStuff", 0x002089B0u, 920u, b3gen_002089B0, rw, b3direct_002089B0, ":V"),
+    B3_NATIVE_ROW_D("_rwSkyOverloadPipelines", 0x0020B1E8u, 80u, b3gen_0020B1E8, rw, b3direct_0020B1E8, ":V"),
 };

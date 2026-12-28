@@ -145,11 +145,23 @@ void HookTable::relink(std::size_t row) {
         below = p.hook.fn;
     }
     rows_[row].entry = below;
+    b3host::dispatch_changed();   // perf (fast path): a call site's kept decision (entry == generated) is re-made
+}
+
+bool HookTable::has_row(b3host::gaddr a) const {
+    if (find(a) >= 0) return true;
+    std::printf("hook_table: NOT INSTALLED: %08X has no native row (a feature that needs it is left out)\n", a);
+    std::fflush(stdout);
+    return false;
 }
 
 bool HookTable::install(const std::string& owner, const Hook* hooks, std::size_t n, std::string* error, bool allow_platform) {
     auto fail = [&](const std::string& why) {
         if (error) *error = why;
+        // aicrash3: a refused set always says so in the log (a check run fails on it: race_check STRICT=1), so a feature
+        // left out never passes unnoticed
+        std::printf("hook_table: REFUSED %s\n", why.c_str());
+        std::fflush(stdout);
         return false;
     };
     if (!attached()) return fail(owner + ": the hook table is not attached to the native table");
@@ -203,7 +215,7 @@ bool HookTable::install(const std::string& owner, const Hook* hooks, std::size_t
     return true;
 }
 
-bool HookTable::switch_off(const std::string& owner, const std::vector<b3host::gaddr>& addresses, std::atomic<bool>* off,
+bool HookTable::switch_off(const std::string& owner, const std::vector<b3host::gaddr>& addresses, b3host::RowFlag* off,
                            std::string* error) {
     auto fail = [&](const std::string& why) {
         if (error) *error = why;
@@ -217,6 +229,7 @@ bool HookTable::switch_off(const std::string& owner, const std::vector<b3host::g
         if (find(a) < 0) return fail(owner + ": " + hex(a) + " has no native entry");
     owners_.push_back(owner);
     for (b3host::gaddr a : addresses) rows_[static_cast<std::size_t>(find(a))].enabled = off;
+    b3host::dispatch_changed();   // perf (fast path): the rows' switch is another flag now
     return true;
 }
 
@@ -240,9 +253,9 @@ b3host::gaddr GuestArena::alloc(const std::string& owner, std::uint32_t bytes, s
     if (bytes == 0) return fail(owner + ": arena: zero bytes");
     if (align == 0 || align > 4096 || (align & (align - 1)) != 0) return fail(owner + ": arena: alignment " + std::to_string(align) + " (a power of two, 1..4096)");
     const std::uint64_t at = (std::uint64_t(next_) + align - 1) & ~std::uint64_t(align - 1);
-    if (at + bytes > kEnd)
-        return fail(owner + ": arena: " + std::to_string(bytes) + " bytes do not fit (" + std::to_string(kEnd > at ? kEnd - at : 0) +
-                    " left below the ELF)");
+    if (at + bytes > kModEnd)   // songs2000: below the port's top block
+        return fail(owner + ": arena: " + std::to_string(bytes) + " bytes do not fit (" + std::to_string(kModEnd > at ? kModEnd - at : 0) +
+                    " left for mods)");
     allocs_.push_back({static_cast<b3host::gaddr>(at), bytes, owner});
     next_ = static_cast<b3host::gaddr>(at + bytes);
     return static_cast<b3host::gaddr>(at);

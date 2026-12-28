@@ -215,19 +215,20 @@ using namespace b3gen_B3MenuChoices_0030D1B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0030D1B0(b3host::gp<void> self) { self.cast<b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices>()->RequestNewGameMode(); }
+void b3direct_0030D1B0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices>()->RequestNewGameMode(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices::RequestOnlineGameMode() -> decltype(RequestOnlineGameMode()) { return b3host::call_guest<decltype(RequestOnlineGameMode())>(0x0030BB70u, b3host::ptr_arg(this)); }   // RequestOnlineGameMode__14CB3MenuChoicesFv
-inline auto b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices::RequestOnePlayerGameMode(int p0) -> decltype(RequestOnePlayerGameMode(p0)) { return b3host::call_guest<decltype(RequestOnePlayerGameMode(p0))>(0x0030C2C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RequestOnePlayerGameMode__14CB3MenuChoicesFi
-inline auto b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices::RequestTwoPlayerGameMode(int p0) -> decltype(RequestTwoPlayerGameMode(p0)) { return b3host::call_guest<decltype(RequestTwoPlayerGameMode(p0))>(0x0030BFF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RequestTwoPlayerGameMode__14CB3MenuChoicesFi
-inline auto b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices::RequestCrashPartyGameMode() -> decltype(RequestCrashPartyGameMode()) { return b3host::call_guest<decltype(RequestCrashPartyGameMode())>(0x0030BE20u, b3host::ptr_arg(this)); }   // RequestCrashPartyGameMode__14CB3MenuChoicesFv
-inline auto b3gen_B3MenuChoices_0030D1B0::UnkStruct_D_01EA2970::vfunc_18(b3gen_B3MenuChoices_0030D1B0::UnkStruct_0030D1B0_9* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_B3MenuChoices_0030D1B0::UnkStruct_D_01EA2970, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_B3MenuChoices_0030D1B0::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_1C(p0, p1))>(this, offsetof(b3gen_B3MenuChoices_0030D1B0::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x1C
+inline auto b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices::RequestOnlineGameMode() -> decltype(RequestOnlineGameMode()) { return b3host::guest_fn<decltype(RequestOnlineGameMode())(decltype(this)), 0x0030BB70u>::call(this); }   // RequestOnlineGameMode__14CB3MenuChoicesFv
+inline auto b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices::RequestOnePlayerGameMode(int p0) -> decltype(RequestOnePlayerGameMode(p0)) { return b3host::guest_fn<decltype(RequestOnePlayerGameMode(p0))(decltype(this), decltype(p0)), 0x0030C2C0u>::call(this, p0); }   // RequestOnePlayerGameMode__14CB3MenuChoicesFi
+inline auto b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices::RequestTwoPlayerGameMode(int p0) -> decltype(RequestTwoPlayerGameMode(p0)) { return b3host::guest_fn<decltype(RequestTwoPlayerGameMode(p0))(decltype(this), decltype(p0)), 0x0030BFF0u>::call(this, p0); }   // RequestTwoPlayerGameMode__14CB3MenuChoicesFi
+inline auto b3gen_B3MenuChoices_0030D1B0::CB3MenuChoices::RequestCrashPartyGameMode() -> decltype(RequestCrashPartyGameMode()) { return b3host::guest_fn<decltype(RequestCrashPartyGameMode())(decltype(this)), 0x0030BE20u>::call(this); }   // RequestCrashPartyGameMode__14CB3MenuChoicesFv
+inline auto b3gen_B3MenuChoices_0030D1B0::UnkStruct_D_01EA2970::vfunc_18(b3gen_B3MenuChoices_0030D1B0::UnkStruct_0030D1B0_9* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3MenuChoices_0030D1B0::UnkStruct_D_01EA2970, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_B3MenuChoices_0030D1B0::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_1C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3MenuChoices_0030D1B0::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, p0, p1); }   // T13 virtual, slot 0x1C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuChoices_0030D1B0[] = {
-    B3_NATIVE_ROW("RequestNewGameMode__14CB3MenuChoicesFv", 0x0030D1B0u, 508u, b3gen_0030D1B0, matched),
+    B3_NATIVE_ROW_D("RequestNewGameMode__14CB3MenuChoicesFv", 0x0030D1B0u, 508u, b3gen_0030D1B0, matched, b3direct_0030D1B0, "G:V"),
 };

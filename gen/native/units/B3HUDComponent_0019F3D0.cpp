@@ -60,9 +60,10 @@ using namespace b3gen_B3HUDComponent_0019F3D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019F3D0(b3host::gp<void> self) { self.cast<b3gen_B3HUDComponent_0019F3D0::CB3HUDComponent>()->AdjustScalingForSplitScreen(); }
+void b3direct_0019F3D0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3HUDComponent_0019F3D0::CB3HUDComponent>()->AdjustScalingForSplitScreen(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDComponent_0019F3D0[] = {
-    B3_NATIVE_ROW("AdjustScalingForSplitScreen__15CB3HUDComponentFv", 0x0019F3D0u, 68u, b3gen_0019F3D0, matched),
+    B3_NATIVE_ROW_D("AdjustScalingForSplitScreen__15CB3HUDComponentFv", 0x0019F3D0u, 68u, b3gen_0019F3D0, matched, b3direct_0019F3D0, "P:V"),
 };

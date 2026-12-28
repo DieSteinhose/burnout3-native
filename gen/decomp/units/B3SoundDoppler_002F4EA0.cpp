@@ -30,9 +30,10 @@ using namespace b3gen_B3SoundDoppler_002F4EA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F4EA0(b3host::gp<void> self, float a0, float a1, float a2, float a3, b3host::gp<void> a4, b3host::gp<void> a5) { self.cast<b3gen_B3SoundDoppler_002F4EA0::CB3SoundDoppler>()->Update(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3), a4.cast<ps2f>(), a5.cast<ps2f>()); }
+void b3direct_002F4EA0(const void* self_d, float a0, float a1, float a2, float a3, const void* a4_d, const void* a5_d) { b3host::hp self{self_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; self.cast<b3gen_B3SoundDoppler_002F4EA0::CB3SoundDoppler>()->Update(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3), a4.cast<ps2f>(), a5.cast<ps2f>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundDoppler_002F4EA0::CB3SoundDoppler::CalculatePitch(b3host::ps2f p0, b3host::ps2f p1) -> decltype(CalculatePitch(p0, p1)) { return b3host::call_guest<decltype(CalculatePitch(p0, p1))>(0x002F4BA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // CalculatePitch__15CB3SoundDopplerFff
-inline auto b3gen_B3SoundDoppler_002F4EA0::CB3SoundDoppler::CalculateVolume(b3host::ps2f p0, b3host::ps2f p1) -> decltype(CalculateVolume(p0, p1)) { return b3host::call_guest<decltype(CalculateVolume(p0, p1))>(0x002F4DC0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // CalculateVolume__15CB3SoundDopplerFff
+inline auto b3gen_B3SoundDoppler_002F4EA0::CB3SoundDoppler::CalculatePitch(b3host::ps2f p0, b3host::ps2f p1) -> decltype(CalculatePitch(p0, p1)) { return b3host::guest_fn<decltype(CalculatePitch(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002F4BA0u>::call(this, p0, p1); }   // CalculatePitch__15CB3SoundDopplerFff
+inline auto b3gen_B3SoundDoppler_002F4EA0::CB3SoundDoppler::CalculateVolume(b3host::ps2f p0, b3host::ps2f p1) -> decltype(CalculateVolume(p0, p1)) { return b3host::guest_fn<decltype(CalculateVolume(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x002F4DC0u>::call(this, p0, p1); }   // CalculateVolume__15CB3SoundDopplerFff

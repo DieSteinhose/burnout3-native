@@ -150,17 +150,18 @@ using namespace b3gen_func_00445310;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00445310(b3host::gp<void> a0) { func_00445310(a0.cast<UnkStruct_00445310>()); }
 static const bool b3reg_0_00445310 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00445310 *) -> decltype(func_00445310(std::declval<UnkStruct_00445310 *>()))>(&func_00445310)), 0x00445310u);   // native2: callback address
+void b3direct_00445310(const void* a0_d) { b3host::hp a0{a0_d}; func_00445310(a0.cast<UnkStruct_00445310>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00445310::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::call_guest<decltype(GetMenuBack(p0))>(0x0022CF60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuBack__15CB3InputManagerFSc
-inline auto b3gen_func_00445310::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::call_guest<decltype(GetMenuDown(p0))>(0x0022CE60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuDown__15CB3InputManagerFSc
-inline auto b3gen_func_00445310::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_func_00445310::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::call_guest<decltype(GetMenuUp(p0))>(0x0022CEE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuUp__15CB3InputManagerFSc
+inline auto b3gen_func_00445310::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::guest_fn<decltype(GetMenuBack(p0))(decltype(this), decltype(p0)), 0x0022CF60u>::call(this, p0); }   // GetMenuBack__15CB3InputManagerFSc
+inline auto b3gen_func_00445310::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::guest_fn<decltype(GetMenuDown(p0))(decltype(this), decltype(p0)), 0x0022CE60u>::call(this, p0); }   // GetMenuDown__15CB3InputManagerFSc
+inline auto b3gen_func_00445310::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_func_00445310::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::guest_fn<decltype(GetMenuUp(p0))(decltype(this), decltype(p0)), 0x0022CEE0u>::call(this, p0); }   // GetMenuUp__15CB3InputManagerFSc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00445310[] = {
-    B3_NATIVE_ROW("func_00445310", 0x00445310u, 532u, b3gen_00445310, nonmatching),
+    B3_NATIVE_ROW_D("func_00445310", 0x00445310u, 532u, b3gen_00445310, nonmatching, b3direct_00445310, "G:V"),
 };

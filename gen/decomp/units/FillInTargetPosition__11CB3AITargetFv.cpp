@@ -174,3 +174,4 @@ using namespace b3gen_FillInTargetPosition__11CB3AITargetFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014C5E0(b3host::gp<void> self) { self.cast<b3gen_FillInTargetPosition__11CB3AITargetFv::CB3AITarget>()->FillInTargetPosition(); }
+void b3direct_0014C5E0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_FillInTargetPosition__11CB3AITargetFv::CB3AITarget>()->FillInTargetPosition(); }

@@ -35,9 +35,10 @@ using namespace b3gen_GtSoundListener_00384610;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00384610(b3host::gp<void> a0, b3host::gp<void> a1) { GetPos__16CGtSoundListenerCFPQ29GtMathPs26CGtV3d(a0.cast<UnkStruct_a167_sl1>(), a1.cast<GtMathPs2::CGtV3d>()); }
 static const bool b3reg_0_00384610 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a167_sl1 *, GtMathPs2::CGtV3d *) -> decltype(GetPos__16CGtSoundListenerCFPQ29GtMathPs26CGtV3d(std::declval<UnkStruct_a167_sl1 *>(), std::declval<GtMathPs2::CGtV3d *>()))>(&GetPos__16CGtSoundListenerCFPQ29GtMathPs26CGtV3d)), 0x00384610u);   // native2: callback address
+void b3direct_00384610(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; GetPos__16CGtSoundListenerCFPQ29GtMathPs26CGtV3d(a0.cast<UnkStruct_a167_sl1>(), a1.cast<GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundListener_00384610[] = {
-    B3_NATIVE_ROW("GetPos__16CGtSoundListenerCFPQ29GtMathPs26CGtV3d", 0x00384610u, 60u, b3gen_00384610, matched),
+    B3_NATIVE_ROW_D("GetPos__16CGtSoundListenerCFPQ29GtMathPs26CGtV3d", 0x00384610u, 60u, b3gen_00384610, matched, b3direct_00384610, "PP:V"),
 };

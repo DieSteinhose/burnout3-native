@@ -28,6 +28,10 @@ struct Mpeg2Picture {
     int type = 0;                      // 1 I, 2 P, 3 B
     int temporal_reference = 0;
     std::uint64_t decode_index = 0;    // the order it was decoded in
+    // perf (movie ahead): the stream offset (bytes fed since the last reset) at which this picture came out -- it is
+    // available exactly once that many bytes have been fed, however they were chunked (its terminating start code is
+    // complete then); a picture released by finish() has the bytes fed so far
+    std::uint64_t need = 0;
     std::vector<std::uint8_t> y, cb, cr;   // planes: y width x height, cb / cr (width / 2) x (height / 2)
 };
 
@@ -40,6 +44,11 @@ public:
     bool next_picture(Mpeg2Picture& out);
     void reset();                      // a new stream (a looping movie restarts here)
     bool ended() const;                // the sequence_end_code was decoded (its last picture is out)
+    // perf (movie ahead): the stream offsets (bytes fed since the last reset) at which the decoder ended / failed (0:
+    // not yet), and the bytes fed so far -- as Mpeg2Picture::need, exact whatever the chunking
+    std::uint64_t end_need() const;
+    std::uint64_t fail_need() const;
+    std::uint64_t fed() const;
     bool failed() const { return !error_.empty(); }
     const std::string& error() const { return error_; }
     std::uint64_t pictures_decoded() const { return decoded_; }

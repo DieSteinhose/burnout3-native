@@ -34,13 +34,16 @@ void CB3BehaviourCluster::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00358840(b3host::gp<void> self) { self.cast<CB3BehaviourCluster>()->Construct(); }
+void b3direct_00358840(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourCluster>()->Construct(); }
 void b3gen_00357B70(b3host::gp<void> self) { self.cast<CB3BehaviourCluster>()->Destruct(); }
+void b3direct_00357B70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourCluster>()->Destruct(); }
 void b3gen_00357B80(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourCluster>()->Release(a0.cast<void>()); }
+void b3direct_00357B80(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourCluster>()->Release(a0.cast<void>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourCluster[] = {
-    B3_NATIVE_ROW("Construct__19CB3BehaviourClusterFv", 0x00358840u, 8u, b3gen_00358840, matched),
-    B3_NATIVE_ROW("Destruct__19CB3BehaviourClusterFv", 0x00357B70u, 8u, b3gen_00357B70, matched),
-    B3_NATIVE_ROW("Release__19CB3BehaviourClusterFPv", 0x00357B80u, 8u, b3gen_00357B80, matched),
+    B3_NATIVE_ROW_D("Construct__19CB3BehaviourClusterFv", 0x00358840u, 8u, b3gen_00358840, matched, b3direct_00358840, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__19CB3BehaviourClusterFv", 0x00357B70u, 8u, b3gen_00357B70, matched, b3direct_00357B70, "P:V"),
+    B3_NATIVE_ROW_D("Release__19CB3BehaviourClusterFPv", 0x00357B80u, 8u, b3gen_00357B80, matched, b3direct_00357B80, "PP:V"),
 };

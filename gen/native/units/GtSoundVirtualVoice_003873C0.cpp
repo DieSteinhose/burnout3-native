@@ -212,9 +212,10 @@ using namespace b3gen_GtSoundVirtualVoice_003873C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003873C0(b3host::gp<void> self) { self.cast<b3gen_GtSoundVirtualVoice_003873C0::CGtSoundVirtualVoice>()->UpdatePause(); }
+void b3direct_003873C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtSoundVirtualVoice_003873C0::CGtSoundVirtualVoice>()->UpdatePause(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundVirtualVoice_003873C0[] = {
-    B3_NATIVE_ROW("UpdatePause__20CGtSoundVirtualVoiceFv", 0x003873C0u, 1288u, b3gen_003873C0, matched),
+    B3_NATIVE_ROW_D("UpdatePause__20CGtSoundVirtualVoiceFv", 0x003873C0u, 1288u, b3gen_003873C0, matched, b3direct_003873C0, "G:V"),
 };

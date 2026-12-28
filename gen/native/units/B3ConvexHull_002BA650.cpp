@@ -121,9 +121,10 @@ using namespace b3gen_B3ConvexHull_002BA650;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BA650(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3ConvexHull_002BA650::CB3ConvexHull>()->MakeConeFromBoundingBox(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_002BA650(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3ConvexHull_002BA650::CB3ConvexHull>()->MakeConeFromBoundingBox(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ConvexHull_002BA650[] = {
-    B3_NATIVE_ROW("MakeConeFromBoundingBox__13CB3ConvexHullFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d", 0x002BA650u, 328u, b3gen_002BA650, matched),
+    B3_NATIVE_ROW_D("MakeConeFromBoundingBox__13CB3ConvexHullFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d", 0x002BA650u, 328u, b3gen_002BA650, matched, b3direct_002BA650, "GPP:V"),
 };

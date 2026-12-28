@@ -73,16 +73,17 @@ using namespace b3gen_B3OnScreenKeyboardComponent_0034E2A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034E2A0(char a0, b3host::gp<void> a1) { CB3OnScreenKeyboardComponent::KeyboardCharacterCallback(a0, a1.cast<void>()); }
 static const bool b3reg_0_0034E2A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char, void *) -> decltype(CB3OnScreenKeyboardComponent::KeyboardCharacterCallback(std::declval<char>(), std::declval<void *>()))>(&CB3OnScreenKeyboardComponent::KeyboardCharacterCallback)), 0x0034E2A0u);   // native2: callback address
+void b3direct_0034E2A0(std::uint64_t a0_d, const void* a1_d) { const char a0 = b3host::detail::from_image<char>(a0_d); b3host::hp a1{a1_d}; CB3OnScreenKeyboardComponent::KeyboardCharacterCallback(a0, a1.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardComponent::AddCharToString(unsigned short p0) -> decltype(AddCharToString(p0)) { return b3host::call_guest<decltype(AddCharToString(p0))>(0x0034D910u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // AddCharToString__28CB3OnScreenKeyboardComponentFUs
-inline auto b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardComponent::FindKey(unsigned short p0, b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardCell* p1) -> decltype(FindKey(p0, p1)) { return b3host::call_guest<decltype(FindKey(p0, p1))>(0x0034D6F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // FindKey__28CB3OnScreenKeyboardComponentFUsP23CB3OnScreenKeyboardCell
-inline auto b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardComponent::PressKey(b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardCell p0) -> decltype(PressKey(p0)) { return b3host::call_guest<decltype(PressKey(p0))>(0x0034E960u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // PressKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCell
+inline auto b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardComponent::AddCharToString(unsigned short p0) -> decltype(AddCharToString(p0)) { return b3host::guest_fn<decltype(AddCharToString(p0))(decltype(this), decltype(p0)), 0x0034D910u>::call(this, p0); }   // AddCharToString__28CB3OnScreenKeyboardComponentFUs
+inline auto b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardComponent::FindKey(unsigned short p0, b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardCell* p1) -> decltype(FindKey(p0, p1)) { return b3host::guest_fn<decltype(FindKey(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0034D6F0u>::call(this, p0, p1); }   // FindKey__28CB3OnScreenKeyboardComponentFUsP23CB3OnScreenKeyboardCell
+inline auto b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardComponent::PressKey(b3gen_B3OnScreenKeyboardComponent_0034E2A0::CB3OnScreenKeyboardCell p0) -> decltype(PressKey(p0)) { return b3host::guest_fn<decltype(PressKey(p0))(decltype(this), decltype(p0)), 0x0034E960u>::call(this, p0); }   // PressKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCell
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_0034E2A0[] = {
-    B3_NATIVE_ROW("KeyboardCharacterCallback__28CB3OnScreenKeyboardComponentFcPv", 0x0034E2A0u, 304u, b3gen_0034E2A0, matched),
+    B3_NATIVE_ROW_D("KeyboardCharacterCallback__28CB3OnScreenKeyboardComponentFcPv", 0x0034E2A0u, 304u, b3gen_0034E2A0, matched, b3direct_0034E2A0, "IG:V"),
 };

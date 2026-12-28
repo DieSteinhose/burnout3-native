@@ -41,14 +41,15 @@ void CB3VSelectComponent::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031FE70(b3host::gp<void> self) { self.cast<CB3VSelectComponent>()->Release(); }
+void b3direct_0031FE70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3VSelectComponent>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x001D5B10u, b3host::ptr_arg(this)); }   // Destruct__10CGt2dFrameFv
+inline auto CGt2dFrame::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x001D5B10u>::call(this); }   // Destruct__10CGt2dFrameFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VSelectComponent_0031FE70[] = {
-    B3_NATIVE_ROW("Release__19CB3VSelectComponentFv", 0x0031FE70u, 264u, b3gen_0031FE70, matched),
+    B3_NATIVE_ROW_D("Release__19CB3VSelectComponentFv", 0x0031FE70u, 264u, b3gen_0031FE70, matched, b3direct_0031FE70, "G:V"),
 };

@@ -82,9 +82,10 @@ using namespace b3gen_GtPS2LibNet_0022E830;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0022E830(b3host::gp<void> self, int a0) { self.cast<b3gen_GtPS2LibNet_0022E830::CGtPS2LibNet>()->ChangePort(a0); }
+void b3direct_0022E830(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_GtPS2LibNet_0022E830::CGtPS2LibNet>()->ChangePort(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtPS2LibNet_0022E830[] = {
-    B3_NATIVE_ROW("ChangePort__12CGtPS2LibNetFi", 0x0022E830u, 196u, b3gen_0022E830, matched),
+    B3_NATIVE_ROW_D("ChangePort__12CGtPS2LibNetFi", 0x0022E830u, 196u, b3gen_0022E830, matched, b3direct_0022E830, "GI:V"),
 };

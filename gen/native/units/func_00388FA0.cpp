@@ -55,14 +55,15 @@ using namespace b3gen_func_00388FA0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00388FA0(b3host::gp<void> a0) { return b3host::gp<void>(AllocRealVoice__20CGtSoundVoiceManagerFv(a0.cast<UnkStruct_00388FA0>())); }
 static const bool b3reg_0_00388FA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00388FA0 *) -> decltype(AllocRealVoice__20CGtSoundVoiceManagerFv(std::declval<UnkStruct_00388FA0 *>()))>(&AllocRealVoice__20CGtSoundVoiceManagerFv)), 0x00388FA0u);   // native2: callback address
+const void* b3direct_00388FA0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(AllocRealVoice__20CGtSoundVoiceManagerFv(a0.cast<UnkStruct_00388FA0>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00388FA0::CGtSoundRealVoice::IsPlaying() const -> decltype(IsPlaying()) { return b3host::call_guest<decltype(IsPlaying())>(0x003855F0u, b3host::ptr_arg(this)); }   // IsPlaying__17CGtSoundRealVoiceCFv
+inline auto b3gen_func_00388FA0::CGtSoundRealVoice::IsPlaying() const -> decltype(IsPlaying()) { return b3host::guest_fn<decltype(IsPlaying())(decltype(this)), 0x003855F0u>::call(this); }   // IsPlaying__17CGtSoundRealVoiceCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00388FA0[] = {
-    B3_NATIVE_ROW("AllocRealVoice__20CGtSoundVoiceManagerFv", 0x00388FA0u, 200u, b3gen_00388FA0, matched),
+    B3_NATIVE_ROW_D("AllocRealVoice__20CGtSoundVoiceManagerFv", 0x00388FA0u, 200u, b3gen_00388FA0, matched, b3direct_00388FA0, "G:P"),
 };

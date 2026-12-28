@@ -73,14 +73,15 @@ using namespace b3gen_B3SoundTrafficManager_00276A30;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00276A30(b3host::gp<void> self) { return self.cast<b3gen_B3SoundTrafficManager_00276A30::CB3SoundTrafficManager>()->IsBoostPassPlaying(); }
+std::uint64_t b3direct_00276A30(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3SoundTrafficManager_00276A30::CB3SoundTrafficManager>()->IsBoostPassPlaying())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundTrafficManager_00276A30::CGtSoundVirtualVoice::IsPlaying() -> decltype(IsPlaying()) { return b3host::call_guest<decltype(IsPlaying())>(0x00387980u, b3host::ptr_arg(this)); }   // IsPlaying__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundTrafficManager_00276A30::CGtSoundVirtualVoice::IsPlaying() -> decltype(IsPlaying()) { return b3host::guest_fn<decltype(IsPlaying())(decltype(this)), 0x00387980u>::call(this); }   // IsPlaying__20CGtSoundVirtualVoiceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundTrafficManager_00276A30[] = {
-    B3_NATIVE_ROW("IsBoostPassPlaying__22CB3SoundTrafficManagerFv", 0x00276A30u, 200u, b3gen_00276A30, matched),
+    B3_NATIVE_ROW_D("IsBoostPassPlaying__22CB3SoundTrafficManagerFv", 0x00276A30u, 200u, b3gen_00276A30, matched, b3direct_00276A30, "P:I"),
 };

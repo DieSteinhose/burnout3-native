@@ -165,15 +165,16 @@ using namespace b3gen_B3Score_001553F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001553F0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3Score_001553F0::CB3Score>()->OnTakeDown(a0.cast<CB3RaceCar>()); }
+std::uint64_t b3direct_001553F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3Score_001553F0::CB3Score>()->OnTakeDown(a0.cast<CB3RaceCar>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Score_001553F0::CB3ScoreBonus::OnTakedown(b3gen_B3Score_001553F0::CB3RaceCar* p0, b3gen_B3Score_001553F0::CB3CrashStartInfo const* p1, bool p2, bool p3) -> decltype(OnTakedown(p0, p1, p2, p3)) { return b3host::call_guest<decltype(OnTakedown(p0, p1, p2, p3))>(0x00368680u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // OnTakedown__13CB3ScoreBonusFP10CB3RaceCarPC17CB3CrashStartInfobb
-inline auto b3gen_B3Score_001553F0::UnkStruct_D_0051BA88_ls::vfunc_64(b3gen_B3Score_001553F0::CB3RaceCar* p0, b3gen_B3Score_001553F0::CB3RaceCar* p1) -> decltype(vfunc_64(p0, p1)) { return b3host::vcall_this<decltype(vfunc_64(p0, p1))>(this, offsetof(b3gen_B3Score_001553F0::UnkStruct_D_0051BA88_ls, b3_vptr), 0x64u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x64
+inline auto b3gen_B3Score_001553F0::CB3ScoreBonus::OnTakedown(b3gen_B3Score_001553F0::CB3RaceCar* p0, b3gen_B3Score_001553F0::CB3CrashStartInfo const* p1, bool p2, bool p3) -> decltype(OnTakedown(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(OnTakedown(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00368680u>::call(this, p0, p1, p2, p3); }   // OnTakedown__13CB3ScoreBonusFP10CB3RaceCarPC17CB3CrashStartInfobb
+inline auto b3gen_B3Score_001553F0::UnkStruct_D_0051BA88_ls::vfunc_64(b3gen_B3Score_001553F0::CB3RaceCar* p0, b3gen_B3Score_001553F0::CB3RaceCar* p1) -> decltype(vfunc_64(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_64(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3Score_001553F0::UnkStruct_D_0051BA88_ls, b3_vptr), 0x64u, p0, p1); }   // T13 virtual, slot 0x64
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_001553F0[] = {
-    B3_NATIVE_ROW("OnTakeDown__8CB3ScoreFP10CB3RaceCar", 0x001553F0u, 396u, b3gen_001553F0, matched),
+    B3_NATIVE_ROW_D("OnTakeDown__8CB3ScoreFP10CB3RaceCar", 0x001553F0u, 396u, b3gen_001553F0, matched, b3direct_001553F0, "GG:I"),
 };

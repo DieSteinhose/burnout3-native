@@ -98,9 +98,10 @@ using namespace b3gen_DeformHullVerts__13CB3ConvexHullCFPQ29GtMathPs26CGtV3dPQ29
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002BA0F0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return self.cast<const b3gen_DeformHullVerts__13CB3ConvexHullCFPQ29GtMathPs26CGtV3dPQ29GtMathPs212C_59f1e1ca::CB3ConvexHull>()->DeformHullVerts(a0.cast<CGtV3d>(), a1.cast<CGtMatrix3x4>()); }
+std::uint64_t b3direct_002BA0F0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<const b3gen_DeformHullVerts__13CB3ConvexHullCFPQ29GtMathPs26CGtV3dPQ29GtMathPs212C_59f1e1ca::CB3ConvexHull>()->DeformHullVerts(a0.cast<CGtV3d>(), a1.cast<CGtMatrix3x4>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DeformHullVerts__13CB3ConvexHullCFPQ29GtMathPs26CGtV3dPQ29GtMathPs212C_59f1e1ca[] = {
-    B3_NATIVE_ROW("DeformHullVerts__13CB3ConvexHullCFPQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4", 0x002BA0F0u, 684u, b3gen_002BA0F0, nonmatching),
+    B3_NATIVE_ROW_D("DeformHullVerts__13CB3ConvexHullCFPQ29GtMathPs26CGtV3dPQ29GtMathPs212CGtMatrix3x4", 0x002BA0F0u, 684u, b3gen_002BA0F0, nonmatching, b3direct_002BA0F0, "GPP:I"),
 };

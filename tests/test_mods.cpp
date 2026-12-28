@@ -16,6 +16,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <map>
 
 namespace fs = std::filesystem;
 using namespace b3mod;
@@ -49,12 +50,16 @@ bool has(const std::vector<std::string>& v, const std::string& part) {
 }
 
 // carmods1: a vehicle file's header (b3asset/car_layout.h: the overlay serves PVEH .BGV / .BTV files only when it
-// reads as one the game takes): `version`, the first LOD block at `lod`, then `tail` (the rest, any bytes)
+// reads as one the game takes): `version`, the first LOD block at `lod` (with a body list), then `tail` (any bytes)
 std::string car_file(std::uint32_t version = 0x17, std::uint32_t lod = 0x16F0, const std::string& tail = "") {
     std::string b(0x80, '\0');
     auto put = [&](std::size_t at, std::uint32_t v) { for (int i = 0; i < 4; ++i) b[at + std::size_t(i)] = char(v >> (8 * i) & 0xFF); };
     put(0, version);
     put(0x4C + 4 * 3, lod);
+    if (lod >= 0x80) {   // (aicrash3) the LOD block itself, with its body list: a LOD without one is refused
+        b.resize(std::size_t(lod) + 0x48, '\0');
+        put(lod, 0x48);
+    }
     return b + tail;
 }
 
@@ -115,6 +120,25 @@ TEST(manifest_errors) {
     for (const char* root : {"../data", "data/../../x", "/etc", "\\abs", "C:\\Games", "C:data", "./data", "a//b", ""})
         CHECK(has(parse_manifest(std::string("[mod]\nid = x\n[files]\nroot = ") + root + "\n").errors, "[files] root"));
     CHECK(parse_manifest("[mod]\nid = x\n[files]\nroot = a/b\\c\n").errors.empty());
+}
+
+// robust: a mod.ini path that is not UTF-8 text: the mod is shown broken (an error), never an exception (the launcher
+// read it at every start)
+TEST(manifest_paths_that_are_not_utf8) {
+    for (const char* key : {"[files]\nroot", "[files]\npatches", "[script]\nmain", "[textures]\npack", "[tuning]\npreset"})
+        CHECK(!parse_manifest(std::string("[mod]\nid = x\n") + key + " = data\xFF\xFE\n").errors.empty());
+    const fs::path root = kRoot / "notutf8";
+    fs::remove_all(root);
+    write(root / "x" / "mod.ini", "[mod]\nid = x\nversion = 1\napi = 3\n[files]\nroot = gam\xE9\n[script]\nmain = s\xC3(.lua\n");
+    std::vector<Mod> found;
+    bool threw = false;
+    try {
+        found = discover(root);
+    } catch (...) {
+        threw = true;
+    }
+    CHECK(!threw && found.size() == 1 && !found[0].errors.empty());
+    CHECK(path_utf8(path_from_utf8("gam\xE9")) == "gam\xC3\xA9");   // read as Latin-1, never a throw
 }
 
 TEST(ids) {
@@ -704,6 +728,23 @@ TEST(install_archive_top_folder_in_two_cases) {   // modsec: "My Mod/" and "my m
     CHECK(fs::exists(mods / "cased" / "data" / "DATA" / "A.TXD") && fs::exists(mods / "cased" / "data" / "DATA" / "B.TXD"));
 }
 
+// R42: a manifest zipped as "Mod.ini" (another spelling, from Windows) is installed as mod.ini, so the mods folder's
+// listing finds the mod on a case-sensitive file system too (it was installed "successfully" and never listed)
+TEST(install_writes_the_manifest_as_mod_ini) {
+    const fs::path root = kRoot / "installmanifestcase";
+    fs::remove_all(root);
+    fs::create_directories(root);
+    const fs::path mods = root / "mods";
+    write_zip(root / "cased.zip", {{"Mod.ini", "[mod]\nid = spelled\nversion = 1\napi = 1\n"}, {"data/DATA/A.TXD", "a"}});
+    const InstallResult r = install_archive(root / "cased.zip", mods);
+    CHECK(r.ok);
+    bool exact = false;
+    for (const auto& e : fs::directory_iterator(mods / "spelled")) exact = exact || e.path().filename() == "mod.ini";
+    CHECK(exact);
+    const std::vector<Mod> found = discover(mods);
+    CHECK(found.size() == 1 && found[0].manifest.id == "spelled");
+}
+
 TEST(replace_does_not_follow_links) {   // modsec: Replace removes the old folder's own files only
     const fs::path root = fs::absolute(kRoot / "replacelink");
     fs::remove_all(root);
@@ -1022,6 +1063,26 @@ TEST(patches_applied_and_cached) {
     CHECK(read_patch_info(pv, pi) && pi.src_size == kDiscThing.size() && pi.dst_size == want.size() && pi.ops == 3 && pi.inserted == 5);
     std::vector<std::uint8_t> out;
     CHECK(apply_patch(sv, pv, out) && std::string(out.begin(), out.end()) == want);
+    {   // robust: a target far larger than its source could make (COPY runs of the whole source over and over) is refused
+        // before any memory is taken for it
+        std::string big("B3PATCH\0", 8);
+        put_le(big, 1, 4);
+        put_le(big, 0, 4);
+        put_le(big, kDiscThing.size(), 8);
+        put_le(big, fnv1a64(kDiscThing.data(), kDiscThing.size()), 8);
+        const std::uint64_t huge = std::uint64_t(3) << 30;
+        put_le(big, huge, 8);
+        put_le(big, 0, 8);
+        for (std::uint64_t made = 0; made < huge && big.size() < 4096; made += kDiscThing.size()) {
+            big += char(1); put_var(big, 0); put_var(big, kDiscThing.size());
+        }
+        big += char(0);
+        const std::vector<std::uint8_t> bv(big.begin(), big.end());
+        std::string why;
+        std::vector<std::uint8_t> o2;
+        CHECK(!read_patch_info(bv, pi, &why) && why.find("far larger than its source") != std::string::npos);
+        CHECK(!apply_patch(sv, bv, o2, &why) && o2.capacity() < (std::size_t(1) << 20));
+    }
 
     int reads = 0;
     const PatchEnv env = disc_env(disc, cache, &reads);
@@ -1223,4 +1284,140 @@ TEST(gameplay_set_hash_ignores_other_mods) {
     CHECK(set_hash_text({tex, gp, gp2}) != set_hash_text({gp, gp2}));   // (the whole set's hash does move)
 }
 
+// online (2026-12-12): what two players of one online game must share: gameplay mods and files that are not drawn only;
+// a texture pack, lights, a read-only script, sounds, movies and the language text never split a game
+TEST(online_mod_set_drawn_only_ignored) {
+    ActiveMod tex, snd, txt, ro, data, gp;
+    tex.id = "hd-cars"; tex.name = "HD cars"; tex.version = "1"; tex.hash = 0x1; tex.textures = "textures";
+    snd.id = "new-music"; snd.version = "1"; snd.hash = 0x2;
+    snd.files.push_back(OverlayFile{"SOUND/MUSIC/TRACK01.RWS"});
+    snd.files.push_back(OverlayFile{"PVEH/CAR01.HWD"});
+    txt.id = "words"; txt.version = "1"; txt.hash = 0x3;
+    txt.files.push_back(OverlayFile{"DATA/GLOBALUS.BIN"});
+    ro.id = "speedo"; ro.version = "1"; ro.hash = 0x4; ro.script.present = true; ro.script.gameplay = false;
+    data.id = "fast-handling"; data.name = "Fast handling"; data.version = "2"; data.hash = 0x5;
+    data.files.push_back(OverlayFile{"PVEH/CAR01.BGV"});
+    gp.id = "faster-cars"; gp.name = "Faster cars"; gp.version = "1"; gp.hash = 0x6; gp.tuning = "preset.ini";
+    CHECK(online_mod_set({}).hash == 0 && online_mod_set({tex, snd, txt, ro}).hash == 0);   // (drawn only: the plain game)
+    CHECK(drawn_only_file("sound/x.vag") && drawn_only_file("OVID/INTRO.PSS") && !drawn_only_file("TRACKS/AM1/TRACK.BIN") && !drawn_only_file("DATA/GLOBALUS2.BIN"));
+    const OnlineModSet a = online_mod_set({data, gp});
+    CHECK(a.hash != 0 && a.names.size() == 2 && a.names[0] == "Fast handling" && a.names[1] == "Faster cars");
+    CHECK(online_mod_set({tex, data, snd, gp, txt, ro}).hash == a.hash);   // (drawn-only mods added: the same game)
+    CHECK(online_mod_set({data}).hash != a.hash);                        // (one gameplay mod off: another game)
+    ActiveMod data2 = data;
+    data2.hash = 0x7;                                                    // (its files changed)
+    CHECK(online_mod_set({data2, gp}).hash != a.hash);
+}
+
 TEST_MAIN("test_mods: the mod kit's loader (manifests, load order, overlay, hashes, requirements, conflicts, archives, patches, texture packs)")
+
+// gameplay mods (1.6.0): which mods keep their races' records apart, and why (b3mod::gameplay_reasons)
+TEST(gameplay_reasons_of_a_mod) {
+    const fs::path dir = kRoot / "gameplay";
+    fs::remove_all(dir);
+    auto mod_with = [&](const std::string& name, const std::vector<std::pair<std::string, std::string>>& files) {
+        ActiveMod m;
+        m.id = name;
+        for (const auto& [key, bytes] : files) {
+            const fs::path p = dir / name / key;
+            write(p, bytes);
+            OverlayFile f;
+            f.key = key;
+            f.host = p;
+            m.files.push_back(f);
+        }
+        return m;
+    };
+    // a route: STATIC.DAT's unit table (one unit) and STREAMED.DAT's LOD block with a collision tree: a node, two soups
+    // sharing one triangle's bytes; STATIC.DAT's one prop placement
+    std::string st(0x100, '\0'), sm(0x400, '\x11');
+    auto put = [](std::string& b, std::size_t at, std::uint32_t v, int n = 4) { for (int i = 0; i < n; ++i) b[at + i] = char(v >> (8 * i)); };
+    put(st, 0x54, 1, 2), put(st, 0x58, 0x60), put(st, 0x64, 0x000), put(st, 0x6C, 0x200);   // the unit: its LOD block at 0, 0x200 bytes
+    put(st, 0x40, 1, 2), put(st, 0x48, 0xB0);                                               // one prop placement (a matrix at 0xB0)
+    for (int i = 0; i < 0x40; ++i) st[0xB0 + i] = char(0x40 + i);
+    put(sm, 0x90, 0x100);                                                                   // the tree at +0x100
+    for (int i = 0; i < 0x20; ++i) sm[0x100 + i] = char(i);                                 // its box
+    put(sm, 0x120, 0x30), put(sm, 0x124, 0x40), put(sm, 0x128, 2, 2), put(sm, 0x12C, 0);    // nodes at +0x30, 2 soups at +0x40
+    for (int i = 0; i < 16; ++i) sm[0x130 + i] = char(0x80 + i);                            // its one node
+    put(sm, 0x140, 0x40), put(sm, 0x144, 0x50), sm[0x14C] = 4, sm[0x14D] = 1, sm[0x14E] = 3;   // soup 1: polygons at 0x180, vertices 0x190
+    put(sm, 0x150, 0x30), put(sm, 0x154, 0x40), sm[0x15C] = 4, sm[0x15D] = 1, sm[0x15E] = 3;   // soup 2: the same bytes
+    sm[0x180] = 0, sm[0x181] = 1, sm[0x182] = 2, sm[0x183] = char(0xFF);                     // a triangle
+    const auto digest = [](const std::string& a, const std::string& b) {
+        return b3mod::track_collision_digest(std::vector<std::uint8_t>(a.begin(), a.end()), std::vector<std::uint8_t>(b.begin(), b.end()));
+    };
+    CHECK(digest(st, sm).has_value());
+    std::string sm_node = sm, st_prop = st;
+    sm_node[0x135] ^= 1;   // a node's split changed: the line tests walk another way
+    st_prop[0xBC] ^= 1;    // a prop moved
+    CHECK(digest(st, sm_node) != digest(st, sm) && digest(st_prop, sm) != digest(st, sm));
+    {   // the cap: 2000 soups over the same vertices hash far more than the files hold: not compared
+        std::string big(0x20000, '\x11'), bst = st;
+        put(bst, 0x6C, 0x20000);
+        put(big, 0x90, 0x100);
+        put(big, 0x120, 0x30), put(big, 0x124, 0x30 + 16 * 1999), put(big, 0x128, 2000, 2), put(big, 0x12C, 0);
+        const std::size_t soups = 0x100 + 0x30 + 16 * 1999, data = soups + 16 * 2000;
+        for (std::size_t s = 0; s < 2000; ++s) {
+            const std::size_t so = soups + 16 * s;
+            put(big, so, std::uint32_t(data - so)), put(big, so + 4, std::uint32_t(data - so));
+            big[so + 12] = 4, big[so + 13] = 255, big[so + 14] = 255;   // 255 polygons, 255 vertices (3 KB each, the same bytes)
+        }
+        CHECK(!digest(bst, big).has_value());
+    }
+    const std::map<std::string, std::string> disc_files = {{"DATA/VDB.XML", "VDB bytes"}, {"PVEH/VLIST.BIN", "vlist"},
+                                                           {"DATA/PRGDATA.BIN", "prg"}, {"TRACKS/TLIST.BIN", "tl"}, {"TRACKS/EU/M1_V1/GAMEDATA.BGD", "bgd"},
+                                                           {"TRACKS/EU/M1_V1/STATIC.DAT", st}, {"TRACKS/EU/M1_V1/STREAMED.DAT", sm}};
+    const auto disc = [&](const std::string& key, std::vector<std::uint8_t>& out) {
+        const auto it = disc_files.find(key);
+        if (it == disc_files.end()) return false;
+        out.assign(it->second.begin(), it->second.end());
+        return true;
+    };
+    // what is only drawn or played, and car files: as usual whatever they hold
+    CHECK(gameplay_reasons(mod_with("looks", {{"PVEH/COMP/CAR7.BGV", std::string(0x3000, 'x')}, {"PVEH/COMP/CAR7.HWD", "snd"},
+                                              {"PVEH/TSPC/CAR1.BTV", "t"}, {"DATA/GLOBAL.TXD", "tex"}, {"TRACKS/EU/M1_V1/ENVIRO.DAT", "sky"},
+                                              {"OVID/INTRO.M2V", "m"}, {"SOUND/X.AWD", "a"}, {"DATA/GLOBALUS.BIN", "text"}, {"DATA/INTRO.KFS", "k"}}),
+                           disc).empty());
+    // a route's scenery changed, its collision the same (a repaint, new texture bytes in the block outside the tree): as usual
+    std::string sm_look = sm;
+    sm_look[0x1F0] = 'Q', sm_look[0x300] = 'R';
+    CHECK(gameplay_reasons(mod_with("repaint", {{"TRACKS/EU/M1_V1/STREAMED.DAT", sm_look}, {"TRACKS/EU/M1_V1/STATIC.DAT", st}}), disc).empty());
+    // its collision changed: a vertex moved, or a polygon's surface
+    std::string sm_coll = sm;
+    sm_coll[0x190 + 4] ^= 1;
+    const auto rc = gameplay_reasons(mod_with("coll", {{"TRACKS/EU/M1_V1/STREAMED.DAT", sm_coll}}), disc);
+    CHECK(rc.size() == 1 && rc[0] == "Its TRACKS/EU/M1_V1/STREAMED.DAT changes a track's collision.");
+    CHECK(digest(st, sm) != digest(st, sm_coll));
+    const auto rx = gameplay_reasons(mod_with("broken", {{"TRACKS/EU/M1_V1/STREAMED.DAT", "short"}}), disc);
+    CHECK(rx.size() == 1 && rx[0].find("cannot be compared with the played disc's") != std::string::npos);
+    // the rest counts unless it is the played disc's own bytes; an unknown file too (the safe side)
+    CHECK(gameplay_reasons(mod_with("same", {{"DATA/VDB.XML", "VDB bytes"}, {"PVEH/VLIST.BIN", "vlist"}}), disc).empty());
+    const auto rd = gameplay_reasons(mod_with("data", {{"DATA/VDB.XML", "other"}, {"TRACKS/EU/M1_V1/GAMEDATA.BGD", "lanes"},
+                                                       {"PVEH/VLIST.BIN", "more cars"}, {"DATA/PRGDATA.BIN", "p"}, {"TRACKS/TLIST.BIN", "t"}}), disc);
+    CHECK(rd.size() == 5 && rd[0] == "Its DATA/VDB.XML changes the game's tuning values (handling, AI, boost)." &&
+          rd[1] == "Its TRACKS/EU/M1_V1/GAMEDATA.BGD changes a track's collision and AI lanes." &&
+          rd[2] == "Its PVEH/VLIST.BIN changes a file the game's rules read.");
+    CHECK(gameplay_reasons(mod_with("nodisc", {{"DATA/VDB.XML", "VDB bytes"}}), nullptr).size() == 1);
+    // a file the played disc does not have is never read by the game: a looks mod with a readme or a spare file stays usual
+    // a file the disc surely lacks never counts; one it may have that did not read does (it could not be compared)
+    const auto lacks = [&](const std::string& key) { return disc_files.count(key) == 0; };
+    CHECK(gameplay_reasons(mod_with("extra", {{"README.TXT", "hi"}, {"DATA/NOTES.BIN", "x"}, {"DATA/GLOBAL.TXD", "tex"}}), disc, lacks).empty());
+    const auto unsure = [](const std::string&) { return false; };   // (the directory did not answer)
+    CHECK(gameplay_reasons(mod_with("extra4", {{"README.TXT", "hi"}}), disc, unsure).size() == 1);
+    const auto hiccup = [](const std::string&, std::vector<std::uint8_t>&) { return false; };   // the disc's VDB.XML did not read
+    const auto rh = gameplay_reasons(mod_with("vdbmod", {{"DATA/VDB.XML", "VDB bytes"}}), hiccup, lacks);
+    CHECK(rh.size() == 1 && rh[0].find("cannot be compared") != std::string::npos);
+    // with no disc: a readme or a picture never counts, a file of the discs' kinds does
+    CHECK(gameplay_reasons(mod_with("extra2", {{"README.TXT", "hi"}, {"PREVIEW.PNG", "p"}, {"DATA/GLOBAL.TXD", "tex"}}), nullptr).empty());
+    CHECK(gameplay_reasons(mod_with("extra3", {{"README.TXT", "hi"}, {"DATA/NOTES.BIN", "x"}}), nullptr).size() == 1);
+    ActiveMod code;
+    code.code.present = true, code.code.gameplay = true;
+    ActiveMod script;
+    script.script.present = true, script.script.gameplay = false;   // gameplay = no: reads and draws only
+    CHECK(gameplay_reasons(code, disc).size() == 1 && gameplay_reasons(script, disc).empty());
+    script.script.gameplay = true;
+    CHECK(gameplay_reasons(script, disc).size() == 1);
+    ActiveMod preset;
+    preset.tuning = "x.ini", preset.tuning_rel = "tuning/x.ini";
+    CHECK(gameplay_reasons(preset, nullptr).size() == 1);
+    fs::remove_all(dir);
+}

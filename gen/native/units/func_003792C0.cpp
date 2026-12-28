@@ -86,9 +86,10 @@ using namespace b3gen_func_003792C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003792C0(b3host::gp<void> a0) { ShowSelectionBar__20CB3PageTextComponentFv(a0.cast<UnkStruct_003792C0>()); }
 static const bool b3reg_0_003792C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003792C0 *) -> decltype(ShowSelectionBar__20CB3PageTextComponentFv(std::declval<UnkStruct_003792C0 *>()))>(&ShowSelectionBar__20CB3PageTextComponentFv)), 0x003792C0u);   // native2: callback address
+void b3direct_003792C0(const void* a0_d) { b3host::hp a0{a0_d}; ShowSelectionBar__20CB3PageTextComponentFv(a0.cast<UnkStruct_003792C0>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003792C0[] = {
-    B3_NATIVE_ROW("ShowSelectionBar__20CB3PageTextComponentFv", 0x003792C0u, 184u, b3gen_003792C0, matched),
+    B3_NATIVE_ROW_D("ShowSelectionBar__20CB3PageTextComponentFv", 0x003792C0u, 184u, b3gen_003792C0, matched, b3direct_003792C0, "P:V"),
 };

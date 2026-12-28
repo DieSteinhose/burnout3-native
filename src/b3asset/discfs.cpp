@@ -10,7 +10,9 @@
 // (subcode) bytes per track, as its CD track metadata ("CHT2" / "CHTR": TRACK, TYPE, FRAMES, PREGAP, PGTYPE) lays them
 // out: each track's frames padded to a multiple of 4, its pregap stored first when PGTYPE starts with 'V'. The volume
 // is on the first data track.
+#include "reader_pool.h"   // readfix2 [6]
 #include "b3port/spawn.h"   // spawnsafe
+#include "b3port/usable_threads.h"   // weakcpu
 #include "b3asset/discfs.h"
 #include "b3port/fileio.h"   // fsrobust: image names as UTF-8
 
@@ -124,6 +126,18 @@ bool overlay_dir(const fs::path& p) {
     std::string key;
     const OverlayState* o = overlay_key(p, key);
     return o && o->dirs.count(key);
+}
+
+// ---- discfix (D9): files held in memory (set_memory_file), by normal() of their path ----
+std::mutex g_mem_m;
+std::map<std::string, std::shared_ptr<const std::vector<std::uint8_t>>> g_mem;
+std::atomic<bool> g_mem_any{false};
+std::shared_ptr<const std::vector<std::uint8_t>> memory_file(const fs::path& p) {
+    if (!g_mem_any.load(std::memory_order_acquire) || p.empty()) return nullptr;
+    const std::string key = normal(p);
+    std::lock_guard<std::mutex> l(g_mem_m);
+    const auto it = g_mem.find(key);
+    return it == g_mem.end() ? nullptr : it->second;
 }
 
 // ---- a host file, read at offsets (no shared position: any thread) ----
@@ -261,12 +275,27 @@ struct ChdCache {
     std::atomic<bool> ahead_on{false};            // set once the image is mounted (not while it is probed)
     int workers = 0, workers_max = 0;
 
-    chd_file* main = nullptr;                     // the readers' decoder
-    std::mutex main_m;
+    chd_file* main = nullptr;                     // the readers' first decoder (the image's own handle)
+    // streamslow: the readers' decoders, up to kReaders (main the first; the others opened when two readers decode at
+    // once): a slow hunk read on one thread (a stream's read-ahead) no longer holds another thread's read of another
+    // file (the game's own, on its thread) behind one lock
+    static constexpr int kReaders = 3;
+    ReaderPool<chd_file> readers;   // (readfix2 [6]: reader_pool.h)
 
-    ~ChdCache() {
-        if (main) chd_close(main);
+    ~ChdCache() {   // (no read in flight: every reader handle is back, main among them once taken)
+        if (readers.open == 0 && main) chd_close(main);
+        for (chd_file* f : readers.free) chd_close(f);
     }
+    chd_file* take_reader() {
+        return readers.take(main, kReaders, [&]() -> chd_file* {
+            chd_file* f = nullptr;
+            auto io = std::make_unique<ChdIo>();
+            if (!io->file.open(file) || chd_open_core_file_callbacks(&kChdIo, io.release(), CHD_OPEN_READ, nullptr, &f) != CHDERR_NONE) return nullptr;
+            chd_set_cache_budget(f, kReaderWindow);
+            return f;
+        });
+    }
+    void give_reader(chd_file* f) { readers.give(f); }
 
     // a buffer for a hunk (under m)
     std::vector<std::uint8_t> buffer() {
@@ -395,10 +424,10 @@ struct ChdCache {
             s.state = kDecoding;
             std::vector<std::uint8_t> b = buffer();
             l.unlock();
-            chd_error e;
-            {
-                std::lock_guard<std::mutex> g(main_m);
-                e = decode(main, h, b.data());
+            chd_error e = CHDERR_FILE_NOT_FOUND;
+            if (chd_file* r = take_reader()) {
+                e = decode(r, h, b.data());
+                give_reader(r);
             }
             l.lock();
             if (e != CHDERR_NONE) {
@@ -475,7 +504,7 @@ struct Chd {
         if (const char* kb = std::getenv("B3_CHD_CACHE_KB"); kb && *kb)   // tests: a small cache (eviction, read-ahead)
             k->cap = std::max<std::size_t>(8, std::size_t(std::strtoul(kb, nullptr, 10)) * 1024 / c->hunkbytes);
         k->depth = static_cast<std::uint32_t>(std::min<std::size_t>(k->cap / 4, std::max<std::size_t>(4, (2u << 20) / c->hunkbytes)));   // ~2 MB
-        const unsigned hw = std::thread::hardware_concurrency();
+        const unsigned hw = unsigned(std::max(0, b3port::usable_threads()));   // weakcpu: the processors this process may use
         k->workers_max = hw > 1 ? static_cast<int>(std::min(hw - 1, 4u)) : 0;
         if (k->workers_max == 0) k->depth = 0;
         k->main = c->chd;
@@ -618,6 +647,18 @@ struct Image {
         return false;
     }
 
+    // discfix (D2, D4): the offset just past `bytes` logical bytes from sector `lba` in the image's own bytes (a CHD's:
+    // decompressed) -- where a file's or a directory's data ends there; inside(): that is not past the image's end
+    std::uint64_t end_of(std::uint32_t lba, std::uint64_t bytes) const {
+        if (bytes == 0) return 0;
+        const std::uint64_t last = std::uint64_t(lba) * 2048 + bytes - 1;
+        return base + last / 2048 * stride + data_off + last % 2048 + 1;
+    }
+    bool inside(std::uint32_t lba, std::uint64_t bytes) const { return end_of(lba, bytes) <= size(); }
+    bool whole(const Node& n) const {
+        return std::all_of(n.extents.begin(), n.extents.end(), [&](const auto& e) { return inside(e.first, e.second); });
+    }
+
     // the directory tree from the root record; false on a malformed image
     bool load_tree(const std::uint8_t* root_rec) {
         nodes.clear();
@@ -626,14 +667,19 @@ struct Image {
         root.extents.push_back({le32(root_rec + 2), le32(root_rec + 10)});
         nodes.push_back(root);
         std::vector<std::uint32_t> todo{0};
-        std::vector<std::uint32_t> seen;   // directory LBAs (a loop is malformed)
+        std::set<std::uint32_t> seen;   // directory LBAs (a loop is malformed)
+        // discfix (D2, D8): a directory's extent inside the image (its size as the record says, trusted no further), and
+        // all of them together at most kTreeBytes: directories that overlap one another (each at another LBA, so not a
+        // loop) were read again and again, a walk of minutes on the launcher's thread. A real disc's tree is ~100 KB.
+        constexpr std::uint64_t kTreeBytes = 16ull << 20;
+        std::uint64_t tree_bytes = 0;
         while (!todo.empty()) {
             const std::uint32_t at = todo.back();
             todo.pop_back();
             const auto [lba, bytes] = nodes[at].extents.front();
-            if (std::find(seen.begin(), seen.end(), lba) != seen.end()) return false;
-            seen.push_back(lba);
-            if (bytes > (64u << 20)) return false;
+            if (!seen.insert(lba).second) return false;
+            if (bytes > (64u << 20) || !inside(lba, bytes)) return false;
+            if ((tree_bytes += (bytes + 2047u) & ~2047u) > kTreeBytes) return false;
             std::vector<std::uint8_t> d((bytes + 2047u) & ~2047u);
             if (!read_exact(std::uint64_t(lba) * 2048, d.data(), d.size())) return false;
             std::int64_t multi = -1;   // the node a multi-extent file continues in
@@ -798,10 +844,20 @@ struct File::Impl {
     std::shared_ptr<const Image> img;                                   // a file in this image
     std::vector<std::pair<std::uint32_t, std::uint32_t>> extents;       // (its LBA, bytes)
     std::uint64_t size = 0;
+    bool whole = true;                                                  // discfix: no extent past the image's end
+    std::shared_ptr<const std::vector<std::uint8_t>> mem;               // discfix (D9): a file held in memory
 };
 
 bool File::open(const fs::path& path) {
     impl_.reset();
+    if (auto mem = memory_file(path)) {   // discfix (D9): set_memory_file's
+        auto f = std::make_shared<Impl>();
+        f->name = path.string();
+        f->size = mem->size();
+        f->mem = std::move(mem);
+        impl_ = std::move(f);
+        return true;
+    }
     if (const fs::path* mod = overlay_file(path)) {   // a mod's file (set_overlay)
         auto f = std::make_shared<Impl>();
         f->name = mod->string();
@@ -824,6 +880,7 @@ bool File::open(const fs::path& path) {
         f->img = l.img;
         f->extents = n.extents;
         f->size = n.size;
+        f->whole = l.img->whole(n);
     } else {
         return false;
     }
@@ -831,15 +888,36 @@ bool File::open(const fs::path& path) {
     return true;
 }
 std::uint64_t File::size() const { return impl_ ? impl_->size : 0; }
+bool File::whole() const { return impl_ && impl_->whole; }
 const std::string& File::name() const {
     static const std::string none;
     return impl_ ? impl_->name : none;
 }
+void apply_patches(const Patches& patches, std::uint64_t offset, void* dst, std::size_t n) {
+    const std::uint64_t end = offset + n;
+    for (const Patch& p : patches) {
+        const std::uint64_t pend = p.at + p.bytes.size();
+        if (pend <= offset || p.at >= end) continue;
+        const std::uint64_t from = std::max(offset, p.at), to = std::min(end, pend);
+        std::memcpy(static_cast<std::uint8_t*>(dst) + (from - offset), p.bytes.data() + (from - p.at), static_cast<std::size_t>(to - from));
+    }
+}
+
 std::int64_t File::read_at(std::uint64_t offset, void* dst, std::size_t n) const {
+    const std::int64_t got = read_raw(offset, dst, n);
+    if (got > 0 && patches_) apply_patches(*patches_, offset, dst, static_cast<std::size_t>(got));
+    return got;
+}
+
+std::int64_t File::read_raw(std::uint64_t offset, void* dst, std::size_t n) const {
     if (!impl_) return -1;
     const Impl& f = *impl_;
     if (offset >= f.size) return 0;
     n = static_cast<std::size_t>(std::min<std::uint64_t>(n, f.size - offset));
+    if (f.mem) {
+        std::memcpy(dst, f.mem->data() + offset, n);
+        return static_cast<std::int64_t>(n);
+    }
     if (f.host) return f.host->read(offset, dst, n);
     std::size_t got = 0;
     std::uint64_t base = 0;   // the file offset where the extent starts
@@ -874,9 +952,56 @@ std::string image_error(const fs::path& path) {
     const auto it = g_chd_errors.find(normal(path));
     return it == g_chd_errors.end() ? std::string() : "The CHD image " + path.string() + " cannot be read: " + it->second + ".";
 }
-bool exists(const fs::path& path) { return overlay_file(path) || overlay_dir(path) || locate(path, false).kind != Loc::kNone; }
+std::string image_ends_inside(const fs::path& path) {
+    std::error_code ec;
+    if (!fs::is_regular_file(path, ec)) return {};
+    const std::shared_ptr<const Image> img = mount(path);
+    if (!img) return {};
+    // the files in the disc's order (depth first), each checked against the image's size; the one that ends last kept
+    std::string last_path;
+    std::uint64_t last_end = 0, last_at = 0;   // its end in the image's bytes; its last byte's logical offset
+    std::vector<std::pair<std::uint32_t, std::string>> todo{{0u, std::string()}};
+    while (!todo.empty()) {
+        auto [at, prefix] = std::move(todo.back());
+        todo.pop_back();
+        const Node& d = img->nodes[at];
+        for (auto k = d.kids.rbegin(); k != d.kids.rend(); ++k) {   // (reversed: popped in the disc's order)
+            const Node& n = img->nodes[*k];
+            const std::string p = prefix.empty() ? n.name : prefix + "/" + n.name;
+            if (n.dir) todo.emplace_back(*k, p);
+        }
+        for (const std::uint32_t k : d.kids) {
+            const Node& n = img->nodes[k];
+            if (n.dir) continue;
+            const std::string p = prefix.empty() ? n.name : prefix + "/" + n.name;
+            if (!img->whole(n)) return p;
+            for (const auto& [lba, bytes] : n.extents)
+                if (bytes && img->end_of(lba, bytes) > last_end) {
+                    last_end = img->end_of(lba, bytes);
+                    last_at = std::uint64_t(lba) * 2048 + bytes - 1;
+                    last_path = p;
+                }
+        }
+    }
+    // the bytes are there by the size; a CHD's hunk there may still be missing from its file (one cut short): read it
+    std::uint8_t b = 0;
+    if (!last_path.empty() && img->read(last_at, &b, 1) != 1) return last_path;
+    return {};
+}
+
+void set_memory_file(const fs::path& path, std::shared_ptr<const std::vector<std::uint8_t>> bytes) {
+    const std::string key = normal(path);
+    std::lock_guard<std::mutex> l(g_mem_m);
+    if (bytes) g_mem[key] = std::move(bytes);
+    else g_mem.erase(key);
+    g_mem_any.store(!g_mem.empty(), std::memory_order_release);
+}
+
+bool exists(const fs::path& path) {
+    return memory_file(path) || overlay_file(path) || overlay_dir(path) || locate(path, false).kind != Loc::kNone;
+}
 bool is_dir(const fs::path& path) {
-    if (overlay_file(path)) return false;
+    if (memory_file(path) || overlay_file(path)) return false;
     if (overlay_dir(path)) return true;
     const Loc l = locate(path, true);
     std::error_code ec;
@@ -884,13 +1009,14 @@ bool is_dir(const fs::path& path) {
     return l.kind == Loc::kImage && l.img->nodes[l.node].dir;
 }
 bool is_file(const fs::path& path) {
-    if (overlay_file(path)) return true;
+    if (memory_file(path) || overlay_file(path)) return true;
     const Loc l = locate(path, false);
     std::error_code ec;
     if (l.kind == Loc::kHost) return fs::is_regular_file(path, ec);
     return l.kind == Loc::kImage && !l.img->nodes[l.node].dir;
 }
 std::int64_t file_size(const fs::path& path) {
+    if (const auto mem = memory_file(path)) return static_cast<std::int64_t>(mem->size());
     if (const fs::path* mod = overlay_file(path)) {
         std::error_code ec;
         const auto n = fs::file_size(*mod, ec);
@@ -907,46 +1033,61 @@ std::int64_t file_size(const fs::path& path) {
 bool read_file(const fs::path& path, std::vector<std::uint8_t>& out) {
     File f;
     if (!f.open(path)) return false;
+    // discfix (D2): a file in an image whose data runs past the image's end cannot be read whole: refused before its
+    // size (the directory record's, which a damaged image can make anything) is allocated
+    if (!f.whole()) return false;
     out.resize(static_cast<std::size_t>(f.size()));
     return f.read_at(0, out.data(), out.size()) == static_cast<std::int64_t>(out.size());
 }
 
-std::vector<Entry> list_dir(const fs::path& dir) {
+std::vector<Entry> list_dir(const fs::path& dir) { return list_dir(dir, nullptr); }
+std::vector<Entry> list_dir(const fs::path& dir, bool* error) {
+    if (error) *error = false;
     std::vector<Entry> out;
     const Loc l = locate(dir, true);
     if (l.kind == Loc::kImage) {
         const Node& d = l.img->nodes[l.node];
         for (const std::uint32_t k : d.kids) {
             const Node& n = l.img->nodes[k];
-            out.push_back({n.name, dir / from_u8(n.name), n.dir});
+            out.push_back({n.name, dir / from_u8(n.name), n.dir, n.size});
         }
     } else if (l.kind == Loc::kHost) {
         std::error_code ec;
-        for (fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec), end; !ec && it != end; it.increment(ec)) {
+        // (with `error`: a refused folder is an error too, not an empty one)
+        const auto opts = error ? fs::directory_options::none : fs::directory_options::skip_permission_denied;
+        for (fs::directory_iterator it(dir, opts, ec), end; !ec && it != end; it.increment(ec)) {
             std::error_code e2;
             out.push_back({it->path().filename().string(), it->path(), it->is_directory(e2)});
         }
+        if (ec && error) *error = true;
     }
     std::string key;
+    bool from_mod = false;
     if (const OverlayState* o = overlay_key(dir, key)) {   // the names only a mod has
         const auto k = o->kids.find(key);
+        from_mod = k != o->kids.end();
         if (k != o->kids.end())
             for (const auto& [name, is_dir] : k->second)
                 if (std::none_of(out.begin(), out.end(), [&](const Entry& e) { return ieq(e.name, name); }))
                     out.push_back({name, dir / from_u8(name), is_dir});
     }
+    // read2 (note): the folder itself not found -- its status could not be read just now (its callers looked it up
+    // already) -- is an error too, not an empty folder
+    if (error && l.kind == Loc::kNone && !from_mod) *error = true;
     return out;
 }
 
 namespace {
-fs::path resolve_disc(const fs::path& dir, const std::vector<std::string>& comps);
+fs::path resolve_disc(const fs::path& dir, const std::vector<std::string>& comps, bool* error);
 }
 
-fs::path resolve_ci(const fs::path& dir, const std::string& relative) {
+fs::path resolve_ci(const fs::path& dir, const std::string& relative) { return resolve_ci(dir, relative, nullptr); }
+fs::path resolve_ci(const fs::path& dir, const std::string& relative, bool* error) {
+    if (error) *error = false;
     const std::vector<std::string> comps = split(relative);
     for (const std::string& c : comps)
         if (c == "." || c == "..") return {};
-    fs::path r = resolve_disc(dir, comps);
+    fs::path r = resolve_disc(dir, comps, error);
     if (r.empty() && g_overlay.load(std::memory_order_acquire)) {   // a path only a mod has
         fs::path cand = dir;
         for (const std::string& c : comps) cand /= from_u8(c);
@@ -1005,9 +1146,10 @@ std::shared_ptr<const Listing> host_listing(const fs::path& dir, bool* cached = 
     return out;
 }
 
-fs::path resolve_disc(const fs::path& dir, const std::vector<std::string>& comps) {
+fs::path resolve_disc(const fs::path& dir, const std::vector<std::string>& comps, bool* error) {
+    const auto failed = [error] { if (error) *error = true; return fs::path(); };
     const Loc l = locate(dir, true);
-    if (l.kind == Loc::kNone) return {};
+    if (l.kind == Loc::kNone) return failed();   // (the start itself: there, or the lookup cannot be answered)
     fs::path cur = dir;
     std::shared_ptr<const Image> img = l.img;
     std::uint32_t node = l.node;
@@ -1046,11 +1188,12 @@ fs::path resolve_disc(const fs::path& dir, const std::vector<std::string>& comps
             listing = host_listing(cur, nullptr, true);
             find();
         }
-        if (!listing->ok || !found || ambiguous) return {};
+        if (!listing->ok) return failed();   // fsrobust2: a listing that failed says nothing about the name
+        if (!found || ambiguous) return {};
         cur = match;
         if (c + 1 < comps.size() && match_file) {   // an image inside the folder (perf15: the listing's type, no stat)
             img = mount(cur);
-            if (!img) return {};
+            if (!img) return {};   // (a file that is not an image: no path through it)
             node = 0;
         }
     }
@@ -1091,5 +1234,6 @@ void set_overlay(const fs::path& root, const std::vector<std::pair<std::string, 
     kept.push_back(std::move(o));
 }
 bool has_overlay() { return g_overlay.load(std::memory_order_acquire) != nullptr; }
+bool from_overlay(const fs::path& path) { return overlay_file(path) != nullptr; }   // rivalpaints
 
 }  // namespace b3asset::disc

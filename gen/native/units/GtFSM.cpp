@@ -143,29 +143,35 @@ extern "C" void Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer(UnkStruct_0021
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217610(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<CGtFSM>()->StateEnter(a0.cast<CGtState>(), a1.cast<void>()); }
+void b3direct_00217610(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<CGtFSM>()->StateEnter(a0.cast<CGtState>(), a1.cast<void>()); }
 void b3gen_00217650(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<CGtFSM>()->StateLeave(a0.cast<CGtState>(), a1.cast<void>()); }
+void b3direct_00217650(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<CGtFSM>()->StateLeave(a0.cast<CGtState>(), a1.cast<void>()); }
 void b3gen_00217710(b3host::gp<void> self) { self.cast<CGtFSM>()->Update(); }
+void b3direct_00217710(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtFSM>()->Update(); }
 void b3gen_002177C0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer(a0.cast<UnkStruct_002177C0>(), a1.cast<void>(), a2.cast<UnkStruct_002177C0_e>(), a3.cast<void>()); }
 static const bool b3reg_0_002177C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002177C0 *, void *, UnkStruct_002177C0_e *, void *) -> decltype(Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer(std::declval<UnkStruct_002177C0 *>(), std::declval<void *>(), std::declval<UnkStruct_002177C0_e *>(), std::declval<void *>()))>(&Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer)), 0x002177C0u);   // native2: callback address
+void b3direct_002177C0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer(a0.cast<UnkStruct_002177C0>(), a1.cast<void>(), a2.cast<UnkStruct_002177C0_e>(), a3.cast<void>()); }
 b3host::gp<void> b3gen_00217690(b3host::gp<void> a0, b3host::ps2_ulong a1) { return b3host::gp<void>(GetStateFromID__6CGtFSMFUl(a0.cast<UnkStruct_00217690>(), a1)); }
 static const bool b3reg_0_00217690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00217690 *, b3host::ps2_ulong) -> decltype(GetStateFromID__6CGtFSMFUl(std::declval<UnkStruct_00217690 *>(), std::declval<b3host::ps2_ulong>()))>(&GetStateFromID__6CGtFSMFUl)), 0x00217690u);   // native2: callback address
+const void* b3direct_00217690(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); return b3host::hptr(GetStateFromID__6CGtFSMFUl(a0.cast<UnkStruct_00217690>(), a1)); }
 void b3gen_00217750(b3host::gp<void> a0) { Destruct__6CGtFSMFv(a0.cast<UnkStruct_00217750>()); }
 static const bool b3reg_0_00217750 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00217750 *) -> decltype(Destruct__6CGtFSMFv(std::declval<UnkStruct_00217750 *>()))>(&Destruct__6CGtFSMFv)), 0x00217750u);   // native2: callback address
+void b3direct_00217750(const void* a0_d) { b3host::hp a0{a0_d}; Destruct__6CGtFSMFv(a0.cast<UnkStruct_00217750>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00217610_1::vfunc_8(int p0, int p1, CGtState* p2, void* p3) -> decltype(vfunc_8(p0, p1, p2, p3)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2, p3))>(this, offsetof(UnkStruct_00217610_1, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // T13 virtual, slot 0x8
-inline auto UnkStruct_00217750_s::vfunc_8(int p0, int p1, int p2, int p3) -> decltype(vfunc_8(p0, p1, p2, p3)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2, p3))>(this, offsetof(UnkStruct_00217750_s, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // T13 virtual, slot 0x8
-inline auto UnkStruct_002177C0_s::vfunc_8(int p0, int p1, int p2, int p3) -> decltype(vfunc_8(p0, p1, p2, p3)) { return b3host::vcall_this<decltype(vfunc_8(p0, p1, p2, p3))>(this, offsetof(UnkStruct_002177C0_s, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // T13 virtual, slot 0x8
+inline auto UnkStruct_00217610_1::vfunc_8(int p0, int p1, CGtState* p2, void* p3) -> decltype(vfunc_8(p0, p1, p2, p3)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2, p3)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3)>(this, offsetof(UnkStruct_00217610_1, b3_vptr), 0x8u, p0, p1, p2, p3); }   // T13 virtual, slot 0x8
+inline auto UnkStruct_00217750_s::vfunc_8(int p0, int p1, int p2, int p3) -> decltype(vfunc_8(p0, p1, p2, p3)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2, p3)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3)>(this, offsetof(UnkStruct_00217750_s, b3_vptr), 0x8u, p0, p1, p2, p3); }   // T13 virtual, slot 0x8
+inline auto UnkStruct_002177C0_s::vfunc_8(int p0, int p1, int p2, int p3) -> decltype(vfunc_8(p0, p1, p2, p3)) { return b3host::vcall_direct<decltype(vfunc_8(p0, p1, p2, p3)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2), decltype(p3)>(this, offsetof(UnkStruct_002177C0_s, b3_vptr), 0x8u, p0, p1, p2, p3); }   // T13 virtual, slot 0x8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFSM[] = {
-    B3_NATIVE_ROW("StateEnter__6CGtFSMFP8CGtStatePv", 0x00217610u, 60u, b3gen_00217610, matched),
-    B3_NATIVE_ROW("StateLeave__6CGtFSMFP8CGtStatePv", 0x00217650u, 60u, b3gen_00217650, matched),
-    B3_NATIVE_ROW("Update__6CGtFSMFv", 0x00217710u, 64u, b3gen_00217710, matched),
-    B3_NATIVE_ROW("Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer", 0x002177C0u, 136u, b3gen_002177C0, matched),
-    B3_NATIVE_ROW("GetStateFromID__6CGtFSMFUl", 0x00217690u, 64u, b3gen_00217690, matched),
-    B3_NATIVE_ROW("Destruct__6CGtFSMFv", 0x00217750u, 100u, b3gen_00217750, matched),
+    B3_NATIVE_ROW_D("StateEnter__6CGtFSMFP8CGtStatePv", 0x00217610u, 60u, b3gen_00217610, matched, b3direct_00217610, "PPP:V"),
+    B3_NATIVE_ROW_D("StateLeave__6CGtFSMFP8CGtStatePv", 0x00217650u, 60u, b3gen_00217650, matched, b3direct_00217650, "PPP:V"),
+    B3_NATIVE_ROW_D("Update__6CGtFSMFv", 0x00217710u, 64u, b3gen_00217710, matched, b3direct_00217710, "P:V"),
+    B3_NATIVE_ROW_D("Construct__6CGtFSMFPvPC14CGtStateOffsetP8CGtTimer", 0x002177C0u, 136u, b3gen_002177C0, matched, b3direct_002177C0, "GGGG:V"),
+    B3_NATIVE_ROW_D("GetStateFromID__6CGtFSMFUl", 0x00217690u, 64u, b3gen_00217690, matched, b3direct_00217690, "GI:P"),
+    B3_NATIVE_ROW_D("Destruct__6CGtFSMFv", 0x00217750u, 100u, b3gen_00217750, matched, b3direct_00217750, "G:V"),
 };

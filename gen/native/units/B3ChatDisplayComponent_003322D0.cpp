@@ -34,9 +34,10 @@ using namespace b3gen_B3ChatDisplayComponent_003322D0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003322D0(b3host::gp<void> self, float a0) { self.cast<b3gen_B3ChatDisplayComponent_003322D0::CB3ChatDisplayComponent>()->Update(ps2f(a0)); }
+void b3direct_003322D0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_B3ChatDisplayComponent_003322D0::CB3ChatDisplayComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ChatDisplayComponent_003322D0[] = {
-    B3_NATIVE_ROW("Update__23CB3ChatDisplayComponentFf", 0x003322D0u, 20u, b3gen_003322D0, matched),
+    B3_NATIVE_ROW_D("Update__23CB3ChatDisplayComponentFf", 0x003322D0u, 20u, b3gen_003322D0, matched, b3direct_003322D0, "PF:V"),
 };

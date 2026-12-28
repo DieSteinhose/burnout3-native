@@ -35,3 +35,4 @@ using namespace b3gen_func_00393320;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00393320(b3host::gp<void> a0) { Construct__28CB3OnlineTurnBasedCrashLogicFv(a0.cast<UnkStruct_00393320>()); }
 static const bool b3reg_0_00393320 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00393320 *) -> decltype(Construct__28CB3OnlineTurnBasedCrashLogicFv(std::declval<UnkStruct_00393320 *>()))>(&Construct__28CB3OnlineTurnBasedCrashLogicFv)), 0x00393320u);   // native2: callback address
+void b3direct_00393320(const void* a0_d) { b3host::hp a0{a0_d}; Construct__28CB3OnlineTurnBasedCrashLogicFv(a0.cast<UnkStruct_00393320>()); }

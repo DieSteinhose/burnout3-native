@@ -51,13 +51,16 @@ void CB3BodyPartPhysics::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00333140(b3host::gp<void> self) { self.cast<CB3BodyPartPhysics>()->StopCrashing(); }
+void b3direct_00333140(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BodyPartPhysics>()->StopCrashing(); }
 void b3gen_00333FC0(b3host::gp<void> self) { self.cast<CB3BodyPartPhysics>()->Destruct(); }
+void b3direct_00333FC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BodyPartPhysics>()->Destruct(); }
 void b3gen_00333FD0(b3host::gp<void> self) { self.cast<CB3BodyPartPhysics>()->Release(); }
+void b3direct_00333FD0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BodyPartPhysics>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BodyPartPhysics[] = {
-    B3_NATIVE_ROW("StopCrashing__18CB3BodyPartPhysicsFv", 0x00333140u, 12u, b3gen_00333140, matched),
-    B3_NATIVE_ROW("Destruct__18CB3BodyPartPhysicsFv", 0x00333FC0u, 8u, b3gen_00333FC0, matched),
-    B3_NATIVE_ROW("Release__18CB3BodyPartPhysicsFv", 0x00333FD0u, 56u, b3gen_00333FD0, matched),
+    B3_NATIVE_ROW_D("StopCrashing__18CB3BodyPartPhysicsFv", 0x00333140u, 12u, b3gen_00333140, matched, b3direct_00333140, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__18CB3BodyPartPhysicsFv", 0x00333FC0u, 8u, b3gen_00333FC0, matched, b3direct_00333FC0, "P:V"),
+    B3_NATIVE_ROW_D("Release__18CB3BodyPartPhysicsFv", 0x00333FD0u, 56u, b3gen_00333FD0, matched, b3direct_00333FD0, "P:V"),
 };

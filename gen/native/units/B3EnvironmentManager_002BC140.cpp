@@ -35,9 +35,10 @@ using namespace b3gen_B3EnvironmentManager_002BC140;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BC140(b3host::gp<void> a0) { RenderSkyToEnvironmentMap__21CB3EnvironmentManagerFv(a0.cast<UnkStruct_a165_em>()); }
 static const bool b3reg_0_002BC140 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a165_em *) -> decltype(RenderSkyToEnvironmentMap__21CB3EnvironmentManagerFv(std::declval<UnkStruct_a165_em *>()))>(&RenderSkyToEnvironmentMap__21CB3EnvironmentManagerFv)), 0x002BC140u);   // native2: callback address
+void b3direct_002BC140(const void* a0_d) { b3host::hp a0{a0_d}; RenderSkyToEnvironmentMap__21CB3EnvironmentManagerFv(a0.cast<UnkStruct_a165_em>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EnvironmentManager_002BC140[] = {
-    B3_NATIVE_ROW("RenderSkyToEnvironmentMap__21CB3EnvironmentManagerFv", 0x002BC140u, 76u, b3gen_002BC140, matched),
+    B3_NATIVE_ROW_D("RenderSkyToEnvironmentMap__21CB3EnvironmentManagerFv", 0x002BC140u, 76u, b3gen_002BC140, matched, b3direct_002BC140, "P:V"),
 };

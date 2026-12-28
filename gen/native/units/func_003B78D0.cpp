@@ -385,7 +385,7 @@ extern "C" void func_001D6AD0(void *, void *, void *, void *, void *, void *, vo
 // 0x003B78D0
 extern "C" int func_003B78D0(UnkStruct_003B78D0 * self, int p0)
 {
-    UnkStruct_003B78D0_5 local;  // [G] the frame's one local
+    b3host::GuestLocal<UnkStruct_003B78D0_5> b3_esc_local; UnkStruct_003B78D0_5 &local = *b3_esc_local; /* decomp2host T31: escapes into guest memory */  // [G] the frame's one local
     Prepare__20CB3MenuComponentBaseFv(self);
     b3host::GuestLocalArray<char, (4), 32> b3_esc_b_12C; char (&b_12C)[4] = *b3_esc_b_12C; /* decomp2host T31: escapes into guest memory; a sprintf target: 32 bytes of slack */ b3host::GuestLocalArray<char, (4), 32> b3_esc_b_128; char (&b_128)[4] = *b3_esc_b_128; /* decomp2host T31: escapes into guest memory; a sprintf target: 32 bytes of slack */ b3host::GuestLocalArray<char, (4), 32> b3_esc_b_124; char (&b_124)[4] = *b3_esc_b_124; /* decomp2host T31: escapes into guest memory; a sprintf target: 32 bytes of slack */ b3host::GuestLocalArray<char, (4), 32> b3_esc_b_120; char (&b_120)[4] = *b3_esc_b_120; /* decomp2host T31: escapes into guest memory; a sprintf target: 32 bytes of slack */
     UnkStruct_D_01E903E0 * const scene = &D_01E903E0;
@@ -571,9 +571,10 @@ using namespace b3gen_func_003B78D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003B78D0(b3host::gp<void> a0, int a1) { return func_003B78D0(a0.cast<UnkStruct_003B78D0>(), a1); }
 static const bool b3reg_0_003B78D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003B78D0 *, int) -> decltype(func_003B78D0(std::declval<UnkStruct_003B78D0 *>(), std::declval<int>()))>(&func_003B78D0)), 0x003B78D0u);   // native2: callback address
+std::uint64_t b3direct_003B78D0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(func_003B78D0(a0.cast<UnkStruct_003B78D0>(), a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003B78D0[] = {
-    B3_NATIVE_ROW("func_003B78D0", 0x003B78D0u, 2120u, b3gen_003B78D0, nonmatching),
+    B3_NATIVE_ROW_D("func_003B78D0", 0x003B78D0u, 2120u, b3gen_003B78D0, nonmatching, b3direct_003B78D0, "PI:I"),
 };

@@ -20,9 +20,10 @@ using namespace b3gen_B3Strings_00271A20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00271A20(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3) { return Prepare__10CB3StringsFPvPCci(a0.cast<UnkStruct_a165_s>(), a1.cast<void>(), a2.cast<const char>(), a3); }
 static const bool b3reg_0_00271A20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_a165_s *, void *, const char *, int) -> decltype(Prepare__10CB3StringsFPvPCci(std::declval<UnkStruct_a165_s *>(), std::declval<void *>(), std::declval<const char *>(), std::declval<int>()))>(&Prepare__10CB3StringsFPvPCci)), 0x00271A20u);   // native2: callback address
+std::uint64_t b3direct_00271A20(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::detail::image_of<int>(static_cast<int>(Prepare__10CB3StringsFPvPCci(a0.cast<UnkStruct_a165_s>(), a1.cast<void>(), a2.cast<const char>(), a3))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Strings_00271A20[] = {
-    B3_NATIVE_ROW("Prepare__10CB3StringsFPvPCci", 0x00271A20u, 36u, b3gen_00271A20, matched),
+    B3_NATIVE_ROW_D("Prepare__10CB3StringsFPvPCci", 0x00271A20u, 36u, b3gen_00271A20, matched, b3direct_00271A20, "PGPI:I"),
 };

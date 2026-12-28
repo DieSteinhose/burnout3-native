@@ -148,10 +148,11 @@ using namespace b3gen_DispatchBuffer__17CB3DebrisRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F3C80() { CB3DebrisRenderer::DispatchBuffer(); }
 static const bool b3reg_0_002F3C80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3DebrisRenderer::DispatchBuffer())>(&CB3DebrisRenderer::DispatchBuffer)), 0x002F3C80u);   // native2: callback address
+void b3direct_002F3C80() { CB3DebrisRenderer::DispatchBuffer(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisRenderer::UploadCodeAndCameraData() -> decltype(UploadCodeAndCameraData()) { return b3host::call_guest<decltype(UploadCodeAndCameraData())>(0x002F3B60u); }   // UploadCodeAndCameraData__17CB3DebrisRendererFv
+inline auto b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisRenderer::UploadCodeAndCameraData() -> decltype(UploadCodeAndCameraData()) { return b3host::guest_fn<decltype(UploadCodeAndCameraData())(), 0x002F3B60u>::call(); }   // UploadCodeAndCameraData__17CB3DebrisRendererFv
 static const bool b3reg_1_002F3B60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisRenderer::UploadCodeAndCameraData())>(&b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisRenderer::UploadCodeAndCameraData)), 0x002F3B60u);   // native2: callback address
-inline auto b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisArray::UploadStaticDataAndGeometry(bool p0) const -> decltype(UploadStaticDataAndGeometry(p0)) { return b3host::call_guest<decltype(UploadStaticDataAndGeometry(p0))>(0x002F4650u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UploadStaticDataAndGeometry__14CB3DebrisArrayCFb
+inline auto b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisArray::UploadStaticDataAndGeometry(bool p0) const -> decltype(UploadStaticDataAndGeometry(p0)) { return b3host::guest_fn<decltype(UploadStaticDataAndGeometry(p0))(decltype(this), decltype(p0)), 0x002F4650u>::call(this, p0); }   // UploadStaticDataAndGeometry__14CB3DebrisArrayCFb

@@ -95,7 +95,7 @@ inline void HwModel::check_deferred() {
     for (;;) {
         const std::uint64_t now = clock();
         std::size_t taken = 0;
-        while (taken < completions_.size() && completions_[taken].ready <= now) {
+        while (taken < completions_.size() && (completions_[taken].ready <= now || flush_all)) {
             const unsigned c = completions_[taken].channel;
             if (std::find(pending_dmac_.begin(), pending_dmac_.end(), c) == pending_dmac_.end()) pending_dmac_.push_back(c);
             ++taken;

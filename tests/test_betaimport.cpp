@@ -182,7 +182,7 @@ TEST(a_missing_donor_skips_that_car) {
     CHECK(said);
 }
 
-TEST(oversized_records_refused_before_reading) {   // Fable: a car file or VLIST.BIN larger than such a file can be
+TEST(oversized_records_refused_before_reading) {   // review: a car file or VLIST.BIN larger than such a file can be
     World w;
     isotest::Writer x;
     x.file("VEHICLES/VLIST.BIN", w.vla);
@@ -201,7 +201,7 @@ TEST(oversized_records_refused_before_reading) {   // Fable: a car file or VLIST
     CHECK(!beta::identify(kDir / "bigvlist.iso", &why) && why.find("VLIST.BIN is 65,537 bytes") != std::string::npos);
 }
 
-// the owner (2026-11-22): car files one by one and folders of them
+// (2026-11-22): car files one by one and folders of them
 TEST(car_files_known_unknown_renamed_and_others) {
     World w;
     const fs::path in = kDir / "files", out = kDir / "cars6";
@@ -239,7 +239,7 @@ TEST(car_files_known_unknown_renamed_and_others) {
     // a donor the game has no file of: chosen again
     r = beta::import_files({in / "renamed.bgv"}, w.game, out, nullptr, nullptr, {{in / "renamed.bgv", "HEVY/CAR9"}});
     CHECK(r.imported.empty() && r.needs_donor.size() == 1 && r.skipped[0].find("the game has no HEVY/CAR9") != std::string::npos);
-    // a donor string that is not "<class>/CARn" (Fable: nothing else may reach the output folder's name): asked again
+    // a donor string that is not "<class>/CARn" (review: nothing else may reach the output folder's name): asked again
     for (const char* bad : {"HEVY/../../x", "HEVY/CAR4/..", "HEVY/CARX", "HEVY/", "../HEVY/CAR4", "HEVY/CAR04"}) {
         r = beta::import_files({in / "renamed.bgv"}, w.game, out, nullptr, nullptr, {{in / "renamed.bgv", bad}});
         CHECK(r.imported.empty() && r.needs_donor.size() == 1);
@@ -316,7 +316,7 @@ TEST(car_bytes_from_a_pack) {
     CHECK(r.imported.empty() && r.needs_donor.size() == 1);
 }
 
-// betabytes (the owner's no-duplicates rule): a table car a car pack wrote (its folder, car.ini with "pack = ...") is
+// betabytes (the no-duplicates rule): a table car a car pack wrote (its folder, car.ini with "pack = ...") is
 // replaced by the same car imported later from the disc or as a file, not kept beside it
 TEST(a_pack_copy_is_replaced_by_the_disc_import) {
     World w;

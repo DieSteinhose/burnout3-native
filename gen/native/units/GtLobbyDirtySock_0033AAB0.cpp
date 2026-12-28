@@ -118,15 +118,16 @@ using namespace b3gen_GtLobbyDirtySock_0033AAB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0033AAB0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { CGtLobbyPS2DirtySock::PersonaLoggedInCallback(a0.cast<DirtySock::LobbyApiRefT>(), a1.cast<DirtySock::LobbyApiMsgT>(), a2.cast<void>()); }
 static const bool b3reg_0_0033AAB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(DirtySock::LobbyApiRefT*, DirtySock::LobbyApiMsgT*, void*) -> decltype(CGtLobbyPS2DirtySock::PersonaLoggedInCallback(std::declval<DirtySock::LobbyApiRefT*>(), std::declval<DirtySock::LobbyApiMsgT*>(), std::declval<void*>()))>(&CGtLobbyPS2DirtySock::PersonaLoggedInCallback)), 0x0033AAB0u);   // native2: callback address
+void b3direct_0033AAB0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; CGtLobbyPS2DirtySock::PersonaLoggedInCallback(a0.cast<DirtySock::LobbyApiRefT>(), a1.cast<DirtySock::LobbyApiMsgT>(), a2.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtLobbyDirtySock_0033AAB0::CGtLobbyPS2DirtySock::ConvertDirtySockError(int p0) -> decltype(ConvertDirtySockError(p0)) { return b3host::call_guest<decltype(ConvertDirtySockError(p0))>(0x00336F10u, b3host::stub_arg<decltype(p0)>(p0)); }   // ConvertDirtySockError__20CGtLobbyPS2DirtySockFi
+inline auto b3gen_GtLobbyDirtySock_0033AAB0::CGtLobbyPS2DirtySock::ConvertDirtySockError(int p0) -> decltype(ConvertDirtySockError(p0)) { return b3host::guest_fn<decltype(ConvertDirtySockError(p0))(decltype(p0)), 0x00336F10u>::call(p0); }   // ConvertDirtySockError__20CGtLobbyPS2DirtySockFi
 static const bool b3reg_1_00336F10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(b3gen_GtLobbyDirtySock_0033AAB0::CGtLobbyPS2DirtySock::ConvertDirtySockError(std::declval<int>()))>(&b3gen_GtLobbyDirtySock_0033AAB0::CGtLobbyPS2DirtySock::ConvertDirtySockError)), 0x00336F10u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtLobbyDirtySock_0033AAB0[] = {
-    B3_NATIVE_ROW("PersonaLoggedInCallback__20CGtLobbyPS2DirtySockFPQ29DirtySock12LobbyApiRefTPQ29DirtySock12LobbyApiMsgTPv", 0x0033AAB0u, 428u, b3gen_0033AAB0, matched),
+    B3_NATIVE_ROW_D("PersonaLoggedInCallback__20CGtLobbyPS2DirtySockFPQ29DirtySock12LobbyApiRefTPQ29DirtySock12LobbyApiMsgTPv", 0x0033AAB0u, 428u, b3gen_0033AAB0, matched, b3direct_0033AAB0, "PPG:V"),
 };

@@ -71,3 +71,4 @@ using namespace b3gen_B3OnScreenKeyboardComponent_00351390;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00351390(b3host::gp<void> self) { self.cast<b3gen_B3OnScreenKeyboardComponent_00351390::CB3OnScreenKeyboardComponent>()->Release(); }
+void b3direct_00351390(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnScreenKeyboardComponent_00351390::CB3OnScreenKeyboardComponent>()->Release(); }

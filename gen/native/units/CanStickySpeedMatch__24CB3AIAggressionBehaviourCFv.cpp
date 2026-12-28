@@ -141,15 +141,16 @@ using namespace b3gen_CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0032F0D0(b3host::gp<void> self) { return self.cast<const b3gen_CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv::CB3AIAggressionBehaviour>()->CanStickySpeedMatch(); }
+std::uint64_t b3direct_0032F0D0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<const b3gen_CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv::CB3AIAggressionBehaviour>()->CanStickySpeedMatch())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::call_guest<decltype(WasSlammedWithinTime(p0))>(0x00156170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // WasSlammedWithinTime__8CB3ScoreFf
-inline auto b3gen_CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::call_guest<decltype(GetTotalRaceDistFromAILaneStart())>(0x0015AC00u, b3host::ptr_arg(this)); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
+inline auto b3gen_CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv::CB3Score::WasSlammedWithinTime(b3host::ps2f p0) -> decltype(WasSlammedWithinTime(p0)) { return b3host::guest_fn<decltype(WasSlammedWithinTime(p0))(decltype(this), decltype(p0)), 0x00156170u>::call(this, p0); }   // WasSlammedWithinTime__8CB3ScoreFf
+inline auto b3gen_CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv::CB3Score::GetTotalRaceDistFromAILaneStart() -> decltype(GetTotalRaceDistFromAILaneStart()) { return b3host::guest_fn<decltype(GetTotalRaceDistFromAILaneStart())(decltype(this)), 0x0015AC00u>::call(this); }   // GetTotalRaceDistFromAILaneStart__8CB3ScoreFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv[] = {
-    B3_NATIVE_ROW("CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv", 0x0032F0D0u, 628u, b3gen_0032F0D0, nonmatching),
+    B3_NATIVE_ROW_D("CanStickySpeedMatch__24CB3AIAggressionBehaviourCFv", 0x0032F0D0u, 628u, b3gen_0032F0D0, nonmatching, b3direct_0032F0D0, "G:I"),
 };

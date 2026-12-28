@@ -122,26 +122,32 @@ void CB3BehaviourEffect::Construct(CB3PlayerCameraManager* p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0032ED50(b3host::gp<void> a0) { Construct__18CB3BehaviourEffectFv(a0.cast<UnkStruct_0032ED50>()); }
 static const bool b3reg_0_0032ED50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0032ED50 *) -> decltype(Construct__18CB3BehaviourEffectFv(std::declval<UnkStruct_0032ED50 *>()))>(&Construct__18CB3BehaviourEffectFv)), 0x0032ED50u);   // native2: callback address
+void b3direct_0032ED50(const void* a0_d) { b3host::hp a0{a0_d}; Construct__18CB3BehaviourEffectFv(a0.cast<UnkStruct_0032ED50>()); }
 void b3gen_0032ED90(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourEffect>()->Construct(a0.cast<CB3PlayerCameraManager>()); }
+void b3direct_0032ED90(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourEffect>()->Construct(a0.cast<CB3PlayerCameraManager>()); }
 void b3gen_0032D1E0(b3host::gp<void> self) { self.cast<CB3BehaviourEffect>()->Destruct(); }
+void b3direct_0032D1E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourEffect>()->Destruct(); }
 void b3gen_0032D1F0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourEffect>()->Release(a0.cast<void>()); }
+void b3direct_0032D1F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourEffect>()->Release(a0.cast<void>()); }
 int b3gen_0032EC90(b3host::gp<void> a0) { return func_0032EC90(a0.cast<UnkStruct_0032EC90>()); }
 static const bool b3reg_0_0032EC90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0032EC90 *) -> decltype(func_0032EC90(std::declval<UnkStruct_0032EC90 *>()))>(&func_0032EC90)), 0x0032EC90u);   // native2: callback address
+std::uint64_t b3direct_0032EC90(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0032EC90(a0.cast<UnkStruct_0032EC90>()))); }
 void b3gen_0032ED30(b3host::gp<void> a0, int a1, int a2) { func_0032ED30(a0.cast<UnkStruct_0032ED30>(), a1, a2); }
 static const bool b3reg_0_0032ED30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0032ED30 *, int, int) -> decltype(func_0032ED30(std::declval<UnkStruct_0032ED30 *>(), std::declval<int>(), std::declval<int>()))>(&func_0032ED30)), 0x0032ED30u);   // native2: callback address
+void b3direct_0032ED30(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); func_0032ED30(a0.cast<UnkStruct_0032ED30>(), a1, a2); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PlayerCameraManager::ActivateBehaviour(int p0) -> decltype(ActivateBehaviour(p0)) { return b3host::call_guest<decltype(ActivateBehaviour(p0))>(0x002E72D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ActivateBehaviour__22CB3PlayerCameraManagerFi
+inline auto CB3PlayerCameraManager::ActivateBehaviour(int p0) -> decltype(ActivateBehaviour(p0)) { return b3host::guest_fn<decltype(ActivateBehaviour(p0))(decltype(this), decltype(p0)), 0x002E72D0u>::call(this, p0); }   // ActivateBehaviour__22CB3PlayerCameraManagerFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourEffect[] = {
-    B3_NATIVE_ROW("Construct__18CB3BehaviourEffectFv", 0x0032ED50u, 52u, b3gen_0032ED50, matched),
-    B3_NATIVE_ROW("Construct__18CB3BehaviourEffectFP22CB3PlayerCameraManager", 0x0032ED90u, 52u, b3gen_0032ED90, matched),
-    B3_NATIVE_ROW("Destruct__18CB3BehaviourEffectFv", 0x0032D1E0u, 8u, b3gen_0032D1E0, matched),
-    B3_NATIVE_ROW("Release__18CB3BehaviourEffectFPv", 0x0032D1F0u, 8u, b3gen_0032D1F0, matched),
-    B3_NATIVE_ROW("func_0032EC90", 0x0032EC90u, 156u, b3gen_0032EC90, matched),
-    B3_NATIVE_ROW("func_0032ED30", 0x0032ED30u, 20u, b3gen_0032ED30, matched),
+    B3_NATIVE_ROW_D("Construct__18CB3BehaviourEffectFv", 0x0032ED50u, 52u, b3gen_0032ED50, matched, b3direct_0032ED50, "P:V"),
+    B3_NATIVE_ROW_D("Construct__18CB3BehaviourEffectFP22CB3PlayerCameraManager", 0x0032ED90u, 52u, b3gen_0032ED90, matched, b3direct_0032ED90, "PG:V"),
+    B3_NATIVE_ROW_D("Destruct__18CB3BehaviourEffectFv", 0x0032D1E0u, 8u, b3gen_0032D1E0, matched, b3direct_0032D1E0, "P:V"),
+    B3_NATIVE_ROW_D("Release__18CB3BehaviourEffectFPv", 0x0032D1F0u, 8u, b3gen_0032D1F0, matched, b3direct_0032D1F0, "PP:V"),
+    B3_NATIVE_ROW_D("func_0032EC90", 0x0032EC90u, 156u, b3gen_0032EC90, matched, b3direct_0032EC90, "P:I"),
+    B3_NATIVE_ROW_D("func_0032ED30", 0x0032ED30u, 20u, b3gen_0032ED30, matched, b3direct_0032ED30, "PII:V"),
 };

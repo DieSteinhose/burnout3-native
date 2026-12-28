@@ -140,14 +140,15 @@ using namespace b3gen_B3StopJunction_002B5970;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned char b3gen_002B5970(b3host::gp<void> self, int a0, bool a1) { return self.cast<b3gen_B3StopJunction_002B5970::CB3StopJunction>()->FindFirstTurningParam(static_cast<EStopJunctionLaneTypes>(a0), a1); }
+std::uint64_t b3direct_002B5970(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<b3gen_B3StopJunction_002B5970::CB3StopJunction>()->FindFirstTurningParam(static_cast<EStopJunctionLaneTypes>(a0), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3StopJunction_002B5970::CB3StopJunction::FindFirstParam(b3gen_B3StopJunction_002B5970::EStopJunctionLaneTypes p0) -> decltype(FindFirstParam(p0)) { return b3host::call_guest<decltype(FindFirstParam(p0))>(0x002B5B70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // FindFirstParam__15CB3StopJunctionF22EStopJunctionLaneTypes
+inline auto b3gen_B3StopJunction_002B5970::CB3StopJunction::FindFirstParam(b3gen_B3StopJunction_002B5970::EStopJunctionLaneTypes p0) -> decltype(FindFirstParam(p0)) { return b3host::guest_fn<decltype(FindFirstParam(p0))(decltype(this), decltype(p0)), 0x002B5B70u>::call(this, p0); }   // FindFirstParam__15CB3StopJunctionF22EStopJunctionLaneTypes
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StopJunction_002B5970[] = {
-    B3_NATIVE_ROW("FindFirstTurningParam__15CB3StopJunctionF22EStopJunctionLaneTypesb", 0x002B5970u, 500u, b3gen_002B5970, matched),
+    B3_NATIVE_ROW_D("FindFirstTurningParam__15CB3StopJunctionF22EStopJunctionLaneTypesb", 0x002B5970u, 500u, b3gen_002B5970, matched, b3direct_002B5970, "GII:I"),
 };

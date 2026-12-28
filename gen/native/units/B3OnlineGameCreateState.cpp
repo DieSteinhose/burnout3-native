@@ -68,9 +68,10 @@ using namespace b3gen_B3OnlineGameCreateState;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00324E10(b3host::gp<void> a0) { func_00324E10(a0.cast<UnkStruct_00324E10>()); }
 static const bool b3reg_0_00324E10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00324E10 *) -> decltype(func_00324E10(std::declval<UnkStruct_00324E10 *>()))>(&func_00324E10)), 0x00324E10u);   // native2: callback address
+void b3direct_00324E10(const void* a0_d) { b3host::hp a0{a0_d}; func_00324E10(a0.cast<UnkStruct_00324E10>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineGameCreateState[] = {
-    B3_NATIVE_ROW("func_00324E10", 0x00324E10u, 160u, b3gen_00324E10, matched),
+    B3_NATIVE_ROW_D("func_00324E10", 0x00324E10u, 160u, b3gen_00324E10, matched, b3direct_00324E10, "P:V"),
 };

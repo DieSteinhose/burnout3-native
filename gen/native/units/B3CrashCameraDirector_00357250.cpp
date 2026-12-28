@@ -125,9 +125,10 @@ using namespace b3gen_B3CrashCameraDirector_00357250;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00357250(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { GetRigImpact__22CB3CrashCameraDirectorFP13CB3ClusterRigP12CB3ChildBody(a0.cast<UnkStruct_00357250>(), a1.cast<void>(), a2.cast<UnkStruct_00357250_child>()); }
 static const bool b3reg_0_00357250 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00357250 *, void *, UnkStruct_00357250_child *) -> decltype(GetRigImpact__22CB3CrashCameraDirectorFP13CB3ClusterRigP12CB3ChildBody(std::declval<UnkStruct_00357250 *>(), std::declval<void *>(), std::declval<UnkStruct_00357250_child *>()))>(&GetRigImpact__22CB3CrashCameraDirectorFP13CB3ClusterRigP12CB3ChildBody)), 0x00357250u);   // native2: callback address
+void b3direct_00357250(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; GetRigImpact__22CB3CrashCameraDirectorFP13CB3ClusterRigP12CB3ChildBody(a0.cast<UnkStruct_00357250>(), a1.cast<void>(), a2.cast<UnkStruct_00357250_child>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashCameraDirector_00357250[] = {
-    B3_NATIVE_ROW("GetRigImpact__22CB3CrashCameraDirectorFP13CB3ClusterRigP12CB3ChildBody", 0x00357250u, 708u, b3gen_00357250, matched),
+    B3_NATIVE_ROW_D("GetRigImpact__22CB3CrashCameraDirectorFP13CB3ClusterRigP12CB3ChildBody", 0x00357250u, 708u, b3gen_00357250, matched, b3direct_00357250, "PPP:V"),
 };

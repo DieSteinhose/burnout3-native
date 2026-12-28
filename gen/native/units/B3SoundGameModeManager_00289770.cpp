@@ -108,17 +108,18 @@ using namespace b3gen_B3SoundGameModeManager_00289770;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00289770(b3host::gp<void> self) { self.cast<b3gen_B3SoundGameModeManager_00289770::CB3SoundGameModeManager>()->UpdateTakedownPitcher(); }
+void b3direct_00289770(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundGameModeManager_00289770::CB3SoundGameModeManager>()->UpdateTakedownPitcher(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundGameModeManager_00289770::CB3SoundManager::SetMasterPitchScalar(b3host::ps2f p0) -> decltype(SetMasterPitchScalar(p0)) { return b3host::call_guest<decltype(SetMasterPitchScalar(p0))>(0x0028AE30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetMasterPitchScalar__15CB3SoundManagerFf
-inline auto b3gen_B3SoundGameModeManager_00289770::CGtSoundRealVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00385680u, b3host::ptr_arg(this)); }   // Stop__17CGtSoundRealVoiceFv
-inline auto b3gen_B3SoundGameModeManager_00289770::CGtSoundRealVoice::Update(b3gen_B3SoundGameModeManager_00289770::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x00385B10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__17CGtSoundRealVoiceFPC19CGtSoundVoiceParams
-inline auto b3gen_B3SoundGameModeManager_00289770::CGtSoundRealVoice::IsPlaying() const -> decltype(IsPlaying()) { return b3host::call_guest<decltype(IsPlaying())>(0x003855F0u, b3host::ptr_arg(this)); }   // IsPlaying__17CGtSoundRealVoiceCFv
+inline auto b3gen_B3SoundGameModeManager_00289770::CB3SoundManager::SetMasterPitchScalar(b3host::ps2f p0) -> decltype(SetMasterPitchScalar(p0)) { return b3host::guest_fn<decltype(SetMasterPitchScalar(p0))(decltype(this), decltype(p0)), 0x0028AE30u>::call(this, p0); }   // SetMasterPitchScalar__15CB3SoundManagerFf
+inline auto b3gen_B3SoundGameModeManager_00289770::CGtSoundRealVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00385680u>::call(this); }   // Stop__17CGtSoundRealVoiceFv
+inline auto b3gen_B3SoundGameModeManager_00289770::CGtSoundRealVoice::Update(b3gen_B3SoundGameModeManager_00289770::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x00385B10u>::call(this, p0); }   // Update__17CGtSoundRealVoiceFPC19CGtSoundVoiceParams
+inline auto b3gen_B3SoundGameModeManager_00289770::CGtSoundRealVoice::IsPlaying() const -> decltype(IsPlaying()) { return b3host::guest_fn<decltype(IsPlaying())(decltype(this)), 0x003855F0u>::call(this); }   // IsPlaying__17CGtSoundRealVoiceCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundGameModeManager_00289770[] = {
-    B3_NATIVE_ROW("UpdateTakedownPitcher__23CB3SoundGameModeManagerFv", 0x00289770u, 700u, b3gen_00289770, matched),
+    B3_NATIVE_ROW_D("UpdateTakedownPitcher__23CB3SoundGameModeManagerFv", 0x00289770u, 700u, b3gen_00289770, matched, b3direct_00289770, "G:V"),
 };

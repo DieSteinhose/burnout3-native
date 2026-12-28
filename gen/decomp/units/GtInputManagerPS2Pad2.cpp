@@ -24,3 +24,4 @@ void CGtInputManagerPS2Pad2::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00214B60(b3host::gp<void> self) { self.cast<CGtInputManagerPS2Pad2>()->Prepare(); }
+void b3direct_00214B60(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtInputManagerPS2Pad2>()->Prepare(); }

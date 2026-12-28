@@ -134,7 +134,7 @@ static inline bool func_00356FB0_inl6(UnkStruct_00356FB0 * self, UnkStruct_00356
         UnkStruct_00356FB0_pad pb0;
         CGtV3d p = GetPositionAtParam__14CB3CameraUtilsFP15CB3AILaneStructUsf18EAISegmentLinkType(ls, seg, 0.0f, 1);
         UnkStruct_00356FB0_pad pc0, pc1, pc2, pc3, pc4, pc5, pc6, pc7;
-        if (func_00356FB0_ysub(p.Y(), pos.Y()) < -3.0f)
+        if (b3host::Seq{pos.Y(), p.Y()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00356FB0_ysub(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) < -3.0f)
             ok = false;
     }
     return ok;
@@ -181,9 +181,10 @@ using namespace b3gen_func_00356FB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00356FB0(b3host::gp<void> a0, float a1) { func_00356FB0(a0.cast<UnkStruct_00356FB0>(), ps2f(a1)); }
 static const bool b3reg_0_00356FB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00356FB0 *, ps2f) -> decltype(func_00356FB0(std::declval<UnkStruct_00356FB0 *>(), std::declval<ps2f>()))>(&func_00356FB0)), 0x00356FB0u);   // native2: callback address
+void b3direct_00356FB0(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_00356FB0(a0.cast<UnkStruct_00356FB0>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00356FB0[] = {
-    B3_NATIVE_ROW("func_00356FB0", 0x00356FB0u, 668u, b3gen_00356FB0, matched),
+    B3_NATIVE_ROW_D("func_00356FB0", 0x00356FB0u, 668u, b3gen_00356FB0, matched, b3direct_00356FB0, "GF:V"),
 };

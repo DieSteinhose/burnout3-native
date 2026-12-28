@@ -20,14 +20,15 @@ void CB3NetworkRaceReadyMessage::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026BD30(b3host::gp<void> self) { self.cast<CB3NetworkRaceReadyMessage>()->Prepare(); }
+void b3direct_0026BD30(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3NetworkRaceReadyMessage>()->Prepare(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3NetworkMessage::Prepare(int p0, bool p1) -> decltype(Prepare(p0, p1)) { return b3host::call_guest<decltype(Prepare(p0, p1))>(0x001A84A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Prepare__17CB3NetworkMessageFib
+inline auto CB3NetworkMessage::Prepare(int p0, bool p1) -> decltype(Prepare(p0, p1)) { return b3host::guest_fn<decltype(Prepare(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001A84A0u>::call(this, p0, p1); }   // Prepare__17CB3NetworkMessageFib
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkRaceReadyMessage[] = {
-    B3_NATIVE_ROW("Prepare__26CB3NetworkRaceReadyMessageFv", 0x0026BD30u, 12u, b3gen_0026BD30, matched),
+    B3_NATIVE_ROW_D("Prepare__26CB3NetworkRaceReadyMessageFv", 0x0026BD30u, 12u, b3gen_0026BD30, matched, b3direct_0026BD30, "P:V"),
 };

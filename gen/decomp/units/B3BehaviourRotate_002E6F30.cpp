@@ -20,3 +20,4 @@ using namespace b3gen_B3BehaviourRotate_002E6F30;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E6F30(b3host::gp<void> a0, int a1, int a2) { func_002E6F30(a0.cast<void>(), a1, a2); }
 static const bool b3reg_0_002E6F30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, int) -> decltype(func_002E6F30(std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&func_002E6F30)), 0x002E6F30u);   // native2: callback address
+void b3direct_002E6F30(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); func_002E6F30(a0.cast<void>(), a1, a2); }

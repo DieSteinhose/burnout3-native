@@ -89,7 +89,6 @@ private:
     std::vector<b3host::gaddr> flagged_;   // the physics objects whose +0x14B8 the port set
     b3host::gaddr player_ = 0;             // the player's physics (the last 0x1BD020 while manual)
     std::uint64_t shifts_ = 0;
-    bool logged_ = false;
     bool in_controls_ = false, controls_seen_ = false;   // inside the port's 0x1BD020 wrapper; the controls ran this VBlank
     b3host::gaddr mapping_ = 0;                          // the player's controller mapping (the wrapper's)
 };

@@ -82,3 +82,4 @@ using namespace b3gen_B3VehiclePhysics_001CFC00;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001CFC00(b3host::gp<void> self) { return self.cast<b3gen_B3VehiclePhysics_001CFC00::CB3VehiclePhysics>()->Prepare(); }
+std::uint64_t b3direct_001CFC00(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3VehiclePhysics_001CFC00::CB3VehiclePhysics>()->Prepare())); }

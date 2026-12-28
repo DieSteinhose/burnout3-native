@@ -31,9 +31,10 @@ using namespace b3gen_B3TableSelectComponent_00352490;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00352490(b3host::gp<void> self) { self.cast<b3gen_B3TableSelectComponent_00352490::CB3TableSelectComponent>()->Construct(); }
+void b3direct_00352490(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3TableSelectComponent_00352490::CB3TableSelectComponent>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TableSelectComponent_00352490[] = {
-    B3_NATIVE_ROW("Construct__23CB3TableSelectComponentFv", 0x00352490u, 44u, b3gen_00352490, matched),
+    B3_NATIVE_ROW_D("Construct__23CB3TableSelectComponentFv", 0x00352490u, 44u, b3gen_00352490, matched, b3direct_00352490, "P:V"),
 };

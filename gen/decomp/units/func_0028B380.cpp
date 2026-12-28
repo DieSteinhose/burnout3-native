@@ -168,8 +168,9 @@ using namespace b3gen_func_0028B380;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0028B380(b3host::gp<void> a0) { return func_0028B380(a0.cast<UnkStruct_0028B380>()); }
 static const bool b3reg_0_0028B380 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0028B380 *) -> decltype(func_0028B380(std::declval<UnkStruct_0028B380 *>()))>(&func_0028B380)), 0x0028B380u);   // native2: callback address
+std::uint64_t b3direct_0028B380(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0028B380(a0.cast<UnkStruct_0028B380>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0028B380::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::call_guest<decltype(LoadBank(p0, p1, p2, p3))>(0x003840C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
+inline auto b3gen_func_0028B380::CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(LoadBank(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003840C0u>::call(this, p0, p1, p2, p3); }   // LoadBank__19CGtSoundBankManagerFPCcbbi

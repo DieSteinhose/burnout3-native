@@ -13,9 +13,10 @@ using namespace b3gen_GetOnlineGameModeType__26CB3OfflineSingleCrashLogicFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001342D0(b3host::gp<void> self) { return self.cast<b3gen_GetOnlineGameModeType__26CB3OfflineSingleCrashLogicFv::CB3OfflineSingleCrashLogic>()->GetOnlineGameModeType(); }
+std::uint64_t b3direct_001342D0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GetOnlineGameModeType__26CB3OfflineSingleCrashLogicFv::CB3OfflineSingleCrashLogic>()->GetOnlineGameModeType())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetOnlineGameModeType__26CB3OfflineSingleCrashLogicFv[] = {
-    B3_NATIVE_ROW("GetOnlineGameModeType__26CB3OfflineSingleCrashLogicFv", 0x001342D0u, 8u, b3gen_001342D0, matched),
+    B3_NATIVE_ROW_D("GetOnlineGameModeType__26CB3OfflineSingleCrashLogicFv", 0x001342D0u, 8u, b3gen_001342D0, matched, b3direct_001342D0, "P:I"),
 };

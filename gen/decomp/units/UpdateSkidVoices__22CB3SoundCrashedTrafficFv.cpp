@@ -170,9 +170,10 @@ using namespace b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028FF30(b3host::gp<void> self) { self.cast<b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic>()->UpdateSkidVoices(); }
+void b3direct_0028FF30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv::CB3SoundCrashedTraffic>()->UpdateSkidVoices(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv::CGtSoundVirtualVoice::Update(b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x003884D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
-inline auto b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv::CGtSoundWave::CalcFrequency() const -> decltype(CalcFrequency()) { return b3host::call_guest<decltype(CalcFrequency())>(0x00389580u, b3host::ptr_arg(this)); }   // CalcFrequency__12CGtSoundWaveCFv
+inline auto b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv::CGtSoundVirtualVoice::Update(b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x003884D0u>::call(this, p0); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
+inline auto b3gen_UpdateSkidVoices__22CB3SoundCrashedTrafficFv::CGtSoundWave::CalcFrequency() const -> decltype(CalcFrequency()) { return b3host::guest_fn<decltype(CalcFrequency())(decltype(this)), 0x00389580u>::call(this); }   // CalcFrequency__12CGtSoundWaveCFv

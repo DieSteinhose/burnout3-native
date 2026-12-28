@@ -114,6 +114,12 @@ inline const char*& uncaught_module() {
     static const char* m = "?";
     return m;
 }
+// runlogflake: what makes the report reach the run log before the process ends (native_play's run log drain, handed to
+// b3render through b3r_set_crash_flush); null: Windows waits 300 ms for the log's readers instead
+inline void (*&uncaught_flush())() {
+    static void (*f)() = nullptr;
+    return f;
+}
 [[noreturn]] inline void uncaught_report() {
     static thread_local bool inside = false;   // a second terminate from the report itself: end now
     if (inside) std::_Exit(4);
@@ -124,8 +130,9 @@ inline const char*& uncaught_module() {
     if (*named) std::fprintf(stdout, "crash: thread \"%s\"\n", named);
     else std::fprintf(stdout, "crash: thread \"%s\" (the OS's name)\n", this_thread_name().c_str());
     write_frames(stdout);
+    if (void (*flush)() = uncaught_flush()) flush();   // runlogflake: the run log drained (its readers' pipes empty)
 #ifdef _WIN32
-    Sleep(300);   // native_play's run log readers (tee mode) copy the lines before the process ends
+    else Sleep(300);   // native_play's run log readers (tee mode) copy the lines before the process ends
 #endif
     std::_Exit(4);
 }
@@ -135,6 +142,8 @@ inline void install_uncaught_report(const char* module) {
     detail::uncaught_module() = module;
     std::set_terminate(detail::uncaught_report);
 }
+// runlogflake: the run log's drain the report calls before the process ends (null: none; Windows then waits 300 ms)
+inline void set_uncaught_flush(void (*flush)()) { detail::uncaught_flush() = flush; }
 
 }  // namespace b3port
 

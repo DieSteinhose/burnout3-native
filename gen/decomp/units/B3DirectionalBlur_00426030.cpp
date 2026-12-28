@@ -29,3 +29,4 @@ int CB3DirectionalBlurBase::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00426030(b3host::gp<void> self) { return self.cast<CB3DirectionalBlurBase>()->Prepare(); }
+std::uint64_t b3direct_00426030(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3DirectionalBlurBase>()->Prepare())); }

@@ -115,15 +115,16 @@ using namespace b3gen_GtSoundVoiceManager_00388D40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00388D40(b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams(a0.cast<UnkStruct_00388D40_self>(), a1.cast<const CGtSoundVoiceParams>())); }
 static const bool b3reg_0_00388D40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00388D40_self *, const CGtSoundVoiceParams *) -> decltype(TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams(std::declval<UnkStruct_00388D40_self *>(), std::declval<const CGtSoundVoiceParams *>()))>(&TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams)), 0x00388D40u);   // native2: callback address
+const void* b3direct_00388D40(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams(a0.cast<UnkStruct_00388D40_self>(), a1.cast<const CGtSoundVoiceParams>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundVoiceManager_00388D40::CGtSoundVirtualVoice::Start(b3gen_GtSoundVoiceManager_00388D40::CGtSoundVoiceParams const* p0) -> decltype(Start(p0)) { return b3host::call_guest<decltype(Start(p0))>(0x00387A90u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Start__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
-inline auto b3gen_GtSoundVoiceManager_00388D40::CGtSoundListener::GetPos(GtMathPs2::CGtV3d* p0) const -> decltype(GetPos(p0)) { return b3host::call_guest<decltype(GetPos(p0))>(0x00384610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetPos__16CGtSoundListenerCFPQ29GtMathPs26CGtV3d
+inline auto b3gen_GtSoundVoiceManager_00388D40::CGtSoundVirtualVoice::Start(b3gen_GtSoundVoiceManager_00388D40::CGtSoundVoiceParams const* p0) -> decltype(Start(p0)) { return b3host::guest_fn<decltype(Start(p0))(decltype(this), decltype(p0)), 0x00387A90u>::call(this, p0); }   // Start__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
+inline auto b3gen_GtSoundVoiceManager_00388D40::CGtSoundListener::GetPos(GtMathPs2::CGtV3d* p0) const -> decltype(GetPos(p0)) { return b3host::guest_fn<decltype(GetPos(p0))(decltype(this), decltype(p0)), 0x00384610u>::call(this, p0); }   // GetPos__16CGtSoundListenerCFPQ29GtMathPs26CGtV3d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundVoiceManager_00388D40[] = {
-    B3_NATIVE_ROW("TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams", 0x00388D40u, 340u, b3gen_00388D40, matched),
+    B3_NATIVE_ROW_D("TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams", 0x00388D40u, 340u, b3gen_00388D40, matched, b3direct_00388D40, "GG:P"),
 };

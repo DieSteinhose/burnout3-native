@@ -158,3 +158,4 @@ using namespace b3gen_B3ConnectionAnimationComponent_00352990;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00352990(b3host::gp<void> self) { self.cast<b3gen_B3ConnectionAnimationComponent_00352990::CB3ConnectionAnimationComponent>()->Construct(); }
+void b3direct_00352990(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3ConnectionAnimationComponent_00352990::CB3ConnectionAnimationComponent>()->Construct(); }

@@ -19,7 +19,7 @@
 //   Only in Single Event and the two-player game (game_option_rules.h game_options_stage, as GAMEPLAY's other options):
 //   World Tour, whose results count, and online keep the game's limits.
 //   Gameplay: an event kept going past the game's limit keeps no game records (records_guard.h on CB3Records::Update
-//   0x3D1090) and does not count for the profile (0x136F30, its totals and unlocks: answered no), from the moment a limit
+//   0x3D1090; records_router.h) and before records1 did not count for the profile (0x136F30), from the moment a limit
 //   was passed until the next race starts. Below the limits nothing changes.
 //
 // Both: hooks on the port layer; with the rows on (the defaults) every call goes through unchanged. The settings are
@@ -47,7 +47,7 @@ struct GameLimitsRule {
 #ifndef B3NATIVE_LIMITS_RULE_ONLY
 #include "game_option_rules.h"
 #include "hook_table.h"
-#include "records_guard.h"
+#include "records_router.h"   // records1
 
 #include "b3host/call.h"
 #include "b3host/host.h"
@@ -64,12 +64,12 @@ class GameLimits {
 public:
     using OnFn = int (*)();   // 1: the game's limit is on (the default), 0: off
     static constexpr b3host::gaddr kStageUpdate = 0x00395490u, kDeadInputTime = 0x0022BAE0u, kWorldUpdate = 0x0019A550u,
-                                   kNearEnd = 0x0038B160u, kProfileCounts = 0x00136F30u;
+                                   kNearEnd = 0x0038B160u;
     static constexpr b3host::gaddr kWorld = 0x00522660u, kLonger = 0x01E65499u, kMode = 0x0051BA88u, kChampionship = 0x0051B928u;
     static constexpr std::uint32_t kWorldTime = 0x20u, kReplayFlag = 0x1437F3u;
 
     bool install(HookTable& hooks, OnFn idle_pause, OnFn long_end) {
-        for (b3host::gaddr a : {kStageUpdate, kDeadInputTime, kWorldUpdate, kNearEnd, kRecordsUpdate, kProfileCounts})
+        for (b3host::gaddr a : {kStageUpdate, kDeadInputTime, kWorldUpdate, kNearEnd})
             if (!hooks.has_row(a)) {
                 std::fprintf(stderr, "game_limits: %08X is not native: the game's limits\n", a);
                 return false;
@@ -82,14 +82,27 @@ public:
         std::vector<Hook> specs = {{kStageUpdate, HookLayer::kPort, &stage_update, &next_stage_},
                                    {kDeadInputTime, HookLayer::kPort, &dead_input, &next_dead_},
                                    {kWorldUpdate, HookLayer::kPort, &world_update, &next_world_},
-                                   {kNearEnd, HookLayer::kPort, &near_end, &next_near_},
-                                   {kRecordsUpdate, HookLayer::kPort, &records, &next_records_},
-                                   {kProfileCounts, HookLayer::kPort, &profile_counts, &next_profile_}};
+                                   {kNearEnd, HookLayer::kPort, &near_end, &next_near_}};
         if (!hooks.install("port:game_limits", specs, &error)) {
             std::fprintf(stderr, "game_limits: %s\n", error.c_str());
             return false;
         }
         instance() = this;
+        // records1 (records_router.h): an event that ran past the game's limit keeps its records apart (extrascount: counted)
+        RecordsRule rule;
+        rule.name = "game_limits";
+        rule.board_tag = "overtime";   // records2: no bit in the records word (its own board)
+        rule.apart = [this] { return held_ && !extras_count(); };
+        rule.kept = [](std::uint64_t, const b3host::CallResult&) {
+            std::printf("game_limits: END VERY LONG EVENTS off: this event ran past the game's limit, its records are not kept\n");
+            std::fflush(stdout);
+        };
+        rule.held_old = rule.apart;
+        rule.held_log = [] {
+            std::printf("game_limits: END VERY LONG EVENTS off: this event ran past the game's limit, it does not count for the profile\n");
+            std::fflush(stdout);
+        };
+        RecordsRouter::get().add(std::move(rule));
         return true;
     }
     std::uint64_t idle_skipped() const { return idle_skipped_; }
@@ -185,21 +198,6 @@ private:
         if (GameLimitsRule::near_end_due(t, wt)) m.hold(t);
         // nothing else: the event is not ended
     }
-    static void records(const b3host::CallArgs& c, b3host::CallResult& r) {
-        GameLimits& m = *instance();
-        if (!m.held_ || extras_count()) { m.next_records_(c, r); return; }   // (extrascount: counted)
-        records_without_kinds(m.next_records_, c, r);
-        std::printf("game_limits: END VERY LONG EVENTS off: this event ran past the game's limit, its records are not kept\n");
-        std::fflush(stdout);
-    }
-    static void profile_counts(const b3host::CallArgs& c, b3host::CallResult& r) {   // 0x136F30: the race counts for the profile
-        GameLimits& m = *instance();
-        m.next_profile_(c, r);
-        if (!m.held_ || (r.v0.w[0] & 0xFFu) == 0 || extras_count()) return;   // (extrascount: counted)
-        r.v0 = u_long128{};
-        std::printf("game_limits: END VERY LONG EVENTS off: this event ran past the game's limit, it does not count for the profile\n");
-        std::fflush(stdout);
-    }
     void hold(float t) {
         if (!held_) {
             std::printf("game_limits: END VERY LONG EVENTS off: the event goes on past the game's limit (%.0f s)\n", double(t));
@@ -209,7 +207,7 @@ private:
         ++ends_held_;
     }
 
-    HookEntry next_stage_ = nullptr, next_dead_ = nullptr, next_world_ = nullptr, next_near_ = nullptr, next_records_ = nullptr, next_profile_ = nullptr;
+    HookEntry next_stage_ = nullptr, next_dead_ = nullptr, next_world_ = nullptr, next_near_ = nullptr;
     OnFn idle_on_ = nullptr, long_on_ = nullptr;
     bool in_stage_ = false, held_ = false, log_ = false, idle_seen_ = false;
     int idle_watch_ = 0;

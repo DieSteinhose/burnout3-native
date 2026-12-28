@@ -702,7 +702,7 @@ namespace vu0bw {
 std::uint32_t g_addr = 0;
 int g_last = -1;
 unsigned g_reports = 0;
-std::vector<std::uint64_t> g_bits;
+b3host::WatchBits g_bits;   // (perf fast path: its writes change the dispatch generation)
 void hook(b3host::gaddr f, const b3host::CallArgs&, const b3host::CallResult* r) {
     auto& nb = static_cast<b3host::NativeBackend&>(b3host::backend());
     const int v = nb.ram()[g_addr];
@@ -751,8 +751,8 @@ void chook(b3host::gaddr f, const b3host::CallArgs& a, const b3host::CallResult*
 void install() {
     if (const char* c = std::getenv("B3NATIVE_CALLLOG")) {
         g_clog = static_cast<std::uint32_t>(std::strtoul(c, nullptr, 16));
-        g_bits.assign(((b3host::kWatchHi - b3host::kWatchLo) >> 2) / 64 + 1, ~std::uint64_t{0});
-        b3host::g_watch_bits = g_bits.data();
+        g_bits.reset(true);
+        b3host::g_watch_bits = &g_bits;
         b3host::g_watch_hook = chook;
         return;
     }
@@ -760,8 +760,8 @@ void install() {
         g_rlo = static_cast<std::uint32_t>(std::strtoul(w, nullptr, 16));
         const char* dash = std::strchr(w, '-');
         g_rhi = dash ? static_cast<std::uint32_t>(std::strtoul(dash + 1, nullptr, 16)) : g_rlo + 4;
-        g_bits.assign(((b3host::kWatchHi - b3host::kWatchLo) >> 2) / 64 + 1, ~std::uint64_t{0});
-        b3host::g_watch_bits = g_bits.data();
+        g_bits.reset(true);
+        b3host::g_watch_bits = &g_bits;
         b3host::g_watch_hook = rhook;
         std::printf("native_boot: B3NATIVE_RWATCH %08X-%08X\n", g_rlo, g_rhi);
         return;
@@ -769,8 +769,8 @@ void install() {
     const char* a = std::getenv("B3NATIVE_BYTEWATCH");
     if (!a || !*a) return;
     g_addr = static_cast<std::uint32_t>(std::strtoul(a, nullptr, 16));
-    g_bits.assign(((b3host::kWatchHi - b3host::kWatchLo) >> 2) / 64 + 1, ~std::uint64_t{0});
-    b3host::g_watch_bits = g_bits.data();
+    g_bits.reset(true);
+    b3host::g_watch_bits = &g_bits;
     b3host::g_watch_hook = hook;
     std::printf("native_boot: B3NATIVE_BYTEWATCH %08X\n", g_addr);
 }
@@ -863,6 +863,7 @@ void on_crash_info(int sig, siginfo_t* info, void*) {
 
 int main(int argc, char** argv) {
     b3host::detail::g_note_bounce = true;   // perfwin: the bounce windows per host site, printed at the end
+    b3host::set_count_nested(true);   // perfcalls: report_entered reads the per-function call counts
     bool skip_lib = false, sinit = false, static_init = false, disc_args = false;
     bool poll_on = false;   // --poll-point
     std::string poll_pads;

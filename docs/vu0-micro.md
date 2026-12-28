@@ -63,6 +63,18 @@
   for aarch64 and replays under qemu-aarch64, hw (four-lane NEON) and `B3_VU0_FLOAT=ref`: the exact check of the
   generated programs where native_play cannot run them against the interpreter. A capture holds the game's VU0 data:
   keep it under build/ (git-ignored), never commit it.
+- **perfvu0 (2026-12-16): launches on the EE's registers in place.** A generated program works on a `vu0aot::View`
+  (src/native/vu0_aot_rt.h): the macro-mode registers (VF, VI, ACC, I, Q, R) through pointers, the unit's own state
+  (MAC, STATUS, CLIP, P, TPC) in the Core. Vu0Unit's launch points them at the EE's `b3asm::State`, so nothing is copied
+  in or out (vu0fast's masked copies were ~1.5% of the game thread); the EE never reads its stored VF0 / VI0 (eeasm.py's
+  `vf0()` is a constant; CTC2 ignores VI0), so a launch sets them to what VU0 reads there. The check, a capture and
+  vu0_replay run on a Core's own registers as before. The program copies the pointers into locals at entry (the native
+  code is compiled `-fno-strict-aliasing`); the generator refuses a register named through the Core. Also: the float
+  environment as a plain scope (was a `std::optional`), and the per-entry rows only with `B3_VU0_STATS=1`. Checked: a
+  `VU0_INTERP=1` build's race with `B3_VU0_AOT=check`, 11,645,009 launches, 0 differences; its capture (20,000 launches,
+  the interpreter's results) replayed on the default build, 0 differ; golden 148 PASS. Game thread (race, unpaced):
+  Linux -3.5%, Windows (RTX PC) -2.4%. Tried and dropped: the VF registers in a local array for a launch (no gain: the
+  bodies' time is the arithmetic, the clamps and the flags, not the register traffic).
 
 ## History
 

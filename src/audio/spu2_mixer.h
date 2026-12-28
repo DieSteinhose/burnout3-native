@@ -82,11 +82,38 @@ public:
     virtual const uint8_t* sound_ram_exact() { return sound_ram(); }
     // audioq: SOUND OUTPUT Original (the hardware's clamp) or Clean (the limiter); host-only
     virtual void set_hard_clip(bool on) { (void)on; }
+    // soundc C6a: SOUND OUTPUT Enhanced (host-only; the split mixer: spu2_split.h; others ignore it)
+    virtual void set_enhanced(bool on) { (void)on; }
+    // boostmusic (boost_music.h): the voices that play the music (bit 24 c + v: core c's voice v) and the boost's
+    // target (0..1); host-only, the guest's sums untouched
+    virtual void set_music_boost(uint64_t voices, float target) { (void)voices; (void)target; }
+    // oldbugs (MIRROR MODE): the host output's left and right swapped (the game's music too: the decision) -- the
+    // picture is mirrored, so a car on the left of the screen is heard on the left. The change takes effect once the output
+    // has been silent for kMirrorQuiet frames (a race's loading screen), never while a sound plays (no click); host-only
+    virtual void set_mirror(bool on) { (void)on; }
     // spu2thread: the frames rendered so far (the output's sample time; read_output gives them in order), and whether
     // the next read must give every one of them (else, with the mixing on its thread, up to the previous VBlank's)
     virtual uint64_t time_rendered() const { return 0; }
     virtual void set_output_current(bool on) { (void)on; }
 };
+
+// mirrorfix: MIRROR MODE's request as the platform keeps it -- asked before the mixer exists (or while it is replaced), it
+// is given to the mixer made later (attach), so the swap is never lost
+struct MirrorRequest {
+    bool want = false, told = false;
+    void set(bool on, Spu2Mixer* m) { want = on; tell(m); }
+    void attach(Spu2Mixer* m) { told = false; tell(m); }   // (a new mixer starts unmirrored)
+    void tell(Spu2Mixer* m) {
+        if (m && want != told) {
+            m->set_mirror(want);
+            told = want;
+        }
+    }
+};
+
+// oldbugs (MIRROR MODE, the log): the output's swap as a mixer last made it (0 none, 1 swapped; -1 never changed), and
+// the mixer's sample time then -- for native_play's line when the change lands (at a silence)
+int mirror_applied(uint64_t* at = nullptr);
 
 }  // namespace b3audio
 

@@ -44,9 +44,10 @@ using namespace b3gen_B3AIControlData_00143F50;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00143F50(b3host::gp<void> self) { return self.cast<b3gen_B3AIControlData_00143F50::CB3AIControlData>()->GetNumCarsDoingCatchup(); }
+std::uint64_t b3direct_00143F50(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3AIControlData_00143F50::CB3AIControlData>()->GetNumCarsDoingCatchup())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIControlData_00143F50[] = {
-    B3_NATIVE_ROW("GetNumCarsDoingCatchup__16CB3AIControlDataFv", 0x00143F50u, 68u, b3gen_00143F50, matched),
+    B3_NATIVE_ROW_D("GetNumCarsDoingCatchup__16CB3AIControlDataFv", 0x00143F50u, 68u, b3gen_00143F50, matched, b3direct_00143F50, "G:I"),
 };

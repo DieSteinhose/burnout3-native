@@ -73,6 +73,7 @@ const Key kKeys[] = {
     {"sparks", nullptr, &Settings::sparks, 0, 3},                           // effects2 (levels; true / false still read)
     {"scrapes", &Settings::scrapes, nullptr, 0, 0},
     {"popcorn", nullptr, &Settings::popcorn, 0, 3},
+    {"extra_particles", &Settings::extra_particles, nullptr, 0, 0},       // extraparticles (drawn only)
     {"damage", &Settings::damage, nullptr, 0, 0},
     {"glass_damage", &Settings::glass_damage, nullptr, 0, 0},
     {"fov", nullptr, &Settings::fov, 0, kFovMax},
@@ -137,12 +138,16 @@ const Key kKeys[] = {
     {"date_format", nullptr, &Settings::date_format, 0, 1},   // mac5
     {"photo_row", &Settings::photo_row, nullptr, 0, 0},   // photorow1 (PHOTO MODE in the pause menu)
     {"settings_back_keeps", &Settings::settings_back_keeps, nullptr, 0, 0},   // settingsback (SETTINGS BACK BUTTON)
+    {"hdr", &Settings::hdr, nullptr, 0, 0},                           // hdr (GitHub #44)
+    {"hdr_paper_white", nullptr, &Settings::hdr_paper_white, 0, 500},   // 0 Auto, else 80..500 nits (page: steps of 20)
+    {"hdr_peak", nullptr, &Settings::hdr_peak, 0, 10000},               // 0 Auto, else nits
+    {"hdr_highlights", nullptr, &Settings::hdr_highlights, 0, 1},       // 0 Classic, 1 Enhanced
     {"battery_saver", &Settings::battery_saver, nullptr, 0, 0},   // effects2 (BATTERY SAVER)
     {"launcher_at_start", &Settings::launcher_at_start, nullptr, 0, 0},   // launchskip1 (the launcher's own start)
     {"playlist_mode", nullptr, &Settings::playlist_mode, 0, 2},   // custom soundtrack (remaster-features §6)
     {"custom_music_volume", nullptr, &Settings::custom_music_volume, 0, 200},   // musicvol1 (CUSTOM MUSIC VOLUME)
     {"custom_music_loudness", nullptr, &Settings::custom_music_loudness, 0, 1},   // musicloud (CUSTOM MUSIC LOUDNESS)
-    {"sound_output", nullptr, &Settings::sound_output, 0, 1},                   // audioq (SOUND OUTPUT: 0 Clean, 1 Original)
+    {"sound_output", nullptr, &Settings::sound_output, 0, 2},                   // audioq (SOUND OUTPUT: 0 Clean, 1 Original, 2 Enhanced: soundc C6a)
     {"other_music_apps", nullptr, &Settings::other_music_apps, 0, 1},   // nowplaying1 (remaster-features §6.2)
     {"screen_flashes", nullptr, &Settings::screen_flashes, 0, 1},         // accessibility
     {"hud_colour_filter", nullptr, &Settings::hud_colour_filter, 0, 3},
@@ -163,6 +168,7 @@ const Key kKeys[] = {
     {"party_kamikaze_traffic", &Settings::party_kamikaze, nullptr, 0, 0},
     {"party_tuk_tuks", &Settings::party_tuk_tuks, nullptr, 0, 0},
     {"traffic_check", nullptr, &Settings::traffic_check, 0, 2},          // trafficcheck (TRAFFIC CHECKING: Off, Revenge, Extreme)
+    {"wreck_contact", nullptr, &Settings::wreck_contact, 0, 1},          // wreckcontact (WRECK CONTACT: Original, Revenge)
     {"rumble", nullptr, &Settings::rumble, 0, 1},                         // rumble1 (controller rumble)
     {"rumble_strength", nullptr, &Settings::rumble_strength, 10, 100},
     {"rumble_triggers", &Settings::rumble_triggers, nullptr, 0, 0},
@@ -198,24 +204,67 @@ const Key kKeys[] = {
     {"extra_traffic_series", &Settings::extra_traffic_series, nullptr, 0, 0},
     {"extra_car_viewer", &Settings::extra_car_viewer, nullptr, 0, 0},
     {"extra_world_tour_cars", &Settings::extra_world_tour_cars, nullptr, 0, 0},   // wtextra
+    {"extra_custom_rivals", &Settings::extra_custom_rivals, nullptr, 0, 0},   // customrivals
+    {"extra_mixed_traffic", &Settings::extra_mixed_traffic, nullptr, 0, 0},   // mixedtraffic
+    {"extra_custom_in_series", &Settings::extra_custom_in_series, nullptr, 0, 0},   // custcars
     {"extras_count", &Settings::extras_count, nullptr, 0, 0},   // extrascount
-    {"world_tour_traffic", nullptr, &Settings::world_tour_traffic, 0, 5},          // wttraffic
+    {"achievement_popups", &Settings::achievement_popups, nullptr, 0, 0},   // records5
+    {"party_modes_count", &Settings::party_modes_count, nullptr, 0, 0},     // achl10n
+    {"unlock_everything", &Settings::unlock_everything, nullptr, 0, 0},     // unlockall
+    {"track_showroom", &Settings::track_showroom, nullptr, 0, 0},           // trackroom
+    {"world_tour_traffic", nullptr, &Settings::world_tour_traffic, 0, 6},          // wttraffic (bumper: 6 Bumper to bumper)
     {"world_tour_traffic_check", nullptr, &Settings::world_tour_traffic_check, 0, 2},
+    {"world_tour_rival_colours", nullptr, &Settings::world_tour_rival_colours, 0, 2},   // wtcolours (0 Game, 1 Chosen, 2 Rainbow)
     {"extra_custom_cars", nullptr, &Settings::extra_custom_cars, -1, 1},
-    {"extra_night", &Settings::extra_night, nullptr, 0, 0},   // EXPERIMENTAL
+    {"extra_night", &Settings::extra_night, nullptr, 0, 0},   // EXTRAS > NIGHT AND RAIN
     {"extra_rain", &Settings::extra_rain, nullptr, 0, 0},
     {"night_world_tour", nullptr, &Settings::night_world_tour, 0, 2},
     {"rain_world_tour", nullptr, &Settings::rain_world_tour, 0, 2},
+    {"rain_strength", nullptr, &Settings::rain_strength, 0, 2},   // rainwet
     {"extra_beta_cars", nullptr, &Settings::extra_beta_cars, -1, 1},
     {"rpm_meter", &Settings::rpm_meter, nullptr, 0, 0},                   // hudmods (RPM METER, drawn only)
     {"boost_shake", &Settings::boost_shake, nullptr, 0, 0},               // hudmods (BOOST BAR SHAKE, drawn only)
+    {"boost_messages", nullptr, &Settings::boost_messages, 0, 1},         // issue #43 (BOOST MESSAGES: 0 Shown, 1 Hidden; drawn only)
+    {"popups", nullptr, &Settings::popups, 0, 1},                         // POP-UPS (0 Shown, 1 Hidden; drawn only)
+    {"dj_single_event", &Settings::dj_single_event, nullptr, 0, 0},       // issue #42 (DJ IN SINGLE EVENT, sound only)
+    {"dj_timing", nullptr, &Settings::dj_timing, 0, 1},                   // issue #20 (DJ TALKS: 0 Any time, 1 Between songs)
     {"takedown_pitch", &Settings::takedown_pitch, nullptr, 0, 0},         // hudmods (TAKEDOWN STREAK PITCH, sound only)
+    {"boost_music", &Settings::boost_music, nullptr, 0, 0},               // boostmusic (BOOST MUSIC, sound only)
     {"orbit_style", nullptr, &Settings::orbit_style, 0, 1},               // orbitcam2 (0 Look, 1 Swing)
-    {"rival_paint", nullptr, &Settings::rival_paint, 0, 1},               // gh35 (0 Game, 1 Schemes)
+    {"rival_paint", nullptr, &Settings::rival_paint, 0, 2},               // gh35 (0 Game, 1 Schemes; rivalpercar: 2 Per car)
+    {"rival1_car", nullptr, &Settings::rival1_car, -1, 66},   // chooserivals: RIVALS' CARS Chosen (-1 Random)
+    {"rival2_car", nullptr, &Settings::rival2_car, -1, 66},
+    {"rival3_car", nullptr, &Settings::rival3_car, -1, 66},
+    {"rival4_car", nullptr, &Settings::rival4_car, -1, 66},
+    {"rival5_car", nullptr, &Settings::rival5_car, -1, 66},
+    {"rival6_car", nullptr, &Settings::rival6_car, -1, 66},
+    {"rival7_car", nullptr, &Settings::rival7_car, -1, 66},
+    {"rival1_paint", nullptr, &Settings::rival1_paint, -1, 7},   // (-1 the game's colour)
+    {"rival2_paint", nullptr, &Settings::rival2_paint, -1, 7},
+    {"rival3_paint", nullptr, &Settings::rival3_paint, -1, 7},
+    {"rival4_paint", nullptr, &Settings::rival4_paint, -1, 7},
+    {"rival5_paint", nullptr, &Settings::rival5_paint, -1, 7},
+    {"rival6_paint", nullptr, &Settings::rival6_paint, -1, 7},
+    {"rival7_paint", nullptr, &Settings::rival7_paint, -1, 7},
+    {"rival_extra_paints", nullptr, &Settings::rival_extra_paints, 0, 2},  // rivalpaints (0 All cars, 1 Modded cars, 2 Off)
+    {"eight_colours", nullptr, &Settings::eight_colours, 0, 1},            // eightcol (EIGHT COLOURS)
+    {"nemesis", &Settings::nemesis, nullptr, 0, 0},                        // nemesis (NEMESIS)
+    {"nemesis_aggression", &Settings::nemesis_aggression, nullptr, 0, 0},  // nemesisagg (NEMESIS AGGRESSION)
+    {"ai_catchup", nullptr, &Settings::ai_catchup, 0, 1},                  // aiopts (CATCH-UP: 0 Game's, 1 Off)
+    {"rival_aggression", nullptr, &Settings::rival_aggression, 0, 3},      // aiopts (RIVAL AGGRESSION: Game's, Off, Low, High)
+    {"rival_fights", nullptr, &Settings::rival_fights, 0, 2},              // aiopts (RIVAL FIGHTS: Game's, Off, More)
+    {"traffic_manners", nullptr, &Settings::traffic_manners, 0, 3},        // aiopts (TRAFFIC MANNERS: Game's, Off, Polite, + lanes)
+    {"crash_mass", nullptr, &Settings::crash_mass, 0, 1},                  // trafficboom (CRASHING MASS: Original, Revenge)
+    {"traffic_explosions", nullptr, &Settings::traffic_explosions, 0, 3},  // trafficboom (TRAFFIC EXPLOSIONS: Off .. Both)
+    {"explosion_rivals", nullptr, &Settings::explosion_rivals, 0, 2},      // trafficboom (BLAST CATCHES RIVALS)
+    {"crashbreaker_tiers", &Settings::crashbreaker_tiers, nullptr, 0, 0},  // trafficboom (CRASHBREAKER TIERS)
     {"headlight_damage", nullptr, &Settings::headlight_damage, 0, 1},     // gh37 (0 Off, 1 On)
     {"orbit_return", nullptr, &Settings::orbit_return, 0, 2},             // gh36 (0 Eased, 1 Quick, 2 Instant)
     {"camera_roll", nullptr, &Settings::camera_roll, 0, 2},               // camroll1 (the chase camera leans into corners)
+    {"bonnet_camera", &Settings::bonnet_camera, nullptr, 0, 0},           // incar (the bumper view as a bonnet view)
+    {"rear_mirror", nullptr, &Settings::rear_mirror, 0, 2},               // incar (its rear-view mirror)
     {"finish_camera", nullptr, &Settings::finish_camera, 0, 1},           // finishcam1 (the set pieces after the finish)
+    {"takedown_camera", nullptr, &Settings::takedown_camera, 0, 1},       // takedowncam (0 Original, 1 Revenge's shots)
     {"driver_labels", nullptr, &Settings::driver_labels, 0, 3},           // options3 (names / distance over the rival cars)
     {"crash_camera", &Settings::crash_camera, nullptr, 0, 0},             // options3 (the game's crash camera when you crash; drawn only)
     {"replay_camera_stay", &Settings::replay_camera_stay, nullptr, 0, 0}, // replaycams (drawn only)
@@ -264,6 +313,7 @@ Settings on_battery(Settings s) {
     if (s.frame_cap <= 0 || s.frame_cap > 60) s.frame_cap = 60;   // (Auto and unlimited alike)
     s.sparks = std::min(s.sparks, int(kLevelMedium));
     s.popcorn = std::min(s.popcorn, int(kLevelMedium));
+    s.extra_particles = false;   // extraparticles
     return s;
 }
 
@@ -318,6 +368,7 @@ Settings with_preset(Settings s, Preset p) {
         s.post_pc = false;
         s.whole_track = false;
         s.sun_shadows = false;   // sunshadow: a remaster feature (the other presets leave the row as it is)
+        s.extra_particles = false;   // extraparticles: likewise
         s.tunnel_lights = 0;     // nightfix: TUNNEL LIGHTS Game, the PS2's look (the other presets leave it)
         s.road_reflections = 0;  // roadrefl: a remaster feature (the other presets leave it)
         s.lamp_shadows = 0;      // nightshadow: likewise
@@ -339,6 +390,7 @@ Settings with_preset(Settings s, Preset p) {
         s.sparks = kLevelLow;        // effects2: a quarter of the sparks and of the crash debris
         s.popcorn = kLevelLow;
         s.sun_shadows = false;       // sunshadow: the extra pass is for faster cards
+        s.extra_particles = false;   // extraparticles: likewise
         s.road_reflections = 0;      // roadrefl: its passes are for faster cards
         s.lamp_shadows = 0;          // nightshadow: likewise
         s.headlight_beams = 0;       // headbeam: Classic
@@ -397,6 +449,9 @@ std::string to_ini(const Settings& s) {
     out += "music_folder = ";   // a path, as hd_pack_dir
     out += s.music_folder;
     out += '\n';
+    out += "eight_paints = ";   // eightcol: the players' SELECT CAR paints through 8, per car
+    out += s.eight_paints;
+    out += '\n';
     out += "language = ";   // 1.0.1: a disc's language code, empty for English
     out += s.language;
     out += '\n';
@@ -423,6 +478,11 @@ Settings from_ini(std::string_view text, std::vector<std::string>* warnings, int
         if (key == "hd_pack_dir") {   // mac5: a path, not a number
             if (val.find_first_of("\r\n") != std::string_view::npos) warn("hd_pack_dir: not one line");
             else s.hd_pack_dir = std::string(val);
+            continue;
+        }
+        if (key == "eight_paints") {   // eightcol: "<player>:<car>=<game>:<shown>,..."
+            if (val.find_first_of("\r\n") != std::string_view::npos || val.size() > 8192) warn("eight_paints: not one short line");
+            else s.eight_paints = std::string(val);
             continue;
         }
         if (key == "music_folder") {   // a path, not a number
@@ -453,6 +513,7 @@ Settings from_ini(std::string_view text, std::vector<std::string>* warnings, int
             if (!ok) warn("filter: " + std::string(val));
             continue;
         }
+        if (key == "rain_wipers") continue;   // (the WIPERS row, taken out before 1.6.0: an older file's key ignored)
         const Key* found = nullptr;
         for (const Key& k : kKeys) if (key == k.name) found = &k;
         if (!found) { warn("unknown key " + std::string(key)); continue; }
@@ -480,7 +541,7 @@ Settings from_ini(std::string_view text, std::vector<std::string>* warnings, int
     // version 1 -> 2: series_shoulders was written 0 because 0 was its default (nobody chose Off: it was already off);
     // the default is On now
     if (version > 0 && version < 2 && s.series_shoulders == 0) s.series_shoulders = 1;
-    // version 1, 2 -> 3 (slowcpu, Fable): frame_cap was written 0 because Unlimited was the default; the default is Auto
+    // version 1, 2 -> 3 (slowcpu, review): frame_cap was written 0 because Unlimited was the default; the default is Auto
     // now (unlimited, or 60 on a CPU of 4 logical processors or fewer). An explicit limit (30, 60, 144 ...) is kept
     if (version > 0 && version < 3 && s.frame_cap == 0) s.frame_cap = kFrameCapAuto;   // (a file without `version`: as written)
     // version 1..3 -> 4 (extras): the CUSTOM / BETA series were there whenever their folder held cars: -1 until the folder
@@ -519,7 +580,11 @@ std::uint32_t extras_bits(const Settings& s) {
     if (s.extra_night) b |= std::uint32_t(std::clamp(s.night_world_tour, 0, 2)) << 25;   // (World Tour's only with its row)
     if (s.extra_rain) b |= std::uint32_t(std::clamp(s.rain_world_tour, 0, 2)) << 27;
     if (s.extra_world_tour_cars && (s.extra_custom_cars != 0 || s.extra_beta_cars != 0)) b |= kExtraWorldTourCars;   // wtextra
+    if (s.extra_custom_rivals && (s.extra_custom_cars != 0 || s.extra_beta_cars != 0)) b |= kExtraCustomRivals;      // customrivals
+    if (s.extra_mixed_traffic && s.extra_rivals_cars) b |= kExtraMixedTraffic;                                         // mixedtraffic
+    if (s.extra_custom_in_series && s.extra_custom_cars != 0) b |= kExtraCustomInSeries;                              // custcars
     if (s.extras_count) b |= kExtraCount;   // extrascount
+    if (s.party_modes_count) b |= kExtraPartyCount;   // achl10n
     return b;
 }
 
@@ -530,13 +595,16 @@ bool resolve_extra_cars(Settings& s, bool custom_has_cars, bool beta_has_cars) {
     return changed;
 }
 
-bool load_file(const std::string& path, Settings& s, std::string* why) {
-    std::ifstream f(b3io::u8path(path), std::ios::binary);   // fsrobust: UTF-8 path (Windows: opened wide)
-    if (!f) { if (why) *why = "no file " + path; return false; }
-    std::stringstream ss;
-    ss << f.rdbuf();
+bool load_file(const std::string& path, Settings& s, std::string* why, bool* unread) {
+    std::string text;   // saves160 (P6, review): a file there that did not read is not "no file" (fsrobust: UTF-8 path)
+    const b3io::ReadText got = b3io::read_text(b3io::u8path(path), text);
+    if (unread) *unread = got == b3io::ReadText::kFailed;
+    if (got != b3io::ReadText::kRead) {
+        if (why) *why = got == b3io::ReadText::kMissing ? "no file " + path : path + " could not be read";
+        return false;
+    }
     std::vector<std::string> w;
-    s = from_ini(ss.str(), &w);
+    s = from_ini(text, &w);
     paths_from_install(s, b3io::exe_dir());
     if (why && !w.empty()) *why = w.front();
     return true;
@@ -567,12 +635,18 @@ Settings merge_changes(const Settings& base, const Settings& mine, const Setting
     if (mine.hd_pack_dir == base.hd_pack_dir) out.hd_pack_dir = disk.hd_pack_dir;
     if (mine.music_folder == base.music_folder) out.music_folder = disk.music_folder;
     if (mine.language == base.language) out.language = disk.language;
+    if (mine.eight_paints == base.eight_paints) out.eight_paints = disk.eight_paints;   // eightcol
     return out;
 }
 
 bool save_merged(const std::string& path, const Settings& base, Settings& mine, std::string* why) {
     Settings disk = base;
-    load_file(path, disk);   // no file: nothing else wrote it
+    bool unread = false;
+    load_file(path, disk, nullptr, &unread);   // no file: nothing else wrote it
+    if (unread) {   // saves160 (P6): never the defaults and this change over a file that is there but did not read
+        if (why) *why = path + " could not be read just now: not written over (try again)";
+        return false;
+    }
     mine = merge_changes(base, mine, disk);
     return save_file(path, mine, why);
 }
@@ -599,6 +673,36 @@ float fov_tangent_scale(int fov) {
     if (fov <= 0 || fov == kGameFov) return 1.0f;
     const double half = 3.14159265358979323846 / 360.0;
     return float(std::tan(double(fov) * half) / std::tan(double(kGameFov) * half));
+}
+
+// eightcol: eight_paints entries
+int eight_paint_get(const std::string& list, int p, const std::string& car) {
+    const std::string key = std::to_string(p) + ":" + car + "=";
+    for (std::size_t at = 0; at < list.size();) {
+        const std::size_t end = std::min(list.find(',', at), list.size());
+        const std::string e = list.substr(at, end - at);
+        at = end + 1;
+        if (e.compare(0, key.size(), key) != 0) continue;
+        int g = -1, sh = -1;
+        if (std::sscanf(e.c_str() + key.size(), "%d:%d", &g, &sh) == 2 && sh >= 0 && sh < 8) return sh;
+    }
+    return -1;
+}
+std::string eight_paint_set(const std::string& list, int p, const std::string& car, int game, int shown) {
+    const std::string key = std::to_string(p) + ":" + car + "=";
+    std::vector<std::string> kept;
+    for (std::size_t at = 0; at < list.size();) {
+        const std::size_t end = std::min(list.find(',', at), list.size());
+        const std::string e = list.substr(at, end - at);
+        at = end + 1;
+        if (!e.empty() && e.compare(0, key.size(), key) != 0) kept.push_back(e);
+    }
+    if (shown != game && shown >= 0 && shown < 8 && car.find_first_of(",=\r\n") == std::string::npos)
+        kept.push_back(key + std::to_string(game) + ":" + std::to_string(shown));
+    while (kept.size() > 128) kept.erase(kept.begin());
+    std::string out;
+    for (const std::string& e : kept) out += (out.empty() ? "" : ",") + e;
+    return out;
 }
 
 }  // namespace b3settings

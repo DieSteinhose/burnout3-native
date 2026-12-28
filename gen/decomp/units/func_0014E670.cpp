@@ -42,3 +42,4 @@ using namespace b3gen_func_0014E670;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014E670() { RegisterStaticVariables__7CB3BurnFv(); }
 static const bool b3reg_0_0014E670 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RegisterStaticVariables__7CB3BurnFv())>(&RegisterStaticVariables__7CB3BurnFv)), 0x0014E670u);   // native2: callback address
+void b3direct_0014E670() { RegisterStaticVariables__7CB3BurnFv(); }

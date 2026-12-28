@@ -1,5 +1,6 @@
 // steam.cpp -- ADD TO STEAM (steam.h): shortcuts.vdf, the grid's pictures, where Steam is and whether it runs.
 #include "steam.h"
+#include "b3settings/fill.h"   // langfix: texts with values as one pattern
 
 #include <algorithm>
 #include <cctype>
@@ -573,7 +574,7 @@ Result add(const Request& r) {
             const fs::path vdf = acc.config / "shortcuts.vdf";
             Bytes bytes;
             if (fs::exists(vdf, ec) && !read_file(vdf, bytes, 64u << 20)) {
-                acc.why = "Could not read " + u8(vdf) + ".";
+                acc.why = b3settings::fill("Could not read {}.", {u8(vdf)});
                 res.accounts.push_back(acc);
                 continue;
             }
@@ -593,19 +594,19 @@ Result add(const Request& r) {
                 fs::create_directories(acc.config, ec);
                 std::string why;
                 if (!backup_once(vdf, &why)) {
-                    acc.why = "Could not make the backup " + why + ".";
+                    acc.why = b3settings::fill("Could not make the backup {}.", {why});
                     res.accounts.push_back(acc);
                     continue;
                 }
                 if (!write_atomic(vdf, with_entry(f, s), &why)) {
-                    acc.why = "Could not write " + why + ".";
+                    acc.why = b3settings::fill("Could not write {}.", {why});
                     res.accounts.push_back(acc);
                     continue;
                 }
                 acc.added = true;
             }
             acc.ok = true;
-            if (const std::string bad = write_art(acc.config, acc.appid, r.art); !bad.empty()) acc.art_why = "Could not write " + bad + ".";
+            if (const std::string bad = write_art(acc.config, acc.appid, r.art); !bad.empty()) acc.art_why = b3settings::fill("Could not write {}.", {bad});
             std::printf("b3launcher: Add to Steam: account %s: %s (appid %u)%s%s\n", id.c_str(), acc.added ? "added" : "there already, pictures updated",
                         unsigned(acc.appid), acc.art_why.empty() ? "" : "; ", acc.art_why.c_str());
             res.accounts.push_back(acc);
@@ -623,13 +624,13 @@ std::string summary(const Result& r) {
         if (!a.ok && why.empty()) why = a.why;
         if (a.ok && art_why.empty()) art_why = a.art_why;
     }
-    if (ok == 0) return "Not added to Steam. " + why;
+    if (ok == 0) return "Not added to Steam." + (why.empty() ? std::string() : " " + why);
     std::string s;
-    if (added > 0) s = added == 1 ? "Added to Steam (1 account)." : "Added to Steam (" + std::to_string(added) + " accounts).";
+    if (added > 0) s = added == 1 ? std::string("Added to Steam (1 account).") : b3settings::fill("Added to Steam ({} accounts).", {std::to_string(added)});
     if (ok > added) {
         const std::size_t there = ok - added;
         if (!s.empty()) s += " ";
-        s += there == 1 ? "Already in Steam (1 account): its pictures were updated." : "Already in Steam (" + std::to_string(there) + " accounts): its pictures were updated.";
+        s += there == 1 ? std::string("Already in Steam (1 account): its pictures were updated.") : b3settings::fill("Already in Steam ({} accounts): its pictures were updated.", {std::to_string(there)});
     }
     s += " Start Steam to see it.";
     if (!why.empty()) s += " " + why;

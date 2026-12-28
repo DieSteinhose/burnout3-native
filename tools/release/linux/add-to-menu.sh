@@ -1,5 +1,5 @@
 #!/bin/sh
-# add-to-menu.sh -- puts "Burnout 3 (port test build)" into your desktop's application menu (and so into Steam's
+# add-to-menu.sh -- puts "Burnout 3 Native" (the menu entry's Name) into your desktop's application menu (and so into Steam's
 # "Add a Non-Steam Game" list): a menu entry for the b3launcher in this folder, with the B3 icon.
 #   ./add-to-menu.sh            add (or update, after moving this folder)
 #   ./add-to-menu.sh --remove   take it out again
@@ -37,4 +37,5 @@ chmod 755 "$ENTRY.tmp"
 mv "$ENTRY.tmp" "$ENTRY"
 command -v update-desktop-database > /dev/null 2>&1 && update-desktop-database "$APPS" > /dev/null 2>&1 || true
 echo "Added $ENTRY"
-echo "(\"Burnout 3 (port test build)\" in your application menu; run this again if you move the folder)"
+NAME=$(sed -n 's/^Name=//p' "$DIR/burnout3-native.desktop" | head -n 1)
+echo "(\"$NAME\" in your application menu; run this again if you move the folder)"

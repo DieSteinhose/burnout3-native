@@ -31,22 +31,21 @@ void CB3HSelectComponent::Update(ps2f)
     unsigned short cur = *field_C;
     if (field_18 != cur) {
         field_18 = cur;
-        field_14->Prepare(GtMathPs2::CGtV2d(320.0f, 120.0f), GtMathPs2::CGtV2d(0.5f, 0.5f), 40.0f,
-                           D_01E903C0, D_00665ED0.pFont, field_10[field_18].text,
-                           GtMathPs2::CGtV2d(2.0f, 2.0f), (CGt2dObjectItalicText::ETextType)1);
+        b3host::Seq{(field_14).operator->(), (CGt2dObjectItalicText::ETextType)1, GtMathPs2::CGtV2d(2.0f, 2.0f), field_10[field_18].text, D_00665ED0.pFont, D_01E903C0, GtMathPs2::CGtV2d(0.5f, 0.5f), GtMathPs2::CGtV2d(320.0f, 120.0f)}([&](auto&& b3o0_o, auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o->Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), 40.0f, static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7)); });
     }
 }
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031CCD0(b3host::gp<void> self, float a0) { self.cast<CB3HSelectComponent>()->Update(ps2f(a0)); }
+void b3direct_0031CCD0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3HSelectComponent>()->Update(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dObjectItalicText::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, b3host::ps2f p2, GtMathPs2::CGtV4d p3, CGt2dFont const* p4, unsigned short const* p5, GtMathPs2::CGtV2d const& p6, CGt2dObjectItalicText::ETextType p7) -> decltype(Prepare(p0, p1, p2, p3, p4, p5, p6, p7)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4, p5, p6, p7))>(0x0033D4E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5), b3host::stub_arg<decltype(p6)>(p6), b3host::stub_arg<decltype(p7)>(p7)); }   // func_0033D4E0
+inline auto CGt2dObjectItalicText::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, b3host::ps2f p2, GtMathPs2::CGtV4d p3, CGt2dFont const* p4, unsigned short const* p5, GtMathPs2::CGtV2d const& p6, CGt2dObjectItalicText::ETextType p7) -> decltype(Prepare(p0, p1, p2, p3, p4, p5, p6, p7)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4, p5, p6, p7))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5), decltype(p6), decltype(p7)), 0x0033D4E0u>::call(this, p0, p1, p2, p3, p4, p5, p6, p7); }   // func_0033D4E0
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HSelectComponent_0031CCD0[] = {
-    B3_NATIVE_ROW("Update__19CB3HSelectComponentFf", 0x0031CCD0u, 188u, b3gen_0031CCD0, matched),
+    B3_NATIVE_ROW_D("Update__19CB3HSelectComponentFf", 0x0031CCD0u, 188u, b3gen_0031CCD0, matched, b3direct_0031CCD0, "PF:V"),
 };

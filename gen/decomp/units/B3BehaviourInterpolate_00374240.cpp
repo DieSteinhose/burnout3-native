@@ -41,3 +41,4 @@ using namespace b3gen_B3BehaviourInterpolate_00374240;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00374240(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_B3BehaviourInterpolate_00374240::CB3BehaviourInterpolate>()->Construct(a0.cast<CB3PlayerCameraManager>()); }
+void b3direct_00374240(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_B3BehaviourInterpolate_00374240::CB3BehaviourInterpolate>()->Construct(a0.cast<CB3PlayerCameraManager>()); }

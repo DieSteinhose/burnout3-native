@@ -70,4 +70,6 @@ bool CGtNetworkHeadset::IsTalking()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_002C0370(b3host::gp<void> self) { return self.cast<CGtNetworkHeadset>()->IsRequestingTalk(); }
+std::uint64_t b3direct_002C0370(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CGtNetworkHeadset>()->IsRequestingTalk())); }
 bool b3gen_002C0380(b3host::gp<void> self) { return self.cast<CGtNetworkHeadset>()->IsTalking(); }
+std::uint64_t b3direct_002C0380(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CGtNetworkHeadset>()->IsTalking())); }

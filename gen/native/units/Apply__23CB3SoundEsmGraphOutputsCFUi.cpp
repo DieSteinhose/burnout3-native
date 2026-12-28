@@ -70,9 +70,10 @@ using namespace b3gen_Apply__23CB3SoundEsmGraphOutputsCFUi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FB3E0(b3host::gp<void> self, unsigned int a0) { self.cast<const b3gen_Apply__23CB3SoundEsmGraphOutputsCFUi::CB3SoundEsmGraphOutputs>()->Apply(a0); }
+void b3direct_002FB3E0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<const b3gen_Apply__23CB3SoundEsmGraphOutputsCFUi::CB3SoundEsmGraphOutputs>()->Apply(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Apply__23CB3SoundEsmGraphOutputsCFUi[] = {
-    B3_NATIVE_ROW("Apply__23CB3SoundEsmGraphOutputsCFUi", 0x002FB3E0u, 208u, b3gen_002FB3E0, nonmatching),
+    B3_NATIVE_ROW_D("Apply__23CB3SoundEsmGraphOutputsCFUi", 0x002FB3E0u, 208u, b3gen_002FB3E0, nonmatching, b3direct_002FB3E0, "GI:V"),
 };

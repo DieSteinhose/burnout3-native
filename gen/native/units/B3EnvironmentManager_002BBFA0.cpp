@@ -70,9 +70,10 @@ using namespace b3gen_B3EnvironmentManager_002BBFA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BBFA0(b3host::gp<void> self) { self.cast<b3gen_B3EnvironmentManager_002BBFA0::CB3EnvironmentManager>()->SunOcclusionTest(); }
+void b3direct_002BBFA0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3EnvironmentManager_002BBFA0::CB3EnvironmentManager>()->SunOcclusionTest(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3EnvironmentManager_002BBFA0[] = {
-    B3_NATIVE_ROW("SunOcclusionTest__21CB3EnvironmentManagerFv", 0x002BBFA0u, 196u, b3gen_002BBFA0, matched),
+    B3_NATIVE_ROW_D("SunOcclusionTest__21CB3EnvironmentManagerFv", 0x002BBFA0u, 196u, b3gen_002BBFA0, matched, b3direct_002BBFA0, "G:V"),
 };

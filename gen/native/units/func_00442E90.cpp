@@ -45,9 +45,10 @@ using namespace b3gen_func_00442E90;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00442E90(b3host::gp<void> a0, int a1) { func_00442E90(a0.cast<UnkStruct_00442E90>(), a1); }
 static const bool b3reg_0_00442E90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00442E90 *, int) -> decltype(func_00442E90(std::declval<UnkStruct_00442E90 *>(), std::declval<int>()))>(&func_00442E90)), 0x00442E90u);   // native2: callback address
+void b3direct_00442E90(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00442E90(a0.cast<UnkStruct_00442E90>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00442E90[] = {
-    B3_NATIVE_ROW("func_00442E90", 0x00442E90u, 124u, b3gen_00442E90, matched),
+    B3_NATIVE_ROW_D("func_00442E90", 0x00442E90u, 124u, b3gen_00442E90, matched, b3direct_00442E90, "PI:V"),
 };

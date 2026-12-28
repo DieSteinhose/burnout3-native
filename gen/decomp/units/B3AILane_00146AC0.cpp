@@ -75,3 +75,4 @@ using namespace b3gen_B3AILane_00146AC0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00146AC0(b3host::gp<void> self, unsigned short a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, bool a4) { self.cast<b3gen_B3AILane_00146AC0::CB3AILane>()->FindNoGo(a0, static_cast<EAISegmentLinkType>(a1), a2.cast<unsigned char>(), a3.cast<unsigned short>(), a4); }
+void b3direct_00146AC0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; const unsigned short a0 = b3host::detail::from_image<unsigned short>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const bool a4 = b3host::detail::from_image<bool>(a4_d); self.cast<b3gen_B3AILane_00146AC0::CB3AILane>()->FindNoGo(a0, static_cast<EAISegmentLinkType>(a1), a2.cast<unsigned char>(), a3.cast<unsigned short>(), a4); }

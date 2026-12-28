@@ -142,29 +142,38 @@ void CB3HUDSoundManager::FEOnlineUpdatePlayersInGame(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00285340(b3host::gp<void> self) { self.cast<CB3HUDSoundManager>()->FESelect(); }
+void b3direct_00285340(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDSoundManager>()->FESelect(); }
 void b3gen_002854A0(b3host::gp<void> a0) { FEKeyboardSel__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_002854A0>()); }
 static const bool b3reg_0_002854A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002854A0 *) -> decltype(FEKeyboardSel__18CB3HUDSoundManagerFv(std::declval<UnkStruct_002854A0 *>()))>(&FEKeyboardSel__18CB3HUDSoundManagerFv)), 0x002854A0u);   // native2: callback address
+void b3direct_002854A0(const void* a0_d) { b3host::hp a0{a0_d}; FEKeyboardSel__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_002854A0>()); }
 void b3gen_00285BC0(b3host::gp<void> self) { self.cast<CB3HUDSoundManager>()->GeneralPopup(); }
+void b3direct_00285BC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDSoundManager>()->GeneralPopup(); }
 void b3gen_002852A0(b3host::gp<void> self) { self.cast<CB3HUDSoundManager>()->FEBack(); }
+void b3direct_002852A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDSoundManager>()->FEBack(); }
 void b3gen_002853F0(b3host::gp<void> self) { self.cast<CB3HUDSoundManager>()->FEVerticalMove(); }
+void b3direct_002853F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3HUDSoundManager>()->FEVerticalMove(); }
 void b3gen_002854E0(b3host::gp<void> a0) { FEKeyboardMove__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_002854E0>()); }
 static const bool b3reg_0_002854E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002854E0 *) -> decltype(FEKeyboardMove__18CB3HUDSoundManagerFv(std::declval<UnkStruct_002854E0 *>()))>(&FEKeyboardMove__18CB3HUDSoundManagerFv)), 0x002854E0u);   // native2: callback address
+void b3direct_002854E0(const void* a0_d) { b3host::hp a0{a0_d}; FEKeyboardMove__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_002854E0>()); }
 void b3gen_00285520(b3host::gp<void> a0) { FEKeyboardDel__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_00285520>()); }
 static const bool b3reg_0_00285520 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00285520 *) -> decltype(FEKeyboardDel__18CB3HUDSoundManagerFv(std::declval<UnkStruct_00285520 *>()))>(&FEKeyboardDel__18CB3HUDSoundManagerFv)), 0x00285520u);   // native2: callback address
+void b3direct_00285520(const void* a0_d) { b3host::hp a0{a0_d}; FEKeyboardDel__18CB3HUDSoundManagerFv(a0.cast<UnkStruct_00285520>()); }
 void b3gen_002859F0(b3host::gp<void> a0) { func_002859F0(a0.cast<UnkStruct_002859F0>()); }
 static const bool b3reg_0_002859F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002859F0 *) -> decltype(func_002859F0(std::declval<UnkStruct_002859F0 *>()))>(&func_002859F0)), 0x002859F0u);   // native2: callback address
+void b3direct_002859F0(const void* a0_d) { b3host::hp a0{a0_d}; func_002859F0(a0.cast<UnkStruct_002859F0>()); }
 void b3gen_002870C0(b3host::gp<void> self, int a0) { self.cast<CB3HUDSoundManager>()->FEOnlineUpdatePlayersInGame(a0); }
+void b3direct_002870C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3HUDSoundManager>()->FEOnlineUpdatePlayersInGame(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundHUDManager[] = {
-    B3_NATIVE_ROW("FESelect__18CB3HUDSoundManagerFv", 0x00285340u, 168u, b3gen_00285340, matched),
-    B3_NATIVE_ROW("FEKeyboardSel__18CB3HUDSoundManagerFv", 0x002854A0u, 60u, b3gen_002854A0, matched),
-    B3_NATIVE_ROW("GeneralPopup__18CB3HUDSoundManagerFv", 0x00285BC0u, 60u, b3gen_00285BC0, matched),
-    B3_NATIVE_ROW("FEBack__18CB3HUDSoundManagerFv", 0x002852A0u, 160u, b3gen_002852A0, matched),
-    B3_NATIVE_ROW("FEVerticalMove__18CB3HUDSoundManagerFv", 0x002853F0u, 168u, b3gen_002853F0, matched),
-    B3_NATIVE_ROW("FEKeyboardMove__18CB3HUDSoundManagerFv", 0x002854E0u, 56u, b3gen_002854E0, matched),
-    B3_NATIVE_ROW("FEKeyboardDel__18CB3HUDSoundManagerFv", 0x00285520u, 56u, b3gen_00285520, matched),
-    B3_NATIVE_ROW("func_002859F0", 0x002859F0u, 108u, b3gen_002859F0, matched),
-    B3_NATIVE_ROW("FEOnlineUpdatePlayersInGame__18CB3HUDSoundManagerFi", 0x002870C0u, 8u, b3gen_002870C0, matched),
+    B3_NATIVE_ROW_D("FESelect__18CB3HUDSoundManagerFv", 0x00285340u, 168u, b3gen_00285340, matched, b3direct_00285340, "P:V"),
+    B3_NATIVE_ROW_D("FEKeyboardSel__18CB3HUDSoundManagerFv", 0x002854A0u, 60u, b3gen_002854A0, matched, b3direct_002854A0, "P:V"),
+    B3_NATIVE_ROW_D("GeneralPopup__18CB3HUDSoundManagerFv", 0x00285BC0u, 60u, b3gen_00285BC0, matched, b3direct_00285BC0, "P:V"),
+    B3_NATIVE_ROW_D("FEBack__18CB3HUDSoundManagerFv", 0x002852A0u, 160u, b3gen_002852A0, matched, b3direct_002852A0, "P:V"),
+    B3_NATIVE_ROW_D("FEVerticalMove__18CB3HUDSoundManagerFv", 0x002853F0u, 168u, b3gen_002853F0, matched, b3direct_002853F0, "P:V"),
+    B3_NATIVE_ROW_D("FEKeyboardMove__18CB3HUDSoundManagerFv", 0x002854E0u, 56u, b3gen_002854E0, matched, b3direct_002854E0, "P:V"),
+    B3_NATIVE_ROW_D("FEKeyboardDel__18CB3HUDSoundManagerFv", 0x00285520u, 56u, b3gen_00285520, matched, b3direct_00285520, "P:V"),
+    B3_NATIVE_ROW_D("func_002859F0", 0x002859F0u, 108u, b3gen_002859F0, matched, b3direct_002859F0, "P:V"),
+    B3_NATIVE_ROW_D("FEOnlineUpdatePlayersInGame__18CB3HUDSoundManagerFi", 0x002870C0u, 8u, b3gen_002870C0, matched, b3direct_002870C0, "PI:V"),
 };

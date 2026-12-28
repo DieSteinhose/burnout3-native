@@ -1332,7 +1332,7 @@ TEST(right_stick_bound_by_layout) {
     CHECK(right_stick_bound(x, KeyCtx::Drive, &port));
 }
 
-// deadzone (Fable): STICK DEAD ZONE acts on driving only -- a stick a little off centre at 0 % steers while driving, but
+// deadzone (review): STICK DEAD ZONE acts on driving only -- a stick a little off centre at 0 % steers while driving, but
 // in the menus, and on the inputs that are not driving (the left stick's vertical, the right stick's horizontal), the
 // fixed 24 % holds it at rest: nothing scrolls a menu or turns a camera by itself
 TEST(dead_zone_driving_only) {

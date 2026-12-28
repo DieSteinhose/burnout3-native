@@ -126,10 +126,13 @@ extern "C" int func_001B9820(UnkStruct_001B9820 * self, UnkStruct_001B9820_a1 * 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001B9820(b3host::gp<void> a0, b3host::gp<void> a1) { return func_001B9820(a0.cast<UnkStruct_001B9820>(), a1.cast<UnkStruct_001B9820_a1>()); }
 static const bool b3reg_0_001B9820 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001B9820 *, UnkStruct_001B9820_a1 *) -> decltype(func_001B9820(std::declval<UnkStruct_001B9820 *>(), std::declval<UnkStruct_001B9820_a1 *>()))>(&func_001B9820)), 0x001B9820u);   // native2: callback address
+std::uint64_t b3direct_001B9820(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(func_001B9820(a0.cast<UnkStruct_001B9820>(), a1.cast<UnkStruct_001B9820_a1>()))); }
 void b3gen_001B85F0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3PhysicsManager>()->AddTrafficVehicle(a0.cast<CB3TrafficVehicle>()); }
+void b3direct_001B85F0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3PhysicsManager>()->AddTrafficVehicle(a0.cast<CB3TrafficVehicle>()); }
 void b3gen_001B8EF0(b3host::gp<void> self) { self.cast<CB3PhysicsManager>()->PostEffectsUpdate(); }
+void b3direct_001B8EF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PhysicsManager>()->PostEffectsUpdate(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PhysicsManager::UpdateActiveBodyList() -> decltype(UpdateActiveBodyList()) { return b3host::call_guest<decltype(UpdateActiveBodyList())>(0x001B7F30u, b3host::ptr_arg(this)); }   // UpdateActiveBodyList__17CB3PhysicsManagerFv
+inline auto CB3PhysicsManager::UpdateActiveBodyList() -> decltype(UpdateActiveBodyList()) { return b3host::guest_fn<decltype(UpdateActiveBodyList())(decltype(this)), 0x001B7F30u>::call(this); }   // UpdateActiveBodyList__17CB3PhysicsManagerFv

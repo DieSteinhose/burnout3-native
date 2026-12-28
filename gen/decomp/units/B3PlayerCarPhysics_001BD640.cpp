@@ -16,8 +16,9 @@ void CB3PlayerCarPhysics::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BD670(b3host::gp<void> self) { self.cast<CB3PlayerCarPhysics>()->Release(); }
+void b3direct_001BD670(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PlayerCarPhysics>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3AICarPhysics::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x001D2950u, b3host::ptr_arg(this)); }   // Release__15CB3AICarPhysicsFv
+inline auto CB3AICarPhysics::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x001D2950u>::call(this); }   // Release__15CB3AICarPhysicsFv

@@ -128,9 +128,10 @@ using namespace b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FB4B0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, float a2, float a3) { self.cast<const b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10CB3RaceCarff::CB3SoundEsmGraphOutputs>()->Apply(a0.cast<CGtSoundRealVoice>(), a1.cast<const CB3RaceCar>(), ps2f(a2), ps2f(a3)); }
+void b3direct_002FB4B0(const void* self_d, const void* a0_d, const void* a1_d, float a2, float a3) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<const b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10CB3RaceCarff::CB3SoundEsmGraphOutputs>()->Apply(a0.cast<CGtSoundRealVoice>(), a1.cast<const CB3RaceCar>(), ps2f(a2), ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10CB3RaceCarff::CGtSoundRealVoice::Update(b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10CB3RaceCarff::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x00385B10u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__17CGtSoundRealVoiceFPC19CGtSoundVoiceParams
-inline auto b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10CB3RaceCarff::CGtSoundRealVoice::IsPlaying() const -> decltype(IsPlaying()) { return b3host::call_guest<decltype(IsPlaying())>(0x003855F0u, b3host::ptr_arg(this)); }   // IsPlaying__17CGtSoundRealVoiceCFv
+inline auto b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10CB3RaceCarff::CGtSoundRealVoice::Update(b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10CB3RaceCarff::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x00385B10u>::call(this, p0); }   // Update__17CGtSoundRealVoiceFPC19CGtSoundVoiceParams
+inline auto b3gen_Apply__23CB3SoundEsmGraphOutputsCFP17CGtSoundRealVoicePC10CB3RaceCarff::CGtSoundRealVoice::IsPlaying() const -> decltype(IsPlaying()) { return b3host::guest_fn<decltype(IsPlaying())(decltype(this)), 0x003855F0u>::call(this); }   // IsPlaying__17CGtSoundRealVoiceCFv

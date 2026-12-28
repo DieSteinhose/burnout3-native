@@ -49,9 +49,10 @@ using namespace b3gen_B3Score_0015AFC0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015AFC0(b3host::gp<void> self) { self.cast<b3gen_B3Score_0015AFC0::CB3Score>()->Release(); }
+void b3direct_0015AFC0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Score_0015AFC0::CB3Score>()->Release(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Score_0015AFC0::CB3ScoreBonus::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x00369440u, b3host::ptr_arg(this)); }   // Release__13CB3ScoreBonusFv
-inline auto b3gen_B3Score_0015AFC0::CB3Burn::Release() -> decltype(Release()) { return b3host::call_guest<decltype(Release())>(0x0014E390u, b3host::ptr_arg(this)); }   // Release__7CB3BurnFv
+inline auto b3gen_B3Score_0015AFC0::CB3ScoreBonus::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x00369440u>::call(this); }   // Release__13CB3ScoreBonusFv
+inline auto b3gen_B3Score_0015AFC0::CB3Burn::Release() -> decltype(Release()) { return b3host::guest_fn<decltype(Release())(decltype(this)), 0x0014E390u>::call(this); }   // Release__7CB3BurnFv

@@ -3,7 +3,11 @@
 Prints "<pixels that differ> <largest channel difference>" (0 0: identical); with a level, a third number: the pixels
 that differ by more than it. Python standard library only: 8-bit RGB / RGBA PNGs (the port's shots), any filter, not
 interlaced.
-Usage: pngdiff.py a.png b.png [level]      (exit 2: unreadable, or the sizes differ)"""
+Usage: pngdiff.py a.png b.png [level]      (exit 2: unreadable, or the sizes differ)
+       pngdiff.py --noise a.png b.png       (the golden's lavapipe noise pass, compare.sh: every differing pixel by at
+           most 1 level per channel, at most NOISE_PIXELS of them, all inside one NOISE_PATCH x NOISE_PATCH patch ->
+           "noise <pixels> <x> <y>" (the patch's top-left), exit 0; else "over <pixels> <max> <width>x<height>"
+           (the differing pixels' bounding box), exit 1)"""
 import struct
 import sys
 import zlib
@@ -59,7 +63,46 @@ def read_png(path):
     return w, h, bpp, bytes(out)
 
 
+NOISE_PIXELS, NOISE_PATCH = 32, 32
+
+
+def noise(a, b):
+    """(passes, pixels, max level, x0, y0, width, height) of two read_png results of one size"""
+    wa, ha, ba, pa = a
+    _, _, bb, pb = b
+    pixels, worst, x0, y0, x1, y1 = 0, 0, wa, ha, -1, -1
+    for k in range(wa * ha):
+        d = 0
+        for c in range(3):
+            d = max(d, abs(pa[k * ba + c] - pb[k * bb + c]))
+        if d:
+            pixels += 1
+            worst = max(worst, d)
+            x, y = k % wa, k // wa
+            x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
+    if pixels == 0:
+        return True, 0, 0, 0, 0, 0, 0
+    w, h = x1 - x0 + 1, y1 - y0 + 1
+    ok = worst <= 1 and pixels <= NOISE_PIXELS and w <= NOISE_PATCH and h <= NOISE_PATCH
+    return ok, pixels, worst, x0, y0, w, h
+
+
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == '--noise':
+        try:
+            a, b = read_png(sys.argv[2]), read_png(sys.argv[3])
+        except (OSError, ValueError, zlib.error, struct.error) as e:
+            print("pngdiff: %s" % e, file=sys.stderr)
+            return 2
+        if a[:2] != b[:2]:
+            print("pngdiff: the sizes differ", file=sys.stderr)
+            return 2
+        ok, px, worst, x0, y0, w, h = noise(a, b)
+        if ok:
+            print("noise %d %d %d" % (px, x0, y0))
+            return 0
+        print("over %d %d %dx%d" % (px, worst, w, h))
+        return 1
     if len(sys.argv) not in (3, 4):
         print(__doc__, file=sys.stderr)
         return 2

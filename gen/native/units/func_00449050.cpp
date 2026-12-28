@@ -62,7 +62,7 @@ extern "C" void func_00449050(UnkStruct_00449050 *self, int item, int selected, 
         size = 40.0f;
         *b3host::pcast<int>((b3host::pcast<char>(self) + 0x64)) = 0;
     }
-    (b3host::pcast<CB3FlashText2dObject>(self->field_38[item]))->Prepare(CGtV2d(x, y), CGtV2d(0.5f, 0.5f), size, mgr->field_0[state], D_00665ED0.pFont, self->field_10[item].field_0, D_004D30C8);
+    b3host::Seq{+((b3host::pcast<CB3FlashText2dObject>(self->field_38[item]))), D_004D30C8, self->field_10[item].field_0, D_00665ED0.pFont, mgr->field_0[state], size, CGtV2d(0.5f, 0.5f), b3host::Seq{y, x}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); })}([&](auto&& b3o0_o, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o->Prepare(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6)); });
 }
 
 }  // namespace b3gen_func_00449050
@@ -71,14 +71,15 @@ using namespace b3gen_func_00449050;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00449050(b3host::gp<void> a0, int a1, int a2, float a3) { func_00449050(a0.cast<UnkStruct_00449050>(), a1, a2, ps2f(a3)); }
 static const bool b3reg_0_00449050 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00449050 *, int, int, ps2f) -> decltype(func_00449050(std::declval<UnkStruct_00449050 *>(), std::declval<int>(), std::declval<int>(), std::declval<ps2f>()))>(&func_00449050)), 0x00449050u);   // native2: callback address
+void b3direct_00449050(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, float a3) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); func_00449050(a0.cast<UnkStruct_00449050>(), a1, a2, ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00449050::CB3FlashText2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, b3host::ps2f p2, GtMathPs2::CGtV4d p3, CGt2dFont const* p4, unsigned short const* p5, GtMathPs2::CGtV2d const& p6) -> decltype(Prepare(p0, p1, p2, p3, p4, p5, p6)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4, p5, p6))>(0x00372010u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5), b3host::stub_arg<decltype(p6)>(p6)); }   // Prepare__20CB3FlashText2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsRCQ29GtMathPs26CGtV2d
+inline auto b3gen_func_00449050::CB3FlashText2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, b3host::ps2f p2, GtMathPs2::CGtV4d p3, CGt2dFont const* p4, unsigned short const* p5, GtMathPs2::CGtV2d const& p6) -> decltype(Prepare(p0, p1, p2, p3, p4, p5, p6)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4, p5, p6))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5), decltype(p6)), 0x00372010u>::call(this, p0, p1, p2, p3, p4, p5, p6); }   // Prepare__20CB3FlashText2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsRCQ29GtMathPs26CGtV2d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00449050[] = {
-    B3_NATIVE_ROW("func_00449050", 0x00449050u, 256u, b3gen_00449050, matched),
+    B3_NATIVE_ROW_D("func_00449050", 0x00449050u, 256u, b3gen_00449050, matched, b3direct_00449050, "GIIF:V"),
 };

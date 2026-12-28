@@ -34,3 +34,4 @@ void CGt2dFont::MakeNumberCharactersFixedWidth()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D7A70(b3host::gp<void> self) { self.cast<CGt2dFont>()->MakeNumberCharactersFixedWidth(); }
+void b3direct_001D7A70(const void* self_d) { b3host::hp self{self_d}; self.cast<CGt2dFont>()->MakeNumberCharactersFixedWidth(); }

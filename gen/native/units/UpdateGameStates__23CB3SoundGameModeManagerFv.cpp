@@ -99,14 +99,15 @@ using namespace b3gen_UpdateGameStates__23CB3SoundGameModeManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00289340(b3host::gp<void> self) { self.cast<b3gen_UpdateGameStates__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager>()->UpdateGameStates(); }
+void b3direct_00289340(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateGameStates__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager>()->UpdateGameStates(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateGameStates__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager::UpdateVoiceGroupModeMixer() -> decltype(UpdateVoiceGroupModeMixer()) { return b3host::call_guest<decltype(UpdateVoiceGroupModeMixer())>(0x00289080u, b3host::ptr_arg(this)); }   // UpdateVoiceGroupModeMixer__23CB3SoundGameModeManagerFv
+inline auto b3gen_UpdateGameStates__23CB3SoundGameModeManagerFv::CB3SoundGameModeManager::UpdateVoiceGroupModeMixer() -> decltype(UpdateVoiceGroupModeMixer()) { return b3host::guest_fn<decltype(UpdateVoiceGroupModeMixer())(decltype(this)), 0x00289080u>::call(this); }   // UpdateVoiceGroupModeMixer__23CB3SoundGameModeManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateGameStates__23CB3SoundGameModeManagerFv[] = {
-    B3_NATIVE_ROW("UpdateGameStates__23CB3SoundGameModeManagerFv", 0x00289340u, 1072u, b3gen_00289340, nonmatching),
+    B3_NATIVE_ROW_D("UpdateGameStates__23CB3SoundGameModeManagerFv", 0x00289340u, 1072u, b3gen_00289340, nonmatching, b3direct_00289340, "G:V"),
 };

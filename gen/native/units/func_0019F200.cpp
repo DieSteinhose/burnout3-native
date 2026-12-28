@@ -37,14 +37,15 @@ using namespace b3gen_func_0019F200;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019F200(b3host::gp<void> a0) { func_0019F200(a0.cast<UnkStruct_0019F200>()); }
 static const bool b3reg_0_0019F200 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0019F200 *) -> decltype(func_0019F200(std::declval<UnkStruct_0019F200 *>()))>(&func_0019F200)), 0x0019F200u);   // native2: callback address
+void b3direct_0019F200(const void* a0_d) { b3host::hp a0{a0_d}; func_0019F200(a0.cast<UnkStruct_0019F200>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0019F200::CGtViewport::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00211D70u, b3host::ptr_arg(this)); }   // Destruct__11CGtViewportFv
+inline auto b3gen_func_0019F200::CGtViewport::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00211D70u>::call(this); }   // Destruct__11CGtViewportFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0019F200[] = {
-    B3_NATIVE_ROW("func_0019F200", 0x0019F200u, 56u, b3gen_0019F200, matched),
+    B3_NATIVE_ROW_D("func_0019F200", 0x0019F200u, 56u, b3gen_0019F200, matched, b3direct_0019F200, "P:V"),
 };

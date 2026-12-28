@@ -146,14 +146,15 @@ using namespace b3gen_func_00141FC0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00141FC0(b3host::gp<void> a0) { func_00141FC0(a0.cast<CB3AICar>()); }
 static const bool b3reg_0_00141FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3AICar *) -> decltype(func_00141FC0(std::declval<CB3AICar *>()))>(&func_00141FC0)), 0x00141FC0u);   // native2: callback address
+void b3direct_00141FC0(const void* a0_d) { b3host::hp a0{a0_d}; func_00141FC0(a0.cast<CB3AICar>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00141FC0::CB3AITarget::GetCurrentFwdFrac() const -> decltype(GetCurrentFwdFrac()) { return b3host::call_guest<decltype(GetCurrentFwdFrac())>(0x0014A940u, b3host::ptr_arg(this)); }   // GetCurrentFwdFrac__11CB3AITargetCFv
+inline auto b3gen_func_00141FC0::CB3AITarget::GetCurrentFwdFrac() const -> decltype(GetCurrentFwdFrac()) { return b3host::guest_fn<decltype(GetCurrentFwdFrac())(decltype(this)), 0x0014A940u>::call(this); }   // GetCurrentFwdFrac__11CB3AITargetCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00141FC0[] = {
-    B3_NATIVE_ROW("func_00141FC0", 0x00141FC0u, 564u, b3gen_00141FC0, nonmatching),
+    B3_NATIVE_ROW_D("func_00141FC0", 0x00141FC0u, 564u, b3gen_00141FC0, nonmatching, b3direct_00141FC0, "P:V"),
 };

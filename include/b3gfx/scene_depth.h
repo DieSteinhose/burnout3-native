@@ -34,7 +34,7 @@ inline bool scene_depth_blend(const char* driver, const char* gpu) {
 }
 
 // `env`: $B3_SCENE_DEPTH (null when unset), which wins when "0" or "1"; else the PC setting `scene_depth` (pc_settings.ini,
-// ini only: 0 off, 1 on, -1 the default). nightdepth (1.4.0, the owner: RTX 4080 SUPER at night 288 fps with the
+// ini only: 0 off, 1 on, -1 the default). nightdepth (1.4.0, measured: RTX 4080 SUPER at night 288 fps with the
 // pre-pass, 389 with the scene depth, +35 %; by day about even): the default is kNight -- the scene depth for night's
 // frames (the night lights' spot pass: CONDITIONS / TIME OF DAY Night, World Tour's night races), the pre-pass by day
 // (as before: the golden and day play unchanged) -- unless the backend's default is on for every frame.
@@ -44,7 +44,7 @@ inline SceneDepthMode scene_depth_mode(const char* env, int setting, const char*
     if (setting == 0 || setting == 1) return setting == 1 ? SceneDepthMode::kOn : SceneDepthMode::kOff;
     return scene_depth_default(driver) ? SceneDepthMode::kOn : SceneDepthMode::kNight;
 }
-// Whether the two-target pipelines are made at start (Fable): for every frame's scene depth, or night's when night can
+// Whether the two-target pipelines are made at start (review): for every frame's scene depth, or night's when night can
 // be on from the start (EXTRAS > NIGHT, $B3_NIGHT); else at the first night race's load (Device::prepare_scene_depth)
 inline bool scene_depth_forms_at_start(SceneDepthMode mode, bool night_from_start) {
     return mode == SceneDepthMode::kOn || (mode == SceneDepthMode::kNight && night_from_start);
@@ -52,6 +52,18 @@ inline bool scene_depth_forms_at_start(SceneDepthMode mode, bool night_from_star
 // Whether a frame takes the scene depth in `mode` (with a pass that reads the depth; `night`: night's lights need it)
 inline bool scene_depth_frame(SceneDepthMode mode, bool night) {
     return mode == SceneDepthMode::kOn || (mode == SceneDepthMode::kNight && night);
+}
+// nightperf (remaster-features §35.12): in kNight, a night frame on a big target draws the depth pre-pass instead -- the
+// scene depth's target has the scene's samples (R32F at MSAA 8: 32 bytes a pixel written by every scene draw, then
+// resolved), which outweighs the pre-pass's second set of draws once the GPU is the bound: on an RTX 4080 SUPER at
+// MSAA 8, a 1920 x 1080 window 273 fps with the scene depth against 222 with the pre-pass (the CPU's bound), with the
+// scene drawn at 3840 x 2160 94 against 98 (GPU 7.25 against 6.69 ms). `samples`: the scene's width x height x MSAA;
+// `threshold` kNightPrePassSamples ($B3_NIGHT_PREPASS_SAMPLES; 0: never). Not on Metal (a tile GPU: there the second
+// geometry pass is the cost, the second target not)
+inline constexpr unsigned long long kNightPrePassSamples = 48ull * 1000 * 1000;
+inline bool night_prepass_big(const char* driver, unsigned long long samples, unsigned long long threshold) {
+    if (driver && std::strcmp(driver, "metal") == 0) return false;
+    return threshold > 0 && samples >= threshold;
 }
 
 }  // namespace b3gfx

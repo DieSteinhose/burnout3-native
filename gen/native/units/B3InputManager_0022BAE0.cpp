@@ -57,15 +57,16 @@ using namespace b3gen_B3InputManager_0022BAE0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0022BAE0(b3host::gp<void> self, signed char a0) { return static_cast<float>(self.cast<b3gen_B3InputManager_0022BAE0::CB3InputManager>()->GetDeadInputTime(a0)); }
+float b3direct_0022BAE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const signed char a0 = b3host::detail::from_image<signed char>(a0_d); return static_cast<float>(self.cast<b3gen_B3InputManager_0022BAE0::CB3InputManager>()->GetDeadInputTime(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3InputManager_0022BAE0::CB3InputManager::GetAvailableControllers(b3host::gp<b3gen_B3InputManager_0022BAE0::CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::call_guest<decltype(GetAvailableControllers(p0, p1))>(0x0022C610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
-inline auto b3gen_B3InputManager_0022BAE0::CB3ControllerMapping::GetControllerDeadTime() -> decltype(GetControllerDeadTime()) { return b3host::call_guest<decltype(GetControllerDeadTime())>(0x0012EF00u, b3host::ptr_arg(this)); }   // GetControllerDeadTime__20CB3ControllerMappingFv
+inline auto b3gen_B3InputManager_0022BAE0::CB3InputManager::GetAvailableControllers(b3host::gp<b3gen_B3InputManager_0022BAE0::CB3ControllerMapping>* p0, signed char p1) -> decltype(GetAvailableControllers(p0, p1)) { return b3host::guest_fn<decltype(GetAvailableControllers(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0022C610u>::call(this, p0, p1); }   // GetAvailableControllers__15CB3InputManagerFPP20CB3ControllerMappingSc
+inline auto b3gen_B3InputManager_0022BAE0::CB3ControllerMapping::GetControllerDeadTime() -> decltype(GetControllerDeadTime()) { return b3host::guest_fn<decltype(GetControllerDeadTime())(decltype(this)), 0x0012EF00u>::call(this); }   // GetControllerDeadTime__20CB3ControllerMappingFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3InputManager_0022BAE0[] = {
-    B3_NATIVE_ROW("GetDeadInputTime__15CB3InputManagerFSc", 0x0022BAE0u, 148u, b3gen_0022BAE0, matched),
+    B3_NATIVE_ROW_D("GetDeadInputTime__15CB3InputManagerFSc", 0x0022BAE0u, 148u, b3gen_0022BAE0, matched, b3direct_0022BAE0, "PI:F"),
 };

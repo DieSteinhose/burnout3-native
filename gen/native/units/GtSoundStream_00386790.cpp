@@ -86,9 +86,10 @@ using namespace b3gen_GtSoundStream_00386790;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00386790(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { return AttachMedia__14CGtSoundStreamFPCc(a0.cast<CGtSoundStream>(), a1.cast<const char>(), a2); }
 static const bool b3reg_0_00386790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtSoundStream *, const char *, int) -> decltype(AttachMedia__14CGtSoundStreamFPCc(std::declval<CGtSoundStream *>(), std::declval<const char *>(), std::declval<int>()))>(&AttachMedia__14CGtSoundStreamFPCc)), 0x00386790u);   // native2: callback address
+std::uint64_t b3direct_00386790(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(AttachMedia__14CGtSoundStreamFPCc(a0.cast<CGtSoundStream>(), a1.cast<const char>(), a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundStream_00386790[] = {
-    B3_NATIVE_ROW("AttachMedia__14CGtSoundStreamFPCc", 0x00386790u, 300u, b3gen_00386790, matched),
+    B3_NATIVE_ROW_D("AttachMedia__14CGtSoundStreamFPCc", 0x00386790u, 300u, b3gen_00386790, matched, b3direct_00386790, "GPI:I"),
 };

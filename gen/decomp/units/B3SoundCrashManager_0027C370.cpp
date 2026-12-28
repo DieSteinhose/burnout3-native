@@ -137,3 +137,4 @@ using namespace b3gen_B3SoundCrashManager_0027C370;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027C370(b3host::gp<void> self, bool a0, b3host::gp<void> a1, float a2) { self.cast<b3gen_B3SoundCrashManager_0027C370::CB3SoundCrashManager>()->WheelImpact(a0, *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2)); }
+void b3direct_0027C370(const void* self_d, std::uint64_t a0_d, const void* a1_d, float a2) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); b3host::hp a1{a1_d}; self.cast<b3gen_B3SoundCrashManager_0027C370::CB3SoundCrashManager>()->WheelImpact(a0, *a1.cast<::GtMathPs2::CGtV3d>(), ps2f(a2)); }

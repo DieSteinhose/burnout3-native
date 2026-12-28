@@ -28,9 +28,10 @@ using namespace b3gen_SetPos__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003B5560(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_SetPos__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CB3Globe2dObject>()->SetPos(*a0.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_003B5560(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_SetPos__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d::CB3Globe2dObject>()->SetPos(*a0.cast<::GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetPos__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("SetPos__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d", 0x003B5560u, 52u, b3gen_003B5560, nonmatching),
+    B3_NATIVE_ROW_D("SetPos__16CB3Globe2dObjectFQ29GtMathPs26CGtV3d", 0x003B5560u, 52u, b3gen_003B5560, nonmatching, b3direct_003B5560, "PP:V"),
 };

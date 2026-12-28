@@ -140,9 +140,10 @@ using namespace b3gen_func_003AEC70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003AEC70(b3host::gp<void> a0, float a1) { func_003AEC70(a0.cast<CB3SatNavComponent>(), ps2f(a1)); }
 static const bool b3reg_0_003AEC70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3SatNavComponent *, ps2f) -> decltype(func_003AEC70(std::declval<CB3SatNavComponent *>(), std::declval<ps2f>()))>(&func_003AEC70)), 0x003AEC70u);   // native2: callback address
+void b3direct_003AEC70(const void* a0_d, float a1) { b3host::hp a0{a0_d}; func_003AEC70(a0.cast<CB3SatNavComponent>(), ps2f(a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003AEC70[] = {
-    B3_NATIVE_ROW("func_003AEC70", 0x003AEC70u, 840u, b3gen_003AEC70, nonmatching),
+    B3_NATIVE_ROW_D("func_003AEC70", 0x003AEC70u, 840u, b3gen_003AEC70, nonmatching, b3direct_003AEC70, "GF:V"),
 };

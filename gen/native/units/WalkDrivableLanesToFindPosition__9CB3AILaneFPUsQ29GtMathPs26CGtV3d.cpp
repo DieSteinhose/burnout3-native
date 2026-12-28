@@ -161,14 +161,15 @@ using namespace b3gen_WalkDrivableLanesToFindPosition__9CB3AILaneFPUsQ29GtMathPs
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_001461D0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { return b3host::gp<void>(self.cast<b3gen_WalkDrivableLanesToFindPosition__9CB3AILaneFPUsQ29GtMathPs26CGtV3d::CB3AILane>()->WalkDrivableLanesToFindPosition(a0.cast<unsigned short>(), *a1.cast<::GtMathPs2::CGtV3d>())); }
+const void* b3direct_001461D0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; return b3host::hptr(self.cast<b3gen_WalkDrivableLanesToFindPosition__9CB3AILaneFPUsQ29GtMathPs26CGtV3d::CB3AILane>()->WalkDrivableLanesToFindPosition(a0.cast<unsigned short>(), *a1.cast<::GtMathPs2::CGtV3d>())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_WalkDrivableLanesToFindPosition__9CB3AILaneFPUsQ29GtMathPs26CGtV3d::CB3AILane::UpdateDrivableSegmentIndex(unsigned short* p0, signed char p1) -> decltype(UpdateDrivableSegmentIndex(p0, p1)) { return b3host::call_guest<decltype(UpdateDrivableSegmentIndex(p0, p1))>(0x00146F20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // UpdateDrivableSegmentIndex__9CB3AILaneFPUsSc
+inline auto b3gen_WalkDrivableLanesToFindPosition__9CB3AILaneFPUsQ29GtMathPs26CGtV3d::CB3AILane::UpdateDrivableSegmentIndex(unsigned short* p0, signed char p1) -> decltype(UpdateDrivableSegmentIndex(p0, p1)) { return b3host::guest_fn<decltype(UpdateDrivableSegmentIndex(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00146F20u>::call(this, p0, p1); }   // UpdateDrivableSegmentIndex__9CB3AILaneFPUsSc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_WalkDrivableLanesToFindPosition__9CB3AILaneFPUsQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("WalkDrivableLanesToFindPosition__9CB3AILaneFPUsQ29GtMathPs26CGtV3d", 0x001461D0u, 868u, b3gen_001461D0, nonmatching),
+    B3_NATIVE_ROW_D("WalkDrivableLanesToFindPosition__9CB3AILaneFPUsQ29GtMathPs26CGtV3d", 0x001461D0u, 868u, b3gen_001461D0, nonmatching, b3direct_001461D0, "GPP:P"),
 };

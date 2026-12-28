@@ -20,14 +20,15 @@ void CB3SplitTimeCheckpoint::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015E630(b3host::gp<void> self) { self.cast<CB3SplitTimeCheckpoint>()->Destruct(); }
+void b3direct_0015E630(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SplitTimeCheckpoint>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3SpatialTrigger::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00272B80u, b3host::ptr_arg(this)); }   // Destruct__17CB3SpatialTriggerFv
+inline auto CB3SpatialTrigger::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00272B80u>::call(this); }   // Destruct__17CB3SpatialTriggerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SplitTimeCheckpoint[] = {
-    B3_NATIVE_ROW("Destruct__22CB3SplitTimeCheckpointFv", 0x0015E630u, 8u, b3gen_0015E630, matched),
+    B3_NATIVE_ROW_D("Destruct__22CB3SplitTimeCheckpointFv", 0x0015E630u, 8u, b3gen_0015E630, matched, b3direct_0015E630, "P:V"),
 };

@@ -87,3 +87,4 @@ using namespace b3gen_GenerateClut__6CB3FogFff;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002413E0(b3host::gp<void> self, float a0, float a1) { self.cast<b3gen_GenerateClut__6CB3FogFff::CB3Fog>()->GenerateClut(ps2f(a0), ps2f(a1)); }
+void b3direct_002413E0(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; self.cast<b3gen_GenerateClut__6CB3FogFff::CB3Fog>()->GenerateClut(ps2f(a0), ps2f(a1)); }

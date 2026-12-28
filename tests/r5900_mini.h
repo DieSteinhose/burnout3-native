@@ -265,8 +265,8 @@ private:
                 tick_mark_ = total_retired;
                 on_tick(n);
             }
-            if (!hooks.empty() && (!hook_bits || ((pc_ & 0x1FFFFFFu) >> 2) / 8 < hook_bits->size() &&
-                                                     ((*hook_bits)[((pc_ & 0x1FFFFFFu) >> 2) / 8] >> (((pc_ & 0x1FFFFFFu) >> 2) & 7) & 1))) {
+            if (!hooks.empty() && (!hook_bits || (((pc_ & 0x1FFFFFFu) >> 2) / 8 < hook_bits->size() &&
+                                                      ((*hook_bits)[((pc_ & 0x1FFFFFFu) >> 2) / 8] >> (((pc_ & 0x1FFFFFFu) >> 2) & 7) & 1)))) {
                 auto h = hooks.find(pc_);
                 if (h != hooks.end()) {
                     h->second(*this);

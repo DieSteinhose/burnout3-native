@@ -55,9 +55,10 @@ using namespace b3gen_func_003EABD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003EABD0(int a0, int a1, int a2) { return func_003EABD0(a0, a1, a2); }
 static const bool b3reg_0_003EABD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int, int) -> decltype(func_003EABD0(std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_003EABD0)), 0x003EABD0u);   // native2: callback address
+std::uint64_t b3direct_003EABD0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_003EABD0(a0, a1, a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003EABD0[] = {
-    B3_NATIVE_ROW("func_003EABD0", 0x003EABD0u, 192u, b3gen_003EABD0, matched),
+    B3_NATIVE_ROW_D("func_003EABD0", 0x003EABD0u, 192u, b3gen_003EABD0, matched, b3direct_003EABD0, "III:I"),
 };

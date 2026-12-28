@@ -40,13 +40,16 @@ void CB3SkyDomeRenderer::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021E0F0(b3host::gp<void> self) { self.cast<CB3SkyDomeRenderer>()->Release(); }
+void b3direct_0021E0F0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SkyDomeRenderer>()->Release(); }
 void b3gen_0021DBC0(b3host::gp<void> self) { self.cast<CB3SkyDomeRenderer>()->RestoreRenderTarget(); }
+void b3direct_0021DBC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SkyDomeRenderer>()->RestoreRenderTarget(); }
 void b3gen_0021E3C0(b3host::gp<void> self) { self.cast<CB3SkyDomeRenderer>()->Destruct(); }
+void b3direct_0021E3C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SkyDomeRenderer>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SkyDomeRendererPS2[] = {
-    B3_NATIVE_ROW("Release__18CB3SkyDomeRendererFv", 0x0021E0F0u, 16u, b3gen_0021E0F0, matched),
-    B3_NATIVE_ROW("RestoreRenderTarget__18CB3SkyDomeRendererFv", 0x0021DBC0u, 12u, b3gen_0021DBC0, matched),
-    B3_NATIVE_ROW("Destruct__18CB3SkyDomeRendererFv", 0x0021E3C0u, 16u, b3gen_0021E3C0, matched),
+    B3_NATIVE_ROW_D("Release__18CB3SkyDomeRendererFv", 0x0021E0F0u, 16u, b3gen_0021E0F0, matched, b3direct_0021E0F0, "P:V"),
+    B3_NATIVE_ROW_D("RestoreRenderTarget__18CB3SkyDomeRendererFv", 0x0021DBC0u, 12u, b3gen_0021DBC0, matched, b3direct_0021DBC0, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__18CB3SkyDomeRendererFv", 0x0021E3C0u, 16u, b3gen_0021E3C0, matched, b3direct_0021E3C0, "P:V"),
 };

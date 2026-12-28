@@ -63,11 +63,11 @@ extern "C" int func_00254A90(UnkStruct_00254A90_self *self, CGtV3d pos, CGtV3d v
     do { /* decomp2host P6: asm translated by eeasm.py */ auto& _S = b3asm::state(); (void)_S; b3asm::Q _o0 = b3asm::vf_in(t); /* vftoi0.xyzw %0, %0 */ _o0 = b3asm::vftoi<15, 0>(_o0, _o0); b3asm::vf_out(t, _o0); } while (0);
     u_long128 q;
     do { /* decomp2host P6: asm translated by eeasm.py */ auto& _S = b3asm::state(); (void)_S; b3asm::Q _o0 = {}; b3asm::Q _o1 = b3asm::vf_in(t); /* qmfc2 %0, %1 */ _o0 = _o1; b3asm::gpr_out(q, _o0); } while (0);
-    q = func_00254A90_inl3(func_00254A90_inl2(q, func_00254A90_inl4(0xFFFF8000FFFF8000ULL)), func_00254A90_inl4(0x00007FFF00007FFFULL));
+    q = b3host::Seq{func_00254A90_inl4(0x00007FFF00007FFFULL), func_00254A90_inl2(q, func_00254A90_inl4(0xFFFF8000FFFF8000ULL))}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00254A90_inl3(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     b3host::ps2_ulong h;
     do { /* decomp2host P6: asm translated by eeasm.py */ auto& _S = b3asm::state(); (void)_S; b3asm::Q _o0 = {}; b3asm::Q _o1 = b3asm::gpr_in(q); /* ppach %0, $0, %1 */ _o0 = b3asm::ppach(b3asm::Q{}, _o1); b3asm::gpr_out(h, _o0); } while (0);
     *b3host::pcast<b3host::ps2_ulong>((b3host::icast<unsigned int>(&bank->field_C[bank->field_18]) | 0x30000000)) = h;
-    CGtV4d k(p7 + (p6 + p6), p7, p9, p8);
+    CGtV4d k = b3host::Seq{p8, p9, p7, p7 + (p6 + p6)}([&](auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> CGtV4d { return CGtV4d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3)); });
     u_long128 m, i;
     do { /* decomp2host P6: asm translated by eeasm.py */ auto& _S = b3asm::state(); (void)_S; b3asm::Q _o0 = {}; b3asm::Q _o1 = b3asm::vf_in(k.mData); b3asm::Q _o2 = b3asm::vf_in(D_004BBF80.mData); /* vmul.xyzw %0, %1, %2 */ _o0 = b3asm::vmul<15>(_o0, _o1, _o2); b3asm::vf_out(m, _o0); } while (0);
     do { /* decomp2host P6: asm translated by eeasm.py */ auto& _S = b3asm::state(); (void)_S; b3asm::Q _o0 = b3asm::vf_in(i); b3asm::Q _o1 = b3asm::vf_in(m); /* vftoi0.xyzw %0, %1 */ _o0 = b3asm::vftoi<15, 0>(_o0, _o1); b3asm::vf_out(i, _o0); } while (0);
@@ -91,9 +91,10 @@ using namespace b3gen_func_00254A90;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00254A90(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, bool a3, bool a4, float a5, float a6, float a7, float a8, float a9, float a10) { return func_00254A90(a0.cast<UnkStruct_00254A90_self>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), a3, a4, ps2f(a5), ps2f(a6), ps2f(a7), ps2f(a8), ps2f(a9), ps2f(a10)); }
 static const bool b3reg_0_00254A90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00254A90_self *, CGtV3d, CGtV3d, bool, bool, ps2f, ps2f, ps2f, ps2f, ps2f, ps2f) -> decltype(func_00254A90(std::declval<UnkStruct_00254A90_self *>(), std::declval<CGtV3d>(), std::declval<CGtV3d>(), std::declval<bool>(), std::declval<bool>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&func_00254A90)), 0x00254A90u);   // native2: callback address
+std::uint64_t b3direct_00254A90(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, std::uint64_t a4_d, float a5, float a6, float a7, float a8, float a9, float a10) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const bool a3 = b3host::detail::from_image<bool>(a3_d); const bool a4 = b3host::detail::from_image<bool>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(func_00254A90(a0.cast<UnkStruct_00254A90_self>(), *a1.cast<::GtMathPs2::CGtV3d>(), *a2.cast<::GtMathPs2::CGtV3d>(), a3, a4, ps2f(a5), ps2f(a6), ps2f(a7), ps2f(a8), ps2f(a9), ps2f(a10)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00254A90[] = {
-    B3_NATIVE_ROW("func_00254A90", 0x00254A90u, 500u, b3gen_00254A90, nonmatching),
+    B3_NATIVE_ROW_D("func_00254A90", 0x00254A90u, 500u, b3gen_00254A90, nonmatching, b3direct_00254A90, "GPPIIFFFFFF:I"),
 };

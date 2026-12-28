@@ -47,20 +47,24 @@ void CB3PopcornArray::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00365890(b3host::gp<void> self) { self.cast<CB3PopcornRenderer>()->EndRender(); }
+void b3direct_00365890(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PopcornRenderer>()->EndRender(); }
 void b3gen_00366040(b3host::gp<void> self) { self.cast<CB3PopcornArray>()->Release(); }
+void b3direct_00366040(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PopcornArray>()->Release(); }
 void b3gen_00365910(b3host::gp<void> self) { self.cast<CB3PopcornRenderer>()->BeginRender(); }
+void b3direct_00365910(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PopcornRenderer>()->BeginRender(); }
 void b3gen_00366150(b3host::gp<void> self) { self.cast<CB3PopcornArray>()->Destruct(); }
+void b3direct_00366150(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PopcornArray>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PopcornArray::Render() -> decltype(Render()) { return b3host::call_guest<decltype(Render())>(0x00365920u, b3host::ptr_arg(this)); }   // Render__15CB3PopcornArrayFv
+inline auto CB3PopcornArray::Render() -> decltype(Render()) { return b3host::guest_fn<decltype(Render())(decltype(this)), 0x00365920u>::call(this); }   // Render__15CB3PopcornArrayFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PopcornRendererPS2[] = {
-    B3_NATIVE_ROW("EndRender__18CB3PopcornRendererFv", 0x00365890u, 80u, b3gen_00365890, matched),
-    B3_NATIVE_ROW("Release__15CB3PopcornArrayFv", 0x00366040u, 8u, b3gen_00366040, matched),
-    B3_NATIVE_ROW("BeginRender__18CB3PopcornRendererFv", 0x00365910u, 8u, b3gen_00365910, matched),
-    B3_NATIVE_ROW("Destruct__15CB3PopcornArrayFv", 0x00366150u, 8u, b3gen_00366150, matched),
+    B3_NATIVE_ROW_D("EndRender__18CB3PopcornRendererFv", 0x00365890u, 80u, b3gen_00365890, matched, b3direct_00365890, "P:V"),
+    B3_NATIVE_ROW_D("Release__15CB3PopcornArrayFv", 0x00366040u, 8u, b3gen_00366040, matched, b3direct_00366040, "P:V"),
+    B3_NATIVE_ROW_D("BeginRender__18CB3PopcornRendererFv", 0x00365910u, 8u, b3gen_00365910, matched, b3direct_00365910, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__15CB3PopcornArrayFv", 0x00366150u, 8u, b3gen_00366150, matched, b3direct_00366150, "P:V"),
 };

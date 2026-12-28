@@ -76,9 +76,10 @@ using namespace b3gen_RenderFullScreenSpecular__18CB3GraphicsManagerFQ29GtMathPs
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002274B0(b3host::gp<void> self, b3host::gp<void> a0, float a1, bool a2) { self.cast<b3gen_RenderFullScreenSpecular__18CB3GraphicsManagerFQ29GtMathPs26CGtV3dfb::CB3GraphicsManager>()->RenderFullScreenSpecular(*a0.cast<::GtMathPs2::CGtV3d>(), ps2f(a1), a2); }
+void b3direct_002274B0(const void* self_d, const void* a0_d, float a1, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a2 = b3host::detail::from_image<bool>(a2_d); self.cast<b3gen_RenderFullScreenSpecular__18CB3GraphicsManagerFQ29GtMathPs26CGtV3dfb::CB3GraphicsManager>()->RenderFullScreenSpecular(*a0.cast<::GtMathPs2::CGtV3d>(), ps2f(a1), a2); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderFullScreenSpecular__18CB3GraphicsManagerFQ29GtMathPs26CGtV3dfb[] = {
-    B3_NATIVE_ROW("RenderFullScreenSpecular__18CB3GraphicsManagerFQ29GtMathPs26CGtV3dfb", 0x002274B0u, 524u, b3gen_002274B0, nonmatching),
+    B3_NATIVE_ROW_D("RenderFullScreenSpecular__18CB3GraphicsManagerFQ29GtMathPs26CGtV3dfb", 0x002274B0u, 524u, b3gen_002274B0, nonmatching, b3direct_002274B0, "PPFI:V"),
 };

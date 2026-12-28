@@ -69,3 +69,4 @@ using namespace b3gen_func_004D8EA0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_004D8EA0() { func_004D8EA0(); }
 static const bool b3reg_0_004D8EA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_004D8EA0())>(&func_004D8EA0)), 0x004D8EA0u);   // native2: callback address
+void b3direct_004D8EA0() { func_004D8EA0(); }

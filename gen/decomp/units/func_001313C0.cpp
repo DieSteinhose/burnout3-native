@@ -82,9 +82,10 @@ using namespace b3gen_func_001313C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001313C0(b3host::gp<void> a0) { func_001313C0(a0.cast<UnkStruct_001313C0>()); }
 static const bool b3reg_0_001313C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001313C0 *) -> decltype(func_001313C0(std::declval<UnkStruct_001313C0 *>()))>(&func_001313C0)), 0x001313C0u);   // native2: callback address
+void b3direct_001313C0(const void* a0_d) { b3host::hp a0{a0_d}; func_001313C0(a0.cast<UnkStruct_001313C0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_001313C0::CGtSoundStream::Play(bool p0) -> decltype(Play(p0)) { return b3host::call_guest<decltype(Play(p0))>(0x00386290u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Play__14CGtSoundStreamFb
-inline auto b3gen_func_001313C0::CGtVideoDecoder::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00325030u, b3host::ptr_arg(this)); }   // Update__15CGtVideoDecoderFv
+inline auto b3gen_func_001313C0::CGtSoundStream::Play(bool p0) -> decltype(Play(p0)) { return b3host::guest_fn<decltype(Play(p0))(decltype(this), decltype(p0)), 0x00386290u>::call(this, p0); }   // Play__14CGtSoundStreamFb
+inline auto b3gen_func_001313C0::CGtVideoDecoder::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00325030u>::call(this); }   // Update__15CGtVideoDecoderFv

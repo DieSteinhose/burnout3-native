@@ -135,14 +135,15 @@ using namespace b3gen_GtFileSystemPS2DVD_001D3280;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001D3280(b3host::gp<void> a0, b3host::gp<void> a1, unsigned int a2) { return Read__13CGtFilePS2DVDFPvUi(a0.cast<UnkStruct_001D3280>(), a1.cast<void>(), a2); }
 static const bool b3reg_0_001D3280 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D3280 *, void *, unsigned int) -> decltype(Read__13CGtFilePS2DVDFPvUi(std::declval<UnkStruct_001D3280 *>(), std::declval<void *>(), std::declval<unsigned int>()))>(&Read__13CGtFilePS2DVDFPvUi)), 0x001D3280u);   // native2: callback address
+std::uint64_t b3direct_001D3280(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(Read__13CGtFilePS2DVDFPvUi(a0.cast<UnkStruct_001D3280>(), a1.cast<void>(), a2))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtFileSystemPS2DVD_001D3280::UnkStruct_001D3280::vfunc_1C(int p0) -> decltype(vfunc_1C(p0)) { return b3host::vcall_this<decltype(vfunc_1C(p0))>(this, offsetof(b3gen_GtFileSystemPS2DVD_001D3280::UnkStruct_001D3280, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x1C
+inline auto b3gen_GtFileSystemPS2DVD_001D3280::UnkStruct_001D3280::vfunc_1C(int p0) -> decltype(vfunc_1C(p0)) { return b3host::vcall_direct<decltype(vfunc_1C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_GtFileSystemPS2DVD_001D3280::UnkStruct_001D3280, b3_vptr), 0x1Cu, p0); }   // T13 virtual, slot 0x1C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystemPS2DVD_001D3280[] = {
-    B3_NATIVE_ROW("Read__13CGtFilePS2DVDFPvUi", 0x001D3280u, 1000u, b3gen_001D3280, matched),
+    B3_NATIVE_ROW_D("Read__13CGtFilePS2DVDFPvUi", 0x001D3280u, 1000u, b3gen_001D3280, matched, b3direct_001D3280, "PGI:I"),
 };

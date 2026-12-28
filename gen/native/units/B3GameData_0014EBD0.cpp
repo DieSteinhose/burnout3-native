@@ -20,9 +20,10 @@ void CB3GameData::SetGameDataFileName(char* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0014EBD0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3GameData>()->SetGameDataFileName(a0.cast<char>()); }
+void b3direct_0014EBD0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3GameData>()->SetGameDataFileName(a0.cast<char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GameData_0014EBD0[] = {
-    B3_NATIVE_ROW("SetGameDataFileName__11CB3GameDataFPc", 0x0014EBD0u, 52u, b3gen_0014EBD0, matched),
+    B3_NATIVE_ROW_D("SetGameDataFileName__11CB3GameDataFPc", 0x0014EBD0u, 52u, b3gen_0014EBD0, matched, b3direct_0014EBD0, "GP:V"),
 };

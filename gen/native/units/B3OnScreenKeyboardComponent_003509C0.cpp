@@ -51,14 +51,15 @@ using namespace b3gen_B3OnScreenKeyboardComponent_003509C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003509C0(b3host::gp<void> self) { self.cast<b3gen_B3OnScreenKeyboardComponent_003509C0::CB3OnScreenKeyboardComponent>()->SelectNextRight(); }
+void b3direct_003509C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnScreenKeyboardComponent_003509C0::CB3OnScreenKeyboardComponent>()->SelectNextRight(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnScreenKeyboardComponent_003509C0::CB3OnScreenKeyboardComponent::HighlightKey(b3gen_B3OnScreenKeyboardComponent_003509C0::CB3OnScreenKeyboardCell p0, bool p1) -> decltype(HighlightKey(p0, p1)) { return b3host::call_guest<decltype(HighlightKey(p0, p1))>(0x0034EEB0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // HighlightKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCellb
+inline auto b3gen_B3OnScreenKeyboardComponent_003509C0::CB3OnScreenKeyboardComponent::HighlightKey(b3gen_B3OnScreenKeyboardComponent_003509C0::CB3OnScreenKeyboardCell p0, bool p1) -> decltype(HighlightKey(p0, p1)) { return b3host::guest_fn<decltype(HighlightKey(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x0034EEB0u>::call(this, p0, p1); }   // HighlightKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCellb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_003509C0[] = {
-    B3_NATIVE_ROW("SelectNextRight__28CB3OnScreenKeyboardComponentFv", 0x003509C0u, 408u, b3gen_003509C0, matched),
+    B3_NATIVE_ROW_D("SelectNextRight__28CB3OnScreenKeyboardComponentFv", 0x003509C0u, 408u, b3gen_003509C0, matched, b3direct_003509C0, "P:V"),
 };

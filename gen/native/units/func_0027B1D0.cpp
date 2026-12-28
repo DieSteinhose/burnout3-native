@@ -228,18 +228,19 @@ using namespace b3gen_func_0027B1D0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027B1D0(b3host::gp<void> a0, b3host::gp<void> a1) { func_0027B1D0(a0.cast<UnkStruct_0027B1D0>(), a1.cast<const UnkStruct_0027B1D0_a1>()); }
 static const bool b3reg_0_0027B1D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0027B1D0 *, const UnkStruct_0027B1D0_a1 *) -> decltype(func_0027B1D0(std::declval<UnkStruct_0027B1D0 *>(), std::declval<const UnkStruct_0027B1D0_a1 *>()))>(&func_0027B1D0)), 0x0027B1D0u);   // native2: callback address
+void b3direct_0027B1D0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_0027B1D0(a0.cast<UnkStruct_0027B1D0>(), a1.cast<const UnkStruct_0027B1D0_a1>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0027B1D0::CGtSoundVirtualVoice::IgnoreGlobalPitch() -> decltype(IgnoreGlobalPitch()) { return b3host::call_guest<decltype(IgnoreGlobalPitch())>(0x003872D0u, b3host::ptr_arg(this)); }   // IgnoreGlobalPitch__20CGtSoundVirtualVoiceFv
-inline auto b3gen_func_0027B1D0::CGtSoundVirtualVoice::Update(b3gen_func_0027B1D0::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::call_guest<decltype(Update(p0))>(0x003884D0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
-inline auto b3gen_func_0027B1D0::CGtSoundVoiceManager::TriggerVoice(b3gen_func_0027B1D0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
-inline auto b3gen_func_0027B1D0::CB3SoundGameModeManager::TriggerSpotDucker(b3host::ps2f p0) -> decltype(TriggerSpotDucker(p0)) { return b3host::call_guest<decltype(TriggerSpotDucker(p0))>(0x00289320u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerSpotDucker__23CB3SoundGameModeManagerFf
-inline auto b3gen_func_0027B1D0::CGtSoundWave::CalcFrequency() const -> decltype(CalcFrequency()) { return b3host::call_guest<decltype(CalcFrequency())>(0x00389580u, b3host::ptr_arg(this)); }   // CalcFrequency__12CGtSoundWaveCFv
+inline auto b3gen_func_0027B1D0::CGtSoundVirtualVoice::IgnoreGlobalPitch() -> decltype(IgnoreGlobalPitch()) { return b3host::guest_fn<decltype(IgnoreGlobalPitch())(decltype(this)), 0x003872D0u>::call(this); }   // IgnoreGlobalPitch__20CGtSoundVirtualVoiceFv
+inline auto b3gen_func_0027B1D0::CGtSoundVirtualVoice::Update(b3gen_func_0027B1D0::CGtSoundVoiceParams const* p0) -> decltype(Update(p0)) { return b3host::guest_fn<decltype(Update(p0))(decltype(this), decltype(p0)), 0x003884D0u>::call(this, p0); }   // Update__20CGtSoundVirtualVoiceFPC19CGtSoundVoiceParams
+inline auto b3gen_func_0027B1D0::CGtSoundVoiceManager::TriggerVoice(b3gen_func_0027B1D0::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_func_0027B1D0::CB3SoundGameModeManager::TriggerSpotDucker(b3host::ps2f p0) -> decltype(TriggerSpotDucker(p0)) { return b3host::guest_fn<decltype(TriggerSpotDucker(p0))(decltype(this), decltype(p0)), 0x00289320u>::call(this, p0); }   // TriggerSpotDucker__23CB3SoundGameModeManagerFf
+inline auto b3gen_func_0027B1D0::CGtSoundWave::CalcFrequency() const -> decltype(CalcFrequency()) { return b3host::guest_fn<decltype(CalcFrequency())(decltype(this)), 0x00389580u>::call(this); }   // CalcFrequency__12CGtSoundWaveCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0027B1D0[] = {
-    B3_NATIVE_ROW("func_0027B1D0", 0x0027B1D0u, 752u, b3gen_0027B1D0, matched),
+    B3_NATIVE_ROW_D("func_0027B1D0", 0x0027B1D0u, 752u, b3gen_0027B1D0, matched, b3direct_0027B1D0, "GP:V"),
 };

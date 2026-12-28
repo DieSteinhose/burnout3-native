@@ -56,9 +56,10 @@ using namespace b3gen_GtFileSystemPS2DVD_001D2FA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001D2FA0(b3host::gp<void> self) { return self.cast<b3gen_GtFileSystemPS2DVD_001D2FA0::CGtFilePS2DVD>()->Abort(); }
+std::uint64_t b3direct_001D2FA0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_GtFileSystemPS2DVD_001D2FA0::CGtFilePS2DVD>()->Abort())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFileSystemPS2DVD_001D2FA0[] = {
-    B3_NATIVE_ROW("Abort__13CGtFilePS2DVDFv", 0x001D2FA0u, 168u, b3gen_001D2FA0, matched),
+    B3_NATIVE_ROW_D("Abort__13CGtFilePS2DVDFv", 0x001D2FA0u, 168u, b3gen_001D2FA0, matched, b3direct_001D2FA0, "G:I"),
 };

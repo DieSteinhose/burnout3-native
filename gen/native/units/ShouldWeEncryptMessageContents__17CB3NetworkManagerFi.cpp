@@ -25,9 +25,10 @@ using namespace b3gen_ShouldWeEncryptMessageContents__17CB3NetworkManagerFi;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0026CC70(int a0) { return ShouldWeEncryptMessageContents__17CB3NetworkManagerFi(a0); }
 static const bool b3reg_0_0026CC70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(ShouldWeEncryptMessageContents__17CB3NetworkManagerFi(std::declval<int>()))>(&ShouldWeEncryptMessageContents__17CB3NetworkManagerFi)), 0x0026CC70u);   // native2: callback address
+std::uint64_t b3direct_0026CC70(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(ShouldWeEncryptMessageContents__17CB3NetworkManagerFi(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ShouldWeEncryptMessageContents__17CB3NetworkManagerFi[] = {
-    B3_NATIVE_ROW("ShouldWeEncryptMessageContents__17CB3NetworkManagerFi", 0x0026CC70u, 68u, b3gen_0026CC70, matched),
+    B3_NATIVE_ROW_D("ShouldWeEncryptMessageContents__17CB3NetworkManagerFi", 0x0026CC70u, 68u, b3gen_0026CC70, matched, b3direct_0026CC70, "I:I"),
 };

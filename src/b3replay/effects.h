@@ -16,6 +16,7 @@
 
 #include <cstdint>
 #include <future>
+#include "b3port/spawn.h"   // fxworkers: JobThread
 #include <map>
 #include <set>
 #include <memory>
@@ -24,6 +25,7 @@
 
 #include "b3asset/particleshade.h"
 #include "b3gfx/b3gfx.h"
+#include "a11y.h"
 #include "capture.h"
 #include "sparks.h"   // ParticleDraw / ParticleBuildStats (the worker-built particle layer)
 
@@ -35,7 +37,9 @@ namespace b3replay {
 bool shadow_strip(const Vehicle::Shadow& s, float k, b3gfx::Vertex out[8]);
 // fe2 (§24): CB3ShadowMgr::RenderFrontEndShadow 0x303750's strip for the front end's car (`s`: its at row, box and wheel
 // base; the ground, distance and darkness are not used).
-void frontend_shadow_strip(const Vehicle::Shadow& s, b3gfx::Vertex out[8]);
+// trackroom (b): `pos` / `up` (null: the game's (0, 0.005, 0) and (0, 1, 0)) the strip's place and up on a route's road
+void frontend_shadow_strip(const Vehicle::Shadow& s, b3gfx::Vertex out[8], const float* pos = nullptr, const float* up = nullptr,
+                           float scale = 1.0f, int alpha = 90);
 
 // Scrapes (fx2, docs/native-renderer.md §19.1): CB3ScrapeRenderer::Render 0x375F90's tristrip for one emitter, 2 x count
 // world-space vertices in the game's order (empty when count < 2) [C asm, every op]. Per segment k: colour =
@@ -52,6 +56,7 @@ struct EffectStats {
     int popcorn = 0;              // fx2: popcorn sprites drawn
     int particles = 0;            // effects3: particle quads and triangles drawn
     int explosion_flash = 0;      // the crash explosion's flash fill: its alpha byte (0: none this frame)
+    int effects_fade = 0;         // issue #17: the effects manager's fade fill: its alpha byte (0: none this frame)
 };
 
 // Per-frame inputs of the effects (from the frame's tick).
@@ -91,7 +96,8 @@ public:
     static void drop_warm_name(const std::string& name);   // a saved name that no longer loads
     void preload(b3gfx::Device& dev);
     // fe2 (§24): RenderFrontEndShadow's strip as an effects-stage draw (the state of RenderShadows' strips).
-    void draw_frontend_shadow(b3gfx::Device& dev, const Vehicle::Shadow& s, std::vector<b3gfx::DrawItem>& out);
+    void draw_frontend_shadow(b3gfx::Device& dev, const Vehicle::Shadow& s, std::vector<b3gfx::DrawItem>& out, const float* pos = nullptr,
+                              const float* up = nullptr);
     bool particles = true;        // fx2: scrapes / sparks / popcorn / particles (View::show_particles: --no-particles, K)
     // perf1 (§33): the live window builds a new tick's spark quads on a worker and draws the last finished build until it
     // is ready (a crash's 50,000 quads take up to 10 ms); offline, the bench and shots build synchronously (identical)
@@ -102,6 +108,7 @@ public:
     ~Effects();
     bool shadows = true, trails = true, scrapes = true;   // settings1: one row each
     int sparks = 3, popcorn = 3;   // effects2: the levels of SPARKS and CRASH DEBRIS (b3settings kLevel*: 0 off .. 3 high, the whole set)
+    bool extra = false;            // extraparticles: EXTRA PARTICLES (sparks.h kExtra*: moved copies of the game's particles; drawn only)
     // Sparks (fx2, §19.2): the post-fog spark quads of frame `fx` (after the coronas, RenderPostFogEffects 0x261E00).
     void draw_sparks(b3gfx::Device& dev, const FrameEffects& fx, std::vector<b3gfx::DrawItem>& out, EffectStats* stats = nullptr);
     // Popcorn (fx2, §19.3): first of the post-fog effects (before the particles and coronas), only while the player's
@@ -120,6 +127,14 @@ public:
     // Returns the fill's alpha byte (0: none drawn).
     int draw_explosion_flash(b3gfx::Device& dev, const FrameEffects& fx, const PostIn& post, bool crashed, const Camera& cam, float aspect,
                              bool reduce, std::vector<b3gfx::DrawItem>& out);
+    // issue #17: the effects manager's own fade (a11y.h effects_fade: the Signature Takedown camera's photo flashes, Crash
+    // mode's white flash), drawn after the explosion's flash as RenderPostFogEffects does. Returns its alpha byte (0: none).
+    // takedowncam: TAKEDOWN CAMERA Revenge's screen effects for this view (Frame::takedown_fx[0]): the revenge wash (30 %
+    // of (0.56, 0.38, 0.23) at share 1, blended) and the flash (additive), after the game's fades
+    int draw_takedown_fx(b3gfx::Device& dev, float flash, const float rgb[3], float wash, const Camera& cam, float aspect, bool reduce,
+                         std::vector<b3gfx::DrawItem>& out);
+    int draw_effects_fade(b3gfx::Device& dev, const PostIn& post, const Camera& cam, float aspect, bool reduce,
+                          std::vector<b3gfx::DrawItem>& out);
     // Night mode (remaster-features §17; drawn only, off by default): a headlight pool on the ground ahead of each race car and
     // traffic car (not wrecks), from the shadow's inputs (the ground normal and distance under the car, its box): a quad
     // from the front of the box out to `shape[1]` metres, lifted 4 cm off that plane and faded out as the car leaves the
@@ -175,6 +190,7 @@ private:
         std::shared_ptr<const std::array<std::uint8_t, 0x230>> cam;
         bool valid = false, crash = false, skip = false;
         int smoke = 3, debris = 3;
+        bool extra = false;               // extraparticles
     } particle_key_;
     ParticleKey particle_job_key_;        // the key the running worker build is for (async_sparks)
     struct ParticleBuild {
@@ -186,11 +202,18 @@ private:
         bool ok = false;
     };
     std::future<ParticleBuild> particle_job_;
+    // fxworkers (P4): the two jobs' threads, kept for the effects' life (one thread each, not one per tick; spawn.h); made
+    // at the first job, and moved with the effects (split screen swaps two views': a pending job's thread goes along)
+    std::unique_ptr<b3port::JobThread> spark_worker_, particle_worker_;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> particle_ranges_;
     struct PDraw { std::string texture; std::uint64_t alpha = 0, test = 0; std::uint32_t first = 0, count = 0; };
     std::vector<PDraw> particle_draws_;
     int particle_prims_ = 0;
     Trail flash_;                 // the explosion flash's quad
+    Trail fade_;                  // issue #17: the effects manager's fade's quad
+    Trail td_flash_, td_wash_;    // takedowncam: Revenge's flash and wash quads
+    void full_view_fill(b3gfx::Device& dev, Trail& q, const a11y::ExplosionFlash& f, const Camera& cam, float aspect,
+                        std::vector<b3gfx::DrawItem>& out);
     Trail headlight_;             // night mode's headlight pools
 };
 

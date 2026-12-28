@@ -162,3 +162,4 @@ using namespace b3gen_Construct__13CB3HUDManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A1920(b3host::gp<void> self) { self.cast<b3gen_Construct__13CB3HUDManagerFv::CB3HUDManager>()->Construct(); }
+void b3direct_001A1920(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_Construct__13CB3HUDManagerFv::CB3HUDManager>()->Construct(); }

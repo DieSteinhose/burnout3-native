@@ -49,14 +49,15 @@ using namespace b3gen_GtSoundListenerManager_00384BF0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00384BF0(b3host::gp<void> self) { self.cast<b3gen_GtSoundListenerManager_00384BF0::CGtSoundListenerManager>()->Destruct(); }
+void b3direct_00384BF0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtSoundListenerManager_00384BF0::CGtSoundListenerManager>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundListenerManager_00384BF0::CGtSoundListener::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00384930u, b3host::ptr_arg(this)); }   // Destruct__16CGtSoundListenerFv
+inline auto b3gen_GtSoundListenerManager_00384BF0::CGtSoundListener::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00384930u>::call(this); }   // Destruct__16CGtSoundListenerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundListenerManager_00384BF0[] = {
-    B3_NATIVE_ROW("Destruct__23CGtSoundListenerManagerFv", 0x00384BF0u, 120u, b3gen_00384BF0, matched),
+    B3_NATIVE_ROW_D("Destruct__23CGtSoundListenerManagerFv", 0x00384BF0u, 120u, b3gen_00384BF0, matched, b3direct_00384BF0, "P:V"),
 };

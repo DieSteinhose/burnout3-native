@@ -157,30 +157,38 @@ using namespace b3gen_Gt2dFrameHierarchy;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D4F90(b3host::gp<void> a0) { Prepare__19CGt2dFrameHierarchyFv(a0.cast<UnkStruct_Gt2dHier>()); }
 static const bool b3reg_0_001D4F90 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dHier *) -> decltype(Prepare__19CGt2dFrameHierarchyFv(std::declval<UnkStruct_Gt2dHier *>()))>(&Prepare__19CGt2dFrameHierarchyFv)), 0x001D4F90u);   // native2: callback address
+void b3direct_001D4F90(const void* a0_d) { b3host::hp a0{a0_d}; Prepare__19CGt2dFrameHierarchyFv(a0.cast<UnkStruct_Gt2dHier>()); }
 void b3gen_001D5B10(b3host::gp<void> a0) { Destruct__10CGt2dFrameFv(a0.cast<UnkStruct_Gt2dFrame>()); }
 static const bool b3reg_0_001D5B10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dFrame *) -> decltype(Destruct__10CGt2dFrameFv(std::declval<UnkStruct_Gt2dFrame *>()))>(&Destruct__10CGt2dFrameFv)), 0x001D5B10u);   // native2: callback address
+void b3direct_001D5B10(const void* a0_d) { b3host::hp a0{a0_d}; Destruct__10CGt2dFrameFv(a0.cast<UnkStruct_Gt2dFrame>()); }
 b3host::gp<void> b3gen_001D4E60(b3host::gp<void> a0) { return b3host::gp<void>(func_001D4E60(a0.cast<UnkStruct_Gt2dLink>())); }
 static const bool b3reg_0_001D4E60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dLink *) -> decltype(func_001D4E60(std::declval<UnkStruct_Gt2dLink *>()))>(&func_001D4E60)), 0x001D4E60u);   // native2: callback address
+const void* b3direct_001D4E60(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_001D4E60(a0.cast<UnkStruct_Gt2dLink>())); }
 b3host::gp<void> b3gen_001D4E70(b3host::gp<void> a0) { return b3host::gp<void>(func_001D4E70(a0.cast<UnkStruct_Gt2dList>())); }
 static const bool b3reg_0_001D4E70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dList *) -> decltype(func_001D4E70(std::declval<UnkStruct_Gt2dList *>()))>(&func_001D4E70)), 0x001D4E70u);   // native2: callback address
+const void* b3direct_001D4E70(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_001D4E70(a0.cast<UnkStruct_Gt2dList>())); }
 b3host::gp<void> b3gen_001D4EB0(b3host::gp<void> a0) { return b3host::gp<void>(func_001D4EB0(a0.cast<UnkStruct_Gt2dLink>())); }
 static const bool b3reg_0_001D4EB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dLink *) -> decltype(func_001D4EB0(std::declval<UnkStruct_Gt2dLink *>()))>(&func_001D4EB0)), 0x001D4EB0u);   // native2: callback address
+const void* b3direct_001D4EB0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_001D4EB0(a0.cast<UnkStruct_Gt2dLink>())); }
 void b3gen_001D4780(b3host::gp<void> a0) { func_001D4780(a0.cast<UnkStruct_Gt2dHier>()); }
 static const bool b3reg_0_001D4780 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dHier *) -> decltype(func_001D4780(std::declval<UnkStruct_Gt2dHier *>()))>(&func_001D4780)), 0x001D4780u);   // native2: callback address
+void b3direct_001D4780(const void* a0_d) { b3host::hp a0{a0_d}; func_001D4780(a0.cast<UnkStruct_Gt2dHier>()); }
 void b3gen_001D51C0(b3host::gp<void> a0) { Clean__10CGt2dFrameFv(a0.cast<UnkStruct_Gt2dFrame>()); }
 static const bool b3reg_0_001D51C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dFrame *) -> decltype(Clean__10CGt2dFrameFv(std::declval<UnkStruct_Gt2dFrame *>()))>(&Clean__10CGt2dFrameFv)), 0x001D51C0u);   // native2: callback address
+void b3direct_001D51C0(const void* a0_d) { b3host::hp a0{a0_d}; Clean__10CGt2dFrameFv(a0.cast<UnkStruct_Gt2dFrame>()); }
 void b3gen_001D53B0(b3host::gp<void> a0, b3host::gp<void> a1) { Sync__10CGt2dFrameFRCQ210CGt2dFrame15CGt2dFrameSpace(a0.cast<UnkStruct_Gt2dFrame>(), *a1.cast<const UnkStruct_Gt2dSpace>()); }
 static const bool b3reg_0_001D53B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Gt2dFrame *, const UnkStruct_Gt2dSpace &) -> decltype(Sync__10CGt2dFrameFRCQ210CGt2dFrame15CGt2dFrameSpace(std::declval<UnkStruct_Gt2dFrame *>(), std::declval<const UnkStruct_Gt2dSpace &>()))>(&Sync__10CGt2dFrameFRCQ210CGt2dFrame15CGt2dFrameSpace)), 0x001D53B0u);   // native2: callback address
+void b3direct_001D53B0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; Sync__10CGt2dFrameFRCQ210CGt2dFrame15CGt2dFrameSpace(a0.cast<UnkStruct_Gt2dFrame>(), *a1.cast<const UnkStruct_Gt2dSpace>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dFrameHierarchy[] = {
-    B3_NATIVE_ROW("Prepare__19CGt2dFrameHierarchyFv", 0x001D4F90u, 552u, b3gen_001D4F90, matched),
-    B3_NATIVE_ROW("Destruct__10CGt2dFrameFv", 0x001D5B10u, 456u, b3gen_001D5B10, matched),
-    B3_NATIVE_ROW("func_001D4E60", 0x001D4E60u, 8u, b3gen_001D4E60, matched),
-    B3_NATIVE_ROW("func_001D4E70", 0x001D4E70u, 8u, b3gen_001D4E70, matched),
-    B3_NATIVE_ROW("func_001D4EB0", 0x001D4EB0u, 8u, b3gen_001D4EB0, matched),
-    B3_NATIVE_ROW("func_001D4780", 0x001D4780u, 1752u, b3gen_001D4780, matched),
-    B3_NATIVE_ROW("Clean__10CGt2dFrameFv", 0x001D51C0u, 484u, b3gen_001D51C0, matched),
-    B3_NATIVE_ROW("Sync__10CGt2dFrameFRCQ210CGt2dFrame15CGt2dFrameSpace", 0x001D53B0u, 1888u, b3gen_001D53B0, matched),
+    B3_NATIVE_ROW_D("Prepare__19CGt2dFrameHierarchyFv", 0x001D4F90u, 552u, b3gen_001D4F90, matched, b3direct_001D4F90, "G:V"),
+    B3_NATIVE_ROW_D("Destruct__10CGt2dFrameFv", 0x001D5B10u, 456u, b3gen_001D5B10, matched, b3direct_001D5B10, "G:V"),
+    B3_NATIVE_ROW_D("func_001D4E60", 0x001D4E60u, 8u, b3gen_001D4E60, matched, b3direct_001D4E60, "P:P"),
+    B3_NATIVE_ROW_D("func_001D4E70", 0x001D4E70u, 8u, b3gen_001D4E70, matched, b3direct_001D4E70, "P:P"),
+    B3_NATIVE_ROW_D("func_001D4EB0", 0x001D4EB0u, 8u, b3gen_001D4EB0, matched, b3direct_001D4EB0, "G:P"),
+    B3_NATIVE_ROW_D("func_001D4780", 0x001D4780u, 1752u, b3gen_001D4780, matched, b3direct_001D4780, "G:V"),
+    B3_NATIVE_ROW_D("Clean__10CGt2dFrameFv", 0x001D51C0u, 484u, b3gen_001D51C0, matched, b3direct_001D51C0, "G:V"),
+    B3_NATIVE_ROW_D("Sync__10CGt2dFrameFRCQ210CGt2dFrame15CGt2dFrameSpace", 0x001D53B0u, 1888u, b3gen_001D53B0, matched, b3direct_001D53B0, "GP:V"),
 };

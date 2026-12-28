@@ -39,16 +39,15 @@ void CB3ConvexHullMaker::GetBasePoints(CGtV3d * out, ps2f * lpHeights)
     lDir.SetX(1.0f);
     lDir.SetY(0.0f);
     lDir.SetZ(0.0f);
-    ps2f lrMinY = GtMath::Min(GtMath::Min(GtMath::Min(GtMath::Min(GtMath::Min((ps2f)v[0].Y(), (ps2f)v[4].Y()), (ps2f)v[8].Y()),
-                                                       (ps2f)v[12].Y()), (ps2f)v[16].Y()), (ps2f)v[20].Y());
-    ps2f x0 = GtMath::Max((ps2f)v[0].X(), (ps2f)v[2].X());
-    ps2f z0 = GtMath::Max((ps2f)v[0].Z(), (ps2f)v[2].Z());
-    ps2f x2 = GtMath::Min((ps2f)v[4].X(), (ps2f)v[6].X());
-    ps2f z2 = GtMath::Max((ps2f)v[4].Z(), (ps2f)v[6].Z());
-    ps2f x1 = GtMath::Max(GtMath::Max((ps2f)v[16].X(), (ps2f)v[18].X()), (ps2f)v[28].X());
-    ps2f z1 = GtMath::Min(GtMath::Min((ps2f)v[16].Z(), (ps2f)v[18].Z()), (ps2f)v[28].Z());
-    ps2f x3 = GtMath::Min(GtMath::Min((ps2f)v[20].X(), (ps2f)v[22].X()), (ps2f)v[30].X());
-    ps2f z3 = GtMath::Min(GtMath::Min((ps2f)v[20].Z(), (ps2f)v[22].Z()), (ps2f)v[30].Z());
+    ps2f lrMinY = b3host::Seq{(ps2f)v[20].Y(), b3host::Seq{(ps2f)v[16].Y(), b3host::Seq{(ps2f)v[12].Y(), b3host::Seq{(ps2f)v[8].Y(), b3host::Seq{(ps2f)v[4].Y(), (ps2f)v[0].Y()}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); })}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); })}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); })}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); })}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+    ps2f x0 = b3host::Seq{(ps2f)v[2].X(), (ps2f)v[0].X()}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); });
+    ps2f z0 = b3host::Seq{(ps2f)v[2].Z(), (ps2f)v[0].Z()}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); });
+    ps2f x2 = b3host::Seq{(ps2f)v[6].X(), (ps2f)v[4].X()}([&](auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); });
+    ps2f z2 = b3host::Seq{(ps2f)v[6].Z(), (ps2f)v[4].Z()}([&](auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); });
+    ps2f x1 = b3host::Seq{(ps2f)v[28].X(), b3host::Seq{(ps2f)v[18].X(), (ps2f)v[16].X()}([&](auto&& b3o10_1, auto&& b3o10_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1)); })}([&](auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1)); });
+    ps2f z1 = b3host::Seq{(ps2f)v[28].Z(), b3host::Seq{(ps2f)v[18].Z(), (ps2f)v[16].Z()}([&](auto&& b3o12_1, auto&& b3o12_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o12_0)&&>(b3o12_0), static_cast<decltype(b3o12_1)&&>(b3o12_1)); })}([&](auto&& b3o11_1, auto&& b3o11_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o11_0)&&>(b3o11_0), static_cast<decltype(b3o11_1)&&>(b3o11_1)); });
+    ps2f x3 = b3host::Seq{(ps2f)v[30].X(), b3host::Seq{(ps2f)v[22].X(), (ps2f)v[20].X()}([&](auto&& b3o14_1, auto&& b3o14_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o14_0)&&>(b3o14_0), static_cast<decltype(b3o14_1)&&>(b3o14_1)); })}([&](auto&& b3o13_1, auto&& b3o13_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o13_0)&&>(b3o13_0), static_cast<decltype(b3o13_1)&&>(b3o13_1)); });
+    ps2f z3 = b3host::Seq{(ps2f)v[30].Z(), b3host::Seq{(ps2f)v[22].Z(), (ps2f)v[20].Z()}([&](auto&& b3o16_1, auto&& b3o16_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o16_0)&&>(b3o16_0), static_cast<decltype(b3o16_1)&&>(b3o16_1)); })}([&](auto&& b3o15_1, auto&& b3o15_0) -> decltype(auto) { return GtMath::Min(static_cast<decltype(b3o15_0)&&>(b3o15_0), static_cast<decltype(b3o15_1)&&>(b3o15_1)); });
     out[0].SetX(x0);
     out[0].SetY(lrMinY);
     out[0].SetZ(z0);
@@ -85,16 +84,17 @@ void CB3ConvexHullMaker::GetBasePoints(CGtV3d * out, ps2f * lpHeights)
     out[6].SetY(yC);
     out[7].SetY(yD);
     for (int i = 0; i < 4; i++) {
-        ps2f h = GtMath::Max((ps2f)out[4 + i].Y() - (ps2f)out[i].Y(), D_004E0CD0);
+        ps2f h = b3host::Seq{D_004E0CD0, (ps2f)out[4 + i].Y() - (ps2f)out[i].Y()}([&](auto&& b3o17_1, auto&& b3o17_0) -> decltype(auto) { return GtMath::Max(static_cast<decltype(b3o17_0)&&>(b3o17_0), static_cast<decltype(b3o17_1)&&>(b3o17_1)); });
         out[4 + i].SetY((ps2f)out[i].Y() + h);
     }
 }
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D9740(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<CB3ConvexHullMaker>()->GetBasePoints(a0.cast<CGtV3d>(), a1.cast<ps2f>()); }
+void b3direct_003D9740(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<CB3ConvexHullMaker>()->GetBasePoints(a0.cast<CGtV3d>(), a1.cast<ps2f>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetBasePoints__18CB3ConvexHullMakerFPQ29GtMathPs26CGtV3dPf[] = {
-    B3_NATIVE_ROW("GetBasePoints__18CB3ConvexHullMakerFPQ29GtMathPs26CGtV3dPf", 0x003D9740u, 1284u, b3gen_003D9740, nonmatching),
+    B3_NATIVE_ROW_D("GetBasePoints__18CB3ConvexHullMakerFPQ29GtMathPs26CGtV3dPf", 0x003D9740u, 1284u, b3gen_003D9740, nonmatching, b3direct_003D9740, "PPP:V"),
 };

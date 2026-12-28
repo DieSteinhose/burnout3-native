@@ -18,14 +18,15 @@ using namespace b3gen_B3OnScreenKeyboardComponent_00350F70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00350F70(b3host::gp<void> self) { self.cast<b3gen_B3OnScreenKeyboardComponent_00350F70::CB3OnScreenKeyboardComponent>()->Select(); }
+void b3direct_00350F70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnScreenKeyboardComponent_00350F70::CB3OnScreenKeyboardComponent>()->Select(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnScreenKeyboardComponent_00350F70::CB3OnScreenKeyboardComponent::PressKey(b3gen_B3OnScreenKeyboardComponent_00350F70::CB3OnScreenKeyboardCell p0) -> decltype(PressKey(p0)) { return b3host::call_guest<decltype(PressKey(p0))>(0x0034E960u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // PressKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCell
+inline auto b3gen_B3OnScreenKeyboardComponent_00350F70::CB3OnScreenKeyboardComponent::PressKey(b3gen_B3OnScreenKeyboardComponent_00350F70::CB3OnScreenKeyboardCell p0) -> decltype(PressKey(p0)) { return b3host::guest_fn<decltype(PressKey(p0))(decltype(this), decltype(p0)), 0x0034E960u>::call(this, p0); }   // PressKey__28CB3OnScreenKeyboardComponentF23CB3OnScreenKeyboardCell
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnScreenKeyboardComponent_00350F70[] = {
-    B3_NATIVE_ROW("Select__28CB3OnScreenKeyboardComponentFv", 0x00350F70u, 12u, b3gen_00350F70, matched),
+    B3_NATIVE_ROW_D("Select__28CB3OnScreenKeyboardComponentFv", 0x00350F70u, 12u, b3gen_00350F70, matched, b3direct_00350F70, "P:V"),
 };

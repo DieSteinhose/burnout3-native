@@ -25,3 +25,4 @@ using namespace b3gen_AttachPlugins__10CGtTextureFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00251680() { return CGtTexture::AttachPlugins(); }
 static const bool b3reg_0_00251680 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CGtTexture::AttachPlugins())>(&CGtTexture::AttachPlugins)), 0x00251680u);   // native2: callback address
+std::uint64_t b3direct_00251680() { return b3host::detail::image_of<bool>(static_cast<bool>(CGtTexture::AttachPlugins())); }

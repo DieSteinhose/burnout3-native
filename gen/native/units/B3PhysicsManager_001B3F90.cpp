@@ -139,17 +139,18 @@ using namespace b3gen_B3PhysicsManager_001B3F90;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001B3F90(b3host::gp<void> self, int a0) { self.cast<b3gen_B3PhysicsManager_001B3F90::CB3PhysicsManager>()->ClearCrashingBodies(a0); }
+void b3direct_001B3F90(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3PhysicsManager_001B3F90::CB3PhysicsManager>()->ClearCrashingBodies(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_car::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_this<decltype(vfunc_14())>(this, offsetof(b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_car, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
-inline auto b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj::vfunc_54(void* p0) -> decltype(vfunc_54(p0)) { return b3host::vcall_this<decltype(vfunc_54(p0))>(this, offsetof(b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj, b3_vptr), 0x54u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x54
-inline auto b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj::vfunc_58(void* p0) -> decltype(vfunc_58(p0)) { return b3host::vcall_this<decltype(vfunc_58(p0))>(this, offsetof(b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj, b3_vptr), 0x58u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x58
-inline auto b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj::vfunc_8C(int p0) -> decltype(vfunc_8C(p0)) { return b3host::vcall_this<decltype(vfunc_8C(p0))>(this, offsetof(b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj, b3_vptr), 0x8Cu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x8C
+inline auto b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_car::vfunc_14() -> decltype(vfunc_14()) { return b3host::vcall_direct<decltype(vfunc_14()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_car, b3_vptr), 0x14u); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj::vfunc_54(void* p0) -> decltype(vfunc_54(p0)) { return b3host::vcall_direct<decltype(vfunc_54(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj, b3_vptr), 0x54u, p0); }   // T13 virtual, slot 0x54
+inline auto b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj::vfunc_58(void* p0) -> decltype(vfunc_58(p0)) { return b3host::vcall_direct<decltype(vfunc_58(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj, b3_vptr), 0x58u, p0); }   // T13 virtual, slot 0x58
+inline auto b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj::vfunc_8C(int p0) -> decltype(vfunc_8C(p0)) { return b3host::vcall_direct<decltype(vfunc_8C(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3PhysicsManager_001B3F90::UnkStruct_001B3F90_obj, b3_vptr), 0x8Cu, p0); }   // T13 virtual, slot 0x8C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManager_001B3F90[] = {
-    B3_NATIVE_ROW("ClearCrashingBodies__17CB3PhysicsManagerFi", 0x001B3F90u, 564u, b3gen_001B3F90, matched),
+    B3_NATIVE_ROW_D("ClearCrashingBodies__17CB3PhysicsManagerFi", 0x001B3F90u, 564u, b3gen_001B3F90, matched, b3direct_001B3F90, "GI:V"),
 };

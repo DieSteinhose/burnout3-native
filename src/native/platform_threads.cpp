@@ -12,16 +12,29 @@
 // backend's and is kept per thread across a switch; b3asm's register file is thread_local, so per thread already. A
 // terminated thread that is parked is unwound (ThreadUnwind thrown where it parked) before its terminator goes on; an
 // error thrown on a guest thread's host thread is carried to the main host context and rethrown there.
+//
+// fibersd (batch D, first half): by default (B3_FIBERS=1; B3_FIBERS=0 or a build made with FIBERS=0: host threads) the
+// guest threads are fibers
+// (fiber.h) on the one host thread that runs the game, instead of host threads of their own. Only the hand-over
+// changes: hand_baton switches to the receiver's fiber instead of waking its host thread, so every decision above, and
+// the order of everything the guest threads do, is the same. What followed a guest thread for free as its host
+// thread's thread_locals is carried at each switch (b3host/fiber_tls.h: the call chain, the ptr_arg windows and their
+// arena, b3asm's registers, ...). An ended fiber's last switch never returns; the next one to run destroys it.
 #include "sampler.h"   // slowcpu
 #include "platform.h"
 
 #include "b3host/call.h"
+#include "b3host/fiber_tls.h"
 #include "b3host/native_backend.h"
+#include "fiber.h"
 #include "hw_model.h"
 #include "platform_sif.h"
 
 #include <bit>
 #include <condition_variable>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <exception>
 #include <map>
@@ -57,6 +70,12 @@ constexpr unsigned kDeadlockRounds = 600;
 constexpr std::uint32_t kGameGp = 0x004E8670u;
 #if !defined(_WIN32)
 constexpr std::size_t kHostStack = std::size_t{8} << 20;   // macOS gives secondary threads 512 KB by default
+constexpr std::size_t kFiberStack = kHostStack;
+#else
+constexpr std::size_t kFiberStack = std::size_t{16} << 20;   // the exe's thread default (build_win.sh --stack)
+#endif
+#ifndef B3_FIBERS_DEFAULT
+#define B3_FIBERS_DEFAULT 1   // fibersd S3: fibers unless B3_FIBERS=0 (the Makefile's FIBERS; the Windows and Mac builds take this)
 #endif
 
 // Thrown where a terminated (or exiting) thread's host thread is, to unwind it to its start. Not a std::exception, so
@@ -70,6 +89,8 @@ struct HostCtx {
     bool die = false;                 // terminated: unwind when the baton comes
     HostCtx* return_to = nullptr;     // whom to hand the baton back to after that unwind
     std::exception_ptr carried;       // main context: an error from another host thread, rethrown when it wakes
+    b3native::fiber::Context* fiber = nullptr;   // fibersd: its fiber (fiber mode)
+    b3host::fiber_tls::Block* tls = nullptr;     // fibersd: its thread_locals while it is switched out (fiber mode)
 };
 
 struct Thread {
@@ -77,7 +98,6 @@ struct Thread {
     std::int32_t id = 0, prio = 0, init_prio = 0, status = kDormant, wait = 0, wait_id = 0, wake_result = 0;
     std::uint32_t wakeups = 0, entry = 0, stack = 0, size = 0, gp = 0, argument = 0;
     HostCtx* ctx = nullptr;           // its host context while alive
-    std::function<void()> resume;     // a restored thread: run instead of its entry when it first gets the baton
 };
 
 Thread g_th[kMaxThreads];
@@ -99,8 +119,59 @@ HostCtx& main_ctx() {
     return *c;
 }
 HostCtx* g_baton = &main_ctx();
-thread_local HostCtx* t_ctx = nullptr;   // null: not a guest thread's host thread (the main context)
+thread_local HostCtx* t_ctx = nullptr;   // null: not a guest thread's host thread (the main context); fiber mode: the fiber running
 HostCtx* self_ctx() { return t_ctx ? t_ctx : &main_ctx(); }
+
+// ---- fibersd: the mode ----
+int g_mode = -1;                      // -1 not chosen yet, 0 host threads, 1 fibers (fixed at the first guest thread)
+bool g_fiber_check = false;           // B3_FIBERS_CHECK=1: also no exception being handled at a switch
+HostCtx* g_dead = nullptr;            // fiber mode: an ended fiber (its last switch made), destroyed by the next to run
+bool fibers() {
+    if (g_mode < 0) {
+        int want = B3_FIBERS_DEFAULT;
+        if (const char* e = std::getenv("B3_FIBERS"); e && (*e == '0' || *e == '1')) want = *e - '0';
+        const char* why = nullptr;
+        if (want && !b3native::fiber::supported(&why)) {
+            std::fprintf(stderr, "native: guest threads as fibers: not here (%s)\n", why);
+            want = 0;
+        }
+        if (const char* e = std::getenv("B3_FIBERS_CHECK"); e && *e == '1') g_fiber_check = true;
+        g_mode = want;
+    }
+    return g_mode == 1;
+}
+// The calling host thread (the game's) becomes the main context's fiber, at the first guest thread's start
+void own_fiber() {
+    HostCtx& m = main_ctx();
+    if (m.fiber) return;
+    m.fiber = b3native::fiber::own();
+    m.tls = b3host::fiber_tls::make_fresh();
+}
+void reap() {
+    if (HostCtx* d = g_dead) {
+        g_dead = nullptr;
+        b3native::fiber::destroy(d->fiber);
+        d->fiber = nullptr;
+        b3host::fiber_tls::drop(d->tls);
+        d->tls = nullptr;
+    }
+}
+[[noreturn]] void fiber_fatal(const char* what) {
+    std::fprintf(stderr, "native: guest thread switch: %s\n", what);
+    std::fflush(stderr);
+    std::abort();
+}
+// From `me` (running) to `to`. The C++ runtime's exception state is the host thread's, shared by every fiber: no switch
+// may happen while an exception is in flight (or, checked with B3_FIBERS_CHECK=1, while one is being handled). None
+// does: every switch here is outside the catch blocks, and a ThreadUnwind unwinds only its own fiber.
+void fiber_switch(HostCtx* me, HostCtx* to, bool last) {
+    if (std::uncaught_exceptions() != 0) fiber_fatal("an exception is in flight");
+    if (g_fiber_check && std::current_exception()) fiber_fatal("inside a catch handler");
+    b3host::fiber_tls::exchange(me->tls, to->tls);
+    t_ctx = to == &main_ctx() ? nullptr : to;
+    b3native::fiber::switch_to(me->fiber, to->fiber, last);
+    reap();   // (an ended fiber that handed over to this one)
+}
 
 void mirror(const Thread& t) {
     if (t.id != 1) return;
@@ -198,6 +269,23 @@ void make_dormant(Thread& t) {
 // here, or a termination unwinds this thread from here).
 void hand_baton(HostCtx* to, bool wait) {
     HostCtx* me = self_ctx();
+    if (g_mode == 1) {   // fibersd
+        g_baton = to;
+        if (!wait) {   // this guest thread has ended: its fiber never runs again
+            if (me == &main_ctx()) fiber_fatal("the main context ended");
+            g_dead = me;
+            fiber_switch(me, to, true);
+            fiber_fatal("an ended fiber resumed");
+        }
+        fiber_switch(me, to, false);
+        if (me->die) throw ThreadUnwind{};
+        if (me->carried) {
+            std::exception_ptr e = me->carried;
+            me->carried = nullptr;
+            std::rethrow_exception(e);
+        }
+        return;
+    }
     std::unique_lock<std::mutex> l(baton_mutex());
     g_baton = to;
     to->cv.notify_one();
@@ -213,11 +301,19 @@ void hand_baton(HostCtx* to, bool wait) {
 }
 
 void thread_main(HostCtx* c);
+void fiber_main(void* p);
 
 void spawn(Thread& t) {
     auto* c = new HostCtx;   // kept: a parked host thread never outlives a reference to it
     c->thread = t.id;
     t.ctx = c;
+    if (fibers()) {   // fibersd: a fiber, started by the first switch to it
+        own_fiber();
+        c->fiber = b3native::fiber::create(&fiber_main, c, kFiberStack);
+        b3native::fiber::set_label(c->fiber, static_cast<int>(c->thread));   // (tidy160: the crash report names its overflow)
+        c->tls = b3host::fiber_tls::make_fresh();
+        return;
+    }
 #if defined(_WIN32)
     std::thread(thread_main, c).detach();
 #else
@@ -303,6 +399,9 @@ void leave_ended(Thread& t) {
     hand_baton(nt.ctx, false);
 }
 
+// The guest thread from when it first has the baton to its last hand-over (on its host thread, or its fiber).
+void thread_body(HostCtx* c);
+
 void thread_main(HostCtx* c) {
     t_ctx = c;
     b3native::sampler::register_this_thread();   // slowcpu: B3_SAMPLE samples the thread holding the baton
@@ -312,18 +411,37 @@ void thread_main(HostCtx* c) {
         std::unique_lock<std::mutex> l(baton_mutex());
         c->cv.wait(l, [c] { return g_baton == c; });
     }
+    thread_body(c);
+}
+
+// fibersd: a fiber's start (the first switch to it). The game thread's sampler registration covers it, and on Linux /
+// macOS its sigaltstack (a signal's alternate stack is the thread's, whichever fiber runs). On Windows the stack
+// guarantee the crash report needs to run after a stack overflow is the fiber's own (SetThreadStackGuarantee: "the
+// calling thread or fiber"; a fiber's is set while it runs, and kept whichever thread runs it), so each fiber sets it
+// here, as crash_report.h install_crash_stack does for the game thread (tidy160). Its name goes only to the crash
+// report's copy (the OS's name for the host thread stays "game").
+void fiber_main(void* p) {
+#if defined(_WIN32)
+    {
+        ULONG guarantee = 64 * 1024;   // (crash_report.h's: room for the report on an overflowed stack)
+        SetThreadStackGuarantee(&guarantee);
+    }
+#endif
+    auto* c = static_cast<HostCtx*>(p);
+    reap();
+    b3host::fiber_tls::set_stack(b3native::fiber::stack_lo(c->fiber), b3native::fiber::stack_hi(c->fiber));
+    std::snprintf(b3port::detail::t_named, sizeof b3port::detail::t_named, "guest %d", static_cast<int>(c->thread));
+    thread_body(c);
+    fiber_fatal("a guest thread's fiber went on after its last hand-over");
+}
+
+void thread_body(HostCtx* c) {
     Thread& t = g_th[c->thread];
     std::exception_ptr err;
     try {
         try {
             b3host::backend().set_stack_pointer((t.stack + t.size) & ~15u);
-            if (t.resume) {
-                std::function<void()> f = std::move(t.resume);
-                t.resume = nullptr;
-                f();
-            } else {
-                b3host::call_guest<void>(t.entry, t.argument);
-            }
+            b3host::call_guest<void>(t.entry, t.argument);
             make_dormant(t);   // the entry returned
         } catch (const ThreadUnwind&) {
         }
@@ -347,7 +465,7 @@ void thread_main(HostCtx* c) {
     m.wait = 0;
     m.wait_id = 0;
     g_cur = m.id;
-    main_ctx().carried = err;
+    main_ctx().carried = std::move(err);   // (fiber mode: nothing of this frame lives on past the last switch)
     hand_baton(&main_ctx(), false);
 }
 
@@ -398,6 +516,7 @@ void maybe_preempt() {
     if (best_prio() >= c.prio) return;
     const std::int32_t next = q_pop_best();
     q_push(c, true);
+    time_stats_preempt();   // (logsched, dev: B3_TIME_STATS)
     run(next);
 }
 
@@ -664,6 +783,16 @@ void delete_sema(const CallArgs& a, CallResult& r) {
     ret(r, 0);
     maybe_preempt();
 }
+
+// fibersd (tests): the mode for the guest threads started from now on; only while no guest thread but the main one is
+// alive (the kernel is one per process)
+void set_fibers_for_test(bool on) {
+    for (std::int32_t k = 2; k < kMaxThreads; ++k)
+        if (g_th[k].ctx) stub_unexpected("set_fibers_for_test", "thread " + std::to_string(k) + " is alive");
+    fibers();
+    g_mode = on && b3native::fiber::supported() ? 1 : 0;
+}
+bool fibers_on() { return fibers(); }
 
 // slowcpu (sampler.h): which host thread runs the game now
 const void* const* host_ctx_slot() { return reinterpret_cast<const void* const*>(&t_ctx); }

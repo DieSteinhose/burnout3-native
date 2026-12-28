@@ -18,9 +18,10 @@ using namespace b3gen_B3Score_001553A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_001553A0(b3host::gp<void> self, float a0) { return b3host::gp<void>(self.cast<b3gen_B3Score_001553A0::CB3Score>()->GetLastContactCar(ps2f(a0))); }
+const void* b3direct_001553A0(const void* self_d, float a0) { b3host::hp self{self_d}; return b3host::hptr(self.cast<b3gen_B3Score_001553A0::CB3Score>()->GetLastContactCar(ps2f(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Score_001553A0[] = {
-    B3_NATIVE_ROW("GetLastContactCar__8CB3ScoreFf", 0x001553A0u, 80u, b3gen_001553A0, matched),
+    B3_NATIVE_ROW_D("GetLastContactCar__8CB3ScoreFf", 0x001553A0u, 80u, b3gen_001553A0, matched, b3direct_001553A0, "PF:P"),
 };

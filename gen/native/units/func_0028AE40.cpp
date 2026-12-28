@@ -31,14 +31,15 @@ using namespace b3gen_func_0028AE40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028AE40(b3host::gp<void> a0) { Unpause__15CB3SoundManagerFv(a0.cast<CGtSoundManager>()); }
 static const bool b3reg_0_0028AE40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtSoundManager *) -> decltype(Unpause__15CB3SoundManagerFv(std::declval<CGtSoundManager *>()))>(&Unpause__15CB3SoundManagerFv)), 0x0028AE40u);   // native2: callback address
+void b3direct_0028AE40(const void* a0_d) { b3host::hp a0{a0_d}; Unpause__15CB3SoundManagerFv(a0.cast<CGtSoundManager>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0028AE40::CGtSoundManager::Unpause() -> decltype(Unpause()) { return b3host::call_guest<decltype(Unpause())>(0x00384EC0u, b3host::ptr_arg(this)); }   // Unpause__15CGtSoundManagerFv
+inline auto b3gen_func_0028AE40::CGtSoundManager::Unpause() -> decltype(Unpause()) { return b3host::guest_fn<decltype(Unpause())(decltype(this)), 0x00384EC0u>::call(this); }   // Unpause__15CGtSoundManagerFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0028AE40[] = {
-    B3_NATIVE_ROW("Unpause__15CB3SoundManagerFv", 0x0028AE40u, 52u, b3gen_0028AE40, matched),
+    B3_NATIVE_ROW_D("Unpause__15CB3SoundManagerFv", 0x0028AE40u, 52u, b3gen_0028AE40, matched, b3direct_0028AE40, "G:V"),
 };

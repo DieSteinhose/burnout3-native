@@ -55,16 +55,18 @@ void CB3Game::PreparePowerOff()
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001D3FA0(b3host::gp<void> a0) { return func_001D3FA0(a0.cast<UnkStruct_001D3FA0>()); }
 static const bool b3reg_0_001D3FA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D3FA0 *) -> decltype(func_001D3FA0(std::declval<UnkStruct_001D3FA0 *>()))>(&func_001D3FA0)), 0x001D3FA0u);   // native2: callback address
+std::uint64_t b3direct_001D3FA0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_001D3FA0(a0.cast<UnkStruct_001D3FA0>()))); }
 void b3gen_001D3FF0(b3host::gp<void> self) { self.cast<CB3Game>()->PreparePowerOff(); }
+void b3direct_001D3FF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3Game>()->PreparePowerOff(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_001D3FA0_1::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(UnkStruct_001D3FA0_1, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto UnkStruct_001D3FA0_1::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(UnkStruct_001D3FA0_1, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GamePS2[] = {
-    B3_NATIVE_ROW("func_001D3FA0", 0x001D3FA0u, 80u, b3gen_001D3FA0, matched),
-    B3_NATIVE_ROW("PreparePowerOff__7CB3GameFv", 0x001D3FF0u, 24u, b3gen_001D3FF0, matched),
+    B3_NATIVE_ROW_D("func_001D3FA0", 0x001D3FA0u, 80u, b3gen_001D3FA0, matched, b3direct_001D3FA0, "P:I"),
+    B3_NATIVE_ROW_D("PreparePowerOff__7CB3GameFv", 0x001D3FF0u, 24u, b3gen_001D3FF0, matched, b3direct_001D3FF0, "G:V"),
 };

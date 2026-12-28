@@ -174,13 +174,13 @@ extern "C" int func_00449B70(UnkStruct_00449B70 * self, int p0, int p1, int p2, 
     if (p4 != 0) {
         flags |= 0x100;
     }
-    Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(self->field_88, &D_004D30B8.field_0, &GtMathPs2::CGtV2d(0.5f, 0.5f), &size, flags, 0);
+    b3host::Seq{flags, &size, &GtMathPs2::CGtV2d(0.5f, 0.5f), &D_004D30B8.field_0, self->field_88}([&](auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), 0); });
     for (int j = 0; j < p0; j++) {
         self->field_38[j] = b3host::pcast<UnkStruct_00449B70_10>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(scene, self->field_8 + 1, root));
         func_00449050(self, j, 0, 320.0f);
     }
     if (self->field_90 != 5 && self->field_90 != 6) {
-        func_002F9690(b3host::pcast<void>((self->field_8C)), &GtMathPs2::CGtV2d(320.0f, 16.0f + self->field_88->field_4), &GtMathPs2::CGtV2d(0.5f, 0), mgr, b3host::pcast<void>((p1)), self->field_70, 3, 0, D_004D30C0.field_0);
+        b3host::Seq{D_004D30C0.field_0, self->field_70, b3host::pcast<void>((p1)), mgr, &GtMathPs2::CGtV2d(0.5f, 0), &GtMathPs2::CGtV2d(320.0f, 16.0f + self->field_88->field_4), b3host::pcast<void>((self->field_8C))}([&](auto&& b3o1_8, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_002F9690(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), 3, 0, static_cast<decltype(b3o1_8)&&>(b3o1_8)); });
     }
     if (self->field_90 == 6) {
         func_004482A0(self, self->field_68);
@@ -192,7 +192,7 @@ extern "C" int func_00449B70(UnkStruct_00449B70 * self, int p0, int p1, int p2, 
         ps2f w = D_004D30D8.field_0;
         ps2f t = 0.0f;
         ps2f x = 640.0f + t * ((w + self->field_38[sel]->field_8) - 640.0f);
-        func_00372400(b3host::pcast<void>((self->field_4C)), &GtMathPs2::CGtV2d(0, ((self->field_F4 + self->field_88->field_4) + 15.0f) + 32.0f * (ps2f)sel), &GtMathPs2::CGtV2d(0, 0.5f), &D_01E90350, 640.0f, (w / 2.0f + (640.0f - x)) / 2.0f, x);
+        b3host::Seq{x, (w / 2.0f + (640.0f - x)) / 2.0f, &D_01E90350, &GtMathPs2::CGtV2d(0, 0.5f), &GtMathPs2::CGtV2d(0, ((self->field_F4 + self->field_88->field_4) + 15.0f) + 32.0f * (ps2f)sel), b3host::pcast<void>((self->field_4C))}([&](auto&& b3o2_6, auto&& b3o2_5, auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_00372400(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3), 640.0f, static_cast<decltype(b3o2_5)&&>(b3o2_5), static_cast<decltype(b3o2_6)&&>(b3o2_6)); });
     }
     return 1;
 }
@@ -206,9 +206,10 @@ using namespace b3gen_func_00449B70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00449B70(b3host::gp<void> a0, int a1, int a2, int a3, int a4, int a5) { return func_00449B70(a0.cast<UnkStruct_00449B70>(), a1, a2, a3, a4, a5); }
 static const bool b3reg_0_00449B70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00449B70 *, int, int, int, int, int) -> decltype(func_00449B70(std::declval<UnkStruct_00449B70 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&func_00449B70)), 0x00449B70u);   // native2: callback address
+std::uint64_t b3direct_00449B70(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); return b3host::detail::image_of<int>(static_cast<int>(func_00449B70(a0.cast<UnkStruct_00449B70>(), a1, a2, a3, a4, a5))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00449B70[] = {
-    B3_NATIVE_ROW("func_00449B70", 0x00449B70u, 924u, b3gen_00449B70, nonmatching),
+    B3_NATIVE_ROW_D("func_00449B70", 0x00449B70u, 924u, b3gen_00449B70, nonmatching, b3direct_00449B70, "PIIIII:I"),
 };

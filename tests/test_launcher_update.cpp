@@ -187,7 +187,7 @@ TEST(once_a_day_and_the_cache) {
     const std::string running = "0.1.0-test+1a2b3c4d";
     Cache u;
     CHECK(state(u, running, false) == State::kNotChecked && state(u, running, true) == State::kChecking);
-    apply(u, Response{true, 200, kSample, {}}, t0);
+    apply(u, Response{true, 200, kSample, {}, {}}, t0);
     CHECK(u.checked_at == t0 && u.error.empty() && !u.none && u.latest.tag == "v0.2.0");
     CHECK(state(u, running, false) == State::kAvailable && state(u, running, true) == State::kAvailable);
     CHECK(status_text(u, State::kAvailable) == "Update available: v0.2.0 \xE2\x80\x94 Takedown at 60 \xE2\x80\x94 caf\xC3\xA9");
@@ -195,16 +195,16 @@ TEST(once_a_day_and_the_cache) {
     CHECK(state(u, "0.3.0-test+abc", false) == State::kUpToDate);   // newer than the latest release: nothing to say
     CHECK(status_text(u, State::kUpToDate) == "Up to date (v0.2.0 is the latest release)");
     // a later failure keeps the release seen
-    apply(u, Response{false, 0, {}, "timed out"}, t0 + kInterval);
+    apply(u, Response{false, 0, {}, "timed out", {}}, t0 + kInterval);
     CHECK(u.error == "timed out" && u.latest.tag == "v0.2.0" && state(u, running, false) == State::kAvailable);
     CHECK(state(u, "0.2.0", false) == State::kError && status_text(u, State::kError) == "Couldn't check for updates (timed out)");
     // 404: no release yet; 403: refused; a 200 that is not a release
-    apply(u, Response{true, 404, "{\"message\":\"Not Found\"}", {}}, t0);
+    apply(u, Response{true, 404, "{\"message\":\"Not Found\"}", {}, {}}, t0);
     CHECK(u.none && u.latest.tag.empty() && u.error.empty() && state(u, running, false) == State::kNoRelease);
     CHECK(status_text(u, State::kNoRelease) == "Up to date (no release published yet)");
-    apply(u, Response{true, 403, "{}", {}}, t0);
+    apply(u, Response{true, 403, "{}", {}, {}}, t0);
     CHECK(state(u, running, false) == State::kError && u.error.find("403") != std::string::npos);
-    apply(u, Response{true, 200, "{\"oops\":1}", {}}, t0);
+    apply(u, Response{true, 200, "{\"oops\":1}", {}, {}}, t0);
     CHECK(state(u, running, false) == State::kError && u.error.find("unexpected") != std::string::npos);
     u.enabled = false;
     CHECK(state(u, running, false) == State::kOff && status_text(u, State::kOff).find("off") != std::string::npos);
@@ -212,7 +212,7 @@ TEST(once_a_day_and_the_cache) {
 
 TEST(cache_in_launcher_ini) {
     Cache c;
-    apply(c, Response{true, 200, kSample, {}}, 1800000000);
+    apply(c, Response{true, 200, kSample, {}, {}}, 1800000000);
     c.error = "a \\ back\nslash";
     std::ostringstream o;
     write_ini(o, c);

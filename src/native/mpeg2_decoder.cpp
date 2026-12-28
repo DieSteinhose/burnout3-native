@@ -93,6 +93,9 @@ struct Mpeg2Decoder::Impl {
     bool eos = false;
     bool ended = false;   // a sequence_end_code was met: later bytes (padding, a stale buffer) are ignored
     std::deque<Mpeg2Picture> out;
+    // perf (movie ahead): buf[0]'s stream offset, the bytes fed, and the offset the unit being decoded needs (its
+    // terminating start code complete: what made it decodable); the offsets the decoder ended / failed at
+    std::uint64_t base = 0, fed = 0, cur_need = 0, end_at = 0, fail_at = 0;
     std::string* err = nullptr;
     std::uint64_t* decoded = nullptr;
 
@@ -109,7 +112,7 @@ struct Mpeg2Decoder::Impl {
     std::shared_ptr<Frame> held;            // the newest I / P, output when the next I / P arrives
     std::uint64_t index = 0;
 
-    bool fail(const std::string& m) { if (err->empty()) *err = m; return false; }
+    bool fail(const std::string& m) { if (err->empty()) { *err = m; fail_at = cur_need; } return false; }
 
     // ---- headers ----
     void load_matrix(Bits& b, std::uint8_t* m) {
@@ -437,6 +440,7 @@ struct Mpeg2Decoder::Impl {
         p.width = f.w; p.height = f.h; p.display_w = f.dw; p.display_h = f.dh;
         p.type = f.type; p.temporal_reference = f.tref; p.decode_index = f.index;
         p.y = f.y; p.cb = f.cb; p.cr = f.cr;
+        p.need = cur_need;
         out.push_back(std::move(p));
     }
 
@@ -466,6 +470,7 @@ struct Mpeg2Decoder::Impl {
                 }
                 if (e == std::size_t(-1) && !eos) break;   // wait for more data
                 const std::size_t end = e == std::size_t(-1) ? buf.size() : e;
+                cur_need = e == std::size_t(-1) ? fed : base + e + 4;   // (next_sc: the start code's 4 bytes are in)
                 Bits b{buf.data() + s + 4, end - s - 4, 0};
                 tref = int(b.get(10)); pct = int(b.get(3));
                 b.skip(16);   // vbv delay
@@ -508,8 +513,10 @@ struct Mpeg2Decoder::Impl {
                 continue;
             }
             if (code == 0xB7) {   // sequence end: no payload, so it needs no following start code
+                cur_need = base + s + 4;
                 if (held) { emit(*held); held.reset(); }
                 ended = true;
+                end_at = cur_need;
                 buf.clear();
                 return;
             }
@@ -518,6 +525,7 @@ struct Mpeg2Decoder::Impl {
                 std::size_t e = next_sc(s + 4);
                 if (e == std::size_t(-1) && !eos) break;
                 const std::size_t end = e == std::size_t(-1) ? buf.size() : e;
+                cur_need = e == std::size_t(-1) ? fed : base + e + 4;
                 Bits b{buf.data() + s + 4, end - s - 4, 0};
                 if (code == 0xB3) { if (!sequence_header(b)) return; }
                 else if (code == 0xB5) { if (!extension(b)) return; }
@@ -526,7 +534,11 @@ struct Mpeg2Decoder::Impl {
             }
             i = s + 4;   // anything else (stray slices): skip
         }
-        if (i) buf.erase(buf.begin(), buf.begin() + std::ptrdiff_t(std::min(i, buf.size())));
+        if (i) {
+            const std::size_t k = std::min(i, buf.size());
+            buf.erase(buf.begin(), buf.begin() + std::ptrdiff_t(k));
+            base += k;
+        }
     }
 };
 
@@ -534,12 +546,14 @@ Mpeg2Decoder::Mpeg2Decoder() : m_(std::make_unique<Impl>()) { m_->err = &error_;
 Mpeg2Decoder::~Mpeg2Decoder() = default;
 
 void Mpeg2Decoder::feed(const std::uint8_t* data, std::size_t n) {
+    m_->fed += n;
     m_->buf.insert(m_->buf.end(), data, data + n);
     m_->pump();
 }
 void Mpeg2Decoder::finish() {
     m_->eos = true;
     m_->pump();
+    m_->cur_need = m_->fed;
     if (m_->held) { m_->emit(*m_->held); m_->held.reset(); }
 }
 bool Mpeg2Decoder::next_picture(Mpeg2Picture& out) {
@@ -549,6 +563,9 @@ bool Mpeg2Decoder::next_picture(Mpeg2Picture& out) {
     return true;
 }
 bool Mpeg2Decoder::ended() const { return m_->ended; }
+std::uint64_t Mpeg2Decoder::end_need() const { return m_->ended ? m_->end_at : 0; }
+std::uint64_t Mpeg2Decoder::fail_need() const { return failed() ? m_->fail_at : 0; }
+std::uint64_t Mpeg2Decoder::fed() const { return m_->fed; }
 void Mpeg2Decoder::reset() {
     auto err = m_->err; auto dec = m_->decoded;
     m_ = std::make_unique<Impl>();

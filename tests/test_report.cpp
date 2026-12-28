@@ -278,12 +278,17 @@ TEST(version_strings) {
 TEST(bug_report_contents) {
     const fs::path pref = fresh("pref"), out = fresh("out");
     write(pref / "pc_settings.ini", "msaa = 4\n");
-    write(pref / "launcher.ini", "game_dir = D:/Games/B3\n");
+    write(pref / "launcher.ini", "game_dir = D:/Games/B3\nonline_name = Max\nonline_join = NP83-GTDE\n");
     write(pref / "mods.ini", "[order]\nhello-text = on\n");   // modkit1: the mods' load order goes in
     write(pref / "mods" / "hello-text" / "data" / "DATA" / "X.BIN", "MOD");   // a mod's files do not
     write(pref / "saves" / "profile-1.sav", "SAVE1");
     write(pref / "saves" / "profile-2.sav", "SAVE2");
     write(pref / "screenshots" / "Burnout3-1.png", "PNG");
+    // the online files: the player's key and FRIENDS (its friends' keys and presence ids) never go in (the review,
+    // 2026-12-22: a presence id finds its player online)
+    write(pref / "player_key.txt", "seed 00\npresenceid 0123456789abcdef0123456789abcdef\n");
+    write(pref / "friends.txt", "friend 00 Ann 1 0 p0123456789abcdef0123456789abcdef\n");
+    write(pref / "presence_owed.txt", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n");
     for (int i = 0; i < 7; ++i) {
         const std::string n = "run-20261109-10000" + std::to_string(i);
         write(pref / "logs" / (n + ".log"), "log " + std::to_string(i) + "\n");
@@ -307,6 +312,7 @@ TEST(bug_report_contents) {
     CHECK(m.count("system-info.txt") && m.at("system-info.txt").data == "os: test\n");
     CHECK(m.count("pc_settings.ini") && m.count("launcher.ini") && !m.count("run_state.ini"));   // only what is there
     CHECK(m.count("mods.ini") && m.at("mods.ini").data == "[order]\nhello-text = on\n");
+    CHECK(m.count("launcher.ini") && m.at("launcher.ini").data == "game_dir = D:/Games/B3\nonline_name = Max\n");   // no join code
     for (const auto& [name, e] : m) CHECK(name.rfind("mods/", 0) != 0);
     for (int i = 0; i < 7; ++i) {
         const std::string n = "logs/run-20261109-10000" + std::to_string(i);
@@ -319,6 +325,8 @@ TEST(bug_report_contents) {
         CHECK(name.find("png") == std::string::npos);
         CHECK(item.data.find("SAVE") == std::string::npos);
     }
+    CHECK(!m.count("player_key.txt") && !m.count("friends.txt") && !m.count("presence_owed.txt"));
+    for (const auto& [name, item] : m) CHECK(item.data.find("0123456789abcdef0123456789abcdef") == std::string::npos);
     CHECK(m.size() == 3 + 3 + 10);   // README / version / system, three ini files, five runs
     CHECK(r.entries.size() == m.size());
     // asked for: the active save, under save/
@@ -334,6 +342,16 @@ TEST(bug_report_contents) {
     CHECK(!b3port::make_bug_report(in).ok);
     CHECK(b3port::report_folder({out / "missing", fs::path(), out}) == out);
     CHECK(b3port::report_folder({out / "missing"}).empty());
+}
+
+TEST(bug_report_ini_without_keys) {   // the launcher.ini copy leaves out the last join code typed
+    using b3port::ini_without_keys;
+    CHECK(ini_without_keys("a = 1\nonline_join = NP83-GTDE\nb = 2\n", {"online_join"}) == "a = 1\nb = 2\n");
+    CHECK(ini_without_keys("  online_join=1.2.3.4:47100\r\nx = y\r\n", {"online_join"}) == "x = y\r\n");
+    CHECK(ini_without_keys("online_join_hint = 1\n# online_join = old\nlast", {"online_join"}) ==
+          "online_join_hint = 1\n# online_join = old\nlast");   // only the key itself; a comment, a last line kept
+    CHECK(ini_without_keys("", {"online_join"}).empty());
+    CHECK(ini_without_keys("= x\nk\n", {"online_join"}) == "= x\nk\n");
 }
 
 TEST(bug_report_redacts_paths) {   // public issue pages: no user name in a report's paths
@@ -417,6 +435,7 @@ int run_child(const fs::path& orig, const fs::path& log, bool crash, bool uncaug
         for (int i = 0; i < 2000; ++i) std::printf("bulk %d\n", i);   // more than a pipe's buffer
         if (uncaught) {
             b3port::install_uncaught_report("the test child");
+            b3port::set_uncaught_flush(&b3native::runlog::crash_flush);   // runlogflake: as native_play hands it to b3render
             throws_through_noexcept();
         }
         if (crash) {
@@ -518,6 +537,14 @@ TEST(uncaught_exception_reported) {   // musicexit: the exception, the thread, f
     CHECK(log.find("crash: thread \"") != std::string::npos);
     CHECK(log.find("test_report") != std::string::npos);   // a frame (backtrace_symbols: the program's name)
     CHECK(log.find("the end") == std::string::npos);
+    // runlogflake: stdout on a file (the log's tee readers in between): the report drained into both before the end
+    CHECK(run_child(d / "orig.txt", d / "run2.log", false, true) == 4);
+    const std::string tee = slurp(d / "run2.log"), orig = slurp(d / "orig.txt");
+    for (const std::string& t : {tee, orig}) {
+        CHECK(t.find("bulk 1999\n") != std::string::npos);
+        CHECK(t.find("crash: uncaught C++ exception in the test child: std::system_error") != std::string::npos);
+        CHECK(t.find("crash: thread \"") != std::string::npos);
+    }
 }
 #endif
 

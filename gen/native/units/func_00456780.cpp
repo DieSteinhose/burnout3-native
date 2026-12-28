@@ -79,9 +79,10 @@ using namespace b3gen_func_00456780;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00456780(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6, b3host::gp<void> a7, int a8) { return func_00456780(a0.cast<UnkStruct_00456780>(), a1.cast<const int>(), a2.cast<const CGtV2d>(), a3.cast<const CGtV2d>(), a4.cast<const CGtV2d>(), a5.cast<const CGtV4d>(), a6.cast<const CGtV2d>(), a7.cast<const CGtV2d>(), a8); }
 static const bool b3reg_0_00456780 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00456780 *, const int *, const CGtV2d *, const CGtV2d *, const CGtV2d *, const CGtV4d *, const CGtV2d *, const CGtV2d *, int) -> decltype(func_00456780(std::declval<UnkStruct_00456780 *>(), std::declval<const int *>(), std::declval<const CGtV2d *>(), std::declval<const CGtV2d *>(), std::declval<const CGtV2d *>(), std::declval<const CGtV4d *>(), std::declval<const CGtV2d *>(), std::declval<const CGtV2d *>(), std::declval<int>()))>(&func_00456780)), 0x00456780u);   // native2: callback address
+std::uint64_t b3direct_00456780(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d, const void* a6_d, const void* a7_d, std::uint64_t a8_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; b3host::hp a7{a7_d}; const int a8 = b3host::detail::from_image<int>(a8_d); return b3host::detail::image_of<int>(static_cast<int>(func_00456780(a0.cast<UnkStruct_00456780>(), a1.cast<const int>(), a2.cast<const CGtV2d>(), a3.cast<const CGtV2d>(), a4.cast<const CGtV2d>(), a5.cast<const CGtV4d>(), a6.cast<const CGtV2d>(), a7.cast<const CGtV2d>(), a8))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00456780[] = {
-    B3_NATIVE_ROW("func_00456780", 0x00456780u, 300u, b3gen_00456780, nonmatching),
+    B3_NATIVE_ROW_D("func_00456780", 0x00456780u, 300u, b3gen_00456780, nonmatching, b3direct_00456780, "GGPPGPGPI:I"),
 };

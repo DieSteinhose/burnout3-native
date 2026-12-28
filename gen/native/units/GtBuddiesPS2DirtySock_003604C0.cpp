@@ -39,9 +39,10 @@ using namespace b3gen_GtBuddiesPS2DirtySock_003604C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003604C0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return GetPresenceText__22CGtBuddiesPS2DirtySockFPcPc(a0.cast<UnkStruct_GP_self>(), a1.cast<char>(), a2.cast<char>()); }
 static const bool b3reg_0_003604C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_GP_self *, char *, char *) -> decltype(GetPresenceText__22CGtBuddiesPS2DirtySockFPcPc(std::declval<UnkStruct_GP_self *>(), std::declval<char *>(), std::declval<char *>()))>(&GetPresenceText__22CGtBuddiesPS2DirtySockFPcPc)), 0x003604C0u);   // native2: callback address
+std::uint64_t b3direct_003604C0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::detail::image_of<int>(static_cast<int>(GetPresenceText__22CGtBuddiesPS2DirtySockFPcPc(a0.cast<UnkStruct_GP_self>(), a1.cast<char>(), a2.cast<char>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtBuddiesPS2DirtySock_003604C0[] = {
-    B3_NATIVE_ROW("GetPresenceText__22CGtBuddiesPS2DirtySockFPcPc", 0x003604C0u, 160u, b3gen_003604C0, matched),
+    B3_NATIVE_ROW_D("GetPresenceText__22CGtBuddiesPS2DirtySockFPcPc", 0x003604C0u, 160u, b3gen_003604C0, matched, b3direct_003604C0, "PPP:I"),
 };

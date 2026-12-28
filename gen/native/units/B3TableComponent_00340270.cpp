@@ -98,15 +98,16 @@ using namespace b3gen_B3TableComponent_00340270;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00340270(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, bool a4) { return self.cast<b3gen_B3TableComponent_00340270::CB3TableComponent>()->PrepareSplitBackground(*a0.cast<const GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>(), *a2.cast<const GtMathPs2::CGtV2d>(), a3.cast<const CGt2dObjectTableData>(), a4); }
+std::uint64_t b3direct_00340270(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const bool a4 = b3host::detail::from_image<bool>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3TableComponent_00340270::CB3TableComponent>()->PrepareSplitBackground(*a0.cast<const GtMathPs2::CGtV2d>(), *a1.cast<const GtMathPs2::CGtV2d>(), *a2.cast<const GtMathPs2::CGtV2d>(), a3.cast<const CGt2dObjectTableData>(), a4))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3TableComponent_00340270::CGt2dObjectTable::GetRowSize(int p0) -> decltype(GetRowSize(p0)) { return b3host::call_guest<decltype(GetRowSize(p0))>(0x0033EF20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRowSize__16CGt2dObjectTableFi
-inline auto b3gen_B3TableComponent_00340270::CGt2dObjectTable::GetRowPos(int p0) -> decltype(GetRowPos(p0)) { return b3host::call_guest<decltype(GetRowPos(p0))>(0x0033EFF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRowPos__16CGt2dObjectTableFi
+inline auto b3gen_B3TableComponent_00340270::CGt2dObjectTable::GetRowSize(int p0) -> decltype(GetRowSize(p0)) { return b3host::guest_fn<decltype(GetRowSize(p0))(decltype(this), decltype(p0)), 0x0033EF20u>::call(this, p0); }   // GetRowSize__16CGt2dObjectTableFi
+inline auto b3gen_B3TableComponent_00340270::CGt2dObjectTable::GetRowPos(int p0) -> decltype(GetRowPos(p0)) { return b3host::guest_fn<decltype(GetRowPos(p0))(decltype(this), decltype(p0)), 0x0033EFF0u>::call(this, p0); }   // GetRowPos__16CGt2dObjectTableFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TableComponent_00340270[] = {
-    B3_NATIVE_ROW("PrepareSplitBackground__17CB3TableComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPC20CGt2dObjectTableDatab", 0x00340270u, 432u, b3gen_00340270, matched),
+    B3_NATIVE_ROW_D("PrepareSplitBackground__17CB3TableComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPC20CGt2dObjectTableDatab", 0x00340270u, 432u, b3gen_00340270, matched, b3direct_00340270, "GGGGPI:I"),
 };

@@ -54,8 +54,9 @@ using namespace b3gen_GtTextureCachePS2_00221580;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00221580(b3host::gp<void> self) { self.cast<b3gen_GtTextureCachePS2_00221580::CGtTextureCache>()->ForceBufferSwap(); }
+void b3direct_00221580(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_GtTextureCachePS2_00221580::CGtTextureCache>()->ForceBufferSwap(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtTextureCachePS2_00221580::CGtTextureCache::RemoveRasterFromCache(b3gen_GtTextureCachePS2_00221580::RwRaster* p0) -> decltype(RemoveRasterFromCache(p0)) { return b3host::call_guest<decltype(RemoveRasterFromCache(p0))>(0x00222030u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RemoveRasterFromCache__15CGtTextureCacheFP8RwRaster
+inline auto b3gen_GtTextureCachePS2_00221580::CGtTextureCache::RemoveRasterFromCache(b3gen_GtTextureCachePS2_00221580::RwRaster* p0) -> decltype(RemoveRasterFromCache(p0)) { return b3host::guest_fn<decltype(RemoveRasterFromCache(p0))(decltype(this), decltype(p0)), 0x00222030u>::call(this, p0); }   // RemoveRasterFromCache__15CGtTextureCacheFP8RwRaster

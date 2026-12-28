@@ -433,18 +433,19 @@ using namespace b3gen_Prepare__8CB3ScoreFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0015C340(b3host::gp<void> self, int a0) { return self.cast<b3gen_Prepare__8CB3ScoreFi::CB3Score>()->Prepare(a0); }
+std::uint64_t b3direct_0015C340(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_Prepare__8CB3ScoreFi::CB3Score>()->Prepare(a0))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Prepare__8CB3ScoreFi::CB3VehicleList::GetVehicleBoostBarSize(b3host::ps2_ulong p0) -> decltype(GetVehicleBoostBarSize(p0)) { return b3host::call_guest<decltype(GetVehicleBoostBarSize(p0))>(0x00251EA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetVehicleBoostBarSize__14CB3VehicleListFUl
-inline auto b3gen_Prepare__8CB3ScoreFi::UnkStruct_0015C340_gm::vfunc_C0() -> decltype(vfunc_C0()) { return b3host::vcall_this<decltype(vfunc_C0())>(this, offsetof(b3gen_Prepare__8CB3ScoreFi::UnkStruct_0015C340_gm, b3_vptr), 0xC0u); }   // T13 virtual, slot 0xC0
-inline auto b3gen_Prepare__8CB3ScoreFi::CB3Burn::Prepare(b3gen_Prepare__8CB3ScoreFi::EB3BoostBarSize p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x0014E500u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__7CB3BurnF15EB3BoostBarSize
-inline auto b3gen_Prepare__8CB3ScoreFi::CB3AILane::UpdateCurrentAILaneSegment(b3host::gp<b3gen_Prepare__8CB3ScoreFi::CB3AILane>* p0, unsigned short* p1, signed char* p2, b3host::ps2f* p3, GtMathPs2::CGtV3d p4, bool p5) -> decltype(UpdateCurrentAILaneSegment(p0, p1, p2, p3, p4, p5)) { return b3host::call_guest<decltype(UpdateCurrentAILaneSegment(p0, p1, p2, p3, p4, p5))>(0x00147950u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4), b3host::stub_arg<decltype(p5)>(p5)); }   // UpdateCurrentAILaneSegment__9CB3AILaneFPP9CB3AILanePUsPScPfQ29GtMathPs26CGtV3db
+inline auto b3gen_Prepare__8CB3ScoreFi::CB3VehicleList::GetVehicleBoostBarSize(b3host::ps2_ulong p0) -> decltype(GetVehicleBoostBarSize(p0)) { return b3host::guest_fn<decltype(GetVehicleBoostBarSize(p0))(decltype(this), decltype(p0)), 0x00251EA0u>::call(this, p0); }   // GetVehicleBoostBarSize__14CB3VehicleListFUl
+inline auto b3gen_Prepare__8CB3ScoreFi::UnkStruct_0015C340_gm::vfunc_C0() -> decltype(vfunc_C0()) { return b3host::vcall_direct<decltype(vfunc_C0()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_Prepare__8CB3ScoreFi::UnkStruct_0015C340_gm, b3_vptr), 0xC0u); }   // T13 virtual, slot 0xC0
+inline auto b3gen_Prepare__8CB3ScoreFi::CB3Burn::Prepare(b3gen_Prepare__8CB3ScoreFi::EB3BoostBarSize p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x0014E500u>::call(this, p0); }   // Prepare__7CB3BurnF15EB3BoostBarSize
+inline auto b3gen_Prepare__8CB3ScoreFi::CB3AILane::UpdateCurrentAILaneSegment(b3host::gp<b3gen_Prepare__8CB3ScoreFi::CB3AILane>* p0, unsigned short* p1, signed char* p2, b3host::ps2f* p3, GtMathPs2::CGtV3d p4, bool p5) -> decltype(UpdateCurrentAILaneSegment(p0, p1, p2, p3, p4, p5)) { return b3host::guest_fn<decltype(UpdateCurrentAILaneSegment(p0, p1, p2, p3, p4, p5))(decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4), decltype(p5)), 0x00147950u>::call(p0, p1, p2, p3, p4, p5); }   // UpdateCurrentAILaneSegment__9CB3AILaneFPP9CB3AILanePUsPScPfQ29GtMathPs26CGtV3db
 static const bool b3reg_4_00147950 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::gp<b3gen_Prepare__8CB3ScoreFi::CB3AILane>*, unsigned short*, signed char*, b3host::ps2f*, GtMathPs2::CGtV3d, bool) -> decltype(b3gen_Prepare__8CB3ScoreFi::CB3AILane::UpdateCurrentAILaneSegment(std::declval<b3host::gp<b3gen_Prepare__8CB3ScoreFi::CB3AILane>*>(), std::declval<unsigned short*>(), std::declval<signed char*>(), std::declval<b3host::ps2f*>(), std::declval<GtMathPs2::CGtV3d>(), std::declval<bool>()))>(&b3gen_Prepare__8CB3ScoreFi::CB3AILane::UpdateCurrentAILaneSegment)), 0x00147950u);   // native2: callback address
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__8CB3ScoreFi[] = {
-    B3_NATIVE_ROW("Prepare__8CB3ScoreFi", 0x0015C340u, 1632u, b3gen_0015C340, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__8CB3ScoreFi", 0x0015C340u, 1632u, b3gen_0015C340, nonmatching, b3direct_0015C340, "GI:I"),
 };

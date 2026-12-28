@@ -208,9 +208,10 @@ using namespace b3gen_func_0025BBC0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0025BBC0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3) { func_0025BBC0(a0.cast<CB3EffectsManager>(), a1.cast<UnkStruct_Fx_car>(), a2.cast<UnkStruct_Fx_car>(), a3.cast<const UnkStruct_Fx_pair>()); }
 static const bool b3reg_0_0025BBC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3EffectsManager *, UnkStruct_Fx_car *, UnkStruct_Fx_car *, const UnkStruct_Fx_pair *) -> decltype(func_0025BBC0(std::declval<CB3EffectsManager *>(), std::declval<UnkStruct_Fx_car *>(), std::declval<UnkStruct_Fx_car *>(), std::declval<const UnkStruct_Fx_pair *>()))>(&func_0025BBC0)), 0x0025BBC0u);   // native2: callback address
+void b3direct_0025BBC0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; func_0025BBC0(a0.cast<CB3EffectsManager>(), a1.cast<UnkStruct_Fx_car>(), a2.cast<UnkStruct_Fx_car>(), a3.cast<const UnkStruct_Fx_pair>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0025BBC0[] = {
-    B3_NATIVE_ROW("func_0025BBC0", 0x0025BBC0u, 2044u, b3gen_0025BBC0, nonmatching),
+    B3_NATIVE_ROW_D("func_0025BBC0", 0x0025BBC0u, 2044u, b3gen_0025BBC0, nonmatching, b3direct_0025BBC0, "GGGP:V"),
 };

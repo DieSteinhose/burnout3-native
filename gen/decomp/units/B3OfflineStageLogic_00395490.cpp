@@ -84,8 +84,9 @@ using namespace b3gen_B3OfflineStageLogic_00395490;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00395490(b3host::gp<void> self) { self.cast<b3gen_B3OfflineStageLogic_00395490::CB3OfflineStageLogic>()->Update(); }
+void b3direct_00395490(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OfflineStageLogic_00395490::CB3OfflineStageLogic>()->Update(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OfflineStageLogic_00395490::CB3InputManager::GetDeadInputTime(signed char p0) -> decltype(GetDeadInputTime(p0)) { return b3host::call_guest<decltype(GetDeadInputTime(p0))>(0x0022BAE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetDeadInputTime__15CB3InputManagerFSc
+inline auto b3gen_B3OfflineStageLogic_00395490::CB3InputManager::GetDeadInputTime(signed char p0) -> decltype(GetDeadInputTime(p0)) { return b3host::guest_fn<decltype(GetDeadInputTime(p0))(decltype(this), decltype(p0)), 0x0022BAE0u>::call(this, p0); }   // GetDeadInputTime__15CB3InputManagerFSc

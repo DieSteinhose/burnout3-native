@@ -33,6 +33,7 @@ void vu0_micro_changed();
 // E bit. `caller_pc` is for the reports only.
 void vu0_micro_call(b3asm::State& s, std::uint32_t entry, std::uint32_t caller_pc = 0);
 std::uint64_t vu0_micro_calls();
+void vu0_time_report(std::FILE* out, const char* prefix);   // perf 3.7 (dev): B3_VU0_TIME=1 (vu0_unit.cpp)
 
 // H4: a VIF0 transfer (HwModel::on_vif0_kick: CHCR, TADR) loads the retail VU0 image whose DMA chain is at TADR -- one
 // of the four (C decomp assembly/assets/vu game_004787D0 / 00479610 / 0047F6D0 / 004839E0), the only uploads

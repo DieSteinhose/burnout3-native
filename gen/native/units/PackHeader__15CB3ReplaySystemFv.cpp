@@ -175,14 +175,15 @@ using namespace b3gen_PackHeader__15CB3ReplaySystemFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00154E60(b3host::gp<void> self) { return self.cast<b3gen_PackHeader__15CB3ReplaySystemFv::CB3ReplaySystem>()->PackHeader(); }
+std::uint64_t b3direct_00154E60(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_PackHeader__15CB3ReplaySystemFv::CB3ReplaySystem>()->PackHeader())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_PackHeader__15CB3ReplaySystemFv::CGtByteStream::GetUsage() const -> decltype(GetUsage()) { return b3host::call_guest<decltype(GetUsage())>(0x00374440u, b3host::ptr_arg(this)); }   // GetUsage__13CGtByteStreamCFv
+inline auto b3gen_PackHeader__15CB3ReplaySystemFv::CGtByteStream::GetUsage() const -> decltype(GetUsage()) { return b3host::guest_fn<decltype(GetUsage())(decltype(this)), 0x00374440u>::call(this); }   // GetUsage__13CGtByteStreamCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PackHeader__15CB3ReplaySystemFv[] = {
-    B3_NATIVE_ROW("PackHeader__15CB3ReplaySystemFv", 0x00154E60u, 404u, b3gen_00154E60, nonmatching),
+    B3_NATIVE_ROW_D("PackHeader__15CB3ReplaySystemFv", 0x00154E60u, 404u, b3gen_00154E60, nonmatching, b3direct_00154E60, "P:I"),
 };

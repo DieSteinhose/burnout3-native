@@ -117,14 +117,15 @@ using namespace b3gen_B3AITarget_0014DC70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0014DC70(b3host::gp<void> self) { return self.cast<b3gen_B3AITarget_0014DC70::CB3AITarget>()->Prepare(); }
+std::uint64_t b3direct_0014DC70(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3AITarget_0014DC70::CB3AITarget>()->Prepare())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AITarget_0014DC70::CB3AITargetSpline::Prepare(b3gen_B3AITarget_0014DC70::CB3AICar* p0) -> decltype(Prepare(p0)) { return b3host::call_guest<decltype(Prepare(p0))>(0x0014A130u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Prepare__17CB3AITargetSplineFP8CB3AICar
+inline auto b3gen_B3AITarget_0014DC70::CB3AITargetSpline::Prepare(b3gen_B3AITarget_0014DC70::CB3AICar* p0) -> decltype(Prepare(p0)) { return b3host::guest_fn<decltype(Prepare(p0))(decltype(this), decltype(p0)), 0x0014A130u>::call(this, p0); }   // Prepare__17CB3AITargetSplineFP8CB3AICar
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AITarget_0014DC70[] = {
-    B3_NATIVE_ROW("Prepare__11CB3AITargetFv", 0x0014DC70u, 208u, b3gen_0014DC70, matched),
+    B3_NATIVE_ROW_D("Prepare__11CB3AITargetFv", 0x0014DC70u, 208u, b3gen_0014DC70, matched, b3direct_0014DC70, "G:I"),
 };

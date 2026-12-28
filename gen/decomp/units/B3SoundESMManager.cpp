@@ -26,4 +26,6 @@ int CB3SoundESMManager::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002FAF40(b3host::gp<void> self) { return self.cast<CB3SoundESMManager>()->Prepare(); }
+std::uint64_t b3direct_002FAF40(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundESMManager>()->Prepare())); }
 void b3gen_002FAF30(b3host::gp<void> self) { self.cast<CB3SoundESMManager>()->Release(); }
+void b3direct_002FAF30(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundESMManager>()->Release(); }

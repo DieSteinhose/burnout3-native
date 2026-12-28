@@ -98,18 +98,19 @@ using namespace b3gen_B3OnlineSelectLoginPage_003490C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003490C0(b3host::gp<void> self) { self.cast<b3gen_B3OnlineSelectLoginPage_003490C0::CB3OnlineSelectLoginPage>()->UpdateSelectLogin(); }
+void b3direct_003490C0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineSelectLoginPage_003490C0::CB3OnlineSelectLoginPage>()->UpdateSelectLogin(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::call_guest<decltype(GetMenuBack(p0))>(0x0022CF60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuBack__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::call_guest<decltype(GetMenuDown(p0))>(0x0022CE60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuDown__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::call_guest<decltype(GetMenuUp(p0))>(0x0022CEE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuUp__15CB3InputManagerFSc
-inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3OnlineSelectLoginPage::PrepareExistingAccountControls() -> decltype(PrepareExistingAccountControls()) { return b3host::call_guest<decltype(PrepareExistingAccountControls())>(0x00348D10u, b3host::ptr_arg(this)); }   // PrepareExistingAccountControls__24CB3OnlineSelectLoginPageFv
+inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3InputManager::GetMenuBack(signed char p0) -> decltype(GetMenuBack(p0)) { return b3host::guest_fn<decltype(GetMenuBack(p0))(decltype(this), decltype(p0)), 0x0022CF60u>::call(this, p0); }   // GetMenuBack__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::guest_fn<decltype(GetMenuDown(p0))(decltype(this), decltype(p0)), 0x0022CE60u>::call(this, p0); }   // GetMenuDown__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::guest_fn<decltype(GetMenuUp(p0))(decltype(this), decltype(p0)), 0x0022CEE0u>::call(this, p0); }   // GetMenuUp__15CB3InputManagerFSc
+inline auto b3gen_B3OnlineSelectLoginPage_003490C0::CB3OnlineSelectLoginPage::PrepareExistingAccountControls() -> decltype(PrepareExistingAccountControls()) { return b3host::guest_fn<decltype(PrepareExistingAccountControls())(decltype(this)), 0x00348D10u>::call(this); }   // PrepareExistingAccountControls__24CB3OnlineSelectLoginPageFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineSelectLoginPage_003490C0[] = {
-    B3_NATIVE_ROW("UpdateSelectLogin__24CB3OnlineSelectLoginPageFv", 0x003490C0u, 436u, b3gen_003490C0, matched),
+    B3_NATIVE_ROW_D("UpdateSelectLogin__24CB3OnlineSelectLoginPageFv", 0x003490C0u, 436u, b3gen_003490C0, matched, b3direct_003490C0, "G:V"),
 };

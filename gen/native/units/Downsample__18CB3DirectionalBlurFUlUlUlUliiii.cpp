@@ -56,9 +56,10 @@ using namespace b3gen_Downsample__18CB3DirectionalBlurFUlUlUlUliiii;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_004269F0(b3host::ps2_ulong a0, b3host::ps2_ulong a1, b3host::ps2_ulong a2, b3host::ps2_ulong a3, int a4, int a5, int a6, int a7) { CB3DirectionalBlur::Downsample(a0, a1, a2, a3, a4, a5, a6, a7); }
 static const bool b3reg_0_004269F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong, b3host::ps2_ulong, b3host::ps2_ulong, b3host::ps2_ulong, int, int, int, int) -> decltype(CB3DirectionalBlur::Downsample(std::declval<b3host::ps2_ulong>(), std::declval<b3host::ps2_ulong>(), std::declval<b3host::ps2_ulong>(), std::declval<b3host::ps2_ulong>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&CB3DirectionalBlur::Downsample)), 0x004269F0u);   // native2: callback address
+void b3direct_004269F0(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); const b3host::ps2_ulong a2 = b3host::detail::from_image<b3host::ps2_ulong>(a2_d); const b3host::ps2_ulong a3 = b3host::detail::from_image<b3host::ps2_ulong>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); const int a6 = b3host::detail::from_image<int>(a6_d); const int a7 = b3host::detail::from_image<int>(a7_d); CB3DirectionalBlur::Downsample(a0, a1, a2, a3, a4, a5, a6, a7); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Downsample__18CB3DirectionalBlurFUlUlUlUliiii[] = {
-    B3_NATIVE_ROW("Downsample__18CB3DirectionalBlurFUlUlUlUliiii", 0x004269F0u, 384u, b3gen_004269F0, nonmatching),
+    B3_NATIVE_ROW_D("Downsample__18CB3DirectionalBlurFUlUlUlUliiii", 0x004269F0u, 384u, b3gen_004269F0, nonmatching, b3direct_004269F0, "IIIIIIII:V"),
 };

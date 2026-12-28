@@ -78,3 +78,4 @@ using namespace b3gen_B3Score_0015AB10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0015AB10(b3host::gp<void> self) { return static_cast<float>(self.cast<b3gen_B3Score_0015AB10::CB3Score>()->GetTotalRaceDistFromStartPos()); }
+float b3direct_0015AB10(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3Score_0015AB10::CB3Score>()->GetTotalRaceDistFromStartPos()); }

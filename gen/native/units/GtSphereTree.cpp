@@ -109,16 +109,20 @@ extern "C" int func_0035EDB0(UnkStruct_0035EDB0 * self)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0035EDA0(b3host::gp<void> self, int a0, float a1) { self.cast<CGtSphereTree>()->SetMaxParentSize(a0, ps2f(a1)); }
+void b3direct_0035EDA0(const void* self_d, std::uint64_t a0_d, float a1) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CGtSphereTree>()->SetMaxParentSize(a0, ps2f(a1)); }
 int b3gen_0035EDB0(b3host::gp<void> a0) { return func_0035EDB0(a0.cast<UnkStruct_0035EDB0>()); }
 static const bool b3reg_0_0035EDB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0035EDB0 *) -> decltype(func_0035EDB0(std::declval<UnkStruct_0035EDB0 *>()))>(&func_0035EDB0)), 0x0035EDB0u);   // native2: callback address
+std::uint64_t b3direct_0035EDB0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0035EDB0(a0.cast<UnkStruct_0035EDB0>()))); }
 b3host::gp<void> b3gen_0035C3D0(b3host::gp<void> self) { ::new (static_cast<void*>(self.cast<CGtIntersectionResult>().get())) CGtIntersectionResult(); return self; }
+const void* b3direct_0035C3D0(const void* self_d) { b3host::hp self{self_d}; ::new (static_cast<void*>(self.cast<CGtIntersectionResult>().get())) CGtIntersectionResult(); return self; }
 void b3gen_0035D1C0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtSphereTree>()->FreeParentSphere(a0.cast<CGtSphereTreeSphere>()); }
+void b3direct_0035D1C0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtSphereTree>()->FreeParentSphere(a0.cast<CGtSphereTreeSphere>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSphereTree[] = {
-    B3_NATIVE_ROW("SetMaxParentSize__13CGtSphereTreeFif", 0x0035EDA0u, 16u, b3gen_0035EDA0, matched),
-    B3_NATIVE_ROW("func_0035EDB0", 0x0035EDB0u, 148u, b3gen_0035EDB0, matched),
-    B3_NATIVE_ROW("__ct__21CGtIntersectionResultFv", 0x0035C3D0u, 8u, b3gen_0035C3D0, matched),
-    B3_NATIVE_ROW("FreeParentSphere__13CGtSphereTreeFP19CGtSphereTreeSphere", 0x0035D1C0u, 80u, b3gen_0035D1C0, matched),
+    B3_NATIVE_ROW_D("SetMaxParentSize__13CGtSphereTreeFif", 0x0035EDA0u, 16u, b3gen_0035EDA0, matched, b3direct_0035EDA0, "PIF:V"),
+    B3_NATIVE_ROW_D("func_0035EDB0", 0x0035EDB0u, 148u, b3gen_0035EDB0, matched, b3direct_0035EDB0, "G:I"),
+    B3_NATIVE_ROW_D("__ct__21CGtIntersectionResultFv", 0x0035C3D0u, 8u, b3gen_0035C3D0, matched, b3direct_0035C3D0, "P:P"),
+    B3_NATIVE_ROW_D("FreeParentSphere__13CGtSphereTreeFP19CGtSphereTreeSphere", 0x0035D1C0u, 80u, b3gen_0035D1C0, matched, b3direct_0035D1C0, "GG:V"),
 };

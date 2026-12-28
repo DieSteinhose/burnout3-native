@@ -137,14 +137,15 @@ using namespace b3gen_RenderCell__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0034DEF0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { CB3OnScreenKeyboardComponent::RenderCell(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<unsigned short>(), *a3.cast<const CGt2dFrame>(), a4.cast<const void>()); }
 static const bool b3reg_0_0034DEF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGtV2d &, const CGtV2d &, unsigned short *, const CGt2dFrame &, const void *) -> decltype(CB3OnScreenKeyboardComponent::RenderCell(std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<unsigned short *>(), std::declval<const CGt2dFrame &>(), std::declval<const void *>()))>(&CB3OnScreenKeyboardComponent::RenderCell)), 0x0034DEF0u);   // native2: callback address
+void b3direct_0034DEF0(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; CB3OnScreenKeyboardComponent::RenderCell(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), a2.cast<unsigned short>(), *a3.cast<const CGt2dFrame>(), a4.cast<const void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderCell__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26CGtV2dRCQ29G_d2dbb520::CB3Panel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, bool p3, bool p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4))>(0x00380970u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb
+inline auto b3gen_RenderCell__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26CGtV2dRCQ29G_d2dbb520::CB3Panel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, bool p3, bool p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00380970u>::call(this, p0, p1, p2, p3, p4); }   // Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderCell__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26CGtV2dRCQ29G_d2dbb520[] = {
-    B3_NATIVE_ROW("RenderCell__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPUsRC10CGt2dFramePCv", 0x0034DEF0u, 940u, b3gen_0034DEF0, nonmatching),
+    B3_NATIVE_ROW_D("RenderCell__28CB3OnScreenKeyboardComponentFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dPUsRC10CGt2dFramePCv", 0x0034DEF0u, 940u, b3gen_0034DEF0, nonmatching, b3direct_0034DEF0, "GGPPG:V"),
 };

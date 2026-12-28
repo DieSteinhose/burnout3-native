@@ -86,9 +86,10 @@ using namespace b3gen_B3SkyDomeRendererPS2_0021DC50;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021DC50(int a0) { CB3SkyDomeRenderer::RenderComponent(static_cast<CB3SkyDomeRendererBase::ESkyComponent>(a0)); }
 static const bool b3reg_0_0021DC50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3SkyDomeRendererBase::ESkyComponent) -> decltype(CB3SkyDomeRenderer::RenderComponent(std::declval<CB3SkyDomeRendererBase::ESkyComponent>()))>(&CB3SkyDomeRenderer::RenderComponent)), 0x0021DC50u);   // native2: callback address
+void b3direct_0021DC50(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); CB3SkyDomeRenderer::RenderComponent(static_cast<CB3SkyDomeRendererBase::ESkyComponent>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SkyDomeRendererPS2_0021DC50[] = {
-    B3_NATIVE_ROW("RenderComponent__18CB3SkyDomeRendererFQ222CB3SkyDomeRendererBase13ESkyComponent", 0x0021DC50u, 380u, b3gen_0021DC50, matched),
+    B3_NATIVE_ROW_D("RenderComponent__18CB3SkyDomeRendererFQ222CB3SkyDomeRendererBase13ESkyComponent", 0x0021DC50u, 380u, b3gen_0021DC50, matched, b3direct_0021DC50, "I:V"),
 };

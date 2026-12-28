@@ -235,7 +235,10 @@ public:
     // render thread: the photo UI (photohud.h: the readouts at the top right, the controls strip at the bottom), as
     // H / Y has it set; never part of a screenshot (drawn after it). `device` / `hud_size` are the window's button
     // prompts device and HUD SIZE level.
-    void draw_help(b3gfx::Device& dev, int w, int h, float dt, PromptDevice device, int hud_size, std::vector<b3gfx::DrawItem>& out);
+    // (photolang: `language`, the PC SETTINGS language of the strip's and the readouts' words; "": English)
+    // (`face`: the game's font for Japanese, gameface.h; none: English words)
+    void draw_help(b3gfx::Device& dev, int w, int h, float dt, PromptDevice device, int hud_size, std::vector<b3gfx::DrawItem>& out,
+                   const std::string& language = {}, const GameFace* face = nullptr);
     PhotoUi ui() const;
     const PhotoKeys& keys() const { return keys_; }
     // the controls as plain text for the keyboard or the pad (logs, tests), with the field of view in degrees and the

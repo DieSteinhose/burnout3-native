@@ -648,7 +648,7 @@ TEST(mosaic_tiles_crash_nav_map) {
     CHECK(!m[0]);
     for (int k = 1; k <= 6; ++k) CHECK(m[std::size_t(k)]);
     CHECK(!m[7] && !m[8] && !m[9]);
-    // the loading screen's bars (Fable's review): one texture in pieces 30..140 + 140..640, rows 4.7 apart: not tiles
+    // the loading screen's bars (review): one texture in pieces 30..140 + 140..640, rows 4.7 apart: not tiles
     b3replay::HudFrame lb;
     for (const float y : {86.8f, 117.6f, 148.4f})
         for (const auto& [x0, x1] : {std::pair{30.0f, 140.0f}, std::pair{140.0f, 640.0f}}) {

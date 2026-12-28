@@ -177,17 +177,18 @@ using namespace b3gen_B3SoundRaceCar_0028DBB0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0028DBB0(b3host::gp<void> self, b3host::ps2_ulong a0, int a1) { return self.cast<b3gen_B3SoundRaceCar_0028DBB0::CB3SoundRaceCar>()->Prepare(a0, a1); }
+std::uint64_t b3direct_0028DBB0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3SoundRaceCar_0028DBB0::CB3SoundRaceCar>()->Prepare(a0, a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundRaceCar_0028DBB0::CB3SoundRaceCar::vfunc_14(b3host::ps2_ulong p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_this<decltype(vfunc_14(p0))>(this, offsetof(b3gen_B3SoundRaceCar_0028DBB0::CB3SoundRaceCar, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x14
-inline auto b3gen_B3SoundRaceCar_0028DBB0::CB3SoundSkidModel::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0028EBE0u, b3host::ptr_arg(this)); }   // Prepare__17CB3SoundSkidModelFv
-inline auto b3gen_B3SoundRaceCar_0028DBB0::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
-inline auto b3gen_B3SoundRaceCar_0028DBB0::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::call_guest<decltype(ForgetMe(p0))>(0x003872E0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // ForgetMe__20CGtSoundVirtualVoiceFf
+inline auto b3gen_B3SoundRaceCar_0028DBB0::CB3SoundRaceCar::vfunc_14(b3host::ps2_ulong p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_direct<decltype(vfunc_14(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3SoundRaceCar_0028DBB0::CB3SoundRaceCar, b3_vptr), 0x14u, p0); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3SoundRaceCar_0028DBB0::CB3SoundSkidModel::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0028EBE0u>::call(this); }   // Prepare__17CB3SoundSkidModelFv
+inline auto b3gen_B3SoundRaceCar_0028DBB0::CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto b3gen_B3SoundRaceCar_0028DBB0::CGtSoundVirtualVoice::ForgetMe(b3host::ps2f p0) -> decltype(ForgetMe(p0)) { return b3host::guest_fn<decltype(ForgetMe(p0))(decltype(this), decltype(p0)), 0x003872E0u>::call(this, p0); }   // ForgetMe__20CGtSoundVirtualVoiceFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundRaceCar_0028DBB0[] = {
-    B3_NATIVE_ROW("Prepare__15CB3SoundRaceCarFUli", 0x0028DBB0u, 460u, b3gen_0028DBB0, matched),
+    B3_NATIVE_ROW_D("Prepare__15CB3SoundRaceCarFUli", 0x0028DBB0u, 460u, b3gen_0028DBB0, matched, b3direct_0028DBB0, "GII:I"),
 };

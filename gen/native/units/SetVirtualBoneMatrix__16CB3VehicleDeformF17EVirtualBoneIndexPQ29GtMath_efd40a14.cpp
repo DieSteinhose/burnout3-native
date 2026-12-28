@@ -65,20 +65,20 @@ void CB3VehicleDeform::SetVirtualBoneMatrix(EVirtualBoneIndex idx, CGtMatrix3x4 
         break;
     case 2:
     case 3: {
-        ps2f width = func_003E6460_inl1(field_50.X(), field_60.X());
+        ps2f width = b3host::Seq{field_60.X(), field_50.X()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_003E6460_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         CGtV3d other;
         ps2f dx;
         if (idx == 2) {
             CGtMatrix3x4 b = func_003E7390(this, 3);
             other = b.mPos;
-            dx = func_003E6460_inl1(m->mPos.X(), other.X());
+            dx = b3host::Seq{other.X(), m->mPos.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003E6460_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
         } else {
             CGtMatrix3x4 b = func_003E7390(this, 2);
             other = b.mPos;
-            dx = func_003E6460_inl1(other.X(), m->mPos.X());
+            dx = b3host::Seq{m->mPos.X(), other.X()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003E6460_inl1(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
         }
         ps2f ratio = b3host::ee_div(dx, width);
-        XAxisType mid = func_003E6460_inl3(func_003E6460_inl2(m->mPos.X(), other.X()), 0.5f);
+        XAxisType mid = func_003E6460_inl3(b3host::Seq{other.X(), m->mPos.X()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_003E6460_inl2(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }), 0.5f);
         field_14->field_700[3].mPos.SetX(mid);
         field_14->field_700[0].mPos.SetX(mid);
         field_14->field_700[7].mPos.SetX(mid);
@@ -102,9 +102,10 @@ using namespace b3gen_SetVirtualBoneMatrix__16CB3VehicleDeformF17EVirtualBoneInd
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E6460(b3host::gp<void> self, int a0, b3host::gp<void> a1) { self.cast<b3gen_SetVirtualBoneMatrix__16CB3VehicleDeformF17EVirtualBoneIndexPQ29GtMath_efd40a14::CB3VehicleDeform>()->SetVirtualBoneMatrix(static_cast<EVirtualBoneIndex>(a0), a1.cast<CGtMatrix3x4>()); }
+void b3direct_003E6460(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<b3gen_SetVirtualBoneMatrix__16CB3VehicleDeformF17EVirtualBoneIndexPQ29GtMath_efd40a14::CB3VehicleDeform>()->SetVirtualBoneMatrix(static_cast<EVirtualBoneIndex>(a0), a1.cast<CGtMatrix3x4>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_SetVirtualBoneMatrix__16CB3VehicleDeformF17EVirtualBoneIndexPQ29GtMath_efd40a14[] = {
-    B3_NATIVE_ROW("SetVirtualBoneMatrix__16CB3VehicleDeformF17EVirtualBoneIndexPQ29GtMathPs212CGtMatrix3x4", 0x003E6460u, 1984u, b3gen_003E6460, nonmatching),
+    B3_NATIVE_ROW_D("SetVirtualBoneMatrix__16CB3VehicleDeformF17EVirtualBoneIndexPQ29GtMathPs212CGtMatrix3x4", 0x003E6460u, 1984u, b3gen_003E6460, nonmatching, b3direct_003E6460, "GIP:V"),
 };

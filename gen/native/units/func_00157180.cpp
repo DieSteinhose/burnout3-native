@@ -110,15 +110,16 @@ using namespace b3gen_func_00157180;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00157180(b3host::gp<void> a0) { HandleCrashReset__8CB3ScoreFv(a0.cast<UnkStruct_00157180>()); }
 static const bool b3reg_0_00157180 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00157180 *) -> decltype(HandleCrashReset__8CB3ScoreFv(std::declval<UnkStruct_00157180 *>()))>(&HandleCrashReset__8CB3ScoreFv)), 0x00157180u);   // native2: callback address
+void b3direct_00157180(const void* a0_d) { b3host::hp a0{a0_d}; HandleCrashReset__8CB3ScoreFv(a0.cast<UnkStruct_00157180>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00157180::CB3CrashCombo::OnCrashStop() -> decltype(OnCrashStop()) { return b3host::call_guest<decltype(OnCrashStop())>(0x00363B00u, b3host::ptr_arg(this)); }   // OnCrashStop__13CB3CrashComboFv
-inline auto b3gen_func_00157180::CB3ScoreBonus::OnCrashReset() -> decltype(OnCrashReset()) { return b3host::call_guest<decltype(OnCrashReset())>(0x003684A0u, b3host::ptr_arg(this)); }   // OnCrashReset__13CB3ScoreBonusFv
+inline auto b3gen_func_00157180::CB3CrashCombo::OnCrashStop() -> decltype(OnCrashStop()) { return b3host::guest_fn<decltype(OnCrashStop())(decltype(this)), 0x00363B00u>::call(this); }   // OnCrashStop__13CB3CrashComboFv
+inline auto b3gen_func_00157180::CB3ScoreBonus::OnCrashReset() -> decltype(OnCrashReset()) { return b3host::guest_fn<decltype(OnCrashReset())(decltype(this)), 0x003684A0u>::call(this); }   // OnCrashReset__13CB3ScoreBonusFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00157180[] = {
-    B3_NATIVE_ROW("HandleCrashReset__8CB3ScoreFv", 0x00157180u, 212u, b3gen_00157180, matched),
+    B3_NATIVE_ROW_D("HandleCrashReset__8CB3ScoreFv", 0x00157180u, 212u, b3gen_00157180, matched, b3direct_00157180, "P:V"),
 };

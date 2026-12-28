@@ -60,11 +60,13 @@ extern "C" void func_00162BE0(CB3TrafficParam *self)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00162BE0(b3host::gp<void> a0) { func_00162BE0(a0.cast<CB3TrafficParam>()); }
 static const bool b3reg_0_00162BE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3TrafficParam *) -> decltype(func_00162BE0(std::declval<CB3TrafficParam *>()))>(&func_00162BE0)), 0x00162BE0u);   // native2: callback address
+void b3direct_00162BE0(const void* a0_d) { b3host::hp a0{a0_d}; func_00162BE0(a0.cast<CB3TrafficParam>()); }
 void b3gen_00160E50(b3host::gp<void> self) { self.cast<CB3TrafficParam>()->ResetMemberVariables(); }
+void b3direct_00160E50(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrafficParam>()->ResetMemberVariables(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficParam[] = {
-    B3_NATIVE_ROW("func_00162BE0", 0x00162BE0u, 8u, b3gen_00162BE0, matched),
-    B3_NATIVE_ROW("ResetMemberVariables__15CB3TrafficParamFv", 0x00160E50u, 188u, b3gen_00160E50, matched),
+    B3_NATIVE_ROW_D("func_00162BE0", 0x00162BE0u, 8u, b3gen_00162BE0, matched, b3direct_00162BE0, "P:V"),
+    B3_NATIVE_ROW_D("ResetMemberVariables__15CB3TrafficParamFv", 0x00160E50u, 188u, b3gen_00160E50, matched, b3direct_00160E50, "P:V"),
 };

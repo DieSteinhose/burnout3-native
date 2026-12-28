@@ -100,3 +100,4 @@ using namespace b3gen_SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BB830(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { self.cast<b3gen_SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29GtMathPs26CGtV3d::CB3EnvironmentManager>()->SunPos2BearingAndAltitude(a0.cast<ps2f>(), a1.cast<ps2f>(), *a2.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_002BB830(const void* self_d, const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; self.cast<b3gen_SunPos2BearingAndAltitude__21CB3EnvironmentManagerFPfPfQ29GtMathPs26CGtV3d::CB3EnvironmentManager>()->SunPos2BearingAndAltitude(a0.cast<ps2f>(), a1.cast<ps2f>(), *a2.cast<::GtMathPs2::CGtV3d>()); }

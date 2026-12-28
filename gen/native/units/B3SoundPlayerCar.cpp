@@ -42,9 +42,10 @@ void CB3SoundPlayerCar::Unregister()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0028C670(b3host::gp<void> self) { self.cast<CB3SoundPlayerCar>()->Unregister(); }
+void b3direct_0028C670(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundPlayerCar>()->Unregister(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundPlayerCar[] = {
-    B3_NATIVE_ROW("Unregister__17CB3SoundPlayerCarFv", 0x0028C670u, 264u, b3gen_0028C670, matched),
+    B3_NATIVE_ROW_D("Unregister__17CB3SoundPlayerCarFv", 0x0028C670u, 264u, b3gen_0028C670, matched, b3direct_0028C670, "P:V"),
 };

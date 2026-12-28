@@ -84,9 +84,14 @@ void CGtSoundBank::SetReferenceCount(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00383C10(b3host::gp<void> self) { self.cast<CGtSoundBank>()->Unload(); }
+void b3direct_00383C10(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundBank>()->Unload(); }
 b3host::gp<void> b3gen_00383C00(b3host::gp<void> a0) { return b3host::gp<void>(func_00383C00(a0.cast<UnkStruct_00383C00>())); }
 static const bool b3reg_0_00383C00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00383C00 *) -> decltype(func_00383C00(std::declval<UnkStruct_00383C00 *>()))>(&func_00383C00)), 0x00383C00u);   // native2: callback address
+const void* b3direct_00383C00(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(func_00383C00(a0.cast<UnkStruct_00383C00>())); }
 void b3gen_00383EC0(b3host::gp<void> a0, int a1) { func_00383EC0(a0.cast<UnkStruct_00383EC0>(), a1); }
 static const bool b3reg_0_00383EC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00383EC0 *, int) -> decltype(func_00383EC0(std::declval<UnkStruct_00383EC0 *>(), std::declval<int>()))>(&func_00383EC0)), 0x00383EC0u);   // native2: callback address
+void b3direct_00383EC0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_00383EC0(a0.cast<UnkStruct_00383EC0>(), a1); }
 unsigned char b3gen_00383ED0(b3host::gp<void> self) { return self.cast<CGtSoundBank>()->GetReferenceCount(); }
+std::uint64_t b3direct_00383ED0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<CGtSoundBank>()->GetReferenceCount())); }
 void b3gen_00383EE0(b3host::gp<void> self, int a0) { self.cast<CGtSoundBank>()->SetReferenceCount(a0); }
+void b3direct_00383EE0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CGtSoundBank>()->SetReferenceCount(a0); }

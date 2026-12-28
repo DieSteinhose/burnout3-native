@@ -916,7 +916,9 @@ std::string bounds_text(const ExportReport& r) {
 int cmd_car_list(const std::string& d) {
     if (!disc::is_dir(b3mod::path_from_utf8(d))) return fail(d + ": not a disc folder or image");
     std::string note;
-    const auto cars = car_list(d, true, &note);
+    bool unread = false;
+    const auto cars = car_list(d, true, &note, &unread);
+    if (unread) return fail(note);   // (modlist: an error, not "0 player cars")
     std::size_t player = 0, traffic = 0;
     for (const CarListEntry& c : cars) {
         if (c.index >= 0) { std::printf("%3d  %-20s %-12s %s\n", c.index, c.key.c_str(), c.kind.c_str(), c.name.c_str()); ++player; }
@@ -935,7 +937,9 @@ int cmd_car_list(const std::string& d) {
 int cmd_car_export(const std::string& d, const std::string& car, const std::string& out, int lod, bool obj, int paint) {
     if (!disc::is_dir(b3mod::path_from_utf8(d))) return fail(d + ": not a disc folder or image");
     std::string note;
-    const auto cars = car_list(d, true, &note);
+    bool unread = false;
+    const auto cars = car_list(d, true, &note, &unread);
+    if (unread) return fail(note);
     std::vector<CarListEntry> pick;
     if (to_upper_ascii(car) == "ALL") {
         for (const CarListEntry& c : cars) if (c.index >= 0) pick.push_back(c);
@@ -1204,10 +1208,6 @@ int cmd_track_import(const std::string& d, const std::string& model_arg, const s
         std::printf("track check: %s; ok, nothing written\n", summary);
         return 0;
     }
-    if (st2 == st && sm2 == sm) {
-        std::printf("track import: %s; nothing changed: no patch written\n", summary);
-        return 0;
-    }
     // the disc's own spelling of the files' paths (the patches are named after them)
     std::vector<DiscFile> files = disc_files(d);
     auto spelled = [&](const std::string& file_path) {
@@ -1219,11 +1219,31 @@ int cmd_track_import(const std::string& d, const std::string& model_arg, const s
     const bool packed = ends_with(out, ".b3mod");
     fs::path mod = b3mod::path_from_utf8(out);
     if (packed) mod.replace_extension();   // the mod folder beside it, then packed
+    // R43: a route file that comes out as the disc's has no patch: one left by an earlier import into this folder goes
+    // (STATIC.DAT's unit table and STREAMED.DAT's blocks are a pair: an old STATIC patch with a new STREAMED.DAT reads
+    // the wrong bytes for every unit after a grown block)
+    auto drop_stale = [&](int f) {
+        const std::string dk = spelled(f ? rt->streamed_path : rt->static_path);
+        const fs::path pp = mod / "patches" / b3mod::path_from_utf8(dk + ".b3patch");
+        std::error_code e;
+        if (!fs::exists(pp, e)) return true;
+        if (!fs::remove(pp, e) || e) return false;
+        std::printf("  note: %s removed: %s now equals the disc's (a patch from an earlier import)\n", b3mod::path_utf8(pp).c_str(), dk.c_str());
+        return true;
+    };
+    if (st2 == st && sm2 == sm) {
+        if (!drop_stale(0) || !drop_stale(1)) return fail("cannot remove an earlier import's patch in " + b3mod::path_utf8(mod / "patches"));
+        std::printf("track import: %s; nothing changed: no patch written%s\n", summary, packed ? " (the .b3mod is not packed again)" : "");
+        return 0;
+    }
     std::vector<std::string> where;
     for (int f = 0; f < 2; ++f) {
         const Buf& a = f ? sm : st;
         const Buf& b = f ? sm2 : st2;
-        if (a == b) continue;
+        if (a == b) {
+            if (!drop_stale(f)) return fail("cannot remove an earlier import's patch in " + b3mod::path_utf8(mod / "patches"));
+            continue;
+        }
         const std::string dk = spelled(f ? rt->streamed_path : rt->static_path);
         if (fs::exists(mod / "data" / b3mod::path_from_utf8(dk), ec))
             return fail(b3mod::path_utf8(mod / "data" / b3mod::path_from_utf8(dk)) + " is there too: a mod has a file or its patch, not both");

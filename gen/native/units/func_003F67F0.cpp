@@ -79,14 +79,15 @@ using namespace b3gen_func_003F67F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003F67F0(b3host::gp<void> a0) { AddFakeResults__23CB3OnlineEndOfRaceStateFv(a0.cast<void>()); }
 static const bool b3reg_0_003F67F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(AddFakeResults__23CB3OnlineEndOfRaceStateFv(std::declval<void *>()))>(&AddFakeResults__23CB3OnlineEndOfRaceStateFv)), 0x003F67F0u);   // native2: callback address
+void b3direct_003F67F0(const void* a0_d) { b3host::hp a0{a0_d}; AddFakeResults__23CB3OnlineEndOfRaceStateFv(a0.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003F67F0::UnkStruct_003F67F0_2::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_this<decltype(vfunc_10())>(this, offsetof(b3gen_func_003F67F0::UnkStruct_003F67F0_2, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
+inline auto b3gen_func_003F67F0::UnkStruct_003F67F0_2::vfunc_10() -> decltype(vfunc_10()) { return b3host::vcall_direct<decltype(vfunc_10()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003F67F0::UnkStruct_003F67F0_2, b3_vptr), 0x10u); }   // T13 virtual, slot 0x10
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003F67F0[] = {
-    B3_NATIVE_ROW("AddFakeResults__23CB3OnlineEndOfRaceStateFv", 0x003F67F0u, 228u, b3gen_003F67F0, matched),
+    B3_NATIVE_ROW_D("AddFakeResults__23CB3OnlineEndOfRaceStateFv", 0x003F67F0u, 228u, b3gen_003F67F0, matched, b3direct_003F67F0, "P:V"),
 };

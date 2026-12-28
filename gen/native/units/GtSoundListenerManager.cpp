@@ -19,9 +19,10 @@ int CGtSoundListenerManager::GetFixedListener() const
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00384A50(b3host::gp<void> self) { return self.cast<const CGtSoundListenerManager>()->GetFixedListener(); }
+std::uint64_t b3direct_00384A50(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<const CGtSoundListenerManager>()->GetFixedListener())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundListenerManager[] = {
-    B3_NATIVE_ROW("GetFixedListener__23CGtSoundListenerManagerCFv", 0x00384A50u, 8u, b3gen_00384A50, matched),
+    B3_NATIVE_ROW_D("GetFixedListener__23CGtSoundListenerManagerCFv", 0x00384A50u, 8u, b3gen_00384A50, matched, b3direct_00384A50, "P:I"),
 };

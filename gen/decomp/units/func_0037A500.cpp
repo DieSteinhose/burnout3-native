@@ -168,3 +168,4 @@ using namespace b3gen_func_0037A500;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0037A500(b3host::gp<void> a0) { SetupTable__26CB3OnlineOptimatchMenuPageFv(a0.cast<UnkStruct_0037A500>()); }
 static const bool b3reg_0_0037A500 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0037A500 *) -> decltype(SetupTable__26CB3OnlineOptimatchMenuPageFv(std::declval<UnkStruct_0037A500 *>()))>(&SetupTable__26CB3OnlineOptimatchMenuPageFv)), 0x0037A500u);   // native2: callback address
+void b3direct_0037A500(const void* a0_d) { b3host::hp a0{a0_d}; SetupTable__26CB3OnlineOptimatchMenuPageFv(a0.cast<UnkStruct_0037A500>()); }

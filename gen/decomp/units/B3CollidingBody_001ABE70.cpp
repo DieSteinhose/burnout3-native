@@ -85,3 +85,4 @@ using namespace b3gen_B3CollidingBody_001ABE70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001ABE70(b3host::gp<void> self) { self.cast<b3gen_B3CollidingBody_001ABE70::CB3CollidingBody>()->CacheWorldTriangles(); }
+void b3direct_001ABE70(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CollidingBody_001ABE70::CB3CollidingBody>()->CacheWorldTriangles(); }

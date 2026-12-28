@@ -63,9 +63,10 @@ using namespace b3gen_B3FogPS2_00240FD0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00240FD0(b3host::gp<void> self) { self.cast<b3gen_B3FogPS2_00240FD0::CB3Fog>()->SetRenderstates(); }
+void b3direct_00240FD0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3FogPS2_00240FD0::CB3Fog>()->SetRenderstates(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3FogPS2_00240FD0[] = {
-    B3_NATIVE_ROW("SetRenderstates__6CB3FogFv", 0x00240FD0u, 104u, b3gen_00240FD0, matched),
+    B3_NATIVE_ROW_D("SetRenderstates__6CB3FogFv", 0x00240FD0u, 104u, b3gen_00240FD0, matched, b3direct_00240FD0, "P:V"),
 };

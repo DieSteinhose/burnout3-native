@@ -77,9 +77,10 @@ using namespace b3gen_func_002F9310;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002F9310(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, unsigned int a4, float a5, float a6, float a7) { return func_002F9310(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<b3host::gp<const unsigned short>>(), a2.cast<const CGt2dFont>(), *a3.cast<const CGtV2d>(), a4, ps2f(a5), ps2f(a6), ps2f(a7)); }
 static const bool b3reg_0_002F9310 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(const CGt2dObject::CGt2dObjectSpace &, b3host::gp<const unsigned short> *, const CGt2dFont *, const CGtV2d &, unsigned int, ps2f, ps2f, ps2f) -> decltype(func_002F9310(std::declval<const CGt2dObject::CGt2dObjectSpace &>(), std::declval<b3host::gp<const unsigned short> *>(), std::declval<const CGt2dFont *>(), std::declval<const CGtV2d &>(), std::declval<unsigned int>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&func_002F9310)), 0x002F9310u);   // native2: callback address
+std::uint64_t b3direct_002F9310(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d, float a5, float a6, float a7) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const unsigned int a4 = b3host::detail::from_image<unsigned int>(a4_d); return b3host::detail::image_of<int>(static_cast<int>(func_002F9310(*a0.cast<const CGt2dObject::CGt2dObjectSpace>(), a1.cast<b3host::gp<const unsigned short>>(), a2.cast<const CGt2dFont>(), *a3.cast<const CGtV2d>(), a4, ps2f(a5), ps2f(a6), ps2f(a7)))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002F9310[] = {
-    B3_NATIVE_ROW("func_002F9310", 0x002F9310u, 888u, b3gen_002F9310, nonmatching),
+    B3_NATIVE_ROW_D("func_002F9310", 0x002F9310u, 888u, b3gen_002F9310, nonmatching, b3direct_002F9310, "PPPGIFFF:I"),
 };

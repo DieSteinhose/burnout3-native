@@ -70,9 +70,10 @@ using namespace b3gen_B3SoundDoppler_002F4DC0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_002F4DC0(b3host::gp<void> self, float a0, float a1) { return static_cast<float>(self.cast<b3gen_B3SoundDoppler_002F4DC0::CB3SoundDoppler>()->CalculateVolume(ps2f(a0), ps2f(a1))); }
+float b3direct_002F4DC0(const void* self_d, float a0, float a1) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3SoundDoppler_002F4DC0::CB3SoundDoppler>()->CalculateVolume(ps2f(a0), ps2f(a1))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDoppler_002F4DC0[] = {
-    B3_NATIVE_ROW("CalculateVolume__15CB3SoundDopplerFff", 0x002F4DC0u, 224u, b3gen_002F4DC0, matched),
+    B3_NATIVE_ROW_D("CalculateVolume__15CB3SoundDopplerFff", 0x002F4DC0u, 224u, b3gen_002F4DC0, matched, b3direct_002F4DC0, "PFF:F"),
 };

@@ -39,14 +39,15 @@ using namespace b3gen_func_00392000;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00392000(b3host::gp<void> a0, b3host::gp<void> a1) { func_00392000(a0.cast<void>(), a1.cast<UnkStruct_00392000_a1>()); }
 static const bool b3reg_0_00392000 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_00392000_a1 *) -> decltype(func_00392000(std::declval<void *>(), std::declval<UnkStruct_00392000_a1 *>()))>(&func_00392000)), 0x00392000u);   // native2: callback address
+void b3direct_00392000(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_00392000(a0.cast<void>(), a1.cast<UnkStruct_00392000_a1>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3CrashCombo::OnCrashFinishing() -> decltype(OnCrashFinishing()) { return b3host::call_guest<decltype(OnCrashFinishing())>(0x00363B10u, b3host::ptr_arg(this)); }   // OnCrashFinishing__13CB3CrashComboFv
+inline auto CB3CrashCombo::OnCrashFinishing() -> decltype(OnCrashFinishing()) { return b3host::guest_fn<decltype(OnCrashFinishing())(decltype(this)), 0x00363B10u>::call(this); }   // OnCrashFinishing__13CB3CrashComboFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00392000[] = {
-    B3_NATIVE_ROW("func_00392000", 0x00392000u, 44u, b3gen_00392000, matched),
+    B3_NATIVE_ROW_D("func_00392000", 0x00392000u, 44u, b3gen_00392000, matched, b3direct_00392000, "GP:V"),
 };

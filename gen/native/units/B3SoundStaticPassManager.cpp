@@ -28,11 +28,13 @@ int CB3SoundStaticPassManager::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0041D8D0(b3host::gp<void> self) { return self.cast<CB3SoundStaticPassManager>()->Prepare(); }
+std::uint64_t b3direct_0041D8D0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3SoundStaticPassManager>()->Prepare())); }
 void b3gen_0041D3D0(b3host::gp<void> self) { self.cast<CB3SoundStaticPassManager>()->Release(); }
+void b3direct_0041D3D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundStaticPassManager>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundStaticPassManager[] = {
-    B3_NATIVE_ROW("Prepare__25CB3SoundStaticPassManagerFv", 0x0041D8D0u, 16u, b3gen_0041D8D0, matched),
-    B3_NATIVE_ROW("Release__25CB3SoundStaticPassManagerFv", 0x0041D3D0u, 8u, b3gen_0041D3D0, matched),
+    B3_NATIVE_ROW_D("Prepare__25CB3SoundStaticPassManagerFv", 0x0041D8D0u, 16u, b3gen_0041D8D0, matched, b3direct_0041D8D0, "P:I"),
+    B3_NATIVE_ROW_D("Release__25CB3SoundStaticPassManagerFv", 0x0041D3D0u, 8u, b3gen_0041D3D0, matched, b3direct_0041D3D0, "P:V"),
 };

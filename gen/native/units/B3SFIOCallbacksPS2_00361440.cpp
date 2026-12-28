@@ -32,9 +32,10 @@ using namespace b3gen_B3SFIOCallbacksPS2_00361440;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00361440(int a0) { SFIOMountCallback__16CB3SFIOCallbacksF11SFIODeviceE(a0); }
 static const bool b3reg_0_00361440 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(SFIOMountCallback__16CB3SFIOCallbacksF11SFIODeviceE(std::declval<int>()))>(&SFIOMountCallback__16CB3SFIOCallbacksF11SFIODeviceE)), 0x00361440u);   // native2: callback address
+void b3direct_00361440(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); SFIOMountCallback__16CB3SFIOCallbacksF11SFIODeviceE(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SFIOCallbacksPS2_00361440[] = {
-    B3_NATIVE_ROW("SFIOMountCallback__16CB3SFIOCallbacksF11SFIODeviceE", 0x00361440u, 84u, b3gen_00361440, matched),
+    B3_NATIVE_ROW_D("SFIOMountCallback__16CB3SFIOCallbacksF11SFIODeviceE", 0x00361440u, 84u, b3gen_00361440, matched, b3direct_00361440, "I:V"),
 };

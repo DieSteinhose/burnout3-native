@@ -131,9 +131,10 @@ using namespace b3gen_Update__Q218CB3SatNavComponent9CPopupBoxFfRCQ29GtMathPs26C
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003B14C0(b3host::gp<void> self, float a0, b3host::gp<void> a1) { self.cast<b3gen_Update__Q218CB3SatNavComponent9CPopupBoxFfRCQ29GtMathPs26CGtV2d::CB3SatNavComponent::CPopupBox>()->Update(ps2f(a0), *a1.cast<const CGtV2d>()); }
+void b3direct_003B14C0(const void* self_d, float a0, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a1{a1_d}; self.cast<b3gen_Update__Q218CB3SatNavComponent9CPopupBoxFfRCQ29GtMathPs26CGtV2d::CB3SatNavComponent::CPopupBox>()->Update(ps2f(a0), *a1.cast<const CGtV2d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Update__Q218CB3SatNavComponent9CPopupBoxFfRCQ29GtMathPs26CGtV2d[] = {
-    B3_NATIVE_ROW("Update__Q218CB3SatNavComponent9CPopupBoxFfRCQ29GtMathPs26CGtV2d", 0x003B14C0u, 804u, b3gen_003B14C0, nonmatching),
+    B3_NATIVE_ROW_D("Update__Q218CB3SatNavComponent9CPopupBoxFfRCQ29GtMathPs26CGtV2d", 0x003B14C0u, 804u, b3gen_003B14C0, nonmatching, b3direct_003B14C0, "PFG:V"),
 };

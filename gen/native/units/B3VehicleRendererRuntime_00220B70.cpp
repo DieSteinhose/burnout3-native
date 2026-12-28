@@ -148,9 +148,10 @@ using namespace b3gen_B3VehicleRendererRuntime_00220B70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00220B70(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3VehicleRendererRuntime_00220B70::CB3VehicleRenderer>()->FixUpVehicleData(a0.cast<CB3VehicleData>()); }
+std::uint64_t b3direct_00220B70(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_B3VehicleRendererRuntime_00220B70::CB3VehicleRenderer>()->FixUpVehicleData(a0.cast<CB3VehicleData>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehicleRendererRuntime_00220B70[] = {
-    B3_NATIVE_ROW("FixUpVehicleData__18CB3VehicleRendererFP14CB3VehicleData", 0x00220B70u, 564u, b3gen_00220B70, matched),
+    B3_NATIVE_ROW_D("FixUpVehicleData__18CB3VehicleRendererFP14CB3VehicleData", 0x00220B70u, 564u, b3gen_00220B70, matched, b3direct_00220B70, "GG:I"),
 };

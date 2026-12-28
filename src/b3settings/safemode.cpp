@@ -91,6 +91,7 @@ Settings safe_settings(Settings s) {
     s.frames_in_flight = -1;
     s.dither = false;
     s.ps2_output = false;   // ps2out
+    s.hdr = false;          // hdr (GitHub #44)
     s.ps2_texture_lod = false;   // texlod
     s.ps2_reflection_map = false;   // spheremap
     return s;

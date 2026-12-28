@@ -348,9 +348,10 @@ using namespace b3gen_B3OnlineLobbyPage_00313B30;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00313B30(b3host::gp<void> self) { self.cast<b3gen_B3OnlineLobbyPage_00313B30::CB3OnlineLobbyPage>()->SetupTableData(); }
+void b3direct_00313B30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineLobbyPage_00313B30::CB3OnlineLobbyPage>()->SetupTableData(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00313B30[] = {
-    B3_NATIVE_ROW("SetupTableData__18CB3OnlineLobbyPageFv", 0x00313B30u, 2980u, b3gen_00313B30, matched),
+    B3_NATIVE_ROW_D("SetupTableData__18CB3OnlineLobbyPageFv", 0x00313B30u, 2980u, b3gen_00313B30, matched, b3direct_00313B30, "G:V"),
 };

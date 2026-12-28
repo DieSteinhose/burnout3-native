@@ -68,11 +68,12 @@ using namespace b3gen_GtSoundManager_00385010;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00385010(b3host::gp<void> self, float a0, float a1, float a2, float a3) { self.cast<b3gen_GtSoundManager_00385010::CGtSoundManager>()->Update(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3)); }
+void b3direct_00385010(const void* self_d, float a0, float a1, float a2, float a3) { b3host::hp self{self_d}; self.cast<b3gen_GtSoundManager_00385010::CGtSoundManager>()->Update(ps2f(a0), ps2f(a1), ps2f(a2), ps2f(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_GtSoundManager_00385010::CGtSoundBankManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00384320u, b3host::ptr_arg(this)); }   // Update__19CGtSoundBankManagerFv
-inline auto b3gen_GtSoundManager_00385010::CGtSoundVoiceManager::Update(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2, b3host::ps2f p3) -> decltype(Update(p0, p1, p2, p3)) { return b3host::call_guest<decltype(Update(p0, p1, p2, p3))>(0x00389100u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // Update__20CGtSoundVoiceManagerFffff
-inline auto b3gen_GtSoundManager_00385010::CGtSoundStreamManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00386CB0u, b3host::ptr_arg(this)); }   // Update__21CGtSoundStreamManagerFv
-inline auto b3gen_GtSoundManager_00385010::CGtSoundListenerManager::Update() -> decltype(Update()) { return b3host::call_guest<decltype(Update())>(0x00384CE0u, b3host::ptr_arg(this)); }   // Update__23CGtSoundListenerManagerFv
+inline auto b3gen_GtSoundManager_00385010::CGtSoundBankManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00384320u>::call(this); }   // Update__19CGtSoundBankManagerFv
+inline auto b3gen_GtSoundManager_00385010::CGtSoundVoiceManager::Update(b3host::ps2f p0, b3host::ps2f p1, b3host::ps2f p2, b3host::ps2f p3) -> decltype(Update(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(Update(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00389100u>::call(this, p0, p1, p2, p3); }   // Update__20CGtSoundVoiceManagerFffff
+inline auto b3gen_GtSoundManager_00385010::CGtSoundStreamManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00386CB0u>::call(this); }   // Update__21CGtSoundStreamManagerFv
+inline auto b3gen_GtSoundManager_00385010::CGtSoundListenerManager::Update() -> decltype(Update()) { return b3host::guest_fn<decltype(Update())(decltype(this)), 0x00384CE0u>::call(this); }   // Update__23CGtSoundListenerManagerFv

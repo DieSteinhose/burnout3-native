@@ -19,6 +19,11 @@
 //     (HighlightKey(key, true)); on the PS2 the key's release (KeyboardEventCallback 0x34E3D0, type 1) puts them out
 //     again with UnHighlightKeys (0x34D3A0: every key but the cursor's). The window gives characters, not releases, so
 //     the release is ours: UnHighlightKeys kKeyFlash VBlanks after a typed character, or before the next one.
+//   - optmouse (2026-12-14): CB3VOptionsSelectComponent::Update (0x3BC7F0 [L]): the options pages' list
+//     (SELECT OPTIONS, the game's SETTINGS-style pages, the online pages): +0xC the same selection data, +0x10 the rows'
+//     20-byte entries (+0xE disabled), +0x14 the row titles, +0x5C their values, +0xA4 / +0xA8 the selected row's left /
+//     right arrows [C func_003BC7F0's layout]. Published as an options select: the renderer's hover selects a row, a click
+//     on an arrow presses Left / Right, a click on the row Cross (as Enter there); a disabled row is never aimed at.
 // The front end's dialog box D_01E8F360 (the profile pages' "LOAD PROFILE / NEW PROFILE", "Would you like to save your
 // profile? YES / NO"; the pages hide it through its vfunc +0xC when +0xA is set [C func_003F55E0]) is read each VBlank, no
 // wrapper: shown while +0xA is set, +0xC u16 the current choice, +0xE u16 the choices (1..2), +0x38 / +0x3C their text
@@ -71,12 +76,15 @@ public:
     // and a replay's own instead of the window's (replay_text(true): the window's typing is then dropped; feed_text
     // before each vblank() with that VBlank's characters)
     const std::string& taken() const { return taken_; }
+    // online keypad (2026-12-13): the port's own text entry up: the window types (its characters: taken())
+    static bool& port_text() { static bool on = false; return on; }
     void replay_text(bool on) { text_replay_ = on; }
     void feed_text(const std::string& t) { text_feed_ = t; }
 
 private:
     static MenuMouse*& instance() { static MenuMouse* p = nullptr; return p; }
     static void select_update(const b3host::CallArgs& a, b3host::CallResult& r);
+    static void options_update(const b3host::CallArgs& a, b3host::CallResult& r);   // optmouse
     static void seen(std::uint32_t self, int kind);
     std::uint32_t row_object(std::uint32_t addr, int kind, unsigned i) const;
     static void keyboard_update(const b3host::CallArgs& a, b3host::CallResult& r);
@@ -85,11 +93,13 @@ private:
     bool text_entry_now() const;
 
     void (*select_update_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
+    void (*options_update_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     void (*keyboard_update_)(const b3host::CallArgs&, b3host::CallResult&) = nullptr;
     Renderer r_;
-    enum Kind { kVSelect = 0, kDialog = 1, kMessage = 2 };   // kMessage: the message box (choices at +0x20 / +0x24)
+    enum Kind { kVSelect = 0, kDialog = 1, kMessage = 2, kOptions = 3 };   // kMessage: the message box (choices at +0x20 / +0x24)
     struct Seen { std::uint32_t addr; std::uint64_t vblank; int kind; };
-    std::vector<Seen> seen_;           // lists updated, with the VBlank of their last update
+    std::vector<Seen> seen_;           // lists updated, with the VBlank of their last update (at most kSeenMax)
+    unsigned seen_logged_ = 0;         // lists logged when first seen (at most kSeenLogged)
     std::uint64_t vblank_ = 0, keyboard_seen_ = 0;
     std::uint64_t release_at_ = 0;     // the typed key's release (UnHighlightKeys) due at this VBlank (0: none)
     b3live::MenuRecord record_, published_;
@@ -107,6 +117,7 @@ private:
 // ---- implementation (header-only: native_play.cpp is its one includer) ----
 namespace menu_mouse_detail {
 constexpr b3host::gaddr kSelectUpdate = 0x0031FF80u, kKeyboardUpdate = 0x00351410u;
+constexpr b3host::gaddr kOptionsUpdate = 0x003BC7F0u;   // optmouse: CB3VOptionsSelectComponent::Update [L]
 constexpr b3host::gaddr kDialogBox = 0x01E8F360u;   // the front end's dialog box (see above)
 // The message box every other page uses (the pause menu's QUIT RACE / END SESSION / RESTART confirmations, exit game, delete
 // save, ... : func_0032D080 shows it, func_0032B2C0 is its Update, the same class: +0xA shown, +0xC the choice (u16), +0xE
@@ -120,13 +131,15 @@ constexpr b3host::gaddr kKeysBlocked = 0x01E8E8AAu;       // u8: both keyboard c
 constexpr unsigned kKeyFlash = 6;   // VBlanks a typed key stays lit (~0.1 s: a key press's length)
 constexpr b3host::gaddr kGlobalString = 0x00271A00u, kStrings = 0x0051BA44u;   // func_00271A00(&D_0051BA44, id) [C 0x34E2A0]
 constexpr unsigned kSeenVblanks = 6;   // a select not updated for this long is off screen
+constexpr std::size_t kSeenMax = 16;    // lists kept (the off-screen ones dropped when full)
+constexpr unsigned kSeenLogged = 64;   // lists logged as seen
 inline u_long128 reg(std::uint32_t v) { u_long128 q{}; q.w[0] = v; return q; }
 inline std::uint32_t ptr(b3host::gaddr a) { return b3host::load<std::uint32_t>(a) & 0x01FFFFFFu; }
 }  // namespace menu_mouse_detail
 
 inline bool MenuMouse::install(HookTable& hooks, const Renderer& r) {
     using namespace menu_mouse_detail;
-    const bool su = hooks.has_row(kSelectUpdate), ku = hooks.has_row(kKeyboardUpdate);
+    const bool su = hooks.has_row(kSelectUpdate), ku = hooks.has_row(kKeyboardUpdate), ou = hooks.has_row(kOptionsUpdate);
     if (!su && !ku) {
         std::fprintf(stderr, "menu_mouse: neither the selection's nor the keyboard's Update is native: off\n");
         return false;
@@ -134,6 +147,7 @@ inline bool MenuMouse::install(HookTable& hooks, const Renderer& r) {
     std::vector<Hook> set;
     if (su) set.push_back({kSelectUpdate, HookLayer::kPort, &select_update, &select_update_});
     if (ku) set.push_back({kKeyboardUpdate, HookLayer::kPort, &keyboard_update, &keyboard_update_});
+    if (ou) set.push_back({kOptionsUpdate, HookLayer::kPort, &options_update, &options_update_});
     std::string error;
     if (!hooks.install("port:menu_mouse", set, &error)) {
         std::fprintf(stderr, "menu_mouse: %s: off\n", error.c_str());
@@ -141,8 +155,8 @@ inline bool MenuMouse::install(HookTable& hooks, const Renderer& r) {
     }
     r_ = r;
     instance() = this;
-    std::printf("menu_mouse: the mouse in the game's menus%s, typed text%s (B3NATIVE_MENU_MOUSE=0: off)\n", su ? "" : " (lists off: no native VSelect Update)",
-                ku && r.text_take ? "" : " (off)");
+    std::printf("menu_mouse: the mouse in the game's menus%s%s, typed text%s (B3NATIVE_MENU_MOUSE=0: off)\n", su ? "" : " (lists off: no native VSelect Update)",
+                ou ? "" : " (options pages off: no native options Update)", ku && r.text_take ? "" : " (off)");
     return true;
 }
 
@@ -150,10 +164,18 @@ inline void MenuMouse::seen(std::uint32_t self, int kind) {
     MenuMouse* p = instance();
     bool found = false;
     for (Seen& s : p->seen_) if (s.addr == self) { s.vblank = p->vblank_; s.kind = kind; found = true; }
-    if (!found && p->seen_.size() < 16) {
-        p->seen_.push_back({self, p->vblank_, kind});
-        std::printf("menu_mouse: VBlank %llu: a %s at %08X\n", static_cast<unsigned long long>(p->vblank_),
-                    kind == kVSelect ? "selection list" : kind == kMessage ? "message box" : "dialog box", self);
+    if (found) return;
+    using menu_mouse_detail::kSeenMax, menu_mouse_detail::kSeenLogged, menu_mouse_detail::kSeenVblanks;
+    if (p->seen_.size() >= kSeenMax) {   // review: full -- the lists off screen (not updated for kSeenVblanks) make room;
+        // without it the first 16 lists of a session were the only ones the mouse ever worked in
+        std::erase_if(p->seen_, [p](const Seen& s) { return s.vblank + kSeenVblanks < p->vblank_; });
+        if (p->seen_.size() >= kSeenMax) return;   // (16 on screen at once: none in the game)
+    }
+    p->seen_.push_back({self, p->vblank_, kind});
+    if (++p->seen_logged_ <= kSeenLogged) {
+        std::printf("menu_mouse: VBlank %llu: a %s at %08X%s\n", static_cast<unsigned long long>(p->vblank_),
+                    kind == kVSelect ? "selection list" : kind == kOptions ? "options list" : kind == kMessage ? "message box" : "dialog box", self,
+                    p->seen_logged_ == kSeenLogged ? " (not logged again)" : "");
         std::fflush(stdout);
     }
 }
@@ -163,12 +185,18 @@ inline void MenuMouse::select_update(const b3host::CallArgs& a, b3host::CallResu
     instance()->select_update_(a, r);
 }
 
+inline void MenuMouse::options_update(const b3host::CallArgs& a, b3host::CallResult& r) {
+    seen(a.gpr[0].w[0] & 0x01FFFFFFu, kOptions);
+    instance()->options_update_(a, r);
+}
+
 inline std::uint32_t MenuMouse::row_object(std::uint32_t addr, int kind, unsigned i) const {
-    return menu_mouse_detail::ptr(addr + (kind == kVSelect ? 0x14u : kind == kMessage ? 0x20u : 0x38u) + 4u * i);
+    return menu_mouse_detail::ptr(addr + (kind == kVSelect || kind == kOptions ? 0x14u : kind == kMessage ? 0x20u : 0x38u) + 4u * i);
 }
 
 inline bool MenuMouse::text_entry_now() const {
     using namespace menu_mouse_detail;
+    if (port_text()) return true;   // (online's keypad: the window types into it)
     return keyboard_update_ && keyboard_seen_ + kSeenVblanks >= vblank_ && keyboard_seen_ != 0 &&
            b3host::load<std::uint32_t>(kKeyboardDevice + 8u) == kCharCallback && ptr(kKeyboardDevice + 0xCu) == kKeyboard &&
            b3host::load<std::uint8_t>(kKeyboardHidden) == 0;
@@ -235,6 +263,10 @@ inline bool MenuMouse::live(std::uint32_t select, b3live::MenuSelectState& s) co
     if (!sel) return false;
     s.index = b3host::load<std::uint16_t>(sel);
     s.count = b3host::load<std::uint16_t>(sel + 2u);
+    if (kind == kOptions) {   // (no lead-in timer of the list's kind: the manager's state alone)
+        s.idle = b3host::load<std::uint32_t>(kMenuState) == 5u;
+        return s.count > 0 && s.count <= b3live::kMenuRows;
+    }
     float lead;
     const std::uint32_t lw = b3host::load<std::uint32_t>(select + 0xC4u);
     std::memcpy(&lead, &lw, 4);
@@ -272,17 +304,28 @@ inline const std::vector<std::uint8_t>* MenuMouse::vblank(std::uint64_t v, bool 
     bool modal = false;   // a dialog box up: the lists beneath it are not clickable
     for (const Seen& x : seen_) {
         b3live::MenuSelectState s;
-        if (x.kind != kVSelect && live(x.addr, s)) modal = true;
+        if ((x.kind == kDialog || x.kind == kMessage) && live(x.addr, s)) modal = true;
     }
     for (const Seen& x : seen_) {
         b3live::MenuSelectState s;
-        if (record_.selects.size() >= b3live::kMenuSelects || (modal && x.kind == kVSelect) || !live(x.addr, s)) continue;
+        if (record_.selects.size() >= b3live::kMenuSelects || (modal && (x.kind == kVSelect || x.kind == kOptions)) || !live(x.addr, s)) continue;
         b3live::MenuSelect m;
         m.addr = x.addr;
         m.index = s.index;
         m.count = s.count;
         m.idle = s.idle;
         for (unsigned i = 0; i < b3live::kMenuRows; ++i) m.rows[i] = i < s.count ? row_object(x.addr, x.kind, i) : 0u;
+        if (x.kind == kOptions) {   // optmouse: the values, the arrows, the greyed rows
+            using namespace menu_mouse_detail;
+            m.options = true;
+            const std::uint32_t entries = ptr(x.addr + 0x10u);
+            for (unsigned i = 0; i < s.count && i < b3live::kMenuRows; ++i) {
+                m.values[i] = ptr(x.addr + 0x5Cu + 4u * i);
+                if (entries && b3host::load<std::uint8_t>(entries + 20u * i + 0xEu) != 0) m.disabled |= 1u << i;
+            }
+            m.arrows[0] = ptr(x.addr + 0xA4u);
+            m.arrows[1] = ptr(x.addr + 0xA8u);
+        }
         record_.selects.push_back(m);
     }
     // typed text: the window types while the keyboard is up
@@ -291,7 +334,7 @@ inline const std::vector<std::uint8_t>* MenuMouse::vblank(std::uint64_t v, bool 
         text_on_ = text;
         allowed_known_ = false;
         text_.clear();
-        if (r_.text_mode) r_.text_mode(text ? 1 : 0);
+        if (r_.text_mode) r_.text_mode(text ? (port_text() ? 2 : 1) : 0);   // (2: online's keypad: Esc is its Back)
         std::printf("native_play: VBlank %llu: the on-screen keyboard %s typed text\n", static_cast<unsigned long long>(v), text ? "takes" : "no longer takes");
         std::fflush(stdout);
     }

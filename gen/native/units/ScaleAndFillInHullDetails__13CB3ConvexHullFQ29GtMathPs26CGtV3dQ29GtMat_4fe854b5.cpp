@@ -60,9 +60,7 @@ void CB3ConvexHull::ScaleAndFillInHullDetails(CGtV3d a, CGtV3d b)
     field_14 = 0;
     for (int k = 0; k < field_18; k++) {
         CGtV3d &v = field_8[k];
-        v.Set(func_002BA7A0_inl7(ca.X(), func_002BA7A0_inl4(v.X(), func_002BA7A0_inl1(cb.X(), ca.X()))),
-              func_002BA7A0_inl8(ca.Y(), func_002BA7A0_inl5(v.Y(), func_002BA7A0_inl2(cb.Y(), ca.Y()))),
-              func_002BA7A0_inl9(ca.Z(), func_002BA7A0_inl6(v.Z(), func_002BA7A0_inl3(cb.Z(), ca.Z()))));
+        b3host::Seq{v, b3host::Seq{b3host::Seq{b3host::Seq{ca.Z(), cb.Z()}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_002BA7A0_inl3(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); }), v.Z()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_002BA7A0_inl6(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }), ca.Z()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_002BA7A0_inl9(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), b3host::Seq{b3host::Seq{b3host::Seq{ca.Y(), cb.Y()}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return func_002BA7A0_inl2(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); }), v.Y()}([&](auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_002BA7A0_inl5(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1)); }), ca.Y()}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return func_002BA7A0_inl8(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); }), b3host::Seq{b3host::Seq{b3host::Seq{ca.X(), cb.X()}([&](auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return func_002BA7A0_inl1(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1)); }), v.X()}([&](auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return func_002BA7A0_inl4(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1)); }), ca.X()}([&](auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return func_002BA7A0_inl7(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1)); })}([&](auto&& b3o0_o, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
     }
     for (int i = 0; i < field_19; i++) {
         CGtV3d *vt __attribute__((uninitialized)); vt = field_8; /* decomp2host T8 */
@@ -70,7 +68,7 @@ void CB3ConvexHull::ScaleAndFillInHullDetails(CGtV3d a, CGtV3d b)
         CGtV3d p0 __attribute__((uninitialized)); p0 = vt[t[0]]; /* decomp2host T8 */
         CGtV3d p2 __attribute__((uninitialized)); p2 = vt[t[2]]; /* decomp2host T8 */
         CGtV3d p1 __attribute__((uninitialized)); p1 = vt[t[1]]; /* decomp2host T8 */
-        CGtV3d n __attribute__((uninitialized)); n = func_002BA7A0_inl11(func_002BA7A0_inl10(p1, p0), func_002BA7A0_inl10(p2, p0)); /* decomp2host T8 */
+        CGtV3d n __attribute__((uninitialized)); n = b3host::Seq{func_002BA7A0_inl10(p2, p0), func_002BA7A0_inl10(p1, p0)}([&](auto&& b3o10_1, auto&& b3o10_0) -> decltype(auto) { return func_002BA7A0_inl11(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1)); }); /* decomp2host T8 */
         func_002BA7A0_inl12(n);
         XAxisType d __attribute__((uninitialized)); d = DotProduct(p0, n); /* decomp2host T8 */
         field_4[i].SetNormal(n);
@@ -101,9 +99,10 @@ using namespace b3gen_ScaleAndFillInHullDetails__13CB3ConvexHullFQ29GtMathPs26CG
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BA7A0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_ScaleAndFillInHullDetails__13CB3ConvexHullFQ29GtMathPs26CGtV3dQ29GtMat_4fe854b5::CB3ConvexHull>()->ScaleAndFillInHullDetails(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>()); }
+void b3direct_002BA7A0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_ScaleAndFillInHullDetails__13CB3ConvexHullFQ29GtMathPs26CGtV3dQ29GtMat_4fe854b5::CB3ConvexHull>()->ScaleAndFillInHullDetails(*a0.cast<::GtMathPs2::CGtV3d>(), *a1.cast<::GtMathPs2::CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_ScaleAndFillInHullDetails__13CB3ConvexHullFQ29GtMathPs26CGtV3dQ29GtMat_4fe854b5[] = {
-    B3_NATIVE_ROW("ScaleAndFillInHullDetails__13CB3ConvexHullFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d", 0x002BA7A0u, 580u, b3gen_002BA7A0, nonmatching),
+    B3_NATIVE_ROW_D("ScaleAndFillInHullDetails__13CB3ConvexHullFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3d", 0x002BA7A0u, 580u, b3gen_002BA7A0, nonmatching, b3direct_002BA7A0, "GPP:V"),
 };

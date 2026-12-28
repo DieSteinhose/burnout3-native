@@ -254,27 +254,34 @@ using namespace b3gen_rwa_rwaheap;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002A0930(b3host::gp<void> a0, b3host::gp<void> a1) { RwaHeapFree(a0.cast<UnkStruct_002A0C10>(), a1.cast<void>()); }
 static const bool b3reg_0_002A0930 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A0C10 *, void *) -> decltype(RwaHeapFree(std::declval<UnkStruct_002A0C10 *>(), std::declval<void *>()))>(&RwaHeapFree)), 0x002A0930u);   // native2: callback address
+void b3direct_002A0930(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; RwaHeapFree(a0.cast<UnkStruct_002A0C10>(), a1.cast<void>()); }
 b3host::gp<void> b3gen_002A0C10(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, b3host::gp<void> a4) { return b3host::gp<void>(RwaHeapCreate(a0, a1, a2, a3, a4.cast<UnkStruct_002A0C10>())); }
 static const bool b3reg_0_002A0C10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwUInt32, RwUInt32, RwUInt32, RwUInt32, UnkStruct_002A0C10 *) -> decltype(RwaHeapCreate(std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<UnkStruct_002A0C10 *>()))>(&RwaHeapCreate)), 0x002A0C10u);   // native2: callback address
+const void* b3direct_002A0C10(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, const void* a4_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); b3host::hp a4{a4_d}; return b3host::hptr(RwaHeapCreate(a0, a1, a2, a3, a4.cast<UnkStruct_002A0C10>())); }
 void b3gen_002A0DF0() { _rwaHeapModuleClose(); }
 static const bool b3reg_0_002A0DF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaHeapModuleClose())>(&_rwaHeapModuleClose)), 0x002A0DF0u);   // native2: callback address
+void b3direct_002A0DF0() { _rwaHeapModuleClose(); }
 int b3gen_002A0EB0() { return _rwaHeapModuleOpen(); }
 static const bool b3reg_0_002A0EB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaHeapModuleOpen())>(&_rwaHeapModuleOpen)), 0x002A0EB0u);   // native2: callback address
+std::uint64_t b3direct_002A0EB0() { return b3host::detail::image_of<int>(static_cast<int>(_rwaHeapModuleOpen())); }
 unsigned int b3gen_002A0850(b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return RwaHeapBlockAlloc(a0.cast<UnkStruct_002A0930_block>(), a1, a2); }
 static const bool b3reg_0_002A0850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A0930_block *, RwUInt32, RwUInt32) -> decltype(RwaHeapBlockAlloc(std::declval<UnkStruct_002A0930_block *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaHeapBlockAlloc)), 0x002A0850u);   // native2: callback address
+std::uint64_t b3direct_002A0850(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaHeapBlockAlloc(a0.cast<UnkStruct_002A0930_block>(), a1, a2))); }
 unsigned int b3gen_002A0A50(b3host::gp<void> a0, unsigned int a1) { return RwaHeapAlloc(a0.cast<UnkStruct_002A0C10>(), a1); }
 static const bool b3reg_0_002A0A50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A0C10 *, RwUInt32) -> decltype(RwaHeapAlloc(std::declval<UnkStruct_002A0C10 *>(), std::declval<RwUInt32>()))>(&RwaHeapAlloc)), 0x002A0A50u);   // native2: callback address
+std::uint64_t b3direct_002A0A50(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaHeapAlloc(a0.cast<UnkStruct_002A0C10>(), a1))); }
 void b3gen_002A0B70(b3host::gp<void> a0) { RwaHeapDestroy(a0.cast<UnkStruct_002A0C10>()); }
 static const bool b3reg_0_002A0B70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002A0C10 *) -> decltype(RwaHeapDestroy(std::declval<UnkStruct_002A0C10 *>()))>(&RwaHeapDestroy)), 0x002A0B70u);   // native2: callback address
+void b3direct_002A0B70(const void* a0_d) { b3host::hp a0{a0_d}; RwaHeapDestroy(a0.cast<UnkStruct_002A0C10>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaheap[] = {
-    B3_NATIVE_ROW("RwaHeapFree", 0x002A0930u, 276u, b3gen_002A0930, rwa),
-    B3_NATIVE_ROW("RwaHeapCreate", 0x002A0C10u, 476u, b3gen_002A0C10, rwa),
-    B3_NATIVE_ROW("_rwaHeapModuleClose", 0x002A0DF0u, 192u, b3gen_002A0DF0, rwa),
-    B3_NATIVE_ROW("_rwaHeapModuleOpen", 0x002A0EB0u, 92u, b3gen_002A0EB0, rwa),
-    B3_NATIVE_ROW("RwaHeapBlockAlloc", 0x002A0850u, 224u, b3gen_002A0850, rwa),
-    B3_NATIVE_ROW("RwaHeapAlloc", 0x002A0A50u, 280u, b3gen_002A0A50, rwa),
-    B3_NATIVE_ROW("RwaHeapDestroy", 0x002A0B70u, 152u, b3gen_002A0B70, rwa),
+    B3_NATIVE_ROW_D("RwaHeapFree", 0x002A0930u, 276u, b3gen_002A0930, rwa, b3direct_002A0930, "GG:V"),
+    B3_NATIVE_ROW_D("RwaHeapCreate", 0x002A0C10u, 476u, b3gen_002A0C10, rwa, b3direct_002A0C10, "IIIIG:P"),
+    B3_NATIVE_ROW_D("_rwaHeapModuleClose", 0x002A0DF0u, 192u, b3gen_002A0DF0, rwa, b3direct_002A0DF0, ":V"),
+    B3_NATIVE_ROW_D("_rwaHeapModuleOpen", 0x002A0EB0u, 92u, b3gen_002A0EB0, rwa, b3direct_002A0EB0, ":I"),
+    B3_NATIVE_ROW_D("RwaHeapBlockAlloc", 0x002A0850u, 224u, b3gen_002A0850, rwa, b3direct_002A0850, "PII:I"),
+    B3_NATIVE_ROW_D("RwaHeapAlloc", 0x002A0A50u, 280u, b3gen_002A0A50, rwa, b3direct_002A0A50, "GI:I"),
+    B3_NATIVE_ROW_D("RwaHeapDestroy", 0x002A0B70u, 152u, b3gen_002A0B70, rwa, b3direct_002A0B70, "G:V"),
 };

@@ -43,19 +43,22 @@ void CB3BuddyDisplayComponent::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00367E40(b3host::gp<void> self) { self.cast<CB3BuddyDisplayComponent>()->Construct(); }
+void b3direct_00367E40(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BuddyDisplayComponent>()->Construct(); }
 bool b3gen_00366400(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CB3BuddyDisplayComponent>()->GetSelectedBuddyName(a0.cast<char>()); }
+std::uint64_t b3direct_00366400(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3BuddyDisplayComponent>()->GetSelectedBuddyName(a0.cast<char>()))); }
 void b3gen_00366560(b3host::gp<void> a0, b3host::gp<void> a1) { func_00366560(a0.cast<void>(), a1.cast<void>()); }
 static const bool b3reg_0_00366560 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, void *) -> decltype(func_00366560(std::declval<void *>(), std::declval<void *>()))>(&func_00366560)), 0x00366560u);   // native2: callback address
+void b3direct_00366560(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_00366560(a0.cast<void>(), a1.cast<void>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtBuddiesPS2DirtySock::GetBuddyName(int p0, char* p1) -> decltype(GetBuddyName(p0, p1)) { return b3host::call_guest<decltype(GetBuddyName(p0, p1))>(0x00360670u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetBuddyName__22CGtBuddiesPS2DirtySockFiPc
+inline auto CGtBuddiesPS2DirtySock::GetBuddyName(int p0, char* p1) -> decltype(GetBuddyName(p0, p1)) { return b3host::guest_fn<decltype(GetBuddyName(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00360670u>::call(this, p0, p1); }   // GetBuddyName__22CGtBuddiesPS2DirtySockFiPc
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BuddyDisplayComponent[] = {
-    B3_NATIVE_ROW("Construct__24CB3BuddyDisplayComponentFv", 0x00367E40u, 48u, b3gen_00367E40, matched),
-    B3_NATIVE_ROW("GetSelectedBuddyName__24CB3BuddyDisplayComponentFPc", 0x00366400u, 56u, b3gen_00366400, matched),
-    B3_NATIVE_ROW("func_00366560", 0x00366560u, 8u, b3gen_00366560, matched),
+    B3_NATIVE_ROW_D("Construct__24CB3BuddyDisplayComponentFv", 0x00367E40u, 48u, b3gen_00367E40, matched, b3direct_00367E40, "P:V"),
+    B3_NATIVE_ROW_D("GetSelectedBuddyName__24CB3BuddyDisplayComponentFPc", 0x00366400u, 56u, b3gen_00366400, matched, b3direct_00366400, "PP:I"),
+    B3_NATIVE_ROW_D("func_00366560", 0x00366560u, 8u, b3gen_00366560, matched, b3direct_00366560, "PP:V"),
 };

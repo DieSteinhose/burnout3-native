@@ -48,9 +48,10 @@ using namespace b3gen_B3DebrisRendererPS2_002F3B60;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F3B60(b3host::gp<void> self) { self.cast<b3gen_B3DebrisRendererPS2_002F3B60::CB3DebrisRenderer>()->UploadCodeAndCameraData(); }
+void b3direct_002F3B60(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3DebrisRendererPS2_002F3B60::CB3DebrisRenderer>()->UploadCodeAndCameraData(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DebrisRendererPS2_002F3B60[] = {
-    B3_NATIVE_ROW("UploadCodeAndCameraData__17CB3DebrisRendererFv", 0x002F3B60u, 280u, b3gen_002F3B60, matched),
+    B3_NATIVE_ROW_D("UploadCodeAndCameraData__17CB3DebrisRendererFv", 0x002F3B60u, 280u, b3gen_002F3B60, matched, b3direct_002F3B60, "G:V"),
 };

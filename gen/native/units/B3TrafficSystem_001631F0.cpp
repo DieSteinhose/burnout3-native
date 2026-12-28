@@ -35,9 +35,10 @@ using namespace b3gen_B3TrafficSystem_001631F0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001631F0(b3host::gp<void> self, unsigned char a0) { return self.cast<b3gen_B3TrafficSystem_001631F0::CB3TrafficSystem>()->VehicleIsValid(a0); }
+std::uint64_t b3direct_001631F0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned char a0 = b3host::detail::from_image<unsigned char>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3TrafficSystem_001631F0::CB3TrafficSystem>()->VehicleIsValid(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficSystem_001631F0[] = {
-    B3_NATIVE_ROW("VehicleIsValid__16CB3TrafficSystemFUc", 0x001631F0u, 68u, b3gen_001631F0, matched),
+    B3_NATIVE_ROW_D("VehicleIsValid__16CB3TrafficSystemFUc", 0x001631F0u, 68u, b3gen_001631F0, matched, b3direct_001631F0, "GI:I"),
 };

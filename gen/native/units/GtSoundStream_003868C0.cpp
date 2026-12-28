@@ -91,9 +91,10 @@ using namespace b3gen_GtSoundStream_003868C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003868C0(b3host::gp<void> self, b3host::gp<void> a0, int a1) { self.cast<b3gen_GtSoundStream_003868C0::CGtSoundStream>()->Construct(a0.cast<RwaSPU2Output>(), a1); }
+void b3direct_003868C0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_GtSoundStream_003868C0::CGtSoundStream>()->Construct(a0.cast<RwaSPU2Output>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtSoundStream_003868C0[] = {
-    B3_NATIVE_ROW("Construct__14CGtSoundStreamFP13RwaSPU2Outputi", 0x003868C0u, 172u, b3gen_003868C0, matched),
+    B3_NATIVE_ROW_D("Construct__14CGtSoundStreamFP13RwaSPU2Outputi", 0x003868C0u, 172u, b3gen_003868C0, matched, b3direct_003868C0, "PPI:V"),
 };

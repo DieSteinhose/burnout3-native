@@ -27,11 +27,13 @@ extern "C" void func_00330360(void *a0 /* passed by every caller, not read here 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00330360(b3host::gp<void> a0) { func_00330360(a0.cast<void>()); }
 static const bool b3reg_0_00330360 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *) -> decltype(func_00330360(std::declval<void *>()))>(&func_00330360)), 0x00330360u);   // native2: callback address
+void b3direct_00330360(const void* a0_d) { b3host::hp a0{a0_d}; func_00330360(a0.cast<void>()); }
 b3host::gp<void> b3gen_0032F350(b3host::gp<void> self) { return b3host::gp<void>(self.cast<const CB3AIAggressionBehaviour>()->GetAttackTarget()); }
+const void* b3direct_0032F350(const void* self_d) { b3host::hp self{self_d}; return b3host::hptr(self.cast<const CB3AIAggressionBehaviour>()->GetAttackTarget()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIAggressionBehaviour[] = {
-    B3_NATIVE_ROW("func_00330360", 0x00330360u, 8u, b3gen_00330360, matched),
-    B3_NATIVE_ROW("GetAttackTarget__24CB3AIAggressionBehaviourCFv", 0x0032F350u, 8u, b3gen_0032F350, matched),
+    B3_NATIVE_ROW_D("func_00330360", 0x00330360u, 8u, b3gen_00330360, matched, b3direct_00330360, "P:V"),
+    B3_NATIVE_ROW_D("GetAttackTarget__24CB3AIAggressionBehaviourCFv", 0x0032F350u, 8u, b3gen_0032F350, matched, b3direct_0032F350, "P:P"),
 };

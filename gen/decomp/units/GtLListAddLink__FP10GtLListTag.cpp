@@ -54,3 +54,4 @@ using namespace b3gen_GtLListAddLink__FP10GtLListTag;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_002B6DA0(b3host::gp<void> a0) { return b3host::gp<void>(AddLink__11CGtFreeListFv(a0.cast<GtLListTag>())); }
 static const bool b3reg_0_002B6DA0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtLListTag *) -> decltype(AddLink__11CGtFreeListFv(std::declval<GtLListTag *>()))>(&AddLink__11CGtFreeListFv)), 0x002B6DA0u);   // native2: callback address
+const void* b3direct_002B6DA0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(AddLink__11CGtFreeListFv(a0.cast<GtLListTag>())); }

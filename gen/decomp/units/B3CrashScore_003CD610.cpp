@@ -139,10 +139,11 @@ using namespace b3gen_B3CrashScore_003CD610;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003CD610(b3host::gp<void> a0) { return Prepare__13CB3CrashScoreFv(a0.cast<UnkStruct_Prep>()); }
 static const bool b3reg_0_003CD610 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_Prep *) -> decltype(Prepare__13CB3CrashScoreFv(std::declval<UnkStruct_Prep *>()))>(&Prepare__13CB3CrashScoreFv)), 0x003CD610u);   // native2: callback address
+std::uint64_t b3direct_003CD610(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Prepare__13CB3CrashScoreFv(a0.cast<UnkStruct_Prep>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car::vfunc_A4() -> decltype(vfunc_A4()) { return b3host::vcall_this<decltype(vfunc_A4())>(this, offsetof(b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car, b3_vptr), 0xA4u); }   // T13 virtual, slot 0xA4
-inline auto b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car::vfunc_A8() -> decltype(vfunc_A8()) { return b3host::vcall_this<decltype(vfunc_A8())>(this, offsetof(b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car, b3_vptr), 0xA8u); }   // T13 virtual, slot 0xA8
-inline auto b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car::vfunc_B0() -> decltype(vfunc_B0()) { return b3host::vcall_this<decltype(vfunc_B0())>(this, offsetof(b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car, b3_vptr), 0xB0u); }   // T13 virtual, slot 0xB0
+inline auto b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car::vfunc_A4() -> decltype(vfunc_A4()) { return b3host::vcall_direct<decltype(vfunc_A4()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car, b3_vptr), 0xA4u); }   // T13 virtual, slot 0xA4
+inline auto b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car::vfunc_A8() -> decltype(vfunc_A8()) { return b3host::vcall_direct<decltype(vfunc_A8()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car, b3_vptr), 0xA8u); }   // T13 virtual, slot 0xA8
+inline auto b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car::vfunc_B0() -> decltype(vfunc_B0()) { return b3host::vcall_direct<decltype(vfunc_B0()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3CrashScore_003CD610::UnkStruct_Prep_car, b3_vptr), 0xB0u); }   // T13 virtual, slot 0xB0

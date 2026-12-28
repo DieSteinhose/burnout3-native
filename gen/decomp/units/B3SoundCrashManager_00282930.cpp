@@ -167,8 +167,9 @@ using namespace b3gen_B3SoundCrashManager_00282930;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00282930(b3host::gp<void> self) { self.cast<b3gen_B3SoundCrashManager_00282930::CB3SoundCrashManager>()->Construct(); }
+void b3direct_00282930(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundCrashManager_00282930::CB3SoundCrashManager>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SoundCrashManager_00282930::CB3SoundCrashManager::RegisterVariables() -> decltype(RegisterVariables()) { return b3host::call_guest<decltype(RegisterVariables())>(0x00282AC0u, b3host::ptr_arg(this)); }   // RegisterVariables__20CB3SoundCrashManagerFv
+inline auto b3gen_B3SoundCrashManager_00282930::CB3SoundCrashManager::RegisterVariables() -> decltype(RegisterVariables()) { return b3host::guest_fn<decltype(RegisterVariables())(decltype(this)), 0x00282AC0u>::call(this); }   // RegisterVariables__20CB3SoundCrashManagerFv

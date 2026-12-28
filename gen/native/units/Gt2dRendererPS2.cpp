@@ -25,9 +25,10 @@ void Gt2dRenderer::EnableZTest(bool p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00217850(bool a0) { Gt2dRenderer::EnableZTest(a0); }
 static const bool b3reg_0_00217850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(bool) -> decltype(Gt2dRenderer::EnableZTest(std::declval<bool>()))>(&Gt2dRenderer::EnableZTest)), 0x00217850u);   // native2: callback address
+void b3direct_00217850(std::uint64_t a0_d) { const bool a0 = b3host::detail::from_image<bool>(a0_d); Gt2dRenderer::EnableZTest(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dRendererPS2[] = {
-    B3_NATIVE_ROW("EnableZTest__12Gt2dRendererFb", 0x00217850u, 36u, b3gen_00217850, matched),
+    B3_NATIVE_ROW_D("EnableZTest__12Gt2dRendererFb", 0x00217850u, 36u, b3gen_00217850, matched, b3direct_00217850, "I:V"),
 };

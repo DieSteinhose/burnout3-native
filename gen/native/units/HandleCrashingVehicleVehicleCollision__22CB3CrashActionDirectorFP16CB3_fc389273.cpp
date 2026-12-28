@@ -206,9 +206,10 @@ using namespace b3gen_HandleCrashingVehicleVehicleCollision__22CB3CrashActionDir
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001ADC70(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_HandleCrashingVehicleVehicleCollision__22CB3CrashActionDirectorFP16CB3_fc389273::CB3CrashActionDirector>()->HandleCrashingVehicleVehicleCollision(a0.cast<CB3CollidingPair>()); }
+void b3direct_001ADC70(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_HandleCrashingVehicleVehicleCollision__22CB3CrashActionDirectorFP16CB3_fc389273::CB3CrashActionDirector>()->HandleCrashingVehicleVehicleCollision(a0.cast<CB3CollidingPair>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_HandleCrashingVehicleVehicleCollision__22CB3CrashActionDirectorFP16CB3_fc389273[] = {
-    B3_NATIVE_ROW("HandleCrashingVehicleVehicleCollision__22CB3CrashActionDirectorFP16CB3CollidingPair", 0x001ADC70u, 1772u, b3gen_001ADC70, nonmatching),
+    B3_NATIVE_ROW_D("HandleCrashingVehicleVehicleCollision__22CB3CrashActionDirectorFP16CB3CollidingPair", 0x001ADC70u, 1772u, b3gen_001ADC70, nonmatching, b3direct_001ADC70, "GG:V"),
 };

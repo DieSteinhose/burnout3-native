@@ -158,9 +158,10 @@ using namespace b3gen_MessagesUpdate__14CB3HUDBoostBarFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A41B0(b3host::gp<void> self, float a0) { self.cast<b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3HUDBoostBar>()->MessagesUpdate(ps2f(a0)); }
+void b3direct_001A41B0(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3HUDBoostBar>()->MessagesUpdate(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3HUDBoostBar::UpdateBoostMessage(b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3HUDBoostBar::EMessageType p0, b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3ScoreCategory const* p1, b3host::ps2f p2, b3host::ps2f p3) -> decltype(UpdateBoostMessage(p0, p1, p2, p3)) { return b3host::call_guest<decltype(UpdateBoostMessage(p0, p1, p2, p3))>(0x001A45F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // UpdateBoostMessage__14CB3HUDBoostBarFQ214CB3HUDBoostBar12EMessageTypePC16CB3ScoreCategoryff
-inline auto b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3HUDSoundManager::GeneralPopup() -> decltype(GeneralPopup()) { return b3host::call_guest<decltype(GeneralPopup())>(0x00285BC0u, b3host::ptr_arg(this)); }   // GeneralPopup__18CB3HUDSoundManagerFv
+inline auto b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3HUDBoostBar::UpdateBoostMessage(b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3HUDBoostBar::EMessageType p0, b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3ScoreCategory const* p1, b3host::ps2f p2, b3host::ps2f p3) -> decltype(UpdateBoostMessage(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(UpdateBoostMessage(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x001A45F0u>::call(this, p0, p1, p2, p3); }   // UpdateBoostMessage__14CB3HUDBoostBarFQ214CB3HUDBoostBar12EMessageTypePC16CB3ScoreCategoryff
+inline auto b3gen_MessagesUpdate__14CB3HUDBoostBarFf::CB3HUDSoundManager::GeneralPopup() -> decltype(GeneralPopup()) { return b3host::guest_fn<decltype(GeneralPopup())(decltype(this)), 0x00285BC0u>::call(this); }   // GeneralPopup__18CB3HUDSoundManagerFv

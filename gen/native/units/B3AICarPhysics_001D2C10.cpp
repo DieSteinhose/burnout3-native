@@ -91,9 +91,10 @@ using namespace b3gen_B3AICarPhysics_001D2C10;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001D2C10(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<b3gen_B3AICarPhysics_001D2C10::CB3AICarPhysics>()->Prepare(a0.cast<CB3RaceCar>()); }
+std::uint64_t b3direct_001D2C10(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3AICarPhysics_001D2C10::CB3AICarPhysics>()->Prepare(a0.cast<CB3RaceCar>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AICarPhysics_001D2C10[] = {
-    B3_NATIVE_ROW("Prepare__15CB3AICarPhysicsFP10CB3RaceCar", 0x001D2C10u, 252u, b3gen_001D2C10, matched),
+    B3_NATIVE_ROW_D("Prepare__15CB3AICarPhysicsFP10CB3RaceCar", 0x001D2C10u, 252u, b3gen_001D2C10, matched, b3direct_001D2C10, "GG:I"),
 };

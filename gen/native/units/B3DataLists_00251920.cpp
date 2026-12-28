@@ -47,9 +47,10 @@ using namespace b3gen_B3DataLists_00251920;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00251920(b3host::gp<void> self, b3host::ps2_ulong a0) { return self.cast<b3gen_B3DataLists_00251920::CB3TrackList>()->IsTrackRightHandDrive(a0); }
+std::uint64_t b3direct_00251920(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3DataLists_00251920::CB3TrackList>()->IsTrackRightHandDrive(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3DataLists_00251920[] = {
-    B3_NATIVE_ROW("IsTrackRightHandDrive__12CB3TrackListFUl", 0x00251920u, 140u, b3gen_00251920, matched),
+    B3_NATIVE_ROW_D("IsTrackRightHandDrive__12CB3TrackListFUl", 0x00251920u, 140u, b3gen_00251920, matched, b3direct_00251920, "PI:I"),
 };

@@ -58,4 +58,6 @@ void CB3DebrisArray::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F4630(b3host::gp<void> self) { self.cast<CB3DebrisRenderer>()->Construct(); }
+void b3direct_002F4630(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3DebrisRenderer>()->Construct(); }
 void b3gen_002F4930(b3host::gp<void> self) { self.cast<CB3DebrisArray>()->Release(); }
+void b3direct_002F4930(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3DebrisArray>()->Release(); }

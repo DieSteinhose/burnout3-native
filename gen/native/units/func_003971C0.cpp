@@ -59,15 +59,16 @@ using namespace b3gen_func_003971C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003971C0(b3host::gp<void> a0) { OnKeyboardCancel__22CB3OnlineOpenLobbyPageFv(a0.cast<UnkStruct_003971C0>()); }
 static const bool b3reg_0_003971C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003971C0 *) -> decltype(OnKeyboardCancel__22CB3OnlineOpenLobbyPageFv(std::declval<UnkStruct_003971C0 *>()))>(&OnKeyboardCancel__22CB3OnlineOpenLobbyPageFv)), 0x003971C0u);   // native2: callback address
+void b3direct_003971C0(const void* a0_d) { b3host::hp a0{a0_d}; OnKeyboardCancel__22CB3OnlineOpenLobbyPageFv(a0.cast<UnkStruct_003971C0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3ChatDisplayComponent::SetOrientation(EB3ChatDisplayOrientation p0) -> decltype(SetOrientation(p0)) { return b3host::call_guest<decltype(SetOrientation(p0))>(0x00332610u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetOrientation__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation
-inline auto CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto CB3ChatDisplayComponent::SetOrientation(EB3ChatDisplayOrientation p0) -> decltype(SetOrientation(p0)) { return b3host::guest_fn<decltype(SetOrientation(p0))(decltype(this), decltype(p0)), 0x00332610u>::call(this, p0); }   // SetOrientation__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation
+inline auto CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003971C0[] = {
-    B3_NATIVE_ROW("OnKeyboardCancel__22CB3OnlineOpenLobbyPageFv", 0x003971C0u, 188u, b3gen_003971C0, matched),
+    B3_NATIVE_ROW_D("OnKeyboardCancel__22CB3OnlineOpenLobbyPageFv", 0x003971C0u, 188u, b3gen_003971C0, matched, b3direct_003971C0, "P:V"),
 };

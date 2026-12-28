@@ -9,7 +9,8 @@ default state.
 Sections 1-5 are the first list; each later section was added when its study or feature landed, in the order they
 were merged, so their dates are not always in sequence. Each section describes its feature as merged; since 1.4.0
 (§45, extras) every addition to the game itself is behind its own row on SETTINGS > EXTRAS, off by default but
-ELIMINATOR, and night and rain ship there as EXPERIMENTAL.
+ELIMINATOR; night and rain shipped there as EXPERIMENTAL in 1.4.0 and have their own section, NIGHT AND RAIN, since
+1.6.0 (nightout).
 
 Class names below come from the decomp's symbol tables (E-map / Revenge evidence); what each class does is read
 from its name and from the decomp source, tagged [L] where read from code and [G] where only from the name.
@@ -135,8 +136,12 @@ existing menus, without replacing any of Criterion's menu items.
   "L2Button" (0x435AB0, beside "Talk"); the program finds every shoulder picture by a case-insensitive name, so the
   draws carry the GLOBAL.TXD raster names ("L1Button" ... ) and the renderer matches any case. The captured image quad
   samples texels 1,1..64,32 (race_check SCENARIO=crash, Impact Time at poll 12100: drawn "RB" with the Xbox look). With the default pad
-  bindings (L2 / R2 on the stick clicks) the Crashbreaker picture reads R3 / RS. Not covered yet: the Aftertouch d-pad
-  (CB3HUDDPad2dObject, its own texture), text strings naming buttons (the mouse counts as the keyboard: its key caps stay while it is used, §8).
+  bindings (L2 / R2 on the stick clicks) the Crashbreaker picture reads R3 / RS. impactkey (2026-12-22): those three HUD
+  pictures have their words on the right, so a key cap wider than the picture (the keyboard's SPACE) keeps the picture's
+  right edge and grows left, shrunk at the screen's left edge or past three pictures (prompts.h hud_cap_scale); the pads'
+  icons are narrower and stay centred. The texts that name a button are covered since inline1 (prompts.h
+  inline_button_lines). Left as the game draws it: the Aftertouch picture (CB3HUDDPad2dObject, texture "Aftertouch"),
+  a direction diamond the same for every device (the mouse counts as the keyboard: its key caps stay while it is used, §8).
 - **Rumble (rumble1, 2026-11-12):** the game's own motor requests to the pads, opt-in (§5 "Modern controller features",
   docs/pc-settings.md §7.4).
 - **Car series on the shoulders (carsel1, 2026-11-13; LB / RB change the series, with glyphs beside the arrows):** on by default since 2026-11-23 (off before), input-changing (docs/pc-settings.md §7.13). The car select changes the
@@ -227,7 +232,8 @@ Gameplay-changing items are **opt-in** and never part of the default game.
   itself. Times are the game's own timer, so they match the PS2's for the same run (the timer counts game ticks, never
   host time). Not yet: crash-junction retry, a timer for crash modes,
   a whole-run (multi-event) timer.
-- **Online play** (coming in a future release).
+- **Online play** (landed for 1.6.0: between the players' PCs, a small games list on Cloudflare to find open games; see the player guide's "Playing
+  online").
 
 **Presentation and quality of life**
 - **Custom soundtrack:** user music folder alongside or instead of the EA Trax playlist; DJ on/off.
@@ -469,14 +475,33 @@ and up only as far as the song's peaks go 3 dB over the player's limiter, so a d
 target. A song the worker has not reached when it starts is measured then (in the game's prepare call); the gain only
 depends on the file, so a run plays every song at the same level whatever the timing. Off: each file's own level.
 
+**Decoded ahead (musicring, 1.6.0).** A custom song is opened and decoded on a worker thread about 4 s ahead of the
+sound, into a buffer the mixer only copies from. In 1.5.2 the song was decoded inside the mixing, which the game waits
+on, so one slow read of its file (a music folder in OneDrive or on a network drive) held the game for 40-140 ms and ran
+the sound dry: a stutter every half minute or so. Now a slow disk can only delay a song's first moment (silence, the
+song held at its start), never the game; the sound itself, its level and its latency are unchanged. A read over 50 ms
+is logged once per song ("custom_music: a slow read of <file>"). The check runs (offscreen) wait for the worker, so
+their sound is the same as before, sample for sample.
+
+**Windows' power plans (winpower, 1.6.0).** On Windows' Balanced plan a player's stutter went away only on High
+performance. The game now opts out of Windows' power throttling (EcoQoS: slow clocks and parked cores for a throttled
+process, and on Windows 11 the 1 ms timer it otherwise drops when the window is covered or on another screen), and its
+game thread joins the system's multimedia scheduler (MMCSS "Games"; SDL already puts its sound thread in "Pro Audio").
+The log says both at the start ("native_play: winpower: ..."); B3_WINPOWER=0 leaves both as before.
+The mixing thread (on PCs with 4 or fewer hardware threads the game's sound is mixed on a thread of its own) joins
+MMCSS "Audio" (winpace, src/native/win_sched.h; B3_WINPOWER=0: not). The sound's output cushion (60 ms) is raised to
+120 ms only as a last resort (winpace): after the game was late 4 times within 10 s (it was 2), back after 20 s on
+time (it was a minute) -- the raise made the sound late against the picture (aftertouch's slow motion heard after it).
+Every late spell, raise and drop back is logged ("audio: ...").
+
 **Not in v1:** custom songs as rows of the in-game playlist editor (built in 1.1: §6.3); the DJ's lines between custom
 songs (the DJ talks as for the game's songs; no on/off option yet); album art; AAC.
 
 ### 6.3 Custom songs in the game's EA TRAX list (1.1, 2026-11-18, GitHub issue #5)
 
 With PLAYLIST at Custom only or Mixed and a folder with songs, the songs of the folder are rows 45 on of the game's
-own EA TRAX page (DRIVER DETAILS > SETTINGS > EA GAMES TRAX), after the disc's 44, at most 200 (the first by path;
-the launcher's Music page says so above that). Each row is set like the game's (left / right: the game's per-song
+own EA TRAX page (DRIVER DETAILS > SETTINGS > EA GAMES TRAX), after the disc's 44, at most 2000 (the first by path;
+the launcher's Music page says so above that; 200 up to 1.5.2). Each row is set like the game's (left / right: the game's per-song
 modes ALL / RACE ONLY / MENU ONLY / OFF), previews its song when selected as the game's rows do, and the game's own playlist logic (in order, shuffle,
 repeat; the race / menu contexts; the L2 skip) then picks them. EA Trax only (the default) lists the game's 44 and
 changes nothing (the golden compare).
@@ -525,9 +550,40 @@ song byte is mapped back to a disc song when the save image is made (above), so 
 reads as one made there. `tools/native/save_check.sh` run 3 saves a new profile while a custom song plays and checks
 the save's song fields (`save_tool music <file>`: the last song and the 44 bits).
 
-**Which files are listed.** The folder's audio files by path, the first 200; each is opened by its decoder when the folder
+**Which files are listed.** The folder's audio files by path, the first 2000; each is opened by its decoder when the folder
 is scanned and one that does not open is left out (the log names the first five). A folder with no file that opens
 (or none at all, or not there) is as EA Trax only.
+
+**2000 songs (songs2000, 1.6.0; 200 before).** What a longer list needed [C decomp]: the song table ((44 + 2000) x 0x18
+= 0xBFA0 bytes) moved from the port's 32 KB block (0xC1400) to the arena's top block (`GuestArena::kEaTraxSongs`
+0xF4000..0x100000; the mods' allocations end at 0xF4000, `kModEnd`; the region is checked zero before its first write,
+as before). Indices and counts are words wherever the game keeps them: the radio's count +0x6C and song +0xD8, the
+page's selection +0x938 and count (its descriptor +4), the string ids the rows load from the copied entry (`lw`; the
+custom ids go up to 0x10F3E). The page prints a row's number into unsigned short [3][3]: from 1000 on five units, the
+last row's reaching +0x16..+0x19 (put back), and the numbers are drawn from `kNumbers` (four digits). The stream's end:
+func_003FC8C0 clears bit 8 of D_004F5040[song], for a custom song a byte past the options block's 44 (up to
+0x4F583B: the options' last song 0x4F5077, the frame time 0x4F50A0, the input manager 0x4F50C0 on, ...), and up to
+1.5.2 that byte was put back only after the calls that follow it in the same function (the stream's stop, the next
+song, its start) had run; that step is now done host-side for a custom song with the game's own calls in its order and
+without the store (`run_stream`). The options' last song D_004F5077 is one byte: from song 255 on the radio stores
+the index's low byte (it is only copied and saved, never read back as a song; the save's wrapper keeps putting a
+custom index back to the last disc song). The text ring, the shuffle order (host-side), `music_modes.ini` (a digit
+per song) and the save (the disc's 44 bits only) have no limit of their own. The scan opens every file's decoder on
+the game's thread when the folder is first used (deterministic: a replay lists the same songs at the same VBlank);
+**the tag cache** (tagcache, 1.6.0): what the scan reads of each file (whether a decoder opens it, else why, and its
+title / artist / album) is kept in music_tags.txt beside pc_settings.ini (`b3music::TagCache`; `B3NATIVE_MUSIC_TAGS_FILE`,
+"-": none), keyed by the file's path in the folder (as music_modes.ini keys it), size and modification time (both from
+the folder's walk itself: on Windows the directory entry, no second look at each file), so a later scan opens only new
+and changed files; a line that does not parse, or another version of the file, is read again. The entries are what
+the decoder and the tag reader give for the unchanged file, so the list (which files, their order, their texts) is the
+same with or without the cache. Measured with 2010 tiny WAVs: on Linux's own disk 56 ms, then 12 ms from the cache
+(all 2000); in a folder on a slow file system (WSL's view of a Windows drive) 15.8 s, then 2.4 s (the walk alone); the
+same songs at the same VBlanks both times. Before the cache:
+2010 tiny WAVs (0.2 s each) scanned in 37 ms; a real library's files cost what their decoders' opening and tag reads
+cost (a header and its tags each), so a large folder adds that once, where the list is first built. Checked:
+`MUSIC_DIR=<2010 tiny WAVs> SCENARIO=music` (2000 listed, EA TRAX lists 2044, 248 custom songs started and ended in the
+race through the new stream end), `EATRAX_FILL=1996 SCENARIO=eatrax` (2044 rows; the tour's checks pass) and with
+`EATRAX_HOLD=9000` (Down held: rows 1829-1831 and the last, 2044, drawn with their numbers).
 
 **Replays and determinism.** Everything stays on the game's thread and on virtual time. A recording keeps each
 folder's modes as the option `music_modes.<folder>` (a digit per song in scan order) next to `music_fp.<folder>`; a
@@ -535,7 +591,7 @@ replay played back uses them and never writes the file. Replays recorded with a 
 v1 rule and do not play the same now.
 
 **Checks.** `SCENARIO=eatrax tools/native/race_check.sh` (the page with four synthetic songs: row 45 previewed, two
-modes changed and saved, Back's restore; `EATRAX_FILL=<n>` adds n short songs: the 200 cap); `SCENARIO=music`
+modes changed and saved, Back's restore; `EATRAX_FILL=<n>` adds n short songs: the cap, 2000); `SCENARIO=music`
 (Custom only: the custom songs play in a race).
 
 ### 6.2 Other music apps: the system's now-playing song in the popup (v1, 2026-11-13)
@@ -547,6 +603,24 @@ app plays, the game's own music is silent (whatever the PLAYLIST setting) and th
 about 3 s after it stops (short gaps between songs do not count) the game's music is back as the PLAYLIST setting has
 it. The sound itself stays in that app. Off, no reader exists and
 no system call is made (none is ever made while the option stays off).
+
+**The music skip (musicskip, 1.6.0).** While that app is the one playing, the game's own music skip [C func_0022B850
+matched: CB3InputManager D_004F50C0, any available controller's func_0012F460, the mapping's L2 "music track skip"
+(Xbox layout View / Back, PlayStation L3); its only caller is the radio's update func_003FACC0, which then starts the
+next song] goes to that app: the port's wrapper of func_0022B850 (port layer, `tools/native/now_playing_popup.h`
+NowPlayingSkip) answers "not pressed" to the game (its silent song goes on) and asks the poller for the app's next song
+(`Poller::request`: queued only, so the game's thread never waits on the player; the poller's thread runs it before its
+next read, on the player that read showed). Windows: the session's TrySkipNextAsync (the interface's controls declared
+in the metadata's order from the Windows SDK's windows.media.control.h; its bool result waited for 2 s at most); Linux:
+MPRIS `org.mpris.MediaPlayer2.Player.Next` (500 ms at most); macOS: none (the row is disabled). The game has no
+"previous" input, so there is none to forward (`Command::kPrevious` exists in the readers for a later button). With
+the game's music playing (the other app paused or none) the skip is the game's own, untouched. The choice is
+`b3nowplaying::route_skip`, from the press and the game's silent music (latched per VBlank from the latched track, so a
+replay decides the same; a replay tells no player anything). The log says each press ("the music skip goes to the
+other music app: next song") and what the player did ("the player took the skip" / "did not take the skip: why").
+Checks: `tests/test_now_playing.cpp` (the routing, the poller's queue with a fake reader, the file reader's commands,
+MPRIS Next / Previous against a fake player on a private bus, through the poller too); `SCENARIO=nowplaying` presses
+the skip in the race (VBlank 22000, `NP_SKIP_AT`): the file reader writes "next" to `now_playing.txt.commands`.
 
 | System | Reader | Status |
 |---|---|---|
@@ -593,8 +667,8 @@ playing there, so a game song that starts replaces another app's popup, as it re
 anonymous namespace: GCC then saw no class that could implement them and replaced every call through them with a
 pure-virtual call (no Sleep or WideCharToMultiByte left in the object); they now have external linkage (`winabi`).
 
-**Not in v1:** muting the game's music while another app plays (the RADIO VOLUME setting does it today), skip /
-previous through the game's music controls, album art, the Spotify account link.
+**Not in v1:** album art, the Spotify account link (the music muting came later in v1's series; the skip in 1.6.0,
+above; "previous" has no game input).
 
 ## 7. Open regions, custom routes, very long tracks (2026-11-03)
 
@@ -659,6 +733,15 @@ Decided (the port goes for full remaster-style features):
   b3settings' own pointer rules (rows, tabs, sliders, wheel; right click = Back). Not covered: lists that are not a
   CB3VSelectComponent or the dialog box (the profile slot list, car / track carousels, the World Tour map: there the
   wheel, prompts and click-to-continue work, hover does not), the on-screen keyboard's keys by mouse.
+  **Options pages (optmouse, 2026-12-14).** The pages of option rows -- SELECT OPTIONS (REGION, TRACK,
+  RIVALS and the port's rows), DRIVER DETAILS > SETTINGS and every page built on CB3VOptionsSelectComponent -- took a
+  click as Enter only. Their Update (0x3BC7F0 [L]) is wrapped as the list's: the component is published in the menu
+  record ('HMN2': each select's kind, the options rows' value objects +0x5C, the selected row's left / right arrows +0xA4 /
+  +0xA8, the greyed rows from the entries' +0xE). A row's hit area is its title and its value; hovering selects it (the
+  selection data written, as for a list), a greyed row is never aimed at; a click on a value's arrow presses Left /
+  Right (the game's own change, its sound) and nothing else; a click on the row presses Cross, as Enter does there. Check:
+  race_check `SCENARIO=optmouse` (hover, a greyed row, both arrows, the race taking the change); test_menu_input
+  options_page_rows_and_arrows.
 - **HD texture pack**: works today (`--hd-pack` / `$B3_HD_PACK`, a PCSX2 replacement folder); add choosing the folder
   (SETTINGS and the launcher) and remembering it.
   **Done (mac5, 2026-11-09):** SETTINGS > QUALITY > HD TEXTURE PACK opens the system's folder dialog (SDL3; scripted:
@@ -671,8 +754,8 @@ Decided (the port goes for full remaster-style features):
   tools/render/build_win.sh, beside native_play.exe with `tools/native/build_win.sh RENDER=1`), src/b3launcher. One SDL3
   window (SDL_Renderer, dark theme, the system's TrueType font through stb_truetype; SDL's debug font if none), mouse,
   keyboard and gamepad, 1280x720 and up (Steam Deck 1280x800). Pages: **Play** (START GAME, START IN SAFE MODE =
-  `native_play --game <folder> [--safe-mode] --log <logs>/run-<date-time>.log` beside the launcher (test builds: the
-  game writes its run log and pad recording itself, below); the launcher closes once the game runs, or shows the run
+  `native_play --game <folder> [--safe-mode] --log <logs>/run-<date-time>.log` beside the launcher (the game writes its
+  run log and pad recording itself, below); the launcher closes once the game runs, or shows the run
   log's end when it ended at once; status: game data, game program, save file in use,
   the last run from run_state.ini with "clear the crash count", the settings in short); **Settings** (the in-game page's
   own rows, labels and descriptions: b3settings::build_content / apply_edit on the same pc_settings.ini, saved at each
@@ -766,7 +849,21 @@ Decided (the port goes for full remaster-style features):
 - **Import / export**: SETTINGS > SAVES (src/b3settings, src/b3replay/pcpage.cpp): SAVE FILE IN USE, SAVE FILE AT
   START (writes active-slot.txt), SAVE FOLDER (opens it), EXPORT SAVE (a .sav of the game's save), IMPORT SAVE (any of:
   .sav, EMS / uLaunchELF .psu, Action Replay MAX .max (LZARI), a PCSX2 .ps2 card image with or without its ECC
-  bytes, a PCSX2 folder memory card -- pick its _pcsx2_superblock -- or one save folder; the BASLUS-21050 save in it
+  bytes, a PCSX2 folder memory card -- pick its _pcsx2_superblock -- or one save folder; saveconv (1.6.0): SharkPort /
+  X-Port .xps / .sps too, and the European (BESLES-52584, BESLES-52585) and Japanese (BISLPM-65719) releases' saves,
+  the same save under their serials, renamed BASLUS-21050 byte for byte; xboxsave (1.6.0, issue #27): the Xbox game's
+  profile files (title 4541005B: one 0xEA00-byte file per profile, the PS2 save's first 0xE374 bytes, one profile, its
+  own checksum at +0xE810, padding, the console's signature at +0xE9EC, not read), also kept by Takedawn as Profile_N --
+  a file, an Xbox save folder / UDATA, or a .zip of it (the zip read in the launcher and native_play, which link
+  b3mod/archive): up to three profiles in Profile N order (SaveMeta.xbx's Name, else the file's name) into one save,
+  the record tables and options of the newest (the profile's save stamp), the other slots as the game's profile reset
+  writes them (func_0013C620), the checksum made (src/native/save_formats.h); the launcher's Saves page finds Takedawn's
+  own folder (takedawn_save_folders: %APPDATA%\Takedawn\UDATA\4541005b, or inside $WINEPREFIX, ~/.wine or a Steam
+  Proton prefix) and offers it, its profiles named (SaveMeta.xbx, the player's name), read only; messages show no
+  bracket for it (GameRelease::shown "") where the others show their serial; a save folder without icon.sys / view.ico
+  (which the game calls corrupt, message 206) is given the game's own when the card is built (native_play: icon.sys
+  as the game builds it, view.ico the disc's DATA/SAVEICON.ICN, as every save the game writes holds them); the
+  BASLUS-21050 save in it
   replaces the active file, the old one kept as .bak; it applies at the next start, and the running game's later saves
   are no longer written, so they cannot overwrite it). The system file dialog (SDL3); without one (Linux without a
   portal) exports go to saves/exports and imports come from saves/import. `save_tool info | import | export | where`
@@ -782,7 +879,7 @@ Decided (the port goes for full remaster-style features):
   changed: not possible without editing the decomp. What the port gives instead: five save files (SAVE FILE AT START),
   each with the game's three profiles -- fifteen, switched at the next start.
 
-### 8.2 Test builds for testers (2026-11-09)
+### 8.2 The packages: version stamp, run logs, bug reports (2026-11-09; the packages' readme since 1.6.0)
 
 - **Version stamp** (include/b3report/version.h): `<VERSION file>+<git short hash>[-dirty]` and the build date, from a
   generated source (tools/release/version_info.sh -> build/version_info.cpp; the Windows build scripts generate their
@@ -811,13 +908,17 @@ Decided (the port goes for full remaster-style features):
 - **Release zip** (tools/release/package_win.sh, WSL): builds with `tools/native/build_win.sh RENDER=1 STRIP=1` (or
   takes `OUT=` a finished build and strips copies with the toolchain's strip.exe) and writes
   `$WIN/release/burnout3-native-<version>-win64.zip`: Burnout3Launcher.exe, native_play.exe, b3render.dll, SDL3.dll,
-  b3-icon.png (the .exe files carry the multi-size icon resource), README-TESTERS.txt, KNOWN-ISSUES.txt, VERSION.txt, LICENSES/ (SDL3, zlib, stb_truetype, MinGW-w64
+  b3-icon.png (the .exe files carry the multi-size icon resource), README.txt, KNOWN-ISSUES.txt, VERSION.txt, LICENSES/ (SDL3, zlib, stb_truetype, MinGW-w64
   runtime, winpthreads, the GCC runtime exception). No developer tools. The texts are tools/release/*.txt
-  (KNOWN-ISSUES.txt kept by hand, in step with docs/known-issues.md).
+  (KNOWN-ISSUES.txt kept by hand, in step with docs/known-issues.md). README.txt (1.6.0; README-linux.txt and
+  README-mac.txt the others') is for players: what the port is, the five discs it runs from, how to start, what goes
+  over the internet and to whom, where the files and bug reports are. Up to 1.5.2 the packages carried the test builds'
+  README-TESTERS.txt; a one-click update moves an old one out of the program folder into previous-version/
+  (installer.cpp kRetiredTop).
 - **Linux tarball** (tools/release/package_linux.sh, 2026-11-10): `build/release/burnout3-native-<version>-linux-x86_64.tar.gz`:
   b3launcher, native_play, libb3render.so, libSDL3.so.0, b3-icon.png, icons/hicolor/ (installed by add-to-menu.sh), burnout3-native.desktop (starts the launcher
   beside it: `%k`), add-to-menu.sh (the menu entry `~/.local/share/applications/b3port.launcher.desktop` with this
-  folder's paths; also what Steam's "Add a Non-Steam Game" lists), README-TESTERS.txt (README-TESTERS-linux.txt: XDG
+  folder's paths; also what Steam's "Add a Non-Steam Game" lists), README.txt (README-linux.txt: XDG
   paths `~/.local/share/b3port/native`, Vulkan loader per distro, Steam Deck), KNOWN-ISSUES.txt, VERSION.txt, LICENSES/
   (THIRD-PARTY-NOTICES-linux.txt: SDL3, stb_truetype, dr_libs, minimp3, stb_vorbis, the GCC runtime exception). Built
   by `make BUILD=build/linux-release LINUX_RELEASE=1 play launcher`: every source force-includes
@@ -891,6 +992,34 @@ and take the same levels: CRASH DEBRIS scales debris, gravel, snow, glass and ev
 fire and explosion arrays. The particle layer is drawn one step lighter than the row's level so the default stays cheap: High draws half of the game's particles, Medium and Low a quarter (`particle_layer_level`, `src/b3replay/sparks.h`); `B3_PARTICLES=full` (environment) draws the whole set at High. Each tick the layer is built once (the game's program run on the captured arrays, packets without their own ALPHA / TEST keep the GS state of the packet before them, nearly invisible quads dropped) and uploaded as one vertex buffer. Not drawn yet: the debris pieces (CB3DebrisArray), the explosion's full-screen flash, and the
 smoke of the second split-screen view.
 Details, measurements and checks: docs/pc-settings.md §7.18.
+
+**EXTRA PARTICLES** (extraparticles, 1.6.0; SETTINGS > EFFECTS > CRASHES, after CRASH DEBRIS; ini `extra_particles`, off by
+default; the idea: Fresh_Burnout3's, the explosions in every mode Nahelm's). More of everything a crash or a scrape throws,
+drawn only:
+- **More particles, made in the renderer**: the game's own particles get moved copies, drawn by the same programs from the
+  renderer's copy of the records (`src/b3replay/sparks.h` kExtra*): each spark again (its horizontal velocity turned by up
+  to ~26 degrees and scaled 0.8..1.2, its start up to 5 cm off; the height and the bounce lanes stay the game's, so the copy
+  bounces where the spark does), each crash debris bit twice more (the popcorn's records, the same way), and the 24
+  particle arrays (smoke, dust, gravel, glass, fire, explosions) at the whole set (as `B3_PARTICLES=full`) plus one copy of
+  each bank (`ParticleVu::run`'s clone pass: the bank sent again with each live record's position spread 0.15 m for the
+  debris arrays, 0.45 m for smoke and fire, and its spawn time shifted up to 40 / 80 ms). A copy is fixed per particle (a
+  hash of its identity), so it follows its particle from frame to frame. The game's memory is not touched. Battery saver,
+  the PS2 ORIGINAL and LOW presets turn it off.
+- **A fireball when a car is wrecked, in every mode** (`tools/native/extra_explosions.h`): the game draws a car's explosion
+  where its gameplay decides one (the Crashbreaker, a tanker, a long fall, a hard hit, Road Rage's wreck) by setting
+  bits of the car's damage block (CB3VehicleDeform +0x1015 / +0x1016 / +0x1014); a normal race's wreck sets none. With the
+  row on, a port wrapper on StartRaceCarCrashing 0x1AF450 sets only +0x1015 bit 0x08 of a race car that starts crashing
+  (the player's or a rival's; not in Crash mode, which has its Crashbreaker): the effects manager's one-shot fireball
+  (UpdateCrashingVehicleEffectsPoints 0x25F950 -> DoExplosion 0x39A360: its particles, trails and sound, with its own
+  random generator), and the explosion's rumble pulse. The bit's other readers only copy the byte; the gameplay tests of
+  the byte read 0x10 (burning), which is left alone with the fire bits and +0x1014. The race plays the same: the takedown
+  scenario with the row off and on gives the same race (below). No full-screen flash (its clock, +0x3534, is gameplay's).
+  B3NATIVE_EXTRA_EXPLOSIONS=0: no wrapper. The fireball changes the game's memory (the effects' particles, sound and
+  random numbers), so the row is latched as CAR STATS and TURN SIGNALS are (tidy160): a replay keeps it (SETS
+  "extra_particles" from the first VBlank it is on; a recording without the entry: off, as every one before it), and a
+  two-player session takes the host's (the session's "extra_particles" setting) on both copies -- checked with the row
+  on the host only (net_check link: both fire the fireball, all states equal) and a takedown race recorded with it on,
+  played back with it off (45 of 45 checkpoints).
 
 ## 11. FPS counter (fpsoverlay2, 2026-11-15)
 
@@ -1099,6 +1228,29 @@ the palette the game gave. `B3_RIVAL_PAINT=0/1` wins over the row; `B3_RIVAL_SCH
 scheme n. The log names each car's scheme once (`[rivalpaint] race car ... (slot k): <scheme>`). Tests: `test_rivalpaint`
 (the schemes, the slots, distinct and stable), `test_settings` `rival_paint_row`.
 
+**Per car** (rivalpercar, 2026-12-11; RIVAL PAINT's third value, ini `rival_paint = 2`; the idea, a rival you know again
+race after race, is Zezacle's): each car model always wears its own scheme, wherever and in whatever slot it races, so a
+rival car is recognised from race to race. The model is named by its car file (its folder and name, `SPRT/CAR6`; an extra
+car by its own name) and its scheme is a hash of that (`rivalpaint.h` rival_car_scheme_of); a race's rivals in slot order
+each take their model's scheme or, when an earlier rival has it (two rivals in one model, or two models hashing alike), the
+next free one, so no two in a race look alike (`View::assign_rival_cars`, once per frame: the clashes need the whole grid).
+Drawn only; replays and photo mode draw the same (the same cars in the same slots). The log names each car's model and
+scheme once (`[rivalpaint] per car: race car ... is SPRT/CAR6: <scheme>`). `B3_RIVAL_PAINT=2` wins over the row.
+
+**Extra paints** (rivalpaints, 2026-12-14; the report, rivals on modded cars never in paints 4-6, is Ronnie_GT1000's):
+the game picks a rival's paint from its car's first 3 (func_0030B9D0: `Random() % 3`), while SELECT CAR offers the
+player the first min(count, 6) (0x42BC90 steps the colour modulo that; the count is the car raster's +0xA0, 8 on most
+retail cars, 1 on ten). **RIVAL EXTRA PAINTS** (CAR > RIVALS, after RIVAL PAINT; ini `rival_extra_paints`, row id 748):
+**All cars** (the default), Modded cars (only a car file a mod supplies, or a CUSTOM / BETA car), Off. An AI rival with
+the game's paint is drawn in one of the distinct paints SELECT CAR offers for its car: on 32 retail cars paints 4-6 are
+copies of 1-3, so those cars look as before; paints 7-8 are never offered, so never used. Which one: the game's paint's
+place among them plus an offset hashed from the car file, the car's slot and the route, so two rivals in one car model
+still differ and the same race looks the same every time (replays and photo mode too). The distinct paints are found once
+per car file by decoding each offered paint (the PS2 picture, ~5 ms; logged as `rivalpaints: <file>: paints offered n,
+distinct ...`). A local player's car and a network player's car (its player chose its paint) are never changed. Drawn
+only: the game, replays and saves keep the paint the game gave. `B3_RIVAL_EXTRA_PAINTS=all|modded|off` wins over the
+row; the golden recording runs with `off` (it predates the option). Test: `test_settings` `rival_extra_paints_row`.
+
 ### 15.4 Effort
 
 | Piece | State | Effort |
@@ -1132,7 +1284,7 @@ after; a stick sitting still at a smaller deflection stops counting then and the
 Asked for by players. The game has no night races: every route is lit once, in daylight, and that light is baked.
 
 (1.4.0: night ships as an experimental option, SETTINGS > EXTRAS > EXPERIMENTAL > NIGHT, per race and in World Tour:
-§45.)
+§45. Since 1.6.0, nightout: SETTINGS > EXTRAS > NIGHT AND RAIN > NIGHT, no longer experimental.)
 
 **How a frame is lit today** (docs/native-renderer.md §11, docs/sky-enviro.md, docs/car-shading.md):
 
@@ -1263,7 +1415,7 @@ lamp textures (the Asia city and motorway, HK's dock road, US and EU post atlase
 lamps, no pop at the cap. Cost on the RTX 4080 (as below,
 24 lamps against `$B3_NIGHT_STREET=0`, the same polls): +0 to +0.3 ms at 1920 x 1080, +0.3 to +0.6 ms at 3840 x 2160.
 
-**Cost**, on the owner's RTX 4080 SUPER (native_play.exe offscreen from WSL, race_check's race, MSAA 4,
+**Cost**, on an RTX 4080 SUPER (native_play.exe offscreen from WSL, race_check's race, MSAA 4,
 `B3_NIGHT_ABTIME=15`: the same frame drawn 15 times per form, interleaved, median draw + read-back; other jobs on the
 machine, so +-0.2 ms of noise), polls 10900-11300 with 5-8 lamps:
 - 1920 x 1080: day 2.5-3.4 ms; night +0.3 to +0.9 ms, of which the beams (pre-pass and light pass) +0.4 to +0.9 ms;
@@ -1365,7 +1517,7 @@ road looks lumpy, 3 is the prototype's value; the sheen is a dry glare, not wet.
 MSAA 4, the same frame drawn 9 times per form, interleaved, median draw + read-back): off 161-190 ms; relief + sheen +1.3 to
 +7.8 ms (1-4 %); AO +74 to +89 ms (~45 %, most of it the second geometry pass and the full-size composite's depth
 reconstruction); all +79 to +95 ms. On a real GPU the relief is a few taps per pixel; the AO's pre-pass is the item to
-remove (MRT depth, above) before it ships. A real-window measurement on the owner's GPU is still to do.
+remove (MRT depth, above) before it ships. A real-window measurement on a real GPU is still to do.
 
 ### 18.1 Settings rows (night, 2026-11-19)
 
@@ -1478,7 +1630,7 @@ race_check race on US/C2_V2, 2 interleaved rounds per form; the bench's "GPU dra
 MSAA 2: off 3.79 / 3.88, MEDIUM (1024, 3 x 3) 4.24 / 3.96; MSAA 4: off 3.62 / 3.65, HIGH (2048, 3 x 3) 4.16 / 4.29; MSAA 8:
 off 3.92 / 4.03, ULTRA (2048, 5 x 5) 3.96 / 4.12. So +0.1 to +0.6 ms, within the run-to-run spread of a read-back-bound
 bench (fps while racing 153-167 off, 142-155 on); +130 to +190 caster draws per frame (the cars' parts), render-thread CPU
-(cmd_scene) +0.1 ms. A real-window measurement (no read-back) on the owner's GPU is still to do.
+(cmd_scene) +0.1 ms. A real-window measurement (no read-back) on a real GPU is still to do.
 
 **Seen in offscreen shots** (1280 x 720, MSAA 4, lavapipe; off / on / debug of the same scripted race): AS/C1_V1 start
 (sun 30 degrees from the side) beside the player's car 144 -> 69, beside an opponent 148 -> 87; EU/C3_V1 (25 degrees,
@@ -1742,7 +1894,7 @@ back after it) while the page takes input: the prompt shows and Start is taken f
 90 s attract and the blink's phase are the game's. The game drawing the prompt in those 66 frames costs EE time (the
 SIF log's timestamps from VBlank 4679 on are ~133 cycles later), so every later VBlank's work moves a little: the
 golden record (made with the wait) differs from the title on in every scenario (with the feature off it is the
-record's). A re-record with the feature on is the owner's call; until then a golden run would pin
+record's). A re-record with the feature on is still to be decided; until then a golden run would pin
 B3NATIVE_TITLE_FAST=0.
 
 On by default (B3NATIVE_TITLE_FAST=0: the game's wait). Not part of FAST LOADING: that setting changes no VBlank of the
@@ -1858,6 +2010,38 @@ What the port does:
 - **BOOST BAR SHAKE** (the same section, ini `boost_shake`, row id 451): while the bar's car boosts, every draw of that
   bar moves by up to 2 units across and 3 up or down, a new place every 3 HUD frames (a hash of the frame's serial: a
   replay shakes the same).
+- **BOOST MESSAGES** (the same section, ini `boost_messages` 0 Shown / 1 Hidden, row id 454; issue #43): Hidden leaves out
+  the messages over the boost bar (DRIFT, NEAR MISS, ONCOMING ...) that a raised camera puts in front of the car: in the
+  HUD mods' copy of the frame the draws of the C2dObjectBoostBarMessage objects (render callback 0x1A5740 [C decomp
+  config/symbol_addrs_b3names.txt]) are emptied, each draw kept so that nothing indexing the frame moves. The game's HUD,
+  its messages' state, the score and the boost are as ever. Drawn only.
+- **POP-UPS** (the same section, ini `popups` 0 Shown / 1 Hidden, row id 457): Hidden leaves out the big messages in the
+  middle of the screen (TAKEDOWN!, NUDGE!, SLAM! ... with their score): the draws of every object in the HUD's primary
+  message components are emptied as BOOST MESSAGES' are. Those are _gPrimaryMessageComponentP1 0x0066B350 and player 2's
+  D_0066C100, both given CB3HUDPrimaryMessage's vtable 0x004DFD10 by the static init [C decomp
+  src/nonmatching/func_004D5350.cpp]; a component is taken by that vtable or either address (src/b3replay/hudmods.h).
+  Their objects in a race [C hud2 trace, B3_HUDMODS_TRACE=1]: the text (CB3StylisedText2dObject::RenderNormal 0x3CFE40),
+  the score (CB3Score2dObject::Render 0x3D5D00) and the award's icon (0x3D62A0). The component also carries the game's
+  Eliminator's captions ("6th / 5th / 4th / 3rd PLACE ELIMINATED!", strings 3263-3266, events 137-140 in _kaEventMap 0x4CA950)
+  stay (popupelim, tools/native/popup_keep.h): a port wrapper on func_003D56D0 (the primary message's draw, the handler's
+  text +0xC, icon +0x10 and score +0x14 objects built there) compares the text with those strings (the string table read
+  directly, (*0x0051BA44) +0xC [id], no guest call) and publishes the handler's objects while its message is one ('HPK1'
+  at 0x41113400, src/b3replay/hud.h kHostPopupKeepBase; HudFrame::popup_keep); the renderer leaves their draws. The race's place markers over the
+  cars, the boost bar's messages and the rest of the HUD stay. Drawn only.
+- **DJ IN SINGLE EVENT** (AUDIO > DJ, ini `dj_single_event`, row id 455; issue #42; tools/native/dj_modes.h): the radio
+  keeps the DJ to World Tour by reading the game type D_01E900B4 in its race intro 0x3F99F0, its sequencer 0x3F8C30 and
+  the front end 0x3F9F70 (0x3F9A38, 0x3F8CAC, 0x3FA044). On: in a Single Event race outside Crash events the intro and
+  the sequencer see World Tour's type for their call (put back after it). Not the front end (its lines name the World
+  Tour map's event), not Crash events (their start waits for the DJ, 0x393940). His random draws come from
+  CGtSoundUtils::mRandom 0x4E2E78, shared only with sound and the scrape sparks' renderer: gameplay and records are the
+  game's. Sound only (the sparks' looks and later song picks can differ). Recorded in replays.
+- **DJ TALKS** (AUDIO > DJ, ini `dj_timing`, row id 456; issue #20): Any time (the game's) / Between songs / Never. The
+  DJ talks before a race, before each song (the song held until he is done, after the last one's stream reported its
+  end) and in mid-song breaks (a 60-70 s timer, radio +0x190, breaking in once the song is 20 s in: func_003FC210).
+  Between songs answers 0 for that position, so the timer only rolls again. Never is the game's own AUDIO > DJ option
+  (D_004F5079, EnableRadioDJ 0x3F8870): the row shows it while that option is off and sets it the game's way (saved
+  with the profile); in the launcher, with no game, the row has the first two values. Sound only; recorded in replays
+  (the option's changes too).
 - **TAKEDOWN STREAK PITCH** (AUDIO > RACE SOUNDS, ini `takedown_pitch`, row id 452; tools/native/takedown_pitch.h): a
   port hook on func_00285C00 follows each player's takedown count (the calling message's score) at each takedown and
   crash popup; outside World Tour, when that player's streak since their last crash passes 10 it hands the game the
@@ -1877,8 +2061,8 @@ tests/test_bit_owners.cpp.
 
 **SELECT OPTIONS rows** [C the decomp]:
 
-- **TRAFFIC** has six values: Off, Light, Normal (the game's), Busy, Heavy, Extreme: the valve lanes' spawn rates x0,
-  x0.5, x1, x1.5, x2, x5 (the game's 60 s spawn interval as 40 / 30 / 12 s for the three busy ones; Extreme was x3 before
+- **TRAFFIC** has seven values: Off, Light, Normal (the game's), Busy, Heavy, Extreme, Bumper to bumper (§70): the valve
+  lanes' spawn rates x0, x0.5, x1, x1.5, x2, x5, x30 (the game's 60 s spawn interval as 40 / 30 / 12 s for the three busy ones; Extreme was x3 before
   1.5.0, and its race has the frame budget's headroom: see "Extreme traffic's frame budget" below). Stored values keep
   §22's (3 is Heavy x2); Busy and Extreme take the records word's bit 16 (traffic's third bit).
 - **TRAFFIC PATTERN** (RACE, TIME ATTACK, ROAD RAGE): Fixed (the game's) or Varied. CB3TrafficSystem::ResetMemberVariables
@@ -1920,6 +2104,20 @@ tests/test_bit_owners.cpp.
   picks; a replay recorded before mixedfix (no "mixed_rivals" entry in its header) is played with 1.4.0's draw. With RIVALS 6 or 7 the extra cars copy
   rivals 2 and 3's as for any other value. The row's nine value pointers sit past the region's blank row (the other
   kinds keep 8 each).
+  Chosen (chooserivals, 2026-12-16; a player's request): each rival the car SETTINGS > CAR > RIVAL 1..5 names (shown with
+  the RIVALS' CARS extra on; Random: the game's pick), in the paint RIVAL n PAINT names (Game: the game's colour; 1..6 the
+  paints SELECT CAR offers). After the game's own pick each chosen slot's car id and colour are written over it
+  (RaceOptions::pick_rival_cars; the car's id from the hard-coded race vehicle list, GetRaceVehicleGtID 0..66, the
+  showroom's order). In game the rows list only the profile's unlocked cars (CB3Profile::IsCarUnlocked 0x13A660 reads
+  D_0051BFA0[the car's index]: native_play passes the 67 bytes to the page, b3r_rival_unlocked), by the game's own names
+  (the disc's string table, as the showroom reads it); the launcher, which does not know the profile, lists every car
+  ("unlocked cars only, checked at the race"). At the pick a car not unlocked (or not there) keeps the game's pick, logged
+  ("the game's (not unlocked)"); locked cars allowed: one line (kChosenLocked). Rivals 6 and 7 (MORE RIVALS) keep the
+  game's pick. A replay's header records the choices ("rival_choice": playback uses them, not the settings). Its races'
+  records on a board of their own (records word bit 45, folder "-rival-cars-chosen"). The tenth value and a table of all
+  ten pointers sit after the region's last block (every earlier address unchanged; the region 0x2400). Checks: SCENARIO=
+  chooserivals (CR_FRESH=1: two cars locked in the profile's table, B3NATIVE_TEST_LOCK_CARS), test_settings
+  chosen_rival_rows, test_race_options, test_bit_owners.
 - **The page holds 9 rows**: CB3VOptionsSelectComponent::Prepare 0x3BE2A0 keeps per-row state in arrays of 9 inside the
   component, so 9 is the game's limit (not raised: more would write past them). The RACE page has 3 rows of its own,
   TIME ATTACK and ROAD RAGE 2. The rows from before this batch (TRAFFIC, LAPS / TIMED ELIMINATION, RIVALS, TRANSMISSION)
@@ -1932,8 +2130,7 @@ tests/test_bit_owners.cpp.
   the value), the rows past a shorter page's end blanked and put off the screen (func_003BE040 / func_003BD760 at x
   2000; again after the component's next Updates, which re-make the row the highlight leaves). Nothing is released or
   prepared again; every Prepare opens page 1. A value on the page not shown stays chosen (the old rule reset a row
-  that did not fit to the game's value). Recordings made on dev builds with the earlier layout differ past TRAFFIC
-  (tester notes).
+  that did not fit to the game's value). Recordings made on dev builds with the earlier layout differ past TRAFFIC.
 - **TIME LIMIT** (ROAD RAGE): Off (the game's), 1, 2, 3 or 5 minutes. CB3Score +0x2D0 (the race car's +0x1390) ends the
   race (SetFinished 2) when the race time reaches it [C CB3Score::Update 0x15B000]; World Tour's timed Road Rage sets
   180 s in CB3OfflineRoadRageLogic::OnWorldPrepared 0x38C3F0 and shows the timer (CB3HUDManager::PrepareNormalComponents
@@ -2135,20 +2332,25 @@ traffic check does, with B3's equivalents; EXTREME checks any traffic. Where the
   0x1B5AA0. A slow bump is the game's shunt; a fatal hit (the hull test, kaabCanFatal, the closing speed) starts the
   race car's crash (StartRaceCarCrashing 0x1AF450), makes the traffic a wreck (CrashTrafficBody 0x1B41D0: body type 4,
   one of 64 CB3TrafficPhysics slots) and hands the pair to BodyBodyResponse 0x1B4BF0. A check is that fatal hit by a
-  human player's car (body type 2) at 75 mph or more on traffic going its way
-  (headings within 70 degrees) that is not a big rig, a bus or a trailer (CB3TrafficVehicle
-  +0x173 categories 4 / 5 / 11) nor one of B3's special vehicles; EXTREME drops the speed, direction
-  and vehicle tests: any hit the game makes fatal is a check. (The game's fatal test is its own speed floor: the closing
+  human player's car (body type 2), at any speed (tcfix, 1.6.0: 75 mph up to 1.5.2), on traffic going its way
+  (headings within 70 degrees: the traffic's +0x90 is its own facing, a unit vector even when it stands) or standing (its
+  speed +0xC4 at most 1 m/s: parked, queued; any facing) that is not a big rig, a bus or a trailer (CB3TrafficVehicle
+  +0x173 categories 4 / 5 / 11) nor one of B3's special vehicles (6..10, flags +0x174 4 / 8: the tram); EXTREME drops the
+  speed, direction and vehicle tests: any hit the game makes fatal is a check. (The game's fatal test is its own speed floor: the closing
   speed along the contact's normal above 75 mph, krRaceCarCollisionHeight, times the car's +0x1534: 1, 0.5 in some
   modes, 0.25 in a Burnout's boost, less just after a slam; and a car touching a wall that frame (+0x212, set by
   DoDrivingWorldCollision) is crashed by any traffic hit. So under 75 mph of the car's own speed, a fatal hit is an
-  oncoming or crossing car, a boost or a wall: a crash in REVENGE, a check in EXTREME.) A hit the game only shunts
+  oncoming or crossing car, a boost or a wall: a check in EXTREME; in REVENGE since tcfix the same-way or standing hit is
+  a check at any speed too -- up to 1.5.2 a slow same-way tap the game made fatal, by a boost or a wall, crashed the
+  player.) A hit the game only shunts
   (closing speed under its limit: VehicleTrafficResponse's non-fatal response, the car pushed out and bounced) is a check
-  too from 75 mph of the car's own speed when the rules allow one, as Revenge checks traffic going its way at its minimum
-  speed whatever the impact (most hits on traffic going your way are shunts in B3): after the game's response the traffic
+  too, REVENGE from 10 mph of the car's own speed (tcfix: Revenge checks at any speed; a nudge at walking pace stays the
+  game's shunt), EXTREME from 75 mph, when the rules allow one (most hits on traffic going your way are shunts in B3):
+  after the game's response the traffic
   is crashed as the fatal path crashes it (CrashTrafficBody with the player's index and the car's +0x218, the wreck's
   +0x211 set) and pushed as below. The car's crash is not started; the pair's BodyBodyResponse is the port's launch: the wreck's
-  velocity becomes 1.5 times the car's plus 5 m/s along the contact normal, a little spin, the car a small
+  velocity becomes 1.5 times the car's plus 5 m/s along the contact normal (REVENGE: the 5 m/s scaled with the car's
+  speed up to 75 mph, traffic_side_push: a slow check parts the cars gently), a little spin, the car a small
   recoil (the physics' impulse accumulators +0x110 / +0x120). The traffic still becomes the game's wreck, credited to
   the player as a crash would.
 - **Wrecks**: a race car against a wreck (crashed traffic, body type 4) is BodyBodyResponse's, whose fatal test (the
@@ -2192,6 +2394,23 @@ traffic check does, with B3's equivalents; EXTREME checks any traffic. Where the
   rebound case); the run's summary counts the checks (wrecks, shunts), the chains' wrecks and the crashes on traffic and on
   wrecks; a checked car's takedown of a rival awarded by the game (TAKEDOWN!, 2-IN-A-ROW) with the
   test-only $B3_TRAFFIC_CHECK_TEST_OWNED=1 (any wreck counts as player 1's checked car).
+
+- **Revenge's rules and hazard lights** (tcfix, 1.6.0; the reference: burnout.fandom.com's Traffic Check page;
+  the traffic-check idea is bryan's, from his PCSX2 patch): Burnout Revenge checks smaller traffic going your way, or
+  parked, at any speed; oncoming and cross traffic, big rigs, buses, trams and the like crash you, and those blink their
+  hazard lights so you know. REVENGE now does the same: no speed floor (above), standing traffic checkable, and the
+  traffic it never checks (traffic_check_rules.h traffic_hazard: categories 4 / 5 / 11 and 6..10, flags +0x174 & 0xC) blinks
+  its hazards, drawn only: native_play puts the race's latched mode in the 'HTD1' host record's word 5 (World Tour's
+  too), the capture keeps each traffic vehicle's +0x173 / +0x174 (its grab [+0x170, +0x180) had them), and the view sets
+  the indicator bits 0x20 / 0x40 on a copy of the frame's vehicles for those: the game's own indicators blinking on both
+  sides at once, at their own size. Retail never blinks an indicator (traffic's light bits are only the lamps and the
+  brake: taillights.h), so the rate is TURN SIGNALS' (§31): a 0.7 s period, half on, about 1.4 blinks a second, a phase
+  per vehicle. A vehicle with no indicator lamps (a trailer) blinks its tail and head
+  lamps in the indicators' colour. Off, Extreme and the game's own races draw as before. Measured on four tracks with
+  `B3_TRAFFIC_CHECK_TRACE=1` (each check and each crash with its speeds, category and heading): every traffic category
+  seen was 1..5, 8 (tram, flagged) or 11; with the new rules shunt checks at 58 and 71 mph and of standing cars (0 mph),
+  the remaining player crashes on traffic oncoming, crossing, a cab, a trailer or a tram. `B3_HAZARD_TRACE=1` logs the
+  hazard vehicles per drawn frame, `B3_HAZARD_ALL=1` (a test aid) blinks every traffic vehicle's.
 
 ## 34. Traffic vehicles as race cars, the TRAFFIC series (trafficseries, 2026-11-22)
 
@@ -2252,12 +2471,12 @@ rules in traffic_series.h, tests/test_traffic_series.cpp). What the game has [C 
 
 ## 35. Night lighting: street lamps, signs, windows, tunnels (nightfix, 2026-11-21 / 22)
 
-Night mode's lighting pass after 1.3.0 (night and AMBIENT OCCLUSION stay hidden until the owner decides; TUNNEL LIGHTS,
+Night mode's lighting pass after 1.3.0 (night and AMBIENT OCCLUSION stay hidden until decided; TUNNEL LIGHTS,
 §35.4, is a day feature with its own row). §17 is the night mode itself.
 
 ### 35.1 Night lighting pass (nightfix, 2026-11-21)
 
-Night and AMBIENT OCCLUSION stay hidden (1.3.0); this pass fixes what the owner found playing night on a real GPU.
+Night and AMBIENT OCCLUSION stay hidden (1.3.0); this pass fixes what playing at night on a real GPU showed.
 
 **Street lamps on every region.** 1.3.0 found no lamp on the Asia city and motorway routes (AS/C1, AS/M1: "street
 lights ... 0 lamps") and the lamps it found on the island route (`KS_lamppost`, ~20 m) lit nothing. Two causes:
@@ -2328,7 +2547,7 @@ Now the rotation (and the taps' radial offset) is a 4 x 4 ordered pattern, a hal
 pattern cancels completely and the result is the same from frame to frame for a still camera, and the composite
 upsamples the four nearest half-size texels with bilinear weights x a depth test (the edge keeps its own side).
 
-**Cost** on the owner's RTX 4080 SUPER (native_play.exe offscreen from WSL, MSAA 4, the same frame drawn 15 times per
+**Cost** on an RTX 4080 SUPER (native_play.exe offscreen from WSL, MSAA 4, the same frame drawn 15 times per
 form, interleaved, medians; dev 47a833f's renderer against this one on the same polls; other jobs on the machine, so
 +-0.2 ms at 1080p and +-0.4 ms at 4K of noise):
 - night (`B3_NIGHT_ABTIME`), US/C2_V2 polls 10900-11300: 1920 x 1080 night +0.62..+0.69 ms before, +0.79..+0.90 ms now;
@@ -2342,7 +2561,7 @@ Off (night off, AO off) nothing of this runs: the golden record's items are all 
 
 ### 35.2 Lamps, billboards and windows lit (nightfix round 3, 2026-11-21)
 
-From the owner's look at §35.1's shots: the lamps did not read as on, the boards looked evenly lit rather than lit from
+From a look at §35.1's shots: the lamps did not read as on, the boards looked evenly lit rather than lit from
 their fixtures, and the buildings were dark.
 
 **Lamp heads.** Every lamp found (§35.1; not only the 32 that light pools) gets a corona at its head in front of the
@@ -2373,6 +2592,18 @@ texture's mean light and its grid of windows (the dark runs of its column and ro
 would light whole panels); in the fixtures pass
 each window cell of the texture's grid, per repeat and per 25 m block of the world, is lit or not by a hash (about 42 %
 lit), its glass texels (as for the shop fronts: darker than their surroundings) in warm, neutral or cool light (0.26..0.48 in frame units, a little of the texel's detail kept).
+With an HD texture pack the glass test (windows and shop fronts with no rectangles drawn by hand) reads the game's own
+SD texture, kept beside its replacement (nightwin). The replacement has the same UV layout, so the windows light where
+they do on the SD texture. Tested against the HD art, whose light is not the SD texture's, the test lit irregular
+patches of wall. Rectangles drawn by hand are UV places, so those keep the HD texture's detail.
+**Windows found in the texture (autowin, off by default: `B3_NIGHT_AUTOWIN=2`, or `1`).** Off, every windows texture
+without rectangles keeps its grid, the one the lights editor's single windows (cells) are drawn on. On, a windows facade
+with no rectangles (and no grid=) in its place's lights files takes the window panes `window_detect` finds in its SD texture (src/b3replay/window_detect.*): the wall's level,
+the bands of rows darker than it, the panes split at mullions and transoms; the lights editor's proposals use the same
+detector. They are taken only when the reading is clear: its score per pane (panes of about one size, pane-shaped, in
+rows and columns; a wall's stains and cracks are none of these) at least 0.6. Then the texture lights as if its rects
+had been drawn by hand. With `2` a texture with no clear reading stays dark; with `1` it keeps its grid. Deterministic, and each texture is read once per process (cached by its
+name and texels).
 The window is the same from frame to frame and from every angle (the hash is of its place). Lists: Asia's city and
 island facades and shops (bk_building*, bk_freewayoffice*, KS_apartments*, HK office and city blocks, bk_shopbot*,
 KS_shop*), Europe's (Win_*, ShopFront_*, R_Shop_*, R_Flats*, R_Hotel*, R_Building_*, ATB_Builds*, HouseFront_*,
@@ -2390,7 +2621,7 @@ sprite batch). With night off none of it runs (the golden record's items are all
 
 ### 35.3 Signs, neon and tunnel lights (nightfix round 3b, 2026-11-22)
 
-More of what the owner found dim at night, each night-only (with night off nothing runs; the golden record is equal).
+More of what looked dim at night, each night-only (with night off nothing runs; the golden record is equal).
 
 **Neon and LED signs** (a fixture kind '!' in the per-region tables, `DrawItem::night_emissive` 6): the lit texels (the
 brightest channel above ~0.35) at their pre-grade colour, saturation x 1.35 and brightness x 1.3, over the graded sign,
@@ -2401,7 +2632,7 @@ LED message boards (bk_warnsigna / bk_warnsignb and their animation frames: "SLO
 AHEAD"), HK_Neon (also the freeway gantries' lane-control arrows and crosses), the Asia neon sheets
 (bk_neonsigns, bk_marketneonsigns*), the city's neon (Chgo_ShopSigns, Chgo_words*), the EU / US electronic signs
 (Freeway_info_slow, ATB_Sign_Info_*, ATB_Signs_Elec: the speed limits, the lane control X and arrows), the US message
-boards (Chgo_AccidentSign_Words: missed at first, the owner's unlit "SLOW DOWN" on US/C1_V1's covered road), and the road-closure
+boards (Chgo_AccidentSign_Words: missed at first, an unlit "SLOW DOWN" on US/C1_V1's covered road), and the road-closure
 LED boards every route draws (Arrows, the amber arrow board, and Barrier, the red cross: STATIC +0x28's group, which
 the earlier census had skipped). The message boards are matched as families by name prefix ("prefix*!" in the tables:
 every wording and animation frame, e.g. bk_warnsignb4..12, ATB_Sign_Info_Text_A3..A15, Chgo_AccidentSign_Words2,
@@ -2416,7 +2647,7 @@ the yellow-and-black chevrons, the arrow boards, the striped warning rails): the
 facing^3 x the headlights' reach), the facing taken towards the camera (the chase camera sits just behind the car's
 lamps: a board the car points at shines back), faded out 35..90 m.
 
-**Arm lamps** (owner, a glow on the bend of the EU motorway's curved posts as well as at the head): where a post's arm
+**Arm lamps** (a glow on the bend of the EU motorway's curved posts as well as at the head): where a post's arm
 and its pole fall in two groups (the arm's cells not next to the pole's), each gave a lamp, the pole's at its top (the
 bend). A tall group (3 m or more high: a pole) with a short one (the arm or the head) within 12 m across (the motorway
 arms reach 7-9 m) and 2.5 m in height is now one lamp, the head's. Audited with `$B3_NIGHT_LAMPLIST` (each lamp's
@@ -2441,16 +2672,16 @@ is a tiled light list, so a pixel tests only the lights that reach its tile.
 
 ### 35.4 Floodlit boards, arm lamps, TUNNEL LIGHTS by day (nightfix round 3c, 2026-11-22)
 
-**Floodlit billboards** (owner: the board read evenly lit at mid distance). Three causes: the fixtures' light was
+**Floodlit billboards** (the board read evenly lit at mid distance). Three causes: the fixtures' light was
 selected within 150 m with a fade from 120 m, so a 25 m board seen from 120-140 m (the Asia freeway's "Battlefield") got
 almost none; the 20 % even wash under them; and the light only brought the board back to its daytime colour, so overlapped
 wide cones looked like the wash. Now: the floodlights are chosen within 300 m; no wash (the board is graded dark where
 no fixture reaches); one fixture per ~6 m, 2 m out, aimed at 45 % of the board's height; a narrow fan each (full within 7
 degrees, none past 17), the falloff over 0.25 x the board's height (2..6 m), so the bottom edge is bright and the top
 corners and the gaps dim; warm and up to 1.3 x the daytime colour near the fixture; the facing term eased for the
-grazing angle. Shots: round3c/AS_C1_V2_city_12900_boardwash.png (the owner's frame), _12950.
+grazing angle. Shots: round3c/AS_C1_V2_city_12900_boardwash.png (the reference frame), _12950.
 
-**One light per fitting, at the lens** (owner, round 3e: glows near but not on the lens, and a glow at the 90-degree
+**One light per fitting, at the lens** (round 3e: glows near but not on the lens, and a glow at the 90-degree
 bend of L-posts on EU/M1_V1). The post's lamp is now its lens: the base is the x / z of the group's lowest point, the
 tip the point of its upper half furthest out from it; an arm (the tip 1 m or more out) has its lamp at the head's
 underside -- the lowest point within 1.2 m of the tip, x / z the mean of the head's underside (within 2 m of the tip and
@@ -2483,7 +2714,7 @@ TUNNEL LIGHTS gains **Xbox** (2) beside Game and Glow (ini `tunnel_lights` 0-2, 
 xbox / 0-2; drawn only; the default stays Glow, PS2 ORIGINAL Game, the golden pinned to Game).
 
 **Withdrawn (xboxlamps, 2026-11-23):** a fourth value, Xbox all lamps (3), lit the lamps outside the tunnels by day too
-(below). It looked a bit broken and was taken off the row (the owner's decision); the value Xbox tunnels was renamed
+(below). It looked a bit broken and was taken off the row (a design decision); the value Xbox tunnels was renamed
 Xbox. An older ini's `tunnel_lights = 3` reads as 2 (`from_ini`), `$B3_TUNNEL_LIGHTS` = xboxall / 3 as xbox, and the
 renderer's all-lamps path (the route's lamps for it, `day_glow_mode` 3) was removed. The lamps' list (`xbox_lamp`,
 DrawItem::day_glow 2) stays: it still decides their glow masks, which night mode's fixtures use.
@@ -2544,20 +2775,20 @@ saturated x 1.35 and x 1.3 as the neon -- at the texel's alpha; the lit bulbs br
 dim as by day; the scroll followed, as it is the draw's `uv_scroll`); another tag (a lights file's) is kept. **As by
 day** untags them: as before. Mode 10 reads no frame copy (under a faint bulb the copy is mostly the day-lit road behind).
 
-GRAPHICS > LIGHTING (with EXPERIMENTAL NIGHT, after MOON): ROAD ARROWS AT NIGHT As by day / Glow (ini `road_arrows` 0-1,
+GRAPHICS > LIGHTING (with EXTRAS' NIGHT, after MOON): ROAD ARROWS AT NIGHT As by day / Glow (ini `road_arrows` 0-1,
 default 1; `$B3_ROAD_ARROWS` = day / glow / 0 / 1 wins, the offscreen tools' default Glow; the presets leave it). Drawn
 only, at night only. The night lights editor (b3view --night / --lights) tags the boards the same way. Tests:
 `test_night_lights` (road_boards_at_night), `test_settings` (road_arrows_row).
 
 ### 35.7 Lamp heads' shapes, painted lamps (headshape / flathead, 2026-12-09)
 
-**Shapes** (the owner's: ATB_TollBooth's round lamp glowed as a square block): a lights file's head takes a window's
+**Shapes** (ATB_TollBooth's round lamp glowed as a square block): a lights file's head takes a window's
 shapes, `:e` (an ellipse in its rectangle) and `:a` (an arch) after it (`LightLine::lamp_head_shapes`, read and written
 as the windows' and signs'; a plain head stays a rectangle, its line written as before). The shape goes through the
 looks (`WindowLook::lamp_head_shapes`) into the window table's flags of the head's rectangle, so the emissive pass'
 `rect_hit` lights the head in its shape as it does a window's. The editor's E cycles a head's shape too (L keeps it).
 
-**Painted lamps** (the owner's: EU/C2's petrol station, two heads drawn on the round ceiling lights, "2 rect(s): 0
+**Painted lamps** (EU/C2's petrol station, two heads drawn on the round ceiling lights, "2 rect(s): 0
 lamps"): those lights are spots painted on the canopy's one large face, so no triangle's middle lies in their squares
 and the head rules (pieces of the texture's geometry inside the square) found nothing. Now (`build_lamps` with
 `flat_heads`, the lights files' heads only: the port's own scan is unchanged) a head among the first two of its texture
@@ -2566,60 +2797,67 @@ lies on a face of the texture -- each integer repeat of the texture over the fac
 by the face's barycentric UV map -- 0.1 m out along the face's normal (turned down when the face is within 60 degrees
 of level, else to its vertices' normals' side), aimed that way, lamps 0.5 m apart at least; its pool's footprint and
 the cells where it glows (kHeadCell) are the square's on the face. Automatic: a head that finds faces of its own is as
-before -- the owner's lights files give the same lamps and glow cells on US C1 / C2 / C3, EU C1, US P1 / P2 (a scratch
+before -- the port's lights files give the same lamps and glow cells on US C1 / C2 / C3, EU C1, US P1 / P2 (a scratch
 harness over the files: build_head_lamps per route); ATB_Petrol_Stat (EU/C2) 0 -> 48 lamps (two stations, the canopy's
 texture repeated) and US/M1's WF_Cparklight2 (the car park's ceiling strips, also 0 before) 0 -> 48. Tests:
 `test_night_lights` (lamp_head_shapes, flat_lamp_heads).
 
-**Feet** (headfoot, the owner's US/C1 WF_OrnateLamp1: one head square on the globes; the ring at the post's foot is mapped
+**Feet** (headfoot, US/C1 WF_OrnateLamp1: one head square on the globes; the ring at the post's foot is mapped
 to the same spot, so it glowed, and the post's lamp hung under the foot -- the lamp sits under its 1.5 m cell group's
 lowest point, and the foot shares the globes' x / z): a texture of one square never went through the fitting rules
 (lampsign2's, for two or more). Now, for the lights files' heads, a texture's head faces are joined into pieces (touching,
 kHeadTouch) and the pieces into posts (middles kFootPost, 1.5 m, or less apart across); a piece whose top is more than
 kFootDrop (1.5 m) below the bottom of its post's highest piece neither glows nor makes or places a lamp. The scratch
-harness over the owner's files (US C1 / C2 / C3, M1, P1, P2 in V1 and V2, EU C2; per texture): only WF_OrnateLamp1
+harness over the port's lights files (US C1 / C2 / C3, M1, P1, P2 in V1 and V2, EU C2; per texture): only WF_OrnateLamp1
 changes -- 28 lamps still, each moved from under the foot (y 111.8) to under the globes (121.1), glow cells 13767 ->
 12167; every other texture's lamps (positions too) and cells are the same. Test: `test_night_lights` (lamp_head_foot).
 
-**Large third squares** (tunnelpanel, the owner's EU/C3 R_tunnel_A: four squares on the tunnel's light panels, "4 rects:
+**Large third squares** (tunnelpanel, EU/C3 R_tunnel_A: four squares on the tunnel's light panels, "4 rects:
 61 lamps", the panels where he stood unlit): lampsign5 took every square after the first two as an add-on (glowing only
 touching a kept face of the first two, no lamp). There the panels use the fourth square alone over a long stretch, so
 they neither glowed nor lit. A square after the first two is now an add-on only when it is small beside them: its UV
 area under kAddonArea (a quarter) of the smaller of the first two (Chicago's add-ons are a tenth or less); a larger one is
-a head of its own. The owner's files on all 37 routes they cover: every texture's lamps and glow cells the same (none had a
+a head of its own. The port's lights files on all 37 routes they cover: every texture's lamps and glow cells the same (none had a
 large third square); EU/C3 with four rects like his: the panels at his spot get their lamps (10 within 60 m, none
 before). Tests: `test_night_lights` (lamp_heads_region_rule: a small third square an add-on, a large one a head).
 
-**Painted on purpose** (painted, the owner's EU/C3 R_tunnel2: red ceiling lights painted on the ceiling's large faces --
+**Painted on purpose** (painted, EU/C3 R_tunnel2: red ceiling lights painted on the ceiling's large faces --
 u 0.018..0.25, a whole repeat down each face -- with a few faces of their own elsewhere, so flathead's rule, a square no
 face is in, never applied): `lamps=painted` on a texture's line (`LightLine::lamp_painted`, `NightLampName::painted`)
 places the painted lamps for every head of the first squares whether or not it has faces of its own; its own faces then
-glow but make no lamp and go through none of the fitting rules. R_tunnel_A needs it too (the owner's second report: on one
+glow but make no lamp and go through none of the fitting rules. R_tunnel_A needs it too (a second report: on one
 wall a few panels glowed, some by half, lamps sitting beside them, the rest and the other wall dark): its light panels
 are painted along long strip faces whose UVs run across the texture (u -1.04..-0.11 over 15 m), so a triangle's middle
 fell in a square by chance -- that triangle's cells glowed (whole, half or not a panel) and its lamp hung under it, beside
 the panels; with lamps=painted, a lamp on every panel (227; 41 within 50 m of his second spot). An automatic version (painted lamps wherever none of its own is near)
-was tried and misfired on the owner's maps -- GrnLpst_03 58 -> 366, WF_OrnateLamp1 28 -> 192, Chgo_TunLght 406 -> 599: the
+was tried and misfired on the port's maps -- GrnLpst_03 58 -> 366, WF_OrnateLamp1 28 -> 192, Chgo_TunLght 406 -> 599: the
 heads' textures cover poles and walls too -- so it is the file's choice (the editor's Alt+L). His files: unchanged (none
 has the key). R_tunnel2 with the line above: 167 lamps. Test: `test_night_lights` (flat_lamp_heads).
 
-**Beam heads' faces** (beamface, the owner's AS signs: floodlight hoods on arms below the signs, shining up at them --
+**Beam heads' faces** (beamface, the AS signs: floodlight hoods on arms below the signs, shining up at them --
 bk_newscaff2 on AS/C1 and the other Far East signs and billboards -- glowed on the lens and on the housing's underside
 alike, both mapped to the same texels): a `light=beam` head aimed up or down marks its rectangle in the window table
 (v0's low two bits: 1 up, 2 down) and the fixtures pass lights its square only on faces whose camera-side normal points
 that way (y above 0.3 / below -0.3; the normal from the position's derivatives at the top of the shader). aim=up already
 puts the lamp on top of the piece, aiming up: its pool lights the sign. Globe heads and aim=manual: every face, as
-before. In the editor: Shift+L (beam) and Ctrl+L (aim up) on the texture. None of the owner's files has a beam head, so
+before. In the editor: Shift+L (beam) and Ctrl+L (aim up) on the texture. None of the port's lights files has a beam head, so
 no map changes until he sets one. Test: `test_night_lights` (beam_head_faces).
 
-**Beams aimed up light their board** (beamaim, the owner's OK): an up-aimed beam lit the sky (straight up from a hood
+**Beams aimed up light their board** (beamaim): an up-aimed beam lit the sky (straight up from a hood
 that stands level with its board's foot, 1.6 m in front of it). build_head_lamps now aims such a lamp at the board:
 the track's triangles of kBoardArea (1 m2) or more (`board_faces`: boards, not the hood, its arm or the struts) by 4 m
 columns; the point nearest kBoardLift (1.5 m) above the lamp on one within kBoardReach (6 m) of it, at least kBoardRise
 (0.3, the sine) above its level, the face turned towards it (|cos| 0.2 or more) -- the lamp's aim (`board_above`; none:
 straight up). AS/C1 with bk_newscaff2 set beam + up: 254 of 350 lamps aim at a board, at his spot all four (up and back
-at the sign's face). The owner's files on all 37 routes: lamps, places, aims and glow cells identical (none aims a beam up).
+at the sign's face). The port's lights files on all 37 routes: lamps, places, aims and glow cells identical (none aims a beam up).
 Test: `test_night_lights` (beam_aims_at_the_board).
+
+headtint: a drawn head whose texture is in the region's lamp table (a street lamp; not a tunnel's or a sign's) takes that
+entry's tint when its line has no `lampcolour=`: sodium orange or warm white, its light and its glow alike, both
+`head_strength()` (1.8; `B3_NIGHT_HEADS=<x>`) times as strong. The head is held at 1.2 with its hue kept (burnt out to white
+above it; below it an orange's green falls under the bloom's cut, a red halo), and a soft halo is drawn in the head's flat
+shape (2.4 x its footprint), no ball. winbright: the lit share of a windows texture with a line in the lights files is 0.58 without its own `lit=` (0.42 before),
+its level x 1.2 (`kWindowsLit`, `kWindowsLevel`); the bloom's cap still holds each window under the glow.
 
 ### 35.8 The race's FINISH and CHECK signs at night (checkglow, 2026-12-09)
 
@@ -2629,20 +2867,25 @@ the fog) are post-fog draws, and night mode grades the post-fog draws that blend
 came out dark grey. They are race markers, not scenery, so they now keep their day colours as the HUD does: the quad is
 marked `night_glow` and the night stage draws a post-fog `night_glow` draw after the grade (`night_additive`: before,
 only effects -- coronas, sparks, fire, the flash, the rain's lights -- every other `night_glow` draw is one of those, so
-nothing else changes). Nothing else on that path (the crash ramps and pickups, the road-closure boards) is marked. By
+nothing else changes). Nothing else on that path (the crash ramps, the road-closure boards) is marked. By
 day nothing changes (the night stage alone reads it). The lights editor draws no race, so it has no signs to draw.
+
+**Crash mode's pickups (pickupglow, 2026-12-16).** The floating Crash $, multiplier, heartbreaker and other pickups
+(`b3view::add_crash_pickup`, post-fog quads facing the camera) are game markers too, and at night they were as hard to
+see as the road boards had been: they are marked `night_glow` as well, so they keep their day colours after the grade.
+By day nothing changes (the golden's crash scenario: every compare equal).
 
 ### 35.9 Cut-outs in the night fixtures, the night rain's colours (reflectfix / rainhaze, 2026-12-09)
 
-**Cut-outs** (reflectfix, the owner's: road signs set to `reflect` showed a bright rectangle -- the day picture of what is
+**Cut-outs** (reflectfix: road signs set to `reflect` showed a bright rectangle -- the day picture of what is
 behind -- round the round sign): a track draw's alpha test is its GS TEST_1 word (`DrawItem::gs_test`), its
 `DrawItem::blend` opaque (mesh.frag tests); the fixtures pass discarded only for `blend == kAlphaTest`, so a cut-out's
 transparent texels took the pre-grade frame (mode 7, and modes 1, 2, 3, 6, 9 and the drawn signs alike). At night the pass
 now gets TEST_1 (packed as 2 + TEST_1 in the alpha-test uniform) and runs mesh.frag's test (ATST, AREF, the texel alpha x
-the vertex alpha); the owner's night opacity "opaque" tests nothing, as mesh.frag; the day glow (mode 8) as before. A
+the vertex alpha); the files' night opacity "opaque" tests nothing, as mesh.frag; the day glow (mode 8) as before. A
 blended draw's coverage now reaches the windows and shop fronts (modes 4 / 5) too; mode 10 had its own alpha already.
 
-**The night rain's haze** (rainhaze, the owner's: an orange haze over the map at night in the rain): the night rain
+**The night rain's haze** (rainhaze: an orange haze over the map at night in the rain): the night rain
 replaced the night sky's zenith and horizon -- the horizon is also the fog's colour, and the rain's fog is nearer and
 thicker -- with a warm grey about twice the dry night's (0.060, 0.055, 0.055); with its wet-road mirror the same. Now a
 darker, cool grey near the dry night's: horizon (0.030, 0.036, 0.052), clouds (0.022, 0.026, 0.036), mirror (0.035, 0.040,
@@ -2653,21 +2896,20 @@ before every lamp glow, far ones too, up to 40 m at 0.8) -- little change on EU/
 
 ### 35.10 WINDOW LIGHT COLOUR (windowtint, 2026-12-09)
 
-The night lights files give each windows texture a tint (`tint=` mixed / warm / neutral / cool, or r,g,b). The owner's
-ask: the player chooses. GRAPHICS > LIGHTING (with EXPERIMENTAL NIGHT, after ROAD ARROWS AT NIGHT): WINDOW LIGHT COLOUR
+The night lights files give each windows texture a tint (`tint=` mixed / warm / neutral / cool, or r,g,b). The ask: the player chooses. GRAPHICS > LIGHTING (with EXTRAS' NIGHT, after ROAD ARROWS AT NIGHT): WINDOW LIGHT COLOUR
 As set / Warm / Neutral / Cool / Mixed (ini `window_light` 0-4, default 0; `$B3_WINDOW_LIGHT` = set / warm / neutral /
 cool / mixed or 0-4 wins; the presets leave it). Drawn only, night only. View sets `FrameParams::Night::win_tint`
 (b3night::window_light_tint: -1 as set, 0 mixed, 1-3 warm / neutral / cool) and the fixtures pass hands emissive.frag
 `b3gfx::window_tint(win_tint, DrawItem::night_tint, night_tint_rgb)` in place of the draw's own tint, for the grid's
 windows and the ones drawn by hand alike: Mixed is the files' "mixed" (each window one of the three by its hash, steady;
-the drawn windows' few dim blue rooms with it). A custom r,g,b tint is kept, unless it is one of the presets' colours
+the drawn windows' few dim blue rooms with it; since lamps160 one of the three per building, §35.13). A custom r,g,b tint is kept, unless it is one of the presets' colours
 (the grid's or the drawn windows' warm / neutral / cool, to the draw's 1/64 steps). Signs and lamp heads are not windows
 and keep their colours. The lights editor's "as the game: your settings" preview reads the setting from the player's
 settings file too. Tests: `test_settings` (window_light_row), `test_night_lights` (window_light_colour).
 
 ### 35.11 Distant lights and the distant haze at night (nightdist, 2026-12-10)
 
-Two things the owner saw at night on PC and Mac: the light of the street lamps and headlights on the road and walls
+Two things seen at night on PC and Mac: the light of the street lamps and headlights on the road and walls
 filled in as the car came near, while the lamp heads themselves showed from far away; and a greyish veil over the
 distance. Drawn only, night only (with the spot pass: HIGH / ULTRA, MEDIUM); day frames are unchanged.
 
@@ -2715,6 +2957,79 @@ this one on the same polls):
 Evidence (offscreen, 1280 x 720, before / after on the same polls: US/C2_V2, EU/C2_V1, AS/C2_V1) is kept outside the
 repo. Tests: `test_night_lights` (far_batches_cover_each_pool_once, far_budget_keeps_the_nearest, far_tier_reach_and_fades,
 beam_fades_by_distance_and_cap).
+
+### 35.12 Night's cost by part (nightperf, 2026-12-13)
+
+Window runs on an RTX 4080 SUPER (the look tested: MSAA 8, Enhanced reflections, Soft bloom, the HD pack; the AI driving
+US/C2_V1, EU/M2_V1, AS/C1_V1): night costs +0.6..+0.9 ms a frame at 1920 x 1080, +2.4..+2.8 ms with the scene drawn at
+3840 x 2160 and +2.5..+3.1 ms at 5120 x 1440. Offscreen on the same card, one frame redrawn per form (`B3_NIGHT_ABPARTS`
+below), at 3840 x 2160 MSAA 8 the parts are: the beams' pass +0.56..+0.95 ms, the two grades +0.35..+0.48, the redrawn
+fixtures +0.04..+0.53 (as the frame has lit windows), the blended draws' depth (nightcover) and the coronas about +0.1 each,
+the scene pass's break (its samples stored and loaded again) and the depth copy (nightloop) nothing measurable; the rest,
+about +0.9, is the depth the beams read (the scene depth target at MSAA 8) and its resolve. MSAA scales most of it: night
++2.65 ms at MSAA 8, +1.74 at 4, +1.00 without. With the depth pre-pass instead of the scene depth (`B3_SCENE_DEPTH=0`)
+night is +2.02 ms at 3840 x 2160 MSAA 8, but in a 1920 x 1080 window the pre-pass's second set of draws makes the frame
+CPU-bound (273 fps with the scene depth, 222 with the pre-pass).
+
+**The depth source by the target's size** (scene_depth.h `night_prepass_big`): in the default mode (kNight) a night frame
+whose scene has 48 million samples or more (width x height x MSAA: 3840 x 2160 or 5120 x 1440 at MSAA 8) draws the
+pre-pass; smaller ones keep the scene depth. Window runs, US/C2_V1 at night, GPU work p50 (two runs each): 5120 x 1440
+5.94 ms with the pre-pass against 6.40 with the scene depth, 3840 x 2160 6.67 against 7.20 -- night's GPU cost there
++1.97 ms over day instead of +2.48. Not on Metal (tile GPUs: the second geometry pass is their cost), and ROAD
+REFLECTIONS' frames keep the scene depth (as measured for them). `$B3_NIGHT_PREPASS_SAMPLES` sets the threshold (0:
+never); `scene_depth = 1` / `B3_SCENE_DEPTH=1` still give the scene depth to every frame. The pictures differ from the
+scene depth's on depth edges only (7 % of a 4K frame's pixels by 2 levels on average, single pixels; none visible side
+by side at 1:1).
+
+Diagnostics (native_play's offscreen shots, the picture written unchanged):
+- `B3_NIGHT_ABPARTS=N`: a night shot's frame drawn N times by day, at night as set and at night with each part left out
+  (`Device::set_night_diag`: the grades, the beams' draw, the break's store / reload, the fixtures, the depth copy, the
+  coronas and the additive post-fog draws, nightcover's depth draws, all of these); the medians and each part's cost.
+- `B3_VIEW_ABPROF=N`: a race shot's lists built N times more (the whole track, as the window); the median of each of
+  draw_list's stages (`View::prof_ns`) and of the frame's parameters (night's lamps). In a window, `B3_VIEW_PROF=1` times
+  them on every race frame and prints their p50 / p99 with the race frames' line.
+
+The CPU side in the rain (US/C2_V1 mid-race, `B3_VIEW_ABPROF`): the corona stage (the coronas, the lamps' heads, the wet
+streaks, the falling rain, the spray) takes 0.02 ms by day, 0.10 at night, 0.20 in the rain by day and 0.39 at night in
+the rain; of the last, the falling rain's 3200 drops 0.17, the lights' wet streaks 0.06, the spray 0.01. Each drop and
+streak asks the cover grid whether its 2 m cell is under a roof (and where the ground is): those answers were kept in two
+unordered_maps that grew through a race (cleared at 400000 cells, rehashing as they grew); now `CellMemo` (rain.h), a
+fixed table of 131072 slots, a newer cell taking an older one's slot. The answers are the same (each is a function of its
+cell alone), so the pictures are byte-identical (a night race in the rain's seven shots compared).
+
+### 35.13 The lit windows' look (winlook, 2026-12-20 / 21)
+
+Night only, drawn only (emissive.frag, the windows' modes 4 and 5; the uniform `look`: x the items' bits, y the route's
+fog for the draw, z the rain's wetness, and `fogp` the fog's parameters). On by default with NIGHT:
+
+- **No shimmer at a distance** (1.3, bit 1): a far facade's windows averaged over the pixel's footprint (2 x 2 to 4 x 4
+  samples as a window falls under 2, 1 and 0.5 pixels) instead of the pixel's centre alone, so far windows no longer
+  sparkle as the car moves; near windows are as before.
+- **Rooms behind the glass** (1.2, bit 32): a hand-drawn window's pane is the front of a room 2.5 x the pane's height
+  deep: the view ray meets its back wall (lighter toward the top), ceiling (the brightest), floor (the darkest) or a
+  side wall, so the shading moves with the camera. No textures; a room seen straight on averages the flat pane's level.
+- **The route's fog** (1.4, bit 4): the windows fade into the fog as the surface they are on does (mesh.frag's fog
+  amount, the game's fog CLUT), so a far tower's windows no longer burn through it. Not on a draw made after the fog.
+- **Through the rain** (1.5, bit 8): with RAIN, far windows dimmer (`exp(-wet d / 400 m)`) and softer (their panes'
+  edges anti-aliased over a footprint `1 + wet d / 150 m` wider); nothing lights outside a window. Dry: unchanged.
+
+- **Warmth by place** (1.1, bit 2; lamps160 / wincol, 2026-12-23): with WINDOW LIGHT COLOUR = Mixed, the windows'
+  colour temperature follows a warmth that changes slowly over the ground (value noise on a 70 m lattice, smoothly
+  interpolated and mapped warm -> neutral -> cool, whatever the height), each window a little either side of it, at the
+  level its window has otherwise; where a tint is set (the files', or Warm / Neutral / Cool) it keeps it. A building is
+  one colour or shades gently across, never changing from one window to the next. Tried first: the window's 25 m block
+  (split towers by height), then a 25 m / 50 m grid of the ground (a floor orange, white, orange where a line crossed a
+  building), and the wall's window texture as the key (towers of several textures split by floor). Measured with
+  `B3_WINLOOK=175` (45 | 2 | 128: each window red where the warmth 3 m along its wall differs by more than 0.25, else
+  green), the share of lit window pixels with such a jump over nightround's 7 shots: AS/C2_V1 25 m 1.3 %, 50 m 2.3 %,
+  texture 0.0 %, smooth 0.0 %; US/C2_V2 7.9 / 0.3 / 0.2 / 0.1 %; EU/C1_V1 8.3 / 4.3 / 1.7 / 0.0 %. With `B3_WINLOOK=303`
+  (256: warm red, neutral green, cool blue) all three in view on each route (smooth: warm / neutral / cool 12 / 18 / 70 %,
+  47 / 8 / 45 %, 41 / 13 / 46 %). `B3_WIN_COLUMN_M` (diagnostics): a grid in metres, or A (by the wall's texture).
+
+A glow round the windows (1.6, the wall within 3 pixels of a lit pane taking some of its light) was tried and dropped
+(2026-12-22); its code is gone. Developer switch `$B3_WINLOOK` = the bits as they are (default 45 = 1 + 4 + 8 + 32, and 2
+with Mixed; 0 all off; 64 shows where 1.3 takes more samples). Day frames, and so the golden (no night), are
+unchanged.
 
 ## 36. Players' car mods and the prototype cars as extra cars, the CUSTOM and BETA series (customseries, 2026-11-22)
 
@@ -2847,6 +3162,10 @@ left out on the page and back before the rivals' pick (rivals of the donor's cla
 (with SCENARIO=customseries) runs with such a list (a mod in its own folder); CUSTOM_RIGHTS past 11 moves the keys after
 the car's Downs later, so a far page can be reached.
 The launcher's Game Data, Custom cars, says when the game's files list more vehicles than the disc ("N of 128 used").
+A car that still gets no entry says so on SELECT CAR (1.6.0): its name ends in "(NO ROOM)" (extra_series.h ExtraWords
+no_room, in the game's text language) while a page's plan has dropped it, and for the rest of the run once a race had
+to give it its donor's (extra_cars.h no_room_page_ / no_room_race_, the name lookup's own text; a log line each).
+B3_EXTRA_TEST_ROOM=<n> (tests) holds the room to n entries, so a page that drops cars can be run with the disc's list.
 
 The launcher with many custom cars: its checks (--screenshot's walk) draw thousands of frames without presenting them,
 and SDL keeps every draw until a present or a read-back, so with 400 cars the walk grew past 6 GB in 19 s (an earlier
@@ -2862,7 +3181,7 @@ characters (XCUSCAR2000).
 
 **Import car pack...** (the launcher's Game Data, Custom cars; src/b3launcher/carpack.h, tests/test_carpack.cpp) takes a
 pack made to overwrite the disc's car files -- `<pack>/PVEH/<CLS>/CARn.{BGV,BTV,HWD,LWD}`, as a .zip or a folder -- and
-makes the cars it changes cars of their own. Nothing in the game is duplicated (the owner's rule):
+makes the cars it changes cars of their own. Nothing in the game is duplicated (the rule):
 - a file identical to the player's disc file at its path: left out ("already in the game");
 - a car that is one of the BETA series' cut cars, by its geometry (include/b3asset/carprint.h car_fingerprint: the body
   at LOD 3, its vertices on a 2 cm grid, hashed; the same for the BETA import's conversion of the disc car and a pack
@@ -2880,6 +3199,40 @@ own zip or folder name, so no pack is named by the port; up to 32 characters. A 
 (the same shape), not a car of its own. A race's extra cars are hashed from their files when a replay is recorded;
 playback with other files is reported as parted from the recording. Installed packs are listed one
 line each, with Remove pack.
+
+### 36.3 CUSTOM CARS IN THEIR SERIES (custcars, 1.6.0)
+
+EXTRAS > SELECT CAR's **CUSTOM CARS IN THEIR SERIES** (shown with CUSTOM on, off by default; the EXTRAS word's bit 14, not
+in "all", so a recording keeps the SELECT CAR it was made with): in SINGLE EVENT each CUSTOM car is listed in its donor's
+class series after the game's cars, the rest of a class on "<CLASS> SERIES 2", 3, ... pages right after it, and CUSTOM
+keeps only the cars of classes SELECT CAR does not show in that mode (skipped when none are left). BETA as it is. With
+the row off, nothing of it runs. (extra_series.h extra_class_layout, tests/test_extra_series.cpp; the hooks in
+extra_cars.h.) What the game does [C the decomp]:
+
+- **SELECT CAR's Prepare** 0x318F50 (SINGLE EVENT: class 9, no car of its own) opens on the remembered car p5 with
+  GetClassFromID(p5) and func_0042DF40(p5) (its row: a GetCarCount / GetCarID walk of that class, every entry), then
+  0x42CFA0's search: GetCarID(class, row) driveable and unlocked, GetClassFromID of it again, its row among the class's
+  driveable entries. Its arguments +0x264 / +0x265 are the carousel's bound (the heavyweights' answer already in them),
+  so the last class is known before the game asks.
+- **The rows** [func_0042B7C0]: a class's driveable entries, 20 at most, its entry 9 skipped while +0x265 is 0 (the
+  last class Super). GetCarCount counts every entry of a class: the disc's list has COMP 19 entries (10 driveable),
+  MSCL / CUPE / SPRT / SUPR 10 (10), HSPC 6 (6), HEVY 36 (11).
+
+Ours: at that Prepare the layout -- a class page takes min(19, 20 - its driveable entries) cars (COMP and MSCL 10,
+HSPC 14, HEVY 9; 19: the vehicle list's 21 less the remembered two, as a CUSTOM page; none when the entry 9 would take
+one), the rest pages of 19; the codes: BETA's own (11, 13, 15), the classes' later pages then CUSTOM's take 10, 12, 14,
+16, 17, 18, ... (2000 cars fit in every case: tested). While that SELECT CAR is up, GetClassFromID gives a CUSTOM car the
+series it is listed in (so the Prepare opens on a remembered car wherever it is: its class page's row, a later page's);
+GetCarCount / GetCarID of a class add its page's cars after the game's own (counted with GetClassFromID as before:
+the game's own walks inside ours see the extra cars' own series); every step, "can go right" and the arrows go over the
+layout's order (a class to the next one still the game's own step), the vehicle list joining the series stepped onto
+(and the class's own race cars kept in a full pack list's plan, carlist); a later page's name is the game's name of the
+class and its number ("COMPACT SERIES 2"), in the game's language. heavy_race's wrapper opens a remembered class 6 car's
+SELECT CAR on class 0, so that Prepare joins class 0's cars too when they fit. Confirm's rivals, the race, its records
+and progress as from CUSTOM. Measured (race_check customseries CUSTOM_IN_SERIES=1: 25 Compacts, 2 Heavyweights, a
+Special): COMPACT +10, COMPACT SERIES 2 15 (series 10), Special +1, Heavyweights +2, no CUSTOM; a race in a COMPACT car
+and in a COMPACT SERIES 2 car (rivals of class 0); SELECT CAR opening on a remembered car of each (series 0 row 14,
+series 10 row 3); RIVALS' CARS Chosen and RIVALS USE CUSTOM CARS with it on.
 
 ## 37. START AT, IDLE PAUSE, END VERY LONG EVENTS, the Crashbreaker's Full blast, the CAR VIEWER (gamemods1, 2026-11-21)
 
@@ -2955,9 +3308,10 @@ With the defaults every call goes through unchanged (the golden).
 ## 38. Weather: rain (weather, 2026-11-22)
 
 (1.4.0: rain ships as an experimental option, SETTINGS > EXTRAS > EXPERIMENTAL > RAIN, per race and in World Tour:
-§45. What follows is the state as merged.)
+§45; since 1.6.0, nightout: SETTINGS > EXTRAS > NIGHT AND RAIN > RAIN, no longer experimental. What follows is the
+state as merged.)
 
-Rain, drawn only, held back with night mode until the owner releases it: the WEATHER row (GRAPHICS > LIGHTING, Dry /
+Rain, drawn only, held back with night mode until released: the WEATHER row (GRAPHICS > LIGHTING, Dry /
 Rain, ini `weather`, row 650) is not shown and the setting is not read; `B3_WEATHER=rain` (or `1`; `dry` / `0` off) turns
 it on for every race, `B3_WEATHER_ROW=1` gives SELECT OPTIONS' TIME OF DAY row its rain values (tests). Nothing reaches
 game memory: physics, AI, records and replays are the game's (a replay records the race's choice and draws it again).
@@ -2969,7 +3323,7 @@ the Revenge prototype's weather managers are empty stubs. The physics has no wet
 speed-scaled drag off the road (CB3RaceCarPhysics::DoPhysicalEffects 0x1BF030), no grip per surface. So there is no
 wet-grip option (it would be a gameplay change of our own).
 
-(condrows, 2026-11-23, the owner's: the one CONDITIONS row below became two, TIME OF DAY (Day / Night, with EXTRAS'
+(condrows, 2026-11-23: the one CONDITIONS row below became two, TIME OF DAY (Day / Night, with EXTRAS'
 NIGHT) and WEATHER (Clear / Rain, with RAIN), over the same value 0-4: each row sets its half (race_choice.h
 RaceRowModel::set_conditions; RaceRow::kWeather after MORE; its strings in a block of their own after RIVALS' CARS'). Both
 fit: TIME ATTACK's one page has exactly the 9 rows, RACE's and ROAD RAGE's last pages room for both. The paragraph below
@@ -3055,6 +3409,25 @@ value is 0 and no extra draw or mix runs: the golden record is byte-identical.
 - (The lens drops at night: mostly clear (alpha x 0.3) with their highlight kept, since the copy they read lacks the
   night's lights.)
 
+(rainwet, 1.6.0) **Wet cars and rain strength** (what rain needed to leave EXPERIMENTAL, which it did in 1.6.0):
+
+- **Wet paint** (car.frag's wet block, `moon.w` the wetness, `wet2` the beads' share, the car's speed, a wheel's draw and
+  the time): the paint deeper (x 0.84, its colour x 1.12 round its luminance) and glossier (the Fresnel sky x 0.55 instead
+  of 0.35; glass 0.35, tyres 0.18); the tyres and wheels darker (x 0.78) and without beads; on the faces along the car's
+  length (part space z, the car's forward axis) the bead cells stretch up to x 5 and run back up to 6 cells (24 cm) a
+  second between 12 and 37 m/s (the car's fastest wheel x 0.33 m: CarParams::speed, b3view::add_car_draws); the windows a
+  faint film and thin rivulets running back, faster at speed. The beads' share (FrameParams::Surface::beads,
+  View::rain_beads_frame): 1 in the rain, down to 0.15 over ~8 s time constant under a roof or in a tunnel (the
+  camera's cover or the tunnel's share), back with a ~1 s one outside; the gloss stays.
+- **RAIN STRENGTH** (EXTRAS > NIGHT AND RAIN, with RAIN; row 729, ini `rain_strength`, Normal the rain as before):
+  View::rain_amount scales the streaks' count, the spray's density, the lens drops' slots (rain.h lens_drops `slots`), the
+  wet road and cars (Light x 0.7) and the rain's sound. `B3_RAIN_STRENGTH` 0-2 wins.
+- **WIPERS** (row 730, ini `rain_wipers`; rainwet, a blade with a water wave since wiperblade): a lens wiper in the game's
+  bumper view (Camera::bumper, the camera manager's slot 5). Taken out before 1.6.0 (not needed): the row, its drawing
+  and rain.h's Wiper are gone, the lens drops stay; an older settings file's `rain_wipers` is read and ignored.
+- Dry, and with rain off (the default), nothing changes: the new terms sit inside the wet gates (`moon.w`), the golden
+  record is byte-identical.
+
 **Still to do**: screen-space reflections on the wet road (after the scene depth target, scenedepth).
 
 ## 39. Prototype cars: the BETA series import (betaimport, 2026-11-22)
@@ -3083,7 +3456,7 @@ converted into car files the game takes; the BETA series on SELECT CAR (the extr
   import's key, source, from, size, hash), the layout the extra-cars code reads for CUSTOM and BETA, in folder-name
   order; a folder is written whole (a hidden .partial folder, then renamed). The June 8 muscle car is the June 21 one's
   earlier version: the later one replaces it.
-- **Car files and folders** (the owner): `b3asset::beta::import_files` / `import_folder` (a folder walked recursively,
+- **Car files and folders**: `b3asset::beta::import_files` / `import_folder` (a folder walked recursively,
   at most 4,000 entries, the output folder skipped; .BGV / .BTV only, other files counted). A file whose FNV-1a 64 is a
   table car's is that car; another old-layout file takes the donor its path names (`.../HEVY/CAR4.BGV` -> HEVY/CAR4,
   `donor_from_path`), is named "<class> <n> (prototype)" and goes to `50-<class>-<carN>-<hash>`; a path that does not
@@ -3096,7 +3469,7 @@ converted into car files the game takes; the BETA series on SELECT CAR (the extr
   (COMP CAR11-19, HEVY CAR11-35: not the trailers or trams), there or in a file import, takes trafficseries' donor race
   car (tools/native/traffic_series.h; HEVY/CAR35 -> HEVY/CAR5) and is named by its slot ("Heavy 35 (prototype)") instead of
   asking; a donor the player chose is never replaced by it.
-- **The launcher** (the owner's layout): Game Data > Beta / Prototype cars: Import from disc... (an .iso, raw .bin or
+- **The launcher**: Game Data > Beta / Prototype cars: Import from disc... (an .iso, raw .bin or
   .chd, read by b3asset/discfs.h) / Import from folder... / Import files... (several at once) / Open / Remove, one line
   per imported car (its name, its source); the Custom cars section follows in the same form. The import runs on a
   thread, its step in a modal, the result in words; for a file whose car is not known, a question: its class, then its
@@ -3209,7 +3582,11 @@ per-car arrays inline in its objects, so there is no one number to raise [C the 
   the front rank, inside a drivable AI lane segment, along it, 4 m clear (tools/native/more_rivals_grid_check.sh: the
   36 routes); engine sound: two more CB3SoundAICar / CB3SoundESMLow when the game's 5 are taken; the traffic system's
   per-car infos (scratchpad) moved to guest RAM; CalcDifficultyIndex's 6-car stack array replaced; RenderRaceCars' draw
-  list on the guest stack 8 long; the position bonus past 5th none (its table has five).
+  list on the guest stack 8 long; the position bonus past 5th none (its table has five). The AI profile: the stage's
+  table (D_0064D350, 6 entries) is read at the car's slot by CB3AIDriver::GenerateProfile 0x144970, so rivals 6 / 7 drove
+  with the AI's default (aggression 0, the player-relative speed cap from the first frame); now the slot reads as their
+  twin's for that call (the rival whose car they drive, 3 and 4: more_rivals_grid.h extra_profile_slot), so a duplicate
+  car drives like its twin.
 - **Records**: as raceopts' races (records_guard.h; the profile not counted); ghosts and best times in
   options-...-rivals-N. Replays say so in their header (more_rivals); one without it plays with the game's 5.
 - Single Event RACE only (World Tour, Road Rage, Eliminator, two players and online keep the game's 6-car frame).
@@ -3338,11 +3715,11 @@ replay not playing, the frame is the game's (the golden scenarios unchanged but 
 
 ## 45. EXTRAS: every addition off by default (extras, 2026-11-23)
 
-The owner's call (2026-11-23): a new install plays as the game shipped. Every addition the port makes to the game itself
+Decided 2026-11-23: a new install plays as the game shipped. Every addition the port makes to the game itself
 (SELECT MODE's ELIMINATOR, MORE RIVALS, each extra SELECT OPTIONS row, the HEAVYWEIGHTS / TRAFFIC / CUSTOM / BETA series,
 the CAR VIEWER, the GAMEPLAY options, the game's two limits as NO IDLE PAUSE / NO EVENT TIME LIMIT, PARTY MODES, RACE
 REPLAY) has its own row on PC SETTINGS > EXTRAS, all off by default but ELIMINATOR (docs/pc-settings.md §7.46). Night and
-rain (§17, §38) ship there as EXPERIMENTAL (NIGHT: SELECT OPTIONS' TIME OF DAY row, RAIN: its WEATHER row; NIGHT / RAIN IN
+rain (§17, §38) ship there, as EXPERIMENTAL in 1.4.0 and in their own section NIGHT AND RAIN since 1.6.0 (NIGHT: SELECT OPTIONS' TIME OF DAY row, RAIN: its WEATHER row; NIGHT / RAIN IN
 WORLD TOUR: Off / Always / Random), off by default; drawn only, so their races count as any. Visual upgrades stay
 with the presets; the conveniences stay on. The rows reach the game side as one word (b3settings::extras_bits,
 b3r_extras, latched and recorded for replays); SELECT OPTIONS packs the rows that are on (race_choice.h
@@ -3394,7 +3771,7 @@ track texture is converted and uploaded when the route loads (on a worker, 0.7-0
 
 EXTRAS > SELECT CAR > EXTRA CARS IN WORLD TOUR (`extra_world_tour_cars`, the word's bit 29; off by default, shown with
 CUSTOM CARS or BETA CARS on; docs/pc-settings.md §7.46): the extra cars of the kinds on (§36) are offered in World Tour
-too, each one among the cars of its donor's class, always available (the owner's rule, 2026-11-24: no tie to the
+too, each one among the cars of its donor's class, always available (the rule, 2026-11-24: no tie to the
 donor's unlock); World Tour's progress counts, its records are kept apart.
 
 - **SELECT CAR.** World Tour opens SELECT CAR's Prepare (func_00318F50) with the event's class (CB3MenuChoices +0x3C;
@@ -3412,7 +3789,7 @@ way, func_0042B7C0 reads +0x25C).
   player's extra car is kept (the AI slots' become their donors) and, once the request has built the World Tour stage
   record (+0x1B8 0x0051B928), it joins the list and races with its donor's handling, sound and files as SINGLE EVENT's
   request makes it (AddEntry, the alias); its bytes go into the replay's extra_race event.
-- **Crash junctions and heavyweights** (Fable's review). A Crash junction never opens SELECT CAR: RequestChampionshipGameMode
+- **Crash junctions and heavyweights** (a review). A Crash junction never opens SELECT CAR: RequestChampionshipGameMode
   0x30C560 gives its kind 6 the car GetDriverCarID 0x30CA10 picks (the disc's 67 race cars only), every other kind
   CB3MenuChoices +0x80 (SELECT CAR's). So the race's car is the stage record's (+8), not the remembered one: wt_race and
   racing() read it there, and an extra car remembered from an earlier event leaves a junction the game's (it was taken
@@ -3438,7 +3815,7 @@ way, func_0042B7C0 reads +0x25C).
 ## 48. TRAFFIC and TRAFFIC CHECK in World Tour (wttraffic, 1.5.0)
 
 EXTRAS > WORLD TOUR: TRAFFIC IN WORLD TOUR (SELECT OPTIONS' TRAFFIC values, Normal the game's, by default) and TRAFFIC
-CHECK IN WORLD TOUR (Off / Revenge / Extreme, Off by default), the owner's (2026-11-24, a Discord request). Unlike every
+CHECK IN WORLD TOUR (Off / Revenge / Extreme, Off by default; 2026-11-24, a Discord request). Unlike every
 other gameplay extra, World Tour's progress counts fully with them: medals, unlocks and records.
 
 - **Which events.** A World Tour race event: the current mode World Tour's one-player stage (+0x1B8 0x0051B928, game
@@ -3448,14 +3825,14 @@ other gameplay extra, World Tour's progress counts fully with them: medals, unlo
   (a car of the event's class chosen on SELECT CAR: Mountain Parkway's Face-Off 1 opens SELECT A MUSCLE CAR) -- takes
   them; a junction or a car the event chooses (the Special Events: Silver Lake's gives the Custom Coupe Ultimate) does
   not. +0x118 is set as each event's SELECT CAR opens (every event's, a given car's too: Silver Lake's Special Event
-  007E8358, its Race 007E6958 after Back), so it is never an earlier event's (Fable's review: a Race straight after the
+  007E8358, its Race 007E6958 after Back), so it is never an earlier event's (a review: a Race straight after the
   Special Event latched).
 - **When.** At the race's first sight (native_play's per-VBlank latch: the stage current), from the settings (a replay:
   its "wt_traffic" entry, recorded as the race options' are), kept to the race's end; logged "World Tour: this event's
   traffic X, traffic check Y". A Grand Prix keeps the one stage through its races (Silver Lake's Compact Grand Prix:
   races loaded at VBlank 19827, 22526, 25026, the stage left at 28026): one latch for all of them, so a change on the
   pause menu applies from the next event. $B3NATIVE_TRAFFIC_CHECK (tests) stays out of World Tour, as before wttraffic
-  (Fable's review): World Tour's test value is $B3NATIVE_WT_TRAFFIC. TRAFFIC: race_options.h's valve scaling (SINGLE EVENT's TRAFFIC row's) with the event's
+  (a review): World Tour's test value is $B3NATIVE_WT_TRAFFIC. TRAFFIC: race_options.h's valve scaling (SINGLE EVENT's TRAFFIC row's) with the event's
   value; TRAFFIC CHECK: traffic_check.h's latch, its stage test taking World Tour's stage.
 - **Records and progress.** TrafficCheck notes a World Tour race (`world_tour()`): its records hook and its profile hook
   leave the race as the game's, and native_play's records word takes no traffic check bits for it; race_options' records
@@ -3467,15 +3844,16 @@ other gameplay extra, World Tour's progress counts fully with them: medals, unlo
 ## 49. EXTRAS COUNT FOR PROGRESS (extrascount, 1.5.0)
 
 EXTRAS > PROGRESS > EXTRAS COUNT FOR PROGRESS (`extras_count`, the EXTRAS word's bit 30; off by default; not in "all", so
-a recording from before it keeps its races apart), the owner's (2026-11-25): "everything counts".
+a recording from before it keeps its races apart; 2026-11-25): "everything counts". (From records1, §57,
+progress always counts but for the PARTY MODES; the row keeps its records half and makes the PARTY MODES count.)
 
 - **Off**: every rule as before: a race with an extra that changes gameplay keeps no game records, does not count for
   the profile and has its ghosts and best times in an `options-...` / `modded-<set>` folder. Golden unchanged.
 - **On**: records_guard.h `extras_count()`, latched by native_play when a race's stage is first seen (the one- or
   two-player stage record current) from the EXTRAS word (the setting, a replay's recorded word, B3NATIVE_EXTRAS_COUNT=0/1
   in live tests) and held to the next race: its records update, "this race counts" and bit 63 take one value, a
-  pause-menu change applies from the next race (Fable's review); logged "EXTRAS COUNT FOR PROGRESS on for this race".
-  The PARTY MODES and installed gameplay mods (the `modded-<set>` folder) are included, the owner's. Every keep-apart hook passes the game's call through: the
+  pause-menu change applies from the next race (a review); logged "EXTRAS COUNT FOR PROGRESS on for this race".
+  The PARTY MODES and installed gameplay mods (the `modded-<set>` folder) are included. Every keep-apart hook passes the game's call through: the
   records update (CB3Records::Update 0x3D1090) and the profile's "this race counts" (0x136F30) of race_options (the
   SELECT OPTIONS rows, MORE RIVALS' Race), single_eliminator, heavy_race, more_rivals, game_options (MIRROR, the
   Crashbreaker, the PARTY MODES), game_mods (DEFORMATION), game_limits (END VERY LONG EVENTS off), road_rage_parts,
@@ -3498,8 +3876,7 @@ a recording from before it keeps its races apart), the owner's (2026-11-25): "ev
 The road mirrors the picture: the cars, the signs, the scenery and the sky, faint and soft on a dry road, strong and
 rippled in the rain, and at night every lamp, lit sign, window, headlight and tail light drawn on the tarmac as the long
 vertical streak of a wet street. **ROAD REFLECTIONS** (SETTINGS > GRAPHICS > WORLD, after ROAD SHINE; ini
-`road_reflections` 0 Off / 1 Low / 2 High, row id 377; `$B3_ROAD_REFL=0-2` wins) is **High by default** (the owner's,
-2026-12-10, after seeing it); the PS2 ORIGINAL and LOW presets set Off, the others leave it. The offscreen tools without a
+`road_reflections` 0 Off / 1 Low / 2 High, row id 377; `$B3_ROAD_REFL=0-2` wins) is **High by default** (2026-12-10, after seeing it); the PS2 ORIGINAL and LOW presets set Off, the others leave it. The offscreen tools without a
 settings file (race_check, the golden record) keep it off (`View::road_refl`; `$B3_ROAD_REFL` turns it on there). Drawn only: nothing reaches
 game memory, so physics, AI, records and replays are the game's. Off, no pass, target or pipeline of it runs and the frame
 is unchanged (the golden record).
@@ -3511,7 +3888,7 @@ the face's slope are all there is.
 
 **Technique: screen-space reflections, measured against a planar reflection.** A planar mirror needs the whole scene
 drawn a second time from below the road (~1000 track draws plus the cars: the cost of the depth pre-pass the scene depth
-removed, §41, at least 0.5 ms at 1440p on the owner's GPU) and is right only for one flat plane, which the game's roads
+removed, §41, at least 0.5 ms at 1440p on a real GPU) and is right only for one flat plane, which the game's roads
 are not (banked turns, hills, motorway ramps). Screen-space reflections cost a few full-screen passes whatever the
 scene, follow any slope, and reflect exactly what is drawn (night's grade, the lamps, the lit windows, the coronas, the
 rain); what they cannot see (a lamp above the picture's top) gets the rain's light streaks (below). So:
@@ -3548,7 +3925,7 @@ rain); what they cannot see (a lamp above the picture's top) gets the rain's lig
    at night on a dry road too, at 0.45 of their wet gain. In the rain with ROAD REFLECTIONS on, the wet road no longer
    puts its sky mirror into the frame alpha (the reflection draws the sky and the scene in its place).
 
-**Glare** (glarefix, the owner's report: an oncoming car's headlights made a blinding white patch on the wet tunnel
+**Glare** (glarefix, a report: an oncoming car's headlights made a blinding white patch on the wet tunnel
 road): the highlight boost is only for a road that reflects little (it is there so a few per cent of Fresnel do not lose
 the lights): it fades out as the pixel's reflectivity rises from 0.05 to 0.35, so a wet road or a puddle takes a light
 as it is; and the composite adds at most 0.3 frame units per channel (0.5 is the display's white), so a mirrored light
@@ -3569,7 +3946,7 @@ every other alpha. Off, the effect pipelines are as before.
 frame was cheaper with it than with the depth pre-pass, without the reflections too (4.48 against 4.67 ms at 3440 x 1440).
 With the scene depth off (`scene_depth = 0`, `$B3_SCENE_DEPTH=0`) the pre-pass is drawn, as for the AO.
 
-**Cost** on the owner's RTX 4080 SUPER (native_play.exe offscreen from WSL, 3440 x 1440, MSAA 4, US/C2 polls 11500 and
+**Cost** on an RTX 4080 SUPER (native_play.exe offscreen from WSL, 3440 x 1440, MSAA 4, US/C2 polls 11500 and
 13000, the same frame drawn 15 or 31 times per form, interleaved, medians; other jobs on the machine, about +-0.4 ms of
 noise): by day High +0.44 / +0.47 ms, Low +0.45 / +0.50; at night High +0.46..+0.85 (one run -0.48: noise), Low
 +0.20..+0.68; in the night rain High -0.29 / +0.53; in the rain by day High 0.00 / +0.87. About 0.5 ms typical, inside the
@@ -3620,7 +3997,7 @@ in the pool behind it as a soft dark shape (the lamps ahead), over the lane pain
 out of a pool it shrinks and fades smoothly, with no flicker or pop as the set changes. A car's own upward faces (the
 boot under the spoiler) take a little of the shadow, as they would.
 
-**Cost** on the owner's RTX 4080 SUPER (native_play.exe offscreen, 3440 x 1440, MSAA 4, night on US/C2, the frame drawn
+**Cost** on an RTX 4080 SUPER (native_play.exe offscreen, 3440 x 1440, MSAA 4, night on US/C2, the frame drawn
 21 or 41 times per form, interleaved, medians, `B3_LAMP_SHADOW_ABTIME=N`): High +0.05..+0.15 ms with 5-6 tiles, +0.68 /
 +0.75 at the heaviest poll (13000); Low +0.05..+0.14, +0.44 there; with PROP SHADOWS High +0.39 / +0.44. The atlas is
 made for 512-texel tiles at least, so changing the level makes none again.
@@ -3695,7 +4072,7 @@ still lit (kLampSideOffset), so the fan dims and leans to that side; both out, n
 the traffic's fades, the facing term and the wet glints are the Classic's; the presets without the spot pass (the
 ground quads, light.frag) are unchanged.
 
-**Cost** on the owner's RTX 4080 SUPER (native_play.exe offscreen, 3440 x 1440, MSAA 4, US/C2 night, the frame drawn 31
+**Cost** on an RTX 4080 SUPER (native_play.exe offscreen, 3440 x 1440, MSAA 4, US/C2 night, the frame drawn 31
 times per form, interleaved, medians, `B3_BEAM_ABTIME=N`): Shaped against Classic +0.09 ms with 6 lamps, +0.16 / +0.09 with
 8 (the spot pass shades the whole view for Shaped: the fan is wider than the Classic cone's screen rectangle).
 
@@ -3721,7 +4098,7 @@ the ray, (atan((T - c) / h) - atan(-c / h)) / h with h the ray's nearest distanc
 - the lamp's reach (1.1 x its height: the cone down to the road) and its tint.
 The sum x the density (the rain's 1; the dry night's 0.15; inside a tunnel -- no rain falls there -- towards the dry
 night's by the tunnel's signal) x the gain 1.5, held softly at 0.3 frame units per pixel (s / (1 + s / cap)): a tunnel's
-many lamps never fill it with fog, and the owner's earlier dislike of an orange haze over the map (§35.9) stays
+many lamps never fill it with fog, and an earlier dislike of an orange haze over the map (§35.9) stays
 answered: the haze is local to each lamp. The ray ends at the depth, so a building hides a lamp's haze and a car cuts
 its cone. Upsampled (bilinear) and added after the night's grade, lights and fixtures, before the coronas and the bloom.
 Tuning: `$B3_LAMP_HAZE_SHAPE` = rain density, dry density, gain, cap. `B3_LAMP_HAZE_ABTIME=N` (diagnostics): each night
@@ -3729,13 +4106,914 @@ shot drawn N times Off / Low / High, interleaved, the medians printed.
 
 **Seen** (live native_play shots, night dry and rain, US/C2_V2, EU/C2_V1, AS/C2_V1): in the rain each lamp a soft halo and
 a faint cone down to the road, the dry night only a faint halo; in AS/C2's tunnel in the rain nothing changes (no fog).
-**Cost** on the owner's RTX 4080 SUPER (native_play.exe offscreen, 3440 x 1440, MSAA 4, US/C2 night rain, 31 interleaved
+**Cost** on an RTX 4080 SUPER (native_play.exe offscreen, 3440 x 1440, MSAA 4, US/C2 night rain, 31 interleaved
 redraws, medians): High +0.18..+0.29 ms, Low +0.06..+0.14.
+
+## 55. WRECK CONTACT (wreckcontact, 2026-12-11)
+
+In B3 a wreck is dangerous: touch a rival's crashed car (or crashed traffic) hard enough and you crash too. In Burnout
+Revenge a wreck never crashes you; pushing it only slows you down. **WRECK CONTACT** (SETTINGS > EXTRAS > GAMEPLAY, after
+TRAFFIC CHECK (2 PLAYERS); ini `wreck_contact` 0 Original / 1 Revenge, row id 434) is **Original by default** (the game as
+it is). The idea is Fresh_Burnout3's. A gameplay option: the same races, latch, replay entry and records kept apart as
+MIRROR MODE's (the GAMEPLAY options word's bit 13, `tools/native/game_option_rules.h` kGameOptWreck; the records word's
+bit 39, the folder `options-wreck-contact`); World Tour, Crash party and online play are the game's.
+
+What the game does [C CollideAndRespondPair 0x1B7220, BodyBodyResponse 0x1B4BF0]: a race car against a crashing race car
+(+0x210 set) or a wreck of crashed traffic (body type 4) goes to BodyBodyResponse, the race car first in the pair. While
+that car is not crashing, the response moves and pushes only the wreck (the car's own `ta` is 2: its speed is untouched);
+then, when the contact's impulse is over the limit (D_004E1640) and kaabCanFatal allows it, it starts the car's crash
+(CB3CrashActionDirector::StartRaceCarCrashing 0x1AF450), except within a slam's or a reset's grace. Crashed traffic and
+crashing race cars follow the same rule: the option covers both, as Revenge does.
+
+Ours (`tools/native/game_options.h` body_body / race_car_crash), with Revenge: for a human player's car (body type 2) not
+crashing, against such a wreck, a wrapper on BodyBodyResponse marks the car and a wrapper on StartRaceCarCrashing refuses
+that car's crash start; and on every such touch the car takes the response's own impulse (the pair's normal x its size, on
+the level, into the physics' impulse accumulator +0x110): what the response gives the car when both bodies move, the
+wreck having had the opposite. So pushing a wreck costs the speed its mass takes, as Revenge's do. A touch TRAFFIC CHECK
+answers (`TrafficCheck::answers`: the check itself, the car's own checked wreck or its chain's, in Extreme any wreck it may
+check) costs the checker nothing: with both options on, each touch of a heavy checked wreck (a bus, 15 t) had taken all
+the car's speed, a wall of the traffic it had just checked. The rivals keep the
+game's rule (a rival touching a wreck crashes), and your own wreck still takes them down (Aftertouch: the rival is the car
+that is not crashing there, and only a player's car is spared). `B3_WRECK_CONTACT_TRACE=1` logs every touch (and, with
+Original, each crash a wreck starts); `B3_WRECK_CONTACT_TEST=<VBlank>[,...]` (a test aid) wrecks, at each, the rival most in
+player 1's path within 60 m and stops it there. Checked on US/C2_V2 (the race scenario, the rival wrecked in line at VBlank
+21350, the player at 99 mph): Original, the player crashes on the wreck ("Into Rival", impulse 18021); Revenge, no crash,
+the hit takes the player from 99 to 52 mph and it scrapes past the wreck, racing on (70 mph two seconds later). With
+KAMIKAZE TRAFFIC, a crashed traffic car rammed into the player (impulse 9774) spared it the same way. The default
+(Original) leaves the game as it is: the golden is unchanged.
+
+## 56. NEMESIS (nemesis, 2026-12-11)
+
+The rival car that takes you down most becomes your nemesis. **NEMESIS** (SETTINGS > CAR > RIVALS, after RIVAL PAINT; ini
+`nemesis`, row id 298) is **Off by default**: a remaster feature that changes how a rival looks, as RIVAL PAINT is; it
+is drawn only and counted, so the race, its results and the records are the game's. The idea is Zezacle's (a rival you
+learn to know, race after race).
+
+- **The count** (`tools/native/nemesis.h`, the rules in `nemesis_rules.h`). A car that starts crashing has its CB3Score's
+  UpdateTakeDownStats (0x157410) write the time and a flag into its aggressor's table (CB3RaceCar +0x1598 / +0x15B0 by the
+  victim's index +0x19AC; CalculateScoreForTakedowns awards the takedown from them). A port wrapper compares every race
+  car's table before and after the game's call: the entry the call wrote names the aggressor and the victim. A rival
+  (+0x1914 1) taking player 1 down counts for its car model (+0x1960, the GtID); player 1 taking a rival down counts
+  against the nemesis. Memory reads only.
+- **The rules.** A model that has taken you down twice or more and most of all is your nemesis (another one takes over
+  only with strictly more). Take the nemesis down three times and it is dethroned: its count goes back to 0 and the next
+  in line (twice or more) takes over, if any. Counted per profile: the active save file and the profile in play's name
+  (CB3Profile *0x0051BF9C +0x008),
+  in `nemesis.txt` in the save folder (`d <slot> <model> <downs> <name>`, `n <slot> <model> <beaten> <name>`; other lines
+  kept). Counted only with the row on.
+- **The look** (drawn only). In a race, the rival car of the nemesis's model (the first by slot) is told to the renderer
+  in the 'HTD1' host record's word 5 (bits 2..5 its slot + 1, bit 6 the banner; bits 0..1 are TRAFFIC CHECK's): it wears
+  one signature livery (a metallic black body, red decals and wheels), over any RIVAL PAINT; DRIVER LABELS
+  shows NEMESIS over it in red (its label shows with DRIVER LABELS off too); and through the race's intro, its countdown
+  and its first five seconds YOUR NEMESIS IS HERE is drawn under the HUD's top bar in the game's font (also for five
+  seconds when a rival becomes the nemesis during a race). The livery recolours the car's paint areas as RIVAL PAINT does
+  (the Chrome finish is not used: a mirror would show the world, not the black).
+- **Replays** play with the nemesis their header has (the "nemesis" entry: the model, 0 none) and count nothing.
+- `B3_NEMESIS_LOG=1` logs every count and each race's rival models; B3NATIVE_NEMESIS=0: no wrapper.
+  `B3_NEMESIS_TEST=<VBlank>:<y|t>[,...]` (checks only: it changes the race) makes a takedown through the game's own path
+  at a VBlank: `y` the rival nearest player 1 takes it down, `t` player 1 takes that rival down (the victim's score is
+  told the other car just hit it, then its crash is started). Tests:
+  `test_nemesis` (the rules, the file, the word), `test_bit_owners` (word 5).
+- **NEMESIS AGGRESSION** (nemesisagg; EXTRAS > GAMEPLAY after WRECK CONTACT, ini `nemesis_aggression`, row id 435; **Off by
+  default**: it changes the race). With NEMESIS on too, the game options word's bit 14 is set (b3r_game_options; without
+  NEMESIS the bit stays 0, so the races are the game's): latched at the race's start with the word's other options,
+  replayed (the "game_options" entry) and kept apart from the records (the records word's bit 40, an
+  `options-nemesis-aggression` folder). The game's rivals have an aggression (CB3AICar +0x23D0) that the game raises
+  when they are slammed (CB3Score::OnSlam -> CB3AICar::IncreaseAggression 0x141BC0: += the car's rate +0x23E0 times the
+  amount, kept at or under its cap +0x23E4); CB3AIAggressionBehaviour reads it: FindTarget looks for a car to attack
+  (the nearest race car within 50 m) only at or over a threshold (0x01E755A4), and an attack's block and give-up times
+  scale with it (CanStickySpeedMatch's tolerance 3 + aggression x (max - 3); the block time between two tuning values by
+  aggression; StopAttacking's give-up value). In a one-player race FindTarget's target is always the player's car; what
+  holds a rival back is the window along the track it must be in (two tuning values), the wait after an attack
+  (StopAttacking: state 5 for aggression x a tuning value) and falling behind. The game's own answer is Road Rage's AI
+  mode: CB3AICar::Prepare (0x143CE0) sets a car's +0x2440 from the race logic's GetAIMode (CB3StageLogic 0x134340: 0 a
+  race, 1 Road Rage's rivals; RACE's RIVAL STYLE Road Rage gives 1 to every rival, race_options.h) and makes its driver's
+  profile from it (CB3AIDriver::GenerateProfile); with 1 FindTarget's window is lifted, StopAttacking chases again (state
+  2) instead of waiting, and CalcCatchupSpeed always catches up (the driver's own speed target: no physics changes).
+  With the option on: GetAIMode answers 1 only while the nemesis's car is being prepared (a port wrapper on Prepare
+  notes the car; the first car of the nemesis's model in the race), and once the race runs the car is raised to its
+  aggression cap through the game's own IncreaseAggression each VBlank (the rivals start at 0.75 of 1.0 on the tracks
+  measured). The other rivals are the game's. Measured with `B3_NEMESIS_LOG=1` (the scripted race, VBlank ~21000 to
+  30000: about 2.5 minutes; off / on): US/C2_V2 within 20 m of the player 1152 / 2206 VBlanks, attacking the player
+  1373 / 2759, attacks started 3 / 33; EU/C1_V1 803 / 3122, 1879 / 6184, slams started 1 / 14, takedowns of the player
+  0 / 1; AS/C1_V1 656 / 3079, 400 / 6632, slams started 2 / 16, its slams on the player 0 / 3, takedowns of the player
+  0 / 2. `B3_NEMESIS_LOG=1` logs the nemesis's aggression and AI mode every ten seconds and the race's measures (its
+  CB3AIAggressionBehaviour's state and target, caught in FindTarget 0x32FF80; CB3Score::OnSlam 0x155580's slams between
+  it and player 1; the takedowns). Tests: `test_game_options` (the word, the records, the folder),
+  `test_bit_owners` (bit 40).
+
+## 57. Progress always counts; one records router (records1, 2026-12-11)
+
+Stage 1 of the records / achievements plan. Before it, each feature that keeps a race's records apart had its own pair of
+wrappers -- on CB3Records::Update 0x3D1090 (no record kinds: records_guard.h records_without_kinds) and on the profile's
+"this race counts" 0x136F30 (answered no) -- stacked on the same two calls: race_options, game_options, game_mods,
+game_limits, traffic_check, road_rage_parts, heavy_race, single_eliminator, more_rivals, traffic_cars, extra_cars.
+
+- **One router** (`tools/native/records_router.h`): native_play installs it once; each feature registers a rule when it
+  installs (its `apart` test, the same as its wrapper's was, its log lines, unchanged). The records update with any rule
+  apart is made once with no kinds (records_without_kinds) and each feature logs what it held back; with none it is the
+  game's. A game call with no kinds of its own goes through untouched (integfix), as before.
+- **Progress always counts** (`tools/native/records_rules.h`): a race kept apart counts for the profile (totals,
+  unlocks, the signature takedowns) -- its records stay apart; the router logs "records_router: a race with its records
+  kept apart: it counts for the profile". One exception, a rule of its own: the PARTY MODES do not count, unless
+  **PARTY MODES PROGRESS** is on (achl10n, dev 4bdbfd51: EXTRAS > PROGRESS, row 728, off by default; on, such a race
+  counts towards the totals and unlocks and for the achievements, its records still on a board of their own) or RECORDS
+  WITH EXTRAS is Your records (§59), as EXTRAS COUNT FOR PROGRESS did.
+  An extra car's or a traffic vehicle's race counts too (the profile's per-car slots skip race index -1, §49).
+- **EXTRAS COUNT FOR PROGRESS** (§49) keeps its records half: on, a race kept apart writes the game's records and its
+  ghosts and best times go to the usual folders (bit 63), but for an extra car's or a traffic vehicle's race.
+- **Replays**: a new recording's header has `progress_rule` = 2. A recording without it is older and plays with the old
+  rule: each feature's own answer (logged as before, "the profile's totals and unlocks left as they were"), so it plays
+  as recorded. Tests: `test_records_rules` (the rule a run plays with, an old header not counted, PARTY MODES).
+- **Checks**: golden unchanged with defaults (no feature keeps a default race apart); race_check SCENARIO=extrascount
+  with B3NATIVE_EXTRAS_COUNT=0 now expects the records held back and the profile counted and saved.
+
+## 58. Records boards (records2, 2026-12-11)
+
+Stage 2 of the records / achievements plan: a race kept apart (§57) keeps its records after all -- on a board of its own,
+never on the card.
+
+- **The board** (`tools/native/records_board.h`): the game's records tables (CB3Records 0x01EA7810's first 0xE330 bytes:
+  36 tracks x 4 tables x 5 entries of 0x1C, then 100 crash stages of 5 x 0x1C and 5 x 0x30) for one set of options, in
+  `<saves root>/records/<slot>/<board>.b3rec` beside the card (so it moves, is backed up and synced with the save it
+  belongs to; a replay's throwaway card has its own). The name: the race's options folder (src/b3replay/records.h
+  options_folder of the records word, as the ghosts' and best times' folders: `options-mirror`,
+  `options-traffic-off-laps-1`, `options-trafficcars`, ...) and `overtime` for END VERY LONG EVENTS off's runs (the
+  only rule with no bit in the word). The file: "B3RB", a version, the tables, the side table, an FNV-1a checksum; a file
+  this version cannot read is kept as `.bad` and a new board started.
+- **The swap** (`records_router.h` board_update): around the no-kinds update, the card's tables and the last update's
+  type / track / crash (D_004E2EE0 / E8 / F0) are kept, the board put in their place, the update the game asked for made
+  on it (the game's own record rules: func_003D1650, func_003D1500), the result taken as the board's new contents, and the
+  card's tables and the three values put back before the no-kinds update of §57 -- so the card, the results page and the
+  race are as before (a card after a kept-apart race is byte for byte stage 1's). Logged "records_router: board <name>:
+  N new records".
+- **The seed**: a board not there yet starts as the game's own default records (func_003D11D0, as a new profile's),
+  the three values put back after it.
+- **The -1 car side table**: a record holds its car's race index (+0x12, func_003EB060), 0xFF for an extra car or a
+  traffic vehicle the save could not name. The board names them: each such car slot (+0x12; a two-player 0x30 entry's
+  second at +0x2E) -> its GtID; a new record takes its player's car (the stage record's +0x8 + 8 x player), an older one
+  keeps its GtID through the update's shifting by its table, name(s) and value (board_carry_side).
+- **EXTRAS COUNT FOR PROGRESS** on: the race's records are the game's (no board), as §57 (an extra car's / a traffic
+  vehicle's race: its board).
+- **Replays**: a new recording's header has `records_boards` = 1 and plays with its boards (into its throwaway card). A
+  recording without it plays without boards: the board's update runs guest code the recording did not (func_003D2160's
+  locals on the guest stack), which the checkpoints would see (a stage-1 recording of a kept-apart race parted at the
+  checkpoint after its records update with boards on; 46 of 46 without).
+- **Tests**: `test_records_board` (the layout, the file's round trip, a damaged file, the side table through an
+  insertion and a two-player entry). Runs: a kept-apart race makes a new board from the defaults with its new record, the
+  next race reads it back and adds to it; a traffic vehicle's race names its car (GtID) in the side table; a stage-1
+  replay of a kept-apart race plays as recorded; the golden unchanged.
+
+## 59. The boards in the game; RECORDS WITH EXTRAS (records3, 2026-12-11)
+
+Stage 3 of the records / achievements plan (`tools/native/records_view.h`).
+
+- **DRIVER DETAILS > RECORDS**: the page's table is filled by func_003A5040(table, the RACING table 0..3) [C: its +0xC8
+  the kind (0 RACING, 1 CRASH, 2 TEAM CRUSH), +0x10 the track / junction], whose entries come from
+  CB3Records::GetTrackRecords 0x3D1050 (a track's 0x230 bytes) and 0x3D1000 (a junction's 0x17C). The new port action
+  **RECORDS BOARD** (input_bindings.h PortAction::RecordsBoard, `records_board`: F7, Square / X; CONTROLS row id 666;
+  the page reads neither) steps through your records (the card's), then each board of the card's slot in name order
+  (records_board.h board_list), and round again; the table is filled again at once (func_003A5040 with the arguments it
+  last had). While a board is shown, the two lookups made within the fill give a copy of the board's track or junction
+  in the records' shadow (guest memory 32 MB up: MORE RIVALS' reservation, b3host::split; MORE RIVALS off: no boards
+  here), so every other reader (the race HUD, the track pages, the online pages) keeps the card's. Leaving the page:
+  your records again.
+- **The label**: "BOARD: <title>" at the table's bottom right with the action's key or button (the 'HRB1' host record
+  at 0x41112A00 -> src/b3replay/hud.h HostRecordsBoard -> live.cpp records_board_ui, RaceTimeLabel's drawing with a
+  text); the title from the board's name (records_board.h board_title: "options-traffic-off-laps-1" -> "TRAFFIC OFF LAPS
+  1"), "YOUR RECORDS" for the card's; "BOARD" and "YOUR RECORDS" in the PC SETTINGS language. And in the page's
+  prompt bar, after the game's Back and Change, "Boards" with the action's button (paintsel.h's prompt with Square and
+  its own word). Both only while the card's slot has a board: without one the page is the game's (the golden's
+  ddrecords / ddrewards tours are unchanged).
+- **The results page** after a race kept apart: its RECORD tags (func_004526F0 -> func_00452ED0: the new-record marks
+  of GetTrackRecords(D_004E2EE8) / 0x3D1000(D_004E2EF0)) read the board the race just updated (the router hands its
+  tables over, marks and all; within func_00452ED0 only): a new board record shows "Record" as the card's would.
+- **Replays**: a press is the replay's `records_board` event (the board shown after it); a recording without
+  `records_boards` shows no boards (§58). A recording carries the card's boards as they were at its start (the replay
+  file's optional BRDS section: each board's name and bytes; a reader without it skips it), and the playback's
+  throwaway card has them, so the page and a race's board update play as recorded (a ddboards recording: 37 of 37).
+- **RECORDS WITH EXTRAS** (EXTRAS > PROGRESS; was EXTRAS COUNT FOR PROGRESS, renamed): **Own boards**
+  (the default) / **Your records**, the ini key `extras_count` (1 Your records) as before.
+- **Checks**: race_check SCENARIO=ddboards (ddrecords' way to RACE RECORDS, RECORDS BOARD four times around a track
+  change, then three more tracks: four presses taken, a board shown when the card has one, the label drawn);
+  `test_records_board` (board_title, board_list).
+
+## 60. The launcher's RECORDS tab (records4, 2026-12-12)
+
+Stage 4 of the records / achievements plan: STATS > RECORDS (src/b3launcher/records_tab.h, main.cpp page_stats_records).
+
+- **What it reads** (read only, no locks): a save file's records tables -- the game save's +0x0004, 0xE330 bytes, the
+  layout of a board (records_board.h); save_stats.h game_save_bytes checks the save's size, version and checksum first,
+  so a file the game is writing reads as damaged ("try again"), never half -- and the boards beside it
+  (<saves root>/records/<slot>/*.b3rec, each checked by board_decode: a half-written one is a note). Read when the
+  Stats page loads (load_stats).
+- **The names**: the game's own words, which only the game has: native_play writes <saves root>/records/names.txt
+  (records_view.h write_names: the 36 tracks -- GetTrackString(i, 0), D_004CC610 --, the 100 junctions -- string 1374 +
+  i --, the 67 race cars -- D_004CD3C0 --, through func_00271A00, a table read) once a live run's menus are up, only when it
+  differs from the file (a new disc language), to a temporary file renamed over it; never in a replay (its throwaway
+  card). Without it the tab says "Track N" and asks for one run.
+- **The tab**: the board picker at the top (Your records, then each board's title) and Racing / Crash stay above the
+  list; RACING lists the 36 tracks with each table's top entry (TOP LAP TIME, TOP TAKEDOWNS, LONGEST DRIFT, LONGEST
+  ONCOMING), CRASH the 100 junctions (crash damage, TEAM CRUSH); a track or junction opens to its five entries (value,
+  name, car). The values as the game's page shows them: a lap time in func_003B8750's float steps (m:ss.cc, each part
+  cut), distances in metres, damage in dollars; an entry named the game's default ("#@|^", D_004A5240) is empty; a car
+  the game's list has not (race index 0xFF) is "Other car".
+- **Checks**: the screenshot walk at 1280x720 and 1280x800 (Stats > RECORDS: every row reached by keys, pad, mouse, the
+  wheel; shots stats_records / stats_records_board); `test_records_tab` (the values, default entries, a team entry, the
+  names file, the boards read with a half-written one).
+- **Later**: a replay carries every board of the card whole (§59: about 57 KB each), so a card with
+  30 boards adds about 1.7 MB to each replay; storing only the boards a replay touches is for later.
+
+## 61. Achievements (records5, 2026-12-12)
+
+Stage 5 of the records / achievements plan: the port's own achievements, judged after each race, kept per profile beside
+the save, shown in a popup and in the launcher (tools/native/achievement_rules.h, achievements.h).
+
+- **The rules**: one table (achievement_rules.h ach_rules), 33 entries, each an id, a title, a description, its group
+  (Base: the game's own modes; Extras: the port's) and its rule, a function of the race just judged (AchRace: the event,
+  the place, the takedowns and Aftertouch takedowns of the race, a crash, last place at any time, a new record and its
+  board, the extras on) and the profile's file (AchProgress). Each rule has its unit test (`test_achievements`).
+  Payback and Grudge Match (the NEMESIS ones, records6) count what NEMESIS itself counts (§56): Payback a takedown of
+  your nemesis (beaten or dethroned), Grudge Match one in each of 3 races in a row -- of the races your nemesis is in (a
+  race without it neither counts nor breaks the run; the run is kept in the file, `nemesis_streak`).
+- **Only what the game says**: the race's facts are read, never guessed -- the place (car +0x10C0), the race state
+  (+0x133C), a crash (+0x18EA), the takedown table's Aftertouch flag (+0x1598 / +0x15B0, through UpdateTakeDownStats
+  0x157410), the profile's counts and Face-Off wins (CB3Profile +0x451) before and after, a new record from the records
+  router (§57). Three entries of the first list had no clean source and were swapped: Slam Fest (25 slams), Crash Course
+  (a crash gold), Comeback Kid (a win after being last).
+- **When**: after the post-race setup (0x42F0F0) of a one-player race of a known logic (Race, Burning Lap, Eliminator,
+  Road Rage, Crash). Never in a replay. The PARTY MODES give no Base achievement while they do not count for progress
+  (records1's kPartyModesCountProgress).
+- **The file**: `<saves root>/achievements/<slot>-p<n>.json` (the profile matched by name in the save; a profile not yet
+  saved keeps its unlocks pending until it is), each id with the day it was unlocked, written to a temporary file
+  renamed over it. The launcher only reads it.
+- **The popup**: "ACHIEVEMENT UNLOCKED: <title>" (the header in the PC SETTINGS language), the game's font, gold,
+  right-aligned above the results page's prompt bar, 3 s with a fade, one after another (gameview_native
+  set_achievement -> the renderer's 'HAC1' record at 0x41112B00). SETTINGS > EXTRAS > PROGRESS > ACHIEVEMENT POPUPS
+  (`achievement_popups`, On by default) turns it off; the achievements are still kept.
+- **The launcher**: STATS > ACHIEVEMENTS lists the 13 worked out from the save's stats (their ids and state as before),
+  then Base and Extras, each group with its count, an unlocked one with its day.
+- **Checks**: golden and race_check runs set `B3NATIVE_ACH_TOAST=0`: the achievements are judged and written as in every
+  game (to the run's own card copy), only the popup is off -- so the golden checks the tracker does not change the game.
+  `B3NATIVE_ACHIEVEMENTS=0` turns it all off (nothing judged, written or drawn). `SCENARIO=achievements` finishes a race on the card (Record Breaker, Clean Sweep and the rest it earns),
+  checks the file and the popup drawn on the results page. `SCENARIO=nemesisach`: the same race with NEMESIS on, the
+  card's nemesis.txt seeded with the race's first rival as the nemesis and the run at 2, player 1 taking it down through
+  the game's own path (B3_NEMESIS_TEST): Payback and Grudge Match, their popups drawn.
+
+## 62. TRACK SHOWROOM (trackroom, 2026-12-12; every track 2026-12-13)
+
+SELECT CAR on the chosen track instead of the garage (the idea is Fresh_Burnout3's). SETTINGS > EXTRAS > SELECT CAR >
+**TRACK SHOWROOM** (`track_showroom`, row 731), **Off by default**; drawn only: the guest is never written, so the race,
+replays and records are the game's either way.
+
+- **The track**: in a Single Event (CB3MenuChoices 0x01E900B0 +4 = 1) SELECT OPTIONS' Continue (func_003C9340) leaves the
+  track's GtID at +0xE8, and in World Tour (+4 = 0) choosing an event leaves that event's there too; its text is the route ("US_C3_V1": CB3TrackList::CreateTrackPathFromID 0x251AE0 builds the folder
+  from the same parts). native_play reads it with plain loads each VBlank while the row is on and hands it to the
+  renderer in the 'HTS1' host record (0x41112C00: the route and the race's stage id in GAMEDATA.BGD, the GtID of the
+  name at 0x0049BA40 that the LAPS row's default reads the file by, "OffSgRcF"; a route without that stage takes its
+  first stage with a start); with the row off nothing is published. The MULTIPLAYER games (+4 = 2) and online keep the
+  garage.
+- **(a) every route**: View::track_showroom gives the car page the route's ENVIRO.DAT (sky, sun, fog, the car's
+  environment colours) over the garage's floor, without its room (backdrop range 0); the env map is baked from them.
+- **(b) every route**: the car on the road at the race's start. GAMEDATA.BGD is
+  read at run time (b3asset read_game_data: the stage's six start entries, each 0x50 bytes, the axes as its first three
+  rows and the position at +0x30 [L]); the car stands between the grid's two columns (the pole spot is at the road's
+  side, and the garage camera stands about 5 m to the car's side), at the road's own height there (a ray down through
+  the decoded units' triangles, the highest within 3 m below and 2 m above the spot: the garage car stands on its floor
+  at y 0, so its wheels then rest on the road; Silver Lake's start: 5.8 cm below the spot),
+  and turned to it: the heights under its four wheels give the plane it stands on (US/C2_V2's cambered start: 5.2 degrees
+  from the stored axes; a spot whose wheels find no road, or a twisted one, keeps the stored axes). Its shadow is the
+  garage's strip, drawn twice and at full strength: the garage's floor is dark, a road by day hardly showed it. The route's units are drawn as the race draws them
+  around that point (docs/track-format.md §2): the unit whose high-block quad holds the spot, the high units within 4
+  of it, and the backdrops and water its high block lists (+0x64, +0x6E / +0x6F); props too. The car, the game's
+  camera, the shadow and the env map's centre are moved by the spot's frame; the route, its sky and its sun stay where
+  they are. The car's light: the route's sky and sun projected onto the 9 SH terms (the game's own GetIrradiance
+  lookup, 0x301340, is not ported yet), scaled to a car's level in the open by day (Silver Lake's start: the game's
+  terms 0.431 0.364 0.178 ..., ours 0.430 0.293 0.118 ...). (a) stays for a route whose files or start spot are missing.
+  Checked on US/C1_V1, US/C3_V1, US/M1_V1, EU/C2_V1, EU/P1_V1, AS/C1_V1, AS/M1_V1: every start spot its stored axes,
+  inside its unit's quad, the road within 6 cm of the spot's height; worker 220-420 ms, the GPU half 140-270 ms (on black).
+- **The car's light** (trackpolish): the race's own at that spot -- CB3StreamedTrack::GetIrradiance (0x301340, which
+  ComputeVehicleRenderData calls for a race car with its unit and position, 20 m down) done from the files: a line straight
+  down through the unit's collision polygons (its LOD block's CGtCollisionKDTree, +0x90: each soup's quads and triangles
+  tried), the nearest hit's three vertex irradiance maps (the polygon's u16 indices at +6 into the block's
+  CGtIrradianceMapCompressed array, +0x94: 9 s8 each, bands x2, x0.75, x0.5, all x1.6 / 128) blended by the hit's u, v.
+  Silver Lake's start: 0.449 0.356 0.178 at the grid's middle against the race car's 0.431 0.364 0.178 on the pole. The
+  sky's projection stays for a spot with no polygon under it.
+- **Night** (a night race, NIGHT on): the race's night grade on the route and the sky; the car a studio key light of its
+  own (the night's key light on the cars, from beside the camera and 40 degrees up, a soft white; its SH light x4 under
+  the grade), as the race's street lamps and headlights are not there; the route's moonlit faces off.
+- **An HD pack**: the route's first visit can take ~10 s through the pack (its textures converted). A job without the
+  pack's hook runs beside the HD one; whichever is done first is shown (EU/C3_V1 cold: the plain room in 209 ms), the HD
+  textures swapped in when their job is done. hdswap: their uploads a few a frame (4 ms at most) and the room's draws
+  pointed at them when all are up (RTX 4080 SUPER window, AS/C2_V1 cold: 214 textures over 12 frames, 49 ms in all, no
+  frame over 15.2 ms; the swap was one 96 ms frame before, 242 ms offscreen). A warm cache's HD job can come first, and
+  then nothing is swapped.
+- **The camera kept clear** (orbitguard): SELECT CAR's camera circles the car (the game's own turn, GARAGE CAMERA's too),
+  so a wall or a bank beside the road could come between them. The worker keeps the units' triangles within 20 m of the
+  car; each frame the segment from the point over the car the camera turns about to the eye is tested against them, and
+  a hit pulls the eye in, 0.4 m short (never nearer than 1.5 m). The 18 routes' default views needed none;
+  `B3_ORBIT_GUARD_TEST=<scale>` (a test aid) moves the eye that much farther out first (EU/M2_V1 at 4: 30 m pulled in to
+  18-22 m), `B3_ORBIT_GUARD_LOG=1` logs every pull.
+- **Loading**: SELECT CAR's own first frame is not touched. The files, the decodes, the start spot and the light are a
+  worker's (View::prepare_track_room; for (b) only the 9 units around the spot are decoded); the garage stays meanwhile.
+  When it is done the garage fades to black (0.25 s of the game's time), the GPU half (the sky, the car's environment,
+  the route's scene) is made in a black frame, and the track fades in (0.5 s). RTX 4080, Silver Lake: worker 72 ms, the
+  GPU half's frame 76 ms (on black); the car page's first frame 43.7 ms with it, 41.5 ms without.
+- **Memory** (roommem, 2026-12-13): with an HD pack the room's second job (the route through the pack) could finish
+  after the room last looked at it; its result (~160 MB: the units decoded with the pack's textures) then stayed in
+  its future through the race. `View::drop_room_jobs` drops a finished job's result at the race's load, on a race frame
+  and in the garage (never waiting for one still running). And on Linux the workers' freed memory stayed in glibc's
+  per-thread arenas: View::clear (each load) and a dropped job hand it back (`malloc_trim`, 1.6 ms). Linux offscreen,
+  the trackroom tour with an HD pack, resident in the race: 3237 MB with the room and 2924 without before, 2357 / 2116
+  now; with one malloc arena (`MALLOC_ARENA_MAX=1`) the room's race is the garage's (2541 / 2545 MB). The rest of the
+  offscreen gap is the software Vulkan's textures (process memory there, freed a few frames after the load).
+- **Check**: race_check SCENARIO=trackroom (carselect's path with the row on; TRACKROOM_KEYS for another track, e.g.
+  Silver Lake: REGION USA, five TRACK steps; or `B3_TRACKROOM_TEST_ROUTE=<area>/<route>`, a test aid: that route shown,
+  the game's choice left alone). With the row off the frames are the garage's (golden unchanged).
+- **Checked** (trackpolish): the first route of each of the 18 places (US C1-C3, M1, P1, P2; EU C1-C4, M1, M2, P1, P2; AS
+  C1-C3, M1): every car on its start spot, the default camera clear of walls and banks on all of them.
+- **The seamless race start** (seamless, 2026-12-14; the idea Fresh_Burnout3's, Forza-style): with the row on, Select
+  on SELECT CAR no longer drops to the loading screen.
+  - *The prefetch*: once the track room is up (its own jobs done), LiveScene starts View::prepare_track for the room's
+    folder (TrackRoomPrep::dir, the same listing route_by_header names) on a worker at a low priority. When the
+    STATIC.DAT header names that folder, preload takes it (done: only the GPU half is left; still running: it becomes the
+    route's job, route_building kept); another route, Back out of the car page (3 s off it, not loading) or another track
+    drops it (its future parked until its worker is done). Offscreen shots wait for it rather than decoding again.
+  - *The transition*: native_play adds the loading page's state to the 'HTS1' record (u32 flags at +60, bit 0, the
+    game's own CB3LoadingScreenPage test, fast_load.h; the record republished every 15 polls while it holds a route, as a
+    loading screen's keyframe drops the host records before it). On the loading page after a car page drawn in the track
+    room (fully faded in), View::frontend_frame draws that car page again (its kept frame) without its 2D, its camera
+    held as it was at Select (kSeamMove 0.12 s, the 2D's going). The race's route's GPU half (its View::clear would take
+    the room) and the race's vehicles' preload wait for it; the race's first tick and the game's fast-load end are held
+    to it (hold_before_race, scene_busy). Device::set_fade keeps each transition frame's finished picture; frames after
+    the room has gone show that picture, and the race's first frames crossfade from it (0.2 s: the same camera and the
+    car in the same place, so only the race's cars and traffic come in). A room not ready by Select, or the (a)
+    fallback: the loading screen as before.
+  - *One swing to the chase camera* (2026-12-27, src/b3replay/seamstart.h): the game opens a race with about 4 s of its
+    own shots round the car (camera slots 17..19), its cars already rolling at 50 mph from the grid; the track room's car
+    stands in the middle of the road, up to about 4 m from the player's grid place. So a race begun this way is drawn as
+    one move, over the race's own ticks:
+    - the car (LiveScene::seam_swing) is drawn from the room's spot and drifts into its lane by tick 170, steered a
+      little and standing on the road it is drawn over (View::seam_ground, the triangles within 90 m of the start,
+      collected on a worker); its wheels, light, shadow and loose parts go with it;
+    - the picture's clock (seam_time) starts from standstill and has caught up with the race's by tick 215;
+    - the camera swings once, ticks 10 to 240, from SELECT CAR's view (from any side) to the chase camera, on an orbit
+      round the car, the car's place in the picture going evenly from one to the other; it comes nearer where a wall is
+      in the way. Get Ready comes up as it arrives, GO about 0.5 s after.
+    - the chase camera it goes to (LiveScene::seam_chase) is the game's own, worked out from the car: its behaviour's
+      attributes for that car (Tick::chase_spec: place, aim, springs, tilt), as the game's is still on its intro. The
+      game's takes over once it is whole again (about tick 245, over 1 s); in the bumper / bonnet view the move ends there.
+    With START Standing the car waits on the grid with the game's camera behind it: it keeps its place in the picture
+    (the crossfade, 0.4 s, moves the road under it), and the swing takes its whole 4 s, or ends as Continue is pressed.
+    The blurs that cover the game's cuts are left out meanwhile, and a rival the game's camera has not seen yet has no
+    light worked out (its SH all zero, a black car): it takes the player's car's. A crash, a takedown or another view of
+    the port's ends it at once. A Crash event keeps the game's intro (it shows the junction, from another place),
+    crossfaded into over 0.5 s; a race begun any other way (a restart, the garage) keeps its own too. Drawn only.
+    `B3_SEAM_LOG=1` prints a line per frame. Unit test: tests/test_seamstart.cpp.
+  - RTX 4080 SUPER window, EU/M1_V1, FAST LOADING: the route's decode taken from the prefetch (its GPU half ~80 ms at the
+    move's end; 311 ms decode + GPU without); Select to the race on screen 670-677 ms (3 runs, with the 0.5 s move of
+    before 2026-12-27), against 0.73-0.75 s of loading screen without the row (0.43-0.44 s load + 0.30 s scene wait). The
+    race's GPU half and its vehicles' preload (~150 ms) follow it on the held picture. Building the race's view beside
+    the room (so they could overlap the move) would need the room to outlive View::clear's release of every device
+    resource -- its car, the car textures, its sky and env map made apart from it -- for ~0.1 s more. Memory (Linux, offscreen,
+    the race's route built): the prefetch +90-110 MB (2375-2395 against 2283-2285 MB with the room and no prefetch).
+    `B3_WINDOW_SHOTS_FE=1` (a test aid) lets the window's shots fire on front-end frames; `B3_SEAM_PREFETCH=0` and
+    `B3_ROUTE_MEM=1` (diagnostics) turn the prefetch off and log the process's memory once the route is built.
+  - Check: race_check SCENARIO=trackstart (TRACKSTART=plain, backquick, backlong, ab: Select on the first track; Back and
+    Continue 200 or 600 VBlanks on; Back, another REGION, Continue): the transition, the prefetch taken, the first track's
+    dropped. World Tour: worldtour's path with the row on (`--settings`), drawn every frame (`--bench`) and a longer car
+    page (WT_CAR_DOWNS=30: the room in before its Select): the transition and the prefetch taken.
+  - Not yet: the menu's own 2D fades with the game's page exit (SELECT CAR's out-animation), not with a fade of ours.
+
+roomnight: with TIME OF DAY / WEATHER chosen on SELECT OPTIONS the showroom shows that choice (Night, Rain, Night rain; the
+struct's `choice`, not the race's latched value): the night's or the rain's grade, sky and fog, the wet road and the falling
+rain round the car, no drops on the lens. Roofs come from the showroom's own triangles. With Default nothing changes. The
+car's key light at night is a warm one (`kShowroomKeyLight`): the night's grade over it is blue.
+
+## 63. BOOST MUSIC (boostmusic, 2026-12-12)
+
+While the player boosts, the music gets fuller, as in Burnout 2 (the idea is Nova's). SETTINGS > AUDIO > RACE SOUNDS >
+**BOOST MUSIC** (`boost_music`, row 453), **Off by default**; sound only (the game, replays and the golden unchanged).
+
+- **What the game does to the music** [C]: no filter (the SPU2 has none). Its level is RADIO VOLUME x the radio's duck
+  (+0x4: the menus) x the music category's gain (D_01EA4B00[13]); the sound modes (CB3SoundGameModeManager's mask,
+  `_gaVoiceGroupModeData` 0x49BB40 through SetGroupTransition 0x388AF0: crashes, slow motion) leave group 13 at gain and
+  pitch 1. So the boost's lift stacks on the game's levels.
+- **When**: view 0's race car (gWorld +0x12AD50) is boosting (its CB3Burn +0x118C +0x52) and its race clock (+0x10CC) has
+  moved within the last 10 VBlanks (not paused, not on a menu or a results page); a replay replays the race's own boosting.
+- **The music, the disc's**: its SPU2 voices, where the music stream keeps them, read each VBlank with plain loads: the
+  radio's stream (0x01E7A888 +0xC0, a CGtSoundStream) -> its RwaStream (+0x1CC) -> the stream container (+0x104, state +8
+  = 5 while it plays) -> its first sub-stream (walked as _rwaStreamContainerGetStreamPos 0x2A63C0 does), the wave renderer
+  node (link - 0x44; its state at +0x20: checked equal to the guest call's answer) -> its feeds (+0x98 / +0x9C, 0x130 bytes
+  each) -> each feed's RwaSPU2Voice (+0x60; its voiceNum, state +0x30 +0x2E, bit 0 the core); in a race, core 1's voices 16
+  and 17. Another renderer (a new song) or other voices hold the lift at 0 for 30 VBlanks (it fades out over its
+  release), so a voice just given to another sound is never lifted.
+  The mixer (spu2_mixer_impl.cpp render_one, the full mixer only) sums those voices' dry share per core, puts it through
+  the filter and adds only the difference to the host's output (through MVOL, core 0's through AVOL); every sum the
+  guest can read (MEMOUT, the cores' outputs, the split mode's control mixer) is the hardware's. **Custom songs**: the
+  same filter on the custom player's frames (platform_rwa.cpp, after set_music_overlay's render).
+- **The filter** (src/audio/boost_music.h): a low shelf +5 dB at 120 Hz, a presence peak +2 dB at 3 kHz (Q 0.8) and
+  +1.5 dB, each blended in by an amount that rises over about 150 ms and falls over about 400 ms; the output's limiter
+  (audioq; with SOUND OUTPUT Original the hardware's clamp) keeps it from clipping. At rest it passes the frames through
+  exactly. Measured (race, 10 s held boosting, the whole mix): +3.0 dB below 150 Hz, +0.3 dB around 3 kHz, +1.3 dB in
+  all, the peak under the limiter's knee; the menus' music before the race identical byte for byte.
+- **Checks**: `test_boost_music` (exact at rest, the lift at full, the attack and release); `B3_BOOST_MUSIC_TEST=1` (honoured
+  only with --strict: the checks) holds "boosting" in a race (with B3NATIVE_AUDIO_RAW for a before / after capture); a
+  golden with the row on is the golden (the guest never sees it).
+
+## 64. Revenge's traffic: CRASHING MASS, TRAFFIC EXPLOSIONS, CRASHBREAKER TIERS (trafficboom, 2026-12-13)
+
+Burnout Revenge's traffic, as three opt-in rows on SETTINGS > EXTRAS > GAMEPLAY (after NEMESIS AGGRESSION), all **off by
+default**. The idea is Fresh_Burnout3's. Gameplay options: the same races, latch, replay entry and records kept apart as
+WRECK CONTACT's (the GAMEPLAY options word's bits 15-20, `tools/native/game_option_rules.h`; the records word's bits 41-43,
+the folders `-crashing-mass`, `-traffic-explosions`, `-crashbreaker-tiers`); World Tour, Crash party and online play are the
+game's. The code: `tools/native/traffic_explosions.h`; the rules and values: `traffic_explosion_rules.h`.
+
+- **CRASHING MASS** (`crash_mass` 0 Original / 1 Revenge, row 436). Revenge's vehicle attributes carry a driving mass and
+  a crashing mass; B3 has one (CB3VehiclePhysicsAttribs::CopyToPhysics 0x252050 into the physics' +0x1F0). With Revenge, a
+  new wreck (CB3TrafficPhysics::Prepare 0x2510F0, the wreck slot made) is made heavier by its class, read from its driving
+  mass: a car (850 / 1200 kg in the game's traffic) by half again, a van (2500 kg) twice, a lorry, bus or big rig (5000 kg
+  and up) three times; its inertia is made again from the new mass (SetRealisticMomentsOfInertia 0x1AC0A0). The collision
+  responses split their impulses by the masses, so a wreck shoves what it hits and is pushed less. Not in Crash mode.
+- **TRAFFIC EXPLOSIONS** (`traffic_explosions` 0 Off / 1 Checked cars / 2 Hard hits / 3 Both, row 437). Every collision of a
+  wreck (crashed traffic) with a race car or another wreck is BodyBodyResponse's (0x1B4BF0; driving traffic a wreck hits is
+  crashed first), which leaves the hit's impulse in the pair (+0x20). A wreck whose hit reaches its threshold explodes:
+  **Checked cars**, a car you checked (TRAFFIC CHECK, while it is still yours) from 12000 N s; **Hard hits**, any wreck from
+  30000 N s; **Both**, the two. The harder the hit, the bigger the blast: the game's own blast (func_001B2BA0, the
+  Crashbreaker's), 20 m from the threshold, the 30 m one (the tanker's, which also crushes the wreck) from twice it. The game
+  already sets it off on a traffic wreck (Crash mode's tanker: CB3CrashActionDirector::DoTankerExplosion 0x1ADA00 calls it
+  on the tanker), so it crashes the driving traffic around, throws the wrecks and loose parts away and shows the fireball.
+  The blasts are queued in the collisions and go off before PostEffectsUpdate (once a physics frame), a wreck once; the
+  blast's list of exploded traffic (+0xE9228, four slots: the tanker's "once") is emptied for ours and put back. Caps, as a
+  chain fills the 64 wreck slots and costs frame time: three in a row, one more each 1.5 s, 0.25 s apart, never with fewer
+  than 12 wreck slots free. Not in Crash mode. Crashing mass makes for bigger hits, so the two rows work together.
+- **BLAST CATCHES RIVALS** (`explosion_rivals` 0 As Crashbreaker / 1 Always / 2 Never, row 438, shown with TRAFFIC
+  EXPLOSIONS on). As Crashbreaker: only with CRASHBREAKER IN EVERY MODE on Full (its rule). A rival in the blast is crashed
+  (StartRaceCarCrashing) and thrown by the blast's own air ram, as Full's are; one wrecked by a checked car's blast is
+  written to the checker's takedown table, so the game awards your takedown. The checker's own car is never caught, and a
+  human player's car never by a blast no one checked.
+- **CRASHBREAKER TIERS** (`crashbreaker_tiers`, row 439). The player's Crashbreaker (Crash mode's and CRASHBREAKER IN EVERY
+  MODE's) is sized by the vehicles its crash has hit when the button is pressed (the crash's CB3CrashCombo count, which
+  Crash mode's HUD and CRASHBREAKER AFTER count too): the car's own blast up to 2, the 20 m blast from 3, the 30 m blast
+  from 6, never smaller than the car's own. The measure was chosen as the one a player sees and earns: the count of the
+  crash on screen, so a bigger pile-up before the button gives a bigger bang (damage is not shown, and boost is spent on
+  Aftertouch).
+- **Determinism and checks**: the blast draws from the crash director's random generator, so a race with blasts goes its
+  own way from the first one; the options are in the replay's "game_options" entry, so a replay plays as recorded. With
+  the rows off every wrapper calls the game's at once: the golden is unchanged. `B3_TRAFFIC_BOOM_TRACE=1` logs every wreck
+  hit's impulse. race_check `SCENARIO=trafficboom` (BOOM_WHICH, BOOM_RIVALS) and `SCENARIO=crashbreaker CB_TIERS=1`;
+  `test_game_options` (the word, the rules, the caps), `test_settings` (the rows, every language).
+
+## 65. RIVALS USE CUSTOM CARS (customrivals, 2026-12-14)
+
+A player's report: "in mixed class races the AI still doesn't use custom cars". The game's picker (func_0030B9D0 /
+func_0030B6E0) draws a rival's car from the race vehicle list's cars of a class; the extra cars (§36) are in the vehicle
+list as class 10 (their series), so it never offers them, and RIVALS' CARS Mixed (§36's options3 / mixedrivals) uses
+that picker per slot. EXTRAS > SELECT CAR > RIVALS USE CUSTOM CARS (`extra_custom_rivals`, the word's bit 13; row 747;
+off by default, shown with CUSTOM CARS or BETA CARS on; not in "all") gives the extra cars to the AI (the rules, 2026-12-14):
+
+- **The draw** (extra_series.h `custom_rivals_draw`, tools/native/extra_cars.h `draw_rivals`). After the race's request
+  has its cars (SINGLE EVENT: RequestOnePlayerGameMode 0x30C2C0, RIVALS' CARS' pick made and copied into the stage record
+  0x0051AD00; World Tour: RequestNewGameMode 0x30D1B0, the event's AI cars from func_0030CA10), each AI slot (+0x18, +0xA4
+  of them) whose car is of a racing class takes, drawn on the game's own random numbers (D_00518680: a replay re-runs the
+  same draws), one of its class's game cars (the unlocked ones the picker offers, else all) or one of the extra cars whose
+  donor is of that class, alike; the game's car is kept when one of its own is drawn. Then, when no slot took one and one
+  could, one such slot (drawn) takes one of its extra cars (drawn): at least one custom rival whenever one fits the field.
+  An extra car is in at most two slots of a race; a second copy gets a paint the first has not. The stage record's slot
+  and colour and the choices' (+0x80, +0xC0) are written. Nothing is drawn (no random number taken) when no slot has an
+  extra car to offer.
+- **Where.** SINGLE EVENT's one-player races (RACE, ROAD RAGE, ELIMINATOR... with any RIVALS' CARS but "Same as yours",
+  which gives every rival the player's car as asked); World Tour's events with EXTRA CARS IN WORLD TOUR on too (§47), but
+  a Face-Off (its one rival's car is the prize: func_0030C560 makes one AI car for the event's kind 8). A Grand Prix's later
+  races take the first race's AI cars from the choices' slots, so with the row on those slots keep their extra cars
+  (otherwise they become their donors, §47) and the same custom rivals race every leg. Not in two-player, online or
+  Crash (no AI cars).
+- **The race.** A custom rival is one of the race's extra cars (§36): it joins the vehicle list, its per-vehicle files
+  register as its donor's (the donor's handling, AI and catch-up series, the Crashbreaker by the donor), its own model,
+  textures and engine sound banks (or its donor's). One the list has no room for (a pack's full list) races as its donor,
+  logged. Its car file is held to the game's car memory block (0x72000) like any extra car's, so the guest's memory is
+  as with the game's cars.
+- **Records.** The model's own boxes and mass come from its file, so the race is not the game's: its records are kept
+  apart (records_router.h, the extra_cars rule) on the board "-custom-rivals" (the records word's bit 44; with the
+  player's own extra car too: "-extracars-custom-rivals"); RECORDS WITH EXTRAS counts it as the game's own. Progress
+  counts.
+- **Replays.** The row is in the EXTRAS word, the race's extra cars in the replay's entry (each file's hash): a replay
+  plays the same draw with the same cars. Older recordings have the bit off.
+- **Checks.** `test_extra_series` custom_rivals_draw_rules (none drawn without candidates, at least one, the class, the
+  cap, determinism); race_check `SCENARIO=customrivals` (RACE with RIVALS' CARS Mixed; CR_MIXED=0 your class; CR_EVERY=1
+  every slot, B3_CUSTOM_RIVALS_TEST=every; CR_CARS a cars folder) and `SCENARIO=wtrivals` (World Tour's first event):
+  the draw, each rival in its donor's class, the race's cars, the records word. With the row off nothing changes: the
+  golden is unchanged.
+
+## 66. UNLOCK EVERYTHING (unlockall, 2026-12-16)
+
+SETTINGS > EXTRAS > PROGRESS > UNLOCK EVERYTHING (row 780, ini `unlock_everything`, off by default; the launcher's EXTRAS
+tab too; tools/native/unlock_all.h). On, every car, event and track is open; the player's save is never written by it,
+and turning it off brings the player's own unlocks back.
+
+- What the game has. The save holds the profile (CB3Profile, 0x49C bytes: medals, the cars unlocked outright, the stats
+  the unlocks come from). Every menu reads a derived global instead, D_0051BFA0 (0x162 bytes, not in the save), which
+  CB3Profile::Evaluate (0x139C00) clears and rebuilds from the profile at load and after each race that counts: cars[67]
+  (+0x000, IsCarUnlocked), race events[73] (+0x057: World Tour's races, Burning Laps, Face-Offs...), crash events[100]
+  (+0x0A0: Crash junctions), tracks[36] (+0x104, IsTrackUnlocked), the ten special events open (+0x128), the event kinds
+  with an open event (+0x15A, func_00137F20). gCalculatedData +0x11C (0x0051C220) is its snapshot (func_00139F20): the
+  results flow announces NEW CAR / NEW EVENT by comparing the two. The game's own debug unlock-all, func_00139790, sets the
+  same table but also writes the profile (golds everywhere, stats at 1000).
+- The overlay. A wrapper on Evaluate: after the game's own, the game's table is kept, then with the switch on those
+  unlock bytes are set and the snapshot taken (nothing announced). Not the "is unlocked" checks: about 350 places read the
+  table directly. Things done or won (signature takedowns, crash headlines, the special events' golds, IsCheatUnlocked)
+  stay the player's. The counts and the completion % are worked out inside Evaluate, before the overlay: STATS and CRASH
+  NAV's 0/173 stay real. Turned off, the kept table is put back (no guest call from the host side). Never while the game's
+  own online flag (D_01E65499) is set or an online session holds it (UnlockAll::set_hold).
+- The save. A race with the switch on at any time counts for nothing: the profile's "this race counts" test (0x136F30)
+  answers no (records_router.h never_counts, whatever RECORDS WITH EXTRAS says) -- no totals, no Evaluate, no autosave --
+  and the event's medal (func_00136E10, which writes the pending result the next Evaluate applies) is not recorded. The
+  port's achievements are not judged (achievement_rules.h, records word bit 46). Its records go to their own board
+  (bit 46, folder "-unlock-everything"). A replay records the switch at its start ("unlock_everything").
+- Checks: SCENARIO=unlockall (UL_CARD: a card with a new profile, from SCENARIO=profilename; UL_ROUTE=worldtour|race,
+  UL_OFF=1 the before), test_settings, test_bit_owners.
+
+## 67. Smaller changes of the 1.6.0 round (2026-12-17)
+
+What else landed on dev for 1.6.0 that a player meets: each item with the dev commits it describes. Nothing here changes
+the game's own results; the golden stays as it is.
+
+### 67.1 The old-driver notice (olddriver, dev 99a53ffc; AMD and Intel, olddriver2 7e036f6f)
+
+An old graphics driver can draw the game wrongly: a laptop's NVIDIA driver from January 2022 drew the cars see-through
+with ANTI-ALIASING on, and a current driver fixed it. The launcher reads the driver's version once at its start (not on
+a Mac) and, when it is older than about mid 2022, shows a notice on the Play page under START GAME: "Your graphics driver
+is from <year>. If cars look see-through or the picture looks wrong, update it from <the maker's page>.", with a
+**Driver page** button that opens the maker's download page (nvidia.com/drivers, amd.com/support, intel.com/support).
+ANTI-ALIASING's description says the same. The limits: NVIDIA below 527; AMD's Adrenalin releases before 2022; Intel's
+Windows drivers below 101.2000 (Intel's own numbering; the 10th generation's legacy driver is fine). Mesa and Apple
+drivers are not judged. It only recommends: nothing is changed or turned off. Every word in the six languages.
+
+### 67.2 Saves written in the background (audit22, dev 9af1ddf0, 476d97e2)
+
+When the game saves, the save file's bytes are made at once and written to the disk on a worker, so a slow drive no
+longer holds up a frame. The file is the same, written safely as before (the check that it is as the game last saw it,
+the write, the backup, the replace); SAVED or SAVE FAILED shows when the write is done. One write at a time; quitting
+straight after a save waits for it ("[save] at exit: waiting for the save on the disk" in the log). In the window only:
+the checks and offscreen runs save on the game's thread as before.
+
+Superseded by B1 (playerpath, 2026-12-22): the host save service (tools/native/card_service.h) writes the game's save
+at once on the game's thread, the game waiting for it (a save the game has waited for is a safe one), so on the
+player's path the worker has nothing left to write (race_check SCENARIO=playerpath and save_check run 4: 0 worker
+writes). It is reached only on the card's old path (B3NATIVE_CARD_DEVICE=1: pre-B1 replays); save_check runs 5 and 6
+keep it tested, failures included. Dead code for a later clean-up, not removed.
+
+### 67.3 Steadier pacing on Windows (audit25 7c66025d, winpower f32862f1, discahead fe96d69b / 15adc752, winpace f96696f0)
+
+- **A precise timer.** The game waits for each of its 60 frames a second on a high-resolution timer instead of a sleep
+  and a spin: on a test PC it woke late by at most a third of a millisecond in 99 % of frames (before: up to 8-12 ms),
+  and the process used a tenth less of a processor core. Where Windows can't make the timer, the old wait is used.
+- **No power throttling.** On Windows' Balanced power plan the game could stutter every few seconds (a laptop's or a
+  quiet desktop's power saving slowing it down); the game now asks Windows not to throttle it and runs its game thread
+  as a game (MMCSS "Games"). It made no difference on High performance, where it was already smooth.
+- **Read-ahead.** The game's music and sound streams are read a little ahead of the game on a worker, so a drive waking
+  from sleep no longer stalls the game for a tenth of a second. The same bytes; only when the disk is read changes.
+- **A sound cushion as a last resort.** If the game's sound is late four times within ten seconds, the output's cushion
+  doubles (60 to 120 ms) and goes back once the sound has been on time for 20 seconds. It used to react to two and stay
+  raised for a minute, which left the sound behind the picture (Aftertouch's slow motion heard after it).
+
+### 67.4 Less work in the first frames (selcar fbb2aacc, thumbasync 2b9d0bbc, introhitch a6bf0a6c, routeprefetch d87d6fbd, audit34 61b2ff02, musicring 321c2ac2, audit27 0dc51b65)
+
+SELECT CAR's garage is prepared while you are still in the menus and the car pictures are made in the background, so
+the page opens without a pause; the race's route is decoded ahead as soon as the track is chosen (with or without TRACK
+SHOWROOM); the game's files are read whole on a worker instead of piece by piece; a custom song is opened and decoded a
+few seconds ahead, and the music folder is read off the game's thread; and on Vulkan the driver's memory tidying after a
+load is done while the race's first frame is up, so its intro starts without a stutter.
+
+### 67.5 One button-prompt style (promptstyle, dev 4d7a0020, 9d700430)
+
+The port's pages (PC SETTINGS, the paint panel, the new screens) and the launcher draw their button prompts in the same
+outlined glyphs as the game's prompt bars, following the last device used: a keyboard's arrow keys as a real inverted T,
+key caps by their key, a controller's own buttons, and the mouse as a drawn mouse (its left or right button or wheel
+lit). The prompts' words are in sentence case and in the game bar's size and colour.
+
+**The new icon set** (glyphs, dev 89649eea..747185c4; the face buttons' weight 12355c02): every prompt icon redrawn at
+high resolution, the game's prompt bars included: the PlayStation's face buttons and d-pad as on today's pads (their
+rings and symbols halfway to the weight of the START pill), the Xbox's buttons as coloured letters in a blue ring, new
+shoulders, sticks and Start, and the keyboard's keys with a thin outline and light labels, the arrow keys as separate
+keys. Wide icons grow away from the screen's middle so the game's words beside them stay clear, and the HUD's icons keep
+their own colours. Small sizes (the PC SETTINGS page's 16 and 21 px) were drawn to stay legible.
+
+### 67.6 Smaller fixes
+
+- **The game's save messages in the port's words** (audit26, dev 655b9fd3): the game's questions and errors about the
+  memory card (checking, loading, saving, setting up, a damaged save) talk about your save file ("Checking the save
+  file. Do not quit the game."), not a memory card in a console slot, in the six languages.
+- **Photo mode from the bumper or bonnet view** (dev b4b052d3) shows your own car: the game hides it in those views, and
+  it vanished from photo mode's free camera.
+- **Crash mode's pickups at night** (pickupglow, dev bd291225) keep their day colours (the Crash dollars, multipliers and
+  heartbreakers floated dark).
+- **The launcher's Showroom** (showroomaa, dev ca46b337) draws at your ANTI-ALIASING setting; it always drew at 8x.
+- **The mouse on the game's option pages** (optmouse, dev ab6207f3; §8): hovering a row selects it, a click on a value's
+  arrow changes it, and a click on the row confirms, on SELECT OPTIONS and the game's own SETTINGS.
+- **The controller messages in the port's words** (B2, dev 471132c8, 0dea17a3): the pause on a pulled controller and
+  the game's two other pad messages read "Controller 1 is disconnected. Reconnect it to continue." and the like, in
+  the seven languages, instead of naming a DUALSHOCK 2 and a controller port. Only the words change: the pause and its
+  logic are the game's.
+- **No freeze when a device comes or goes** (Windows; padinit 3942e5aa, imeoff cd15a32d): unplugging a USB device froze
+  the window for about a second while Windows broadcast the change to every window of the thread. SDL's controller
+  detection now lives on the controllers' own thread, and the window's thread has no text-input services
+  (`B3_WINDOW_IME=1` keeps them).
+- **No hitch at a race's end** (feedbudget 399a3a44, feedthread 1a494947): when FAST LOADING ran a race's end load,
+  the window decoded the burst of scene records in one frame (up to 164 ms); it now decodes at most 4 ms of them a frame,
+  on a thread of the renderer's own.
+- **A busy drive no longer fails a read** (fsrobust2, dev 35cca677): opening or finding a game file is tried again on a
+  passing error (another program holding the file for a moment, a sharing violation on Windows); an error is never
+  remembered, and each file's trouble is logged once.
+- **Linux and Mac: signals end the game as QUIT GAME does** (sigterm1, dev 0fc929d1): SIGINT, SIGTERM and SIGHUP (a
+  logout, a shutdown, Steam's Stop, Ctrl+C) finish a save being written, then close the game; a second signal ends it
+  at once.
+- **Only the cores the game may use** (weakcpu, dev b35019f4): every count the port sizes by the processor (FRAME RATE
+  LIMIT Auto, the mixing thread, the movie worker, the spark builder, the disc image's readers) counts the processors in
+  the process's affinity mask when it allows fewer, so a game limited to some cores no longer starts a worker per core
+  of the machine. Checked: the game holds full speed with 4 and with 2 allowed processor threads, on Windows and Linux.
+- **Races start sooner** (loadcache, dev 98fd310c): the route is built while the game's loading page is up, the race's
+  cars (traffic too) are decoded on worker threads before the race shows, and with an HD pack the HD cache keeps every
+  paint of the race's cars (about 10 % more on disk, within its 2 GB cap, oldest first out: §46). Measured (RTX 4080
+  SUPER, 1920 x 1080, FAST LOADING on, Accept to the first race frame, old and new in one session): with an HD pack
+  0.15-0.5 s sooner on a filled cache, 0.8-0.9 s on an empty one; without, up to ~0.2 s; the first race frame 115-129 ->
+  20-23 ms on Vulkan, 147-192 -> 49-66 ms on Direct3D 12. The picture is byte for byte the same; no new setting.
+- **Direct3D 12's small mips** (d3dmips, dev 84f1e106): SDL's Direct3D 12 blit into a mip level whose source has a side
+  of 1 writes nothing, so a non-square texture's last levels stayed empty there (fxspark, 32 x 8: a split screen's far
+  crash drew no sparks). The chain is now made on the CPU for Direct3D 12 (include/b3gfx/mip_chain.h cpu_mip_chain;
+  tests/test_mip_chain.cpp); Vulkan's was fixed by sparkfix (dev d63ee949), Metal keeps its own.
+- **The rival crash on four Eastbound routes** (aicrash dev f0c9d9e6, aicrash2 dev 3427bec4): in an Eliminator an AI car
+  reaching a lane past its end, or one whose side link is missing (255 / 0xFFFF), faulted in the generated
+  CB3AITarget::CalculateNextTargetPosition 0x14BB80 and the lane walk: US/P1_V2 (Kings of the Road Eastbound), US/P2_V1
+  (Mountain Parkway Eastbound), EU/P1_V2 (Alpine Expressway Eastbound) and EU/P2_V1 (Continental Run Eastbound) [C the
+  track list kaB3HardCodedTrackList and its string ids D_004CC580 in GLOBALUS.BIN]. Port rows read no lane past the
+  link (src/native/port_rows.h; test_port_rows, test_lane_null_road; race_check SCENARIO=lanewalk_t25).
+- **Refused car files say why** (carwhy, aicrash2): the custom cars' and car mods' refusal reasons are fixed sentences in
+  all seven tables (tools/native/extra_series.h, src/b3mod/mods.cpp; the numbers go to the log), shown by Game Data as
+  "<file>: <reason>.".
+- **The port's words in every language** (langfix dev 1428053c, photolang dev a42435f3): the launcher and the game's
+  message boxes; photo mode's strip and readouts (the readouts' label column as wide as the language's widest label),
+  the window's notices, the speedrun panel and SKIP, in the language the game's pages take (photo mode on the Japanese
+  disc in the game's own font; the stroke font draws accented capitals, "?" for a letter it lacks). A sentence glued
+  from English around a value is refused by tools/native/glued_text_check.py in make test. Left in English: the SAFE
+  MODE notice in Japanese (before the font is loaded; known-issues).
+- **Photo mode's sticks** (photosticks, dev 6f8c0140): MOVE and LOOK show the stick to move (Xbox LS / RS, PlayStation and
+  Switch L / R) with four small arrows around it, apart from the plain stick icons that mean pressing it (FOCUS ON,
+  MOTION, SHUTTER).
+- **The stop box's reason** (photolang 5fe9b623): a run that writes no log shows its error in the stop box, in English as
+  the program gives it, on one line, the home folder and user name taken out, at most 160 characters
+  (tools/native/stop_detail.h).
+- **The two-player slowness notice** (slowfix, dev 4c7f0572): THE OTHER PLAYER'S GAME IS RUNNING SLOWLY only for real
+  slowness (a frame counts at most 250 ms, so one long stall is not it), counted per session, and taken down on every way
+  out of it.
+
+## 68. BONNET CAMERA and REAR-VIEW MIRROR (incar, dev 992d0dbd, 2026-12-17)
+
+Two rows on SETTINGS > DISPLAY > CAMERA, after CRASH CAMERA; both off by default, drawn only.
+
+- **BONNET CAMERA**: the game's bumper view (the camera manager's bumper slot, the camera button's) is drawn as a bonnet
+  view in the style of the classic racing games: the eye outside the car, centred, a little above the bonnet just ahead
+  of the windscreen's base; the bonnet a smooth painted surface in the bottom of the picture, the horizon about 40 % from
+  the top, a fairly wide view. The car is drawn as from outside, its body clipped behind the windscreen's base, so the
+  glass and roof are never in view. The eye's place is read from each car's model (all 67 cars checked on a contact
+  sheet). In the rain the drops fall on the lens. The game's camera, physics and records are untouched.
+- **REAR-VIEW MIRROR** (Off, Bonnet camera, All views): a mirror at the top of the picture drawn from a camera looking
+  back from the car; with **All views** in the chase and bumper views too. POS and LAP sit level with it, and the
+  SCORE banner below it. Not in split screen, replays, photo mode or the look-back view.
+- Photo mode taken from the bumper or bonnet view draws the player's car whole.
+
+## 69. The Japanese disc (jpdisc, 1.6.0)
+
+The port runs from the Japanese disc (SLPM-65719, SLPM_657.19 VER 1.02), as from a European one: the US program's
+image made from the disc's program (b3asset/usprogram.h; the European route's pal_recipe.py with `--search 0x40000`,
+its .data 0x24500 bytes further on), the disc's own text, DJ and movies. The car files are the US disc's byte for byte.
+What is new is the text: Japanese, in CJK fonts the US program does not have.
+
+- **The recipe** (gen/usprogram/slpm65719.h): 101,999 required words, all equal to the US program; 112 more named US
+  words in kUsOnlyWords (RenderWare Audio's .bss pointers, a table of 33 __sinit addresses, the menu headings' and HUD's
+  floats, the fonts' names and pointers, sbrk's heap_ptr.39) -- the European and Korean recipes regenerate
+  byte-identical with them. The US fonts themselves (0x488270 .. 0x49A0C8: GlobalFont, HeadFont, SmallFont and their
+  dictionaries) are left zero (`--display-only`): the Japanese program has its own. test_discfs: B3_TEST_JP_DISC, 0
+  words differ from the US program outside the fonts.
+- **The fonts** [the Japanese program's CB3GraphicsManager Construct, 0x19F04C .. 0x19F138]: the menus' slot (+0x10) a
+  787-glyph font (texture "JapanFont", 512 x 512, 4 bits), the headings' (+0x14) a 33-glyph one ("JapanHeadFont",
+  256 x 256), the small text's (+0x18) the menus' again (and a JP-only +0x1C, an 838-glyph definition the US code never
+  reads). jp_fonts copies the pieces from the player's own program at run time (addresses and sizes only in the port)
+  into a second load segment at the US program's end (0x1ECEA00, 216 KB: the definition twice, Prepare fixing one up in
+  place), aims the US pointers and names at them and starts sbrk's heap after them. [C func_00228160] fixes up each
+  dictionary once (FixUp adds the dictionary's own address: twice breaks it), so the small text's dictionary is 0 in
+  the image and tools/native/jp_fonts.h gives it the menus' (fixed up by then) as CB3GraphicsManagerBase::Construct
+  0x19EE40 starts. Measured (B3NATIVE_HEAP_REPORT=1, the Japanese disc): a race, eight cars (MORE RIVALS 7) in Busy and in
+  Extreme traffic and a Crash junction each peak at 143,360 bytes of the malloc heap (884,064 left after the fonts), a
+  split-screen race at 139,264 (the US disc's race: 144,896, 1,105,248 left).
+- **The fonts' effect on the game, measured on the US disc** (test switches, native_play): B3NATIVE_FONTS_MOVED_CHECK=1
+  (the US fonts given the same way: copied after the program's end, the pointers aimed there, sbrk after them) keeps
+  race, carselect and roadrage equal to the golden in state, sound and audio (only RAM, RW Audio's addresses and some
+  shots move): the way is neutral. B3NATIVE_HEAP_START_CHECK / B3NATIVE_FILL_CHECK (sbrk 216 KB later; that memory
+  filled) are equal too: nothing reads it. B3NATIVE_JP_FONTS_CHECK=<the Japanese program> (the US program, the Japanese
+  fonts) keeps every game-state item equal on every tick of the 20 scenarios (random, timer, world time, game, cars,
+  traffic, crashes, Crash mode, flow, rumble, replay); what moves is the time the fonts' own work takes (their 787
+  glyphs against 166: the trace differs from the start-up's first VBlanks, the call counts equal), so the mixed audio
+  and the race's opening fly-in camera (its first 245 ticks), which follow that time, differ. Display, not gameplay.
+- **Line breaking**: the Japanese build's GetStringStartAndEnd (0x1D7C70) is the US one (0x1D7E10) instruction for
+  instruction, and its five callers pass the same flags; the Japanese text has ASCII spaces between its phrases (310 of
+  its 392 long strings): the game breaks it as the Japanese game does, no change.
+- **Text, voices, movies**: the disc is taken as a European one (its own text, DJ, movies); JA is offered only with the
+  Japanese program (language.h supported, japanese_program), its table in the US ids (one string more before 2871, as
+  the European ones: its inserted string the translated 切断, which us_order takes); the DJ's J_DJ* banks (the US program's
+  prefix table has J_; dj_letter 'J'), JAPAN30 / TRC_JAP / TRD_JAP for the English movies. Japanese is never offered for
+  import (the US and European discs' fonts have no CJK). On the Japanese disc an imported language is offered only when
+  that disc's font draws every character of both its tables (language.h drawable; the font's characters read once from
+  the player's SLPM, b3asset/jp_program.h): English (its one character that font lacks, string 2528's lone "½", given to
+  the game as "1/2": language.h japanese_font_fixed, in the table set_language hands over), not the accented languages;
+  one set anyway falls back to the disc's Japanese, said; LANGUAGE asks to import English alone there. (The Japanese
+  table's own one, 歳 in string 188, EA's online registration notice for players aged 13-17, is never shown: the port's
+  ONLINE is its own hub, not EA's registration pages.)
+- **The car files** are the US disc's: the Japanese PVEH's 242 files byte for byte, and tools/native/dmgrig_known.py with
+  the US and Japanese releases gives the same 107 damage-field hashes (dmgrig_known.h covers a Japanese host).
+- **Two copies** (online, two-player): each player keeps their own language (the pairing compares the disc part only;
+  copies whose text differs compare the game's behaviour, info.data), and the films the two would play at different
+  lengths (the Japanese JAPAN30 against ENGLIS30) end as they start on both (eu2p2's session_movies.h): net_check link with
+  a Japanese host and a US joiner PASS (with eu2p2), two Japanese copies PASS.
+- **The launcher**: the disc's car names from GLOBALJA (game_strings' last), drawn in a fallback face for the characters
+  its own font lacks: B3LAUNCHER_FONT_CJK, then the port's own (assets/fonts/NotoSansJP-JIS0208.otf: Noto Sans JP
+  Regular from notofonts/noto-cjk Sans2.004, checked against the git blob the repository publishes, SHA-256
+  dff723ba...5073, subset to JIS X 0208 by tools/release/make_jp_font.py, 1.48 MB, SIL OFL 1.1 beside it; fonts/ in the
+  packages), then the system's Japanese faces (font.h cjk_font_candidates), loaded the first time one is needed, an
+  atlas per size of the characters drawn so far.
+- **The port's own words in Japanese** (jpui): i18n.h kJA, every entry of the other tables (2822), the game's own terms
+  where GLOBALJA has them (オプション, シングルモード, クラッシュブレイカー, MC ...), written only in characters the
+  disc's menu font has (JapanFont's 691 beside ASCII: the in-game page draws in it, with no other face), so the launcher
+  and PC SETTINGS show it with the JA language. A Japanese sentence joins the next without a space (page.cpp
+  translate_with). Lines break between Japanese characters too (b3settings/line_break.h: not before 。、ー or a small
+  kana, not after 「（), in the page's wrap, the online screens' wrap_a and the launcher's Text::wrap; a text without
+  Japanese wraps as before. The text-fit check (race_check textfit, pcpage text_audit) also fails a text with a
+  character the font it is drawn in lacks (MISSING in textfit.tsv); from the Japanese disc with English imported: 3
+  languages, none wider than its box, none missing a character.
+
+## 70. Community requests: EIGHT COLOURS, RIVAL COLOURS IN WORLD TOUR, Bumper to bumper (eightcol, wtcolours, bumper, 2026-12-20)
+
+Three requests from the game's community, built as port options, off by default.
+
+- **EIGHT COLOURS** (CAR > RIVALS, after RIVAL EXTRA PAINTS; ini `eight_colours`, row id 749; the idea is Ronnie_GT1000's:
+  eight colours, and random rival colours). Retail cars carry 8 paints; SELECT CAR offers the first min(count, 6)
+  (0x42BC90; the carousel's 0x42D2B0 / 0x42DAE0 cap it too), and 7-8 are the team liveries the game keeps for online team
+  races (9-10 are placeholders, never used). With it on, RIVAL EXTRA PAINTS draws an AI rival in any distinct paint of
+  its car's first 8, and the pick changes every race: the offset's hash takes in the race's own seed, the rival slots'
+  (car file, the game's paint) kept for the race (a slot not drawn for a frame keeps its place; another car or paint in a
+  slot, or another route, is a new race), so a replay draws the same. Drawn only; logged once per car and race
+  (`[eightcol] race car ... paint n (the game's m; the car's distinct paints ...)`).
+- **The player's paint through 8** (drawn only, no guest write or input): on SELECT CAR the game's Square steps its paint
+  +1 modulo min(count, 6); with EIGHT COLOURS the renderer keeps a shown paint for the car on show that moves +1 modulo
+  min(count, 8) with each step (a change of k between drawn frames is k presses), so Square shows 1..6, 7, 8, 1; the car
+  on show and the player's race car of that file are drawn in it (View::eight_track). The shown paint is kept per player
+  and car in the settings file (`eight_paints`: "<player>:<CLASS/CARn>=<the game's paint>:<shown>", PcPage::eight_pick)
+  and restored when SELECT CAR next shows that car (whatever the game's own paint is then). Never over the game's own 7 / 8:
+  those come only from an online team race's lobby (B3OnlineLobbyState 0x30F010 gives each player paint 6 or 7 by team,
+  the same two liveries). Online others see the game's paint (the lobby sends its colour byte); a known limit.
+- **RIVAL n PAINT** (chooserivals' rows) offers 1-8 with EIGHT COLOURS on (a 7 or 8 kept while it is off reads as Game).
+  pick_rival_cars writes paints 0-7: CB3RaceCar::Prepare takes a paint modulo its car's count, so any of them is safe.
+- **RIVAL COLOURS IN WORLD TOUR** (EXTRAS > WORLD TOUR; ini `world_tour_rival_colours`, row id 750; the idea is
+  paradisecity132969420's: rival colours, World Tour's one-make races as a rainbow): Game (the default: nothing written),
+  Chosen (rival n in RIVAL n PAINT; the rows show without RIVALS' CARS when this is Chosen), Rainbow. A port hook after
+  World Tour's stage builder func_0030C560 (reached through dispatch) rewrites the stage record's rival paints (+0x78);
+  the cars stay the event's. Rainbow: in slot order each rival takes the first paint in the order 1 2 3 7 8 4 5 6 (1-6
+  without EIGHT COLOURS) whose look its car has not had in the event, the player's included (paints 4-6 count as 1-3's
+  look, as on most retail cars), so a one-make event is a rainbow (race_choice.h wt_rainbow; test_race_options). A
+  recording keeps the mode with its live settings (`wt_rival_colours`); a two-player session has Game on both copies. Logged as `wt_rival_colours: World Tour event's rivals (...)`.
+- **A chosen paint is kept**: the race car slots whose paint the port chose (RIVALS' CARS Chosen's, RIVAL COLOURS IN WORLD
+  TOUR's) go to the renderer in HTD1 word 5 bits 8-23, and RIVAL EXTRA PAINTS leaves those cars alone (before this, a
+  chosen paint 1-3 was re-picked by RIVAL EXTRA PAINTS like the game's own).
+- **Bumper to bumper** (TRAFFIC's 7th value, stored 6; also TRAFFIC IN WORLD TOUR's; the idea is Banned. (not_kjb)'s: traffic
+  filling the whole track): the valves' rates x30. The traffic system's pool, 254 vehicles (its arrays sized for it
+  everywhere), is the ceiling: full near the player at x30 (EU/C4_V2: 253 live vehicles, against 68 at Extreme). Its race
+  keeps its records apart (`options-traffic-bumper`, the records word's traffic bits) and gets a frame-budget headroom
+  of x3 (Extreme's x2 measured enough; x3 the margin, a modelled clock with no host cost), and a host watch that says
+  once a race when the physics manager's unchecked lists pass 90 %. Measured with `B3NATIVE_TRAFFIC_PEAKS=1` (tools/native/traffic_peaks.h, a check aid) after each physics
+  update, against the physics manager's fixed limits: at x30 / x60 the active bodies peak at 735 / 785 of 1224, the x
+  sweep's open intervals (its unchecked `short active[256]`) at 47 / 72, the colliding pairs at 92 / 210 of the game's cap
+  of 256; game frames 600 in every 600 VBlanks with the headroom (without it 58-75 % while the pool is full). Two guards:
+  a spawn from UpdateGeneration is refused while a car of its lane is within 10 m of the spot (the game checks no room
+  there; refused as when the pool is full, a few hundred a race), and FillLaneSection's flow is capped per lane so its
+  cars average 8.5 m apart (it places them with a ±30 % jitter on the absolute position, clamped to the section). Host
+  cost, offscreen and unpaced: 3.6 ms a VBlank at Extreme, 5.2 at x30; the run's peak memory 2.8 GB / 3.4 GB. In a real
+  window on an RTX 4080 SUPER (1600x900, uncapped) 159 fps against Extreme's 355: about half the frame rate, so the
+  option's help says it is heavy on the PC and a weak PC may need lower settings. A hard stop (review): every spawn of
+  a Bumper to bumper race is refused while the physics manager's bodies pass 1100 or its sweep's open intervals pass 230
+  (the sorted ends replayed once a VBlank), so the traffic thins before the game could write past its unchecked tables;
+  with MORE RIVALS 7 and TRAFFIC CHECK Extreme the bodies peaked at 746, and a check with the limit lowered to 600
+  (B3NATIVE_TEST_BUMPER_STOP, honoured only in --strict runs, as B3NATIVE_TEST_EXTREME_SCALE and B3NATIVE_TRAFFIC_PEAKS)
+  held them there. Each race car's list of the traffic near it (`+0x35C24`, what Draw, the shadows and the camera take
+  the traffic from) counts in one byte, and a trailer is listed twice (its own Update and UpdateTrailerPosition): 254
+  vehicles with a few trucks passed 255, the count started again at 0 and all the traffic was not drawn until it came
+  down. With Extreme and Bumper to bumper the trailer's second entry is taken back (`RaceOptions::trailer_once`).
+
+- **TRAFFIC IN MIXED** (EXTRAS > SELECT OPTIONS after RIVALS' CARS, shown with it on; ini `extra_mixed_traffic`, row id
+  752, the EXTRAS word's bit 15; the idea is paradisecity132969420's: traffic vehicles as Mixed rivals): RIVALS' CARS
+  Mixed's class pool gains the TRAFFIC (7) and TRAFFIC SPECIAL (8) series (race_choice.h mixed_rival_pool_traffic),
+  drawn as the other classes (each rival a different class while classes remain: most races get one or two). The
+  game's picker has no race car of class 7 / 8 (func_0030B6E0 would divide by zero), so a traffic slot takes a vehicle of
+  that series whose model file can be made, by the game's next random number (TrafficCars::pick_of_series), and a paint
+  0-2 as the game's; TrafficCars' stage hook then races it on its donor's tuning and sound as the TRAFFIC series does.
+  Unlocks do not apply (the TRAFFIC series offers all its vehicles); the race classes keep Mixed's rules. A race with
+  one keeps its records apart (bit 47, `-mixed-traffic`). Race and Road Rage. Checked: every rival a Big Rig (Race) and a
+  bus (Road Rage), the start and the AI's driving as usual.
+## 71. HDR output (hdr, 2026-12-20; GitHub #44)
+
+SETTINGS > DISPLAY > HDR, off by default, drawn only (docs/pc-settings.md §7.53). On an HDR display (HDR on in the
+system's display settings) the picture goes out as HDR (scRGB, else HDR10). The game's colours, menus and HUD stay as
+they are without HDR, at **PAPER WHITE**; what the game drew brighter than white, which SDR (and the PS2) clip, can go
+brighter: **HIGHLIGHTS** Enhanced (the default with HDR) brings lamps, the sun, sparks and explosions up to **PEAK
+BRIGHTNESS**, Classic keeps them at white. PAPER WHITE and PEAK BRIGHTNESS are Auto by default (the system's SDR
+brightness and the display's peak). Screenshots and photos stay normal pictures; on an SDR display nothing changes.
+
+## 72. AI options: CATCH-UP, RIVAL AGGRESSION, RIVAL FIGHTS, TRAFFIC MANNERS (aiopts, GitHub #26, 2026-12-20)
+
+Four rows on SETTINGS > EXTRAS > GAMEPLAY after NEMESIS AGGRESSION (row ids 680-683), each **the game's** by default:
+CATCH-UP (Game's / Off, ini `ai_catchup`), RIVAL AGGRESSION (Off / Low / Game's / High, `rival_aggression` 0 Game's,
+1 Off, 2 Low, 3 High), RIVAL FIGHTS (Off / Game's / More, `rival_fights` 0 Game's, 1 Off, 2 More), TRAFFIC MANNERS (Off /
+Game's / Polite / Polite, no lane changes, `traffic_manners` 0..3 the same way). Gameplay options: the same races, latch,
+replay entry and records kept apart as WRECK CONTACT's -- the GAMEPLAY options word's bits 21-27 (widened to 28 bits,
+`tools/native/game_option_rules.h`), the records word's bits 48-54 (each value a folder of its own: `-no-catch-up`,
+`-rival-aggression-off` / `-low` / `-high`, `-rival-fights-off` / `-more`, `-traffic-manners-off` / `-polite` /
+`-polite-lanes`; the rivals' three not in Crash mode, where there are none). TRAFFIC MANNERS gives way to KAMIKAZE TRAFFIC
+(its opposite): with both on the word keeps KAMIKAZE only. The hooks: `tools/native/ai_options.h`; the rules (plain values,
+tests/test_game_options.cpp): `tools/native/ai_option_rules.h`. The research and the plan: GitHub #26.
+
+**Which cars**: the race-mode rivals only (CB3AICar +0x2440, the AI mode CB3StageLogic::GetAIMode gives at
+CB3AICar::Prepare: 0). Road Rage's rivals, RIVAL STYLE Road Rage's and a NEMESIS AGGRESSION nemesis (mode 1) stay the
+game's, so no option undoes another and Road Rage keeps its point. With every row at the game's value every hook calls
+the original untouched (golden).
+
+- **CATCH-UP Off** [C CB3AIDriver::CalcCatchupSpeed 0x143FA0, CB3AIDriver::Update 0x145A10, CB3AIArbitrator::Update
+  0x19D6D0]. The game's catch-up has two player-relative parts. (1) CalcCatchupSpeed (from func_00144E70, the desired
+  speed): a rival one to N places behind its human (N by series, `_kanNumCarsDoingCatchup`) gets +45 m/s and a position
+  push along its velocity (drv+0x9DC, 40 mph near you to 80 mph at 140 m), until the profile's tail-off fraction of the
+  race. (2) Driver::Update's speed cap (drv+0xA08, read by the arbitrator's target): after the tail-off a rival near its
+  human never drives faster than that human minus 10 mph (D_004E0EC8); out of range (func_001419B0 0) it takes its
+  schedule's slowest speed when ahead of its human, the fastest when behind. Off: CalcCatchupSpeed runs as the game's
+  (its bookkeeping: the tail-off flag drv+0xA31, which CanStickySpeedMatch also reads, and the schedule bias drv+0xA04),
+  then hands back the speed it was given and zeroes the push; before the arbitrator's update (its one caller is
+  Driver::Update, right after the cap is written) the cap is the attribs' Top speed in range (the game's own value before
+  the tail-off) and the rival's own schedule's slowest speed out of range (GetCurrentMinSpeed 0x144810: its split times
+  for the checkpoint with its bias, which speeds it up when it is behind its own schedule; the same ahead of you or
+  behind). The slowest because it is still the nearest to a rival's pace on screen [M a RACE, US/C3_V1, CATCH-UP Off: in
+  range a rival averaged 47.6 m/s while its schedule's min was 54.2, its max 59.1]: off screen it keeps that pace, and
+  the off-screen speed-up behind you (the max) is what goes. Kept: the schedule itself and func_00144E70's courtesy cap
+  while its human crashes.
+- **RIVAL AGGRESSION** [C CB3AIAggressionBehaviour::FindTarget 0x32FF80, CB3AIDriver::GenerateProfile 0x144970]. Off:
+  FindTarget is answered as its own aggression gate answers (no target: +0x48 0, false) without running, so the behaviour
+  never leaves its idle state for a human. Low / High: after GenerateProfile the profile's aggression (drv+0x9E0 now,
+  +0x9EC the profile's, +0x9F4 the cap, +0x9F0 the rate a slam raises it by) is scaled by 0.5 / 1.5 and clamped to 0..1
+  (High: at least 0.5, the rate not floored); FindTarget runs with the attribs' window behind / ahead of the rival
+  (0x01E755B0 40 m, 0x01E755B4 150 m) and your lowest speed it attacks at (0x01E755B8, 75 mph) scaled for its call only
+  (Low 0.67 / 0.67 / 1.25, High 1.5 / 1.5 / 0.67), put back after it (the console's edits kept).
+- **RIVAL FIGHTS** [C func_00330370, the behaviour's update; its re-target in states 1, 2 and 7]. The game's fights come
+  from one place: a rival attacking you that has rubbed another rival (car+0x1640, CB3Score's rubbing partner) turns on
+  it. Off: for the update's call that index reads -1 when it names a rival, and is put back after (only if still -1).
+  More: when FindTarget finds no human to attack (and the rival passes its own aggression gate), the nearest rival along
+  the track inside its window (CB3Score::GetTotalRaceDistFromAILaneStart 0x15AC00; not crashing, not itself) becomes the
+  target, filled as FindTarget fills one: the separations (CB3AICar::CalcSeparationAcrossTrack 0x141AE0 / AlongTrack
+  0x1419F0), CanSlam 0x32FD90, never a block (+0x41 0), CanStickySpeedMatch 0x32F0D0. The state machine already drives
+  rival targets (its re-target uses them).
+- **TRAFFIC MANNERS** [C CB3TrafficVehicle::DoTrafficBehaviour 0x1717D0, ApplyNiceSameWayBehaviour 0x1714A0,
+  ApplyNiceOncomingBehaviour 0x1710E0, CheckForChangeLane 0x171BA0, CB3TrafficParam::FindLaneChange 0x160F10]. The game's
+  traffic edges 1-1.5 m aside for a human car about to clip it (every 0.4 s same way, 0.8 s oncoming, within 60 m), wider
+  when you sound the horn (the race car info's +0x69). Off: both ApplyNice* answer 0 without running. Polite: same way
+  runs with the horn flag set for its call (the game's horn reaction: within 40 m, +-10 m of the lane, 1.5 m aside),
+  oncoming with your distance halved (it reacts from 40 m, not 20). Polite, no lane changes: while CheckForChangeLane runs
+  for a vehicle with a human within 250 m (world +0x39234[human][vehicle +0x177]), FindLaneChange asked for an optional
+  change (its last argument 0) finds none. 250 m because the game decides its lane changes well ahead of you [M a RACE,
+  US/C3_V1: of 261 asks, none within 60 m, 13 at 100-150 m, 219 at 150-250 m, 29 farther], so one asked there is still
+  under way as you arrive; a change the road forces (the lane ends) still happens, as does one already
+  under way. Skipping FindLaneChange's call can change the traffic's later choices: latched, so a replay plays the same.
+
+B3_AI_OPTIONS_LOG=1: each Low / High profile as it is scaled, and the run's counts (native_play's last lines).
+
+## 73. TAKEDOWNS in online Race (takedowns, 2026-12-27)
+
+A host's choice for online RACE: **Original** (the default, the game's rule) or **Easier**, where a player slammed by
+another crashes as easily as in Road Rage. It is a row on CREATE GAME and GAME SETTINGS (Race only) and a line on the
+waiting room's THE RACE card, so the joiners see it before they are ready. QUICK MATCH and invites make Original games;
+a rematch keeps its game's choice.
+
+- **The game's rule.** A player's car scales its wall-crash threshold by a factor its driving controls set every frame
+  (`CB3PlayerCarPhysics::GetDrivingControls` 0x1BD020, read by `DoDrivingWorldCollision` 0x1C5430): 0.30 for 1 s after a
+  slam where the mode's logic says cars become fragile after being slammed (the stage logic's slot +0x94: online Road
+  Rage answers yes, every other mode no), else 1.0 (0.25 boosting in a Burnout, 0.5 in the crash modes). The AI's
+  factors are their own and stay as they are.
+- **Easier** answers that slot as online Road Rage does, for online Race's logic alone; nothing else changes (no new
+  numbers). Offline, split screen, World Tour, Road Rage and the crash modes are untouched, and with Original the race is
+  byte for byte the game's.
+- **The same on every copy.** The setting travels in the game's own record, after its parameters (the game reads nine
+  numbers, the record keeps twelve), so it arrives with the track and laps; each copy takes the race's rule from the
+  record its race is launched from and says it in its log. A copy without the setting runs another online version and
+  can't join.
 
 ## Order (the first plan, 2026-11-01; kept as history)
 
-The order the features were first planned in. Steps 1-3 are done and most of step 4 has landed (online play is still
-to come); the later sections record what landed since.
+The order the features were first planned in. Steps 1-4 are done (online play landed for 1.6.0); the later sections
+record what landed since.
 
 1. Input layer with mapping, keyboard and automatic switching: needed by every platform anyway (phase 6, platform
    layer), and the glyph switching follows from it.

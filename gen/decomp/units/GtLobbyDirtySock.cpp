@@ -509,6 +509,9 @@ void CGtLobbyPS2DirtySock::Construct(int p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned char b3gen_00337AA0(b3host::gp<void> self) { return self.cast<const CGtLobbyPS2DirtySock>()->IsLoggedIntoLobby(); }
+std::uint64_t b3direct_00337AA0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(self.cast<const CGtLobbyPS2DirtySock>()->IsLoggedIntoLobby())); }
 int b3gen_00338950(b3host::gp<void> a0, int a1, int a2) { return func_00338950(a0.cast<UnkStruct_00338950>(), a1, a2); }
 static const bool b3reg_0_00338950 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00338950 *, int, int) -> decltype(func_00338950(std::declval<UnkStruct_00338950 *>(), std::declval<int>(), std::declval<int>()))>(&func_00338950)), 0x00338950u);   // native2: callback address
+std::uint64_t b3direct_00338950(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_00338950(a0.cast<UnkStruct_00338950>(), a1, a2))); }
 void b3gen_0033C820(b3host::gp<void> self, int a0) { self.cast<CGtLobbyPS2DirtySock>()->Construct(a0); }
+void b3direct_0033C820(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CGtLobbyPS2DirtySock>()->Construct(a0); }

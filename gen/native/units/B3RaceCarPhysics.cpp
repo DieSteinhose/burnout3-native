@@ -85,22 +85,27 @@ extern "C" void func_001C5040(UnkStruct_001C5040 * self)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001C5040(b3host::gp<void> a0) { func_001C5040(a0.cast<UnkStruct_001C5040>()); }
 static const bool b3reg_0_001C5040 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001C5040 *) -> decltype(func_001C5040(std::declval<UnkStruct_001C5040 *>()))>(&func_001C5040)), 0x001C5040u);   // native2: callback address
+void b3direct_001C5040(const void* a0_d) { b3host::hp a0{a0_d}; func_001C5040(a0.cast<UnkStruct_001C5040>()); }
 void b3gen_001BEA60(b3host::gp<void> self) { self.cast<CB3RaceCarPhysics>()->SetUpCollisionBools(); }
+void b3direct_001BEA60(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3RaceCarPhysics>()->SetUpCollisionBools(); }
 void b3gen_001BEA70(b3host::gp<void> self) { self.cast<CB3RaceCarPhysics>()->SetTempTrafficInvulnerable(); }
+void b3direct_001BEA70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3RaceCarPhysics>()->SetTempTrafficInvulnerable(); }
 void b3gen_001BFE00(b3host::gp<void> self) { self.cast<CB3RaceCarPhysics>()->ResetOnTrackWhileCrashing(); }
+void b3direct_001BFE00(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3RaceCarPhysics>()->ResetOnTrackWhileCrashing(); }
 void b3gen_001C0E70(b3host::gp<void> self) { self.cast<CB3RaceCarPhysics>()->Destruct(); }
+void b3direct_001C0E70(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3RaceCarPhysics>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3RaceCarPhysics::CacheWorldTriangles(int p0) -> decltype(CacheWorldTriangles(p0)) { return b3host::call_guest<decltype(CacheWorldTriangles(p0))>(0x001C5080u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CacheWorldTriangles__17CB3RaceCarPhysicsFi
+inline auto CB3RaceCarPhysics::CacheWorldTriangles(int p0) -> decltype(CacheWorldTriangles(p0)) { return b3host::guest_fn<decltype(CacheWorldTriangles(p0))(decltype(this), decltype(p0)), 0x001C5080u>::call(this, p0); }   // CacheWorldTriangles__17CB3RaceCarPhysicsFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCarPhysics[] = {
-    B3_NATIVE_ROW("func_001C5040", 0x001C5040u, 52u, b3gen_001C5040, matched),
-    B3_NATIVE_ROW("SetUpCollisionBools__17CB3RaceCarPhysicsFv", 0x001BEA60u, 8u, b3gen_001BEA60, matched),
-    B3_NATIVE_ROW("SetTempTrafficInvulnerable__17CB3RaceCarPhysicsFv", 0x001BEA70u, 36u, b3gen_001BEA70, matched),
-    B3_NATIVE_ROW("ResetOnTrackWhileCrashing__17CB3RaceCarPhysicsFv", 0x001BFE00u, 120u, b3gen_001BFE00, matched),
-    B3_NATIVE_ROW("Destruct__17CB3RaceCarPhysicsFv", 0x001C0E70u, 8u, b3gen_001C0E70, matched),
+    B3_NATIVE_ROW_D("func_001C5040", 0x001C5040u, 52u, b3gen_001C5040, matched, b3direct_001C5040, "P:V"),
+    B3_NATIVE_ROW_D("SetUpCollisionBools__17CB3RaceCarPhysicsFv", 0x001BEA60u, 8u, b3gen_001BEA60, matched, b3direct_001BEA60, "P:V"),
+    B3_NATIVE_ROW_D("SetTempTrafficInvulnerable__17CB3RaceCarPhysicsFv", 0x001BEA70u, 36u, b3gen_001BEA70, matched, b3direct_001BEA70, "P:V"),
+    B3_NATIVE_ROW_D("ResetOnTrackWhileCrashing__17CB3RaceCarPhysicsFv", 0x001BFE00u, 120u, b3gen_001BFE00, matched, b3direct_001BFE00, "G:V"),
+    B3_NATIVE_ROW_D("Destruct__17CB3RaceCarPhysicsFv", 0x001C0E70u, 8u, b3gen_001C0E70, matched, b3direct_001C0E70, "P:V"),
 };

@@ -47,3 +47,4 @@ void CAsyncLoadManager::Init()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0013D4D0(b3host::gp<void> self) { self.cast<CAsyncLoadManager>()->Init(); }
+void b3direct_0013D4D0(const void* self_d) { b3host::hp self{self_d}; self.cast<CAsyncLoadManager>()->Init(); }

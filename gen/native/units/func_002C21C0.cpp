@@ -53,9 +53,10 @@ using namespace b3gen_func_002C21C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002C21C0(b3host::gp<void> a0) { return DoEncode__18CGtLogitechHeadsetFv(a0.cast<UnkStruct_002C21C0>()); }
 static const bool b3reg_0_002C21C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002C21C0 *) -> decltype(DoEncode__18CGtLogitechHeadsetFv(std::declval<UnkStruct_002C21C0 *>()))>(&DoEncode__18CGtLogitechHeadsetFv)), 0x002C21C0u);   // native2: callback address
+std::uint64_t b3direct_002C21C0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(DoEncode__18CGtLogitechHeadsetFv(a0.cast<UnkStruct_002C21C0>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002C21C0[] = {
-    B3_NATIVE_ROW("DoEncode__18CGtLogitechHeadsetFv", 0x002C21C0u, 152u, b3gen_002C21C0, matched),
+    B3_NATIVE_ROW_D("DoEncode__18CGtLogitechHeadsetFv", 0x002C21C0u, 152u, b3gen_002C21C0, matched, b3direct_002C21C0, "P:I"),
 };

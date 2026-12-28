@@ -87,5 +87,7 @@ unsigned char CB3HardCodedRaceStageList::DoesChallengeUnlockTracks(int p0)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::ps2_ulong b3gen_003E9A60(b3host::ps2_ulong a0) { return CB3HardCodedRaceStageList::GetStageTrackID(a0); }
 static const bool b3reg_0_003E9A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(b3host::ps2_ulong) -> decltype(CB3HardCodedRaceStageList::GetStageTrackID(std::declval<b3host::ps2_ulong>()))>(&CB3HardCodedRaceStageList::GetStageTrackID)), 0x003E9A60u);   // native2: callback address
+std::uint64_t b3direct_003E9A60(std::uint64_t a0_d) { const b3host::ps2_ulong a0 = b3host::detail::from_image<b3host::ps2_ulong>(a0_d); return b3host::detail::image_of<b3host::ps2_ulong>(static_cast<b3host::ps2_ulong>(CB3HardCodedRaceStageList::GetStageTrackID(a0))); }
 unsigned char b3gen_003EA070(int a0) { return CB3HardCodedRaceStageList::DoesChallengeUnlockTracks(a0); }
 static const bool b3reg_0_003EA070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(CB3HardCodedRaceStageList::DoesChallengeUnlockTracks(std::declval<int>()))>(&CB3HardCodedRaceStageList::DoesChallengeUnlockTracks)), 0x003EA070u);   // native2: callback address
+std::uint64_t b3direct_003EA070(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(CB3HardCodedRaceStageList::DoesChallengeUnlockTracks(a0))); }

@@ -42,6 +42,10 @@ void CB3SoundDoppler::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F4B70(b3host::gp<void> self, float a0) { self.cast<CB3SoundDoppler>()->SetMaxVolBoost(ps2f(a0)); }
+void b3direct_002F4B70(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundDoppler>()->SetMaxVolBoost(ps2f(a0)); }
 void b3gen_002F4B80(b3host::gp<void> self, float a0) { self.cast<CB3SoundDoppler>()->SetMaxVolToPower(ps2f(a0)); }
+void b3direct_002F4B80(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundDoppler>()->SetMaxVolToPower(ps2f(a0)); }
 void b3gen_002F4B90(b3host::gp<void> self, float a0) { self.cast<CB3SoundDoppler>()->SetMaxVolLinear(ps2f(a0)); }
+void b3direct_002F4B90(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3SoundDoppler>()->SetMaxVolLinear(ps2f(a0)); }
 void b3gen_002F4F80(b3host::gp<void> self) { self.cast<CB3SoundDoppler>()->Construct(); }
+void b3direct_002F4F80(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SoundDoppler>()->Construct(); }

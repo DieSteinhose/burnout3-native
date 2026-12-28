@@ -98,10 +98,10 @@ main:
             pos.SetY(225.0f);
         }
         UnkStruct_3F60A0_tex * t __attribute__((uninitialized)); t = GetTexture__22CB3ImageReward2dObjectF18EB3RewardImageTypei(imageType, idx); /* decomp2host T8 */
-        size.Set((ps2f)t->field_C, (ps2f)t->field_10);
+        b3host::Seq{size, (ps2f)t->field_10, (ps2f)t->field_C}([&](auto&& b3o0_o, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.Set(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         self->field_10 = scene->ConstructObject(self->field_8, frame);
         if (self->field_C != 0) {
-            func_003D0710(self->field_C, CGtV2d(430.0f, 378.0f), CGtV2d(0.5f, 0.5f), CGtV4d(0.9f, 0.9f, 0.9f, 1.0f), 1, 0, 0, D_00665ED0.pFont, 38.0f, 3.4028235e+38f, 0, 0);
+            b3host::Seq{D_00665ED0.pFont, CGtV4d(0.9f, 0.9f, 0.9f, 1.0f), CGtV2d(0.5f, 0.5f), CGtV2d(430.0f, 378.0f), self->field_C}([&](auto&& b3o1_7, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), 1, 0, 0, static_cast<decltype(b3o1_7)&&>(b3o1_7), 38.0f, 3.4028235e+38f, 0, 0); });
         }
         if (imageType == 1) goto one;
         if (imageType == 2) size *= 0.8f;
@@ -126,7 +126,7 @@ init:
             b3host::GuestLocal<UnkStruct_3F60A0_a> b3_esc_a; UnkStruct_3F60A0_a &a = *b3_esc_a; /* decomp2host T31: escapes into guest memory */
             self->field_18[i] = p;
             a.field_0 = GetHeadlineCrashDamage__24CB3HardCodedHeadlineListFi(i);
-            func_001A3AA0(p, b3host::pcast<void>((func_00271A00(&D_0051BA44, func_003F5E00(i)))), &a);
+            func_001A3AA0(p, b3host::pcast<void>((b3host::Seq{func_003F5E00(i), &D_0051BA44}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_00271A00(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); }))), &a);
             p += Length__10CGtUnicodeFPCUs(p);
             p++;
             i++;
@@ -148,9 +148,10 @@ using namespace b3gen_B3RewardImageComponent_003F60A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003F60A0(b3host::gp<void> a0, int a1, int a2, int a3, int a4) { return Prepare__23CB3RewardImageComponentF17EB3RewardPageType18EB3RewardImageTypei(a0.cast<UnkStruct_3F60A0>(), a1, a2, a3, a4); }
 static const bool b3reg_0_003F60A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_3F60A0 *, int, int, int, int) -> decltype(Prepare__23CB3RewardImageComponentF17EB3RewardPageType18EB3RewardImageTypei(std::declval<UnkStruct_3F60A0 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>()))>(&Prepare__23CB3RewardImageComponentF17EB3RewardPageType18EB3RewardImageTypei)), 0x003F60A0u);   // native2: callback address
+std::uint64_t b3direct_003F60A0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__23CB3RewardImageComponentF17EB3RewardPageType18EB3RewardImageTypei(a0.cast<UnkStruct_3F60A0>(), a1, a2, a3, a4))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RewardImageComponent_003F60A0[] = {
-    B3_NATIVE_ROW("Prepare__23CB3RewardImageComponentF17EB3RewardPageType18EB3RewardImageTypei", 0x003F60A0u, 892u, b3gen_003F60A0, matched),
+    B3_NATIVE_ROW_D("Prepare__23CB3RewardImageComponentF17EB3RewardPageType18EB3RewardImageTypei", 0x003F60A0u, 892u, b3gen_003F60A0, matched, b3direct_003F60A0, "PIIII:I"),
 };

@@ -144,9 +144,10 @@ using namespace b3gen_func_0023FA70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0023FA70(int a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4) { func_0023FA70(a0, a1.cast<const CGtMatrix3x4>(), a2.cast<const CGtMatrix3x4>(), a3.cast<CGtMatrix3x4>(), a4.cast<CGtV3d>()); }
 static const bool b3reg_0_0023FA70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, const CGtMatrix3x4 *, const CGtMatrix3x4 *, CGtMatrix3x4 *, CGtV3d *) -> decltype(func_0023FA70(std::declval<int>(), std::declval<const CGtMatrix3x4 *>(), std::declval<const CGtMatrix3x4 *>(), std::declval<CGtMatrix3x4 *>(), std::declval<CGtV3d *>()))>(&func_0023FA70)), 0x0023FA70u);   // native2: callback address
+void b3direct_0023FA70(std::uint64_t a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; func_0023FA70(a0, a1.cast<const CGtMatrix3x4>(), a2.cast<const CGtMatrix3x4>(), a3.cast<CGtMatrix3x4>(), a4.cast<CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0023FA70[] = {
-    B3_NATIVE_ROW("func_0023FA70", 0x0023FA70u, 3048u, b3gen_0023FA70, nonmatching),
+    B3_NATIVE_ROW_D("func_0023FA70", 0x0023FA70u, 3048u, b3gen_0023FA70, nonmatching, b3direct_0023FA70, "IPGPP:V"),
 };

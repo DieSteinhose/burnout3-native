@@ -110,24 +110,30 @@ extern "C" int PrepareTimerServices__8CGtTimerFi(int n0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D3A50(b3host::gp<void> self, int a0) { self.cast<CGtTimer>()->SetSlowMo(a0); }
+void b3direct_001D3A50(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CGtTimer>()->SetSlowMo(a0); }
 void b3gen_001D3C10(b3host::gp<void> a0) { Stop__8CGtTimerFv(a0.cast<UnkStruct_001D3C10>()); }
 static const bool b3reg_0_001D3C10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D3C10 *) -> decltype(Stop__8CGtTimerFv(std::declval<UnkStruct_001D3C10 *>()))>(&Stop__8CGtTimerFv)), 0x001D3C10u);   // native2: callback address
+void b3direct_001D3C10(const void* a0_d) { b3host::hp a0{a0_d}; Stop__8CGtTimerFv(a0.cast<UnkStruct_001D3C10>()); }
 void b3gen_001D3C50(b3host::gp<void> a0) { Start__8CGtTimerFv(a0.cast<UnkStruct_001D3C50>()); }
 static const bool b3reg_0_001D3C50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D3C50 *) -> decltype(Start__8CGtTimerFv(std::declval<UnkStruct_001D3C50 *>()))>(&Start__8CGtTimerFv)), 0x001D3C50u);   // native2: callback address
+void b3direct_001D3C50(const void* a0_d) { b3host::hp a0{a0_d}; Start__8CGtTimerFv(a0.cast<UnkStruct_001D3C50>()); }
 void b3gen_001D3CE0(b3host::gp<void> a0) { Construct__8CGtTimerFv(a0.cast<UnkStruct_001D3CE0>()); }
 static const bool b3reg_0_001D3CE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D3CE0 *) -> decltype(Construct__8CGtTimerFv(std::declval<UnkStruct_001D3CE0 *>()))>(&Construct__8CGtTimerFv)), 0x001D3CE0u);   // native2: callback address
+void b3direct_001D3CE0(const void* a0_d) { b3host::hp a0{a0_d}; Construct__8CGtTimerFv(a0.cast<UnkStruct_001D3CE0>()); }
 void b3gen_001D3D20() { func_001D3D20(); }
 static const bool b3reg_0_001D3D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001D3D20())>(&func_001D3D20)), 0x001D3D20u);   // native2: callback address
+void b3direct_001D3D20() { func_001D3D20(); }
 int b3gen_001D3D30(int a0) { return PrepareTimerServices__8CGtTimerFi(a0); }
 static const bool b3reg_0_001D3D30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(PrepareTimerServices__8CGtTimerFi(std::declval<int>()))>(&PrepareTimerServices__8CGtTimerFi)), 0x001D3D30u);   // native2: callback address
+std::uint64_t b3direct_001D3D30(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(PrepareTimerServices__8CGtTimerFi(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtTimer[] = {
-    B3_NATIVE_ROW("SetSlowMo__8CGtTimerFi", 0x001D3A50u, 8u, b3gen_001D3A50, matched),
-    B3_NATIVE_ROW("Stop__8CGtTimerFv", 0x001D3C10u, 60u, b3gen_001D3C10, matched),
-    B3_NATIVE_ROW("Start__8CGtTimerFv", 0x001D3C50u, 64u, b3gen_001D3C50, matched),
-    B3_NATIVE_ROW("Construct__8CGtTimerFv", 0x001D3CE0u, 56u, b3gen_001D3CE0, matched),
-    B3_NATIVE_ROW("func_001D3D20", 0x001D3D20u, 16u, b3gen_001D3D20, matched),
-    B3_NATIVE_ROW("PrepareTimerServices__8CGtTimerFi", 0x001D3D30u, 64u, b3gen_001D3D30, matched),
+    B3_NATIVE_ROW_D("SetSlowMo__8CGtTimerFi", 0x001D3A50u, 8u, b3gen_001D3A50, matched, b3direct_001D3A50, "PI:V"),
+    B3_NATIVE_ROW_D("Stop__8CGtTimerFv", 0x001D3C10u, 60u, b3gen_001D3C10, matched, b3direct_001D3C10, "P:V"),
+    B3_NATIVE_ROW_D("Start__8CGtTimerFv", 0x001D3C50u, 64u, b3gen_001D3C50, matched, b3direct_001D3C50, "P:V"),
+    B3_NATIVE_ROW_D("Construct__8CGtTimerFv", 0x001D3CE0u, 56u, b3gen_001D3CE0, matched, b3direct_001D3CE0, "P:V"),
+    B3_NATIVE_ROW_D("func_001D3D20", 0x001D3D20u, 16u, b3gen_001D3D20, matched, b3direct_001D3D20, ":V"),
+    B3_NATIVE_ROW_D("PrepareTimerServices__8CGtTimerFi", 0x001D3D30u, 64u, b3gen_001D3D30, matched, b3direct_001D3D30, "I:I"),
 };

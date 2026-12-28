@@ -166,9 +166,10 @@ using namespace b3gen_func_0021FBB0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021FBB0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, float a4, unsigned short a5, unsigned short a6, bool a7) { func_0021FBB0(a0.cast<CB3VehicleRenderer>(), a1, a2.cast<const u_long128>(), a3.cast<CB3VehicleObject>(), ps2f(a4), a5, a6, a7); }
 static const bool b3reg_0_0021FBB0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3VehicleRenderer *, int, const u_long128 *, CB3VehicleObject *, ps2f, unsigned short, unsigned short, bool) -> decltype(func_0021FBB0(std::declval<CB3VehicleRenderer *>(), std::declval<int>(), std::declval<const u_long128 *>(), std::declval<CB3VehicleObject *>(), std::declval<ps2f>(), std::declval<unsigned short>(), std::declval<unsigned short>(), std::declval<bool>()))>(&func_0021FBB0)), 0x0021FBB0u);   // native2: callback address
+void b3direct_0021FBB0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, float a4, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const unsigned short a5 = b3host::detail::from_image<unsigned short>(a5_d); const unsigned short a6 = b3host::detail::from_image<unsigned short>(a6_d); const bool a7 = b3host::detail::from_image<bool>(a7_d); func_0021FBB0(a0.cast<CB3VehicleRenderer>(), a1, a2.cast<const u_long128>(), a3.cast<CB3VehicleObject>(), ps2f(a4), a5, a6, a7); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0021FBB0[] = {
-    B3_NATIVE_ROW("func_0021FBB0", 0x0021FBB0u, 940u, b3gen_0021FBB0, nonmatching),
+    B3_NATIVE_ROW_D("func_0021FBB0", 0x0021FBB0u, 940u, b3gen_0021FBB0, nonmatching, b3direct_0021FBB0, "GIPPFIII:V"),
 };

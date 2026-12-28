@@ -15,9 +15,10 @@ using namespace b3gen_GetControllerDeadTime__20CB3ControllerMappingFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_0012EF00(b3host::gp<void> self) { return static_cast<float>(self.cast<b3gen_GetControllerDeadTime__20CB3ControllerMappingFv::CB3ControllerMapping>()->GetControllerDeadTime()); }
+float b3direct_0012EF00(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_GetControllerDeadTime__20CB3ControllerMappingFv::CB3ControllerMapping>()->GetControllerDeadTime()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetControllerDeadTime__20CB3ControllerMappingFv[] = {
-    B3_NATIVE_ROW("GetControllerDeadTime__20CB3ControllerMappingFv", 0x0012EF00u, 20u, b3gen_0012EF00, matched),
+    B3_NATIVE_ROW_D("GetControllerDeadTime__20CB3ControllerMappingFv", 0x0012EF00u, 20u, b3gen_0012EF00, matched, b3direct_0012EF00, "P:F"),
 };

@@ -30,3 +30,4 @@ using namespace b3gen_B3TrackRendererRuntimePS2_0026B2B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026B2B0(b3host::gp<void> a0) { EndMaterial__16CB3TrackRendererFv(a0.cast<UnkStruct_026B_a164>()); }
 static const bool b3reg_0_0026B2B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_026B_a164 *) -> decltype(EndMaterial__16CB3TrackRendererFv(std::declval<UnkStruct_026B_a164 *>()))>(&EndMaterial__16CB3TrackRendererFv)), 0x0026B2B0u);   // native2: callback address
+void b3direct_0026B2B0(const void* a0_d) { b3host::hp a0{a0_d}; EndMaterial__16CB3TrackRendererFv(a0.cast<UnkStruct_026B_a164>()); }

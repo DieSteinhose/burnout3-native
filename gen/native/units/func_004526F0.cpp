@@ -130,14 +130,14 @@ body:
             UnkStruct_004526F0_row *e __attribute__((uninitialized)); e = &self->field_C[row]; /* decomp2host T8 */
             ps2f z __attribute__((uninitialized)); z = 0.0f; /* decomp2host T8 */
             ps2f f __attribute__((uninitialized)); f = 30.0f + ((z + e->field_0->field_0.marValues[0]) + z * e->field_0->field_8.marValues[0]); /* decomp2host T8 */
-            e->field_10 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(&D_01E903E0, self->field_8 + 2, e->field_8);
-            func_0033D4E0(e->field_10, CGtV2d(f, 0.0f), CGtV2d(0.0f, 0.5f), 22.0f, &D_01E90250, b3host::pcast<void>((D_00665ED0[0])), str, &D_004D3130.field_0, 2);
+            e->field_10 = b3host::Seq{e->field_8, self->field_8 + 2, &D_01E903E0}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
+            b3host::Seq{&D_004D3130.field_0, str, b3host::pcast<void>((D_00665ED0[0])), &D_01E90250, CGtV2d(0.0f, 0.5f), CGtV2d(f, 0.0f), e->field_10}([&](auto&& b3o1_7, auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0033D4E0(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), 22.0f, static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6), static_cast<decltype(b3o1_7)&&>(b3o1_7), 2); });
             if (s1 != 0) {
                 ps2f g __attribute__((uninitialized)); g = e->field_0->field_0.marValues[0] + e->field_0->field_8.marValues[0]; /* decomp2host T8 */
-                e->field_14 = b3host::pcast<UnkStruct_004526F0_txt>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(&D_01E903E0, self->field_8 + 2, e->field_8));
+                e->field_14 = b3host::pcast<UnkStruct_004526F0_txt>(b3host::Seq{e->field_8, self->field_8 + 2, &D_01E903E0}([&](auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2)); }));
                 b3host::GuestLocal<CGtV4d> b3_esc_col(D_01E903C0.mData); CGtV4d &col = *b3_esc_col; /* decomp2host T31: escapes into guest memory */
                 UnkStruct_004526F0_txt *t __attribute__((uninitialized)); t = e->field_14; /* decomp2host T8 */
-                PrepareCommonData__21CGt2dObjectItalicTextFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_v(t, CGtV2d(g + -30.0f, 0.0f), CGtV2d(1.0f, 0.5f), 36.0f, col, b3host::pcast<void>((D_00665ED0[0])), s1, b3host::pcast<void>(func_00453980));
+                b3host::Seq{b3host::pcast<void>(func_00453980), s1, b3host::pcast<void>((D_00665ED0[0])), col, CGtV2d(1.0f, 0.5f), CGtV2d(g + -30.0f, 0.0f), t}([&](auto&& b3o3_7, auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return PrepareCommonData__21CGt2dObjectItalicTextFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_v(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), 36.0f, static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6), static_cast<decltype(b3o3_7)&&>(b3o3_7)); });
                 t->field_30 = b3host::ee_div(D_004D3130.field_0, t->field_8);
                 t->field_2C = 0;
             }
@@ -145,16 +145,16 @@ body:
                 UnkStruct_004526F0_ob *o __attribute__((uninitialized)); o = b3host::pcast<UnkStruct_004526F0_ob>(e->field_14); /* decomp2host T8 */
                 ps2f oy __attribute__((uninitialized)); oy = o->field_0.marValues[1]; /* decomp2host T8 */
                 ps2f ox __attribute__((uninitialized)); ox = (o->field_0.marValues[0] + o->field_8) - 50.0f; /* decomp2host T8 */
-                e->field_18 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(&D_01E903E0, self->field_8 + 3, e->field_8);
-                func_003D0710(e->field_18, CGtV2d(ox, oy), CGtV2d(1.0f, 0.7f), D_01E90350, 1, 1, 1, b3host::pcast<void>((D_00665ED0[0])), 28.0f, 3.4028235e+38f, self->field_130, false);
+                e->field_18 = b3host::Seq{e->field_8, self->field_8 + 3, &D_01E903E0}([&](auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2)); });
+                b3host::Seq{self->field_130, b3host::pcast<void>((D_00665ED0[0])), D_01E90350, CGtV2d(1.0f, 0.7f), b3host::Seq{oy, ox}([&](auto&& b3o6_1, auto&& b3o6_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o6_0)&&>(b3o6_0), static_cast<decltype(b3o6_1)&&>(b3o6_1)); }), e->field_18}([&](auto&& b3o5_10, auto&& b3o5_7, auto&& b3o5_3, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), static_cast<decltype(b3o5_3)&&>(b3o5_3), 1, 1, 1, static_cast<decltype(b3o5_7)&&>(b3o5_7), 28.0f, 3.4028235e+38f, static_cast<decltype(b3o5_10)&&>(b3o5_10), false); });
             }
             if (s2 != 0) {
                 if (s2 != 0) {
                     ps2f g __attribute__((uninitialized)); g = e->field_0->field_0.marValues[0] + e->field_0->field_8.marValues[0]; /* decomp2host T8 */
-                    e->field_1C = b3host::pcast<UnkStruct_004526F0_txt>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(&D_01E903E0, self->field_8 + 2, e->field_8));
+                    e->field_1C = b3host::pcast<UnkStruct_004526F0_txt>(b3host::Seq{e->field_8, self->field_8 + 2, &D_01E903E0}([&](auto&& b3o7_2, auto&& b3o7_1, auto&& b3o7_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o7_0)&&>(b3o7_0), static_cast<decltype(b3o7_1)&&>(b3o7_1), static_cast<decltype(b3o7_2)&&>(b3o7_2)); }));
                     b3host::GuestLocal<CGtV4d> b3_esc_col(D_01E903C0.mData); CGtV4d &col = *b3_esc_col; /* decomp2host T31: escapes into guest memory */
                     UnkStruct_004526F0_txt *t __attribute__((uninitialized)); t = e->field_1C; /* decomp2host T8 */
-                    PrepareCommonData__21CGt2dObjectItalicTextFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_v(t, CGtV2d(g + -190.0f, 0.0f), CGtV2d(1.0f, 0.5f), 36.0f, col, b3host::pcast<void>((D_00665ED0[0])), s2, b3host::pcast<void>(func_00453980));
+                    b3host::Seq{b3host::pcast<void>(func_00453980), s2, b3host::pcast<void>((D_00665ED0[0])), col, CGtV2d(1.0f, 0.5f), CGtV2d(g + -190.0f, 0.0f), t}([&](auto&& b3o8_7, auto&& b3o8_6, auto&& b3o8_5, auto&& b3o8_4, auto&& b3o8_2, auto&& b3o8_1, auto&& b3o8_0) -> decltype(auto) { return PrepareCommonData__21CGt2dObjectItalicTextFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_v(static_cast<decltype(b3o8_0)&&>(b3o8_0), static_cast<decltype(b3o8_1)&&>(b3o8_1), static_cast<decltype(b3o8_2)&&>(b3o8_2), 36.0f, static_cast<decltype(b3o8_4)&&>(b3o8_4), static_cast<decltype(b3o8_5)&&>(b3o8_5), static_cast<decltype(b3o8_6)&&>(b3o8_6), static_cast<decltype(b3o8_7)&&>(b3o8_7)); });
                     t->field_30 = b3host::ee_div(D_004D3130.field_0, t->field_8);
                     t->field_2C = 0;
                 }
@@ -162,8 +162,8 @@ body:
                     UnkStruct_004526F0_ob *o __attribute__((uninitialized)); o = b3host::pcast<UnkStruct_004526F0_ob>(e->field_1C); /* decomp2host T8 */
                     ps2f oy __attribute__((uninitialized)); oy = o->field_0.marValues[1]; /* decomp2host T8 */
                     ps2f ox __attribute__((uninitialized)); ox = (o->field_0.marValues[0] + o->field_8) - 50.0f; /* decomp2host T8 */
-                    e->field_20 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(&D_01E903E0, self->field_8 + 3, e->field_8);
-                    func_003D0710(e->field_20, CGtV2d(ox, oy), CGtV2d(1.0f, 0.7f), D_01E90350, 1, 1, 1, b3host::pcast<void>((D_00665ED0[0])), 28.0f, 3.4028235e+38f, self->field_130, false);
+                    e->field_20 = b3host::Seq{e->field_8, self->field_8 + 3, &D_01E903E0}([&](auto&& b3o9_2, auto&& b3o9_1, auto&& b3o9_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o9_0)&&>(b3o9_0), static_cast<decltype(b3o9_1)&&>(b3o9_1), static_cast<decltype(b3o9_2)&&>(b3o9_2)); });
+                    b3host::Seq{self->field_130, b3host::pcast<void>((D_00665ED0[0])), D_01E90350, CGtV2d(1.0f, 0.7f), b3host::Seq{oy, ox}([&](auto&& b3o11_1, auto&& b3o11_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o11_0)&&>(b3o11_0), static_cast<decltype(b3o11_1)&&>(b3o11_1)); }), e->field_20}([&](auto&& b3o10_10, auto&& b3o10_7, auto&& b3o10_3, auto&& b3o10_2, auto&& b3o10_1, auto&& b3o10_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o10_0)&&>(b3o10_0), static_cast<decltype(b3o10_1)&&>(b3o10_1), static_cast<decltype(b3o10_2)&&>(b3o10_2), static_cast<decltype(b3o10_3)&&>(b3o10_3), 1, 1, 1, static_cast<decltype(b3o10_7)&&>(b3o10_7), 28.0f, 3.4028235e+38f, static_cast<decltype(b3o10_10)&&>(b3o10_10), false); });
                 }
             }
         } else {
@@ -175,14 +175,14 @@ body:
             UnkStruct_004526F0_row *e __attribute__((uninitialized)); e = &self->field_C[row]; /* decomp2host T8 */
             ps2f z __attribute__((uninitialized)); z = 0.0f; /* decomp2host T8 */
             ps2f f __attribute__((uninitialized)); f = 30.0f + ((z + e->field_0->field_0.marValues[0]) + z * e->field_0->field_8.marValues[0]); /* decomp2host T8 */
-            e->field_10 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(&D_01E903E0, self->field_8 + 2, e->field_8);
-            func_0033D4E0(e->field_10, CGtV2d(f, 0.0f), CGtV2d(0.0f, 0.5f), 22.0f, &D_01E90250, b3host::pcast<void>((D_00665ED0[0])), str, &D_004D3130.field_0, 2);
+            e->field_10 = b3host::Seq{e->field_8, self->field_8 + 2, &D_01E903E0}([&](auto&& b3o12_2, auto&& b3o12_1, auto&& b3o12_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o12_0)&&>(b3o12_0), static_cast<decltype(b3o12_1)&&>(b3o12_1), static_cast<decltype(b3o12_2)&&>(b3o12_2)); });
+            b3host::Seq{&D_004D3130.field_0, str, b3host::pcast<void>((D_00665ED0[0])), &D_01E90250, CGtV2d(0.0f, 0.5f), CGtV2d(f, 0.0f), e->field_10}([&](auto&& b3o13_7, auto&& b3o13_6, auto&& b3o13_5, auto&& b3o13_4, auto&& b3o13_2, auto&& b3o13_1, auto&& b3o13_0) -> decltype(auto) { return func_0033D4E0(static_cast<decltype(b3o13_0)&&>(b3o13_0), static_cast<decltype(b3o13_1)&&>(b3o13_1), static_cast<decltype(b3o13_2)&&>(b3o13_2), 22.0f, static_cast<decltype(b3o13_4)&&>(b3o13_4), static_cast<decltype(b3o13_5)&&>(b3o13_5), static_cast<decltype(b3o13_6)&&>(b3o13_6), static_cast<decltype(b3o13_7)&&>(b3o13_7), 2); });
             if (s2 != 0) {
                 ps2f g __attribute__((uninitialized)); g = e->field_0->field_0.marValues[0] + e->field_0->field_8.marValues[0]; /* decomp2host T8 */
-                e->field_14 = b3host::pcast<UnkStruct_004526F0_txt>(ConstructObject__10CGt2dSceneFiP10CGt2dFrame(&D_01E903E0, self->field_8 + 2, e->field_8));
+                e->field_14 = b3host::pcast<UnkStruct_004526F0_txt>(b3host::Seq{e->field_8, self->field_8 + 2, &D_01E903E0}([&](auto&& b3o14_2, auto&& b3o14_1, auto&& b3o14_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o14_0)&&>(b3o14_0), static_cast<decltype(b3o14_1)&&>(b3o14_1), static_cast<decltype(b3o14_2)&&>(b3o14_2)); }));
                 b3host::GuestLocal<CGtV4d> b3_esc_col(D_01E903C0.mData); CGtV4d &col = *b3_esc_col; /* decomp2host T31: escapes into guest memory */
                 UnkStruct_004526F0_txt *t __attribute__((uninitialized)); t = e->field_14; /* decomp2host T8 */
-                PrepareCommonData__21CGt2dObjectItalicTextFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_v(t, CGtV2d(g + -30.0f, 0.0f), CGtV2d(1.0f, 0.5f), 36.0f, col, b3host::pcast<void>((D_00665ED0[0])), s2, b3host::pcast<void>(func_00453980));
+                b3host::Seq{b3host::pcast<void>(func_00453980), s2, b3host::pcast<void>((D_00665ED0[0])), col, CGtV2d(1.0f, 0.5f), CGtV2d(g + -30.0f, 0.0f), t}([&](auto&& b3o15_7, auto&& b3o15_6, auto&& b3o15_5, auto&& b3o15_4, auto&& b3o15_2, auto&& b3o15_1, auto&& b3o15_0) -> decltype(auto) { return PrepareCommonData__21CGt2dObjectItalicTextFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsPFRCQ211CGt2dObject16CGt2dObjectSpacePCv_v(static_cast<decltype(b3o15_0)&&>(b3o15_0), static_cast<decltype(b3o15_1)&&>(b3o15_1), static_cast<decltype(b3o15_2)&&>(b3o15_2), 36.0f, static_cast<decltype(b3o15_4)&&>(b3o15_4), static_cast<decltype(b3o15_5)&&>(b3o15_5), static_cast<decltype(b3o15_6)&&>(b3o15_6), static_cast<decltype(b3o15_7)&&>(b3o15_7)); });
                 t->field_30 = b3host::ee_div(D_004D3130.field_0, t->field_8);
                 t->field_2C = 0;
             }
@@ -190,8 +190,8 @@ body:
                 UnkStruct_004526F0_ob *o __attribute__((uninitialized)); o = b3host::pcast<UnkStruct_004526F0_ob>(e->field_14); /* decomp2host T8 */
                 ps2f oy __attribute__((uninitialized)); oy = o->field_0.marValues[1]; /* decomp2host T8 */
                 ps2f ox __attribute__((uninitialized)); ox = (o->field_0.marValues[0] + o->field_8) - 50.0f; /* decomp2host T8 */
-                e->field_18 = ConstructObject__10CGt2dSceneFiP10CGt2dFrame(&D_01E903E0, self->field_8 + 3, e->field_8);
-                func_003D0710(e->field_18, CGtV2d(ox, oy), CGtV2d(1.0f, 0.7f), D_01E90350, 1, 1, 1, b3host::pcast<void>((D_00665ED0[0])), 28.0f, 3.4028235e+38f, self->field_130, false);
+                e->field_18 = b3host::Seq{e->field_8, self->field_8 + 3, &D_01E903E0}([&](auto&& b3o16_2, auto&& b3o16_1, auto&& b3o16_0) -> decltype(auto) { return ConstructObject__10CGt2dSceneFiP10CGt2dFrame(static_cast<decltype(b3o16_0)&&>(b3o16_0), static_cast<decltype(b3o16_1)&&>(b3o16_1), static_cast<decltype(b3o16_2)&&>(b3o16_2)); });
+                b3host::Seq{self->field_130, b3host::pcast<void>((D_00665ED0[0])), D_01E90350, CGtV2d(1.0f, 0.7f), b3host::Seq{oy, ox}([&](auto&& b3o18_1, auto&& b3o18_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o18_0)&&>(b3o18_0), static_cast<decltype(b3o18_1)&&>(b3o18_1)); }), e->field_18}([&](auto&& b3o17_10, auto&& b3o17_7, auto&& b3o17_3, auto&& b3o17_2, auto&& b3o17_1, auto&& b3o17_0) -> decltype(auto) { return func_003D0710(static_cast<decltype(b3o17_0)&&>(b3o17_0), static_cast<decltype(b3o17_1)&&>(b3o17_1), static_cast<decltype(b3o17_2)&&>(b3o17_2), static_cast<decltype(b3o17_3)&&>(b3o17_3), 1, 1, 1, static_cast<decltype(b3o17_7)&&>(b3o17_7), 28.0f, 3.4028235e+38f, static_cast<decltype(b3o17_10)&&>(b3o17_10), false); });
             }
         }
         self->field_138 = self->field_138 + 1;
@@ -208,9 +208,10 @@ using namespace b3gen_func_004526F0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_004526F0(b3host::gp<void> a0) { func_004526F0(a0.cast<UnkStruct_004526F0>()); }
 static const bool b3reg_0_004526F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_004526F0 *) -> decltype(func_004526F0(std::declval<UnkStruct_004526F0 *>()))>(&func_004526F0)), 0x004526F0u);   // native2: callback address
+void b3direct_004526F0(const void* a0_d) { b3host::hp a0{a0_d}; func_004526F0(a0.cast<UnkStruct_004526F0>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_004526F0[] = {
-    B3_NATIVE_ROW("func_004526F0", 0x004526F0u, 2012u, b3gen_004526F0, nonmatching),
+    B3_NATIVE_ROW_D("func_004526F0", 0x004526F0u, 2012u, b3gen_004526F0, nonmatching, b3direct_004526F0, "G:V"),
 };

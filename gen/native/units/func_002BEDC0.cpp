@@ -44,15 +44,15 @@ extern "C" int func_002BEEB0(void *out, const void *in, int n, int axis, ps2f hi
 extern "C" int func_002BEDC0(void *out, int unused, const UnkStruct_002BEDC0_box *box, void *in)
 {
     b3host::GuestLocalArray<unsigned char, (0xF0)> b3_esc_tmp; unsigned char (&tmp)[0xF0] = *b3_esc_tmp; /* decomp2host T31: escapes into guest memory */
-    b3host::GuestLocal<int> b3_esc_n(b3host::copy_init, func_002BEEB0(out, in, 3, 0, box->field_10.X(), box->field_0.X())); int &n = *b3_esc_n; /* decomp2host T31: escapes into guest memory */
+    b3host::GuestLocal<int> b3_esc_n(b3host::copy_init, b3host::Seq{box->field_0.X(), box->field_10.X(), in, out}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002BEEB0(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), 3, 0, static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5)); })); int &n = *b3_esc_n; /* decomp2host T31: escapes into guest memory */
     if (n < 3) {
         return 0;
     }
-    n = func_002BEEB0(tmp, out, n, 2, UnkStruct_002BEDC0_z(box->field_10.mData), UnkStruct_002BEDC0_z(box->field_0.mData));
+    n = b3host::Seq{UnkStruct_002BEDC0_z(box->field_0.mData), UnkStruct_002BEDC0_z(box->field_10.mData), n, out, tmp}([&](auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_002BEEB0(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), 2, static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5)); });
     if (n < 3) {
         return 0;
     }
-    n = func_002BEEB0(out, tmp, n, 1, UnkStruct_002BEDC0_y(box->field_10.mData), UnkStruct_002BEDC0_y(box->field_0.mData));
+    n = b3host::Seq{UnkStruct_002BEDC0_y(box->field_0.mData), UnkStruct_002BEDC0_y(box->field_10.mData), n, tmp, out}([&](auto&& b3o2_5, auto&& b3o2_4, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_002BEEB0(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), 1, static_cast<decltype(b3o2_4)&&>(b3o2_4), static_cast<decltype(b3o2_5)&&>(b3o2_5)); });
     if (n < 3) {
         return 0;
     }
@@ -65,9 +65,10 @@ using namespace b3gen_func_002BEDC0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_002BEDC0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3) { return func_002BEDC0(a0.cast<void>(), a1, a2.cast<const UnkStruct_002BEDC0_box>(), a3.cast<void>()); }
 static const bool b3reg_0_002BEDC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, const UnkStruct_002BEDC0_box *, void *) -> decltype(func_002BEDC0(std::declval<void *>(), std::declval<int>(), std::declval<const UnkStruct_002BEDC0_box *>(), std::declval<void *>()))>(&func_002BEDC0)), 0x002BEDC0u);   // native2: callback address
+std::uint64_t b3direct_002BEDC0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(func_002BEDC0(a0.cast<void>(), a1, a2.cast<const UnkStruct_002BEDC0_box>(), a3.cast<void>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002BEDC0[] = {
-    B3_NATIVE_ROW("func_002BEDC0", 0x002BEDC0u, 240u, b3gen_002BEDC0, nonmatching),
+    B3_NATIVE_ROW_D("func_002BEDC0", 0x002BEDC0u, 240u, b3gen_002BEDC0, nonmatching, b3direct_002BEDC0, "PIPP:I"),
 };

@@ -283,3 +283,4 @@ using namespace b3gen_B3SoundRaceCarManager_002ED690;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002ED690(b3host::gp<void> self) { self.cast<b3gen_B3SoundRaceCarManager_002ED690::CB3SoundRaceCarManager>()->Construct(); }
+void b3direct_002ED690(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3SoundRaceCarManager_002ED690::CB3SoundRaceCarManager>()->Construct(); }

@@ -222,9 +222,10 @@ using namespace b3gen_func_003C5310;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003C5310(b3host::gp<void> a0) { func_003C5310(a0.cast<UnkStruct_003C5310>()); }
 static const bool b3reg_0_003C5310 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003C5310 *) -> decltype(func_003C5310(std::declval<UnkStruct_003C5310 *>()))>(&func_003C5310)), 0x003C5310u);   // native2: callback address
+void b3direct_003C5310(const void* a0_d) { b3host::hp a0{a0_d}; func_003C5310(a0.cast<UnkStruct_003C5310>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003C5310::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
-inline auto b3gen_func_003C5310::UnkStruct_D_01E89788::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_003C5310::UnkStruct_D_01E89788, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_003C5310::CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto b3gen_func_003C5310::UnkStruct_D_01E89788::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003C5310::UnkStruct_D_01E89788, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC

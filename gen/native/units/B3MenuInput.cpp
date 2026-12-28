@@ -18,9 +18,10 @@ void CB3MenuInput::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0021A9A0(b3host::gp<void> self) { self.cast<CB3MenuInput>()->Construct(); }
+void b3direct_0021A9A0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3MenuInput>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuInput[] = {
-    B3_NATIVE_ROW("Construct__12CB3MenuInputFv", 0x0021A9A0u, 8u, b3gen_0021A9A0, matched),
+    B3_NATIVE_ROW_D("Construct__12CB3MenuInputFv", 0x0021A9A0u, 8u, b3gen_0021A9A0, matched, b3direct_0021A9A0, "P:V"),
 };

@@ -95,14 +95,15 @@ using namespace b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3d
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003736D0(b3host::gp<void> self, b3host::gp<void> a0, float a1, float a2) { self.cast<b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff::CB3BehaviourInterpolate>()->CatmullRom(a0.cast<CGtV3d>(), ps2f(a1), ps2f(a2)); }
+void b3direct_003736D0(const void* self_d, const void* a0_d, float a1, float a2) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff::CB3BehaviourInterpolate>()->CatmullRom(a0.cast<CGtV3d>(), ps2f(a1), ps2f(a2)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff::UnkStruct_003736D0_k::vfunc_18(b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff::UnkStruct_003736D0_k* p0, b3host::ps2f p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff::UnkStruct_003736D0_k, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
+inline auto b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff::UnkStruct_003736D0_k::vfunc_18(b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff::UnkStruct_003736D0_k* p0, b3host::ps2f p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff::UnkStruct_003736D0_k, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff[] = {
-    B3_NATIVE_ROW("CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff", 0x003736D0u, 508u, b3gen_003736D0, nonmatching),
+    B3_NATIVE_ROW_D("CatmullRom__23CB3BehaviourInterpolateFPQ29GtMathPs26CGtV3dff", 0x003736D0u, 508u, b3gen_003736D0, nonmatching, b3direct_003736D0, "GPFF:V"),
 };

@@ -329,13 +329,16 @@ const char* service_name(std::uint32_t id) {
     }
 }
 }  // namespace
-void sif_bind_rpc(const CallArgs& a, CallResult&) {
+void sif_bind_rpc(const CallArgs& a, CallResult& r) {
+    if (netcfg_bind_rpc(u32(a, 0), u32(a, 1))) { ret(r, 0); return; }   // online 0b: ezNetCnf / ezNetCtl (platform_netcfg.cpp)
     stub_unexpected("sceSifBindRpc", "server " + hex(u32(a, 1)) + ", " + service_name(u32(a, 1)) + ": no IOP RPC server");
 }
-void sif_call_rpc(const CallArgs& a, CallResult&) {
+void sif_call_rpc(const CallArgs& a, CallResult& r) {
+    if (netcfg_call_rpc(a)) { ret(r, 0); return; }
     stub_unexpected("sceSifCallRpc", "client " + hex(u32(a, 0)) + " function " + hex(u32(a, 1)) + ": no IOP RPC server");
 }
-void sif_check_stat_rpc(const CallArgs& a, CallResult&) {
+void sif_check_stat_rpc(const CallArgs& a, CallResult& r) {
+    if (netcfg_bound(u32(a, 0))) { ret(r, 0); return; }   // every call is served at once
     stub_unexpected("sceSifCheckStatRpc", "client " + hex(u32(a, 0)) + ": no IOP RPC server");
 }
 
@@ -377,14 +380,14 @@ void sif_free_sys_memory(const CallArgs& a, CallResult& r) {
 // the one failure PrepareHardware tolerates, clearing D_01E3D597 [C decomp PrepareHardware__7CB3GameFv]: the main menu
 // then greys ONLINE and shows the no-adapter message box (string 105) instead of starting the network libraries; its
 // text is the port's "Online play is coming soon." (tools/native/online_message.h; B3NATIVE_ONLINE_MESSAGE=0: the
-// game's own). B3NATIVE_NET_ADAPTER=1: SMAP loads too (the online flow stops at its first network RPC, fatal).
+// game's own). --online (B3NATIVE_ONLINE=1): SMAP loads too, and the network configuration is answered (platform_netcfg.cpp).
 void sif_load_module(const CallArgs& a, CallResult& r) {
     static std::int32_t loaded = 0;
     const std::string path = cstr(u32(a, 0), 0xFC);
     if (path.empty()) stub_unexpected("sceSifLoadModule", "an empty path");
     next_dma_id();
     ++loaded;   // the id is taken even by the module that fails, so the later ones keep theirs
-    static const bool adapter = [] { const char* e = std::getenv("B3NATIVE_NET_ADAPTER"); return e && *e == '1'; }();
+    const bool adapter = online_enabled();   // native_play --online (platform_netcfg.cpp)
     const std::string smap = "\\SMAP.IRX;1";   // "cdrom0:\IOP\NETWORK\SMAP.IRX;1"
     if (!adapter && path.size() >= smap.size() && path.compare(path.size() - smap.size(), smap.size(), smap) == 0) {
         stub_note("sceSifLoadModule", "SMAP.IRX: no network adapter -> -1 (the game tests < 0 only)");
@@ -395,13 +398,21 @@ void sif_load_module(const CallArgs& a, CallResult& r) {
 }
 // sceSifSearchModuleByName / sceSifStopModule / sceSifUnloadModule: only the network configuration (ezNetCnf: 0x345260,
 // 0x345670, 0x345740) calls them, behind ONLINE. Fatal.
-void sif_search_module_by_name(const CallArgs& a, CallResult&) {
+void sif_search_module_by_name(const CallArgs& a, CallResult& r) {
+    if (online_enabled()) { ret(r, netcfg_search_module(cstr(u32(a, 0), 64))); return; }   // online 0b
     stub_unexpected("sceSifSearchModuleByName", "\"" + cstr(u32(a, 0), 64) + "\" (the network configuration)");
 }
-void sif_stop_module(const CallArgs& a, CallResult&) {
+// int sceSifStopModule(int id, int arglen, const char *args, int *result): the module's own exit result 0 stored
+void sif_stop_module(const CallArgs& a, CallResult& r) {
+    if (online_enabled() && netcfg_module_known(s32(a, 0))) {
+        if (u32(a, 3)) st(u32(a, 3), 0);
+        ret(r, 0);
+        return;
+    }
     stub_unexpected("sceSifStopModule", "module " + std::to_string(s32(a, 0)) + " (the network configuration)");
 }
-void sif_unload_module(const CallArgs& a, CallResult&) {
+void sif_unload_module(const CallArgs& a, CallResult& r) {
+    if (online_enabled() && netcfg_module_known(s32(a, 0))) { ret(r, 0); return; }
     stub_unexpected("sceSifUnloadModule", "module " + std::to_string(s32(a, 0)) + " (the network configuration)");
 }
 

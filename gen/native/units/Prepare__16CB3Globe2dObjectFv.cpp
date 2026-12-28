@@ -97,9 +97,10 @@ using namespace b3gen_Prepare__16CB3Globe2dObjectFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003B55A0(b3host::gp<void> self) { return self.cast<b3gen_Prepare__16CB3Globe2dObjectFv::CB3Globe2dObject>()->Prepare(); }
+std::uint64_t b3direct_003B55A0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<b3gen_Prepare__16CB3Globe2dObjectFv::CB3Globe2dObject>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Prepare__16CB3Globe2dObjectFv[] = {
-    B3_NATIVE_ROW("Prepare__16CB3Globe2dObjectFv", 0x003B55A0u, 3148u, b3gen_003B55A0, nonmatching),
+    B3_NATIVE_ROW_D("Prepare__16CB3Globe2dObjectFv", 0x003B55A0u, 3148u, b3gen_003B55A0, nonmatching, b3direct_003B55A0, "G:I"),
 };

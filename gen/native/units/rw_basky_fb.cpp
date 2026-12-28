@@ -693,90 +693,118 @@ using namespace b3gen_rw_basky_fb;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001FE678() { _rpSkyFrameBufferRastersUpdate(); }
 static const bool b3reg_0_001FE678 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rpSkyFrameBufferRastersUpdate())>(&_rpSkyFrameBufferRastersUpdate)), 0x001FE678u);   // native2: callback address
+void b3direct_001FE678() { _rpSkyFrameBufferRastersUpdate(); }
 b3host::gp<void> b3gen_001FE7A8() { return b3host::gp<void>(SkyCreateFBRaster()); }
 static const bool b3reg_0_001FE7A8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SkyCreateFBRaster())>(&SkyCreateFBRaster)), 0x001FE7A8u);   // native2: callback address
+const void* b3direct_001FE7A8() { return b3host::hptr(SkyCreateFBRaster()); }
 b3host::gp<void> b3gen_001FE988() { return b3host::gp<void>(SkyCreateDBRaster()); }
 static const bool b3reg_0_001FE988 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(SkyCreateDBRaster())>(&SkyCreateDBRaster)), 0x001FE988u);   // native2: callback address
+const void* b3direct_001FE988() { return b3host::hptr(SkyCreateDBRaster()); }
 int b3gen_001FEB78() { return _rpSkyCreateFrameBufferRasters(); }
 static const bool b3reg_0_001FEB78 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rpSkyCreateFrameBufferRasters())>(&_rpSkyCreateFrameBufferRasters)), 0x001FEB78u);   // native2: callback address
+std::uint64_t b3direct_001FEB78() { return b3host::detail::image_of<int>(static_cast<int>(_rpSkyCreateFrameBufferRasters())); }
 b3host::gp<void> b3gen_001FF3C8() { return b3host::gp<void>(RpSkyGetModeStructurePtr()); }
 static const bool b3reg_0_001FF3C8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RpSkyGetModeStructurePtr())>(&RpSkyGetModeStructurePtr)), 0x001FF3C8u);   // native2: callback address
+const void* b3direct_001FF3C8() { return b3host::hptr(RpSkyGetModeStructurePtr()); }
 int b3gen_001FF3D8(unsigned int a0) { return _rwSkyFindMSB(a0); }
 static const bool b3reg_0_001FF3D8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(_rwSkyFindMSB(std::declval<unsigned int>()))>(&_rwSkyFindMSB)), 0x001FF3D8u);   // native2: callback address
+std::uint64_t b3direct_001FF3D8(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(_rwSkyFindMSB(a0))); }
 int b3gen_001FF408(int a0) { return func_001FF408(a0); }
 static const bool b3reg_0_001FF408 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(func_001FF408(std::declval<int>()))>(&func_001FF408)), 0x001FF408u);   // native2: callback address
+std::uint64_t b3direct_001FF408(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(func_001FF408(a0))); }
 int b3gen_001FF458() { return RpSkySuspend(); }
 static const bool b3reg_0_001FF458 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RpSkySuspend())>(&RpSkySuspend)), 0x001FF458u);   // native2: callback address
+std::uint64_t b3direct_001FF458() { return b3host::detail::image_of<int>(static_cast<int>(RpSkySuspend())); }
 int b3gen_001FF490(b3host::gp<void> a0) { return func_001FF490(a0.cast<UnkStruct_skyRaster>()); }
 static const bool b3reg_0_001FF490 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_skyRaster *) -> decltype(func_001FF490(std::declval<UnkStruct_skyRaster *>()))>(&func_001FF490)), 0x001FF490u);   // native2: callback address
+std::uint64_t b3direct_001FF490(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_001FF490(a0.cast<UnkStruct_skyRaster>()))); }
 b3host::gp<void> b3gen_001FF4A8(b3host::gp<void> a0, int a1) { return b3host::gp<void>(_skyRasterSetTwiddling(a0.cast<UnkStruct_skyRaster>(), a1)); }
 static const bool b3reg_0_001FF4A8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_skyRaster *, int) -> decltype(_skyRasterSetTwiddling(std::declval<UnkStruct_skyRaster *>(), std::declval<int>()))>(&_skyRasterSetTwiddling)), 0x001FF4A8u);   // native2: callback address
+const void* b3direct_001FF4A8(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(_skyRasterSetTwiddling(a0.cast<UnkStruct_skyRaster>(), a1)); }
 int b3gen_001FF510(int a0) { return RpSkySelectDeepZBuffer(a0); }
 static const bool b3reg_0_001FF510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(RpSkySelectDeepZBuffer(std::declval<int>()))>(&RpSkySelectDeepZBuffer)), 0x001FF510u);   // native2: callback address
+std::uint64_t b3direct_001FF510(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkySelectDeepZBuffer(a0))); }
 float b3gen_001FF550(float a0) { return static_cast<float>(func_001FF550(ps2f(a0))); }
 static const bool b3reg_0_001FF550 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f) -> decltype(func_001FF550(std::declval<ps2f>()))>(&func_001FF550)), 0x001FF550u);   // native2: callback address
+float b3direct_001FF550(float a0) { return static_cast<float>(func_001FF550(ps2f(a0))); }
 unsigned int b3gen_001FF5B8(unsigned int a0) { return func_001FF5B8(a0); }
 static const bool b3reg_0_001FF5B8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(func_001FF5B8(std::declval<unsigned int>()))>(&func_001FF5B8)), 0x001FF5B8u);   // native2: callback address
+std::uint64_t b3direct_001FF5B8(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_001FF5B8(a0))); }
 float b3gen_001FF5E8() { return static_cast<float>(func_001FF5E8()); }
 static const bool b3reg_0_001FF5E8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001FF5E8())>(&func_001FF5E8)), 0x001FF5E8u);   // native2: callback address
+float b3direct_001FF5E8() { return static_cast<float>(func_001FF5E8()); }
 unsigned int b3gen_001FF618() { return func_001FF618(); }
 static const bool b3reg_0_001FF618 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001FF618())>(&func_001FF618)), 0x001FF618u);   // native2: callback address
+std::uint64_t b3direct_001FF618() { return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_001FF618())); }
 b3host::gp<void> b3gen_001FF628(b3host::gp<void> a0, float a1) { return b3host::gp<void>(func_001FF628(a0.cast<UnkStruct_skyTexture>(), ps2f(a1))); }
 static const bool b3reg_0_001FF628 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_skyTexture *, ps2f) -> decltype(func_001FF628(std::declval<UnkStruct_skyTexture *>(), std::declval<ps2f>()))>(&func_001FF628)), 0x001FF628u);   // native2: callback address
+const void* b3direct_001FF628(const void* a0_d, float a1) { b3host::hp a0{a0_d}; return b3host::hptr(func_001FF628(a0.cast<UnkStruct_skyTexture>(), ps2f(a1))); }
 b3host::gp<void> b3gen_001FF698(b3host::gp<void> a0, unsigned int a1) { return b3host::gp<void>(func_001FF698(a0.cast<UnkStruct_skyTexture>(), a1)); }
 static const bool b3reg_0_001FF698 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_skyTexture *, unsigned int) -> decltype(func_001FF698(std::declval<UnkStruct_skyTexture *>(), std::declval<unsigned int>()))>(&func_001FF698)), 0x001FF698u);   // native2: callback address
+const void* b3direct_001FF698(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::hptr(func_001FF698(a0.cast<UnkStruct_skyTexture>(), a1)); }
 float b3gen_001FF6E0(b3host::gp<void> a0) { return static_cast<float>(func_001FF6E0(a0.cast<UnkStruct_skyTexture>())); }
 static const bool b3reg_0_001FF6E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_skyTexture *) -> decltype(func_001FF6E0(std::declval<UnkStruct_skyTexture *>()))>(&func_001FF6E0)), 0x001FF6E0u);   // native2: callback address
+float b3direct_001FF6E0(const void* a0_d) { b3host::hp a0{a0_d}; return static_cast<float>(func_001FF6E0(a0.cast<UnkStruct_skyTexture>())); }
 unsigned int b3gen_001FF738(b3host::gp<void> a0) { return func_001FF738(a0.cast<UnkStruct_skyTexture>()); }
 static const bool b3reg_0_001FF738 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_skyTexture *) -> decltype(func_001FF738(std::declval<UnkStruct_skyTexture *>()))>(&func_001FF738)), 0x001FF738u);   // native2: callback address
+std::uint64_t b3direct_001FF738(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(func_001FF738(a0.cast<UnkStruct_skyTexture>()))); }
 int b3gen_001FF768(int a0) { return RpSkySelectTrueTSClipper(a0); }
 static const bool b3reg_0_001FF768 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(RpSkySelectTrueTSClipper(std::declval<int>()))>(&RpSkySelectTrueTSClipper)), 0x001FF768u);   // native2: callback address
+std::uint64_t b3direct_001FF768(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkySelectTrueTSClipper(a0))); }
 int b3gen_001FF778() { return func_001FF778(); }
 static const bool b3reg_0_001FF778 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001FF778())>(&func_001FF778)), 0x001FF778u);   // native2: callback address
+std::uint64_t b3direct_001FF778() { return b3host::detail::image_of<int>(static_cast<int>(func_001FF778())); }
 int b3gen_001FF780(int a0) { return func_001FF780(a0); }
 static const bool b3reg_0_001FF780 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int) -> decltype(func_001FF780(std::declval<int>()))>(&func_001FF780)), 0x001FF780u);   // native2: callback address
+std::uint64_t b3direct_001FF780(std::uint64_t a0_d) { const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(func_001FF780(a0))); }
 int b3gen_001FF790() { return func_001FF790(); }
 static const bool b3reg_0_001FF790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001FF790())>(&func_001FF790)), 0x001FF790u);   // native2: callback address
+std::uint64_t b3direct_001FF790() { return b3host::detail::image_of<int>(static_cast<int>(func_001FF790())); }
 int b3gen_001FF798(int a0, b3host::gp<void> a1) { return RpSkyRenderStateGet(a0, a1.cast<void>()); }
 static const bool b3reg_0_001FF798 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, void *) -> decltype(RpSkyRenderStateGet(std::declval<int>(), std::declval<void *>()))>(&RpSkyRenderStateGet)), 0x001FF798u);   // native2: callback address
+std::uint64_t b3direct_001FF798(std::uint64_t a0_d, const void* a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; return b3host::detail::image_of<int>(static_cast<int>(RpSkyRenderStateGet(a0, a1.cast<void>()))); }
 b3host::gp<void> b3gen_001FF848() { return b3host::gp<void>(func_001FF848()); }
 static const bool b3reg_0_001FF848 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001FF848())>(&func_001FF848)), 0x001FF848u);   // native2: callback address
+const void* b3direct_001FF848() { return b3host::hptr(func_001FF848()); }
 b3host::gp<void> b3gen_001FF850() { return b3host::gp<void>(func_001FF850()); }
 static const bool b3reg_0_001FF850 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_001FF850())>(&func_001FF850)), 0x001FF850u);   // native2: callback address
+const void* b3direct_001FF850() { return b3host::hptr(func_001FF850()); }
 int b3gen_001F5510(int a0, unsigned int a1) { return RpSkyRenderStateSet(a0, a1); }
 static const bool b3reg_0_001F5510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned int) -> decltype(RpSkyRenderStateSet(std::declval<int>(), std::declval<unsigned int>()))>(&RpSkyRenderStateSet)), 0x001F5510u);   // native2: callback address
+std::uint64_t b3direct_001F5510(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(RpSkyRenderStateSet(a0, a1))); }
 int b3gen_001FF9E0(b3host::gp<void> a0) { return func_001FF9E0(a0.cast<int>()); }
 static const bool b3reg_0_001FF9E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int *) -> decltype(func_001FF9E0(std::declval<int *>()))>(&func_001FF9E0)), 0x001FF9E0u);   // native2: callback address
+std::uint64_t b3direct_001FF9E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_001FF9E0(a0.cast<int>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_basky_fb[] = {
-    B3_NATIVE_ROW("_rpSkyFrameBufferRastersUpdate", 0x001FE678u, 304u, b3gen_001FE678, rw),
-    B3_NATIVE_ROW("SkyCreateFBRaster", 0x001FE7A8u, 476u, b3gen_001FE7A8, rw),
-    B3_NATIVE_ROW("SkyCreateDBRaster", 0x001FE988u, 492u, b3gen_001FE988, rw),
-    B3_NATIVE_ROW("_rpSkyCreateFrameBufferRasters", 0x001FEB78u, 212u, b3gen_001FEB78, rw),
-    B3_NATIVE_ROW("RpSkyGetModeStructurePtr", 0x001FF3C8u, 12u, b3gen_001FF3C8, rw),
-    B3_NATIVE_ROW("_rwSkyFindMSB", 0x001FF3D8u, 44u, b3gen_001FF3D8, rw),
-    B3_NATIVE_ROW("func_001FF408", 0x001FF408u, 76u, b3gen_001FF408, rw),
-    B3_NATIVE_ROW("RpSkySuspend", 0x001FF458u, 56u, b3gen_001FF458, rw),
-    B3_NATIVE_ROW("func_001FF490", 0x001FF490u, 24u, b3gen_001FF490, rw),
-    B3_NATIVE_ROW("_skyRasterSetTwiddling", 0x001FF4A8u, 100u, b3gen_001FF4A8, rw),
-    B3_NATIVE_ROW("RpSkySelectDeepZBuffer", 0x001FF510u, 64u, b3gen_001FF510, rw),
-    B3_NATIVE_ROW("func_001FF550", 0x001FF550u, 100u, b3gen_001FF550, rw),
-    B3_NATIVE_ROW("func_001FF5B8", 0x001FF5B8u, 44u, b3gen_001FF5B8, rw),
-    B3_NATIVE_ROW("func_001FF5E8", 0x001FF5E8u, 48u, b3gen_001FF5E8, rw),
-    B3_NATIVE_ROW("func_001FF618", 0x001FF618u, 16u, b3gen_001FF618, rw),
-    B3_NATIVE_ROW("func_001FF628", 0x001FF628u, 112u, b3gen_001FF628, rw),
-    B3_NATIVE_ROW("func_001FF698", 0x001FF698u, 72u, b3gen_001FF698, rw),
-    B3_NATIVE_ROW("func_001FF6E0", 0x001FF6E0u, 84u, b3gen_001FF6E0, rw),
-    B3_NATIVE_ROW("func_001FF738", 0x001FF738u, 48u, b3gen_001FF738, rw),
-    B3_NATIVE_ROW("RpSkySelectTrueTSClipper", 0x001FF768u, 12u, b3gen_001FF768, rw),
-    B3_NATIVE_ROW("func_001FF778", 0x001FF778u, 8u, b3gen_001FF778, rw),
-    B3_NATIVE_ROW("func_001FF780", 0x001FF780u, 12u, b3gen_001FF780, rw),
-    B3_NATIVE_ROW("func_001FF790", 0x001FF790u, 8u, b3gen_001FF790, rw),
-    B3_NATIVE_ROW("RpSkyRenderStateGet", 0x001FF798u, 172u, b3gen_001FF798, rw),
-    B3_NATIVE_ROW("func_001FF848", 0x001FF848u, 8u, b3gen_001FF848, rw),
-    B3_NATIVE_ROW("func_001FF850", 0x001FF850u, 8u, b3gen_001FF850, rw),
-    B3_NATIVE_ROW("RpSkyRenderStateSet", 0x001F5510u, 500u, b3gen_001F5510, rw),
-    B3_NATIVE_ROW("func_001FF9E0", 0x001FF9E0u, 28u, b3gen_001FF9E0, rw),
+    B3_NATIVE_ROW_D("_rpSkyFrameBufferRastersUpdate", 0x001FE678u, 304u, b3gen_001FE678, rw, b3direct_001FE678, ":V"),
+    B3_NATIVE_ROW_D("SkyCreateFBRaster", 0x001FE7A8u, 476u, b3gen_001FE7A8, rw, b3direct_001FE7A8, ":P"),
+    B3_NATIVE_ROW_D("SkyCreateDBRaster", 0x001FE988u, 492u, b3gen_001FE988, rw, b3direct_001FE988, ":P"),
+    B3_NATIVE_ROW_D("_rpSkyCreateFrameBufferRasters", 0x001FEB78u, 212u, b3gen_001FEB78, rw, b3direct_001FEB78, ":I"),
+    B3_NATIVE_ROW_D("RpSkyGetModeStructurePtr", 0x001FF3C8u, 12u, b3gen_001FF3C8, rw, b3direct_001FF3C8, ":P"),
+    B3_NATIVE_ROW_D("_rwSkyFindMSB", 0x001FF3D8u, 44u, b3gen_001FF3D8, rw, b3direct_001FF3D8, "I:I"),
+    B3_NATIVE_ROW_D("func_001FF408", 0x001FF408u, 76u, b3gen_001FF408, rw, b3direct_001FF408, "I:I"),
+    B3_NATIVE_ROW_D("RpSkySuspend", 0x001FF458u, 56u, b3gen_001FF458, rw, b3direct_001FF458, ":I"),
+    B3_NATIVE_ROW_D("func_001FF490", 0x001FF490u, 24u, b3gen_001FF490, rw, b3direct_001FF490, "G:I"),
+    B3_NATIVE_ROW_D("_skyRasterSetTwiddling", 0x001FF4A8u, 100u, b3gen_001FF4A8, rw, b3direct_001FF4A8, "GI:P"),
+    B3_NATIVE_ROW_D("RpSkySelectDeepZBuffer", 0x001FF510u, 64u, b3gen_001FF510, rw, b3direct_001FF510, "I:I"),
+    B3_NATIVE_ROW_D("func_001FF550", 0x001FF550u, 100u, b3gen_001FF550, rw, b3direct_001FF550, "F:F"),
+    B3_NATIVE_ROW_D("func_001FF5B8", 0x001FF5B8u, 44u, b3gen_001FF5B8, rw, b3direct_001FF5B8, "I:I"),
+    B3_NATIVE_ROW_D("func_001FF5E8", 0x001FF5E8u, 48u, b3gen_001FF5E8, rw, b3direct_001FF5E8, ":F"),
+    B3_NATIVE_ROW_D("func_001FF618", 0x001FF618u, 16u, b3gen_001FF618, rw, b3direct_001FF618, ":I"),
+    B3_NATIVE_ROW_D("func_001FF628", 0x001FF628u, 112u, b3gen_001FF628, rw, b3direct_001FF628, "GF:P"),
+    B3_NATIVE_ROW_D("func_001FF698", 0x001FF698u, 72u, b3gen_001FF698, rw, b3direct_001FF698, "GI:P"),
+    B3_NATIVE_ROW_D("func_001FF6E0", 0x001FF6E0u, 84u, b3gen_001FF6E0, rw, b3direct_001FF6E0, "P:F"),
+    B3_NATIVE_ROW_D("func_001FF738", 0x001FF738u, 48u, b3gen_001FF738, rw, b3direct_001FF738, "P:I"),
+    B3_NATIVE_ROW_D("RpSkySelectTrueTSClipper", 0x001FF768u, 12u, b3gen_001FF768, rw, b3direct_001FF768, "I:I"),
+    B3_NATIVE_ROW_D("func_001FF778", 0x001FF778u, 8u, b3gen_001FF778, rw, b3direct_001FF778, ":I"),
+    B3_NATIVE_ROW_D("func_001FF780", 0x001FF780u, 12u, b3gen_001FF780, rw, b3direct_001FF780, "I:I"),
+    B3_NATIVE_ROW_D("func_001FF790", 0x001FF790u, 8u, b3gen_001FF790, rw, b3direct_001FF790, ":I"),
+    B3_NATIVE_ROW_D("RpSkyRenderStateGet", 0x001FF798u, 172u, b3gen_001FF798, rw, b3direct_001FF798, "IG:I"),
+    B3_NATIVE_ROW_D("func_001FF848", 0x001FF848u, 8u, b3gen_001FF848, rw, b3direct_001FF848, ":P"),
+    B3_NATIVE_ROW_D("func_001FF850", 0x001FF850u, 8u, b3gen_001FF850, rw, b3direct_001FF850, ":P"),
+    B3_NATIVE_ROW_D("RpSkyRenderStateSet", 0x001F5510u, 500u, b3gen_001F5510, rw, b3direct_001F5510, "II:I"),
+    B3_NATIVE_ROW_D("func_001FF9E0", 0x001FF9E0u, 28u, b3gen_001FF9E0, rw, b3direct_001FF9E0, "P:I"),
 };

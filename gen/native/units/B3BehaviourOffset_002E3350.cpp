@@ -71,9 +71,10 @@ using namespace b3gen_B3BehaviourOffset_002E3350;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E3350(b3host::gp<void> self, int a0, int a1) { self.cast<b3gen_B3BehaviourOffset_002E3350::CB3BehaviourOffset>()->Construct(static_cast<EB3BehaviourType>(a0), a1); }
+void b3direct_002E3350(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); self.cast<b3gen_B3BehaviourOffset_002E3350::CB3BehaviourOffset>()->Construct(static_cast<EB3BehaviourType>(a0), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourOffset_002E3350[] = {
-    B3_NATIVE_ROW("Construct__18CB3BehaviourOffsetF16EB3BehaviourTypei", 0x002E3350u, 180u, b3gen_002E3350, matched),
+    B3_NATIVE_ROW_D("Construct__18CB3BehaviourOffsetF16EB3BehaviourTypei", 0x002E3350u, 180u, b3gen_002E3350, matched, b3direct_002E3350, "PII:V"),
 };

@@ -208,9 +208,10 @@ using namespace b3gen_Reset__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16C
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003DAEE0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_Reset__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams::CB3VehicleDeform>()->Reset(a0.cast<CB3VehicleEssentialParams>(), a1.cast<CB3VehicleParams>()); }
+void b3direct_003DAEE0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_Reset__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams::CB3VehicleDeform>()->Reset(a0.cast<CB3VehicleEssentialParams>(), a1.cast<CB3VehicleParams>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Reset__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams[] = {
-    B3_NATIVE_ROW("Reset__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams", 0x003DAEE0u, 1384u, b3gen_003DAEE0, nonmatching),
+    B3_NATIVE_ROW_D("Reset__16CB3VehicleDeformFP25CB3VehicleEssentialParamsP16CB3VehicleParams", 0x003DAEE0u, 1384u, b3gen_003DAEE0, nonmatching, b3direct_003DAEE0, "GPP:V"),
 };

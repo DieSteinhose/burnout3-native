@@ -61,12 +61,14 @@ using namespace b3gen_rw_skyblit;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00205DA8() { _rwSkyRasterInitiateStop(); }
 static const bool b3reg_0_00205DA8 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwSkyRasterInitiateStop())>(&_rwSkyRasterInitiateStop)), 0x00205DA8u);   // native2: callback address
+void b3direct_00205DA8() { _rwSkyRasterInitiateStop(); }
 int b3gen_00205D38() { return _rwSkyRasterFinaliseStart(); }
 static const bool b3reg_0_00205D38 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwSkyRasterFinaliseStart())>(&_rwSkyRasterFinaliseStart)), 0x00205D38u);   // native2: callback address
+std::uint64_t b3direct_00205D38() { return b3host::detail::image_of<int>(static_cast<int>(_rwSkyRasterFinaliseStart())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_skyblit[] = {
-    B3_NATIVE_ROW("_rwSkyRasterInitiateStop", 0x00205DA8u, 64u, b3gen_00205DA8, rw),
-    B3_NATIVE_ROW("_rwSkyRasterFinaliseStart", 0x00205D38u, 108u, b3gen_00205D38, rw),
+    B3_NATIVE_ROW_D("_rwSkyRasterInitiateStop", 0x00205DA8u, 64u, b3gen_00205DA8, rw, b3direct_00205DA8, ":V"),
+    B3_NATIVE_ROW_D("_rwSkyRasterFinaliseStart", 0x00205D38u, 108u, b3gen_00205D38, rw, b3direct_00205D38, ":I"),
 };

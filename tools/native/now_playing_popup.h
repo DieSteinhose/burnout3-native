@@ -34,6 +34,7 @@
 #include "now_playing.h"
 #include "b3port/fileio.h"   // fsrobust
 #include "platform.h"
+#include "test_events.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -71,6 +72,16 @@ public:
                     std::printf("now_playing: VBlank %llu: %s\n", static_cast<unsigned long long>(vblank), s.why.c_str());
                 }
                 if (s.ok) why_.clear();
+                if (s.commands != commands_ || s.command_failures != command_failures_) {   // musicskip: what the player did
+                    if (s.command_failures != command_failures_)
+                        std::printf("now_playing: VBlank %llu: the player did not take the skip: %s\n", static_cast<unsigned long long>(vblank),
+                                    s.command_why.c_str());
+                    if (s.commands != commands_)
+                        std::printf("now_playing: VBlank %llu: the player took the skip (%llu in all)\n", static_cast<unsigned long long>(vblank),
+                                    static_cast<unsigned long long>(s.commands));
+                    commands_ = s.commands;
+                    command_failures_ = s.command_failures;
+                }
                 line = s.ok ? b3nowplaying::describe(t) : s.why.empty() || s.why == "off" ? std::string("looking") : s.why;
             }
         }
@@ -90,12 +101,72 @@ public:
     }
     const b3nowplaying::Track& track() const { return track_; }
     bool polling() const { return poller_ != nullptr; }
+    // musicskip (game thread): the player told to go to its next / previous song, on the poller's thread (only queued
+    // here); nothing without a poller (the option never on, a replay)
+    void request(b3nowplaying::Command c) {
+        if (poller_) poller_->request(c);
+    }
 
 private:
     std::unique_ptr<b3nowplaying::Poller> poller_;
+    std::uint64_t commands_ = 0, command_failures_ = 0;
     b3nowplaying::Track track_;
     std::string why_, line_;
     std::uint64_t line_changes_ = 0;
+};
+
+// musicskip (1.6.0): the game's music skip [C func_0022B850 matched: CB3InputManager D_004F50C0 -> any available
+// controller's func_0012F460 (the mapping's L2 "music track skip"; Xbox layout View / Back, PlayStation L3); its only
+// caller is the radio's update func_003FACC0, which then starts the next song (func_003FC470, func_003FBDB0,
+// func_003FC060); the game has no "previous"] wrapped on the port layer. While another app is the one playing (the
+// game's music silent: CustomSoundtrack::game_music_muted, latched per VBlank, so a replay decides the same) a press
+// goes to that app (NowPlayingSource::request: its next song) and the game sees none (its silent song goes on);
+// otherwise the game's own skip, untouched (b3nowplaying::route_skip). A replay tells no player anything.
+class NowPlayingSkip {
+public:
+    static constexpr b3host::gaddr kSkipPressed = 0x0022B850u;
+    using Fn = bool (*)();
+    using Forward = void (*)(b3nowplaying::Command);
+    bool install(HookTable& hooks, Fn other_app_playing, Forward forward, bool replay) {
+        if (!hooks.has_row(kSkipPressed)) {
+            std::fprintf(stderr, "now_playing: the music skip is not native: it stays the game's\n");
+            return false;
+        }
+        std::string error;
+        if (!hooks.install("port:now_playing_skip", {{kSkipPressed, HookLayer::kPort, &pressed, &next_}}, &error)) {
+            std::fprintf(stderr, "now_playing: %s: the music skip stays the game's\n", error.c_str());
+            return false;
+        }
+        other_ = other_app_playing;
+        forward_ = forward;
+        replay_ = replay;
+        instance() = this;
+        return true;
+    }
+    ~NowPlayingSkip() {
+        if (instance() == this) instance() = nullptr;
+    }
+
+private:
+    static NowPlayingSkip*& instance() { static NowPlayingSkip* p = nullptr; return p; }
+    // func_0022B850(input manager) -> the music skip pressed
+    static void pressed(const b3host::CallArgs& a, b3host::CallResult& r) {
+        NowPlayingSkip* p = instance();
+        p->next_(a, r);
+        const bool down = (r.v0.w[0] & 0xFFu) != 0;
+        if (!down) return;
+        const b3nowplaying::SkipRoute to = b3nowplaying::route_skip(down, p->other_(), p->replay_);
+        if (to.game) return;
+        r.v0 = u_long128{};   // the game's song goes on (silent)
+        std::printf("now_playing: VBlank %llu: the music skip goes to the other music app%s\n",
+                    static_cast<unsigned long long>(platform::vblank_count()), to.other_app ? ": next song" : " (a replay: nothing told)");
+        std::fflush(stdout);
+        if (to.other_app) p->forward_(b3nowplaying::Command::kNext);
+    }
+    HookEntry next_ = nullptr;
+    Fn other_ = nullptr;
+    Forward forward_ = nullptr;
+    bool replay_ = false;
 };
 
 class NowPlayingPopup {
@@ -190,6 +261,7 @@ private:
         std::printf("now_playing: VBlank %llu: popup: \"%s\" / \"%s\" / \"%s\"\n", static_cast<unsigned long long>(platform::vblank_count()),
                     l.title.c_str(), l.artist.c_str(), l.album.c_str());
         std::fflush(stdout);
+        b3native::test_events::fire("song-app");   // [menus hook] (checks: another app's song given to the popup -- a shot with it up)
     }
 
     HookEntry render_ = nullptr, show_ = nullptr;

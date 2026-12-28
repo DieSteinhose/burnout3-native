@@ -34,16 +34,18 @@ void CGtInputManagerPS2Pad2::Prepare()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00214B60(b3host::gp<void> self) { self.cast<CGtInputManagerPS2Pad2>()->Prepare(); }
+void b3direct_00214B60(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtInputManagerPS2Pad2>()->Prepare(); }
 void b3gen_00214940(b3host::gp<void> self, bool a0) { self.cast<CGtInputManagerPS2Pad2>()->SetPause(a0); }
+void b3direct_00214940(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); self.cast<CGtInputManagerPS2Pad2>()->SetPause(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto UnkStruct_00214940_2::vfunc_10(unsigned char p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_this<decltype(vfunc_10(p0))>(this, offsetof(UnkStruct_00214940_2, b3_vptr), 0x10u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x10
+inline auto UnkStruct_00214940_2::vfunc_10(unsigned char p0) -> decltype(vfunc_10(p0)) { return b3host::vcall_direct<decltype(vfunc_10(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(UnkStruct_00214940_2, b3_vptr), 0x10u, p0); }   // T13 virtual, slot 0x10
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtInputManagerPS2Pad2[] = {
-    B3_NATIVE_ROW("Prepare__22CGtInputManagerPS2Pad2Fv", 0x00214B60u, 12u, b3gen_00214B60, matched),
-    B3_NATIVE_ROW("SetPause__22CGtInputManagerPS2Pad2Fb", 0x00214940u, 116u, b3gen_00214940, matched),
+    B3_NATIVE_ROW_D("Prepare__22CGtInputManagerPS2Pad2Fv", 0x00214B60u, 12u, b3gen_00214B60, matched, b3direct_00214B60, "P:V"),
+    B3_NATIVE_ROW_D("SetPause__22CGtInputManagerPS2Pad2Fb", 0x00214940u, 116u, b3gen_00214940, matched, b3direct_00214940, "PI:V"),
 };

@@ -26,9 +26,10 @@ void CB3TrackRenderer::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0026BC60(b3host::gp<void> self) { self.cast<CB3TrackRenderer>()->Destruct(); }
+void b3direct_0026BC60(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3TrackRenderer>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrackRendererRuntimePS2[] = {
-    B3_NATIVE_ROW("Destruct__16CB3TrackRendererFv", 0x0026BC60u, 52u, b3gen_0026BC60, matched),
+    B3_NATIVE_ROW_D("Destruct__16CB3TrackRendererFv", 0x0026BC60u, 52u, b3gen_0026BC60, matched, b3direct_0026BC60, "P:V"),
 };

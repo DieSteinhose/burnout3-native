@@ -60,9 +60,10 @@ using namespace b3gen_GetWindscreenPos__16CB3VehicleDeformFbb;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E6FD0(b3host::gp<void> ret, b3host::gp<void> self, bool a0, bool a1) { *ret.cast<::GtMathPs2::CGtV3d>() = self.cast<b3gen_GetWindscreenPos__16CB3VehicleDeformFbb::CB3VehicleDeform>()->GetWindscreenPos(a0, a1); }
+void b3direct_003E6FD0(const void* ret_d, const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d) { b3host::hp ret{ret_d}; b3host::hp self{self_d}; const bool a0 = b3host::detail::from_image<bool>(a0_d); const bool a1 = b3host::detail::from_image<bool>(a1_d); *ret.cast<::GtMathPs2::CGtV3d>() = self.cast<b3gen_GetWindscreenPos__16CB3VehicleDeformFbb::CB3VehicleDeform>()->GetWindscreenPos(a0, a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GetWindscreenPos__16CB3VehicleDeformFbb[] = {
-    B3_NATIVE_ROW("GetWindscreenPos__16CB3VehicleDeformFbb", 0x003E6FD0u, 308u, b3gen_003E6FD0, nonmatching),
+    B3_NATIVE_ROW_D("GetWindscreenPos__16CB3VehicleDeformFbb", 0x003E6FD0u, 308u, b3gen_003E6FD0, nonmatching, b3direct_003E6FD0, "PPII:V"),
 };

@@ -18,9 +18,10 @@ using namespace b3gen_B3SoundDistPS2_002FC1C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002FC1C0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { GetDSPSends__18CB3SoundDistortionFPP24CGtSoundRealVoiceDSPSendPi(a0.cast<void>(), a1.cast<b3host::gp<UnkStruct_D_01E86D60>>(), a2.cast<int>()); }
 static const bool b3reg_0_002FC1C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, b3host::gp<UnkStruct_D_01E86D60> *, int *) -> decltype(GetDSPSends__18CB3SoundDistortionFPP24CGtSoundRealVoiceDSPSendPi(std::declval<void *>(), std::declval<b3host::gp<UnkStruct_D_01E86D60> *>(), std::declval<int *>()))>(&GetDSPSends__18CB3SoundDistortionFPP24CGtSoundRealVoiceDSPSendPi)), 0x002FC1C0u);   // native2: callback address
+void b3direct_002FC1C0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; GetDSPSends__18CB3SoundDistortionFPP24CGtSoundRealVoiceDSPSendPi(a0.cast<void>(), a1.cast<b3host::gp<UnkStruct_D_01E86D60>>(), a2.cast<int>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SoundDistPS2_002FC1C0[] = {
-    B3_NATIVE_ROW("GetDSPSends__18CB3SoundDistortionFPP24CGtSoundRealVoiceDSPSendPi", 0x002FC1C0u, 24u, b3gen_002FC1C0, matched),
+    B3_NATIVE_ROW_D("GetDSPSends__18CB3SoundDistortionFPP24CGtSoundRealVoiceDSPSendPi", 0x002FC1C0u, 24u, b3gen_002FC1C0, matched, b3direct_002FC1C0, "PPP:V"),
 };

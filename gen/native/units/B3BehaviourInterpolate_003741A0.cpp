@@ -52,9 +52,10 @@ using namespace b3gen_B3BehaviourInterpolate_003741A0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003741A0(b3host::gp<void> self, int a0, int a1, float a2, int a3, int a4) { self.cast<b3gen_B3BehaviourInterpolate_003741A0::CB3BehaviourInterpolate>()->SetParameters(static_cast<EB3PlayerCameraBehaviour>(a0), static_cast<EB3PlayerCameraBehaviour>(a1), ps2f(a2), static_cast<EB3InterpolationType>(a3), static_cast<EB3InterpolationTimeMode>(a4)); }
+void b3direct_003741A0(const void* self_d, std::uint64_t a0_d, std::uint64_t a1_d, float a2, std::uint64_t a3_d, std::uint64_t a4_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); self.cast<b3gen_B3BehaviourInterpolate_003741A0::CB3BehaviourInterpolate>()->SetParameters(static_cast<EB3PlayerCameraBehaviour>(a0), static_cast<EB3PlayerCameraBehaviour>(a1), ps2f(a2), static_cast<EB3InterpolationType>(a3), static_cast<EB3InterpolationTimeMode>(a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourInterpolate_003741A0[] = {
-    B3_NATIVE_ROW("SetParameters__23CB3BehaviourInterpolateF24EB3PlayerCameraBehaviour24EB3PlayerCameraBehaviourf20EB3InterpolationType24EB3InterpolationTimeMode", 0x003741A0u, 148u, b3gen_003741A0, matched),
+    B3_NATIVE_ROW_D("SetParameters__23CB3BehaviourInterpolateF24EB3PlayerCameraBehaviour24EB3PlayerCameraBehaviourf20EB3InterpolationType24EB3InterpolationTimeMode", 0x003741A0u, 148u, b3gen_003741A0, matched, b3direct_003741A0, "PIIFII:V"),
 };

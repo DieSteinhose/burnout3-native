@@ -63,3 +63,4 @@ using namespace b3gen_B3FogPS2_00240FD0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00240FD0(b3host::gp<void> self) { self.cast<b3gen_B3FogPS2_00240FD0::CB3Fog>()->SetRenderstates(); }
+void b3direct_00240FD0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3FogPS2_00240FD0::CB3Fog>()->SetRenderstates(); }

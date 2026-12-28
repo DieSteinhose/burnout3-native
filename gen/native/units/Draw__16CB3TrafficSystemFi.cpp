@@ -321,7 +321,7 @@ void CB3TrafficSystem::Draw(int lePlayer)
         }
         lpPhysics->field_13BA = lpCache->TestPosition(lpPhysics->field_1390);
         if (!lpCache->IsUnitVisibleToMainCamera(lpPhysics->field_13BA)) continue;
-        gVehicleRenderer.FrustumTestDamagedVehicle(b3host::pcast<CB3VehicleEssentialParams>(lpPhysics->field_1360), b3host::pcast<CB3VehicleParams>(lpPhysics->field_13E0));
+        b3host::Seq{gVehicleRenderer, b3host::pcast<CB3VehicleParams>(lpPhysics->field_13E0), b3host::pcast<CB3VehicleEssentialParams>(lpPhysics->field_1360)}([&](auto&& b3o0_o, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return b3o0_o.FrustumTestDamagedVehicle(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
         if (lpPhysics->field_13BB == 0 && lpPhysics->field_2402 == 0) continue;
         if (lpCache->field_7C8 < 64) {
             lpCache->field_3C8[lpCache->field_7C8].field_8 = leVehicleLOD;
@@ -351,8 +351,7 @@ void CB3TrafficSystem::Draw(int lePlayer)
         CB3TrafficVehicle *lpTrafficVehicle = lpCache->field_0[lnIndex].field_0;
         lapDrawnNonCrashing[lnIndex] = lpTrafficVehicle;
         laeDrawnNonCrashingLODs[lnIndex] = lpCache->field_0[lnIndex].field_8;
-        GetIrradiance__16CB3StreamedTrackFiQ29GtMathPs26CGtV3dP16CGtIrradianceMapf(lpTrack, lpTrafficVehicle->field_CA,
-            lpTrafficVehicle->field_70.mPos, b3host::pcast<CGtIrradianceMap>(lpTrafficVehicle->field_CC), lpTrafficVehicle->field_B0->field_14);
+        b3host::Seq{lpTrafficVehicle->field_B0->field_14, b3host::pcast<CGtIrradianceMap>(lpTrafficVehicle->field_CC), lpTrafficVehicle->field_70.mPos, lpTrafficVehicle->field_CA, lpTrack}([&](auto&& b3o1_4, auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return GetIrradiance__16CB3StreamedTrackFiQ29GtMathPs26CGtV3dP16CGtIrradianceMapf(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3), static_cast<decltype(b3o1_4)&&>(b3o1_4)); });
     }
     int lnNumCrashingDrawnVehicles = lpCache->field_7C8;
     for (lnIndex = 0; lnIndex < lnNumCrashingDrawnVehicles; lnIndex++) {
@@ -371,8 +370,8 @@ void CB3TrafficSystem::Draw(int lePlayer)
         for (i = 0; i < lpSourceData->field_D; i++) lpParams->field_4D0[i] = lpSourceData->field_18;
         for (i = 0; i < lpSourceData->field_C; i++) lpParams->field_180[i] = lpSourceData->field_D00[i];
         CGtMatrix3x4 lWheelSpinMatrix = func_003090A0(kXAxisVector, lpTrafficVehicle->field_128);
-        CGtMatrix3x4 lWheelRevSpinMatrix = func_003090A0(kXAxisVector, -lpTrafficVehicle->field_128);
-        CGtMatrix3x4 lSteerMatrix = func_003090A0(kYAxisVector, -lpTrafficVehicle->field_130);
+        CGtMatrix3x4 lWheelRevSpinMatrix = b3host::Seq{-lpTrafficVehicle->field_128, kXAxisVector}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003090A0(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
+        CGtMatrix3x4 lSteerMatrix = b3host::Seq{-lpTrafficVehicle->field_130, kYAxisVector}([&](auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_003090A0(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1)); });
         // [C] w lanes of field_0[i]'s first three rows: every product row is written xyz-only into vf4 (0x308520..0x308550,
         // 0x3085A4..0x3085E8 and the other paths' twins), so rows 0..2 keep the w vf4 carries into the iteration; mPos.w =
         // field_B80[i].mPos.w (0x3085F4 lq a2, 0xBB0(a1), a1 = lpSourceData + i * 0x40; 0x30860C qmtc2 a2, vf4; 0x308610
@@ -402,10 +401,10 @@ void CB3TrafficSystem::Draw(int lePlayer)
             lpParams->field_1024 = lpSourceData->field_16C0 + lpTrafficVehicle->field_171 * 0xC;
         else
             lpParams->field_1024 = 0;
-        gVehicleRenderer.RenderVehicle(b3host::pcast<CB3VehicleEssentialParams>(&lpTrafficVehicle->field_70), b3host::pcast<CB3VehicleParams>(lpParams), (EVehicleLOD)laeDrawnNonCrashingLODs[lnIndex]);
+        b3host::Seq{gVehicleRenderer, (EVehicleLOD)laeDrawnNonCrashingLODs[lnIndex], b3host::pcast<CB3VehicleParams>(lpParams), b3host::pcast<CB3VehicleEssentialParams>(&lpTrafficVehicle->field_70)}([&](auto&& b3o4_o, auto&& b3o4_2, auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return b3o4_o.RenderVehicle(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1), static_cast<decltype(b3o4_2)&&>(b3o4_2)); });
     }
     for (lnIndex = lnNumCrashingDrawnVehicles - 1; lnIndex >= 0; lnIndex--)
-        gVehicleRenderer.RenderVehicle(b3host::pcast<CB3VehicleEssentialParams>(lapDrawnCrashing[lnIndex]->field_1360), b3host::pcast<CB3VehicleParams>(lapDrawnCrashing[lnIndex]->field_13E0), (EVehicleLOD)laeDrawnCrashingLODs[lnIndex]);
+        b3host::Seq{gVehicleRenderer, (EVehicleLOD)laeDrawnCrashingLODs[lnIndex], b3host::pcast<CB3VehicleParams>(lapDrawnCrashing[lnIndex]->field_13E0), b3host::pcast<CB3VehicleEssentialParams>(lapDrawnCrashing[lnIndex]->field_1360)}([&](auto&& b3o5_o, auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return b3o5_o.RenderVehicle(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2)); });
     gVehicleRenderer.EndVehicleRendering();
     for (lnIndex = 0; lnIndex < lnNumNonCrashingDrawnVehicles; lnIndex++)
         D_01D9D200.RenderTrafficImmediateEffects(b3host::pcast<CB3TrafficVehicle>(&lapDrawnNonCrashing[lnIndex]->field_70));
@@ -477,23 +476,24 @@ using namespace b3gen_Draw__16CB3TrafficSystemFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003078F0(b3host::gp<void> self, int a0) { self.cast<b3gen_Draw__16CB3TrafficSystemFi::CB3TrafficSystem>()->Draw(a0); }
+void b3direct_003078F0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_Draw__16CB3TrafficSystemFi::CB3TrafficSystem>()->Draw(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3StreamedTrack::ForEveryUnitInSafeArea(void (*p0)(b3gen_Draw__16CB3TrafficSystemFi::CB3StreamedTrackLODAndCollisionData*, int, void*), void* p1) -> decltype(ForEveryUnitInSafeArea(p0, p1)) { return b3host::call_guest<decltype(ForEveryUnitInSafeArea(p0, p1))>(0x00301220u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrackLODAndCollisionDataiPv_vPv
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3StreamedTrack::IsUnitVisibleToMainCamera(int p0) -> decltype(IsUnitVisibleToMainCamera(p0)) { return b3host::call_guest<decltype(IsUnitVisibleToMainCamera(p0))>(0x0021CFF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsUnitVisibleToMainCamera__16CB3StreamedTrackFi
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3EffectsManager::AddTrafficCorona(GtMathPs2::CGtV3d p0, GtMathPs2::CGtV3d p1, GtMathPs2::CGtV3d p2, GtMathPs2::CGtV3d p3, b3host::ps2f p4) -> decltype(AddTrafficCorona(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(AddTrafficCorona(p0, p1, p2, p3, p4))>(0x00256FD0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // AddTrafficCorona__17CB3EffectsManagerFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3df
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3EffectsManager::RenderTrafficImmediateEffects(b3gen_Draw__16CB3TrafficSystemFi::CB3TrafficVehicle* p0) -> decltype(RenderTrafficImmediateEffects(p0)) { return b3host::call_guest<decltype(RenderTrafficImmediateEffects(p0))>(0x002621A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // RenderTrafficImmediateEffects__17CB3EffectsManagerFP17CB3TrafficVehicle
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::RenderVehicle(b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleEssentialParams const* p0, b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleParams const* p1, b3gen_Draw__16CB3TrafficSystemFi::EVehicleLOD p2) -> decltype(RenderVehicle(p0, p1, p2)) { return b3host::call_guest<decltype(RenderVehicle(p0, p1, p2))>(0x0021E6F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16CB3VehicleParams11EVehicleLOD
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::EndVehicleRendering() -> decltype(EndVehicleRendering()) { return b3host::call_guest<decltype(EndVehicleRendering())>(0x002204C0u, b3host::ptr_arg(this)); }   // EndVehicleRendering__18CB3VehicleRendererFv
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::BeginVehicleRendering() -> decltype(BeginVehicleRendering()) { return b3host::call_guest<decltype(BeginVehicleRendering())>(0x00220540u, b3host::ptr_arg(this)); }   // BeginVehicleRendering__18CB3VehicleRendererFv
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::FrustumTestDamagedVehicle(b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleEssentialParams* p0, b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleParams* p1) -> decltype(FrustumTestDamagedVehicle(p0, p1)) { return b3host::call_guest<decltype(FrustumTestDamagedVehicle(p0, p1))>(0x00220170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // FrustumTestDamagedVehicle__18CB3VehicleRendererFP25CB3VehicleEssentialParamsP16CB3VehicleParams
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::FrustumTestUndamagedVehicle(b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleEssentialParams* p0) -> decltype(FrustumTestUndamagedVehicle(p0)) { return b3host::call_guest<decltype(FrustumTestUndamagedVehicle(p0))>(0x00220270u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // FrustumTestUndamagedVehicle__18CB3VehicleRendererFP25CB3VehicleEssentialParams
-inline auto b3gen_Draw__16CB3TrafficSystemFi::CDrawnTrafficCache::TestPosition(GtMathPs2::CGtV3d p0) -> decltype(TestPosition(p0)) { return b3host::call_guest<decltype(TestPosition(p0))>(0x00309300u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TestPosition__18CDrawnTrafficCacheFQ29GtMathPs26CGtV3d
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3StreamedTrack::ForEveryUnitInSafeArea(void (*p0)(b3gen_Draw__16CB3TrafficSystemFi::CB3StreamedTrackLODAndCollisionData*, int, void*), void* p1) -> decltype(ForEveryUnitInSafeArea(p0, p1)) { return b3host::guest_fn<decltype(ForEveryUnitInSafeArea(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00301220u>::call(this, p0, p1); }   // ForEveryUnitInSafeArea__16CB3StreamedTrackFPFP35CB3StreamedTrackLODAndCollisionDataiPv_vPv
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3StreamedTrack::IsUnitVisibleToMainCamera(int p0) -> decltype(IsUnitVisibleToMainCamera(p0)) { return b3host::guest_fn<decltype(IsUnitVisibleToMainCamera(p0))(decltype(this), decltype(p0)), 0x0021CFF0u>::call(this, p0); }   // IsUnitVisibleToMainCamera__16CB3StreamedTrackFi
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3EffectsManager::AddTrafficCorona(GtMathPs2::CGtV3d p0, GtMathPs2::CGtV3d p1, GtMathPs2::CGtV3d p2, GtMathPs2::CGtV3d p3, b3host::ps2f p4) -> decltype(AddTrafficCorona(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(AddTrafficCorona(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00256FD0u>::call(this, p0, p1, p2, p3, p4); }   // AddTrafficCorona__17CB3EffectsManagerFQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3dQ29GtMathPs26CGtV3df
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3EffectsManager::RenderTrafficImmediateEffects(b3gen_Draw__16CB3TrafficSystemFi::CB3TrafficVehicle* p0) -> decltype(RenderTrafficImmediateEffects(p0)) { return b3host::guest_fn<decltype(RenderTrafficImmediateEffects(p0))(decltype(this), decltype(p0)), 0x002621A0u>::call(this, p0); }   // RenderTrafficImmediateEffects__17CB3EffectsManagerFP17CB3TrafficVehicle
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::RenderVehicle(b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleEssentialParams const* p0, b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleParams const* p1, b3gen_Draw__16CB3TrafficSystemFi::EVehicleLOD p2) -> decltype(RenderVehicle(p0, p1, p2)) { return b3host::guest_fn<decltype(RenderVehicle(p0, p1, p2))(decltype(this), decltype(p0), decltype(p1), decltype(p2)), 0x0021E6F0u>::call(this, p0, p1, p2); }   // RenderVehicle__18CB3VehicleRendererFPC25CB3VehicleEssentialParamsPC16CB3VehicleParams11EVehicleLOD
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::EndVehicleRendering() -> decltype(EndVehicleRendering()) { return b3host::guest_fn<decltype(EndVehicleRendering())(decltype(this)), 0x002204C0u>::call(this); }   // EndVehicleRendering__18CB3VehicleRendererFv
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::BeginVehicleRendering() -> decltype(BeginVehicleRendering()) { return b3host::guest_fn<decltype(BeginVehicleRendering())(decltype(this)), 0x00220540u>::call(this); }   // BeginVehicleRendering__18CB3VehicleRendererFv
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::FrustumTestDamagedVehicle(b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleEssentialParams* p0, b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleParams* p1) -> decltype(FrustumTestDamagedVehicle(p0, p1)) { return b3host::guest_fn<decltype(FrustumTestDamagedVehicle(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00220170u>::call(this, p0, p1); }   // FrustumTestDamagedVehicle__18CB3VehicleRendererFP25CB3VehicleEssentialParamsP16CB3VehicleParams
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleRenderer::FrustumTestUndamagedVehicle(b3gen_Draw__16CB3TrafficSystemFi::CB3VehicleEssentialParams* p0) -> decltype(FrustumTestUndamagedVehicle(p0)) { return b3host::guest_fn<decltype(FrustumTestUndamagedVehicle(p0))(decltype(this), decltype(p0)), 0x00220270u>::call(this, p0); }   // FrustumTestUndamagedVehicle__18CB3VehicleRendererFP25CB3VehicleEssentialParams
+inline auto b3gen_Draw__16CB3TrafficSystemFi::CDrawnTrafficCache::TestPosition(GtMathPs2::CGtV3d p0) -> decltype(TestPosition(p0)) { return b3host::guest_fn<decltype(TestPosition(p0))(decltype(this), decltype(p0)), 0x00309300u>::call(this, p0); }   // TestPosition__18CDrawnTrafficCacheFQ29GtMathPs26CGtV3d
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Draw__16CB3TrafficSystemFi[] = {
-    B3_NATIVE_ROW("Draw__16CB3TrafficSystemFi", 0x003078F0u, 5860u, b3gen_003078F0, nonmatching),
+    B3_NATIVE_ROW_D("Draw__16CB3TrafficSystemFi", 0x003078F0u, 5860u, b3gen_003078F0, nonmatching, b3direct_003078F0, "GI:V"),
 };

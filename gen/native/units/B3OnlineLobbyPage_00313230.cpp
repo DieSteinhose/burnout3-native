@@ -219,17 +219,18 @@ using namespace b3gen_B3OnlineLobbyPage_00313230;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00313230(b3host::gp<void> self) { self.cast<b3gen_B3OnlineLobbyPage_00313230::CB3OnlineLobbyPage>()->OnKeyboardDone(); }
+void b3direct_00313230(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineLobbyPage_00313230::CB3OnlineLobbyPage>()->OnKeyboardDone(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLobbyPage_00313230::UnkStruct_D_01E3CD44::vfunc_C8(char* p0) -> decltype(vfunc_C8(p0)) { return b3host::vcall_this<decltype(vfunc_C8(p0))>(this, offsetof(b3gen_B3OnlineLobbyPage_00313230::UnkStruct_D_01E3CD44, b3_vptr), 0xC8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xC8
-inline auto b3gen_B3OnlineLobbyPage_00313230::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineLobbyPage_00313230::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_B3OnlineLobbyPage_00313230::CB3BuddyDisplayComponent::GetSelectedBuddyName(char* p0) -> decltype(GetSelectedBuddyName(p0)) { return b3host::call_guest<decltype(GetSelectedBuddyName(p0))>(0x00366400u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetSelectedBuddyName__24CB3BuddyDisplayComponentFPc
-inline auto b3gen_B3OnlineLobbyPage_00313230::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::call_guest<decltype(Show(p0, p1))>(0x00350F80u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Show__28CB3OnScreenKeyboardComponentFbb
+inline auto b3gen_B3OnlineLobbyPage_00313230::UnkStruct_D_01E3CD44::vfunc_C8(char* p0) -> decltype(vfunc_C8(p0)) { return b3host::vcall_direct<decltype(vfunc_C8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineLobbyPage_00313230::UnkStruct_D_01E3CD44, b3_vptr), 0xC8u, p0); }   // T13 virtual, slot 0xC8
+inline auto b3gen_B3OnlineLobbyPage_00313230::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineLobbyPage_00313230::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineLobbyPage_00313230::CB3BuddyDisplayComponent::GetSelectedBuddyName(char* p0) -> decltype(GetSelectedBuddyName(p0)) { return b3host::guest_fn<decltype(GetSelectedBuddyName(p0))(decltype(this), decltype(p0)), 0x00366400u>::call(this, p0); }   // GetSelectedBuddyName__24CB3BuddyDisplayComponentFPc
+inline auto b3gen_B3OnlineLobbyPage_00313230::CB3OnScreenKeyboardComponent::Show(bool p0, bool p1) -> decltype(Show(p0, p1)) { return b3host::guest_fn<decltype(Show(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00350F80u>::call(this, p0, p1); }   // Show__28CB3OnScreenKeyboardComponentFbb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00313230[] = {
-    B3_NATIVE_ROW("OnKeyboardDone__18CB3OnlineLobbyPageFv", 0x00313230u, 540u, b3gen_00313230, matched),
+    B3_NATIVE_ROW_D("OnKeyboardDone__18CB3OnlineLobbyPageFv", 0x00313230u, 540u, b3gen_00313230, matched, b3direct_00313230, "G:V"),
 };

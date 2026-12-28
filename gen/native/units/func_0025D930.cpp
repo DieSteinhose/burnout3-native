@@ -124,9 +124,10 @@ using namespace b3gen_func_0025D930;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0025D930(float a0, float a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, bool a6) { func_0025D930(ps2f(a0), ps2f(a1), a2.cast<UnkStruct_0025D930_mgr>(), a3.cast<const CGtV3d>(), a4.cast<const CGtV3d>(), a5.cast<const CGtV3d>(), a6); }
 static const bool b3reg_0_0025D930 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(ps2f, ps2f, UnkStruct_0025D930_mgr *, const CGtV3d *, const CGtV3d *, const CGtV3d *, bool) -> decltype(func_0025D930(std::declval<ps2f>(), std::declval<ps2f>(), std::declval<UnkStruct_0025D930_mgr *>(), std::declval<const CGtV3d *>(), std::declval<const CGtV3d *>(), std::declval<const CGtV3d *>(), std::declval<bool>()))>(&func_0025D930)), 0x0025D930u);   // native2: callback address
+void b3direct_0025D930(float a0, float a1, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d, std::uint64_t a6_d) { b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; const bool a6 = b3host::detail::from_image<bool>(a6_d); func_0025D930(ps2f(a0), ps2f(a1), a2.cast<UnkStruct_0025D930_mgr>(), a3.cast<const CGtV3d>(), a4.cast<const CGtV3d>(), a5.cast<const CGtV3d>(), a6); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0025D930[] = {
-    B3_NATIVE_ROW("func_0025D930", 0x0025D930u, 1532u, b3gen_0025D930, nonmatching),
+    B3_NATIVE_ROW_D("func_0025D930", 0x0025D930u, 1532u, b3gen_0025D930, nonmatching, b3direct_0025D930, "FFPPPPI:V"),
 };

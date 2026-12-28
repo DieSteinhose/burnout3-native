@@ -75,3 +75,4 @@ using namespace b3gen_CalcSeparationAcrossTrack__8CB3AICarFP10CB3RaceCar;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00141AE0(b3host::gp<void> self, b3host::gp<void> a0) { return static_cast<float>(self.cast<b3gen_CalcSeparationAcrossTrack__8CB3AICarFP10CB3RaceCar::CB3AICar>()->CalcSeparationAcrossTrack(a0.cast<CB3RaceCar>())); }
+float b3direct_00141AE0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return static_cast<float>(self.cast<b3gen_CalcSeparationAcrossTrack__8CB3AICarFP10CB3RaceCar::CB3AICar>()->CalcSeparationAcrossTrack(a0.cast<CB3RaceCar>())); }

@@ -74,9 +74,10 @@ using namespace b3gen_B3Profile_001371B0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001371B0(b3host::gp<void> self) { self.cast<b3gen_B3Profile_001371B0::CB3Profile>()->EvaluateFavourites(); }
+void b3direct_001371B0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Profile_001371B0::CB3Profile>()->EvaluateFavourites(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Profile_001371B0[] = {
-    B3_NATIVE_ROW("EvaluateFavourites__10CB3ProfileFv", 0x001371B0u, 248u, b3gen_001371B0, matched),
+    B3_NATIVE_ROW_D("EvaluateFavourites__10CB3ProfileFv", 0x001371B0u, 248u, b3gen_001371B0, matched, b3direct_001371B0, "P:V"),
 };

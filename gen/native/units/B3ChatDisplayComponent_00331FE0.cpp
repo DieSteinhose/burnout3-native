@@ -105,14 +105,15 @@ using namespace b3gen_B3ChatDisplayComponent_00331FE0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00331FE0(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1) { self.cast<b3gen_B3ChatDisplayComponent_00331FE0::CB3ChatDisplayComponent>()->AddNewMessage(a0.cast<char>(), a1.cast<const unsigned short>()); }
+void b3direct_00331FE0(const void* self_d, const void* a0_d, const void* a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; self.cast<b3gen_B3ChatDisplayComponent_00331FE0::CB3ChatDisplayComponent>()->AddNewMessage(a0.cast<char>(), a1.cast<const unsigned short>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ChatDisplayComponent_00331FE0::CB3ChatDisplayComponent::CheckTextLengths(int p0) -> decltype(CheckTextLengths(p0)) { return b3host::call_guest<decltype(CheckTextLengths(p0))>(0x00331DE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CheckTextLengths__23CB3ChatDisplayComponentFi
+inline auto b3gen_B3ChatDisplayComponent_00331FE0::CB3ChatDisplayComponent::CheckTextLengths(int p0) -> decltype(CheckTextLengths(p0)) { return b3host::guest_fn<decltype(CheckTextLengths(p0))(decltype(this), decltype(p0)), 0x00331DE0u>::call(this, p0); }   // CheckTextLengths__23CB3ChatDisplayComponentFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ChatDisplayComponent_00331FE0[] = {
-    B3_NATIVE_ROW("AddNewMessage__23CB3ChatDisplayComponentFPcPCUs", 0x00331FE0u, 608u, b3gen_00331FE0, matched),
+    B3_NATIVE_ROW_D("AddNewMessage__23CB3ChatDisplayComponentFPcPCUs", 0x00331FE0u, 608u, b3gen_00331FE0, matched, b3direct_00331FE0, "GPG:V"),
 };

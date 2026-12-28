@@ -109,9 +109,10 @@ void CB3SunRenderer::RenderEnvmapCorona()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0024B6E0(b3host::gp<void> self) { self.cast<CB3SunRenderer>()->RenderEnvmapCorona(); }
+void b3direct_0024B6E0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3SunRenderer>()->RenderEnvmapCorona(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderEnvmapCorona__14CB3SunRendererFv[] = {
-    B3_NATIVE_ROW("RenderEnvmapCorona__14CB3SunRendererFv", 0x0024B6E0u, 764u, b3gen_0024B6E0, nonmatching),
+    B3_NATIVE_ROW_D("RenderEnvmapCorona__14CB3SunRendererFv", 0x0024B6E0u, 764u, b3gen_0024B6E0, nonmatching, b3direct_0024B6E0, "G:V"),
 };

@@ -315,9 +315,13 @@ class B3_OT_export_mod(bpy.types.Operator):
 
     def invoke(self, context, event):
         root = car_root(context)
-        if root is not None and not self.filepath:
+        if root is not None:
+            # Blender brings back the last export's Where before invoke: set for the selected car each time (its own last
+            # place, kept on its root object, else the default under the work folder), so a second car never goes into
+            # the first car's mod or over its car file
             name = tool.safe_name(car_props(root).get("name", "car"))
-            self.filepath = os.path.join(bpy.path.abspath(prefs(context).work_dir), "mods", name + "-mod")
+            default = os.path.join(bpy.path.abspath(prefs(context).work_dir), "mods", name + "-mod")
+            self.filepath = root.get("b3_export_where", "") or default
         return context.window_manager.invoke_props_dialog(self, width=520)
 
     def execute(self, context):
@@ -338,6 +342,9 @@ class B3_OT_export_mod(bpy.types.Operator):
         except (workflow.Failed, tool.ToolMissing) as e:
             return fail(self, e)
         show(self, r)
+        root = car_root(context)
+        if root is not None:
+            root["b3_export_where"] = self.filepath   # (this car's own place for its next export)
         _last_mod["dir"] = r.get("mod_dir", os.path.dirname(base))
         where = r.get("b3mod") or r.get("mod_dir") or base
         self.report({"INFO"}, "Mod written: %s (%s)%s" % (where, tool.summary_text(r),

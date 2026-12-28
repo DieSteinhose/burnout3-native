@@ -31,9 +31,10 @@ using namespace b3gen_func_003BB1A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003BB1A0(b3host::gp<void> a0) { Construct__24CB3ChampionshipChallengeFv(a0.cast<UnkStruct_003BB1A0>()); }
 static const bool b3reg_0_003BB1A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003BB1A0 *) -> decltype(Construct__24CB3ChampionshipChallengeFv(std::declval<UnkStruct_003BB1A0 *>()))>(&Construct__24CB3ChampionshipChallengeFv)), 0x003BB1A0u);   // native2: callback address
+void b3direct_003BB1A0(const void* a0_d) { b3host::hp a0{a0_d}; Construct__24CB3ChampionshipChallengeFv(a0.cast<UnkStruct_003BB1A0>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003BB1A0[] = {
-    B3_NATIVE_ROW("Construct__24CB3ChampionshipChallengeFv", 0x003BB1A0u, 40u, b3gen_003BB1A0, matched),
+    B3_NATIVE_ROW_D("Construct__24CB3ChampionshipChallengeFv", 0x003BB1A0u, 40u, b3gen_003BB1A0, matched, b3direct_003BB1A0, "P:V"),
 };

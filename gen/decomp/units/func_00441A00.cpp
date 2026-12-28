@@ -115,9 +115,10 @@ using namespace b3gen_func_00441A00;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00441A00(b3host::gp<void> a0, int a1) { return func_00441A00(a0.cast<UnkStruct_00441A00>(), a1); }
 static const bool b3reg_0_00441A00 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00441A00 *, int) -> decltype(func_00441A00(std::declval<UnkStruct_00441A00 *>(), std::declval<int>()))>(&func_00441A00)), 0x00441A00u);   // native2: callback address
+std::uint64_t b3direct_00441A00(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(func_00441A00(a0.cast<UnkStruct_00441A00>(), a1))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::call_guest<decltype(ConstructChild())>(0x001D5D60u, b3host::ptr_arg(this)); }   // ConstructChild__10CGt2dFrameFv
-inline auto CGt2dScene::ConstructObject(int p0, CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::call_guest<decltype(ConstructObject(p0, p1))>(0x001D7580u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame
+inline auto CGt2dFrame::ConstructChild() -> decltype(ConstructChild()) { return b3host::guest_fn<decltype(ConstructChild())(decltype(this)), 0x001D5D60u>::call(this); }   // ConstructChild__10CGt2dFrameFv
+inline auto CGt2dScene::ConstructObject(int p0, CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::guest_fn<decltype(ConstructObject(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001D7580u>::call(this, p0, p1); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame

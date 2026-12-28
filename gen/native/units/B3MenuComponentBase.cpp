@@ -30,13 +30,16 @@ void CB3MenuComponentBase::Construct(int type)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_003193A0(b3host::gp<void> self) { return self.cast<CB3MenuComponentBase>()->Prepare(); }
+std::uint64_t b3direct_003193A0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<CB3MenuComponentBase>()->Prepare())); }
 void b3gen_003193B0(b3host::gp<void> self, int a0) { self.cast<CB3MenuComponentBase>()->Construct(a0); }
+void b3direct_003193B0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<CB3MenuComponentBase>()->Construct(a0); }
 void b3gen_00319390(b3host::gp<void> self) { self.cast<CB3MenuComponentBase>()->Release(); }
+void b3direct_00319390(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3MenuComponentBase>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MenuComponentBase[] = {
-    B3_NATIVE_ROW("Prepare__20CB3MenuComponentBaseFv", 0x003193A0u, 16u, b3gen_003193A0, matched),
-    B3_NATIVE_ROW("Construct__20CB3MenuComponentBaseFi", 0x003193B0u, 32u, b3gen_003193B0, matched),
-    B3_NATIVE_ROW("Release__20CB3MenuComponentBaseFv", 0x00319390u, 16u, b3gen_00319390, matched),
+    B3_NATIVE_ROW_D("Prepare__20CB3MenuComponentBaseFv", 0x003193A0u, 16u, b3gen_003193A0, matched, b3direct_003193A0, "P:I"),
+    B3_NATIVE_ROW_D("Construct__20CB3MenuComponentBaseFi", 0x003193B0u, 32u, b3gen_003193B0, matched, b3direct_003193B0, "PI:V"),
+    B3_NATIVE_ROW_D("Release__20CB3MenuComponentBaseFv", 0x00319390u, 16u, b3gen_00319390, matched, b3direct_00319390, "P:V"),
 };

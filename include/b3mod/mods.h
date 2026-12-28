@@ -59,6 +59,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -308,6 +309,33 @@ std::string set_hash_text(const std::vector<ActiveMod>& mods);
 // priority order, as 16 hex; "" when none does. A mod that does not change gameplay (textures, sounds, a read-only
 // script) added, removed or moved leaves it as it was.
 std::string gameplay_set_hash(const std::vector<ActiveMod>& mods);
+// gameplay mods (from 1.6.0): why a mod's races keep their own records -- a tuning preset, a [code] library
+// marked gameplay = yes, a [script] not marked gameplay = no (changes_gameplay_any), and any file but those the game only
+// draws or plays (sounds, movies, the language text, textures, icons, loading pictures, Crash mode's cameras, a route's
+// sky) and car files (BGV, BTV and their sounds: whatever their hull) -- unless its bytes are the played disc's
+// or the played disc has no such file (the game never asks for it: a readme, a spare file) (read_disc: that disc's file
+// of a key, as PatchEnv's; without it such a file counts when it is of a kind the game's discs have: DAT, BIN, BGD, XML
+// ... -- not a readme or a picture -- which is what an online session's copies, on discs of different regions, agree on). A route's STATIC.DAT and
+// STREAMED.DAT count only when the route's collision differs from the played disc's (track_collision_digest), or cannot
+// be compared. One sentence per reason; empty: the mod's races count as usual.
+// disc_lacks: true only when the played disc surely has no such file (its directory answered, and the name is not
+// there); a file read_disc cannot read that the disc may have (a read or a listing that failed for a moment) counts.
+std::vector<std::string> gameplay_reasons(const ActiveMod& m, const std::function<bool(const std::string& key, std::vector<std::uint8_t>& out)>& read_disc,
+                                          const std::function<bool(const std::string& key)>& disc_lacks = nullptr);
+// (native_play and the launcher: b3asset::disc::resolve_ci with its error flag -- answered, none, and found nothing)
+// what a route's simulation reads, as a digest, from its STATIC.DAT and STREAMED.DAT bytes: every streamed unit's
+// CGtCollisionKDTree (its box, nodes and soups: their polygons with their surfaces, their vertices), the prop placements
+// and the prop types' boxes (mods.cpp says what is left out); nullopt: not readable, or past its cap on bytes hashed
+std::optional<std::uint64_t> track_collision_digest(const std::vector<std::uint8_t>& static_dat, const std::vector<std::uint8_t>& streamed_dat);
+// online (2026-12-12): the part of a set two players of one online game must share: every mod that changes gameplay
+// (changes_gameplay_any) or supplies a file that is not drawn only (drawn_only_file). Its hash: FNV-1a 64 over
+// "b3mods online 1\n" then "mod <id> <version> <mod_hash 16 hex>\n" per such mod, in priority order (0: none); its
+// names (the manifest's), for "This game uses different mods: ..." (texture packs and lights are never part of it)
+struct OnlineModSet { std::uint64_t hash = 0; std::vector<std::string> names; };
+OnlineModSet online_mod_set(const std::vector<ActiveMod>& mods);
+// a disc path only heard or read as text: SOUND/, the movies (OVID/, .PSS), the sound banks (.HWD .LWD .RWS .VAG), the
+// language text (DATA/GLOBAL??.BIN)
+bool drawn_only_file(std::string_view key);
 std::string hex64(std::uint64_t v);
 // A path as UTF-8 text (messages; on Windows path::string() would be the ANSI code page) and back
 std::string path_utf8(const fs::path& p);

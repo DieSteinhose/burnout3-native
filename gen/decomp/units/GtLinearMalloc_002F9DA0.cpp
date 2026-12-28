@@ -39,3 +39,4 @@ using namespace b3gen_GtLinearMalloc_002F9DA0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F9DA0(b3host::gp<void> self, b3host::gp<void> a0, unsigned int a1) { self.cast<b3gen_GtLinearMalloc_002F9DA0::CGtLinearMalloc>()->Create(a0.cast<void>(), a1); }
+void b3direct_002F9DA0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); self.cast<b3gen_GtLinearMalloc_002F9DA0::CGtLinearMalloc>()->Create(a0.cast<void>(), a1); }

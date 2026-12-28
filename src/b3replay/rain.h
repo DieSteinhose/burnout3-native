@@ -24,6 +24,39 @@
 
 namespace b3replay {
 
+// nightperf: the rain's per-cell answers (View::rain_sheltered, rain_ground: the roof over a 2 m cell, the ground under it),
+// kept in a fixed table: a cell's slot from its key's hash, a newer cell taking the slot of an older one. Each answer is a
+// pure function of its cell, so a cell asked again after its slot was taken is computed again to the same value: the
+// picture is the same as with any cache. (Was an unordered_map, cleared at 400000 cells: its growth rehashed during a
+// race, and each lookup chased a node.)
+template <class T>
+class CellMemo {
+public:
+    static constexpr int kBits = 17;   // 131072 slots (a race's cells in view at once are a few thousand)
+    bool find(std::uint64_t key, T& out) const {   // false: not kept (never put, or its slot taken since)
+        if (slots_.empty()) return false;
+        const Slot& s = slots_[slot(key)];
+        if (!s.used || s.key != key) return false;
+        out = s.val;
+        return true;
+    }
+    void put(std::uint64_t key, T v) {
+        if (slots_.empty()) slots_.assign(std::size_t(1) << kBits, Slot{});
+        slots_[slot(key)] = Slot{key, v, true};
+    }
+    void clear() { for (Slot& s : slots_) s.used = false; }
+    std::size_t size() const { return std::size_t(std::count_if(slots_.begin(), slots_.end(), [](const Slot& s) { return s.used; })); }
+
+private:
+    struct Slot {   // (a cell's key, answer and mark together: one cache line per lookup)
+        std::uint64_t key = 0;
+        T val{};
+        bool used = false;
+    };
+    static std::size_t slot(std::uint64_t key) { return std::size_t((key * 0x9E3779B97F4A7C15ull) >> (64 - kBits)); }
+    std::vector<Slot> slots_;
+};
+
 struct RainLook {
     int count = 3200;            // drops in the box
     float half = 16.0f;          // the box's half width (m) around the camera
@@ -95,7 +128,7 @@ private:
     std::vector<std::uint32_t> idx_;
 };
 
-// rainhaze (the owner's: an orange haze over the whole map at night in the rain): the street lamps' streaks -- every lamp
+// rainhaze (an orange haze over the whole map at night in the rain): the street lamps' streaks -- every lamp
 // glow, far ones too, a streak of up to 40 m at 0.8, added after the grade -- covered the wet road and its distance in
 // sodium orange; now at kLampStreakGain, at most kLampStreakLen long, from lamps within kLampStreakFar (faded over the
 // farther half). The cars' lights keep theirs
@@ -235,15 +268,16 @@ private:
     float last_eye_[3] = {0, 0, 0}, vel_[3] = {0, 0, 0};
 };
 
-// weather (§38): rain drops on the lens (b3gfx FrameParams::Drops, shaders/drops.frag). Stateless and deterministic: 16
-// slots, each living its own cycle (1.5-4 s): a drop lands at a place and size of its cycle's seed, holds, and fades;
-// at speed the drops run outward from the centre (the air flow over the lens) and leave the picture sooner. `gain` 0..1
-// (the rain, less inside a tunnel), `speed` m/s (the followed car's), `aspect` the view's width / height.
-inline int lens_drops(double t, float gain, float speed, float aspect, float out[][4], int max_out) {
+// weather (§38): rain drops on the lens (b3gfx FrameParams::Drops, shaders/drops.frag). Stateless and deterministic:
+// `slots` slots (rainwet: RAIN STRENGTH's 10 / 16 / 24; 16 before it), each living its own cycle (1.5-4 s): a drop lands
+// at a place and size of its cycle's seed, holds, and fades; at speed the drops run outward from the centre (the air flow
+// over the lens) and leave the picture sooner. `gain` 0..1 (the rain, less inside a tunnel), `speed` m/s (the followed
+// car's), `aspect` the view's width / height.
+inline int lens_drops(double t, float gain, float speed, float aspect, float out[][4], int max_out, int slots = 16) {
     if (gain <= 0.0f) return 0;
     int n = 0;
     const float run = std::clamp(speed, 0.0f, 60.0f) * 0.011f;   // uv per second, outward
-    for (std::uint32_t i = 0; i < 16 && n < max_out; ++i) {
+    for (std::uint32_t i = 0; i < std::uint32_t(std::max(slots, 0)) && n < max_out; ++i) {
         const float life = 1.5f + 2.5f * Rain::unit(Rain::hash(i * 7u + 1u));
         const double x = t / double(life) + double(Rain::unit(Rain::hash(i * 7u + 2u)));
         const std::uint32_t cyc = std::uint32_t(std::floor(x));
@@ -298,7 +332,8 @@ public:
         for (const Vehicle& v : vehicles) {
             if (v.kind == VehicleKind::kCrashed) continue;
             const float* p = v.main.r[3];
-            Seen s{v.id, {p[0], p[1], p[2]}, t, 0.0f};
+            Seen s{v.id, {p[0], p[1], p[2]}, t, 0.0f, 0.0};
+            const Seen* prev = nullptr;   // (this vehicle's last build: its travelled puffs carried on)
             float ws = 0;   // a race car's wheels: +0x4E8 is the speed over the wheel's radius (rad/s; ~0.33 m)
             if (v.parts)
                 for (int j = 0; j < std::min(v.nwheel, 6); ++j) ws = std::max(ws, std::fabs(v.wheel_speed[j]) * 0.33f);
@@ -309,12 +344,18 @@ public:
                     s.speed = float(std::sqrt(d2) / (t - o.t));
                     if (s.speed > 120.0f) s.speed = 0.0f;   // (a cut, a reset)
                     s.speed = 0.5f * s.speed + 0.5f * o.speed;
+                    prev = &o;
                 } else if (o.id == v.id && t == o.t) {
                     s.speed = o.speed;
+                    prev = &o;
                 }
             if (ws > 0.0f) s.speed = ws;
-            now.push_back(s);
             const float k = std::clamp((s.speed - look.v0) / (look.v1 - look.v0), 0.0f, 1.0f);
+            const float spacing = look.spacing * (0.6f + 0.4f * k);
+            // (readfix R35: the puffs stream back by the distance travelled since the last build, in spacings -- not the
+            // session's whole time by the speed now, which jumped by several puffs at any change of speed)
+            s.puffs = prev ? prev->puffs + double(s.speed) * (t - prev->t) / double(spacing) : 0.0;
+            now.push_back(s);
             if (k <= 0.0f || !cam.valid) continue;
             float dx = p[0] - eye[0], dz = p[2] - eye[2];
             if (dx * dx + dz * dz > 90.0f * 90.0f) continue;
@@ -343,12 +384,11 @@ public:
                 for (int j = 0; j < 2; ++j, ++nw)
                     for (int c = 0; c < 3; ++c) w[nw][c] = p[c] + (j ? half : -half) * v.main.r[0][c] - len * back[c] + (c == 1 ? -0.2f : 0.0f);
             }
-            const float spacing = look.spacing * (0.6f + 0.4f * k);
-            const float phase = float(std::fmod(t * double(s.speed) / double(spacing), 1.0));
+            const float phase = float(s.puffs - std::floor(s.puffs));
             for (int j = 0; j < nw; ++j)
                 for (int i = 0; i < look.puffs; ++i) {
                     const float d = (float(i) + phase) * spacing;
-                    const std::uint32_t h = Rain::hash(v.id * 31u + std::uint32_t(j) * 7u + std::uint32_t(i + int(std::floor(t * double(s.speed) / double(spacing)))));
+                    const std::uint32_t h = Rain::hash(v.id * 31u + std::uint32_t(j) * 7u + std::uint32_t(i - int(std::fmod(std::floor(s.puffs), 1048576.0))));   // (a puff's own: i - travelled, as it streams back)
                     float c[3];
                     for (int q = 0; q < 3; ++q) c[q] = w[j][q] - back[q] * d;
                     c[1] += 0.12f + look.rise * d;
@@ -380,7 +420,7 @@ public:
     }
 
 private:
-    struct Seen { std::uint32_t id; float pos[3]; double t; float speed; };
+    struct Seen { std::uint32_t id; float pos[3]; double t; float speed; double puffs; };   // puffs: spacings travelled
     QuadLayer layer_;
     std::vector<Seen> last_, now_;
 };

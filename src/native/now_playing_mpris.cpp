@@ -6,6 +6,7 @@
 // "Stopped"); the player shown is the first that plays, else the first paused one (choose_player); of it, Metadata
 // (a{sv}: xesam:title s, xesam:artist as, xesam:album s) and, once per name, org.mpris.MediaPlayer2 Identity (the
 // player's name, "Spotify"). Every call waits at most 500 ms. A player that does not answer is left out.
+// musicskip: command() calls org.mpris.MediaPlayer2.Player.Next / Previous on the player the last read showed.
 #include "now_playing.h"
 
 #if defined(__linux__)
@@ -29,6 +30,18 @@ public:
     ~MprisProvider() override { d_.end(c_); }
     const char* name() const override { return "MPRIS"; }
     bool read(Track& out, std::string* why) override;
+    // musicskip: org.mpris.MediaPlayer2.Player.Next / Previous on the player the last read showed
+    bool command(Command c, std::string* why) override {
+        if (shown_.empty()) {
+            if (why) *why = "no player shown";
+            return false;
+        }
+        DBusMessage* r = call(shown_.c_str(), "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player",
+                              c == Command::kPrevious ? "Previous" : "Next", nullptr, nullptr, why);
+        if (!r) return false;
+        d_.message_unref(r);
+        return true;
+    }
 
 private:
     // a method call with string arguments; the reply (unref it) or null and *why
@@ -57,6 +70,7 @@ private:
     Lib& d_;
     DBusConnection* c_;
     std::map<std::string, std::string> identities_;   // bus name -> Identity
+    std::string shown_;                                // musicskip: the player the last read showed ("": none)
 };
 
 DBusMessage* MprisProvider::call(const char* dest, const char* path, const char* iface, const char* method, const char* a1, const char* a2,
@@ -163,6 +177,7 @@ bool MprisProvider::read(Track& out, std::string* why) {
     }
     out = Track{};
     const int k = choose_player(players);
+    shown_ = k < 0 ? std::string() : players[std::size_t(k)].bus_name;
     if (k < 0) return true;
     out.status = players[std::size_t(k)].track.status;
     metadata(players[std::size_t(k)].bus_name, out);

@@ -118,26 +118,26 @@ static inline void func_0019B770_inl2(UnkStruct_0019B770 * self, const CB3AILane
         self->field_A80[self->field_1F88].field_0 = bot[0];
         self->field_A80[self->field_1F88].field_10 = bot[1];
         self->field_A80[self->field_1F88].field_20 = top[0];
-        func_0019B770_inl3(self->field_A80[self->field_1F88].field_30, func_0019B770_inl1(top[0], bot[0]), func_0019B770_inl1(bot[1], bot[0]));
+        b3host::Seq{func_0019B770_inl1(bot[1], bot[0]), func_0019B770_inl1(top[0], bot[0]), self->field_A80[self->field_1F88].field_30}([&](auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_0019B770_inl3(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2)); });
         self->field_A80[self->field_1F88].field_30.Normalise();
         self->field_1F88++;
         self->field_A80[self->field_1F88].field_0 = top[0];
         self->field_A80[self->field_1F88].field_10 = bot[1];
         self->field_A80[self->field_1F88].field_20 = top[1];
-        func_0019B770_inl3(self->field_A80[self->field_1F88].field_30, func_0019B770_inl1(top[1], top[0]), func_0019B770_inl1(bot[1], top[0]));
+        b3host::Seq{func_0019B770_inl1(bot[1], top[0]), func_0019B770_inl1(top[1], top[0]), self->field_A80[self->field_1F88].field_30}([&](auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_0019B770_inl3(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2)); });
         self->field_A80[self->field_1F88].field_30.Normalise();
         self->field_1F88++;
     } else {
         self->field_A80[self->field_1F88].field_0 = bot[0];
         self->field_A80[self->field_1F88].field_10 = top[0];
         self->field_A80[self->field_1F88].field_20 = bot[1];
-        func_0019B770_inl3(self->field_A80[self->field_1F88].field_30, func_0019B770_inl1(bot[1], bot[0]), func_0019B770_inl1(top[0], bot[0]));
+        b3host::Seq{func_0019B770_inl1(top[0], bot[0]), func_0019B770_inl1(bot[1], bot[0]), self->field_A80[self->field_1F88].field_30}([&](auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_0019B770_inl3(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2)); });
         self->field_A80[self->field_1F88].field_30.Normalise();
         self->field_1F88++;
         self->field_A80[self->field_1F88].field_0 = bot[1];
         self->field_A80[self->field_1F88].field_10 = top[0];
         self->field_A80[self->field_1F88].field_20 = top[1];
-        func_0019B770_inl3(self->field_A80[self->field_1F88].field_30, func_0019B770_inl1(bot[1], top[0]), func_0019B770_inl1(top[1], top[0]));
+        b3host::Seq{func_0019B770_inl1(top[1], top[0]), func_0019B770_inl1(bot[1], top[0]), self->field_A80[self->field_1F88].field_30}([&](auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_0019B770_inl3(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2)); });
         self->field_A80[self->field_1F88].field_30.Normalise();
         self->field_1F88++;
     }
@@ -208,9 +208,10 @@ using namespace b3gen_func_0019B770;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019B770(b3host::gp<void> a0, int a1) { func_0019B770(a0.cast<UnkStruct_0019B770>(), a1); }
 static const bool b3reg_0_0019B770 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0019B770 *, int) -> decltype(func_0019B770(std::declval<UnkStruct_0019B770 *>(), std::declval<int>()))>(&func_0019B770)), 0x0019B770u);   // native2: callback address
+void b3direct_0019B770(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_0019B770(a0.cast<UnkStruct_0019B770>(), a1); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0019B770[] = {
-    B3_NATIVE_ROW("func_0019B770", 0x0019B770u, 2468u, b3gen_0019B770, nonmatching),
+    B3_NATIVE_ROW_D("func_0019B770", 0x0019B770u, 2468u, b3gen_0019B770, nonmatching, b3direct_0019B770, "GI:V"),
 };

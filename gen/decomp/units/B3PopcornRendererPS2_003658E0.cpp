@@ -29,3 +29,4 @@ using namespace b3gen_B3PopcornRendererPS2_003658E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003658E0(b3host::gp<void> a0) { CB3PopcornRenderer::RenderPopcornArray(a0.cast<CB3PopcornArray>()); }
 static const bool b3reg_0_003658E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3PopcornArray*) -> decltype(CB3PopcornRenderer::RenderPopcornArray(std::declval<CB3PopcornArray*>()))>(&CB3PopcornRenderer::RenderPopcornArray)), 0x003658E0u);   // native2: callback address
+void b3direct_003658E0(const void* a0_d) { b3host::hp a0{a0_d}; CB3PopcornRenderer::RenderPopcornArray(a0.cast<CB3PopcornArray>()); }

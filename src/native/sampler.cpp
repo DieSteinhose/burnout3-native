@@ -21,8 +21,12 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <tlhelp32.h>   // rendersample: the named thread's id
 #else
+#include <dirent.h>     // rendersample: /proc/self/task
 #include <dlfcn.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include <pthread.h>
 #include <signal.h>
 #if !defined(__APPLE__)
@@ -48,7 +52,7 @@ struct Reg {
     pthread_t thread{};
 #endif
 };
-// (Fable) held for a whole sample and by register / unregister: a thread that ends takes itself out first, so no sample
+// (review) held for a whole sample and by register / unregister: a thread that ends takes itself out first, so no sample
 // reads its thread-local slots after they are gone
 Reg g_reg[kThreads];
 unsigned g_nreg = 0;
@@ -77,6 +81,17 @@ std::chrono::steady_clock::duration g_idle_acc{};
 bool g_vb_started = false;
 std::uint64_t g_slow_vb = 0, g_kept = 0, g_dropped = 0;   // the timer thread's
 
+// rendersample (dev, 2026-12-19): B3_SAMPLE_THREAD=<name> samples the thread of that name (b3port::name_this_thread:
+// "render", the window, its draw lists and command recording) instead of the game's: its instruction pointer and, on
+// Windows, always its host chain (the leaf and its callers: the renderer's own call stacks); found by name once (again
+// every 200 samples while it is not there). Off unless set; nothing of the game or the window changes.
+std::string g_target;
+unsigned g_target_retry = 0;
+#if defined(_WIN32)
+HANDLE g_target_handle = nullptr;
+#elif !defined(__APPLE__)
+pid_t g_target_tid = 0;
+#endif
 // one sample in flight (the timer waits for it before the next)
 constexpr unsigned kHostChain = 12;   // perfwin: B3_SAMPLE_HOSTCHAIN's frames (the leaf first)
 struct Snap {
@@ -86,8 +101,8 @@ struct Snap {
     unsigned nhost = 0;
     std::uintptr_t host[kHostChain]{};
 };
-bool g_hostchain = false;
-std::uintptr_t g_exe_lo = 0, g_exe_hi = 0;   // the program's image (a leaf outside it: a chain kept)
+[[maybe_unused]] bool g_hostchain = false;   // (Windows: the host chains; strictflags)
+[[maybe_unused]] std::uintptr_t g_exe_lo = 0, g_exe_hi = 0;   // the program's image (a leaf outside it: a chain kept)
 std::map<std::vector<std::uintptr_t>, std::uint32_t> g_chains;
 Snap g_snap;
 std::atomic<unsigned> g_seq{0};
@@ -152,7 +167,114 @@ const Reg* running() {
     return nullptr;
 }
 
+#if defined(_WIN32) && !(defined(_M_ARM64) || defined(__aarch64__))
+// perfwin: the callers of a suspended thread's context, from the x64 unwind tables (no allocation, no loader lock)
+void unwind_host(const CONTEXT& c, Snap& s) {
+    CONTEXT u = c;
+    for (unsigned k = 0; k < kHostChain && u.Rip; ++k) {
+        s.host[s.nhost++] = std::uintptr_t(u.Rip);
+        DWORD64 image = 0;
+        PRUNTIME_FUNCTION fe = RtlLookupFunctionEntry(u.Rip, &image, nullptr);
+        if (!fe) {   // a leaf function: its return address on top of the stack
+            if (!u.Rsp) break;
+            u.Rip = *reinterpret_cast<const DWORD64*>(u.Rsp);
+            u.Rsp += 8;
+            continue;
+        }
+        void* handler_data = nullptr;
+        DWORD64 frame = 0;
+        RtlVirtualUnwind(UNW_FLAG_NHANDLER, image, u.Rip, fe, &u, &handler_data, &frame, nullptr);
+    }
+}
+#endif
+
+// rendersample: the named thread (B3_SAMPLE_THREAD), found by its name
+bool find_target() {
+#if defined(_WIN32)
+    using GetDesc = HRESULT(WINAPI*)(HANDLE, PWSTR*);
+    static const auto get_desc = reinterpret_cast<GetDesc>(reinterpret_cast<void*>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetThreadDescription")));
+    if (!get_desc) return false;
+    std::wstring want(g_target.begin(), g_target.end());
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+    if (snap == INVALID_HANDLE_VALUE) return false;
+    THREADENTRY32 te{};
+    te.dwSize = sizeof te;
+    const DWORD pid = GetCurrentProcessId();
+    for (BOOL ok = Thread32First(snap, &te); ok && !g_target_handle; ok = Thread32Next(snap, &te)) {
+        if (te.th32OwnerProcessID != pid) continue;
+        HANDLE h = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_LIMITED_INFORMATION, FALSE, te.th32ThreadID);
+        if (!h) continue;
+        PWSTR d = nullptr;
+        if (SUCCEEDED(get_desc(h, &d)) && d) {
+            if (want == d) g_target_handle = h;
+            LocalFree(d);
+        }
+        if (g_target_handle != h) CloseHandle(h);
+    }
+    CloseHandle(snap);
+    return g_target_handle != nullptr;
+#elif !defined(__APPLE__)
+    DIR* d = opendir("/proc/self/task");
+    if (!d) return false;
+    while (dirent* e = readdir(d)) {
+        if (e->d_name[0] == '.') continue;
+        char name[64] = {};
+        if (std::FILE* f = std::fopen((std::string("/proc/self/task/") + e->d_name + "/comm").c_str(), "r")) {
+            if (std::fgets(name, sizeof name, f)) name[std::strcspn(name, "\n")] = 0;
+            std::fclose(f);
+        }
+        if (g_target == name) { g_target_tid = pid_t(std::atoi(e->d_name)); break; }
+    }
+    closedir(d);
+    return g_target_tid != 0;
+#else
+    return false;
+#endif
+}
+
+// rendersample: one sample of the named thread
+void sample_target() {
+    ++g_total;
+#if defined(_WIN32) || !defined(__APPLE__)
+#if defined(_WIN32)
+    const bool have = g_target_handle != nullptr;
+#else
+    const bool have = g_target_tid != 0;
+#endif
+    if (!have && (g_target_retry++ % 200 != 0 || !find_target())) { ++g_missed; return; }
+#endif
+    Snap s;
+#if defined(_WIN32)
+    if (SuspendThread(g_target_handle) == DWORD(-1)) { ++g_missed; return; }
+    CONTEXT c{};
+    c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
+    if (GetThreadContext(g_target_handle, &c)) {
+#if defined(_M_ARM64) || defined(__aarch64__)
+        s.pc = std::uintptr_t(c.Pc);
+#else
+        s.pc = std::uintptr_t(c.Rip);
+        unwind_host(c, s);
+#endif
+    }
+    ResumeThread(g_target_handle);   // (nothing allocated while it was suspended)
+#elif defined(__APPLE__)
+    ++g_missed;
+    return;
+#else
+    const unsigned before = g_seq.load(std::memory_order_acquire);
+    if (syscall(SYS_tgkill, getpid(), g_target_tid, SIGPROF) != 0) { ++g_missed; return; }
+    const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(20);
+    while (g_seq.load(std::memory_order_acquire) == before) {
+        if (std::chrono::steady_clock::now() > until) { ++g_missed; return; }
+        std::this_thread::yield();
+    }
+    s = g_snap;
+#endif
+    take(s, false);
+}
+
 void sample_once() {
+    if (!g_target.empty()) { sample_target(); return; }   // rendersample
     std::lock_guard<std::mutex> l(g_reg_mu);
     const Reg* r = running();
     ++g_total;
@@ -170,23 +292,7 @@ void sample_once() {
         s.pc = std::uintptr_t(c.Rip);
         // perfwin: a leaf outside the program: its callers, unwound from the suspended thread's context (the x64
         // unwind tables; no allocation, no loader lock)
-        if (g_hostchain && (s.pc < g_exe_lo || s.pc >= g_exe_hi)) {
-            CONTEXT u = c;
-            for (unsigned k = 0; k < kHostChain && u.Rip; ++k) {
-                s.host[s.nhost++] = std::uintptr_t(u.Rip);
-                DWORD64 image = 0;
-                PRUNTIME_FUNCTION fe = RtlLookupFunctionEntry(u.Rip, &image, nullptr);
-                if (!fe) {   // a leaf function: its return address on top of the stack
-                    if (!u.Rsp) break;
-                    u.Rip = *reinterpret_cast<const DWORD64*>(u.Rsp);
-                    u.Rsp += 8;
-                    continue;
-                }
-                void* handler_data = nullptr;
-                DWORD64 frame = 0;
-                RtlVirtualUnwind(UNW_FLAG_NHANDLER, image, u.Rip, fe, &u, &handler_data, &frame, nullptr);
-            }
-        }
+        if (g_hostchain && (s.pc < g_exe_lo || s.pc >= g_exe_hi)) unwind_host(c, s);
 #endif
     }
     copy_chain(s, r->chain, *r->depth);
@@ -262,6 +368,7 @@ void write_file() {
                  static_cast<unsigned long long>(g_guest), static_cast<unsigned long long>(g_idle_n),
                  static_cast<unsigned long long>(g_missed));
     if (g_overflow) std::fprintf(f, "# %u threads not sampled (more than %u at once)\n", g_overflow, kThreads);
+    if (!g_target.empty()) std::fprintf(f, "# thread %s (B3_SAMPLE_THREAD): its leaves and host chains; the guest tables below are empty\n", g_target.c_str());
     if (g_slow_us || !g_steps.empty()) {   // perf15: the VBlanks' step times
         std::vector<std::uint32_t> t;
         double sum = 0;
@@ -330,7 +437,7 @@ void register_this_thread() {
     if (!g_on) return;
     std::lock_guard<std::mutex> l(g_reg_mu);
     const unsigned n = g_nreg;
-    if (n >= kThreads) {   // (Fable) more threads at once than slots: that one is not sampled, said once
+    if (n >= kThreads) {   // (review) more threads at once than slots: that one is not sampled, said once
         if (g_overflow++ == 0) std::printf("native_play: sampler: more than %u threads at once; the others are not sampled\n", kThreads);
         return;
     }
@@ -371,6 +478,7 @@ void start() {
     if (const char* e = std::getenv("B3_SAMPLE_FROM")) g_from = std::strtoull(e, nullptr, 10);
     if (const char* e = std::getenv("B3_SAMPLE_US")) g_us = std::max(200u, unsigned(std::strtoul(e, nullptr, 10)));
     if (const char* e = std::getenv("B3_SAMPLE_SLOW_US")) g_slow_us = unsigned(std::strtoul(e, nullptr, 10));   // perf15
+    if (const char* e = std::getenv("B3_SAMPLE_THREAD")) g_target = e;   // rendersample
 #if defined(_WIN32) && !(defined(_M_ARM64) || defined(__aarch64__))
     if (const char* e = std::getenv("B3_SAMPLE_HOSTCHAIN"); e && *e == '1') {   // perfwin
         const auto* base = reinterpret_cast<const std::uint8_t*>(GetModuleHandleW(nullptr));

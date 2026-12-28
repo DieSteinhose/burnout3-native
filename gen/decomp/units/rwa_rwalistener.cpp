@@ -67,3 +67,4 @@ using namespace b3gen_rwa_rwalistener;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00298070() { return b3host::gp<void>(RwaListenerInterfaceRegister()); }
 static const bool b3reg_0_00298070 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaListenerInterfaceRegister())>(&RwaListenerInterfaceRegister)), 0x00298070u);   // native2: callback address
+const void* b3direct_00298070() { return b3host::hptr(RwaListenerInterfaceRegister()); }

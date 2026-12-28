@@ -93,14 +93,15 @@ using namespace b3gen_func_001578E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001578E0(b3host::gp<void> a0) { CalculateScoreForTakedowns__8CB3ScoreFv(a0.cast<CB3Score>()); }
 static const bool b3reg_0_001578E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3Score *) -> decltype(CalculateScoreForTakedowns__8CB3ScoreFv(std::declval<CB3Score *>()))>(&CalculateScoreForTakedowns__8CB3ScoreFv)), 0x001578E0u);   // native2: callback address
+void b3direct_001578E0(const void* a0_d) { b3host::hp a0{a0_d}; CalculateScoreForTakedowns__8CB3ScoreFv(a0.cast<CB3Score>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_001578E0::CB3Score::OnTakeDown(b3gen_func_001578E0::CB3RaceCar* p0) -> decltype(OnTakeDown(p0)) { return b3host::call_guest<decltype(OnTakeDown(p0))>(0x001553F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // OnTakeDown__8CB3ScoreFP10CB3RaceCar
+inline auto b3gen_func_001578E0::CB3Score::OnTakeDown(b3gen_func_001578E0::CB3RaceCar* p0) -> decltype(OnTakeDown(p0)) { return b3host::guest_fn<decltype(OnTakeDown(p0))(decltype(this), decltype(p0)), 0x001553F0u>::call(this, p0); }   // OnTakeDown__8CB3ScoreFP10CB3RaceCar
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001578E0[] = {
-    B3_NATIVE_ROW("CalculateScoreForTakedowns__8CB3ScoreFv", 0x001578E0u, 532u, b3gen_001578E0, matched),
+    B3_NATIVE_ROW_D("CalculateScoreForTakedowns__8CB3ScoreFv", 0x001578E0u, 532u, b3gen_001578E0, matched, b3direct_001578E0, "G:V"),
 };

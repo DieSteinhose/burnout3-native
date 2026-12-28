@@ -112,12 +112,11 @@ void CB3ChatDisplayComponent::SetOrientation(EB3ChatDisplayOrientation p0)
         field_A8 = 80.0f;
         break;
     }
-    Prepare__16CGt2dObjectTableFPC20CGt2dObjectTableDataRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(
-        field_860, b3host::pcast<const CGt2dObjectTableData>(&field_10), CGtV2d(field_840.X(), field_840.Y() - 1.0f), field_848, field_858, mgr->field_100);
+    b3host::Seq{mgr->field_100, field_858, field_848, b3host::Seq{field_840.Y() - 1.0f, field_840.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), b3host::pcast<const CGt2dObjectTableData>(&field_10), field_860}([&](auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return Prepare__16CGt2dObjectTableFPC20CGt2dObjectTableDataRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dQ29GtMathPs26CGtV4d(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5)); });
     tl = field_840 - field_850 * field_848;
     tl.SetY(2.0f + tl.Y());
     field_868->field_0 = tl;
-    field_868->field_8 = CGtV2d(field_850.X(), field_850.Y());
+    field_868->field_8 = b3host::Seq{field_850.Y(), field_850.X()}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
     Prepare__23CB3RoundedPanel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUi(field_864, field_840, field_848, field_850, id, 0);
     CheckTextLengths(9);
 }
@@ -127,14 +126,15 @@ using namespace b3gen_B3ChatDisplayComponent_00332610;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00332610(b3host::gp<void> self, int a0) { self.cast<b3gen_B3ChatDisplayComponent_00332610::CB3ChatDisplayComponent>()->SetOrientation(static_cast<EB3ChatDisplayOrientation>(a0)); }
+void b3direct_00332610(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3ChatDisplayComponent_00332610::CB3ChatDisplayComponent>()->SetOrientation(static_cast<EB3ChatDisplayOrientation>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3ChatDisplayComponent_00332610::CB3ChatDisplayComponent::CheckTextLengths(int p0) -> decltype(CheckTextLengths(p0)) { return b3host::call_guest<decltype(CheckTextLengths(p0))>(0x00331DE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // CheckTextLengths__23CB3ChatDisplayComponentFi
+inline auto b3gen_B3ChatDisplayComponent_00332610::CB3ChatDisplayComponent::CheckTextLengths(int p0) -> decltype(CheckTextLengths(p0)) { return b3host::guest_fn<decltype(CheckTextLengths(p0))(decltype(this), decltype(p0)), 0x00331DE0u>::call(this, p0); }   // CheckTextLengths__23CB3ChatDisplayComponentFi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3ChatDisplayComponent_00332610[] = {
-    B3_NATIVE_ROW("SetOrientation__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation", 0x00332610u, 840u, b3gen_00332610, matched),
+    B3_NATIVE_ROW_D("SetOrientation__23CB3ChatDisplayComponentF25EB3ChatDisplayOrientation", 0x00332610u, 840u, b3gen_00332610, matched, b3direct_00332610, "GI:V"),
 };

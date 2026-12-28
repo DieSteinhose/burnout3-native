@@ -127,10 +127,10 @@ void CB3ShadowMgr::RenderShadows(int p0)
             if (c->field_18E8 != 0) {
                 if (c->field_1914 == 0) {
                     if (IsPlayerVisible__22CB3PlayerCameraManagerFv(b3host::pcast_elem<char>(D_004EE040, p0) + 0x28E00) != 0) {
-                        RenderAmbientShadow(b3host::pcast<CB3VehicleEssentialParams>(c), CGtV3d(c->field_510.mData), c->field_510.W(), f);
+                        b3host::Seq{f, c->field_510.W(), CGtV3d(c->field_510.mData), b3host::pcast<CB3VehicleEssentialParams>(c)}([&](auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return RenderAmbientShadow(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3)); });
                     }
                 } else {
-                    RenderAmbientShadow(b3host::pcast<CB3VehicleEssentialParams>(c), CGtV3d(c->field_510.mData), c->field_510.W(), f);
+                    b3host::Seq{f, c->field_510.W(), CGtV3d(c->field_510.mData), b3host::pcast<CB3VehicleEssentialParams>(c)}([&](auto&& b3o1_3, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return RenderAmbientShadow(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), static_cast<decltype(b3o1_3)&&>(b3o1_3)); });
                 }
             }
         }
@@ -147,7 +147,7 @@ void CB3ShadowMgr::RenderShadows(int p0)
             UnkStruct_001_race2 * r = *b3host::pcast<b3host::gp<UnkStruct_001_race2>>((b3host::pcast<char>(&D_00522660) + k * 4 + 0x122A10));
             if (r->field_13BB != 0) {
                 UnkStruct_001_race * rr = b3host::pcast<UnkStruct_001_race>(r);
-                RenderAmbientShadow(b3host::pcast<CB3VehicleEssentialParams>((b3host::pcast<char>(r) + 0x1360)), CGtV3d(rr->field_1870.mData), rr->field_1870.W(), f);
+                b3host::Seq{f, rr->field_1870.W(), CGtV3d(rr->field_1870.mData), b3host::pcast<CB3VehicleEssentialParams>((b3host::pcast<char>(r) + 0x1360))}([&](auto&& b3o2_3, auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return RenderAmbientShadow(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), static_cast<decltype(b3o2_3)&&>(b3o2_3)); });
             }
         }
         EndShadowPlaneRendering__17CB3ShadowRendererFv();
@@ -160,14 +160,15 @@ using namespace b3gen_RenderShadows__12CB3ShadowMgrFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003033F0(b3host::gp<void> self, int a0) { self.cast<b3gen_RenderShadows__12CB3ShadowMgrFi::CB3ShadowMgr>()->RenderShadows(a0); }
+void b3direct_003033F0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_RenderShadows__12CB3ShadowMgrFi::CB3ShadowMgr>()->RenderShadows(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_RenderShadows__12CB3ShadowMgrFi::CB3ShadowMgr::RenderAmbientShadow(b3gen_RenderShadows__12CB3ShadowMgrFi::CB3VehicleEssentialParams* p0, GtMathPs2::CGtV3d p1, b3host::ps2f p2, b3host::ps2f p3) -> decltype(RenderAmbientShadow(p0, p1, p2, p3)) { return b3host::call_guest<decltype(RenderAmbientShadow(p0, p1, p2, p3))>(0x00303170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // RenderAmbientShadow__12CB3ShadowMgrFP25CB3VehicleEssentialParamsQ29GtMathPs26CGtV3dff
+inline auto b3gen_RenderShadows__12CB3ShadowMgrFi::CB3ShadowMgr::RenderAmbientShadow(b3gen_RenderShadows__12CB3ShadowMgrFi::CB3VehicleEssentialParams* p0, GtMathPs2::CGtV3d p1, b3host::ps2f p2, b3host::ps2f p3) -> decltype(RenderAmbientShadow(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(RenderAmbientShadow(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x00303170u>::call(this, p0, p1, p2, p3); }   // RenderAmbientShadow__12CB3ShadowMgrFP25CB3VehicleEssentialParamsQ29GtMathPs26CGtV3dff
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_RenderShadows__12CB3ShadowMgrFi[] = {
-    B3_NATIVE_ROW("RenderShadows__12CB3ShadowMgrFi", 0x003033F0u, 856u, b3gen_003033F0, nonmatching),
+    B3_NATIVE_ROW_D("RenderShadows__12CB3ShadowMgrFi", 0x003033F0u, 856u, b3gen_003033F0, nonmatching, b3direct_003033F0, "GI:V"),
 };

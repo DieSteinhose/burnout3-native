@@ -299,19 +299,20 @@ using namespace b3gen_B3OnlineLobbyPage_00314A30;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00314A30(b3host::gp<void> self) { self.cast<b3gen_B3OnlineLobbyPage_00314A30::CB3OnlineLobbyPage>()->UpdateLaunchGame(); }
+void b3direct_00314A30(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3OnlineLobbyPage_00314A30::CB3OnlineLobbyPage>()->UpdateLaunchGame(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3OnlineLobbyPage_00314A30::CB3TrackList::IsTrackPointToPoint(b3host::ps2_ulong p0) -> decltype(IsTrackPointToPoint(p0)) { return b3host::call_guest<decltype(IsTrackPointToPoint(p0))>(0x002519B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // IsTrackPointToPoint__12CB3TrackListFUl
-inline auto b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock::LeaveGameImmediately() -> decltype(LeaveGameImmediately()) { return b3host::call_guest<decltype(LeaveGameImmediately())>(0x00335DE0u, b3host::ptr_arg(this)); }   // LeaveGameImmediately__20CGtLobbyPS2DirtySockFv
-inline auto b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock::vfunc_70() -> decltype(vfunc_70()) { return b3host::vcall_this<decltype(vfunc_70())>(this, offsetof(b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock, b3_vptr), 0x70u); }   // T13 virtual, slot 0x70
-inline auto b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock::vfunc_80() -> decltype(vfunc_80()) { return b3host::vcall_this<decltype(vfunc_80())>(this, offsetof(b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock, b3_vptr), 0x80u); }   // T13 virtual, slot 0x80
-inline auto b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock::vfunc_BC(b3gen_B3OnlineLobbyPage_00314A30::UnkStruct_00314A30_9* p0) -> decltype(vfunc_BC(p0)) { return b3host::vcall_this<decltype(vfunc_BC(p0))>(this, offsetof(b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock, b3_vptr), 0xBCu, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xBC
-inline auto b3gen_B3OnlineLobbyPage_00314A30::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_B3OnlineLobbyPage_00314A30::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_B3OnlineLobbyPage_00314A30::CB3TrackList::IsTrackPointToPoint(b3host::ps2_ulong p0) -> decltype(IsTrackPointToPoint(p0)) { return b3host::guest_fn<decltype(IsTrackPointToPoint(p0))(decltype(this), decltype(p0)), 0x002519B0u>::call(this, p0); }   // IsTrackPointToPoint__12CB3TrackListFUl
+inline auto b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock::LeaveGameImmediately() -> decltype(LeaveGameImmediately()) { return b3host::guest_fn<decltype(LeaveGameImmediately())(decltype(this)), 0x00335DE0u>::call(this); }   // LeaveGameImmediately__20CGtLobbyPS2DirtySockFv
+inline auto b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock::vfunc_70() -> decltype(vfunc_70()) { return b3host::vcall_direct<decltype(vfunc_70()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock, b3_vptr), 0x70u); }   // T13 virtual, slot 0x70
+inline auto b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock::vfunc_80() -> decltype(vfunc_80()) { return b3host::vcall_direct<decltype(vfunc_80()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock, b3_vptr), 0x80u); }   // T13 virtual, slot 0x80
+inline auto b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock::vfunc_BC(b3gen_B3OnlineLobbyPage_00314A30::UnkStruct_00314A30_9* p0) -> decltype(vfunc_BC(p0)) { return b3host::vcall_direct<decltype(vfunc_BC(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3OnlineLobbyPage_00314A30::CGtLobbyPS2DirtySock, b3_vptr), 0xBCu, p0); }   // T13 virtual, slot 0xBC
+inline auto b3gen_B3OnlineLobbyPage_00314A30::UnkStruct_D_01E898E8::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3OnlineLobbyPage_00314A30::UnkStruct_D_01E898E8, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3OnlineLobbyPage_00314A30[] = {
-    B3_NATIVE_ROW("UpdateLaunchGame__18CB3OnlineLobbyPageFv", 0x00314A30u, 656u, b3gen_00314A30, matched),
+    B3_NATIVE_ROW_D("UpdateLaunchGame__18CB3OnlineLobbyPageFv", 0x00314A30u, 656u, b3gen_00314A30, matched, b3direct_00314A30, "G:V"),
 };

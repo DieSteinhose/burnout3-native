@@ -92,9 +92,10 @@ using namespace b3gen_B3VehicleDeform_003E2970;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E2970(b3host::gp<void> a0, b3host::gp<void> a1, int a2, float a3, float a4) { ImpactFlyingBit__16CB3VehicleDeformFP17CB3VehiclePhysicsiff(a0.cast<UnkStruct_ImpFB_self>(), a1.cast<UnkStruct_ImpFB_phys>(), a2, ps2f(a3), ps2f(a4)); }
 static const bool b3reg_0_003E2970 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_ImpFB_self *, UnkStruct_ImpFB_phys *, int, ps2f, ps2f) -> decltype(ImpactFlyingBit__16CB3VehicleDeformFP17CB3VehiclePhysicsiff(std::declval<UnkStruct_ImpFB_self *>(), std::declval<UnkStruct_ImpFB_phys *>(), std::declval<int>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&ImpactFlyingBit__16CB3VehicleDeformFP17CB3VehiclePhysicsiff)), 0x003E2970u);   // native2: callback address
+void b3direct_003E2970(const void* a0_d, const void* a1_d, std::uint64_t a2_d, float a3, float a4) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); ImpactFlyingBit__16CB3VehicleDeformFP17CB3VehiclePhysicsiff(a0.cast<UnkStruct_ImpFB_self>(), a1.cast<UnkStruct_ImpFB_phys>(), a2, ps2f(a3), ps2f(a4)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehicleDeform_003E2970[] = {
-    B3_NATIVE_ROW("ImpactFlyingBit__16CB3VehicleDeformFP17CB3VehiclePhysicsiff", 0x003E2970u, 632u, b3gen_003E2970, matched),
+    B3_NATIVE_ROW_D("ImpactFlyingBit__16CB3VehicleDeformFP17CB3VehiclePhysicsiff", 0x003E2970u, 632u, b3gen_003E2970, matched, b3direct_003E2970, "PGIFF:V"),
 };

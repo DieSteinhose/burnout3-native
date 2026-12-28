@@ -27,9 +27,10 @@ using namespace b3gen_B3NetworkManager_0026DD70;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0026DD70(b3host::gp<void> a0) { return b3host::gp<void>(GetEmptyPlayerRecord__17CB3NetworkManagerFv(a0.cast<UnkStruct_026D_a164>())); }
 static const bool b3reg_0_0026DD70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_026D_a164 *) -> decltype(GetEmptyPlayerRecord__17CB3NetworkManagerFv(std::declval<UnkStruct_026D_a164 *>()))>(&GetEmptyPlayerRecord__17CB3NetworkManagerFv)), 0x0026DD70u);   // native2: callback address
+const void* b3direct_0026DD70(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(GetEmptyPlayerRecord__17CB3NetworkManagerFv(a0.cast<UnkStruct_026D_a164>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3NetworkManager_0026DD70[] = {
-    B3_NATIVE_ROW("GetEmptyPlayerRecord__17CB3NetworkManagerFv", 0x0026DD70u, 76u, b3gen_0026DD70, matched),
+    B3_NATIVE_ROW_D("GetEmptyPlayerRecord__17CB3NetworkManagerFv", 0x0026DD70u, 76u, b3gen_0026DD70, matched, b3direct_0026DD70, "G:P"),
 };

@@ -76,15 +76,16 @@ using namespace b3gen_func_00324F40;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00324F40(b3host::gp<void> a0) { Release__15CGtVideoDecoderFv(a0.cast<UnkStruct_00324F40>()); }
 static const bool b3reg_0_00324F40 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00324F40 *) -> decltype(Release__15CGtVideoDecoderFv(std::declval<UnkStruct_00324F40 *>()))>(&Release__15CGtVideoDecoderFv)), 0x00324F40u);   // native2: callback address
+void b3direct_00324F40(const void* a0_d) { b3host::hp a0{a0_d}; Release__15CGtVideoDecoderFv(a0.cast<UnkStruct_00324F40>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00324F40::UnkStruct_00324F40_obj::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_this<decltype(vfunc_C())>(this, offsetof(b3gen_func_00324F40::UnkStruct_00324F40_obj, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
-inline auto b3gen_func_00324F40::UnkStruct_00324F40_obj::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_this<decltype(vfunc_24())>(this, offsetof(b3gen_func_00324F40::UnkStruct_00324F40_obj, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
+inline auto b3gen_func_00324F40::UnkStruct_00324F40_obj::vfunc_C() -> decltype(vfunc_C()) { return b3host::vcall_direct<decltype(vfunc_C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00324F40::UnkStruct_00324F40_obj, b3_vptr), 0xCu); }   // T13 virtual, slot 0xC
+inline auto b3gen_func_00324F40::UnkStruct_00324F40_obj::vfunc_24() -> decltype(vfunc_24()) { return b3host::vcall_direct<decltype(vfunc_24()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_00324F40::UnkStruct_00324F40_obj, b3_vptr), 0x24u); }   // T13 virtual, slot 0x24
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00324F40[] = {
-    B3_NATIVE_ROW("Release__15CGtVideoDecoderFv", 0x00324F40u, 228u, b3gen_00324F40, matched),
+    B3_NATIVE_ROW_D("Release__15CGtVideoDecoderFv", 0x00324F40u, 228u, b3gen_00324F40, matched, b3direct_00324F40, "P:V"),
 };

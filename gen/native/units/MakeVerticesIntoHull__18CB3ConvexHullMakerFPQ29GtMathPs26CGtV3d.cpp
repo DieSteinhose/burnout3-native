@@ -101,7 +101,7 @@ void CB3ConvexHullMaker::MakeVerticesIntoHull(CGtV3d *p)
         func_003D8DB0_inl2(&func_003D8DB0_inl1(this)->field_0[33], 8, 4, 10);
     }
     v = func_003D8DB0_inl1(this)->field_8;
-    if (DotProduct(func_003D8DB0_inl6(func_003D8DB0_inl3(v[11], v[5]), func_003D8DB0_inl3(v[9], v[5])), func_003D8DB0_inl3(v[7], v[5])) >= 0.0f) {
+    if (b3host::Seq{func_003D8DB0_inl3(v[7], v[5]), b3host::Seq{func_003D8DB0_inl3(v[9], v[5]), func_003D8DB0_inl3(v[11], v[5])}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003D8DB0_inl6(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); })}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return DotProduct(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); }) >= 0.0f) {
         func_003D8DB0_inl2(&func_003D8DB0_inl1(this)->field_0[36], 5, 9, 7);
         func_003D8DB0_inl2(&func_003D8DB0_inl1(this)->field_0[39], 7, 9, 11);
     } else {
@@ -122,7 +122,7 @@ void CB3ConvexHullMaker::MakeVerticesIntoHull(CGtV3d *p)
         unsigned char *f = &h->field_0[i * 3];
         CGtV3d *hv = h->field_8;
         int a = f[0];
-        CGtV3d n = func_003D8DB0_inl4(func_003D8DB0_inl3(hv[f[2]], hv[a]), func_003D8DB0_inl3(hv[f[1]], hv[a]));
+        CGtV3d n = b3host::Seq{func_003D8DB0_inl3(hv[f[1]], hv[a]), func_003D8DB0_inl3(hv[f[2]], hv[a])}([&](auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_003D8DB0_inl4(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1)); });
         if (n.GetSquaredLength() >= 2.3283064e-10f) func_003D8DB0_inl5(n);
         h->field_4[i].SetNormal(n);
         func_003D8DB0_inl1(this)->field_4[i].SetDistance(DotProduct(n, func_003D8DB0_inl1(this)->field_8[a]));
@@ -153,9 +153,10 @@ void CB3ConvexHullMaker::MakeVerticesIntoHull(CGtV3d *p)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D8DB0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3ConvexHullMaker>()->MakeVerticesIntoHull(a0.cast<CGtV3d>()); }
+void b3direct_003D8DB0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3ConvexHullMaker>()->MakeVerticesIntoHull(a0.cast<CGtV3d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_MakeVerticesIntoHull__18CB3ConvexHullMakerFPQ29GtMathPs26CGtV3d[] = {
-    B3_NATIVE_ROW("MakeVerticesIntoHull__18CB3ConvexHullMakerFPQ29GtMathPs26CGtV3d", 0x003D8DB0u, 1448u, b3gen_003D8DB0, nonmatching),
+    B3_NATIVE_ROW_D("MakeVerticesIntoHull__18CB3ConvexHullMakerFPQ29GtMathPs26CGtV3d", 0x003D8DB0u, 1448u, b3gen_003D8DB0, nonmatching, b3direct_003D8DB0, "GP:V"),
 };

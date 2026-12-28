@@ -75,15 +75,16 @@ using namespace b3gen_B3GraphicsManager_0019E8C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019E8C0(b3host::gp<void> a0, int a1) { SetViewportsSinglePlayer__22CB3GraphicsManagerBaseFv(a0.cast<UnkStruct_0019E8C0>(), a1); }
 static const bool b3reg_0_0019E8C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0019E8C0 *, int) -> decltype(SetViewportsSinglePlayer__22CB3GraphicsManagerBaseFv(std::declval<UnkStruct_0019E8C0 *>(), std::declval<int>()))>(&SetViewportsSinglePlayer__22CB3GraphicsManagerBaseFv)), 0x0019E8C0u);   // native2: callback address
+void b3direct_0019E8C0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); SetViewportsSinglePlayer__22CB3GraphicsManagerBaseFv(a0.cast<UnkStruct_0019E8C0>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3GraphicsManager_0019E8C0::CGtViewport::SetSubRaster(b3gen_B3GraphicsManager_0019E8C0::CGtViewport* p0, b3gen_B3GraphicsManager_0019E8C0::RwRect* p1) -> decltype(SetSubRaster(p0, p1)) { return b3host::call_guest<decltype(SetSubRaster(p0, p1))>(0x00211C30u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // SetSubRaster__11CGtViewportFP11CGtViewportP6RwRect
-inline auto b3gen_B3GraphicsManager_0019E8C0::CGtViewport::SetAspectRatio(b3host::ps2f p0) -> decltype(SetAspectRatio(p0)) { return b3host::call_guest<decltype(SetAspectRatio(p0))>(0x00211CB0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // SetAspectRatio__11CGtViewportFf
+inline auto b3gen_B3GraphicsManager_0019E8C0::CGtViewport::SetSubRaster(b3gen_B3GraphicsManager_0019E8C0::CGtViewport* p0, b3gen_B3GraphicsManager_0019E8C0::RwRect* p1) -> decltype(SetSubRaster(p0, p1)) { return b3host::guest_fn<decltype(SetSubRaster(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00211C30u>::call(this, p0, p1); }   // SetSubRaster__11CGtViewportFP11CGtViewportP6RwRect
+inline auto b3gen_B3GraphicsManager_0019E8C0::CGtViewport::SetAspectRatio(b3host::ps2f p0) -> decltype(SetAspectRatio(p0)) { return b3host::guest_fn<decltype(SetAspectRatio(p0))(decltype(this), decltype(p0)), 0x00211CB0u>::call(this, p0); }   // SetAspectRatio__11CGtViewportFf
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3GraphicsManager_0019E8C0[] = {
-    B3_NATIVE_ROW("SetViewportsSinglePlayer__22CB3GraphicsManagerBaseFv", 0x0019E8C0u, 208u, b3gen_0019E8C0, matched),
+    B3_NATIVE_ROW_D("SetViewportsSinglePlayer__22CB3GraphicsManagerBaseFv", 0x0019E8C0u, 208u, b3gen_0019E8C0, matched, b3direct_0019E8C0, "PI:V"),
 };

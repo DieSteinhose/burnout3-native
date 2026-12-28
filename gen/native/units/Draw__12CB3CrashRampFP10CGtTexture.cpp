@@ -130,9 +130,10 @@ using namespace b3gen_Draw__12CB3CrashRampFP10CGtTexture;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A1800(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_Draw__12CB3CrashRampFP10CGtTexture::CB3CrashRamp>()->Draw(a0.cast<CGtTexture>()); }
+void b3direct_003A1800(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_Draw__12CB3CrashRampFP10CGtTexture::CB3CrashRamp>()->Draw(a0.cast<CGtTexture>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Draw__12CB3CrashRampFP10CGtTexture[] = {
-    B3_NATIVE_ROW("Draw__12CB3CrashRampFP10CGtTexture", 0x003A1800u, 1264u, b3gen_003A1800, nonmatching),
+    B3_NATIVE_ROW_D("Draw__12CB3CrashRampFP10CGtTexture", 0x003A1800u, 1264u, b3gen_003A1800, nonmatching, b3direct_003A1800, "PP:V"),
 };

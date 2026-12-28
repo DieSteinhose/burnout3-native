@@ -56,8 +56,9 @@ using namespace b3gen_func_002622A0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002622A0(b3host::gp<void> a0, int a1) { func_002622A0(a0.cast<UnkStruct_002622A0>(), a1); }
 static const bool b3reg_0_002622A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_002622A0 *, int) -> decltype(func_002622A0(std::declval<UnkStruct_002622A0 *>(), std::declval<int>()))>(&func_002622A0)), 0x002622A0u);   // native2: callback address
+void b3direct_002622A0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); func_002622A0(a0.cast<UnkStruct_002622A0>(), a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_002622A0::CB3CoronaDynamicArray::BeginUpdate(int p0) -> decltype(BeginUpdate(p0)) { return b3host::call_guest<decltype(BeginUpdate(p0))>(0x00307500u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // BeginUpdate__21CB3CoronaDynamicArrayFi
+inline auto b3gen_func_002622A0::CB3CoronaDynamicArray::BeginUpdate(int p0) -> decltype(BeginUpdate(p0)) { return b3host::guest_fn<decltype(BeginUpdate(p0))(decltype(this), decltype(p0)), 0x00307500u>::call(this, p0); }   // BeginUpdate__21CB3CoronaDynamicArrayFi

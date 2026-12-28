@@ -37,11 +37,13 @@ void CB3PropPhysics::Release()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BE210(b3host::gp<void> self) { self.cast<CB3PropPhysics>()->Destruct(); }
+void b3direct_001BE210(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PropPhysics>()->Destruct(); }
 void b3gen_001BE220(b3host::gp<void> self) { self.cast<CB3PropPhysics>()->Release(); }
+void b3direct_001BE220(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PropPhysics>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PropPhysics[] = {
-    B3_NATIVE_ROW("Destruct__14CB3PropPhysicsFv", 0x001BE210u, 8u, b3gen_001BE210, matched),
-    B3_NATIVE_ROW("Release__14CB3PropPhysicsFv", 0x001BE220u, 48u, b3gen_001BE220, matched),
+    B3_NATIVE_ROW_D("Destruct__14CB3PropPhysicsFv", 0x001BE210u, 8u, b3gen_001BE210, matched, b3direct_001BE210, "P:V"),
+    B3_NATIVE_ROW_D("Release__14CB3PropPhysicsFv", 0x001BE220u, 48u, b3gen_001BE220, matched, b3direct_001BE220, "P:V"),
 };

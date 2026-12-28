@@ -35,4 +35,6 @@ void CGtSoundWave::Construct(RwaSPU2Wave* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003895D0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtSoundWave>()->Construct(a0.cast<RwaSPU2Wave>()); }
+void b3direct_003895D0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtSoundWave>()->Construct(a0.cast<RwaSPU2Wave>()); }
 void b3gen_003895C0(b3host::gp<void> self) { self.cast<CGtSoundWave>()->Destruct(); }
+void b3direct_003895C0(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtSoundWave>()->Destruct(); }

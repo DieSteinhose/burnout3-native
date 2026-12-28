@@ -251,42 +251,54 @@ using namespace b3gen_rwa_rwaintf;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00294610(b3host::gp<void> a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3) { return b3host::gp<void>(RwaObjHandleGetParamPointer(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<RwBool>())); }
 static const bool b3reg_0_00294610 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwUInt32, RwUInt32, RwBool *) -> decltype(RwaObjHandleGetParamPointer(std::declval<RwaObjHandle *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwBool *>()))>(&RwaObjHandleGetParamPointer)), 0x00294610u);   // native2: callback address
+const void* b3direct_00294610(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::hptr(RwaObjHandleGetParamPointer(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<RwBool>())); }
 unsigned int b3gen_00294690(b3host::gp<void> a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3) { return RwaObjHandleGetParamUInt32(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<RwBool>()); }
 static const bool b3reg_0_00294690 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwUInt32, RwUInt32, RwBool *) -> decltype(RwaObjHandleGetParamUInt32(std::declval<RwaObjHandle *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwBool *>()))>(&RwaObjHandleGetParamUInt32)), 0x00294690u);   // native2: callback address
+std::uint64_t b3direct_00294690(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::detail::image_of<unsigned int>(static_cast<unsigned int>(RwaObjHandleGetParamUInt32(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<RwBool>()))); }
 int b3gen_00294710(b3host::gp<void> a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3) { return RwaObjHandleGetParamInt32(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<RwBool>()); }
 static const bool b3reg_0_00294710 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwUInt32, RwUInt32, RwBool *) -> decltype(RwaObjHandleGetParamInt32(std::declval<RwaObjHandle *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwBool *>()))>(&RwaObjHandleGetParamInt32)), 0x00294710u);   // native2: callback address
+std::uint64_t b3direct_00294710(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::detail::image_of<int>(static_cast<int>(RwaObjHandleGetParamInt32(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<RwBool>()))); }
 b3host::gp<void> b3gen_00294790(b3host::gp<void> a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3) { return b3host::gp<void>(RwaObjHandleSetParamPointer(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<void>())); }
 static const bool b3reg_0_00294790 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwUInt32, RwUInt32, void *) -> decltype(RwaObjHandleSetParamPointer(std::declval<RwaObjHandle *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<void *>()))>(&RwaObjHandleSetParamPointer)), 0x00294790u);   // native2: callback address
+const void* b3direct_00294790(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::hptr(RwaObjHandleSetParamPointer(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<void>())); }
 b3host::gp<void> b3gen_002947F0(b3host::gp<void> a0, unsigned int a1, unsigned int a2, float a3) { return b3host::gp<void>(RwaObjHandleSetParamReal(a0.cast<RwaObjHandle>(), a1, a2, ps2f(a3))); }
 static const bool b3reg_0_002947F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwUInt32, RwUInt32, RwReal) -> decltype(RwaObjHandleSetParamReal(std::declval<RwaObjHandle *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwReal>()))>(&RwaObjHandleSetParamReal)), 0x002947F0u);   // native2: callback address
+const void* b3direct_002947F0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, float a3) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::hptr(RwaObjHandleSetParamReal(a0.cast<RwaObjHandle>(), a1, a2, ps2f(a3))); }
 b3host::gp<void> b3gen_00294860(b3host::gp<void> a0, unsigned int a1, unsigned int a2, unsigned int a3) { return b3host::gp<void>(RwaObjHandleSetParamUInt32(a0.cast<RwaObjHandle>(), a1, a2, a3)); }
 static const bool b3reg_0_00294860 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwUInt32, RwUInt32, RwUInt32) -> decltype(RwaObjHandleSetParamUInt32(std::declval<RwaObjHandle *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwUInt32>()))>(&RwaObjHandleSetParamUInt32)), 0x00294860u);   // native2: callback address
+const void* b3direct_00294860(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); return b3host::hptr(RwaObjHandleSetParamUInt32(a0.cast<RwaObjHandle>(), a1, a2, a3)); }
 b3host::gp<void> b3gen_002948D0(b3host::gp<void> a0, unsigned int a1, unsigned int a2, int a3) { return b3host::gp<void>(RwaObjHandleSetParamInt32(a0.cast<RwaObjHandle>(), a1, a2, a3)); }
 static const bool b3reg_0_002948D0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwUInt32, RwUInt32, RwInt32) -> decltype(RwaObjHandleSetParamInt32(std::declval<RwaObjHandle *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<RwInt32>()))>(&RwaObjHandleSetParamInt32)), 0x002948D0u);   // native2: callback address
+const void* b3direct_002948D0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); return b3host::hptr(RwaObjHandleSetParamInt32(a0.cast<RwaObjHandle>(), a1, a2, a3)); }
 b3host::gp<void> b3gen_00294940(b3host::gp<void> a0, unsigned int a1, unsigned int a2, b3host::gp<void> a3) { return b3host::gp<void>(RwaObjHandleSetParamData(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<void>())); }
 static const bool b3reg_0_00294940 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwUInt32, RwUInt32, void *) -> decltype(RwaObjHandleSetParamData(std::declval<RwaObjHandle *>(), std::declval<RwUInt32>(), std::declval<RwUInt32>(), std::declval<void *>()))>(&RwaObjHandleSetParamData)), 0x00294940u);   // native2: callback address
+const void* b3direct_00294940(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d) { b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); b3host::hp a3{a3_d}; return b3host::hptr(RwaObjHandleSetParamData(a0.cast<RwaObjHandle>(), a1, a2, a3.cast<void>())); }
 void b3gen_002949A0(b3host::gp<void> a0, b3host::gp<void> a1) { RwaObjHandleRelease(a0.cast<RwaObjHandle>(), a1.cast<RwaObjHandleReleaseInfo>()); }
 static const bool b3reg_0_002949A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObjHandle *, RwaObjHandleReleaseInfo *) -> decltype(RwaObjHandleRelease(std::declval<RwaObjHandle *>(), std::declval<RwaObjHandleReleaseInfo *>()))>(&RwaObjHandleRelease)), 0x002949A0u);   // native2: callback address
+void b3direct_002949A0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; RwaObjHandleRelease(a0.cast<RwaObjHandle>(), a1.cast<RwaObjHandleReleaseInfo>()); }
 b3host::gp<void> b3gen_00294AF0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2) { return b3host::gp<void>(RwaObjHandleCreateUsingObj(a0.cast<RwaObj>(), a1.cast<RwaObjInterfaceDef>(), a2.cast<RwaObjHandleCreateParams>())); }
 static const bool b3reg_0_00294AF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(RwaObj *, RwaObjInterfaceDef *, RwaObjHandleCreateParams *) -> decltype(RwaObjHandleCreateUsingObj(std::declval<RwaObj *>(), std::declval<RwaObjInterfaceDef *>(), std::declval<RwaObjHandleCreateParams *>()))>(&RwaObjHandleCreateUsingObj)), 0x00294AF0u);   // native2: callback address
+const void* b3direct_00294AF0(const void* a0_d, const void* a1_d, const void* a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; return b3host::hptr(RwaObjHandleCreateUsingObj(a0.cast<RwaObj>(), a1.cast<RwaObjInterfaceDef>(), a2.cast<RwaObjHandleCreateParams>())); }
 void b3gen_00294C80() { _rwaObjHandleCloseModule(); }
 static const bool b3reg_0_00294C80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaObjHandleCloseModule())>(&_rwaObjHandleCloseModule)), 0x00294C80u);   // native2: callback address
+void b3direct_00294C80() { _rwaObjHandleCloseModule(); }
 int b3gen_00294CD0() { return _rwaObjHandleOpenModule(); }
 static const bool b3reg_0_00294CD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(_rwaObjHandleOpenModule())>(&_rwaObjHandleOpenModule)), 0x00294CD0u);   // native2: callback address
+std::uint64_t b3direct_00294CD0() { return b3host::detail::image_of<int>(static_cast<int>(_rwaObjHandleOpenModule())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaintf[] = {
-    B3_NATIVE_ROW("RwaObjHandleGetParamPointer", 0x00294610u, 124u, b3gen_00294610, rwa),
-    B3_NATIVE_ROW("RwaObjHandleGetParamUInt32", 0x00294690u, 124u, b3gen_00294690, rwa),
-    B3_NATIVE_ROW("RwaObjHandleGetParamInt32", 0x00294710u, 124u, b3gen_00294710, rwa),
-    B3_NATIVE_ROW("RwaObjHandleSetParamPointer", 0x00294790u, 92u, b3gen_00294790, rwa),
-    B3_NATIVE_ROW("RwaObjHandleSetParamReal", 0x002947F0u, 100u, b3gen_002947F0, rwa),
-    B3_NATIVE_ROW("RwaObjHandleSetParamUInt32", 0x00294860u, 100u, b3gen_00294860, rwa),
-    B3_NATIVE_ROW("RwaObjHandleSetParamInt32", 0x002948D0u, 100u, b3gen_002948D0, rwa),
-    B3_NATIVE_ROW("RwaObjHandleSetParamData", 0x00294940u, 88u, b3gen_00294940, rwa),
-    B3_NATIVE_ROW("RwaObjHandleRelease", 0x002949A0u, 328u, b3gen_002949A0, rwa),
-    B3_NATIVE_ROW("RwaObjHandleCreateUsingObj", 0x00294AF0u, 392u, b3gen_00294AF0, rwa),
-    B3_NATIVE_ROW("_rwaObjHandleCloseModule", 0x00294C80u, 76u, b3gen_00294C80, rwa),
-    B3_NATIVE_ROW("_rwaObjHandleOpenModule", 0x00294CD0u, 92u, b3gen_00294CD0, rwa),
+    B3_NATIVE_ROW_D("RwaObjHandleGetParamPointer", 0x00294610u, 124u, b3gen_00294610, rwa, b3direct_00294610, "GIIG:P"),
+    B3_NATIVE_ROW_D("RwaObjHandleGetParamUInt32", 0x00294690u, 124u, b3gen_00294690, rwa, b3direct_00294690, "GIIG:I"),
+    B3_NATIVE_ROW_D("RwaObjHandleGetParamInt32", 0x00294710u, 124u, b3gen_00294710, rwa, b3direct_00294710, "GIIG:I"),
+    B3_NATIVE_ROW_D("RwaObjHandleSetParamPointer", 0x00294790u, 92u, b3gen_00294790, rwa, b3direct_00294790, "GIIP:P"),
+    B3_NATIVE_ROW_D("RwaObjHandleSetParamReal", 0x002947F0u, 100u, b3gen_002947F0, rwa, b3direct_002947F0, "GIIF:P"),
+    B3_NATIVE_ROW_D("RwaObjHandleSetParamUInt32", 0x00294860u, 100u, b3gen_00294860, rwa, b3direct_00294860, "GIII:P"),
+    B3_NATIVE_ROW_D("RwaObjHandleSetParamInt32", 0x002948D0u, 100u, b3gen_002948D0, rwa, b3direct_002948D0, "GIII:P"),
+    B3_NATIVE_ROW_D("RwaObjHandleSetParamData", 0x00294940u, 88u, b3gen_00294940, rwa, b3direct_00294940, "GIIP:P"),
+    B3_NATIVE_ROW_D("RwaObjHandleRelease", 0x002949A0u, 328u, b3gen_002949A0, rwa, b3direct_002949A0, "GG:V"),
+    B3_NATIVE_ROW_D("RwaObjHandleCreateUsingObj", 0x00294AF0u, 392u, b3gen_00294AF0, rwa, b3direct_00294AF0, "GGG:P"),
+    B3_NATIVE_ROW_D("_rwaObjHandleCloseModule", 0x00294C80u, 76u, b3gen_00294C80, rwa, b3direct_00294C80, ":V"),
+    B3_NATIVE_ROW_D("_rwaObjHandleOpenModule", 0x00294CD0u, 92u, b3gen_00294CD0, rwa, b3direct_00294CD0, ":I"),
 };

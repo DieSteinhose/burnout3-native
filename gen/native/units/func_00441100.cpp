@@ -164,15 +164,16 @@ using namespace b3gen_func_00441100;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_00441100(b3host::gp<void> a0) { return func_00441100(a0.cast<UnkStruct_00441100>()); }
 static const bool b3reg_0_00441100 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00441100 *) -> decltype(func_00441100(std::declval<UnkStruct_00441100 *>()))>(&func_00441100)), 0x00441100u);   // native2: callback address
+std::uint64_t b3direct_00441100(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_00441100(a0.cast<UnkStruct_00441100>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00441100::UnkStruct_Obj::vfunc_14(int p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_this<decltype(vfunc_14(p0))>(this, offsetof(b3gen_func_00441100::UnkStruct_Obj, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x14
-inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto b3gen_func_00441100::UnkStruct_Obj::vfunc_14(int p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_direct<decltype(vfunc_14(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_00441100::UnkStruct_Obj, b3_vptr), 0x14u, p0); }   // T13 virtual, slot 0x14
+inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00441100[] = {
-    B3_NATIVE_ROW("func_00441100", 0x00441100u, 676u, b3gen_00441100, nonmatching),
+    B3_NATIVE_ROW_D("func_00441100", 0x00441100u, 676u, b3gen_00441100, nonmatching, b3direct_00441100, "G:I"),
 };

@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 #include <thread>
 #include <vector>
@@ -47,6 +48,8 @@ struct Fake {
     bool fail = false;
     int reads = 0;
     int alive = 0;
+    std::vector<Command> commands;   // musicskip: what the provider was told, in order
+    bool refuse = false;
 };
 class FakeProvider : public Provider {
 public:
@@ -60,6 +63,14 @@ public:
             return false;
         }
         out = f_.next;
+        return true;
+    }
+    bool command(Command c, std::string* why) override {
+        if (f_.refuse) {
+            if (why) *why = "fake refusal";
+            return false;
+        }
+        f_.commands.push_back(c);
         return true;
     }
 
@@ -231,6 +242,47 @@ TEST(poller_reads_fails_and_releases) {
     CHECK(f.alive == 1 && p.providers_created() == 2);
 }
 
+TEST(skip_routes) {
+    // musicskip: no press: nothing; the other app playing: the app (not in a replay), never the game; else the game
+    CHECK(!route_skip(false, true, false).game && !route_skip(false, true, false).other_app);
+    CHECK(!route_skip(false, false, false).game && !route_skip(false, false, false).other_app);
+    CHECK(!route_skip(true, true, false).game && route_skip(true, true, false).other_app);
+    CHECK(!route_skip(true, true, true).game && !route_skip(true, true, true).other_app);   // a replay decides the same, tells nobody
+    CHECK(route_skip(true, false, false).game && !route_skip(true, false, false).other_app);
+    CHECK(route_skip(true, false, true).game && !route_skip(true, false, true).other_app);
+    CHECK(std::string(command_name(Command::kNext)) == "next" && std::string(command_name(Command::kPrevious)) == "previous");
+}
+
+TEST(poller_commands_on_its_own_step) {
+    // musicskip: request only queues (off: dropped); the poller's step runs them on the provider, then reads
+    Fake f;
+    f.next = track(Status::kPlaying, "One", "A", "B", "Fake");
+    Poller p([&](std::string*) { return std::make_unique<FakeProvider>(f); }, std::chrono::milliseconds(10), false);
+    p.request(Command::kNext);   // off: dropped, nothing made
+    p.poll_once();
+    CHECK(f.commands.empty() && p.providers_created() == 0);
+    p.set_enabled(true);
+    p.poll_once();
+    p.request(Command::kNext);
+    p.request(Command::kPrevious);
+    CHECK(f.commands.empty());   // queued only (the caller never waits on the player)
+    const int reads = f.reads;
+    p.poll_once();
+    CHECK(f.commands.size() == 2 && f.commands[0] == Command::kNext && f.commands[1] == Command::kPrevious && f.reads == reads + 1);
+    CHECK(p.snapshot().commands == 2 && p.snapshot().command_failures == 0);
+    for (int k = 0; k < 10; ++k) p.request(Command::kNext);   // at most 4 wait
+    p.poll_once();
+    CHECK(f.commands.size() == 6);
+    f.refuse = true;
+    p.request(Command::kNext);
+    p.poll_once();
+    CHECK(p.snapshot().command_failures == 1 && p.snapshot().command_why == "fake refusal" && p.snapshot().commands == 6);
+    p.set_enabled(false);
+    p.request(Command::kNext);
+    p.poll_once();
+    CHECK(p.snapshot().command_failures == 1 && f.commands.size() == 6);
+}
+
 TEST(poller_no_reader) {
     Poller p([](std::string* why) -> std::unique_ptr<Provider> { *why = "no reader here"; return nullptr; },
              std::chrono::milliseconds(10), false);
@@ -274,6 +326,19 @@ TEST(file_provider_reads_each_time) {
     CHECK(p->read(t, nullptr) && t == track(Status::kPaused, "X"));
     put("fail=1\n");
     CHECK(!p->read(t, &why));
+    // musicskip: each command a line of <file>.commands; nocommand=1 refuses them
+    const std::filesystem::path cmds = f.string() + ".commands";
+    std::filesystem::remove(cmds);
+    put("status=playing\ntitle=X\n");
+    CHECK(p->command(Command::kNext, &why) && p->command(Command::kPrevious, &why));
+    {
+        std::ifstream in(cmds, std::ios::binary);
+        const std::string all((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        CHECK(all == "next\nprevious\n");
+    }
+    put("status=playing\nnocommand=1\n");
+    CHECK(!p->command(Command::kNext, &why) && !why.empty());
+    std::filesystem::remove(cmds);
     std::filesystem::remove(f);
 }
 
@@ -351,9 +416,18 @@ int fake_player(int argc, char** argv) {
     }
     d.error_free(&e);
     auto str = [&](DBusMessageIter* it, const std::string& s) { const char* p = s.c_str(); d.message_iter_append_basic(it, kTypeString, &p); };
+    std::string title_now = title;
     while (d.connection_read_write(c, 200)) {
         for (DBusMessage* m; (m = d.connection_pop_message(c));) {
-            if (d.message_is_method_call(m, "org.freedesktop.DBus.Properties", "Get")) {
+            // musicskip: Player.Next / Previous answer and change the title ("<title> +1", "<title> -1")
+            const bool next = d.message_is_method_call(m, "org.mpris.MediaPlayer2.Player", "Next");
+            if (next || d.message_is_method_call(m, "org.mpris.MediaPlayer2.Player", "Previous")) {
+                title_now += next ? " +1" : " -1";
+                DBusMessage* r = d.message_new_method_return(m);
+                d.connection_send(c, r, nullptr);
+                d.connection_flush(c);
+                d.message_unref(r);
+            } else if (d.message_is_method_call(m, "org.freedesktop.DBus.Properties", "Get")) {
                 const char* iface = nullptr;
                 const char* prop = nullptr;
                 d.error_init(&e);
@@ -384,10 +458,12 @@ int fake_player(int argc, char** argv) {
                             d.message_iter_close_container(&ent, &v);
                             d.message_iter_close_container(&arr, &ent);
                         };
-                        entry("mpris:trackid", {"/org/mpris/MediaPlayer2/Track/1"}, false);
-                        entry("xesam:title", {title}, false);
+                        // (named: GCC's -Wfree-nonheap-object on the temporaries; renderwarn)
+                        const std::vector<std::string> track_v{"/org/mpris/MediaPlayer2/Track/1"}, title_v{title_now}, album_v{album};
+                        entry("mpris:trackid", track_v, false);
+                        entry("xesam:title", title_v, false);
                         entry("xesam:artist", artists, true);
-                        entry("xesam:album", {album}, false);
+                        entry("xesam:album", album_v, false);
                         d.message_iter_close_container(&var, &arr);
                     } else {
                         d.message_iter_open_container(&it, kTypeVariant, "s", &var);
@@ -437,6 +513,11 @@ TEST(mpris_end_to_end_on_a_private_bus) {
         CHECK(seen);
         CHECK(t.title == "Caf\xC3\xA9 \xE2\x80\x94 Live" && t.artist == "First, Second" && t.album == "The Album");
         CHECK(t.app == "Zzz");   // no Identity: the bus name's first part
+        // musicskip: Next / Previous go to the player the read showed (the playing one, not the paused one)
+        CHECK(p->command(Command::kNext, &why));
+        CHECK(p->read(t, &why) && t.title == "Caf\xC3\xA9 \xE2\x80\x94 Live +1");
+        CHECK(p->command(Command::kPrevious, &why));
+        CHECK(p->read(t, &why) && t.title == "Caf\xC3\xA9 \xE2\x80\x94 Live +1 -1");
         stop(b);
         seen = false;
         for (int k = 0; k < 100 && !seen; ++k) {
@@ -444,11 +525,15 @@ TEST(mpris_end_to_end_on_a_private_bus) {
             if (!seen) std::this_thread::sleep_for(std::chrono::milliseconds(30));
         }
         CHECK(seen && t.title == "Quiet" && t.artist == "Nobody" && t.album == "Rest" && t.app == "Paused Player");
+        CHECK(p->command(Command::kNext, &why) && p->read(t, &why) && t.title == "Quiet +1");   // now the paused one
         // through the poller as the game uses it
         Poller poll([](std::string* w) { return mpris_provider(w); }, std::chrono::milliseconds(20));
         poll.set_enabled(true);
-        for (int k = 0; k < 200 && poll.snapshot().track.title != "Quiet"; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        CHECK(poll.snapshot().ok && poll.snapshot().track.title == "Quiet" && poll.snapshot().provider == "MPRIS");
+        for (int k = 0; k < 200 && poll.snapshot().track.title != "Quiet +1"; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        CHECK(poll.snapshot().ok && poll.snapshot().track.title == "Quiet +1" && poll.snapshot().provider == "MPRIS");
+        poll.request(Command::kNext);   // musicskip: through the poller's thread
+        for (int k = 0; k < 200 && poll.snapshot().track.title != "Quiet +1 +1"; ++k) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        CHECK(poll.snapshot().track.title == "Quiet +1 +1" && poll.snapshot().commands == 1);
         stop(a);
     }
     p.reset();
@@ -476,6 +561,20 @@ int main(int argc, char** argv) {
         Track t;
         if (!p->read(t, &why)) { std::printf("%s: the read failed: %s\n", p->name(), why.c_str()); return 1; }
         std::printf("%s: %s\n", p->name(), describe(t).c_str());
+        return 0;
+    }
+    if (argc >= 3 && std::string(argv[1]) == "--command") {   // musicskip (a manual check): a read, then next / previous
+        std::string why;
+        std::unique_ptr<Provider> p = system_provider(&why);
+        if (!p) { std::printf("no reader: %s\n", why.c_str()); return 1; }
+        Track t;
+        if (!p->read(t, &why)) { std::printf("%s: the read failed: %s\n", p->name(), why.c_str()); return 1; }
+        std::printf("%s: before: %s\n", p->name(), describe(t).c_str());
+        const Command c = std::string(argv[2]) == "previous" ? Command::kPrevious : Command::kNext;
+        if (!p->command(c, &why)) { std::printf("%s: %s not taken: %s\n", p->name(), command_name(c), why.c_str()); return 1; }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+        if (!p->read(t, &why)) { std::printf("%s: the read failed: %s\n", p->name(), why.c_str()); return 1; }
+        std::printf("%s: %s taken; after: %s\n", p->name(), command_name(c), describe(t).c_str());
         return 0;
     }
     return t::run_all("now playing (other music apps)");

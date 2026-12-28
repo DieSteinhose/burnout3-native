@@ -128,7 +128,7 @@ static inline void func_00310200_inl1(b3host::ps2_ulong car, int colour)
         }
         break;
     }
-    { /* decomp2host T17: call arguments in MWCC's order */ auto&& __b3_seq0_3 = (func_0030CEC0(&D_01E900B0)); auto&& __b3_seq0_4 = (func_0030CE80(&D_01E900B0)); func_00318F50(&D_01E94EF0, D_01E900B0.field_3C[D_01E900B0.field_30], p, static_cast<decltype(__b3_seq0_3)&&>(__b3_seq0_3), static_cast<decltype(__b3_seq0_4)&&>(__b3_seq0_4), 1, car, colour); }
+    { /* decomp2host T17: call arguments in MWCC's order */ auto&& __b3_seq0_3 = (func_0030CEC0(&D_01E900B0)); auto&& __b3_seq0_4 = (func_0030CE80(&D_01E900B0)); b3host::Seq{colour, car, static_cast<decltype(__b3_seq0_4)&&>(__b3_seq0_4), static_cast<decltype(__b3_seq0_3)&&>(__b3_seq0_3), p, D_01E900B0.field_3C[D_01E900B0.field_30], &D_01E94EF0}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00318F50(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), 1, static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7)); }); }
 }
 
 // car id -> class; the special class 5 is split by the current car id [G]
@@ -304,15 +304,16 @@ using namespace b3gen_func_00310200;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00310200(b3host::gp<void> a0, int a1, b3host::gp<void> a2, b3host::gp<void> a3, int a4) { func_00310200(a0.cast<void>(), a1, a2.cast<void>(), a3.cast<void>(), a4); }
 static const bool b3reg_0_00310200 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, int, void *, void *, int) -> decltype(func_00310200(std::declval<void *>(), std::declval<int>(), std::declval<void *>(), std::declval<void *>(), std::declval<int>()))>(&func_00310200)), 0x00310200u);   // native2: callback address
+void b3direct_00310200(const void* a0_d, std::uint64_t a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const int a4 = b3host::detail::from_image<int>(a4_d); func_00310200(a0.cast<void>(), a1, a2.cast<void>(), a3.cast<void>(), a4); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_00310200::UnkStruct_D_01EA2970::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_this<decltype(vfunc_18(p0, p1))>(this, offsetof(b3gen_func_00310200::UnkStruct_D_01EA2970, b3_vptr), 0x18u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x18
-inline auto b3gen_func_00310200::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_this<decltype(vfunc_1C(p0, p1))>(this, offsetof(b3gen_func_00310200::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x1C
+inline auto b3gen_func_00310200::UnkStruct_D_01EA2970::vfunc_18(void* p0, int p1) -> decltype(vfunc_18(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_18(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_00310200::UnkStruct_D_01EA2970, b3_vptr), 0x18u, p0, p1); }   // T13 virtual, slot 0x18
+inline auto b3gen_func_00310200::UnkStruct_D_01EA2970::vfunc_1C(void* p0, int p1) -> decltype(vfunc_1C(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_1C(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_func_00310200::UnkStruct_D_01EA2970, b3_vptr), 0x1Cu, p0, p1); }   // T13 virtual, slot 0x1C
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00310200[] = {
-    B3_NATIVE_ROW("func_00310200", 0x00310200u, 4532u, b3gen_00310200, nonmatching),
+    B3_NATIVE_ROW_D("func_00310200", 0x00310200u, 4532u, b3gen_00310200, nonmatching, b3direct_00310200, "PIPGI:V"),
 };

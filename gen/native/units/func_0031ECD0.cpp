@@ -190,11 +190,10 @@ bool func_0031ECD0(CB3PromptsComponent *self, b3host::ps2_ulong flags, int b)
         if (self->field_74[2] == 0)
             self->field_74[2] = scene->ConstructObject(layer, root);
         const unsigned short *text = func_00271A00(&D_0051BA44, 0x15C);
-        func_001D6C40(self->field_74[2], CGtV2d(tx, D_004C5348.marValues[1]), CGtV2d(0.0f, 0.5f), 24.0f,
-                      &mgr->field_0[0], D_00665ED0.pFont, text);
+        b3host::Seq{text, D_00665ED0.pFont, &mgr->field_0[0], CGtV2d(0.0f, 0.5f), b3host::Seq{D_004C5348.marValues[1], tx}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); }), self->field_74[2]}([&](auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001D6C40(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), 24.0f, static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6)); });
         if (self->field_84[2] == 0)
             self->field_84[2] = scene->ConstructObject(layer, root);
-        func_00382C00(self->field_84[2], D_004C5348, CGtV2d(0.5f, 0.5f), 3);
+        b3host::Seq{CGtV2d(0.5f, 0.5f), D_004C5348, self->field_84[2]}([&](auto&& b3o2_2, auto&& b3o2_1, auto&& b3o2_0) -> decltype(auto) { return func_00382C00(static_cast<decltype(b3o2_0)&&>(b3o2_0), static_cast<decltype(b3o2_1)&&>(b3o2_1), static_cast<decltype(b3o2_2)&&>(b3o2_2), 3); });
     }
     if (self->field_10 & 0x2000000000ULL)
         func_0031F970(self);
@@ -210,11 +209,10 @@ bool func_0031ECD0(CB3PromptsComponent *self, b3host::ps2_ulong flags, int b)
         if (self->field_74[3] == 0)
             self->field_74[3] = scene->ConstructObject(layer, root);
         const unsigned short *text = func_00271A00(&D_0051BA44, str);
-        func_001D6C40(self->field_74[3], CGtV2d(tx, D_004C5350.marValues[1]), CGtV2d(1.0f, 0.5f), 24.0f,
-                      &mgr->field_0[0], D_00665ED0.pFont, text);
+        b3host::Seq{text, D_00665ED0.pFont, &mgr->field_0[0], CGtV2d(1.0f, 0.5f), b3host::Seq{D_004C5350.marValues[1], tx}([&](auto&& b3o4_1, auto&& b3o4_0) -> decltype(auto) { return CGtV2d(static_cast<decltype(b3o4_0)&&>(b3o4_0), static_cast<decltype(b3o4_1)&&>(b3o4_1)); }), self->field_74[3]}([&](auto&& b3o3_6, auto&& b3o3_5, auto&& b3o3_4, auto&& b3o3_2, auto&& b3o3_1, auto&& b3o3_0) -> decltype(auto) { return func_001D6C40(static_cast<decltype(b3o3_0)&&>(b3o3_0), static_cast<decltype(b3o3_1)&&>(b3o3_1), static_cast<decltype(b3o3_2)&&>(b3o3_2), 24.0f, static_cast<decltype(b3o3_4)&&>(b3o3_4), static_cast<decltype(b3o3_5)&&>(b3o3_5), static_cast<decltype(b3o3_6)&&>(b3o3_6)); });
         if (self->field_84[3] == 0)
             self->field_84[3] = scene->ConstructObject(layer, root);
-        func_00382C00(self->field_84[3], D_004C5350, CGtV2d(0.5f, 0.5f), 8);
+        b3host::Seq{CGtV2d(0.5f, 0.5f), D_004C5350, self->field_84[3]}([&](auto&& b3o5_2, auto&& b3o5_1, auto&& b3o5_0) -> decltype(auto) { return func_00382C00(static_cast<decltype(b3o5_0)&&>(b3o5_0), static_cast<decltype(b3o5_1)&&>(b3o5_1), static_cast<decltype(b3o5_2)&&>(b3o5_2), 8); });
     }
     if (self->field_10 & 0x20) {
         if (self->field_10 & 0x20) id = 0x158;
@@ -266,14 +264,15 @@ using namespace b3gen_func_0031ECD0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0031ECD0(b3host::gp<void> a0, b3host::ps2_ulong a1, int a2) { return func_0031ECD0(a0.cast<CB3PromptsComponent>(), a1, a2); }
 static const bool b3reg_0_0031ECD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3PromptsComponent *, b3host::ps2_ulong, int) -> decltype(func_0031ECD0(std::declval<CB3PromptsComponent *>(), std::declval<b3host::ps2_ulong>(), std::declval<int>()))>(&func_0031ECD0)), 0x0031ECD0u);   // native2: callback address
+std::uint64_t b3direct_0031ECD0(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; const b3host::ps2_ulong a1 = b3host::detail::from_image<b3host::ps2_ulong>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<bool>(static_cast<bool>(func_0031ECD0(a0.cast<CB3PromptsComponent>(), a1, a2))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3MenuComponentBase::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::vcall_this<decltype(Update(p0))>(this, offsetof(CB3MenuComponentBase, b3_vptr), 0x8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x8
+inline auto CB3MenuComponentBase::Update(b3host::ps2f p0) -> decltype(Update(p0)) { return b3host::vcall_direct<decltype(Update(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(CB3MenuComponentBase, b3_vptr), 0x8u, p0); }   // T13 virtual, slot 0x8
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0031ECD0[] = {
-    B3_NATIVE_ROW("func_0031ECD0", 0x0031ECD0u, 2308u, b3gen_0031ECD0, matched),
+    B3_NATIVE_ROW_D("func_0031ECD0", 0x0031ECD0u, 2308u, b3gen_0031ECD0, matched, b3direct_0031ECD0, "PII:I"),
 };

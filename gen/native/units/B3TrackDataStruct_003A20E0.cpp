@@ -25,9 +25,10 @@ using namespace b3gen_B3TrackDataStruct_003A20E0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003A20E0(b3host::gp<void> self, unsigned int a0) { self.cast<b3gen_B3TrackDataStruct_003A20E0::CB3TrackDataStruct>()->Fixup(a0); }
+void b3direct_003A20E0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); self.cast<b3gen_B3TrackDataStruct_003A20E0::CB3TrackDataStruct>()->Fixup(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrackDataStruct_003A20E0[] = {
-    B3_NATIVE_ROW("Fixup__18CB3TrackDataStructFUi", 0x003A20E0u, 28u, b3gen_003A20E0, matched),
+    B3_NATIVE_ROW_D("Fixup__18CB3TrackDataStructFUi", 0x003A20E0u, 28u, b3gen_003A20E0, matched, b3direct_003A20E0, "PI:V"),
 };

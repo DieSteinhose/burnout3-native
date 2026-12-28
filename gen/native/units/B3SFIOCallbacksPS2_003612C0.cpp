@@ -64,14 +64,15 @@ using namespace b3gen_B3SFIOCallbacksPS2_003612C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003612C0(b3host::gp<void> self, int a0) { self.cast<b3gen_B3SFIOCallbacksPS2_003612C0::CB3SFIOCallbacks>()->SFIOCloseCallback(a0); }
+void b3direct_003612C0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3SFIOCallbacksPS2_003612C0::CB3SFIOCallbacks>()->SFIOCloseCallback(a0); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SFIOCallbacksPS2_003612C0::CMemoryDevicePS2::CloseFile() -> decltype(CloseFile()) { return b3host::call_guest<decltype(CloseFile())>(0x0030A580u, b3host::ptr_arg(this)); }   // CloseFile__16CMemoryDevicePS2Fv
+inline auto b3gen_B3SFIOCallbacksPS2_003612C0::CMemoryDevicePS2::CloseFile() -> decltype(CloseFile()) { return b3host::guest_fn<decltype(CloseFile())(decltype(this)), 0x0030A580u>::call(this); }   // CloseFile__16CMemoryDevicePS2Fv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3SFIOCallbacksPS2_003612C0[] = {
-    B3_NATIVE_ROW("SFIOCloseCallback__16CB3SFIOCallbacksFi", 0x003612C0u, 116u, b3gen_003612C0, matched),
+    B3_NATIVE_ROW_D("SFIOCloseCallback__16CB3SFIOCallbacksFi", 0x003612C0u, 116u, b3gen_003612C0, matched, b3direct_003612C0, "PI:V"),
 };

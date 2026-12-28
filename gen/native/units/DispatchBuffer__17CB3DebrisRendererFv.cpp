@@ -95,8 +95,7 @@ void CB3DebrisRenderer::DispatchBuffer()
         D_01E866D0.field_64C = 1;
     }
     u_long128 *p = farFogPlane.field_0;
-    *p++ = func_002F3C80_inl1(b3host::icast<b3host::ps2_long>(b3host::icast<int>((0x10000000 | lnMatricesNumQW))),
-                              (b3host::icast<b3host::ps2_ulong>(b3host::icast<unsigned int>((D_01E866D0.field_640 | (lnMatricesNumQW << 16) | 0x6C000000))) << 32) | 0x01000101);
+    *p++ = b3host::Seq{(b3host::icast<b3host::ps2_ulong>(b3host::icast<unsigned int>((D_01E866D0.field_640 | (lnMatricesNumQW << 16) | 0x6C000000))) << 32) | 0x01000101, b3host::icast<b3host::ps2_long>(b3host::icast<int>((0x10000000 | lnMatricesNumQW)))}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_002F3C80_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
     CGtV3dPlus *lpPosClip = D_01E866D0.field_0;
     CGtV3dPlus *lpAxisAngle = D_01E866D0.field_100;
     RwUInt32 *lpuColour = D_01E866D0.field_600;
@@ -135,8 +134,7 @@ void CB3DebrisRenderer::DispatchBuffer()
     }
     p = farFogPlane.field_0;
     p[0] = func_002F3C80_inl1(0x10000001, 0);
-    p[1] = func_002F3C80_inl1((b3host::icast<b3host::ps2_ulong>(b3host::icast<unsigned int>((D_01E866D0.field_640 | 0x03000000)))) | (0x02000000ULL << 32),
-                              (b3host::icast<b3host::ps2_ulong>(b3host::icast<unsigned int>((D_01E866D0.field_644 | 0x04000000)))) | (0x17000000ULL << 32));
+    p[1] = b3host::Seq{(b3host::icast<b3host::ps2_ulong>(b3host::icast<unsigned int>((D_01E866D0.field_644 | 0x04000000)))) | (0x17000000ULL << 32), (b3host::icast<b3host::ps2_ulong>(b3host::icast<unsigned int>((D_01E866D0.field_640 | 0x03000000)))) | (0x02000000ULL << 32)}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_002F3C80_inl1(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
     farFogPlane.field_0 = p + 2;
     D_01E866D0.field_644 = 0;
     D_01E866D0.field_640 = 0x118 - D_01E866D0.field_640;
@@ -148,16 +146,17 @@ using namespace b3gen_DispatchBuffer__17CB3DebrisRendererFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002F3C80() { CB3DebrisRenderer::DispatchBuffer(); }
 static const bool b3reg_0_002F3C80 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(CB3DebrisRenderer::DispatchBuffer())>(&CB3DebrisRenderer::DispatchBuffer)), 0x002F3C80u);   // native2: callback address
+void b3direct_002F3C80() { CB3DebrisRenderer::DispatchBuffer(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisRenderer::UploadCodeAndCameraData() -> decltype(UploadCodeAndCameraData()) { return b3host::call_guest<decltype(UploadCodeAndCameraData())>(0x002F3B60u); }   // UploadCodeAndCameraData__17CB3DebrisRendererFv
+inline auto b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisRenderer::UploadCodeAndCameraData() -> decltype(UploadCodeAndCameraData()) { return b3host::guest_fn<decltype(UploadCodeAndCameraData())(), 0x002F3B60u>::call(); }   // UploadCodeAndCameraData__17CB3DebrisRendererFv
 static const bool b3reg_1_002F3B60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisRenderer::UploadCodeAndCameraData())>(&b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisRenderer::UploadCodeAndCameraData)), 0x002F3B60u);   // native2: callback address
-inline auto b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisArray::UploadStaticDataAndGeometry(bool p0) const -> decltype(UploadStaticDataAndGeometry(p0)) { return b3host::call_guest<decltype(UploadStaticDataAndGeometry(p0))>(0x002F4650u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // UploadStaticDataAndGeometry__14CB3DebrisArrayCFb
+inline auto b3gen_DispatchBuffer__17CB3DebrisRendererFv::CB3DebrisArray::UploadStaticDataAndGeometry(bool p0) const -> decltype(UploadStaticDataAndGeometry(p0)) { return b3host::guest_fn<decltype(UploadStaticDataAndGeometry(p0))(decltype(this), decltype(p0)), 0x002F4650u>::call(this, p0); }   // UploadStaticDataAndGeometry__14CB3DebrisArrayCFb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DispatchBuffer__17CB3DebrisRendererFv[] = {
-    B3_NATIVE_ROW("DispatchBuffer__17CB3DebrisRendererFv", 0x002F3C80u, 1592u, b3gen_002F3C80, nonmatching),
+    B3_NATIVE_ROW_D("DispatchBuffer__17CB3DebrisRendererFv", 0x002F3C80u, 1592u, b3gen_002F3C80, nonmatching, b3direct_002F3C80, ":V"),
 };

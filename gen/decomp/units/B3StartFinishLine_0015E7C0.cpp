@@ -89,3 +89,4 @@ using namespace b3gen_B3StartFinishLine_0015E7C0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0015E7C0(b3host::gp<void> self, b3host::gp<void> a0, bool a1) { return self.cast<b3gen_B3StartFinishLine_0015E7C0::CB3StartFinishLine>()->Prepare(a0.cast<CB3PlanarTriggerStruct>(), a1); }
+std::uint64_t b3direct_0015E7C0(const void* self_d, const void* a0_d, std::uint64_t a1_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); return b3host::detail::image_of<bool>(static_cast<bool>(self.cast<b3gen_B3StartFinishLine_0015E7C0::CB3StartFinishLine>()->Prepare(a0.cast<CB3PlanarTriggerStruct>(), a1))); }

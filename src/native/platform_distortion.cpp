@@ -65,7 +65,7 @@ constexpr gaddr kDspProcess = 0x002FC070u,     // CB3SoundDSPDataBlock::Process(
 constexpr std::uint32_t kServer = 0x00150276u;
 // CB3SoundDistortion's fields [C the decomp's CB3SoundDistortion declarations]
 constexpr std::uint32_t kOn = 0x184C, kFlag184F = 0x184F, kPlayer = 0x18D0, kList = 0x1900, kListCount = 0x1D00,
-                        kListNext = 0x1D04, kClient = 0x1D10;
+                        kListNext = 0x1D04;   // (kClient +0x1D10: the client the list sends to, not read here)
 
 // The list's send, where the retail code checks the client (sceSifCheckStatRpc: never busy, a send completes at once)
 // and makes the RPC: its time, the request in the SIF log, one SIF DMA; the list (0x400 bytes from its count word, as
@@ -182,6 +182,7 @@ void sif_set_dma(const CallArgs& a, CallResult& r) {
     for (std::int32_t i = 0; i < len; ++i) {
         const gaddr e = sdd + static_cast<std::uint32_t>(i) * 16u;
         const std::uint32_t data = ld(e), addr = ld(e + 4), size = ld(e + 8);
+        if (netcfg_sif_dma(addr)) continue;   // online 0b: the network configuration's properties (platform_netcfg.cpp)
         const void* src = b3host::host_pointer(data, size);
         if (!src || !b3route_sif_dma(addr, src, size))
             stub_unexpected("sceSifSetDma", "a transfer of " + hex(size) + " bytes from " + hex(data) + " to IOP " + hex(addr) +

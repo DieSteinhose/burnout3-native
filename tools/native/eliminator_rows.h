@@ -72,13 +72,21 @@ struct TimedElimination {
         bool eliminate = false;   // the last car goes out now
         int seconds_left = -1;    // the countdown to show (whole seconds, rounded up); -1: none
     };
-    void reset() { started = false; next_due = 0; }
+    float last_elapsed = 0;
+    void reset() { started = false; next_due = 0; last_elapsed = 0; }
     // Once per logic update: `racing` the start signal has gone (the score's race state 2 or later), `elapsed` the race
-    // time; `cars_left` the cars still in (no elimination with one left: the game ends the race then)
+    // time; `cars_left` the cars still in (no elimination with one left: the game ends the race then).
+    // readfix (R15): a race before its start signal (a RETRY's, the next timed race's: the score's state 0 / 1 again), or
+    // its time gone back, is a new race: the timer starts again (the first car out at `interval` again)
     Step step(bool racing, float elapsed, int cars_left) {
         Step s;
+        if (!racing) {
+            if (started) reset();
+            return s;
+        }
+        if (started && elapsed + 1.0f < last_elapsed) reset();
+        last_elapsed = elapsed;
         if (!started) {
-            if (!racing) return s;
             started = true;
             next_due = interval;
         }

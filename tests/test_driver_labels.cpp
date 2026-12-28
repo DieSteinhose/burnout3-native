@@ -105,4 +105,25 @@ TEST(crash_hold_keeps_the_chase_view_behind_the_car) {
     CHECK(dot3(c.m.r[0], held.m.r[0]) > 0.0f && dot3(c.m.r[2], held.m.r[2]) > 0.0f && dot3(c.m.r[2], game.m.r[2]) > 0.0f);
 }
 
+TEST(nemesis_word_as_big_as_the_markers) {
+    // nemlabel: the NEMESIS word's height by the game's marker size rule: ~22 units at 15 m (as the game's "3rd" there),
+    // smaller farther, never below the minimum or above the maximum
+    CHECK(std::fabs(nemesis_word_height(15.0f) - 22.0f) < 1.0f);
+    CHECK(nemesis_word_height(5.0f) > nemesis_word_height(15.0f) && nemesis_word_height(15.0f) > nemesis_word_height(60.0f));
+    CHECK(nemesis_word_height(0.5f) == kNemesisWordMax && nemesis_word_height(1000.0f) == kNemesisWordMin);
+    // the label keeps its point's depth
+    const float vp[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0};   // (clip w = z)
+    std::vector<Vehicle> vs;
+    for (int k = 0; k < 2; ++k) {
+        Vehicle v;
+        v.kind = VehicleKind::kRaceCar;
+        v.player = k == 0 ? 0 : -1;
+        v.id = std::uint32_t(k + 1);
+        v.main.r[3][2] = k == 0 ? 0.0f : 20.0f;
+        vs.push_back(v);
+    }
+    const std::vector<DriverLabel> l = driver_labels_place(vs, vp, 4.0f / 3.0f);
+    CHECK(l.size() == 1 && std::fabs(l[0].depth - 20.0f) < 1e-4f);
+}
+
 TEST_MAIN("options3 drawn-only layouts: DRIVER LABELS, CRASH CAMERA Off")

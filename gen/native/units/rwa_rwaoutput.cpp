@@ -37,9 +37,10 @@ using namespace b3gen_rwa_rwaoutput;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_00294D30() { return b3host::gp<void>(RwaOutputInterfaceRegister()); }
 static const bool b3reg_0_00294D30 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(RwaOutputInterfaceRegister())>(&RwaOutputInterfaceRegister)), 0x00294D30u);   // native2: callback address
+const void* b3direct_00294D30() { return b3host::hptr(RwaOutputInterfaceRegister()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rwa_rwaoutput[] = {
-    B3_NATIVE_ROW("RwaOutputInterfaceRegister", 0x00294D30u, 112u, b3gen_00294D30, rwa),
+    B3_NATIVE_ROW_D("RwaOutputInterfaceRegister", 0x00294D30u, 112u, b3gen_00294D30, rwa, b3direct_00294D30, ":P"),
 };

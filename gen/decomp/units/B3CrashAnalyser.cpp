@@ -94,3 +94,4 @@ using namespace b3gen_B3CrashAnalyser;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00354CF0(b3host::gp<void> a0, b3host::gp<void> a1) { func_00354CF0(a0.cast<UnkStruct_00354CF0>(), a1.cast<UnkStruct_00354CF0_a1>()); }
 static const bool b3reg_0_00354CF0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00354CF0 *, UnkStruct_00354CF0_a1 *) -> decltype(func_00354CF0(std::declval<UnkStruct_00354CF0 *>(), std::declval<UnkStruct_00354CF0_a1 *>()))>(&func_00354CF0)), 0x00354CF0u);   // native2: callback address
+void b3direct_00354CF0(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; func_00354CF0(a0.cast<UnkStruct_00354CF0>(), a1.cast<UnkStruct_00354CF0_a1>()); }

@@ -620,9 +620,24 @@ def _finite_states(n, succ, effs, entries):
     return state
 
 
+# perfvu0 (2026-12-16): a program's registers through its View's pointers, copied into locals at entry (vu0_aot_rt.h
+# View): the slot code's c.vf / c.vi / c.I / c.acc as the locals vf / vi / I / acc; Core c is the unit's own state
+_VIEW_SUBS = [(re.compile(r"\bc\.vf\["), "vf["), (re.compile(r"\bc\.vi\["), "vi["), (re.compile(r"\bc\.I\b"), "I"),
+              (re.compile(r"\bc\.acc\b"), "acc")]
+_VIEW_LEFT = re.compile(r"\bc\.(vf|vi|I|acc|Q|R)\b")
+
+
+def viewify(line):
+    for rx, to in _VIEW_SUBS:
+        line = rx.sub(to, line)
+    if _VIEW_LEFT.search(line):
+        raise SystemExit("vu0_aot: a register named through the Core, not the View: " + line.strip())
+    return line
+
+
 def gen_image(name, lower, upper, n):
     out = []
-    W = lambda x: out.append(nowify(x))
+    W = lambda x: out.append(viewify(nowify(x)))
     # first pass: decode every pair
     dec, branches, ebits = {}, {}, {}
     effs, needs = {}, {}
@@ -651,7 +666,7 @@ def gen_image(name, lower, upper, n):
     succ = _cfg(n, branches, ebits, {p for p, d in dec.items() if not isinstance(d, tuple)})
     push = {p: isinstance(d, tuple) and any("rt.push_flags" in x for x in d[1]) for p, d in dec.items()}
     mac_read = {p: isinstance(d, tuple) and any("c.mac" in x for x in d[2]) for p, d in dec.items()}
-    # (Fable) the census as a rule: an image that reads STATUS (FSEQ / FSAND / FSOR / FSSET: its Z S U O bits and their
+    # (review) the census as a rule: an image that reads STATUS (FSEQ / FSAND / FSOR / FSSET: its Z S U O bits and their
     # sticky copies come from every push) keeps every push, so STATUS stays the interpreter's there
     status_read = any(isinstance(d, tuple) and any("c.status" in x for x in d[2]) for d in dec.values())
     live = {q for q, v in push.items() if v} if status_read else _live_pushes(n, succ, push, mac_read)
@@ -686,8 +701,14 @@ def gen_image(name, lower, upper, n):
 
     def emit(form):   # form "safe": every entry, every clamp; "fast": the known entries, the proven clamps skipped
         fast = form == "fast"
-        W("bool run_%s_%s(Core& c, std::uint32_t* data, std::uint32_t entry) {" % (name, form))
-        W("    Rt rt(c, data);")
+        W("bool run_%s_%s(const View& v, std::uint32_t* data, std::uint32_t entry) {" % (name, form))
+        W("    Core& c = *v.k;   // perfvu0: the unit's state; the registers through the View, in locals")
+        W("    std::uint32_t (*const vf)[4] = v.vf;")
+        W("    std::uint16_t* const vi = v.vi;")
+        W("    std::uint32_t* const acc = v.acc;")
+        W("    std::uint32_t& I = *v.I;")
+        W("    (void)c; (void)vf; (void)vi; (void)I;")
+        W("    Rt rt(v, data);")
         W("    std::uint64_t now = 0;")
         W("    V4 A = fr4::v4_load(c.acc);   // vu0fast: ACC in a local (a register) for the launch")
         W("    const std::uint64_t fb = rt.flag_commits; (void)fb;")
@@ -762,13 +783,13 @@ def gen_image(name, lower, upper, n):
 
     emit("safe")
     emit("fast")
-    W("bool run_%s(Core& c, std::uint32_t* data, std::uint32_t entry) {   // vu0fast: retail's entries run the fast form" % name)
+    W("bool run_%s(const View& v, std::uint32_t* data, std::uint32_t entry) {   // vu0fast: retail's entries run the fast form" % name)
     W("    switch (entry & 511u) {")
     for e in entries:
         W("    case %d:" % e)
-    W("        return run_%s_fast(c, data, entry);" % name)
+    W("        return run_%s_fast(v, data, entry);" % name)
     W("    default:")
-    W("        return run_%s_safe(c, data, entry);" % name)
+    W("        return run_%s_safe(v, data, entry);" % name)
     W("    }")
     W("}")
     stats = "// %s: %d pairs, %d flag pushes (%d kept%s), flag-slot commits at %d pairs, VI history at %d pairs; fast form: %d entries, %d operand clamps skipped" % (
@@ -781,7 +802,7 @@ _CFC2_FLAGS = re.compile(r"cfc2(?:\.n?i)?\s+[^,\n]+,\s*\$vi(1[678])\b")
 
 
 def ee_flag_reads(root):
-    """vu0flags (Fable): every EE-side read of VU0's STATUS / MAC / CLIP (cfc2 from $vi16 / $vi17 / $vi18) in the decomp's
+    """vu0flags (review): every EE-side read of VU0's STATUS / MAC / CLIP (cfc2 from $vi16 / $vi17 / $vi18) in the decomp's
     assembly and C sources under `root` -- all functions, not only the ones a run reaches. -> ["file:line: text"]"""
     found = []
     for sub in ("assembly/asm", "src", "include"):

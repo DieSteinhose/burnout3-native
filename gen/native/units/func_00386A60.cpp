@@ -58,9 +58,10 @@ using namespace b3gen_func_00386A60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00386A60(b3host::gp<void> a0, b3host::gp<void> a1) { FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream(a0.cast<UnkStruct_00386A60>(), a1.cast<UnkStruct_00386A60_s>()); }
 static const bool b3reg_0_00386A60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00386A60 *, UnkStruct_00386A60_s *) -> decltype(FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream(std::declval<UnkStruct_00386A60 *>(), std::declval<UnkStruct_00386A60_s *>()))>(&FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream)), 0x00386A60u);   // native2: callback address
+void b3direct_00386A60(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream(a0.cast<UnkStruct_00386A60>(), a1.cast<UnkStruct_00386A60_s>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00386A60[] = {
-    B3_NATIVE_ROW("FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream", 0x00386A60u, 200u, b3gen_00386A60, matched),
+    B3_NATIVE_ROW_D("FreeStream__21CGtSoundStreamManagerFP14CGtSoundStream", 0x00386A60u, 200u, b3gen_00386A60, matched, b3direct_00386A60, "PG:V"),
 };

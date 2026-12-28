@@ -112,9 +112,10 @@ using namespace b3gen_CacheWorldTriangles__17CB3RaceCarPhysicsFi;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001C5080(b3host::gp<void> self, int a0) { self.cast<b3gen_CacheWorldTriangles__17CB3RaceCarPhysicsFi::CB3RaceCarPhysics>()->CacheWorldTriangles(a0); }
+void b3direct_001C5080(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_CacheWorldTriangles__17CB3RaceCarPhysicsFi::CB3RaceCarPhysics>()->CacheWorldTriangles(a0); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CacheWorldTriangles__17CB3RaceCarPhysicsFi[] = {
-    B3_NATIVE_ROW("CacheWorldTriangles__17CB3RaceCarPhysicsFi", 0x001C5080u, 684u, b3gen_001C5080, nonmatching),
+    B3_NATIVE_ROW_D("CacheWorldTriangles__17CB3RaceCarPhysicsFi", 0x001C5080u, 684u, b3gen_001C5080, nonmatching, b3direct_001C5080, "GI:V"),
 };

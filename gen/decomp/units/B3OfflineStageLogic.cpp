@@ -71,5 +71,7 @@ using namespace b3gen_B3OfflineStageLogic;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 unsigned char b3gen_003952F0(b3host::gp<void> a0, int a1) { return func_003952F0(a0.cast<UnkStruct_003952F0>(), a1); }
 static const bool b3reg_0_003952F0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003952F0 *, int) -> decltype(func_003952F0(std::declval<UnkStruct_003952F0 *>(), std::declval<int>()))>(&func_003952F0)), 0x003952F0u);   // native2: callback address
+std::uint64_t b3direct_003952F0(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::detail::image_of<unsigned char>(static_cast<unsigned char>(func_003952F0(a0.cast<UnkStruct_003952F0>(), a1))); }
 void b3gen_00395570(b3host::gp<void> a0) { func_00395570(a0.cast<UnkStruct_00395570>()); }
 static const bool b3reg_0_00395570 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00395570 *) -> decltype(func_00395570(std::declval<UnkStruct_00395570 *>()))>(&func_00395570)), 0x00395570u);   // native2: callback address
+void b3direct_00395570(const void* a0_d) { b3host::hp a0{a0_d}; func_00395570(a0.cast<UnkStruct_00395570>()); }

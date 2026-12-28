@@ -35,9 +35,10 @@ using namespace b3gen_cbFormatLineSpeed;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00344EE0(b3host::gp<void> a0, int a1, b3host::gp<void> a2, int a3, b3host::gp<void> a4) { cbFormatLineSpeed(a0.cast<char>(), a1, a2.cast<char>(), a3, a4.cast<char>()); }
 static const bool b3reg_0_00344EE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(char *, int, char *, int, char *) -> decltype(cbFormatLineSpeed(std::declval<char *>(), std::declval<int>(), std::declval<char *>(), std::declval<int>(), std::declval<char *>()))>(&cbFormatLineSpeed)), 0x00344EE0u);   // native2: callback address
+void b3direct_00344EE0(const void* a0_d, std::uint64_t a1_d, const void* a2_d, std::uint64_t a3_d, const void* a4_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); b3host::hp a4{a4_d}; cbFormatLineSpeed(a0.cast<char>(), a1, a2.cast<char>(), a3, a4.cast<char>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_cbFormatLineSpeed[] = {
-    B3_NATIVE_ROW("cbFormatLineSpeed", 0x00344EE0u, 160u, b3gen_00344EE0, nonmatching),
+    B3_NATIVE_ROW_D("cbFormatLineSpeed", 0x00344EE0u, 160u, b3gen_00344EE0, nonmatching, b3direct_00344EE0, "PIPIG:V"),
 };

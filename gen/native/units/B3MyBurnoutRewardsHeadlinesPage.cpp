@@ -98,14 +98,15 @@ int CB3MyBurnoutRewardsHeadlinesPage::Prepare(EB3RewardImageType p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003F0B30(b3host::gp<void> self, int a0) { return self.cast<CB3MyBurnoutRewardsHeadlinesPage>()->Prepare(static_cast<EB3RewardImageType>(a0)); }
+std::uint64_t b3direct_003F0B30(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3MyBurnoutRewardsHeadlinesPage>()->Prepare(static_cast<EB3RewardImageType>(a0)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
+inline auto CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3MyBurnoutRewardsHeadlinesPage[] = {
-    B3_NATIVE_ROW("Prepare__32CB3MyBurnoutRewardsHeadlinesPageF18EB3RewardImageType", 0x003F0B30u, 420u, b3gen_003F0B30, matched),
+    B3_NATIVE_ROW_D("Prepare__32CB3MyBurnoutRewardsHeadlinesPageF18EB3RewardImageType", 0x003F0B30u, 420u, b3gen_003F0B30, matched, b3direct_003F0B30, "GI:I"),
 };

@@ -67,14 +67,15 @@ using namespace b3gen_func_003FA510;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003FA510(b3host::gp<void> a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8, float a9, float a10, float a11, float a12, float a13, float a14, float a15) { return func_003FA510(a0.cast<UnkStruct_003FA510>(), a1, a2, a3, a4, a5, a6, a7, ps2f(a8), ps2f(a9), ps2f(a10), ps2f(a11), ps2f(a12), ps2f(a13), ps2f(a14), ps2f(a15)); }
 static const bool b3reg_0_003FA510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003FA510 *, int, int, int, int, int, int, int, ps2f, ps2f, ps2f, ps2f, ps2f, ps2f, ps2f, ps2f) -> decltype(func_003FA510(std::declval<UnkStruct_003FA510 *>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<int>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>(), std::declval<ps2f>()))>(&func_003FA510)), 0x003FA510u);   // native2: callback address
+std::uint64_t b3direct_003FA510(const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d, std::uint64_t a4_d, std::uint64_t a5_d, std::uint64_t a6_d, std::uint64_t a7_d, float a8, float a9, float a10, float a11, float a12, float a13, float a14, float a15) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); const int a4 = b3host::detail::from_image<int>(a4_d); const int a5 = b3host::detail::from_image<int>(a5_d); const int a6 = b3host::detail::from_image<int>(a6_d); const int a7 = b3host::detail::from_image<int>(a7_d); return b3host::detail::image_of<int>(static_cast<int>(func_003FA510(a0.cast<UnkStruct_003FA510>(), a1, a2, a3, a4, a5, a6, a7, ps2f(a8), ps2f(a9), ps2f(a10), ps2f(a11), ps2f(a12), ps2f(a13), ps2f(a14), ps2f(a15)))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::call_guest<decltype(LoadBank(p0, p1, p2, p3))>(0x003840C0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
+inline auto CGtSoundBankManager::LoadBank(char const* p0, bool p1, bool p2, int p3) -> decltype(LoadBank(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(LoadBank(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x003840C0u>::call(this, p0, p1, p2, p3); }   // LoadBank__19CGtSoundBankManagerFPCcbbi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003FA510[] = {
-    B3_NATIVE_ROW("func_003FA510", 0x003FA510u, 220u, b3gen_003FA510, matched),
+    B3_NATIVE_ROW_D("func_003FA510", 0x003FA510u, 220u, b3gen_003FA510, matched, b3direct_003FA510, "GIIIIIIIFFFFFFFF:I"),
 };

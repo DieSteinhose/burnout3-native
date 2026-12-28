@@ -328,8 +328,9 @@ using namespace b3gen_func_001508C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001508C0(b3host::gp<void> a0) { func_001508C0(a0.cast<UnkStruct_001508C0>()); }
 static const bool b3reg_0_001508C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001508C0 *) -> decltype(func_001508C0(std::declval<UnkStruct_001508C0 *>()))>(&func_001508C0)), 0x001508C0u);   // native2: callback address
+void b3direct_001508C0(const void* a0_d) { b3host::hp a0{a0_d}; func_001508C0(a0.cast<UnkStruct_001508C0>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_001508C0::UnkStruct_001508C0_5::vfunc_E8(int p0) -> decltype(vfunc_E8(p0)) { return b3host::vcall_this<decltype(vfunc_E8(p0))>(this, offsetof(b3gen_func_001508C0::UnkStruct_001508C0_5, b3_vptr), 0xE8u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xE8
+inline auto b3gen_func_001508C0::UnkStruct_001508C0_5::vfunc_E8(int p0) -> decltype(vfunc_E8(p0)) { return b3host::vcall_direct<decltype(vfunc_E8(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_001508C0::UnkStruct_001508C0_5, b3_vptr), 0xE8u, p0); }   // T13 virtual, slot 0xE8

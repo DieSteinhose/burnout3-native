@@ -118,8 +118,8 @@ extern "C" bool Prepare__8CB3AICarFv(UnkStruct_00143CE0 * self)
         self->field_244D = 0;
         self->field_19B0.Zero();
         self->field_19C0.Zero();
-        self->field_2438 = func_00143CE0_inl1(self->field_40->field_E80.Z(), self->field_40->field_E90.Z());
-        self->field_2434 = func_00143CE0_inl2(self->field_40->field_E80.X(), self->field_40->field_E90.X());
+        self->field_2438 = b3host::Seq{self->field_40->field_E90.Z(), self->field_40->field_E80.Z()}([&](auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_00143CE0_inl1(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1)); });
+        self->field_2434 = b3host::Seq{self->field_40->field_E90.X(), self->field_40->field_E80.X()}([&](auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_00143CE0_inl2(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1)); });
         self->field_243C = 0;
         self->field_244C = -1;
         self->field_2448 = 0xFFFF;
@@ -157,14 +157,15 @@ using namespace b3gen_B3AICar_00143CE0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_00143CE0(b3host::gp<void> a0) { return Prepare__8CB3AICarFv(a0.cast<UnkStruct_00143CE0>()); }
 static const bool b3reg_0_00143CE0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00143CE0 *) -> decltype(Prepare__8CB3AICarFv(std::declval<UnkStruct_00143CE0 *>()))>(&Prepare__8CB3AICarFv)), 0x00143CE0u);   // native2: callback address
+std::uint64_t b3direct_00143CE0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<bool>(static_cast<bool>(Prepare__8CB3AICarFv(a0.cast<UnkStruct_00143CE0>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3AICar_00143CE0::UnkStruct_00143CE0_vt::vfunc_40() -> decltype(vfunc_40()) { return b3host::vcall_this<decltype(vfunc_40())>(this, offsetof(b3gen_B3AICar_00143CE0::UnkStruct_00143CE0_vt, b3_vptr), 0x40u); }   // T13 virtual, slot 0x40
+inline auto b3gen_B3AICar_00143CE0::UnkStruct_00143CE0_vt::vfunc_40() -> decltype(vfunc_40()) { return b3host::vcall_direct<decltype(vfunc_40()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_B3AICar_00143CE0::UnkStruct_00143CE0_vt, b3_vptr), 0x40u); }   // T13 virtual, slot 0x40
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AICar_00143CE0[] = {
-    B3_NATIVE_ROW("Prepare__8CB3AICarFv", 0x00143CE0u, 404u, b3gen_00143CE0, matched),
+    B3_NATIVE_ROW_D("Prepare__8CB3AICarFv", 0x00143CE0u, 404u, b3gen_00143CE0, matched, b3direct_00143CE0, "P:I"),
 };

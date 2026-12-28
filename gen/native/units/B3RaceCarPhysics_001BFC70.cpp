@@ -131,15 +131,16 @@ using namespace b3gen_B3RaceCarPhysics_001BFC70;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001BFC70(b3host::gp<void> self, int a0, b3host::gp<void> a1) { self.cast<b3gen_B3RaceCarPhysics_001BFC70::CB3RaceCarPhysics>()->StartCrashing(a0, a1.cast<CB3CrashStartInfo>()); }
+void b3direct_001BFC70(const void* self_d, std::uint64_t a0_d, const void* a1_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); b3host::hp a1{a1_d}; self.cast<b3gen_B3RaceCarPhysics_001BFC70::CB3RaceCarPhysics>()->StartCrashing(a0, a1.cast<CB3CrashStartInfo>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3RaceCarPhysics_001BFC70::UnkStruct_StartCrashing_x::vfunc_14(void* p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_this<decltype(vfunc_14(p0))>(this, offsetof(b3gen_B3RaceCarPhysics_001BFC70::UnkStruct_StartCrashing_x, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0x14
-inline auto b3gen_B3RaceCarPhysics_001BFC70::UnkStruct_StartCrashing_row::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_this<decltype(vfunc_14(p0, p1))>(this, offsetof(b3gen_B3RaceCarPhysics_001BFC70::UnkStruct_StartCrashing_row, b3_vptr), 0x14u, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3RaceCarPhysics_001BFC70::UnkStruct_StartCrashing_x::vfunc_14(void* p0) -> decltype(vfunc_14(p0)) { return b3host::vcall_direct<decltype(vfunc_14(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_B3RaceCarPhysics_001BFC70::UnkStruct_StartCrashing_x, b3_vptr), 0x14u, p0); }   // T13 virtual, slot 0x14
+inline auto b3gen_B3RaceCarPhysics_001BFC70::UnkStruct_StartCrashing_row::vfunc_14(int p0, int p1) -> decltype(vfunc_14(p0, p1)) { return b3host::vcall_direct<decltype(vfunc_14(p0, p1)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1)>(this, offsetof(b3gen_B3RaceCarPhysics_001BFC70::UnkStruct_StartCrashing_row, b3_vptr), 0x14u, p0, p1); }   // T13 virtual, slot 0x14
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3RaceCarPhysics_001BFC70[] = {
-    B3_NATIVE_ROW("StartCrashing__17CB3RaceCarPhysicsFiP17CB3CrashStartInfo", 0x001BFC70u, 396u, b3gen_001BFC70, matched),
+    B3_NATIVE_ROW_D("StartCrashing__17CB3RaceCarPhysicsFiP17CB3CrashStartInfo", 0x001BFC70u, 396u, b3gen_001BFC70, matched, b3direct_001BFC70, "GIP:V"),
 };

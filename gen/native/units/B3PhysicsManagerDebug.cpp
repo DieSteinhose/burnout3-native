@@ -25,11 +25,13 @@ void CB3PhysicsManagerDebug::Destruct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BECE0(b3host::gp<void> self) { self.cast<CB3PhysicsManagerDebug>()->Prepare(); }
+void b3direct_002BECE0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PhysicsManagerDebug>()->Prepare(); }
 void b3gen_002BECF0(b3host::gp<void> self) { self.cast<CB3PhysicsManagerDebug>()->Destruct(); }
+void b3direct_002BECF0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3PhysicsManagerDebug>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManagerDebug[] = {
-    B3_NATIVE_ROW("Prepare__22CB3PhysicsManagerDebugFv", 0x002BECE0u, 8u, b3gen_002BECE0, matched),
-    B3_NATIVE_ROW("Destruct__22CB3PhysicsManagerDebugFv", 0x002BECF0u, 8u, b3gen_002BECF0, matched),
+    B3_NATIVE_ROW_D("Prepare__22CB3PhysicsManagerDebugFv", 0x002BECE0u, 8u, b3gen_002BECE0, matched, b3direct_002BECE0, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__22CB3PhysicsManagerDebugFv", 0x002BECF0u, 8u, b3gen_002BECF0, matched, b3direct_002BECF0, "P:V"),
 };

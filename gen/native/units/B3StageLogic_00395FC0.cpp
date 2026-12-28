@@ -64,9 +64,10 @@ using namespace b3gen_B3StageLogic_00395FC0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00395FC0(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, unsigned int a3) { DamageRaceCar__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar13EB3DamageType(a0.cast<void>(), a1.cast<UnkStruct_00395FC0_car>(), a2.cast<void>(), a3); }
 static const bool b3reg_0_00395FC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(void *, UnkStruct_00395FC0_car *, void *, unsigned int) -> decltype(DamageRaceCar__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar13EB3DamageType(std::declval<void *>(), std::declval<UnkStruct_00395FC0_car *>(), std::declval<void *>(), std::declval<unsigned int>()))>(&DamageRaceCar__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar13EB3DamageType)), 0x00395FC0u);   // native2: callback address
+void b3direct_00395FC0(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const unsigned int a3 = b3host::detail::from_image<unsigned int>(a3_d); DamageRaceCar__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar13EB3DamageType(a0.cast<void>(), a1.cast<UnkStruct_00395FC0_car>(), a2.cast<void>(), a3); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StageLogic_00395FC0[] = {
-    B3_NATIVE_ROW("DamageRaceCar__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar13EB3DamageType", 0x00395FC0u, 200u, b3gen_00395FC0, matched),
+    B3_NATIVE_ROW_D("DamageRaceCar__13CB3StageLogicFP10CB3RaceCarP10CB3RaceCar13EB3DamageType", 0x00395FC0u, 200u, b3gen_00395FC0, matched, b3direct_00395FC0, "PPPI:V"),
 };

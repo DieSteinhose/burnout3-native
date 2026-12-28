@@ -67,14 +67,15 @@ using namespace b3gen_B3Im3DPS2_00365510;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00365510(b3host::gp<void> a0) { B3Im3d::SetTexture(a0.cast<CGtTexture>()); }
 static const bool b3reg_0_00365510 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CGtTexture*) -> decltype(B3Im3d::SetTexture(std::declval<CGtTexture*>()))>(&B3Im3d::SetTexture)), 0x00365510u);   // native2: callback address
+void b3direct_00365510(const void* a0_d) { b3host::hp a0{a0_d}; B3Im3d::SetTexture(a0.cast<CGtTexture>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Im3DPS2_00365510::CGtTextureCache::AccessTexture(b3gen_B3Im3DPS2_00365510::CGtTexture* p0, b3host::ps2f p1, b3gen_B3Im3DPS2_00365510::EGtTextureCachePS2_FilterMode p2, bool p3, bool p4) -> decltype(AccessTexture(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(AccessTexture(p0, p1, p2, p3, p4))>(0x00221A70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb
+inline auto b3gen_B3Im3DPS2_00365510::CGtTextureCache::AccessTexture(b3gen_B3Im3DPS2_00365510::CGtTexture* p0, b3host::ps2f p1, b3gen_B3Im3DPS2_00365510::EGtTextureCachePS2_FilterMode p2, bool p3, bool p4) -> decltype(AccessTexture(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(AccessTexture(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x00221A70u>::call(this, p0, p1, p2, p3, p4); }   // AccessTexture__15CGtTextureCacheFP10CGtTexturef29EGtTextureCachePS2_FilterModebb
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Im3DPS2_00365510[] = {
-    B3_NATIVE_ROW("SetTexture__6B3Im3dFP10CGtTexture", 0x00365510u, 144u, b3gen_00365510, matched),
+    B3_NATIVE_ROW_D("SetTexture__6B3Im3dFP10CGtTexture", 0x00365510u, 144u, b3gen_00365510, matched, b3direct_00365510, "P:V"),
 };

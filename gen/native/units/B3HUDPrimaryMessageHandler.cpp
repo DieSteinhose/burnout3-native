@@ -47,9 +47,10 @@ using namespace b3gen_B3HUDPrimaryMessageHandler;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003D5CD0(b3host::gp<void> a0, b3host::gp<void> a1, int a2, int a3) { Prepare__27CB3HUDPrimaryMessageHandlerFP10CGt2dSceneii(a0.cast<UnkStruct_003D5CD0>(), a1.cast<void>(), a2, a3); }
 static const bool b3reg_0_003D5CD0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003D5CD0 *, void *, int, int) -> decltype(Prepare__27CB3HUDPrimaryMessageHandlerFP10CGt2dSceneii(std::declval<UnkStruct_003D5CD0 *>(), std::declval<void *>(), std::declval<int>(), std::declval<int>()))>(&Prepare__27CB3HUDPrimaryMessageHandlerFP10CGt2dSceneii)), 0x003D5CD0u);   // native2: callback address
+void b3direct_003D5CD0(const void* a0_d, const void* a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); Prepare__27CB3HUDPrimaryMessageHandlerFP10CGt2dSceneii(a0.cast<UnkStruct_003D5CD0>(), a1.cast<void>(), a2, a3); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDPrimaryMessageHandler[] = {
-    B3_NATIVE_ROW("Prepare__27CB3HUDPrimaryMessageHandlerFP10CGt2dSceneii", 0x003D5CD0u, 48u, b3gen_003D5CD0, matched),
+    B3_NATIVE_ROW_D("Prepare__27CB3HUDPrimaryMessageHandlerFP10CGt2dSceneii", 0x003D5CD0u, 48u, b3gen_003D5CD0, matched, b3direct_003D5CD0, "PGII:V"),
 };

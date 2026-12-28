@@ -58,9 +58,10 @@ using namespace b3gen_func_0026BD50;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_0026BD50(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, int a3, b3host::gp<void> a4) { return GetLaneChanges__18CB3TrafficSplitterFPbPUc25ETrafficVehicleCategoriesP15CB3TrafficParam(a0.cast<UnkStruct_0026BD50>(), a1.cast<bool>(), a2.cast<unsigned char>(), a3, a4.cast<UnkStruct_0026BD50_p>()); }
 static const bool b3reg_0_0026BD50 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0026BD50 *, bool *, unsigned char *, int, UnkStruct_0026BD50_p *) -> decltype(GetLaneChanges__18CB3TrafficSplitterFPbPUc25ETrafficVehicleCategoriesP15CB3TrafficParam(std::declval<UnkStruct_0026BD50 *>(), std::declval<bool *>(), std::declval<unsigned char *>(), std::declval<int>(), std::declval<UnkStruct_0026BD50_p *>()))>(&GetLaneChanges__18CB3TrafficSplitterFPbPUc25ETrafficVehicleCategoriesP15CB3TrafficParam)), 0x0026BD50u);   // native2: callback address
+std::uint64_t b3direct_0026BD50(const void* a0_d, const void* a1_d, const void* a2_d, std::uint64_t a3_d, const void* a4_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; const int a3 = b3host::detail::from_image<int>(a3_d); b3host::hp a4{a4_d}; return b3host::detail::image_of<bool>(static_cast<bool>(GetLaneChanges__18CB3TrafficSplitterFPbPUc25ETrafficVehicleCategoriesP15CB3TrafficParam(a0.cast<UnkStruct_0026BD50>(), a1.cast<bool>(), a2.cast<unsigned char>(), a3, a4.cast<UnkStruct_0026BD50_p>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0026BD50[] = {
-    B3_NATIVE_ROW("GetLaneChanges__18CB3TrafficSplitterFPbPUc25ETrafficVehicleCategoriesP15CB3TrafficParam", 0x0026BD50u, 292u, b3gen_0026BD50, matched),
+    B3_NATIVE_ROW_D("GetLaneChanges__18CB3TrafficSplitterFPbPUc25ETrafficVehicleCategoriesP15CB3TrafficParam", 0x0026BD50u, 292u, b3gen_0026BD50, matched, b3direct_0026BD50, "PPPIP:I"),
 };

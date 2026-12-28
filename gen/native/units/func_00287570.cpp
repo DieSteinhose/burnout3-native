@@ -42,14 +42,15 @@ using namespace b3gen_func_00287570;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00287570(b3host::gp<void> a0) { func_00287570(a0.cast<UnkStruct_00287570>()); }
 static const bool b3reg_0_00287570 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00287570 *) -> decltype(func_00287570(std::declval<UnkStruct_00287570 *>()))>(&func_00287570)), 0x00287570u);   // native2: callback address
+void b3direct_00287570(const void* a0_d) { b3host::hp a0{a0_d}; func_00287570(a0.cast<UnkStruct_00287570>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::call_guest<decltype(Stop())>(0x00387A40u, b3host::ptr_arg(this)); }   // Stop__20CGtSoundVirtualVoiceFv
+inline auto CGtSoundVirtualVoice::Stop() -> decltype(Stop()) { return b3host::guest_fn<decltype(Stop())(decltype(this)), 0x00387A40u>::call(this); }   // Stop__20CGtSoundVirtualVoiceFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_00287570[] = {
-    B3_NATIVE_ROW("func_00287570", 0x00287570u, 92u, b3gen_00287570, matched),
+    B3_NATIVE_ROW_D("func_00287570", 0x00287570u, 92u, b3gen_00287570, matched, b3direct_00287570, "P:V"),
 };

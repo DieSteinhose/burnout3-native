@@ -56,9 +56,10 @@ using namespace b3gen_B3Score_0015CAC0;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0015CAC0(b3host::gp<void> self) { self.cast<b3gen_B3Score_0015CAC0::CB3Score>()->Construct(); }
+void b3direct_0015CAC0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3Score_0015CAC0::CB3Score>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3Score_0015CAC0::CB3ScoreBonus::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x003694B0u, b3host::ptr_arg(this)); }   // Construct__13CB3ScoreBonusFv
-inline auto b3gen_B3Score_0015CAC0::CB3Burn::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x0014E5F0u, b3host::ptr_arg(this)); }   // Construct__7CB3BurnFv
+inline auto b3gen_B3Score_0015CAC0::CB3ScoreBonus::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x003694B0u>::call(this); }   // Construct__13CB3ScoreBonusFv
+inline auto b3gen_B3Score_0015CAC0::CB3Burn::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x0014E5F0u>::call(this); }   // Construct__7CB3BurnFv

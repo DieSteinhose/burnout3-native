@@ -154,9 +154,10 @@ using namespace b3gen_StopCarsInControlZone__15CB3StopJunctionF22EStopJunctionLa
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B5DA0(b3host::gp<void> self, int a0) { self.cast<b3gen_StopCarsInControlZone__15CB3StopJunctionF22EStopJunctionLaneTypes::CB3StopJunction>()->StopCarsInControlZone(static_cast<EStopJunctionLaneTypes>(a0)); }
+void b3direct_002B5DA0(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_StopCarsInControlZone__15CB3StopJunctionF22EStopJunctionLaneTypes::CB3StopJunction>()->StopCarsInControlZone(static_cast<EStopJunctionLaneTypes>(a0)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_StopCarsInControlZone__15CB3StopJunctionF22EStopJunctionLaneTypes[] = {
-    B3_NATIVE_ROW("StopCarsInControlZone__15CB3StopJunctionF22EStopJunctionLaneTypes", 0x002B5DA0u, 1084u, b3gen_002B5DA0, nonmatching),
+    B3_NATIVE_ROW_D("StopCarsInControlZone__15CB3StopJunctionF22EStopJunctionLaneTypes", 0x002B5DA0u, 1084u, b3gen_002B5DA0, nonmatching, b3direct_002B5DA0, "GI:V"),
 };

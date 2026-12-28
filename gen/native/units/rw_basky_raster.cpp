@@ -1794,24 +1794,30 @@ using namespace b3gen_rw_basky_raster;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001F6588(unsigned int a0, b3host::gp<void> a1, int a2) { return SkyGetRasterFormat(a0, a1.cast<UnkStruct_RwRaster>(), a2); }
 static const bool b3reg_0_001F6588 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, UnkStruct_RwRaster *, int) -> decltype(SkyGetRasterFormat(std::declval<unsigned int>(), std::declval<UnkStruct_RwRaster *>(), std::declval<int>()))>(&SkyGetRasterFormat)), 0x001F6588u);   // native2: callback address
+std::uint64_t b3direct_001F6588(std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(SkyGetRasterFormat(a0, a1.cast<UnkStruct_RwRaster>(), a2))); }
 void b3gen_001F6B08(unsigned int a0, unsigned int a1, int a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6, b3host::gp<void> a7) { calcOffsets(a0, a1, a2, a3.cast<unsigned long long>(), a4.cast<unsigned long long>(), a5.cast<unsigned int>(), a6.cast<unsigned int>(), a7.cast<unsigned int>()); }
 static const bool b3reg_0_001F6B08 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, unsigned int, int, unsigned long long *, unsigned long long *, unsigned int *, unsigned int *, unsigned int *) -> decltype(calcOffsets(std::declval<unsigned int>(), std::declval<unsigned int>(), std::declval<int>(), std::declval<unsigned long long *>(), std::declval<unsigned long long *>(), std::declval<unsigned int *>(), std::declval<unsigned int *>(), std::declval<unsigned int *>()))>(&calcOffsets)), 0x001F6B08u);   // native2: callback address
+void b3direct_001F6B08(std::uint64_t a0_d, std::uint64_t a1_d, std::uint64_t a2_d, const void* a3_d, const void* a4_d, const void* a5_d, const void* a6_d, const void* a7_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; b3host::hp a7{a7_d}; calcOffsets(a0, a1, a2, a3.cast<unsigned long long>(), a4.cast<unsigned long long>(), a5.cast<unsigned int>(), a6.cast<unsigned int>(), a7.cast<unsigned int>()); }
 void b3gen_0020B648(b3host::gp<void> a0) { skyPrepareUploadRaster(a0.cast<UnkStruct_RwRaster>()); }
 static const bool b3reg_0_0020B648 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwRaster *) -> decltype(skyPrepareUploadRaster(std::declval<UnkStruct_RwRaster *>()))>(&skyPrepareUploadRaster)), 0x0020B648u);   // native2: callback address
+void b3direct_0020B648(const void* a0_d) { b3host::hp a0{a0_d}; skyPrepareUploadRaster(a0.cast<UnkStruct_RwRaster>()); }
 int b3gen_001FA168(unsigned int a0, b3host::gp<void> a1, int a2) { return SkyRasterDestroy(a0, a1.cast<UnkStruct_RwRaster>(), a2); }
 static const bool b3reg_0_001FA168 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, UnkStruct_RwRaster *, int) -> decltype(SkyRasterDestroy(std::declval<unsigned int>(), std::declval<UnkStruct_RwRaster *>(), std::declval<int>()))>(&SkyRasterDestroy)), 0x001FA168u);   // native2: callback address
+std::uint64_t b3direct_001FA168(std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(SkyRasterDestroy(a0, a1.cast<UnkStruct_RwRaster>(), a2))); }
 int b3gen_001F7E08(unsigned int a0, b3host::gp<void> a1, int a2) { return SkyRasterCreate(a0, a1.cast<UnkStruct_RwRaster>(), a2); }
 static const bool b3reg_0_001F7E08 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int, UnkStruct_RwRaster *, int) -> decltype(SkyRasterCreate(std::declval<unsigned int>(), std::declval<UnkStruct_RwRaster *>(), std::declval<int>()))>(&SkyRasterCreate)), 0x001F7E08u);   // native2: callback address
+std::uint64_t b3direct_001F7E08(std::uint64_t a0_d, const void* a1_d, std::uint64_t a2_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(SkyRasterCreate(a0, a1.cast<UnkStruct_RwRaster>(), a2))); }
 int b3gen_001F9DC0(b3host::gp<void> a0, b3host::gp<void> a1, int a2) { return func_001F9DC0(a0.cast<UnkStruct_RwRaster>(), a1.cast<UnkStruct_RwRaster>(), a2); }
 static const bool b3reg_0_001F9DC0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_RwRaster *, UnkStruct_RwRaster *, int) -> decltype(func_001F9DC0(std::declval<UnkStruct_RwRaster *>(), std::declval<UnkStruct_RwRaster *>(), std::declval<int>()))>(&func_001F9DC0)), 0x001F9DC0u);   // native2: callback address
+std::uint64_t b3direct_001F9DC0(const void* a0_d, const void* a1_d, std::uint64_t a2_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; const int a2 = b3host::detail::from_image<int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(func_001F9DC0(a0.cast<UnkStruct_RwRaster>(), a1.cast<UnkStruct_RwRaster>(), a2))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_rw_basky_raster[] = {
-    B3_NATIVE_ROW("SkyGetRasterFormat", 0x001F6588u, 1404u, b3gen_001F6588, rw),
-    B3_NATIVE_ROW("calcOffsets", 0x001F6B08u, 4860u, b3gen_001F6B08, rw),
-    B3_NATIVE_ROW("skyPrepareUploadRaster", 0x0020B648u, 504u, b3gen_0020B648, rw),
-    B3_NATIVE_ROW("SkyRasterDestroy", 0x001FA168u, 532u, b3gen_001FA168, rw),
-    B3_NATIVE_ROW("SkyRasterCreate", 0x001F7E08u, 6972u, b3gen_001F7E08, rw),
-    B3_NATIVE_ROW("func_001F9DC0", 0x001F9DC0u, 932u, b3gen_001F9DC0, rw),
+    B3_NATIVE_ROW_D("SkyGetRasterFormat", 0x001F6588u, 1404u, b3gen_001F6588, rw, b3direct_001F6588, "IPI:I"),
+    B3_NATIVE_ROW_D("calcOffsets", 0x001F6B08u, 4860u, b3gen_001F6B08, rw, b3direct_001F6B08, "IIIPPPPP:V"),
+    B3_NATIVE_ROW_D("skyPrepareUploadRaster", 0x0020B648u, 504u, b3gen_0020B648, rw, b3direct_0020B648, "G:V"),
+    B3_NATIVE_ROW_D("SkyRasterDestroy", 0x001FA168u, 532u, b3gen_001FA168, rw, b3direct_001FA168, "IGI:I"),
+    B3_NATIVE_ROW_D("SkyRasterCreate", 0x001F7E08u, 6972u, b3gen_001F7E08, rw, b3direct_001F7E08, "IGI:I"),
+    B3_NATIVE_ROW_D("func_001F9DC0", 0x001F9DC0u, 932u, b3gen_001F9DC0, rw, b3direct_001F9DC0, "GGI:I"),
 };

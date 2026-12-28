@@ -181,19 +181,20 @@ using namespace b3gen_func_003665B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003665B0(b3host::gp<void> a0) { return func_003665B0(a0.cast<UnkStruct_003665B0>()); }
 static const bool b3reg_0_003665B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_003665B0 *) -> decltype(func_003665B0(std::declval<UnkStruct_003665B0 *>()))>(&func_003665B0)), 0x003665B0u);   // native2: callback address
+std::uint64_t b3direct_003665B0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_003665B0(a0.cast<UnkStruct_003665B0>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003665B0::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::call_guest<decltype(GetMenuDown(p0))>(0x0022CE60u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuDown__15CB3InputManagerFSc
-inline auto b3gen_func_003665B0::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::call_guest<decltype(GetMenuUp(p0))>(0x0022CEE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuUp__15CB3InputManagerFSc
-inline auto b3gen_func_003665B0::CB3Panel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, unsigned int p3, b3host::ps2f p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::call_guest<decltype(Prepare(p0, p1, p2, p3, p4))>(0x003808A0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3), b3host::stub_arg<decltype(p4)>(p4)); }   // Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUif
-inline auto b3gen_func_003665B0::CGt2dObjectTable::GetRowSize(int p0) -> decltype(GetRowSize(p0)) { return b3host::call_guest<decltype(GetRowSize(p0))>(0x0033EF20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRowSize__16CGt2dObjectTableFi
-inline auto b3gen_func_003665B0::CGt2dObjectTable::GetRowPos(int p0) -> decltype(GetRowPos(p0)) { return b3host::call_guest<decltype(GetRowPos(p0))>(0x0033EFF0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetRowPos__16CGt2dObjectTableFi
-inline auto b3gen_func_003665B0::CGtBuddiesPS2DirtySock::GetNumBuddies() -> decltype(GetNumBuddies()) { return b3host::call_guest<decltype(GetNumBuddies())>(0x003606D0u, b3host::ptr_arg(this)); }   // GetNumBuddies__22CGtBuddiesPS2DirtySockFv
+inline auto b3gen_func_003665B0::CB3InputManager::GetMenuDown(signed char p0) -> decltype(GetMenuDown(p0)) { return b3host::guest_fn<decltype(GetMenuDown(p0))(decltype(this), decltype(p0)), 0x0022CE60u>::call(this, p0); }   // GetMenuDown__15CB3InputManagerFSc
+inline auto b3gen_func_003665B0::CB3InputManager::GetMenuUp(signed char p0) -> decltype(GetMenuUp(p0)) { return b3host::guest_fn<decltype(GetMenuUp(p0))(decltype(this), decltype(p0)), 0x0022CEE0u>::call(this, p0); }   // GetMenuUp__15CB3InputManagerFSc
+inline auto b3gen_func_003665B0::CB3Panel2dObject::Prepare(GtMathPs2::CGtV2d const& p0, GtMathPs2::CGtV2d const& p1, GtMathPs2::CGtV2d const& p2, unsigned int p3, b3host::ps2f p4) -> decltype(Prepare(p0, p1, p2, p3, p4)) { return b3host::guest_fn<decltype(Prepare(p0, p1, p2, p3, p4))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3), decltype(p4)), 0x003808A0u>::call(this, p0, p1, p2, p3, p4); }   // Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dUif
+inline auto b3gen_func_003665B0::CGt2dObjectTable::GetRowSize(int p0) -> decltype(GetRowSize(p0)) { return b3host::guest_fn<decltype(GetRowSize(p0))(decltype(this), decltype(p0)), 0x0033EF20u>::call(this, p0); }   // GetRowSize__16CGt2dObjectTableFi
+inline auto b3gen_func_003665B0::CGt2dObjectTable::GetRowPos(int p0) -> decltype(GetRowPos(p0)) { return b3host::guest_fn<decltype(GetRowPos(p0))(decltype(this), decltype(p0)), 0x0033EFF0u>::call(this, p0); }   // GetRowPos__16CGt2dObjectTableFi
+inline auto b3gen_func_003665B0::CGtBuddiesPS2DirtySock::GetNumBuddies() -> decltype(GetNumBuddies()) { return b3host::guest_fn<decltype(GetNumBuddies())(decltype(this)), 0x003606D0u>::call(this); }   // GetNumBuddies__22CGtBuddiesPS2DirtySockFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003665B0[] = {
-    B3_NATIVE_ROW("func_003665B0", 0x003665B0u, 972u, b3gen_003665B0, matched),
+    B3_NATIVE_ROW_D("func_003665B0", 0x003665B0u, 972u, b3gen_003665B0, matched, b3direct_003665B0, "G:I"),
 };

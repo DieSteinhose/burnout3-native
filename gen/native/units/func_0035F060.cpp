@@ -41,9 +41,10 @@ using namespace b3gen_func_0035F060;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_0035F060(b3host::gp<void> a0, int a1) { return b3host::gp<void>(PrintUTFChar__15CGtUnicodeUtilsFPUsUs(a0.cast<unsigned short>(), a1)); }
 static const bool b3reg_0_0035F060 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned short *, int) -> decltype(PrintUTFChar__15CGtUnicodeUtilsFPUsUs(std::declval<unsigned short *>(), std::declval<int>()))>(&PrintUTFChar__15CGtUnicodeUtilsFPUsUs)), 0x0035F060u);   // native2: callback address
+const void* b3direct_0035F060(const void* a0_d, std::uint64_t a1_d) { b3host::hp a0{a0_d}; const int a1 = b3host::detail::from_image<int>(a1_d); return b3host::hptr(PrintUTFChar__15CGtUnicodeUtilsFPUsUs(a0.cast<unsigned short>(), a1)); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0035F060[] = {
-    B3_NATIVE_ROW("PrintUTFChar__15CGtUnicodeUtilsFPUsUs", 0x0035F060u, 52u, b3gen_0035F060, matched),
+    B3_NATIVE_ROW_D("PrintUTFChar__15CGtUnicodeUtilsFPUsUs", 0x0035F060u, 52u, b3gen_0035F060, matched, b3direct_0035F060, "GI:P"),
 };

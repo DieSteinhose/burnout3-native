@@ -154,16 +154,17 @@ using namespace b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_001605C0(b3host::gp<void> self) { return static_cast<float>(self.cast<b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficParam>()->CalcFormationSpeedChange()); }
+float b3direct_001605C0(const void* self_d) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficParam>()->CalcFormationSpeedChange()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficLane::GetNearestParam(b3host::ps2f p0) -> decltype(GetNearestParam(p0)) { return b3host::call_guest<decltype(GetNearestParam(p0))>(0x0015FFA0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetNearestParam__14CB3TrafficLaneFf
-inline auto b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficLane::GetNearestParamInSameLane(b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficParam* p0) -> decltype(GetNearestParamInSameLane(p0)) { return b3host::call_guest<decltype(GetNearestParamInSameLane(p0))>(0x0015FC70u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetNearestParamInSameLane__14CB3TrafficLaneFP15CB3TrafficParam
-inline auto b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficLane::GetSignedForwardDistBetweenParams(b3host::ps2f p0, b3host::ps2f p1) -> decltype(GetSignedForwardDistBetweenParams(p0, p1)) { return b3host::call_guest<decltype(GetSignedForwardDistBetweenParams(p0, p1))>(0x001602F0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // GetSignedForwardDistBetweenParams__14CB3TrafficLaneFff
+inline auto b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficLane::GetNearestParam(b3host::ps2f p0) -> decltype(GetNearestParam(p0)) { return b3host::guest_fn<decltype(GetNearestParam(p0))(decltype(this), decltype(p0)), 0x0015FFA0u>::call(this, p0); }   // GetNearestParam__14CB3TrafficLaneFf
+inline auto b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficLane::GetNearestParamInSameLane(b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficParam* p0) -> decltype(GetNearestParamInSameLane(p0)) { return b3host::guest_fn<decltype(GetNearestParamInSameLane(p0))(decltype(this), decltype(p0)), 0x0015FC70u>::call(this, p0); }   // GetNearestParamInSameLane__14CB3TrafficLaneFP15CB3TrafficParam
+inline auto b3gen_CalcFormationSpeedChange__15CB3TrafficParamFv::CB3TrafficLane::GetSignedForwardDistBetweenParams(b3host::ps2f p0, b3host::ps2f p1) -> decltype(GetSignedForwardDistBetweenParams(p0, p1)) { return b3host::guest_fn<decltype(GetSignedForwardDistBetweenParams(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001602F0u>::call(this, p0, p1); }   // GetSignedForwardDistBetweenParams__14CB3TrafficLaneFff
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_CalcFormationSpeedChange__15CB3TrafficParamFv[] = {
-    B3_NATIVE_ROW("CalcFormationSpeedChange__15CB3TrafficParamFv", 0x001605C0u, 1172u, b3gen_001605C0, nonmatching),
+    B3_NATIVE_ROW_D("CalcFormationSpeedChange__15CB3TrafficParamFv", 0x001605C0u, 1172u, b3gen_001605C0, nonmatching, b3direct_001605C0, "G:F"),
 };

@@ -90,13 +90,16 @@ void CGtTextureCache::RemoveRasterFromCache(RwRaster * p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00221490(b3host::gp<void> self) { self.cast<CGtTextureCache>()->FlushCache(); }
+void b3direct_00221490(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtTextureCache>()->FlushCache(); }
 void b3gen_00221570(b3host::gp<void> self) { self.cast<CGtTextureCache>()->InvalidateCurrentTexture(); }
+void b3direct_00221570(const void* self_d) { b3host::hp self{self_d}; self.cast<CGtTextureCache>()->InvalidateCurrentTexture(); }
 void b3gen_00222030(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CGtTextureCache>()->RemoveRasterFromCache(a0.cast<RwRaster>()); }
+void b3direct_00222030(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CGtTextureCache>()->RemoveRasterFromCache(a0.cast<RwRaster>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtTextureCachePS2[] = {
-    B3_NATIVE_ROW("FlushCache__15CGtTextureCacheFv", 0x00221490u, 216u, b3gen_00221490, matched),
-    B3_NATIVE_ROW("InvalidateCurrentTexture__15CGtTextureCacheFv", 0x00221570u, 8u, b3gen_00221570, matched),
-    B3_NATIVE_ROW("RemoveRasterFromCache__15CGtTextureCacheFP8RwRaster", 0x00222030u, 164u, b3gen_00222030, matched),
+    B3_NATIVE_ROW_D("FlushCache__15CGtTextureCacheFv", 0x00221490u, 216u, b3gen_00221490, matched, b3direct_00221490, "P:V"),
+    B3_NATIVE_ROW_D("InvalidateCurrentTexture__15CGtTextureCacheFv", 0x00221570u, 8u, b3gen_00221570, matched, b3direct_00221570, "P:V"),
+    B3_NATIVE_ROW_D("RemoveRasterFromCache__15CGtTextureCacheFP8RwRaster", 0x00222030u, 164u, b3gen_00222030, matched, b3direct_00222030, "PG:V"),
 };

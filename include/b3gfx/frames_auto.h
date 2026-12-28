@@ -14,7 +14,7 @@
 // (kHelpJudge) show no gain over 1's frame time; past them 2 counts as helping (the cool-down's back-off starts again), so
 // a heavier scene later in a long stretch at 2 is never compared with 1's old frame time. (The device makes a change
 // without a stall: DeviceOptions::frames_soft.)
-// startlag (2026-12-10, the owner: "a little bit of lag at the start of the race"; 5120x1440 at 120 Hz, MSAA 8x: one frame
+// startlag (2026-12-10, reported: a little lag at the start of the race; 5120x1440 at 120 Hz, MSAA 8x: one frame
 // in flight gave 113-135 fps for the race's first 5-20 s, two 165-189): a race begins with a few half-second windows judged
 // against the target itself (race_start: no 5 % slack), so a GPU-bound start goes to 2 within about a second; and the
 // window remembers what the last race ran at (the warm-up list's frames_in_flight) and starts there (start_at), the rules

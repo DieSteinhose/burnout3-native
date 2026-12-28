@@ -149,9 +149,10 @@ using namespace b3gen_func_001A9200;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 bool b3gen_001A9200(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6) { return func_001A9200(a0.cast<UnkStruct_001A9200_msg>(), a1.cast<CGtMatrix3x4>(), a2.cast<CGtV3d>(), a3.cast<CGtV3d>(), a4.cast<UnkStruct_001A9200_ctl>(), a5.cast<UnkStruct_001A9200_upd>(), a6.cast<unsigned short>()); }
 static const bool b3reg_0_001A9200 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001A9200_msg *, CGtMatrix3x4 *, CGtV3d *, CGtV3d *, UnkStruct_001A9200_ctl *, UnkStruct_001A9200_upd *, unsigned short *) -> decltype(func_001A9200(std::declval<UnkStruct_001A9200_msg *>(), std::declval<CGtMatrix3x4 *>(), std::declval<CGtV3d *>(), std::declval<CGtV3d *>(), std::declval<UnkStruct_001A9200_ctl *>(), std::declval<UnkStruct_001A9200_upd *>(), std::declval<unsigned short *>()))>(&func_001A9200)), 0x001A9200u);   // native2: callback address
+std::uint64_t b3direct_001A9200(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, const void* a4_d, const void* a5_d, const void* a6_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; return b3host::detail::image_of<bool>(static_cast<bool>(func_001A9200(a0.cast<UnkStruct_001A9200_msg>(), a1.cast<CGtMatrix3x4>(), a2.cast<CGtV3d>(), a3.cast<CGtV3d>(), a4.cast<UnkStruct_001A9200_ctl>(), a5.cast<UnkStruct_001A9200_upd>(), a6.cast<unsigned short>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_001A9200[] = {
-    B3_NATIVE_ROW("func_001A9200", 0x001A9200u, 2912u, b3gen_001A9200, nonmatching),
+    B3_NATIVE_ROW_D("func_001A9200", 0x001A9200u, 2912u, b3gen_001A9200, nonmatching, b3direct_001A9200, "PPPPPPP:I"),
 };

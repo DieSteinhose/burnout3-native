@@ -61,5 +61,8 @@ void CB3AIAvoidance::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001418F0(b3host::gp<void> self) { return self.cast<CB3AIAvoidance>()->Prepare(); }
+std::uint64_t b3direct_001418F0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3AIAvoidance>()->Prepare())); }
 void b3gen_00141880(b3host::gp<void> self) { self.cast<CB3AIAvoidance>()->Release(); }
+void b3direct_00141880(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIAvoidance>()->Release(); }
 void b3gen_00141980(b3host::gp<void> self) { self.cast<CB3AIAvoidance>()->Construct(); }
+void b3direct_00141980(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIAvoidance>()->Construct(); }

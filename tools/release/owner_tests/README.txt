@@ -1,4 +1,4 @@
-owner_tests -- the owner's unattended test runner (ownertests, 2026-11-23)
+owner_tests -- the unattended window test runner (ownertests, 2026-11-23)
 
 What it is: run-all-tests.bat (Windows) plays scripted sessions in a real window on the PC's own graphics card, one
 after another, with no input: the day race on Vulkan and on Direct3D 12, VSYNC on, night with scene depth off / on,
@@ -14,7 +14,7 @@ Files:
   run-all-tests.ps1    the runner (Windows PowerShell 5.1); run-all-tests.bat starts it
   scenarios.json       generated (not kept in git)
 
-The card: card\ beside the runner when a bundle ships one (the owner's private bundles: race_check's 100 % save,
+The card: card\ beside the runner when a bundle ships one (private test bundles: race_check's 100 % save,
 game-derived, never in git); else a read-only copy of the player's own saves (tester bundles, tools/release/make_rc.sh).
 The zip leaves the card copies out and shortens the home folder to ~ in its text files.
 

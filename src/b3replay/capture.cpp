@@ -174,12 +174,15 @@ bool decode_vehicle(const Image& im, std::uint32_t ep, std::uint32_t vp, std::ui
     if (kind == VehicleKind::kRaceCar && im.has(id + 0x1914, 4) && im.has(id + 0x27C0, 4) && im.u32(id + 0x1914) == 0 &&
         im.u32(id + 0x27C0) < 2)
         v.player = std::int8_t(im.u32(id + 0x27C0));   // carpaint
-    if (kind == VehicleKind::kRaceCar && im.has(id + 0x1974, 0x20))   // options3: the driver's name
+    if (kind == VehicleKind::kRaceCar && im.has(id + 0x1974, 0x20)) {   // options3: the driver's name
+        std::u16string name;
         for (std::uint32_t k = 0; k < 16; ++k) {
             const std::uint16_t c = std::uint16_t(im.u8(id + 0x1974 + 2 * k) | im.u8(id + 0x1975 + 2 * k) << 8);
             if (c == 0) break;
-            v.name.push_back(char16_t(c));
+            name.push_back(char16_t(c));
         }
+        v.name = std::move(name);
+    }
     v.frustum = std::int8_t(im.u8(ep + 0x5B));
     v.radius = im.f32(v.data + 0x14);
     for (int k = 0; k < 9 && im.has(ep + 0x5C + 4 * std::uint32_t(k), 4); ++k) { v.sh[k] = im.f32(ep + 0x5C + 4 * std::uint32_t(k)); v.sh_count = k + 1; }
@@ -395,6 +398,11 @@ void decode_tick(const Image& im, Tick& t, Capture& cap) {
         if (!ram(car) || im.u8(car + 0x18E8) == 0) continue;   // CB3RaceCar::Draw returns when +0x18E8 is clear
         Vehicle v;
         if (!decode_vehicle(im, car, car + 0x80, car, VehicleKind::kRaceCar, v)) continue;   // (+0x1920 while +0x199B)
+        if (im.has(car + 0x1910, 4) && im.u32(car + 0x1910) == 0x004DDDF0u && im.has(car + 0x1A14, 1))   // extrapcap (scene_capture.cpp)
+            v.net_crash = static_cast<std::int8_t>(im.u8(car + 0x1A14) ? 1 : 0);
+        if (im.has(car + 0x1910, 4) && im.u32(car + 0x1910) == 0x004DDDF0u && im.has(car + 0x1A90, 1))   // remotediag
+            v.net_sim = static_cast<std::int8_t>(im.u8(car + 0x1A90) ? 1 : 0);
+        v.network = im.has(car + 0x1910, 4) && im.u32(car + 0x1910) == 0x004DDDF0u;   // rivalpaints (in the Draw fields' grab)
         note_model(v);
         t.vehicles.push_back(v);
     }
@@ -786,6 +794,77 @@ bool player_visible(const Image& im, std::uint32_t m) {
     return vis;
 }
 
+// takedowncam: native_play's 'HTN1' record (tools/native/gameview_native.h set_lane_network): {u32 'HTN1', u32 serial, u32
+// lanes, u32 nodes}, nodes x f32 xyz, then per lane {u16 segments, u8 looping, u8 0, rungs x u16 node pair (segments + 1;
+// looping: segments), segments x {u8 type flags, u8 neighbour lane x2, u8 0, u16 neighbour segment x2}}. Decoded when its
+// serial changes (the last decode kept: the record is some 150 KB, sent once per route)
+using b3live::kHostLanesBase;   // (include/b3live/takedown_record.h)
+using b3live::kHostLanesMax;
+std::shared_ptr<const revenge::Lanes> host_lanes_decode(const Image& im) {
+    static std::mutex mu;
+    static std::uint32_t serial = 0;
+    static std::shared_ptr<const revenge::Lanes> last;
+    // tidy160: a record that did not parse is not read again every tick -- only once more of it has been captured
+    static std::uint32_t bad_serial = 0, bad_have = 0;
+    static bool bad = false;
+    std::uint32_t head[4];
+    if (!im.read(kHostLanesBase, head, 16) || head[0] != 0x314E5448u) return nullptr;   // 'HTN1'
+    std::lock_guard<std::mutex> lock(mu);
+    if (head[1] == serial && last) return last;
+    if (bad && head[1] == bad_serial) {
+        std::uint8_t probe[16];
+        if (16 + bad_have + 16 > kHostLanesMax || !im.read(kHostLanesBase + 16 + bad_have, probe, 16)) return nullptr;
+    }
+    const std::uint32_t lanes = head[2], nodes = head[3];
+    std::uint32_t have = 0;   // (the record's size is not in it: read what was captured, block by block)
+    const auto failed = [&]() -> std::shared_ptr<const revenge::Lanes> {
+        bad = true;
+        bad_serial = head[1];
+        bad_have = have;
+        return nullptr;
+    };
+    if (lanes > 512 || nodes > 0x10000 || 16 + 12ull * nodes > kHostLanesMax) { have = kHostLanesMax; return failed(); }
+    std::vector<std::uint8_t> b(kHostLanesMax - 16);
+    while (have < b.size() && im.read(kHostLanesBase + 16 + have, b.data() + have, 16)) have += 16;
+    auto r = std::make_shared<revenge::Lanes>();
+    std::size_t o = 0;
+    auto need = [&](std::size_t n) { return o + n <= have; };
+    auto u16 = [&]() { std::uint16_t v; std::memcpy(&v, b.data() + o, 2); o += 2; return v; };
+    if (!need(12ull * nodes)) return failed();
+    r->nodes.resize(nodes);
+    for (std::uint32_t k = 0; k < nodes; ++k, o += 12) std::memcpy(&r->nodes[k], b.data() + o, 12);
+    r->lanes.resize(lanes);
+    for (revenge::Lanes::Lane& l : r->lanes) {
+        if (!need(4)) return failed();
+        l.segments = u16();
+        l.loops = b[o] != 0;
+        o += 2;
+        if (l.segments == 0) continue;
+        const std::size_t rungs = l.loops ? l.segments : std::size_t(l.segments) + 1;
+        if (!need(4 * rungs + 8ull * l.segments)) return failed();
+        l.rungs.resize(2 * rungs);
+        for (std::size_t k = 0; k < 2 * rungs; ++k) {
+            l.rungs[k] = u16();
+            if (l.rungs[k] >= nodes) return failed();
+        }
+        l.type.resize(l.segments);
+        l.next_lane.resize(2u * l.segments);
+        l.next_seg.resize(2u * l.segments);
+        for (std::size_t k = 0; k < l.segments; ++k) {
+            l.type[k] = b[o];
+            l.next_lane[2 * k] = b[o + 1];
+            l.next_lane[2 * k + 1] = b[o + 2];
+            o += 4;
+            l.next_seg[2 * k] = u16();
+            l.next_seg[2 * k + 1] = u16();
+        }
+    }
+    serial = head[1];
+    bad = false;
+    last = std::move(r);
+    return last;
+}
+
 // sigcam (1.2, a report: "the signature takedown camera is broken"): Camera::chase, the share of the drawn-only chase
 // camera offset the player camera manager at `m` takes. Its behaviours are slots 0..19 (Prepare 0x2E7810 [C]): 2 and 3
 // are its CB3BehaviourRaceCarFollow, the chase cameras; +0xB80 is the mask of the active ones (SetActiveBehaviour
@@ -810,6 +889,17 @@ float chase_share(const Image& im, std::uint32_t m) {
 // from 7 to 6 over ~2 s, 0x40, 0x440 7 to 6 again for the next phase, then back to 2 / 3]
 float crash_share(const Image& im, std::uint32_t m) {
     return behaviour_share(im, m, 0x40 | 0x80, [](std::uint32_t slot) { return slot == 6 || slot == 7; }, 0.0f);
+}
+// rainwipe: the bumper camera's share. Slots 4 and 5 are the two CB3BehaviourOffset cameras (Prepare 0x2E7810 [C]: slot 4
+// type 1, slot 5 type 0), both hiding the player's own car (IsPlayerVisible); kBumperSlot is the one the CHANGE CAMERA
+// button selects (the other is the look-back) [C: B3_CAM_LOG, the race's mask by tick with the button pressed]
+constexpr std::uint32_t kBumperSlot = 5;
+// takedowncam: the takedown camera's share, slot 1 (bit 0x2; a signature takedown's too: sigcam's notes above)
+float takedown_share(const Image& im, std::uint32_t m) {
+    return behaviour_share(im, m, 1u << 1, [](std::uint32_t slot) { return slot == 1; }, 0.0f);
+}
+float bumper_share(const Image& im, std::uint32_t m) {
+    return behaviour_share(im, m, 1u << kBumperSlot, [](std::uint32_t slot) { return slot == kBumperSlot; }, 0.0f);
 }
 
 // The shadow box and wheel base of a vehicle data (RenderAmbientShadow 0x303170 [L draft]).
@@ -836,10 +926,34 @@ void decode_effects(const Image& im, Tick& t, Capture& cap) {
     if (constexpr std::uint32_t m = 0x4EE040 + 0x28E00; im.has(m + 0x4, 4))   // finishcam1: the camera manager's state
         if (const std::uint32_t st = im.u32(m + 0x4); im.has(st + 0xC, 4)) t.cam_state = im.u32(st + 0xC);
     t.cam.chase = chase_share(im, 0x4EE040 + 0x28E00);   // sigcam
+    if (constexpr std::uint32_t b = 0x4EE040 + 0x28E00 + 0x310; im.has(b + 0x8, 4))   // seamless: slot 2's attributes [L 0x2E3440]
+        if (const std::uint32_t a = im.u32(b + 0x8); im.has(a, 0x34)) {
+            ChaseSpec& c = t.chase_spec;
+            im.read(a, c.pos, 12);
+            im.read(a + 0x10, c.target, 12);
+            im.read(a + 0x20, c.spring, 8);
+            c.tilt = im.f32(a + 0x30) * 0.017453292f;
+            c.on = true;
+            for (const float v : {c.pos[0], c.pos[1], c.pos[2], c.target[0], c.target[1], c.target[2], c.tilt}) c.on = c.on && std::fabs(v) < 30.0f;
+            for (const float v : c.spring) c.on = c.on && v > 0.0f && v < 1.0f;
+        }
     t.cam.crash = crash_share(im, 0x4EE040 + 0x28E00);   // options3
+    t.cam.bumper = bumper_share(im, 0x4EE040 + 0x28E00);   // rainwipe
+    t.cam.takedown = takedown_share(im, 0x4EE040 + 0x28E00);   // takedowncam (the markers)
+    if (static const bool log = std::getenv("B3_CAM_LOG") != nullptr; log && im.has(0x4EE040 + 0x28E00 + 0xB80, 4)) {
+        static std::uint32_t last = ~0u;   // (rainwipe's probe: the camera manager's active behaviours as they change)
+        if (const std::uint32_t mask = im.u32(0x4EE040 + 0x28E00 + 0xB80); mask != last) {
+            last = mask;
+            std::printf("[capture] poll %u: camera behaviours %08X\n", unsigned(t.poll), unsigned(mask));
+        }
+    }
     // split2: player 2's camera manager (captured in split frames since split2; not captured: visible)
     if (constexpr std::uint32_t m2 = 0x4EE040 + 0x28E00 + 0xBB0; t.split && im.has(m2 + 0x9E0, 0x30) && im.has(m2 + 0xB80, 0x10))
+    {
         t.view2.player_visible = player_visible(im, m2);
+        t.view2.chase = chase_share(im, m2);                  // takedowncam (player 2's)
+        t.view2.cam.takedown = takedown_share(im, m2);        // takedowncam (the markers)
+    }
     if (im.has(0x4E0FC0, 4)) t.shadow_k = im.f32(0x4E0FC0);
     t.now = im.f32(kWorld + 0x20);
     // the view's traffic list (RenderShadows: s = gWorld + 0x12AD50 + 0x19AC)
@@ -996,6 +1110,10 @@ void decode_coronas(const Image& im, Tick& t, Capture& cap) {
         const std::uint32_t ep = v.kind == VehicleKind::kRaceCar ? v.id : v.kind == VehicleKind::kTraffic ? v.id + 0x70 : v.id + 0x1360;
         o.lights = im.u8(ep + 0x58);
         v.corona_tables = corona_tables(im, v.data, cap);
+        if (v.kind == VehicleKind::kTraffic && im.has(v.id + 0x173, 2)) {   // tcfix: the hazard lights' rule (traffic_check_rules.h)
+            o.category = std::int8_t(im.u8(v.id + 0x173));
+            o.flags = im.u8(v.id + 0x174);
+        }
         if (v.kind != VehicleKind::kRaceCar) {
             o.valid = true;
             o.submit = c.traffic_on && v.cull == Vehicle::kDrawn;
@@ -1160,6 +1278,8 @@ void game_draws(Tick& t) {
 }
 
 bool Capture::load(const std::string& path, std::string* why, bool fill_gaps, std::uint32_t poll_from, std::uint32_t poll_to) {
+    // (the viewer draws any tick with the textures as they stand after the last: none let go at a track load here)
+    struct KeepAll { bool& b; explicit KeepAll(bool& x) : b(x) { b = true; } ~KeepAll() { b = false; } } keep_all(hud_keep_all_);
     // zlib reads gzip-compressed captures (data/scene's) and plain ones alike (hud1)
     gzFile f = gzopen(path.c_str(), "rb");
     if (!f) { if (why) *why = "cannot read " + path; return false; }
@@ -1451,6 +1571,12 @@ void decode_post(const Image& im, Tick& t, int idx = 0) {
     p.dir_zoom[1] = im.f32(gp + 0x24C);
     p.dir_amount = im.f32(gp + 0x250);
     p.dir_time = im.f32(gp + 0x254);
+    if (im.has(0x1D9D200, 0xC)) {   // issue #17: the effects manager's own fade (a11y.h effects_fade)
+        p.fade_valid = true;
+        p.fade_time = im.f32(0x1D9D200);
+        p.fade_duration = im.f32(0x1D9D204);
+        p.fade_state = std::int32_t(im.u32(0x1D9D208));
+    }
     // view idx's player block (UpdateCamera's D_00522660 + idx x 0x27D0)
     const std::uint32_t kPl = kWorld + 0x12AD50 + 0x27D0 * std::uint32_t(idx);
     if (!im.has(0x4F50A0, 0x10) || !im.has(fl, 0x30) || !im.has(kPl + 0x118C, 0x60) || !im.has(kPl + 0x2430, 4)) return;
@@ -1504,17 +1630,46 @@ void Capture::decode(const Image& im, Tick& t) {
         refs.push_back(r);
     }
     t.hud = hud_last = hud.decode(im, hud_last, &refs);
+    // readfix (N16): a track load (the route's fingerprint, its STATIC.DAT size and units, changed): the HUD textures not used
+    // since the last one let go
+    // (a fingerprint with no units -- the header read while the next file loads -- is none)
+    if (t.route_size != 0 && t.route_units > 0 && (t.route_size != hud_route_size_ || t.route_units != hud_route_units_)) {
+        if (hud_route_size_ != 0 && !hud_keep_all_) {
+            const std::size_t gone = hud.track_loaded();
+            if (gone) std::fprintf(stderr, "[hud] a track load (route %u / %d units, was %u / %d): %zu textures not used in the last two stretches let go, %zu kept\n",
+                                   t.route_size, t.route_units, hud_route_size_, hud_route_units_, gone, hud.textures.size());
+        }
+        hud_route_size_ = t.route_size;
+        hud_route_units_ = t.route_units;
+    }
     t.host_settings = host_settings_last = host_settings_decode(im, host_settings_last);   // settings1
     t.host_fonts = host_fonts_last = host_fonts_decode(im, host_fonts_last);   // mac5: PC SETTINGS text
     t.host_hold = host_hold_decode(im);                                         // autosave1: the display holds
     t.skip_hint = host_skip_hint_decode(im);                                    // mac5: the video skip hint
     t.race_time = host_race_time_decode(im);                                    // todrace: DAY / NIGHT per race
+    t.records_board = host_records_board_decode(im);                            // records3: the RECORDS page's board
+    t.achievement = host_achievement_decode(im);                                // records5: the achievement popup
+    {   // trackroom: SELECT CAR's track
+        const HostTrackShowroom ts = host_track_showroom_decode(im);
+        if (ts.prefetch_only) {   // perfprefetch: TRACK SHOWROOM off -- no room, the race-start prefetch only
+            t.fe_prefetch = ts.route;
+            t.fe_prefetch_loading = ts.loading;
+        } else {
+            t.fe_track = ts.route;
+            t.fe_track_stage = ts.stage;
+            t.fe_loading = ts.loading;   // seamless
+        }
+    }
     t.paint_sel = host_paint_sel_decode(im);                                    // paintsel: the PAINT prompt
     t.carousel = carousel_last = host_carousel_decode(im, carousel_last);       // paint3: the carousel's models
     t.replay = host_replay_decode(im);                                          // replayview
     t.elim_timer = host_elim_timer_decode(im);                                  // elim1: TIMED ELIMINATION's countdown
     t.gear = host_gear_decode(im);                                              // gearbox: the manual gearbox's gear
     t.health = host_health_decode(im);                                          // gh37: the players' health
+    t.takedown = host_takedown_decode(im);                                      // takedowncam: the takedown managers
+    t.lanes = host_lanes_decode(im);                                            // takedowncam: the AI lanes
+    t.friend_dots = host_friend_dots_decode(im);                                // online3: FRIENDS' status dots
+    t.online_wait = host_wait_decode(im);                                      // online waits
     t.menu = menu_last = host_menu_decode(im, menu_last);                       // mac5: the menus, for the mouse
     {   // sdk2b: the code mods' overlay (include/b3mod/codemod.h), when its serial changed
         std::uint8_t head[16];
@@ -1696,7 +1851,8 @@ bool same_tick(const Tick& a, const Capture& ca, const Tick& b, const Capture& c
             std::memcmp(&p.bloom_threshold, &q.bloom_threshold, 12) != 0 || std::memcmp(p.dir_point, q.dir_point, 12) != 0 ||
             std::memcmp(p.dir_centre, q.dir_centre, 8) != 0 || std::memcmp(p.dir_zoom, q.dir_zoom, 8) != 0 ||
             std::memcmp(&p.dir_amount, &q.dir_amount, 8) != 0 || std::memcmp(&p.boost_1c, &q.boost_1c, 8) != 0 ||
-            std::memcmp(&p.crash_time, &q.crash_time, 4) != 0 || std::memcmp(&p.now, &q.now, 8) != 0)
+            std::memcmp(&p.crash_time, &q.crash_time, 4) != 0 || std::memcmp(&p.now, &q.now, 8) != 0 ||
+            p.fade_valid != q.fade_valid || p.fade_state != q.fade_state || std::memcmp(&p.fade_time, &q.fade_time, 8) != 0)
             return fail("post passes");
     }
     if (a.anim_valid != b.anim_valid || a.anim.size() != b.anim.size()) return fail("animated materials");

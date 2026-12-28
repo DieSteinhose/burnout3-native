@@ -190,10 +190,17 @@ extern "C" int Init__16CMemoryDevicePS2Fv(UnkStruct_0030A8E0 * self)
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0030A8E0(b3host::gp<void> a0) { return Init__16CMemoryDevicePS2Fv(a0.cast<UnkStruct_0030A8E0>()); }
 static const bool b3reg_0_0030A8E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0030A8E0 *) -> decltype(Init__16CMemoryDevicePS2Fv(std::declval<UnkStruct_0030A8E0 *>()))>(&Init__16CMemoryDevicePS2Fv)), 0x0030A8E0u);   // native2: callback address
+std::uint64_t b3direct_0030A8E0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(Init__16CMemoryDevicePS2Fv(a0.cast<UnkStruct_0030A8E0>()))); }
 int b3gen_0030A8C0(b3host::gp<void> a0) { return func_0030A8C0(a0.cast<UnkStruct_0030A8C0>()); }
 static const bool b3reg_0_0030A8C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0030A8C0 *) -> decltype(func_0030A8C0(std::declval<UnkStruct_0030A8C0 *>()))>(&func_0030A8C0)), 0x0030A8C0u);   // native2: callback address
+std::uint64_t b3direct_0030A8C0(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0030A8C0(a0.cast<UnkStruct_0030A8C0>()))); }
 int b3gen_0030A8D0(b3host::gp<void> self) { return self.cast<CMemoryDevicePS2>()->GetError(); }
+std::uint64_t b3direct_0030A8D0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CMemoryDevicePS2>()->GetError())); }
 int b3gen_0030A4D0(b3host::gp<void> self, b3host::gp<void> a0, unsigned int a1, unsigned int a2) { return self.cast<CMemoryDevicePS2>()->Read(a0.cast<char>(), a1, a2); }
+std::uint64_t b3direct_0030A4D0(const void* self_d, const void* a0_d, std::uint64_t a1_d, std::uint64_t a2_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; const unsigned int a1 = b3host::detail::from_image<unsigned int>(a1_d); const unsigned int a2 = b3host::detail::from_image<unsigned int>(a2_d); return b3host::detail::image_of<int>(static_cast<int>(self.cast<CMemoryDevicePS2>()->Read(a0.cast<char>(), a1, a2))); }
 int b3gen_0030A580(b3host::gp<void> self) { return self.cast<CMemoryDevicePS2>()->CloseFile(); }
+std::uint64_t b3direct_0030A580(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CMemoryDevicePS2>()->CloseFile())); }
 int b3gen_0030A7B0(b3host::gp<void> self) { return self.cast<CMemoryDevicePS2>()->GetFreeSpace(); }
+std::uint64_t b3direct_0030A7B0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CMemoryDevicePS2>()->GetFreeSpace())); }
 int b3gen_0030A7D0(b3host::gp<void> self, b3host::gp<void> a0) { return self.cast<CMemoryDevicePS2>()->GetFileSize(a0.cast<const char>()); }
+std::uint64_t b3direct_0030A7D0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CMemoryDevicePS2>()->GetFileSize(a0.cast<const char>()))); }

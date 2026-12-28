@@ -11,7 +11,12 @@ zlib -- zlib license                                                            
   Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler
 
 stb_truetype (Sean Barrett) -- public domain / MIT, either                               stb_truetype-LICENSE.txt
-  Linked into Burnout3Launcher.exe (its text, drawn from the system's fonts).
+  Linked into Burnout3Launcher.exe (its text, drawn from the system's fonts and the Japanese face below).
+
+Noto Sans JP (Adobe, Google) -- SIL Open Font License 1.1                                NotoSansJP-OFL.txt
+  fonts/NotoSansJP-JIS0208.otf: the launcher's Japanese text (a subset: the characters of JIS X 0208); the licence is
+  beside it too. From github.com/notofonts/noto-cjk, release Sans2.004.
+  Copyright 2014-2021 Adobe (http://www.adobe.com/). Noto is a trademark of Google Inc.
 
 dr_mp3, dr_flac, dr_wav (David Reid) -- public domain / MIT-0, either             dr_libs-LICENSE.txt
   minimp3 (lieff) inside dr_mp3 -- CC0                                                    minimp3-LICENSE.txt
@@ -28,6 +33,10 @@ libchdr (Romain Tisserand; MAME's CHD code by Aaron Giles) -- BSD 3-clause      
 Lua 5.4.9 (Lua.org, PUC-Rio) -- MIT license                                              Lua-LICENSE.txt
   Linked into native_play.exe: the scripting language of script mods.
   Copyright (C) 1994-2026 Lua.org, PUC-Rio
+
+Monocypher 4.0.3 (Loup Vaillant and contributors) -- CC0 / BSD 2-clause, either       Monocypher-LICENSE.txt
+  Linked into native_play.exe and Burnout3Launcher.exe: online play's encryption and signatures, the update check.
+  Copyright (c) 2017-2023 Loup Vaillant, 2017-2019 Michael Savage, 2017-2023 Fabio Scotoni
 
 MinGW-w64 runtime, winpthreads -- MIT / BSD-style and public domain notices              mingw-w64-runtime-COPYING.txt,
   The C runtime start-up code and POSIX threads for Windows, in every program.            winpthreads-COPYING.txt

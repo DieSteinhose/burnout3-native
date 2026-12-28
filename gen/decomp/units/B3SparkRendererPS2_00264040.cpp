@@ -63,8 +63,9 @@ using namespace b3gen_B3SparkRendererPS2_00264040;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00264040(b3host::gp<void> self, int a0) { self.cast<b3gen_B3SparkRendererPS2_00264040::CB3SparkArray>()->Construct(static_cast<ESparkArrayID>(a0)); }
+void b3direct_00264040(const void* self_d, std::uint64_t a0_d) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_B3SparkRendererPS2_00264040::CB3SparkArray>()->Construct(static_cast<ESparkArrayID>(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3SparkRendererPS2_00264040::CB3SparkArray::CSparkBank::Construct(b3gen_B3SparkRendererPS2_00264040::CB3SparkArrayParams const* p0, bool p1) -> decltype(Construct(p0, p1)) { return b3host::call_guest<decltype(Construct(p0, p1))>(0x00264170u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // Construct__Q213CB3SparkArray10CSparkBankFPC19CB3SparkArrayParamsb
+inline auto b3gen_B3SparkRendererPS2_00264040::CB3SparkArray::CSparkBank::Construct(b3gen_B3SparkRendererPS2_00264040::CB3SparkArrayParams const* p0, bool p1) -> decltype(Construct(p0, p1)) { return b3host::guest_fn<decltype(Construct(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00264170u>::call(this, p0, p1); }   // Construct__Q213CB3SparkArray10CSparkBankFPC19CB3SparkArrayParamsb

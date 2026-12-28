@@ -25,14 +25,15 @@ using namespace b3gen_func_002222E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002222E0(int a0, int a1) { func_002222E0(a0, a1); }
 static const bool b3reg_0_002222E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, int) -> decltype(func_002222E0(std::declval<int>(), std::declval<int>()))>(&func_002222E0)), 0x002222E0u);   // native2: callback address
+void b3direct_002222E0(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const int a1 = b3host::detail::from_image<int>(a1_d); func_002222E0(a0, a1); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGtTextureCache::AddRasterToCache(RwRaster* p0, int p1) -> decltype(AddRasterToCache(p0, p1)) { return b3host::call_guest<decltype(AddRasterToCache(p0, p1))>(0x00221650u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // AddRasterToCache__15CGtTextureCacheFP8RwRasteri
+inline auto CGtTextureCache::AddRasterToCache(RwRaster* p0, int p1) -> decltype(AddRasterToCache(p0, p1)) { return b3host::guest_fn<decltype(AddRasterToCache(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x00221650u>::call(this, p0, p1); }   // AddRasterToCache__15CGtTextureCacheFP8RwRasteri
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_002222E0[] = {
-    B3_NATIVE_ROW("func_002222E0", 0x002222E0u, 24u, b3gen_002222E0, matched),
+    B3_NATIVE_ROW_D("func_002222E0", 0x002222E0u, 24u, b3gen_002222E0, matched, b3direct_002222E0, "II:V"),
 };

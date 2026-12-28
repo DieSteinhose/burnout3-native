@@ -107,3 +107,4 @@ using namespace b3gen_B3AICarPhysics_001D1670;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001D1670(b3host::gp<void> self) { self.cast<b3gen_B3AICarPhysics_001D1670::CB3AICarPhysics>()->UpdateStickySpeedMatch(); }
+void b3direct_001D1670(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3AICarPhysics_001D1670::CB3AICarPhysics>()->UpdateStickySpeedMatch(); }

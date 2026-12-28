@@ -98,9 +98,10 @@ using namespace b3gen_B3TrafficLane_00160400;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_00160400(b3host::gp<void> self, float a0) { return static_cast<float>(self.cast<b3gen_B3TrafficLane_00160400::CB3TrafficLane>()->GetParamFromDist(ps2f(a0))); }
+float b3direct_00160400(const void* self_d, float a0) { b3host::hp self{self_d}; return static_cast<float>(self.cast<b3gen_B3TrafficLane_00160400::CB3TrafficLane>()->GetParamFromDist(ps2f(a0))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3TrafficLane_00160400[] = {
-    B3_NATIVE_ROW("GetParamFromDist__14CB3TrafficLaneFf", 0x00160400u, 288u, b3gen_00160400, matched),
+    B3_NATIVE_ROW_D("GetParamFromDist__14CB3TrafficLaneFf", 0x00160400u, 288u, b3gen_00160400, matched, b3direct_00160400, "PF:F"),
 };

@@ -69,15 +69,19 @@ void CB3StreamManager::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003C30E0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3StreamManager>()->ReleaseLODUnit(a0.cast<CB3StreamedTrackLODAndCollisionData>()); }
+void b3direct_003C30E0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3StreamManager>()->ReleaseLODUnit(a0.cast<CB3StreamedTrackLODAndCollisionData>()); }
 void b3gen_003C31E0(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3StreamManager>()->ReleaseHighDetailUnit(a0.cast<CB3StreamedTrackHighData>()); }
+void b3direct_003C31E0(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3StreamManager>()->ReleaseHighDetailUnit(a0.cast<CB3StreamedTrackHighData>()); }
 void b3gen_003C3570(b3host::gp<void> self) { self.cast<CB3StreamManager>()->Construct(); }
+void b3direct_003C3570(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StreamManager>()->Construct(); }
 void b3gen_003C3560(b3host::gp<void> self) { self.cast<CB3StreamManager>()->Destruct(); }
+void b3direct_003C3560(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StreamManager>()->Destruct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StreamManager[] = {
-    B3_NATIVE_ROW("ReleaseLODUnit__16CB3StreamManagerFP35CB3StreamedTrackLODAndCollisionData", 0x003C30E0u, 108u, b3gen_003C30E0, matched),
-    B3_NATIVE_ROW("ReleaseHighDetailUnit__16CB3StreamManagerFP24CB3StreamedTrackHighData", 0x003C31E0u, 108u, b3gen_003C31E0, matched),
-    B3_NATIVE_ROW("Construct__16CB3StreamManagerFv", 0x003C3570u, 76u, b3gen_003C3570, matched),
-    B3_NATIVE_ROW("Destruct__16CB3StreamManagerFv", 0x003C3560u, 12u, b3gen_003C3560, matched),
+    B3_NATIVE_ROW_D("ReleaseLODUnit__16CB3StreamManagerFP35CB3StreamedTrackLODAndCollisionData", 0x003C30E0u, 108u, b3gen_003C30E0, matched, b3direct_003C30E0, "GG:V"),
+    B3_NATIVE_ROW_D("ReleaseHighDetailUnit__16CB3StreamManagerFP24CB3StreamedTrackHighData", 0x003C31E0u, 108u, b3gen_003C31E0, matched, b3direct_003C31E0, "GG:V"),
+    B3_NATIVE_ROW_D("Construct__16CB3StreamManagerFv", 0x003C3570u, 76u, b3gen_003C3570, matched, b3direct_003C3570, "G:V"),
+    B3_NATIVE_ROW_D("Destruct__16CB3StreamManagerFv", 0x003C3560u, 12u, b3gen_003C3560, matched, b3direct_003C3560, "P:V"),
 };

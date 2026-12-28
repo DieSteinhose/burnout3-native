@@ -42,9 +42,10 @@ using namespace b3gen_B3FlashText2dObject_00372010;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00372010(b3host::gp<void> self, b3host::gp<void> a0, b3host::gp<void> a1, float a2, b3host::gp<void> a3, b3host::gp<void> a4, b3host::gp<void> a5, b3host::gp<void> a6) { self.cast<b3gen_B3FlashText2dObject_00372010::CB3FlashText2dObject>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), ps2f(a2), *a3.cast<::GtMathPs2::CGtV4d>(), a4.cast<const CGt2dFont>(), a5.cast<const unsigned short>(), *a6.cast<const CGtV2d>()); }
+void b3direct_00372010(const void* self_d, const void* a0_d, const void* a1_d, float a2, const void* a3_d, const void* a4_d, const void* a5_d, const void* a6_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a3{a3_d}; b3host::hp a4{a4_d}; b3host::hp a5{a5_d}; b3host::hp a6{a6_d}; self.cast<b3gen_B3FlashText2dObject_00372010::CB3FlashText2dObject>()->Prepare(*a0.cast<const CGtV2d>(), *a1.cast<const CGtV2d>(), ps2f(a2), *a3.cast<::GtMathPs2::CGtV4d>(), a4.cast<const CGt2dFont>(), a5.cast<const unsigned short>(), *a6.cast<const CGtV2d>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3FlashText2dObject_00372010[] = {
-    B3_NATIVE_ROW("Prepare__20CB3FlashText2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsRCQ29GtMathPs26CGtV2d", 0x00372010u, 128u, b3gen_00372010, matched),
+    B3_NATIVE_ROW_D("Prepare__20CB3FlashText2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dfQ29GtMathPs26CGtV4dPC9CGt2dFontPCUsRCQ29GtMathPs26CGtV2d", 0x00372010u, 128u, b3gen_00372010, matched, b3direct_00372010, "PPPFPPPP:V"),
 };

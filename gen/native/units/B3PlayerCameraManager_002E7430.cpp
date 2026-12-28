@@ -54,15 +54,16 @@ using namespace b3gen_B3PlayerCameraManager_002E7430;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E7430(b3host::gp<void> self) { self.cast<b3gen_B3PlayerCameraManager_002E7430::CB3PlayerCameraManager>()->Destruct(); }
+void b3direct_002E7430(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PlayerCameraManager_002E7430::CB3PlayerCameraManager>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PlayerCameraManager_002E7430::CB3CameraEditor::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00374520u, b3host::ptr_arg(this)); }   // Destruct__15CB3CameraEditorFv
-inline auto b3gen_B3PlayerCameraManager_002E7430::CB3CrashCameraDirector::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00354F60u, b3host::ptr_arg(this)); }   // Destruct__22CB3CrashCameraDirectorFv
+inline auto b3gen_B3PlayerCameraManager_002E7430::CB3CameraEditor::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00374520u>::call(this); }   // Destruct__15CB3CameraEditorFv
+inline auto b3gen_B3PlayerCameraManager_002E7430::CB3CrashCameraDirector::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00354F60u>::call(this); }   // Destruct__22CB3CrashCameraDirectorFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PlayerCameraManager_002E7430[] = {
-    B3_NATIVE_ROW("Destruct__22CB3PlayerCameraManagerFv", 0x002E7430u, 80u, b3gen_002E7430, matched),
+    B3_NATIVE_ROW_D("Destruct__22CB3PlayerCameraManagerFv", 0x002E7430u, 80u, b3gen_002E7430, matched, b3direct_002E7430, "P:V"),
 };

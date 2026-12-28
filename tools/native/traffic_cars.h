@@ -33,8 +33,8 @@
 //   carousel opens on the first
 //   series when the remembered car is a traffic vehicle or class 7 / 8 (as the game does with a heavyweight it does not
 //   allow); the rivals of a traffic vehicle are race cars of its donor's class;
-// - a race with a traffic vehicle as the player's car keeps no records and does not count for the profile (records_guard.h,
-//   0x136F30), like heavy_race.h's.
+// - a race with a traffic vehicle as the player's car keeps no records (records_router.h) and, before records1, did not
+//   count for the profile (0x136F30), like heavy_race.h's.
 // The TUK-TUKS row (gameopts) and the tests set the race's cars directly: set_race_cars (B3_TRAFFIC_CARS for tests).
 #ifndef B3NATIVE_TRAFFIC_CARS_H
 #define B3NATIVE_TRAFFIC_CARS_H
@@ -47,7 +47,7 @@
 #include "platform.h"        // vblank_count (the Crashbreaker log)
 #include "platform_disc.h"
 #include "race_options.h"   // RaceOptions::explicit_rival_pick (RIVALS' CARS)
-#include "records_guard.h"
+#include "records_router.h"   // records1
 #include "save_store.h"
 #include "traffic_series.h"
 
@@ -78,12 +78,22 @@ public:
     // "player=COMP/CAR18,rivals=COMP/CAR18" (B3_TRAFFIC_CARS); false when malformed
     bool configure(const std::string& spec);
     bool install(HookTable& hooks);
+    // mixedtraffic (TRAFFIC IN MIXED): a traffic vehicle of series `cls` (traffic_series.h kTrafficClass / kTrafficSpecialClass)
+    // whose model file can be made, the `r`th of them modulo their count: its GtID (0: none)
+    std::uint64_t pick_of_series(int cls, std::uint32_t r) {
+        std::vector<int> ks;
+        for (int i = 0; i < int(traffic_table().size()); ++i)
+            if (traffic_table()[std::size_t(i)].series == cls && makeable(i)) ks.push_back(i);
+        return ks.empty() ? 0 : traffic_table()[std::size_t(ks[r % ks.size()])].id();
+    }
     // a SINGLE EVENT stage on now with a traffic vehicle as the player's car (records kept apart)
     static bool racing();
     // customseries (extra_cars.h): the installed instance (null: none), and SELECT CAR's last series going right with the
     // traffic series (the carousel's own last when they are not offered now)
     static TrafficCars* active() { return instance(); }
     int series_end();
+    // custcars (extra_cars.h): the traffic series offered now after the carousel's last class, in order (none: {})
+    std::vector<int> series_after();
     struct Counts { std::uint64_t models = 0, configs = 0, pictures = 0, records_skipped = 0, profile_skipped = 0; };
     const Counts& counts() const { return counts_; }
 
@@ -115,8 +125,6 @@ private:
     static void race_index(const b3host::CallArgs& a, b3host::CallResult& r);
     static void car_name(const b3host::CallArgs& a, b3host::CallResult& r);
     static void rivals(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void records(const b3host::CallArgs& a, b3host::CallResult& r);
-    static void profile_counts(const b3host::CallArgs& a, b3host::CallResult& r);
     static void blast(const b3host::CallArgs& a, b3host::CallResult& r, Entry next);
     static void blast_radius(const b3host::CallArgs& a, b3host::CallResult& r) { blast(a, r, instance()->blast_radius_); }
     static void blast_strength(const b3host::CallArgs& a, b3host::CallResult& r) { blast(a, r, instance()->blast_strength_); }
@@ -144,8 +152,8 @@ private:
     Entry request_ = nullptr, add_float_ = nullptr, add_int_ = nullptr, add_vector_ = nullptr, car_picture_ = nullptr;
     Entry car_count_ = nullptr, car_id_ = nullptr, driveable_ = nullptr, class_string_ = nullptr, can_right_ = nullptr;
     Entry step_right_ = nullptr, step_left_ = nullptr, arrows_ = nullptr, page_prepare_ = nullptr, carousel_prepare_ = nullptr;
-    Entry show_prepare_ = nullptr, race_index_ = nullptr, car_name_ = nullptr, rivals_ = nullptr, records_ = nullptr;
-    Entry profile_counts_ = nullptr, car_thumbnail_ = nullptr, row_image_ = nullptr;
+    Entry show_prepare_ = nullptr, race_index_ = nullptr, car_name_ = nullptr, rivals_ = nullptr;
+    Entry car_thumbnail_ = nullptr, row_image_ = nullptr;
     Entry blast_radius_ = nullptr, blast_strength_ = nullptr, set_car_id_ = nullptr;   // the donor's Crashbreaker, AI series
     bool in_thumbnail_ = false;
     bool in_race_physics_ = false;            // within CB3RaceCarPhysicsAttribs::Register (a race car's physics)
@@ -249,8 +257,6 @@ inline bool TrafficCars::install(HookTable& hooks) {
         {0x003EB060u, HookLayer::kPort, &race_index, &race_index_},
         {0x003EAE40u, HookLayer::kPort, &car_name, &car_name_},
         {0x0030B9D0u, HookLayer::kPort, &rivals, &rivals_},
-        {kRecordsUpdate, HookLayer::kPort, &records, &records_},
-        {0x00136F30u, HookLayer::kPort, &profile_counts, &profile_counts_},
         {0x003EAD60u, HookLayer::kPort, &blast_radius, &blast_radius_},
         {0x003EADD0u, HookLayer::kPort, &blast_strength, &blast_strength_},
         {0x00151100u, HookLayer::kPort, &set_car_id, &set_car_id_},
@@ -266,6 +272,24 @@ inline bool TrafficCars::install(HookTable& hooks) {
         return false;
     }
     instance() = this;
+    // records1 (records_router.h): a traffic vehicle's race keeps its records apart, EXTRAS COUNT FOR PROGRESS or not (a
+    // record holds its car's race index, -1 for it); before records1 its progress counted only with EXTRAS COUNT
+    RecordsRule rule;
+    rule.name = "traffic_cars";
+    rule.apart = [] { return racing(); };
+    rule.kept = [this](std::uint64_t kinds, const b3host::CallResult&) {
+        ++counts_.records_skipped;
+        std::printf("traffic_cars: a traffic vehicle's race: no records kept (the kinds %llx not written)\n", static_cast<unsigned long long>(kinds));
+        std::fflush(stdout);
+    };
+    rule.held_old = [] { return racing() && !extras_count(); };
+    rule.held_log = [this] {
+        if (counts_.profile_skipped++ == 0) {
+            std::printf("traffic_cars: a traffic vehicle's race: the profile's totals and unlocks left as they were\n");
+            std::fflush(stdout);
+        }
+    };
+    RecordsRouter::get().add(std::move(rule));
     platform::disc::set_alias(&alias);
     std::printf("traffic_cars: TRAFFIC (%zu) and TRAFFIC SPECIAL (%zu) on SELECT CAR in SINGLE EVENT (B3NATIVE_TRAFFIC_SERIES=0: "
                 "retail's list)%s\n", traffic_series_cars(kTrafficClass).size(), traffic_series_cars(kTrafficSpecialClass).size(),
@@ -306,7 +330,7 @@ inline std::string TrafficCars::model_file(const std::string& btv_path) {
     for (const TrafficEntry& t : traffic_table()) {
         if (btv_path != std::string("PVEH/") + t.cls + "/" + t.car + ".BTV") continue;
         // (discread, pre4: resolve gives a path inside a disc image when the game data is an .iso / .bin / .chd -- the
-        // owner's -- which a plain file read cannot open: every traffic vehicle was "not driveable"; the disc's reader
+        // player's -- which a plain file read cannot open: every traffic vehicle was "not driveable"; the disc's reader
         // reads both kinds, as the game's own file reads do)
         auto read = [](const std::string& host, std::vector<std::uint8_t>& b) {
             return b3asset::disc::read_file(b3io::u8path(host), b) && !b.empty();
@@ -422,7 +446,7 @@ inline void TrafficCars::request(const b3host::CallArgs& a, b3host::CallResult& 
         return;
     }
     // a set car (TUK-TUKS, tests) for this race only: the player's own choice is put back after the request, so SELECT
-    // CAR still has it (Fable's review)
+    // CAR still has it (review)
     const std::uint64_t own = b3host::load<std::uint64_t>(kChoices + 0x80u);
     const bool set_player = p->force_player_ >= 0 && p->makeable(p->force_player_);
     if (set_player) b3host::store<std::uint64_t>(kChoices + 0x80u, traffic_table()[std::size_t(p->force_player_)].id());
@@ -554,29 +578,6 @@ inline void TrafficCars::rivals(const b3host::CallArgs& a, b3host::CallResult& r
     p->rivals_(b, r);
 }
 
-// CB3Records::Update 0x3D1090: none with a traffic vehicle as the player's car
-inline void TrafficCars::records(const b3host::CallArgs& a, b3host::CallResult& r) {
-    TrafficCars* p = instance();
-    if (!racing()) {
-        p->records_(a, r);
-        return;
-    }
-    const std::uint64_t kinds = records_without_kinds(p->records_, a, r);
-    ++p->counts_.records_skipped;
-    std::printf("traffic_cars: a traffic vehicle's race: no records kept (the kinds %llx not written)\n", static_cast<unsigned long long>(kinds));
-    std::fflush(stdout);
-}
-// 0x136F30 (whether the race counts for the profile): not with a traffic vehicle
-inline void TrafficCars::profile_counts(const b3host::CallArgs& a, b3host::CallResult& r) {
-    TrafficCars* p = instance();
-    p->profile_counts_(a, r);
-    if ((r.v0.w[0] & 0xFFu) == 0 || !racing() || extras_count()) return;   // (extrascount: counted; its records still not)
-    if (p->counts_.profile_skipped++ == 0) {
-        std::printf("traffic_cars: a traffic vehicle's race: the profile's totals and unlocks left as they were\n");
-        std::fflush(stdout);
-    }
-    r.v0 = u_long128{};
-}
 
 // ---- SELECT CAR
 inline bool TrafficCars::offered() const {
@@ -609,6 +610,12 @@ inline void carousel_step(int to, int kind) {   // (customseries: extra_cars.h s
     b3host::store<std::uint32_t>(c + 0x23Cu, 0);
 }
 inline void TrafficCars::step(int to, int kind) { carousel_step(to, kind); }
+inline std::vector<int> TrafficCars::series_after() {
+    std::vector<int> v;
+    if (!offered()) return v;
+    for (int n = next_class(last_class()); n >= 0; n = next_class(n)) v.push_back(n);
+    return v;
+}
 inline int TrafficCars::series_end() {
     int c = last_class();
     if (!offered()) return c;

@@ -93,9 +93,10 @@ using namespace b3gen_GtCommsDatabaseGame_00250110;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00250110(b3host::gp<void> a0, b3host::gp<void> a1) { TransmitElement__Q27GtComms20CGtCommsDatabaseGameFPQ27GtComms21CGtCommsDatabaseEntry(a0.cast<UnkStruct_vdb_game>(), a1.cast<UnkStruct_vdb_entry>()); }
 static const bool b3reg_0_00250110 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_vdb_game *, UnkStruct_vdb_entry *) -> decltype(TransmitElement__Q27GtComms20CGtCommsDatabaseGameFPQ27GtComms21CGtCommsDatabaseEntry(std::declval<UnkStruct_vdb_game *>(), std::declval<UnkStruct_vdb_entry *>()))>(&TransmitElement__Q27GtComms20CGtCommsDatabaseGameFPQ27GtComms21CGtCommsDatabaseEntry)), 0x00250110u);   // native2: callback address
+void b3direct_00250110(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; TransmitElement__Q27GtComms20CGtCommsDatabaseGameFPQ27GtComms21CGtCommsDatabaseEntry(a0.cast<UnkStruct_vdb_game>(), a1.cast<UnkStruct_vdb_entry>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtCommsDatabaseGame_00250110[] = {
-    B3_NATIVE_ROW("TransmitElement__Q27GtComms20CGtCommsDatabaseGameFPQ27GtComms21CGtCommsDatabaseEntry", 0x00250110u, 8u, b3gen_00250110, matched),
+    B3_NATIVE_ROW_D("TransmitElement__Q27GtComms20CGtCommsDatabaseGameFPQ27GtComms21CGtCommsDatabaseEntry", 0x00250110u, 8u, b3gen_00250110, matched, b3direct_00250110, "PP:V"),
 };

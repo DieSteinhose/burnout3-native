@@ -110,8 +110,9 @@ using namespace b3gen_B3HUDBoostBar_001A3F40;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001A3F40(b3host::gp<void> self, float a0, bool a1, int a2, int a3) { self.cast<b3gen_B3HUDBoostBar_001A3F40::CB3HUDBoostBar>()->UpdateTransition(ps2f(a0), a1, static_cast<EHUDMode>(a2), static_cast<EHUDMode>(a3)); }
+void b3direct_001A3F40(const void* self_d, float a0, std::uint64_t a1_d, std::uint64_t a2_d, std::uint64_t a3_d) { b3host::hp self{self_d}; const bool a1 = b3host::detail::from_image<bool>(a1_d); const int a2 = b3host::detail::from_image<int>(a2_d); const int a3 = b3host::detail::from_image<int>(a3_d); self.cast<b3gen_B3HUDBoostBar_001A3F40::CB3HUDBoostBar>()->UpdateTransition(ps2f(a0), a1, static_cast<EHUDMode>(a2), static_cast<EHUDMode>(a3)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3HUDBoostBar_001A3F40::CB3HUDComponent::UpdateTransition(b3host::ps2f p0, bool p1, b3gen_B3HUDBoostBar_001A3F40::EHUDMode p2, b3gen_B3HUDBoostBar_001A3F40::EHUDMode p3) -> decltype(UpdateTransition(p0, p1, p2, p3)) { return b3host::call_guest<decltype(UpdateTransition(p0, p1, p2, p3))>(0x0019F4B0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2), b3host::stub_arg<decltype(p3)>(p3)); }   // UpdateTransition__15CB3HUDComponentFfb8EHUDMode8EHUDMode
+inline auto b3gen_B3HUDBoostBar_001A3F40::CB3HUDComponent::UpdateTransition(b3host::ps2f p0, bool p1, b3gen_B3HUDBoostBar_001A3F40::EHUDMode p2, b3gen_B3HUDBoostBar_001A3F40::EHUDMode p3) -> decltype(UpdateTransition(p0, p1, p2, p3)) { return b3host::guest_fn<decltype(UpdateTransition(p0, p1, p2, p3))(decltype(this), decltype(p0), decltype(p1), decltype(p2), decltype(p3)), 0x0019F4B0u>::call(this, p0, p1, p2, p3); }   // UpdateTransition__15CB3HUDComponentFfb8EHUDMode8EHUDMode

@@ -85,21 +85,25 @@ void CB3StaticTrack::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00332D00(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3StaticTrack>()->RenderBackdrop(*a0.cast<const CB3BackdropObject>()); }
+void b3direct_00332D00(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3StaticTrack>()->RenderBackdrop(*a0.cast<const CB3BackdropObject>()); }
 void b3gen_00332D70(b3host::gp<void> a0) { Release__14CB3StaticTrackFv(a0.cast<UnkStruct_00332D70>()); }
 static const bool b3reg_0_00332D70 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00332D70 *) -> decltype(Release__14CB3StaticTrackFv(std::declval<UnkStruct_00332D70 *>()))>(&Release__14CB3StaticTrackFv)), 0x00332D70u);   // native2: callback address
+void b3direct_00332D70(const void* a0_d) { b3host::hp a0{a0_d}; Release__14CB3StaticTrackFv(a0.cast<UnkStruct_00332D70>()); }
 void b3gen_00333120(b3host::gp<void> self) { self.cast<CB3StaticTrack>()->Construct(); }
+void b3direct_00333120(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StaticTrack>()->Construct(); }
 void b3gen_00333110(b3host::gp<void> self) { self.cast<CB3StaticTrack>()->Destruct(); }
+void b3direct_00333110(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3StaticTrack>()->Destruct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CAsyncLoadManager::Abort(unsigned int p0) -> decltype(Abort(p0)) { return b3host::call_guest<decltype(Abort(p0))>(0x0013CE20u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // Abort__17CAsyncLoadManagerFUi
+inline auto CAsyncLoadManager::Abort(unsigned int p0) -> decltype(Abort(p0)) { return b3host::guest_fn<decltype(Abort(p0))(decltype(this), decltype(p0)), 0x0013CE20u>::call(this, p0); }   // Abort__17CAsyncLoadManagerFUi
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3StaticTrack[] = {
-    B3_NATIVE_ROW("RenderBackdrop__14CB3StaticTrackFRC17CB3BackdropObject", 0x00332D00u, 108u, b3gen_00332D00, matched),
-    B3_NATIVE_ROW("Release__14CB3StaticTrackFv", 0x00332D70u, 132u, b3gen_00332D70, matched),
-    B3_NATIVE_ROW("Construct__14CB3StaticTrackFv", 0x00333120u, 24u, b3gen_00333120, matched),
-    B3_NATIVE_ROW("Destruct__14CB3StaticTrackFv", 0x00333110u, 12u, b3gen_00333110, matched),
+    B3_NATIVE_ROW_D("RenderBackdrop__14CB3StaticTrackFRC17CB3BackdropObject", 0x00332D00u, 108u, b3gen_00332D00, matched, b3direct_00332D00, "GG:V"),
+    B3_NATIVE_ROW_D("Release__14CB3StaticTrackFv", 0x00332D70u, 132u, b3gen_00332D70, matched, b3direct_00332D70, "G:V"),
+    B3_NATIVE_ROW_D("Construct__14CB3StaticTrackFv", 0x00333120u, 24u, b3gen_00333120, matched, b3direct_00333120, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__14CB3StaticTrackFv", 0x00333110u, 12u, b3gen_00333110, matched, b3direct_00333110, "P:V"),
 };

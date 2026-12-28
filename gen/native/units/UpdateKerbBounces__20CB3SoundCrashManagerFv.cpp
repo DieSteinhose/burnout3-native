@@ -164,14 +164,15 @@ using namespace b3gen_UpdateKerbBounces__20CB3SoundCrashManagerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0027BF00(b3host::gp<void> self) { self.cast<b3gen_UpdateKerbBounces__20CB3SoundCrashManagerFv::CB3SoundCrashManager>()->UpdateKerbBounces(); }
+void b3direct_0027BF00(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_UpdateKerbBounces__20CB3SoundCrashManagerFv::CB3SoundCrashManager>()->UpdateKerbBounces(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_UpdateKerbBounces__20CB3SoundCrashManagerFv::CGtSoundVoiceManager::TriggerVoice(b3gen_UpdateKerbBounces__20CB3SoundCrashManagerFv::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::call_guest<decltype(TriggerVoice(p0))>(0x00388D40u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
+inline auto b3gen_UpdateKerbBounces__20CB3SoundCrashManagerFv::CGtSoundVoiceManager::TriggerVoice(b3gen_UpdateKerbBounces__20CB3SoundCrashManagerFv::CGtSoundVoiceParams const* p0) -> decltype(TriggerVoice(p0)) { return b3host::guest_fn<decltype(TriggerVoice(p0))(decltype(this), decltype(p0)), 0x00388D40u>::call(this, p0); }   // TriggerVoice__20CGtSoundVoiceManagerFPC19CGtSoundVoiceParams
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_UpdateKerbBounces__20CB3SoundCrashManagerFv[] = {
-    B3_NATIVE_ROW("UpdateKerbBounces__20CB3SoundCrashManagerFv", 0x0027BF00u, 364u, b3gen_0027BF00, nonmatching),
+    B3_NATIVE_ROW_D("UpdateKerbBounces__20CB3SoundCrashManagerFv", 0x0027BF00u, 364u, b3gen_0027BF00, nonmatching, b3direct_0027BF00, "G:V"),
 };

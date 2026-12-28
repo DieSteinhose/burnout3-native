@@ -20,6 +20,7 @@
 #ifndef B3_AUDIO_SPU2_MIXER_IMPL_H
 #define B3_AUDIO_SPU2_MIXER_IMPL_H
 
+#include "boost_music.h"
 #include "spu2_mixer.h"
 
 #include <array>
@@ -33,6 +34,10 @@ namespace b3audio {
 // mac5 diagnostics (B3_SPU_STALE_LOG): a streamed wave's sound-RAM ring (RWA op 0x46: base, target length) -- the
 // stale-replay report is limited to these rings (sound-effect caches replay their samples legitimately)
 void spu2_mark_stream_ring(uint32_t base, uint32_t len);
+// soundc (spu2_lazy.cpp): the control mode evaluated lazily for mixers set to Control from now on (the default;
+// B3_SOUND_MODEL=full: per sample; Spu2MixerImpl::set_lazy_default overrides both)
+bool lazy_wanted();
+void lazy_stats(uint64_t& spans, uint64_t& samples_one_by_one);   // (checks: the lazy spans so far, the samples run singly)
 
 
 // libsd's reverb presets, read from the game's own IOP/LIBSD.IRX (Sony data: never in the repo). Checked by an FNV-1a
@@ -79,6 +84,7 @@ public:
         void key_off() { if (phase != Off) { phase = Release; cnt = 0; } }
         void mute() { phase = Off; level = 0; cnt = 0; }
         void tick();
+        void ticks(uint64_t n);   // soundc (lazy): n ticks, exactly as n tick() calls, by whole updates (spu2_lazy.cpp)
     };
     struct Volume {   // VOLL / VOLR / MVOL: register and the current signed level
         uint16_t reg = 0;
@@ -86,12 +92,24 @@ public:
         uint32_t cnt = 0;
         void write(uint16_t v);
         void tick();
+        void ticks(uint64_t n);   // soundc (lazy): n ticks, exactly as n tick() calls (spu2_lazy.cpp)
         bool sweeping() const { return (reg & 0x8000) != 0; }
     };
+    // soundc (lazy): n ticks of env_step at once, by whole updates; stops right after the update at which the level
+    // reaches `stop` (stop_kind 1: level >= stop, 2: level <= stop; 0: never). Returns the ticks taken (n unless stopped).
+    static uint64_t env_run(int32_t& level, uint32_t& cnt, int rate, bool dec, bool expo, uint64_t n, int stop_kind = 0,
+                            int32_t stop = 0);
     // PS-ADPCM [spx]: decode the 4 samples of data halfword `hw` (0..6) of a 16-byte block.
     static void decode_halfword(const uint8_t* block, int hw, int32_t& h1, int32_t& h2, int16_t out[4]);
     static void decode_block(const uint8_t* block, int32_t& h1, int32_t& h2, int16_t out[28]);
     static const int16_t* gauss_table();   // 512 entries [spx]
+    // soundc C6a (SOUND OUTPUT Enhanced): each voice's samples interpolated by a 16-tap Kaiser-windowed sinc instead of
+    // the SPU2's 4-tap Gaussian, at the same point (between the queue's 2nd and 3rd oldest, + counter / 4096), its cutoff
+    // lowered for a voice pitched above 1 (fewer aliases); host-only: an instance that renders the player's sound only
+    // (spu2_split.h's enhanced copy), never the state the guest observes. Returns the sample unclamped.
+    static int32_t sinc_interp(const int16_t* q32, uint32_t rd, uint32_t counter, uint32_t step);
+    void set_sinc(bool on) { sinc_ = on; }
+    bool sinc() const { return sinc_; }
     static int32_t gauss(uint32_t i, int32_t oldest, int32_t older, int32_t old, int32_t newest);
     static const int16_t* reverb_fir();    // 39 taps [spx]
     // spu2opt: the FIRs' non-zero taps (indices into reverb_fir(), 39 entries): *n of them
@@ -118,6 +136,14 @@ public:
         void step(int64_t l, int64_t r, int16_t& out_l, int16_t& out_r);
     };
     uint64_t time_rendered() const override { return t_; }
+    void set_music_boost(uint64_t voices, float target) override {   // boostmusic
+        music_voices_ = voices;
+        boost_.set_target(voices ? target : 0.0f);
+    }
+    void set_mirror(bool on) override { mirror_want_ = on; }   // oldbugs (MIRROR MODE): applied at the next silence
+    static constexpr uint32_t kMirrorQuiet = 480;   // (10 ms of output at most kMirrorQuietLevel: the switch made then)
+    static constexpr int64_t kMirrorQuietLevel = 8;
+    bool mirror() const { return mirror_; }
     void set_hard_clip(bool on) override {   // (B3_AUDIO_HARD_CLIP=1 keeps it on)
         const bool h = on || hard_env_;
         if (h != hard_clip_) limiter_ = Limiter{};   // audioq2: a switch starts the limiter afresh (no old frames played)
@@ -135,8 +161,21 @@ public:
     // over): a voice entering a block of sound RAM only the full mixer writes (the output / MEMOUT rings other than core
     // 0's wet bus, a reverb work area the effect has written), PMON set (a voice's pitch from another's samples), or a
     // voice already in such a block when a reverb area becomes one. Full (the default): the mixer as it always was.
+    //
+    // soundc (batch C, step C3; spu2_lazy.cpp): the control mode evaluated lazily -- the same state, sample for sample
+    // equal at every return, but advanced by events instead of every voice every sample: each voice jumps from one
+    // ADPCM fetch, block entry or envelope update to the next (closed forms of the pitch counter, the decode-ahead rule and
+    // the envelope / sweep steps), the ring IRQs are computed from their phase, and only the voices mixed into core 0's
+    // wet bus (B3ROUTE reads it) are rendered per sample. On by default for every mixer set to Control (C4);
+    // B3_SOUND_MODEL=full keeps the per-sample control mode (set_lazy_default: tests); B3_SOUND_MODEL=check also makes
+    // native_play's mixer the split's check mode (spu2_split.h), which compares it with the full mixer at every run() and
+    // ends the run (exit 3) at a difference.
     enum class Mode : uint8_t { Full, Control };
     void set_mode(Mode m);
+    static void set_lazy_default(int on);   // -1: B3_SOUND_MODEL decides (the default), 0 / 1: off / on (tests)
+    bool lazy() const { return lazy_ && mode_ == Mode::Control; }
+    // (spu2_lazy.cpp) a span's first event: its sample, the cores whose armed IRQA a block entry hit, a trip's block / voice
+    struct LazyEvent { uint64_t at = ~uint64_t{0}; uint32_t irq = 0; bool dirty = false; uint32_t block = 0; int voice = -1; };
     Mode mode() const { return mode_; }
     bool tripped() const { return trip_ != nullptr; }
     const char* trip_reason() const { return trip_ ? trip_ : ""; }
@@ -205,11 +244,24 @@ private:
         // audioq: the same without the clamps of the dry sums and the output (host only: the sound the player hears;
         // no game-visible state comes from it), for the soft limit of the final output (soft_limit)
         int64_t host_l = 0, host_r = 0;
+        int64_t boost_l = 0, boost_r = 0;   // boostmusic: what the music's filter adds to this core's output (after MVOL)
     };
 
     void advance(uint64_t t);   // render samples up to t; IRQs on the way are latched into pending_ (control: stops at a trip)
     void render_one();
     void render_one_control();   // spu2thread (Mode::Control)
+    // soundc (lazy, spu2_lazy.cpp): advance to t (stop_at_irq: run()'s rule, the sample of the first IRQ completed);
+    // one span; the per-sample fall-back's condition; one voice of a span (not in the wet bus) and the wet-bus voices
+    void advance_lazy(uint64_t t, bool stop_at_irq);
+    void lazy_span(uint64_t to);
+    bool lazy_needs_samples() const;
+    void lazy_voice(Core& k, int c, int vi, uint64_t from, uint64_t to, LazyEvent& ev);
+    uint64_t lazy_wet(uint64_t from, uint64_t to, uint32_t obs, LazyEvent& ev);
+    uint32_t lazy_enter(Voice& v, uint32_t addr, bool& dirty);
+    bool self_loop(const Voice& v, uint32_t blk) const;   // enter_block without touch / trip: the cores whose armed IRQA it hits
+    static void noise_ticks(Core& k, uint64_t n);
+    bool lazy_ = false;
+    bool sinc_ = false;   // soundc C6a (set_sinc)
     void reverb_touches(Core& k);   // ... the reverb step's accesses for the IRQ, without its data
     bool dirty_block(uint32_t block) const;   // ... a block only the full mixer writes
     void mark_reverb_dirty(const Core& k);
@@ -229,7 +281,12 @@ private:
         ram_[a] = static_cast<uint8_t>(v);
         ram_[a + 1] = static_cast<uint8_t>(v >> 8);
     }
-    Voice& voice(uint16_t entry) { return core_[entry & 1].v[(entry >> 1) & 0x1F]; }
+    // robust (M4): a libsd entry's voice is 5 bits, a core has 24 voices: 24..31 name none (a write there lands in a spare)
+    Voice& voice(uint16_t entry) {
+        const unsigned k = (entry >> 1) & 0x1Fu;
+        return k < 24 ? core_[entry & 1].v[k] : spare_voice_;
+    }
+    Voice spare_voice_{};
     void key_on(int c, uint32_t mask);
     void key_off(int c, uint32_t mask);
 
@@ -242,6 +299,10 @@ private:
     bool hard_clip_ = false;   // audioq (limit)
     bool hard_env_ = false;    // audioq: B3_AUDIO_HARD_CLIP=1
     Limiter limiter_;          // audioq
+    uint64_t music_voices_ = 0;   // boostmusic: bit 24 c + v
+    bool mirror_ = false, mirror_want_ = false;   // oldbugs (MIRROR MODE): the host output swapped; asked for
+    uint32_t quiet_run_ = 0;                      // (the output's quiet frames in a row: the switch waits for kMirrorQuiet)
+    BoostMusic boost_;
     // mac5 diagnostics (B3_SPU_STALE_LOG=1): a voice entering a 16-byte block it (or another voice) already played since
     // that block was last uploaded, in a region uploaded more than once (a stream's ring, not a sound bank): the music
     // looping over stale ring data. Per block: uploads, and the upload count at its last play (+1; 0 never played).

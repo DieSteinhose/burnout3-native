@@ -27,9 +27,10 @@ ps2f CGt2dFont::GetStringWidth(const unsigned short* s) const
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 float b3gen_001D8150(b3host::gp<void> self, b3host::gp<void> a0) { return static_cast<float>(self.cast<const CGt2dFont>()->GetStringWidth(a0.cast<const unsigned short>())); }
+float b3direct_001D8150(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; return static_cast<float>(self.cast<const CGt2dFont>()->GetStringWidth(a0.cast<const unsigned short>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dFont_001D8150[] = {
-    B3_NATIVE_ROW("GetStringWidth__9CGt2dFontCFPCUs", 0x001D8150u, 184u, b3gen_001D8150, matched),
+    B3_NATIVE_ROW_D("GetStringWidth__9CGt2dFontCFPCUs", 0x001D8150u, 184u, b3gen_001D8150, matched, b3direct_001D8150, "PG:F"),
 };

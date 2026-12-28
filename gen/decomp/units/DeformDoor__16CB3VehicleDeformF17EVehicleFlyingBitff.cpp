@@ -138,3 +138,4 @@ using namespace b3gen_DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003E5040(b3host::gp<void> self, int a0, float a1, float a2) { self.cast<b3gen_DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff::CB3VehicleDeform>()->DeformDoor(static_cast<EVehicleFlyingBit>(a0), ps2f(a1), ps2f(a2)); }
+void b3direct_003E5040(const void* self_d, std::uint64_t a0_d, float a1, float a2) { b3host::hp self{self_d}; const int a0 = b3host::detail::from_image<int>(a0_d); self.cast<b3gen_DeformDoor__16CB3VehicleDeformF17EVehicleFlyingBitff::CB3VehicleDeform>()->DeformDoor(static_cast<EVehicleFlyingBit>(a0), ps2f(a1), ps2f(a2)); }

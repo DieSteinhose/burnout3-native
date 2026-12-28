@@ -97,7 +97,7 @@ void CB3HUDTimer::PrepareTimerObject()
     b3host::GuestLocal<CGtV4d> b3_esc_c1; CGtV4d &c1 = *b3_esc_c1; /* decomp2host T31: escapes into guest memory */
     b3host::GuestLocalArray<char, (64), 32> b3_esc_buf; char (&buf)[64] = *b3_esc_buf; /* decomp2host T31: escapes into guest memory; a sprintf target: 32 bytes of slack */
     UnkStruct_003C23A0_pad pad;  // N140 pad [G]
-    b3guest_snprintf(buf, 63, D_004CA338, b3host::icast<int>((0.016666668f * t)), b3host::icast<int>((0.0f + t - 60.0f * (ps2f)(int)(t / 60.0f))));
+    b3host::Seq{b3host::icast<int>((0.0f + t - 60.0f * (ps2f)(int)(t / 60.0f))), b3host::icast<int>((0.016666668f * t)), D_004CA338, buf}([&](auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_0) -> decltype(auto) { return b3guest_snprintf(static_cast<decltype(b3o0_0)&&>(b3o0_0), 63, static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4)); });
     ConvertUTF8toUTF16Fast__10CGtUnicodeFPCUcPUsi(buf, field_36, 8);
     ps2f k = 0.75f;
     c0 = CGtV4d(colours->field_60.mData);
@@ -107,8 +107,7 @@ void CB3HUDTimer::PrepareTimerObject()
         c0 = near20_interpf(c0, colours->field_30, f);
         c1 = near20_interpf(c1, colours->field_50, f);
     }
-    func_003824D0(b3host::pcast<void>((field_20)), CGtV2d(field_24->field_0 - 4.0f, 47.0f), CGtV2d(1.0f, D_00665ED0.field_0->field_10), 56.0f, c0, c1,
-                  field_36, 0x61, 1.25f, 3.402823466e+38f);
+    b3host::Seq{field_36, c1, c0, CGtV2d(1.0f, D_00665ED0.field_0->field_10), CGtV2d(field_24->field_0 - 4.0f, 47.0f), b3host::pcast<void>((field_20))}([&](auto&& b3o1_6, auto&& b3o1_5, auto&& b3o1_4, auto&& b3o1_2, auto&& b3o1_1, auto&& b3o1_0) -> decltype(auto) { return func_003824D0(static_cast<decltype(b3o1_0)&&>(b3o1_0), static_cast<decltype(b3o1_1)&&>(b3o1_1), static_cast<decltype(b3o1_2)&&>(b3o1_2), 56.0f, static_cast<decltype(b3o1_4)&&>(b3o1_4), static_cast<decltype(b3o1_5)&&>(b3o1_5), static_cast<decltype(b3o1_6)&&>(b3o1_6), 0x61, 1.25f, 3.402823466e+38f); });
     if ((field_34 != 0 && t < 2.0f) || field_2C->field_2D0 < 0.0f)
         (*b3host::pcast<b3host::gp<UnkStruct_003C23A0_o> const>(&scene->field_2C))[layer].field_0 = scene->field_2C->field_0 | 1;
     else
@@ -122,9 +121,10 @@ using namespace b3gen_PrepareTimerObject__11CB3HUDTimerFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003C23A0(b3host::gp<void> self) { self.cast<b3gen_PrepareTimerObject__11CB3HUDTimerFv::CB3HUDTimer>()->PrepareTimerObject(); }
+void b3direct_003C23A0(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_PrepareTimerObject__11CB3HUDTimerFv::CB3HUDTimer>()->PrepareTimerObject(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_PrepareTimerObject__11CB3HUDTimerFv[] = {
-    B3_NATIVE_ROW("PrepareTimerObject__11CB3HUDTimerFv", 0x003C23A0u, 664u, b3gen_003C23A0, nonmatching),
+    B3_NATIVE_ROW_D("PrepareTimerObject__11CB3HUDTimerFv", 0x003C23A0u, 664u, b3gen_003C23A0, nonmatching, b3direct_003C23A0, "G:V"),
 };

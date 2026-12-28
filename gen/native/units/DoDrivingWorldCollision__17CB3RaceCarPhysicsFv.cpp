@@ -314,9 +314,10 @@ using namespace b3gen_DoDrivingWorldCollision__17CB3RaceCarPhysicsFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_001C5430(b3host::gp<void> a0) { return DoDrivingWorldCollision__17CB3RaceCarPhysicsFv(a0.cast<UnkStruct_001C5430_self>()); }
 static const bool b3reg_0_001C5430 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001C5430_self *) -> decltype(DoDrivingWorldCollision__17CB3RaceCarPhysicsFv(std::declval<UnkStruct_001C5430_self *>()))>(&DoDrivingWorldCollision__17CB3RaceCarPhysicsFv)), 0x001C5430u);   // native2: callback address
+std::uint64_t b3direct_001C5430(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(DoDrivingWorldCollision__17CB3RaceCarPhysicsFv(a0.cast<UnkStruct_001C5430_self>()))); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DoDrivingWorldCollision__17CB3RaceCarPhysicsFv[] = {
-    B3_NATIVE_ROW("DoDrivingWorldCollision__17CB3RaceCarPhysicsFv", 0x001C5430u, 3552u, b3gen_001C5430, nonmatching),
+    B3_NATIVE_ROW_D("DoDrivingWorldCollision__17CB3RaceCarPhysicsFv", 0x001C5430u, 3552u, b3gen_001C5430, nonmatching, b3direct_001C5430, "G:I"),
 };

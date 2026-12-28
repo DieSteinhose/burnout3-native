@@ -291,18 +291,19 @@ using namespace b3gen_func_003910B0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_003910B0() { return func_003910B0(); }
 static const bool b3reg_0_003910B0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(func_003910B0())>(&func_003910B0)), 0x003910B0u);   // native2: callback address
+std::uint64_t b3direct_003910B0() { return b3host::detail::image_of<int>(static_cast<int>(func_003910B0())); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_003910B0::UnkStruct_003910B0_4::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_this<decltype(vfunc_9C())>(this, offsetof(b3gen_func_003910B0::UnkStruct_003910B0_4, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
-inline auto b3gen_func_003910B0::UnkStruct_003910B0_4::vfunc_EC(int p0, void* p1, int* p2) -> decltype(vfunc_EC(p0, p1, p2)) { return b3host::vcall_this<decltype(vfunc_EC(p0, p1, p2))>(this, offsetof(b3gen_func_003910B0::UnkStruct_003910B0_4, b3_vptr), 0xECu, b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1), b3host::stub_arg<decltype(p2)>(p2)); }   // T13 virtual, slot 0xEC
-inline auto b3gen_func_003910B0::UnkStruct_003910B0_4::vfunc_F0() -> decltype(vfunc_F0()) { return b3host::vcall_this<decltype(vfunc_F0())>(this, offsetof(b3gen_func_003910B0::UnkStruct_003910B0_4, b3_vptr), 0xF0u); }   // T13 virtual, slot 0xF0
-inline auto b3gen_func_003910B0::UnkStruct_003910B0_4::vfunc_F4(int p0) -> decltype(vfunc_F4(p0)) { return b3host::vcall_this<decltype(vfunc_F4(p0))>(this, offsetof(b3gen_func_003910B0::UnkStruct_003910B0_4, b3_vptr), 0xF4u, b3host::stub_arg<decltype(p0)>(p0)); }   // T13 virtual, slot 0xF4
-inline auto b3gen_func_003910B0::CGtNetworkPlayerManager::GetMyPlayerID() const -> decltype(GetMyPlayerID()) { return b3host::call_guest<decltype(GetMyPlayerID())>(0x00236790u, b3host::ptr_arg(this)); }   // GetMyPlayerID__23CGtNetworkPlayerManagerCFv
+inline auto b3gen_func_003910B0::UnkStruct_003910B0_4::vfunc_9C() -> decltype(vfunc_9C()) { return b3host::vcall_direct<decltype(vfunc_9C()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003910B0::UnkStruct_003910B0_4, b3_vptr), 0x9Cu); }   // T13 virtual, slot 0x9C
+inline auto b3gen_func_003910B0::UnkStruct_003910B0_4::vfunc_EC(int p0, void* p1, int* p2) -> decltype(vfunc_EC(p0, p1, p2)) { return b3host::vcall_direct<decltype(vfunc_EC(p0, p1, p2)), std::remove_pointer_t<decltype(this)>, decltype(p0), decltype(p1), decltype(p2)>(this, offsetof(b3gen_func_003910B0::UnkStruct_003910B0_4, b3_vptr), 0xECu, p0, p1, p2); }   // T13 virtual, slot 0xEC
+inline auto b3gen_func_003910B0::UnkStruct_003910B0_4::vfunc_F0() -> decltype(vfunc_F0()) { return b3host::vcall_direct<decltype(vfunc_F0()), std::remove_pointer_t<decltype(this)>>(this, offsetof(b3gen_func_003910B0::UnkStruct_003910B0_4, b3_vptr), 0xF0u); }   // T13 virtual, slot 0xF0
+inline auto b3gen_func_003910B0::UnkStruct_003910B0_4::vfunc_F4(int p0) -> decltype(vfunc_F4(p0)) { return b3host::vcall_direct<decltype(vfunc_F4(p0)), std::remove_pointer_t<decltype(this)>, decltype(p0)>(this, offsetof(b3gen_func_003910B0::UnkStruct_003910B0_4, b3_vptr), 0xF4u, p0); }   // T13 virtual, slot 0xF4
+inline auto b3gen_func_003910B0::CGtNetworkPlayerManager::GetMyPlayerID() const -> decltype(GetMyPlayerID()) { return b3host::guest_fn<decltype(GetMyPlayerID())(decltype(this)), 0x00236790u>::call(this); }   // GetMyPlayerID__23CGtNetworkPlayerManagerCFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003910B0[] = {
-    B3_NATIVE_ROW("func_003910B0", 0x003910B0u, 992u, b3gen_003910B0, matched),
+    B3_NATIVE_ROW_D("func_003910B0", 0x003910B0u, 992u, b3gen_003910B0, matched, b3direct_003910B0, ":I"),
 };

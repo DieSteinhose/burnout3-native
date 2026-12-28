@@ -27,11 +27,13 @@ void CB3BehaviourRaceCarFollow::Release(void* p0)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002E3430(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<CB3BehaviourRaceCarFollow>()->Release(a0.cast<void>()); }
+void b3direct_002E3430(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<CB3BehaviourRaceCarFollow>()->Release(a0.cast<void>()); }
 void b3gen_002E3410(b3host::gp<void> self) { self.cast<CB3BehaviourRaceCarFollow>()->Construct(); }
+void b3direct_002E3410(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3BehaviourRaceCarFollow>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3BehaviourRaceCarFollow[] = {
-    B3_NATIVE_ROW("Release__25CB3BehaviourRaceCarFollowFPv", 0x002E3430u, 8u, b3gen_002E3430, matched),
-    B3_NATIVE_ROW("Construct__25CB3BehaviourRaceCarFollowFv", 0x002E3410u, 8u, b3gen_002E3410, matched),
+    B3_NATIVE_ROW_D("Release__25CB3BehaviourRaceCarFollowFPv", 0x002E3430u, 8u, b3gen_002E3430, matched, b3direct_002E3430, "PP:V"),
+    B3_NATIVE_ROW_D("Construct__25CB3BehaviourRaceCarFollowFv", 0x002E3410u, 8u, b3gen_002E3410, matched, b3direct_002E3410, "P:V"),
 };

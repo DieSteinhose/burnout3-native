@@ -36,13 +36,15 @@ void CB3VehiclePhysicsAttribs::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00252430(b3host::gp<void> self) { self.cast<CB3VehiclePhysicsAttribs>()->Release(); }
+void b3direct_00252430(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3VehiclePhysicsAttribs>()->Release(); }
 void b3gen_00252420(b3host::gp<void> self) { self.cast<CB3VehiclePhysicsAttribs>()->Destruct(); }
+void b3direct_00252420(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3VehiclePhysicsAttribs>()->Destruct(); }
 void b3gen_002524E0(b3host::gp<void> self) { self.cast<CB3VehiclePhysicsAttribs>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VehiclePhysicsAttribs[] = {
-    B3_NATIVE_ROW("Release__24CB3VehiclePhysicsAttribsFv", 0x00252430u, 176u, b3gen_00252430, matched),
-    B3_NATIVE_ROW("Destruct__24CB3VehiclePhysicsAttribsFv", 0x00252420u, 8u, b3gen_00252420, matched),
+    B3_NATIVE_ROW_D("Release__24CB3VehiclePhysicsAttribsFv", 0x00252430u, 176u, b3gen_00252430, matched, b3direct_00252430, "G:V"),
+    B3_NATIVE_ROW_D("Destruct__24CB3VehiclePhysicsAttribsFv", 0x00252420u, 8u, b3gen_00252420, matched, b3direct_00252420, "P:V"),
     B3_NATIVE_ROW("Construct__24CB3VehiclePhysicsAttribsFv", 0x002524E0u, 80u, b3gen_002524E0, matched),
 };

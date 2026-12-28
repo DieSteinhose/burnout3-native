@@ -257,18 +257,19 @@ using namespace b3gen_B3MenuComponents_0030B560;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0030B560(b3host::gp<void> self) { self.cast<b3gen_B3MenuComponents_0030B560::CB3MenuComponents>()->Construct(); }
+void b3direct_0030B560(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3MenuComponents_0030B560::CB3MenuComponents>()->Construct(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3MenuComponents_0030B560::CB3TableComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00340420u, b3host::ptr_arg(this)); }   // Construct__17CB3TableComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3PageTextComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00379980u, b3host::ptr_arg(this)); }   // Construct__20CB3PageTextComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3MessageBoxComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x0032D1B0u, b3host::ptr_arg(this)); }   // Construct__22CB3MessageBoxComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3ChatDisplayComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00332960u, b3host::ptr_arg(this)); }   // Construct__23CB3ChatDisplayComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3RewardImageComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x003F6590u, b3host::ptr_arg(this)); }   // Construct__23CB3RewardImageComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3TableSelectComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00352490u, b3host::ptr_arg(this)); }   // Construct__23CB3TableSelectComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3TitleScreenComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00343FB0u, b3host::ptr_arg(this)); }   // Construct__23CB3TitleScreenComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3BuddyDisplayComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00367E40u, b3host::ptr_arg(this)); }   // Construct__24CB3BuddyDisplayComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3BuddyReadMailComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00372AF0u, b3host::ptr_arg(this)); }   // Construct__25CB3BuddyReadMailComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3EventFinishedComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x003B8E80u, b3host::ptr_arg(this)); }   // Construct__25CB3EventFinishedComponentFv
-inline auto b3gen_B3MenuComponents_0030B560::CB3ConnectionAnimationComponent::Construct() -> decltype(Construct()) { return b3host::call_guest<decltype(Construct())>(0x00352990u, b3host::ptr_arg(this)); }   // Construct__31CB3ConnectionAnimationComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3TableComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00340420u>::call(this); }   // Construct__17CB3TableComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3PageTextComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00379980u>::call(this); }   // Construct__20CB3PageTextComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3MessageBoxComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x0032D1B0u>::call(this); }   // Construct__22CB3MessageBoxComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3ChatDisplayComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00332960u>::call(this); }   // Construct__23CB3ChatDisplayComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3RewardImageComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x003F6590u>::call(this); }   // Construct__23CB3RewardImageComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3TableSelectComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00352490u>::call(this); }   // Construct__23CB3TableSelectComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3TitleScreenComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00343FB0u>::call(this); }   // Construct__23CB3TitleScreenComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3BuddyDisplayComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00367E40u>::call(this); }   // Construct__24CB3BuddyDisplayComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3BuddyReadMailComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00372AF0u>::call(this); }   // Construct__25CB3BuddyReadMailComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3EventFinishedComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x003B8E80u>::call(this); }   // Construct__25CB3EventFinishedComponentFv
+inline auto b3gen_B3MenuComponents_0030B560::CB3ConnectionAnimationComponent::Construct() -> decltype(Construct()) { return b3host::guest_fn<decltype(Construct())(decltype(this)), 0x00352990u>::call(this); }   // Construct__31CB3ConnectionAnimationComponentFv

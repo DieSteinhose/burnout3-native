@@ -114,17 +114,18 @@ using namespace b3gen_B3PhysicsManagerDebug_002BEA00;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BEA00(b3host::gp<void> self) { self.cast<b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug>()->RenderWorld(); }
+void b3direct_002BEA00(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug>()->RenderWorld(); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug::DrawIntervals() -> decltype(DrawIntervals()) { return b3host::call_guest<decltype(DrawIntervals())>(0x002BE770u, b3host::ptr_arg(this)); }   // DrawIntervals__22CB3PhysicsManagerDebugFv
-inline auto b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug::DrawCollisionWorld() -> decltype(DrawCollisionWorld()) { return b3host::call_guest<decltype(DrawCollisionWorld())>(0x002BDDF0u, b3host::ptr_arg(this)); }   // DrawCollisionWorld__22CB3PhysicsManagerDebugFv
-inline auto b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug::DrawCollisionTriangleCache() -> decltype(DrawCollisionTriangleCache()) { return b3host::call_guest<decltype(DrawCollisionTriangleCache())>(0x002BDB90u, b3host::ptr_arg(this)); }   // DrawCollisionTriangleCache__22CB3PhysicsManagerDebugFv
-inline auto b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug::DrawHullToHullCollisionPlanes() -> decltype(DrawHullToHullCollisionPlanes()) { return b3host::call_guest<decltype(DrawHullToHullCollisionPlanes())>(0x002BDA00u, b3host::ptr_arg(this)); }   // DrawHullToHullCollisionPlanes__22CB3PhysicsManagerDebugFv
+inline auto b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug::DrawIntervals() -> decltype(DrawIntervals()) { return b3host::guest_fn<decltype(DrawIntervals())(decltype(this)), 0x002BE770u>::call(this); }   // DrawIntervals__22CB3PhysicsManagerDebugFv
+inline auto b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug::DrawCollisionWorld() -> decltype(DrawCollisionWorld()) { return b3host::guest_fn<decltype(DrawCollisionWorld())(decltype(this)), 0x002BDDF0u>::call(this); }   // DrawCollisionWorld__22CB3PhysicsManagerDebugFv
+inline auto b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug::DrawCollisionTriangleCache() -> decltype(DrawCollisionTriangleCache()) { return b3host::guest_fn<decltype(DrawCollisionTriangleCache())(decltype(this)), 0x002BDB90u>::call(this); }   // DrawCollisionTriangleCache__22CB3PhysicsManagerDebugFv
+inline auto b3gen_B3PhysicsManagerDebug_002BEA00::CB3PhysicsManagerDebug::DrawHullToHullCollisionPlanes() -> decltype(DrawHullToHullCollisionPlanes()) { return b3host::guest_fn<decltype(DrawHullToHullCollisionPlanes())(decltype(this)), 0x002BDA00u>::call(this); }   // DrawHullToHullCollisionPlanes__22CB3PhysicsManagerDebugFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PhysicsManagerDebug_002BEA00[] = {
-    B3_NATIVE_ROW("RenderWorld__22CB3PhysicsManagerDebugFv", 0x002BEA00u, 424u, b3gen_002BEA00, matched),
+    B3_NATIVE_ROW_D("RenderWorld__22CB3PhysicsManagerDebugFv", 0x002BEA00u, 424u, b3gen_002BEA00, matched, b3direct_002BEA00, "G:V"),
 };

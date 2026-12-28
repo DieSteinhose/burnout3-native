@@ -68,9 +68,10 @@ using namespace b3gen_DrawCollisionTriangleCache__22CB3PhysicsManagerDebugFv;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002BDB90(b3host::gp<void> self) { self.cast<b3gen_DrawCollisionTriangleCache__22CB3PhysicsManagerDebugFv::CB3PhysicsManagerDebug>()->DrawCollisionTriangleCache(); }
+void b3direct_002BDB90(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_DrawCollisionTriangleCache__22CB3PhysicsManagerDebugFv::CB3PhysicsManagerDebug>()->DrawCollisionTriangleCache(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_DrawCollisionTriangleCache__22CB3PhysicsManagerDebugFv[] = {
-    B3_NATIVE_ROW("DrawCollisionTriangleCache__22CB3PhysicsManagerDebugFv", 0x002BDB90u, 600u, b3gen_002BDB90, nonmatching),
+    B3_NATIVE_ROW_D("DrawCollisionTriangleCache__22CB3PhysicsManagerDebugFv", 0x002BDB90u, 600u, b3gen_002BDB90, nonmatching, b3direct_002BDB90, "G:V"),
 };

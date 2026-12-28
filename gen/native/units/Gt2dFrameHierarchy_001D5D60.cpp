@@ -42,9 +42,10 @@ using namespace b3gen_Gt2dFrameHierarchy_001D5D60;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 b3host::gp<void> b3gen_001D5D60(b3host::gp<void> a0) { return b3host::gp<void>(ConstructChild__10CGt2dFrameFv(a0.cast<UnkStruct_001D5D60>())); }
 static const bool b3reg_0_001D5D60 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_001D5D60 *) -> decltype(ConstructChild__10CGt2dFrameFv(std::declval<UnkStruct_001D5D60 *>()))>(&ConstructChild__10CGt2dFrameFv)), 0x001D5D60u);   // native2: callback address
+const void* b3direct_001D5D60(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::hptr(ConstructChild__10CGt2dFrameFv(a0.cast<UnkStruct_001D5D60>())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_Gt2dFrameHierarchy_001D5D60[] = {
-    B3_NATIVE_ROW("ConstructChild__10CGt2dFrameFv", 0x001D5D60u, 96u, b3gen_001D5D60, matched),
+    B3_NATIVE_ROW_D("ConstructChild__10CGt2dFrameFv", 0x001D5D60u, 96u, b3gen_001D5D60, matched, b3direct_001D5D60, "G:P"),
 };

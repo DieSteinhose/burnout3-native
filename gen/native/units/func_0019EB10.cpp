@@ -60,15 +60,16 @@ using namespace b3gen_func_0019EB10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0019EB10(b3host::gp<void> a0) { Destruct__22CB3GraphicsManagerBaseFv(a0.cast<UnkStruct_0019EB10>()); }
 static const bool b3reg_0_0019EB10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0019EB10 *) -> decltype(Destruct__22CB3GraphicsManagerBaseFv(std::declval<UnkStruct_0019EB10 *>()))>(&Destruct__22CB3GraphicsManagerBaseFv)), 0x0019EB10u);   // native2: callback address
+void b3direct_0019EB10(const void* a0_d) { b3host::hp a0{a0_d}; Destruct__22CB3GraphicsManagerBaseFv(a0.cast<UnkStruct_0019EB10>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0019EB10::CGtViewport::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00211D70u, b3host::ptr_arg(this)); }   // Destruct__11CGtViewportFv
-inline auto b3gen_func_0019EB10::CB3VehicleRenderer::Destruct() -> decltype(Destruct()) { return b3host::call_guest<decltype(Destruct())>(0x00220B30u, b3host::ptr_arg(this)); }   // Destruct__18CB3VehicleRendererFv
+inline auto b3gen_func_0019EB10::CGtViewport::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00211D70u>::call(this); }   // Destruct__11CGtViewportFv
+inline auto b3gen_func_0019EB10::CB3VehicleRenderer::Destruct() -> decltype(Destruct()) { return b3host::guest_fn<decltype(Destruct())(decltype(this)), 0x00220B30u>::call(this); }   // Destruct__18CB3VehicleRendererFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0019EB10[] = {
-    B3_NATIVE_ROW("Destruct__22CB3GraphicsManagerBaseFv", 0x0019EB10u, 80u, b3gen_0019EB10, matched),
+    B3_NATIVE_ROW_D("Destruct__22CB3GraphicsManagerBaseFv", 0x0019EB10u, 80u, b3gen_0019EB10, matched, b3direct_0019EB10, "P:V"),
 };

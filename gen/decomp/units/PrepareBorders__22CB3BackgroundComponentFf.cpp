@@ -91,8 +91,9 @@ void CB3BackgroundComponent::PrepareBorders(ps2f alpha)
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0031D660(b3host::gp<void> self, float a0) { self.cast<CB3BackgroundComponent>()->PrepareBorders(ps2f(a0)); }
+void b3direct_0031D660(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<CB3BackgroundComponent>()->PrepareBorders(ps2f(a0)); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CGt2dScene::ConstructObject(int p0, CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::call_guest<decltype(ConstructObject(p0, p1))>(0x001D7580u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0), b3host::stub_arg<decltype(p1)>(p1)); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame
+inline auto CGt2dScene::ConstructObject(int p0, CGt2dFrame* p1) -> decltype(ConstructObject(p0, p1)) { return b3host::guest_fn<decltype(ConstructObject(p0, p1))(decltype(this), decltype(p0), decltype(p1)), 0x001D7580u>::call(this, p0, p1); }   // ConstructObject__10CGt2dSceneFiP10CGt2dFrame

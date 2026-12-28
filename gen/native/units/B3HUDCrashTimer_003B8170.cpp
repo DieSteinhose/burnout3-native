@@ -158,8 +158,7 @@ void CB3HUDCrashTimer::PrepareCrashTimerObject()
         field_24 = 0x20;
         field_26 = 0;
     }
-    func_001D6970(field_20, CGtV2d(0.0f, y), CGtV2d(0.5f, 0.5f), size, colour, D_00665ED0.field_0,
-                  &field_24, &(&b3host::guest_global<CGt2dObjectText::COutlineDropShadow>(0x006670A0u))[1]);
+    b3host::Seq{&(&b3host::guest_global<CGt2dObjectText::COutlineDropShadow>(0x006670A0u))[1], &field_24, D_00665ED0.field_0, colour, size, CGtV2d(0.5f, 0.5f), CGtV2d(0.0f, y), field_20}([&](auto&& b3o0_7, auto&& b3o0_6, auto&& b3o0_5, auto&& b3o0_4, auto&& b3o0_3, auto&& b3o0_2, auto&& b3o0_1, auto&& b3o0_0) -> decltype(auto) { return func_001D6970(static_cast<decltype(b3o0_0)&&>(b3o0_0), static_cast<decltype(b3o0_1)&&>(b3o0_1), static_cast<decltype(b3o0_2)&&>(b3o0_2), static_cast<decltype(b3o0_3)&&>(b3o0_3), static_cast<decltype(b3o0_4)&&>(b3o0_4), static_cast<decltype(b3o0_5)&&>(b3o0_5), static_cast<decltype(b3o0_6)&&>(b3o0_6), static_cast<decltype(b3o0_7)&&>(b3o0_7)); });
 }
 
 }  // namespace b3gen_B3HUDCrashTimer_003B8170
@@ -167,9 +166,10 @@ using namespace b3gen_B3HUDCrashTimer_003B8170;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003B8170(b3host::gp<void> self) { self.cast<b3gen_B3HUDCrashTimer_003B8170::CB3HUDCrashTimer>()->PrepareCrashTimerObject(); }
+void b3direct_003B8170(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3HUDCrashTimer_003B8170::CB3HUDCrashTimer>()->PrepareCrashTimerObject(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3HUDCrashTimer_003B8170[] = {
-    B3_NATIVE_ROW("PrepareCrashTimerObject__16CB3HUDCrashTimerFv", 0x003B8170u, 628u, b3gen_003B8170, matched),
+    B3_NATIVE_ROW_D("PrepareCrashTimerObject__16CB3HUDCrashTimerFv", 0x003B8170u, 628u, b3gen_003B8170, matched, b3direct_003B8170, "G:V"),
 };

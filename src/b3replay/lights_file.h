@@ -42,16 +42,16 @@ namespace b3night {
 
 constexpr int kLightsVersion = 1;
 constexpr float kMatchRadius = 1.0f;   // a change / remove line's light: the nearest of its kind within this (m)
-// (Fable's review: a mod's file is not trusted) every value bounded: positions within kMaxCoord m of the origin (the
+// (review: a mod's file is not trusted) every value bounded: positions within kMaxCoord m of the origin (the
 // routes span about 20 km), half extents within kMaxExtent, colours to kMaxColour; at most kMaxLinesPerKind lines of a
 // kind (the rest left out with one error), kMaxTextureLines texture lines, kMaxErrors errors kept (then one line)
 constexpr float kMaxCoord = 100000.0f, kMaxExtent = 200.0f, kMaxColour = 16.0f;
-// (nightlights6, Fable's review: room for a dense city place's work -- the 8 MB read limit bounds a hostile file)
+// (nightlights6, review: room for a dense city place's work -- the 8 MB read limit bounds a hostile file)
 constexpr int kMaxLinesPerKind = 16384, kMaxTextureLines = 4096, kMaxErrors = 24;
 constexpr std::size_t kMaxLabel = 64;   // a label= longer is cut
 constexpr int kMaxCellSide = 64, kMaxCellLines = 16384;
 constexpr int kMaxWinRects = 1024;
-// (Fable's review: a file's parsed size bounded as a whole, about 25 MB at most -- a LightLine is ~650 bytes)
+// (review: a file's parsed size bounded as a whole, about 25 MB at most -- a LightLine is ~650 bytes)
 constexpr int kMaxLinesPerFile = 32768;        // lines of every kind together
 constexpr int kMaxRectEntries = 1 << 17;       // rectangles (rects, signs, nowin, heads) over all its texture lines
 constexpr int kMaxKeptLines = 16384;           // lines kept as written (comments, unknown, left out)
@@ -62,7 +62,7 @@ bool version_name(const std::string& v);   // V1, V2, ...: what only= takes
 
 struct LightLine {
     enum Op { kAdd, kChange, kRemove, kTexture, kCells, kFarGlow, kGenerated } op = kAdd;
-    // nightlights6 (the owner's: a place's file replaces the generated lights): `generated off` -- or `generated
+    // nightlights6 (a place's file replaces the generated lights): `generated off` -- or `generated
     // lamps,floods,halos off`, any of them -- removes the lights the port finds (not the ones a file added) of those kinds
     enum : std::uint8_t { kGenLamps = 1, kGenFloods = 2, kGenHalos = 4, kGenAll = 7 };
     std::uint8_t gen_off = 0;
@@ -114,7 +114,7 @@ struct LightLine {
     std::vector<std::uint8_t> win_rect_shapes, win_sign_shapes;
     std::vector<std::array<float, 4>> not_windows;   // (nowin=, kNotWindows)
     float night_alpha = 1.0f;                        // (kNightAlpha: x its alpha; 0: opaque)
-    // nightlights6 (the owner's region rule): `heads=u0,v0,u1,v1;...` -- the parts of the texture that are lamp heads; the
+    // nightlights6 (the region rule): `heads=u0,v0,u1,v1;...` -- the parts of the texture that are lamp heads; the
     // track's geometry in each is grouped into pieces (1.5 m apart, as the street-light scan) and gets one lamp per
     // piece, under its lowest point, aimed down; these lamps are the file's own (`generated off` keeps them) and the
     // port's own scan leaves the texture alone. `light=globe` (the default: a pool and its glow) or `beam` (a pool, no
@@ -127,7 +127,7 @@ struct LightLine {
     // `aim=down` (the default: under the piece, down), `up` (on top of it, up: an uplight), `manual` (down until each is
     // aimed by hand: its own change line, dir=)
     std::uint8_t lamp_aim = 0;                       // (0 down, 1 up, 2 manual)
-    // painted (the owner's EU/C3 R_tunnel2: red ceiling lights painted on the ceiling's large faces, a few of their own
+    // painted (EU/C3 R_tunnel2: red ceiling lights painted on the ceiling's large faces, a few of their own
     // elsewhere; R_tunnel_A's panels painted along long strips): `lamps=painted` -- the heads' lamps wherever a head's
     // centre lies on the texture's faces (as for a head no face is in), its own faces glowing but making none;
     // `lamps=pieces` (the default) as before
@@ -151,7 +151,7 @@ struct LightsFile {
     int version = kLightsVersion;
     std::vector<LightLine> lines;
     std::vector<std::string> errors;   // "line N: ..." for each line not understood (left out)
-    // nightlights6 (Fable's review: a save must not delete what it did not understand): the lines left out (not
+    // nightlights6 (review: a save must not delete what it did not understand): the lines left out (not
     // understood, past a cap) and the comments, as written -- write_lights writes them back after the rest
     std::vector<std::string> kept;
 };
@@ -159,7 +159,7 @@ struct LightsFile {
 bool parse_lights(const std::string& text, LightsFile& out);   // false: not a lights file (no lines and errors)
 std::string write_lights(const LightsFile& f);                  // the text parse_lights reads back the same
 
-// nightlights6 (the owner's helpers send him their files): another file of the same place merged into this one. Lines
+// nightlights6 (lights files sent in by others): another file of the same place merged into this one. Lines
 // are matched by what they are about -- an added light by its kind and place (within kMatchRadius), a change / remove by
 // its kind and the found light's place, a texture line by its texture, a cells line by its texture, block, face and
 // cell, a farglow line by its version --; theirs alone are added, the same in both kept once, different ones are

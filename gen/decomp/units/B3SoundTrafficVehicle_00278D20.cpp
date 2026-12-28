@@ -103,3 +103,4 @@ using namespace b3gen_B3SoundTrafficVehicle_00278D20;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00278D20(b3host::gp<void> a0) { StartHorn__22CB3SoundTrafficVehicleFv(a0.cast<UnkStruct_00278D20_a>()); }
 static const bool b3reg_0_00278D20 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00278D20_a *) -> decltype(StartHorn__22CB3SoundTrafficVehicleFv(std::declval<UnkStruct_00278D20_a *>()))>(&StartHorn__22CB3SoundTrafficVehicleFv)), 0x00278D20u);   // native2: callback address
+void b3direct_00278D20(const void* a0_d) { b3host::hp a0{a0_d}; StartHorn__22CB3SoundTrafficVehicleFv(a0.cast<UnkStruct_00278D20_a>()); }

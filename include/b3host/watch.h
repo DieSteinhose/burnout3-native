@@ -32,24 +32,19 @@ namespace b3host {
 // runs before (result null) and after each call of a function in g_oracle_targets (up to four at once -- movie2: the
 // poll point at UpdatePort and the movie log at sceMpegIsEnd in one run). g_oracle_target is the first slot (the
 // single-target form; assigning it still works).
-using OracleHook = void (*)(gaddr function, const CallArgs& args, const CallResult* result);
-inline OracleHook g_oracle_hook = nullptr;
-inline gaddr g_oracle_targets[4] = {};
-inline gaddr& g_oracle_target = g_oracle_targets[0];
-inline bool add_oracle_target(gaddr a) {
-    for (gaddr& t : g_oracle_targets)
-        if (t == a || t == 0) { t = a; return true; }
-    return false;
-}
-inline bool oracle_wants(gaddr a) {
-    return g_oracle_hook && a != 0 && (a == g_oracle_targets[0] || a == g_oracle_targets[1] || a == g_oracle_targets[2] ||
-                                       a == g_oracle_targets[3]);
-}
+// (g_oracle_hook, g_oracle_targets, oracle_wants: b3host/call.h, perfA -- the direct-call gate reads them)
+// (g_watch_hook, g_watch_bits, kWatchLo / kWatchHi, watch_bit: b3host/call.h, perfA)
 
-using WatchHook = void (*)(gaddr function, const CallArgs& args, const CallResult* result);
-inline constexpr gaddr kWatchLo = 0x00100000u, kWatchHi = 0x00500000u;   // the retail code range
-inline WatchHook g_watch_hook = nullptr;
-inline const std::uint64_t* g_watch_bits = nullptr;
+// perf (item 4): the generated list registered for the direct-call gate (call.h self_watched): every TU that sees
+// b3port/native_watch.h defines the same array; the registration runs once (an inline variable)
+#ifdef B3PORT_NATIVE_WATCH_H
+namespace detail {
+#define B3HOST_SELF_WATCH_ADDR(a) (a),
+inline constexpr gaddr kSelfWatchList[] = {B3PORT_NATIVE_WATCH(B3HOST_SELF_WATCH_ADDR) 0u};
+#undef B3HOST_SELF_WATCH_ADDR
+inline const bool g_self_watch_registered = (g_self_watch = kSelfWatchList, true);
+}  // namespace detail
+#endif
 
 // The functions whose definitions report themselves (decomp2host's prologue).
 template <gaddr A>
@@ -57,11 +52,6 @@ constexpr bool self_reporting() {
 #define B3HOST_WATCH_SELF(a) || (A == (a))
     return false B3PORT_NATIVE_WATCH(B3HOST_WATCH_SELF);
 #undef B3HOST_WATCH_SELF
-}
-
-inline bool watch_bit(gaddr a) {
-    const std::uint32_t i = (a - kWatchLo) >> 2;
-    return ((g_watch_bits[i >> 6] >> (i & 63)) & 1u) != 0;
 }
 
 // traced_entry's test: watched, and not left to the definition's prologue.
@@ -97,12 +87,24 @@ inline void watch_arg(CallArgs& a, const T& v) {
 }
 }  // namespace detail
 
+// perf (item 4): the registers the hook is given -- when this definition was entered as A (the native chain's top: the
+// dispatcher's traced_entry with native_entry's image, or a direct call's scope with its lazy image), the whole register
+// image the ABI path gives the hook, pass-through registers included (gameview's HUD capture tells calls apart by
+// $a1 / $a3 / $t0 too); entered by a direct C++ link (no entry of its own), the declared arguments as before
+template <gaddr A, class... T>
+inline void watch_regs(CallArgs& a, const T&... args) {
+    const unsigned d = native_chain::t_depth;
+    if (d > 0 && d <= native_chain::kMax && native_chain::t_chain[d - 1] == A)
+        if (const CallArgs* in = detail::incoming()) { a = *in; return; }
+    (detail::watch_arg(a, args), ...);
+}
+
 // decomp2host's prologue: reports the entry of the function at A with its arguments (this first for a member).
 template <gaddr A, class... T>
 inline void watch_self(const T&... args) {
     if (g_watch_hook == nullptr || A < kWatchLo || A >= kWatchHi || !watch_bit(A)) [[likely]] return;
     CallArgs a;
-    (detail::watch_arg(a, args), ...);
+    watch_regs<A>(a, args...);
     g_watch_hook(A, a, nullptr);
 }
 
@@ -131,7 +133,7 @@ inline WatchScope<A> watch_scope(const T&... args) {
     s.w = g_watch_hook != nullptr && A >= kWatchLo && A < kWatchHi && watch_bit(A);
     s.o = oracle_wants(A);
     if (!s.w && !s.o) [[likely]] return s;
-    (detail::watch_arg(s.a, args), ...);
+    watch_regs<A>(s.a, args...);
     if (s.w) g_watch_hook(A, s.a, nullptr);
     if (s.o) g_oracle_hook(A, s.a, nullptr);
     return s;

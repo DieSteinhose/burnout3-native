@@ -22,9 +22,10 @@ using namespace b3gen_func_003CC2C0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003CC2C0(b3host::gp<void> a0) { func_003CC2C0(a0.cast<CB3NetworkMessage>()); }
 static const bool b3reg_0_003CC2C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3NetworkMessage *) -> decltype(func_003CC2C0(std::declval<CB3NetworkMessage *>()))>(&func_003CC2C0)), 0x003CC2C0u);   // native2: callback address
+void b3direct_003CC2C0(const void* a0_d) { b3host::hp a0{a0_d}; func_003CC2C0(a0.cast<CB3NetworkMessage>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_003CC2C0[] = {
-    B3_NATIVE_ROW("func_003CC2C0", 0x003CC2C0u, 8u, b3gen_003CC2C0, matched),
+    B3_NATIVE_ROW_D("func_003CC2C0", 0x003CC2C0u, 8u, b3gen_003CC2C0, matched, b3direct_003CC2C0, "P:V"),
 };

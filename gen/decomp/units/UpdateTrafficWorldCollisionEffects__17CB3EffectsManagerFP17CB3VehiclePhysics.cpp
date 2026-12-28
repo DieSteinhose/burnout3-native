@@ -196,3 +196,4 @@ using namespace b3gen_UpdateTrafficWorldCollisionEffects__17CB3EffectsManagerFP1
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00258490(b3host::gp<void> self, b3host::gp<void> a0) { self.cast<b3gen_UpdateTrafficWorldCollisionEffects__17CB3EffectsManagerFP17CB3VehiclePhysics::CB3EffectsManager>()->UpdateTrafficWorldCollisionEffects(a0.cast<CB3VehiclePhysics>()); }
+void b3direct_00258490(const void* self_d, const void* a0_d) { b3host::hp self{self_d}; b3host::hp a0{a0_d}; self.cast<b3gen_UpdateTrafficWorldCollisionEffects__17CB3EffectsManagerFP17CB3VehiclePhysics::CB3EffectsManager>()->UpdateTrafficWorldCollisionEffects(a0.cast<CB3VehiclePhysics>()); }

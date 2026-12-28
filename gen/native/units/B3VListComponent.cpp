@@ -13,9 +13,10 @@ void CB3VListComponent::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0032B2B0(b3host::gp<void> self) { self.cast<CB3VListComponent>()->Construct(); }
+void b3direct_0032B2B0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3VListComponent>()->Construct(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3VListComponent[] = {
-    B3_NATIVE_ROW("Construct__17CB3VListComponentFv", 0x0032B2B0u, 16u, b3gen_0032B2B0, matched),
+    B3_NATIVE_ROW_D("Construct__17CB3VListComponentFv", 0x0032B2B0u, 16u, b3gen_0032B2B0, matched, b3direct_0032B2B0, "P:V"),
 };

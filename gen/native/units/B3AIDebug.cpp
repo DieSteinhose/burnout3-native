@@ -47,17 +47,22 @@ void CB3AIDebug::Construct()
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00275EA0(b3host::gp<void> self) { self.cast<CB3AIDebug>()->RenderWorld(); }
+void b3direct_00275EA0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIDebug>()->RenderWorld(); }
 void b3gen_00275EE0(b3host::gp<void> self) { self.cast<CB3AIDebug>()->Construct(); }
+void b3direct_00275EE0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIDebug>()->Construct(); }
 void b3gen_00275EB0(b3host::gp<void> self) { self.cast<CB3AIDebug>()->Destruct(); }
+void b3direct_00275EB0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIDebug>()->Destruct(); }
 void b3gen_00275EC0(b3host::gp<void> self) { self.cast<CB3AIDebug>()->Update(); }
+void b3direct_00275EC0(const void* self_d) { b3host::hp self{self_d}; self.cast<CB3AIDebug>()->Update(); }
 int b3gen_00275ED0(b3host::gp<void> self) { return self.cast<CB3AIDebug>()->Prepare(); }
+std::uint64_t b3direct_00275ED0(const void* self_d) { b3host::hp self{self_d}; return b3host::detail::image_of<int>(static_cast<int>(self.cast<CB3AIDebug>()->Prepare())); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3AIDebug[] = {
-    B3_NATIVE_ROW("RenderWorld__10CB3AIDebugFv", 0x00275EA0u, 8u, b3gen_00275EA0, matched),
-    B3_NATIVE_ROW("Construct__10CB3AIDebugFv", 0x00275EE0u, 8u, b3gen_00275EE0, matched),
-    B3_NATIVE_ROW("Destruct__10CB3AIDebugFv", 0x00275EB0u, 8u, b3gen_00275EB0, matched),
-    B3_NATIVE_ROW("Update__10CB3AIDebugFv", 0x00275EC0u, 8u, b3gen_00275EC0, matched),
-    B3_NATIVE_ROW("Prepare__10CB3AIDebugFv", 0x00275ED0u, 8u, b3gen_00275ED0, matched),
+    B3_NATIVE_ROW_D("RenderWorld__10CB3AIDebugFv", 0x00275EA0u, 8u, b3gen_00275EA0, matched, b3direct_00275EA0, "P:V"),
+    B3_NATIVE_ROW_D("Construct__10CB3AIDebugFv", 0x00275EE0u, 8u, b3gen_00275EE0, matched, b3direct_00275EE0, "P:V"),
+    B3_NATIVE_ROW_D("Destruct__10CB3AIDebugFv", 0x00275EB0u, 8u, b3gen_00275EB0, matched, b3direct_00275EB0, "P:V"),
+    B3_NATIVE_ROW_D("Update__10CB3AIDebugFv", 0x00275EC0u, 8u, b3gen_00275EC0, matched, b3direct_00275EC0, "P:V"),
+    B3_NATIVE_ROW_D("Prepare__10CB3AIDebugFv", 0x00275ED0u, 8u, b3gen_00275ED0, matched, b3direct_00275ED0, "P:I"),
 };

@@ -38,9 +38,10 @@ using namespace b3gen_GtFreeList_002B6E10;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_002B6E10(b3host::gp<void> a0, b3host::gp<void> a1) { Construct__11CGtFreeListFP15CGtFreeListPool(a0.cast<GtLListTag>(), a1.cast<GtLListPoolTag>()); }
 static const bool b3reg_0_002B6E10 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(GtLListTag *, GtLListPoolTag *) -> decltype(Construct__11CGtFreeListFP15CGtFreeListPool(std::declval<GtLListTag *>(), std::declval<GtLListPoolTag *>()))>(&Construct__11CGtFreeListFP15CGtFreeListPool)), 0x002B6E10u);   // native2: callback address
+void b3direct_002B6E10(const void* a0_d, const void* a1_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; Construct__11CGtFreeListFP15CGtFreeListPool(a0.cast<GtLListTag>(), a1.cast<GtLListPoolTag>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_GtFreeList_002B6E10[] = {
-    B3_NATIVE_ROW("Construct__11CGtFreeListFP15CGtFreeListPool", 0x002B6E10u, 12u, b3gen_002B6E10, matched),
+    B3_NATIVE_ROW_D("Construct__11CGtFreeListFP15CGtFreeListPool", 0x002B6E10u, 12u, b3gen_002B6E10, matched, b3direct_002B6E10, "PG:V"),
 };

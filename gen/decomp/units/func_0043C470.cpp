@@ -70,8 +70,9 @@ using namespace b3gen_func_0043C470;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_0043C470(b3host::gp<void> a0) { func_0043C470(a0.cast<UnkStruct_0043C470>()); }
 static const bool b3reg_0_0043C470 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0043C470 *) -> decltype(func_0043C470(std::declval<UnkStruct_0043C470 *>()))>(&func_0043C470)), 0x0043C470u);   // native2: callback address
+void b3direct_0043C470(const void* a0_d) { b3host::hp a0{a0_d}; func_0043C470(a0.cast<UnkStruct_0043C470>()); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::call_guest<decltype(GetMenuConfirm(p0))>(0x0022CFE0u, b3host::ptr_arg(this), b3host::stub_arg<decltype(p0)>(p0)); }   // GetMenuConfirm__15CB3InputManagerFSc
+inline auto CB3InputManager::GetMenuConfirm(signed char p0) -> decltype(GetMenuConfirm(p0)) { return b3host::guest_fn<decltype(GetMenuConfirm(p0))(decltype(this), decltype(p0)), 0x0022CFE0u>::call(this, p0); }   // GetMenuConfirm__15CB3InputManagerFSc

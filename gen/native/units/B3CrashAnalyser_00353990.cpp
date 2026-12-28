@@ -65,9 +65,10 @@ using namespace b3gen_B3CrashAnalyser_00353990;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00353990(b3host::gp<void> self) { self.cast<b3gen_B3CrashAnalyser_00353990::CB3CrashAnalyser>()->Release(); }
+void b3direct_00353990(const void* self_d) { b3host::hp self{self_d}; self.cast<b3gen_B3CrashAnalyser_00353990::CB3CrashAnalyser>()->Release(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3CrashAnalyser_00353990[] = {
-    B3_NATIVE_ROW("Release__16CB3CrashAnalyserFv", 0x00353990u, 132u, b3gen_00353990, matched),
+    B3_NATIVE_ROW_D("Release__16CB3CrashAnalyserFv", 0x00353990u, 132u, b3gen_00353990, matched, b3direct_00353990, "P:V"),
 };

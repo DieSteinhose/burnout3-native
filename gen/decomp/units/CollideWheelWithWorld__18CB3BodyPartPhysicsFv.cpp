@@ -164,3 +164,4 @@ using namespace b3gen_CollideWheelWithWorld__18CB3BodyPartPhysicsFv;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00333150(b3host::gp<void> a0) { CollideWheelWithWorld__18CB3BodyPartPhysicsFv(a0.cast<UnkStruct_00333150>()); }
 static const bool b3reg_0_00333150 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00333150 *) -> decltype(CollideWheelWithWorld__18CB3BodyPartPhysicsFv(std::declval<UnkStruct_00333150 *>()))>(&CollideWheelWithWorld__18CB3BodyPartPhysicsFv)), 0x00333150u);   // native2: callback address
+void b3direct_00333150(const void* a0_d) { b3host::hp a0{a0_d}; CollideWheelWithWorld__18CB3BodyPartPhysicsFv(a0.cast<UnkStruct_00333150>()); }

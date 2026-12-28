@@ -107,15 +107,18 @@ using namespace b3gen_sce_libipu;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0010B6C0(int a0, unsigned short a1) { return sceIpuSync(a0, a1); }
 static const bool b3reg_0_0010B6C0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(int, unsigned short) -> decltype(sceIpuSync(std::declval<int>(), std::declval<unsigned short>()))>(&sceIpuSync)), 0x0010B6C0u);   // native2: callback address
+std::uint64_t b3direct_0010B6C0(std::uint64_t a0_d, std::uint64_t a1_d) { const int a0 = b3host::detail::from_image<int>(a0_d); const unsigned short a1 = b3host::detail::from_image<unsigned short>(a1_d); return b3host::detail::image_of<int>(static_cast<int>(sceIpuSync(a0, a1))); }
 void b3gen_0010B728(unsigned int a0) { func_0010B728(a0); }
 static const bool b3reg_0_0010B728 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(unsigned int) -> decltype(func_0010B728(std::declval<unsigned int>()))>(&func_0010B728)), 0x0010B728u);   // native2: callback address
+void b3direct_0010B728(std::uint64_t a0_d) { const unsigned int a0 = b3host::detail::from_image<unsigned int>(a0_d); func_0010B728(a0); }
 void b3gen_0010B7A0() { sceIpuInit(); }
 static const bool b3reg_0_0010B7A0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)() -> decltype(sceIpuInit())>(&sceIpuInit)), 0x0010B7A0u);   // native2: callback address
+void b3direct_0010B7A0() { sceIpuInit(); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_sce_libipu[] = {
-    B3_NATIVE_ROW("sceIpuSync", 0x0010B6C0u, 104u, b3gen_0010B6C0, sce),
-    B3_NATIVE_ROW("func_0010B728", 0x0010B728u, 116u, b3gen_0010B728, sce),
-    B3_NATIVE_ROW("sceIpuInit", 0x0010B7A0u, 568u, b3gen_0010B7A0, sce),
+    B3_NATIVE_ROW_D("sceIpuSync", 0x0010B6C0u, 104u, b3gen_0010B6C0, sce, b3direct_0010B6C0, "II:I"),
+    B3_NATIVE_ROW_D("func_0010B728", 0x0010B728u, 116u, b3gen_0010B728, sce, b3direct_0010B728, "I:V"),
+    B3_NATIVE_ROW_D("sceIpuInit", 0x0010B7A0u, 568u, b3gen_0010B7A0, sce, b3direct_0010B7A0, ":V"),
 };

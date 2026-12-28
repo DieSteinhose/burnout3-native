@@ -29,9 +29,10 @@ using namespace b3gen_B3PopcornRendererPS2_003658E0;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_003658E0(b3host::gp<void> a0) { CB3PopcornRenderer::RenderPopcornArray(a0.cast<CB3PopcornArray>()); }
 static const bool b3reg_0_003658E0 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(CB3PopcornArray*) -> decltype(CB3PopcornRenderer::RenderPopcornArray(std::declval<CB3PopcornArray*>()))>(&CB3PopcornRenderer::RenderPopcornArray)), 0x003658E0u);   // native2: callback address
+void b3direct_003658E0(const void* a0_d) { b3host::hp a0{a0_d}; CB3PopcornRenderer::RenderPopcornArray(a0.cast<CB3PopcornArray>()); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3PopcornRendererPS2_003658E0[] = {
-    B3_NATIVE_ROW("RenderPopcornArray__18CB3PopcornRendererFP15CB3PopcornArray", 0x003658E0u, 36u, b3gen_003658E0, matched),
+    B3_NATIVE_ROW_D("RenderPopcornArray__18CB3PopcornRendererFP15CB3PopcornArray", 0x003658E0u, 36u, b3gen_003658E0, matched, b3direct_003658E0, "G:V"),
 };

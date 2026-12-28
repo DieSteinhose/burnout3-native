@@ -40,9 +40,10 @@ using namespace b3gen_B3Panel2dObject_00380970;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_00380970(b3host::gp<void> a0, b3host::gp<void> a1, b3host::gp<void> a2, b3host::gp<void> a3, bool a4, bool a5) { Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb(a0.cast<UnkStruct_00380970>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>(), a4, a5); }
 static const bool b3reg_0_00380970 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_00380970 *, const CGtV2d &, const CGtV2d &, const CGtV2d &, bool, bool) -> decltype(Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb(std::declval<UnkStruct_00380970 *>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<const CGtV2d &>(), std::declval<bool>(), std::declval<bool>()))>(&Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb)), 0x00380970u);   // native2: callback address
+void b3direct_00380970(const void* a0_d, const void* a1_d, const void* a2_d, const void* a3_d, std::uint64_t a4_d, std::uint64_t a5_d) { b3host::hp a0{a0_d}; b3host::hp a1{a1_d}; b3host::hp a2{a2_d}; b3host::hp a3{a3_d}; const bool a4 = b3host::detail::from_image<bool>(a4_d); const bool a5 = b3host::detail::from_image<bool>(a5_d); Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb(a0.cast<UnkStruct_00380970>(), *a1.cast<const CGtV2d>(), *a2.cast<const CGtV2d>(), *a3.cast<const CGtV2d>(), a4, a5); }
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_B3Panel2dObject_00380970[] = {
-    B3_NATIVE_ROW("Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb", 0x00380970u, 216u, b3gen_00380970, matched),
+    B3_NATIVE_ROW_D("Prepare__16CB3Panel2dObjectFRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dRCQ29GtMathPs26CGtV2dbb", 0x00380970u, 216u, b3gen_00380970, matched, b3direct_00380970, "PGGGII:V"),
 };

@@ -224,3 +224,4 @@ using namespace b3gen_Update__16CB3CollidingBodyFf;
 
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 void b3gen_001AC470(b3host::gp<void> self, float a0) { self.cast<b3gen_Update__16CB3CollidingBodyFf::CB3CollidingBody>()->Update(ps2f(a0)); }
+void b3direct_001AC470(const void* self_d, float a0) { b3host::hp self{self_d}; self.cast<b3gen_Update__16CB3CollidingBodyFf::CB3CollidingBody>()->Update(ps2f(a0)); }

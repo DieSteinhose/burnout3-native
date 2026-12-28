@@ -307,15 +307,16 @@ using namespace b3gen_func_0045F630;
 // ---- decomp2host: guest-ABI wrappers (b3host::native_entry reads them in the EE convention)
 int b3gen_0045F630(b3host::gp<void> a0) { return func_0045F630(a0.cast<UnkStruct_0045F630>()); }
 static const bool b3reg_0_0045F630 = b3host::register_code(reinterpret_cast<const void*>(static_cast<auto (*)(UnkStruct_0045F630 *) -> decltype(func_0045F630(std::declval<UnkStruct_0045F630 *>()))>(&func_0045F630)), 0x0045F630u);   // native2: callback address
+std::uint64_t b3direct_0045F630(const void* a0_d) { b3host::hp a0{a0_d}; return b3host::detail::image_of<int>(static_cast<int>(func_0045F630(a0.cast<UnkStruct_0045F630>()))); }
 
 // ---- decomp2host: calls to other game functions (b3host::call_guest: native override if enabled, else the original)
 #include <cstddef>
 #include <utility>
-inline auto b3gen_func_0045F630::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::call_guest<decltype(Prepare())>(0x0038AD80u, b3host::ptr_arg(this)); }   // Prepare__21CB3PromptBarComponentFv
-inline auto b3gen_func_0045F630::CB3OnScreenKeyboardComponent::RegisterKeyboardCallbacks() -> decltype(RegisterKeyboardCallbacks()) { return b3host::call_guest<decltype(RegisterKeyboardCallbacks())>(0x0034D8D0u, b3host::ptr_arg(this)); }   // RegisterKeyboardCallbacks__28CB3OnScreenKeyboardComponentFv
+inline auto b3gen_func_0045F630::CB3PromptBarComponent::Prepare() -> decltype(Prepare()) { return b3host::guest_fn<decltype(Prepare())(decltype(this)), 0x0038AD80u>::call(this); }   // Prepare__21CB3PromptBarComponentFv
+inline auto b3gen_func_0045F630::CB3OnScreenKeyboardComponent::RegisterKeyboardCallbacks() -> decltype(RegisterKeyboardCallbacks()) { return b3host::guest_fn<decltype(RegisterKeyboardCallbacks())(decltype(this)), 0x0034D8D0u>::call(this); }   // RegisterKeyboardCallbacks__28CB3OnScreenKeyboardComponentFv
 
 // ---- decomp2host: the native backend's table rows (b3host/native_rows.h, b3port/native_rows.h)
 #include "b3host/native_rows.h"
 extern const b3host::NativeRow b3rows_func_0045F630[] = {
-    B3_NATIVE_ROW("func_0045F630", 0x0045F630u, 1248u, b3gen_0045F630, matched),
+    B3_NATIVE_ROW_D("func_0045F630", 0x0045F630u, 1248u, b3gen_0045F630, matched, b3direct_0045F630, "G:I"),
 };
