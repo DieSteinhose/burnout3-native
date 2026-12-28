@@ -67,7 +67,7 @@ layer and a renderer of our own. Nothing pretends to be a PS2 and no PS2 code ru
 | **Loading** | The PS2's load times | Fast loading (on by default) |
 | **Online** | Gone with EA's servers | Back, between the players' PCs: quick match, your own games, friends and invite codes, with no account |
 
-> **Version 1.6.0.** Found a problem? Please [report it](#reporting-a-bug).
+> **Version 1.6.1.** Found a problem? Please [report it](#reporting-a-bug).
 
 ## Screenshots
 

@@ -499,6 +499,10 @@ $(BUILD)/test_game_msg_guard: tests/test_game_msg_guard.cpp tests/test.h src/nat
 	@mkdir -p $(BUILD)
 	$(CXX) $(CPPFLAGS) -Isrc/native $(CXXFLAGS) $< -o $@
 # online phase 1: the embedded lobby host's frames (src/native/online_lobby.cpp)
+TESTS += $(BUILD)/test_key_swaps
+$(BUILD)/test_key_swaps: tests/test_key_swaps.cpp tests/test.h src/b3replay/key_swaps.h
+	@mkdir -p $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 TESTS += $(BUILD)/test_online_lobby
 $(BUILD)/test_online_lobby: tests/test_online_lobby.cpp tests/test.h src/native/online_lobby.h src/native/online_lobby.cpp
 	@mkdir -p $(BUILD)

@@ -363,6 +363,19 @@ void Menu::change(int direction, Frame& out) {
     if (out.edits.size() > before) out.edits.back().direction = direction;
 }
 
+// CREATE GAME's form: a choice row's pitch in a card of height `card_h` -- 28 while the rows and the button fit under each
+// other, else as much as fits (panel_items draws with it, handle_pointer finds the row under the mouse with it)
+static float form_pitch(const std::vector<Row>& rows, float card_h) {
+    std::size_t nv = 0;
+    bool action = false;
+    for (std::size_t i = 0; i < rows.size() && i < 10; ++i) {
+        if (rows[i].kind == RowKind::kAction) action = true;
+        else ++nv;
+    }
+    const float room = card_h - 30 - 4 - (action ? 24 + 6 + 6 + 4 : 0);
+    return nv ? std::min(28.0f, room / float(nv)) : 28.0f;
+}
+
 void Menu::activate(Frame& out) {
     if (tab_ >= content_.tabs.size() || focus_ >= content_.tabs[tab_].rows.size()) return;
     const Row& r = content_.tabs[tab_].rows[focus_];
@@ -438,12 +451,12 @@ void Menu::handle_pointer(const Input& in, Frame& out) {
             return;
         }
         if (content_.form) {   // (CREATE GAME's form, as panel_items lays it: a value's arrows step it, the button acts)
-            const float FX0 = 18, FX1 = 352, rh2 = 24, gap2 = 4;
+            const float FX0 = 18, FX1 = 352, rh2 = 24, gap2 = 4, rowh = rows ? form_pitch(*rows, 300) - gap2 : rh2;
             float y = Y0 + 30;
             for (std::size_t i = 0; i < n && i < 10; ++i) {
                 const bool act = (*rows)[i].kind == RowKind::kAction;
                 if (act) y += 6;
-                const float h = act ? rh2 + 6 : rh2;
+                const float h = act ? rh2 + 6 : rowh;
                 if (px >= FX0 + 4 && px < FX1 - 4 && py >= y && py < y + h) {
                     if (i != focus_) focus_row(i, false);
                     if (click) {
@@ -739,7 +752,10 @@ Frame Menu::update(const Content& content, const Input& in) {
         const bool action_row = focus_ < rows->size() && (*rows)[focus_].kind == RowKind::kAction;
         if (left && (!action_row || left_.fresh)) change(-1, out);
         if (right && (!action_row || right_.fresh)) change(1, out);
-        if (confirm) activate(out);
+        if (confirm && content_.form && !action_row) {   // CREATE GAME's form: the press on a choice goes to the button (a second one makes the game)
+            for (std::size_t i = 0; i < rows->size(); ++i)
+                if ((*rows)[i].kind == RowKind::kAction && !(*rows)[i].disabled) { focus_row(i, true); break; }
+        } else if (confirm) activate(out);
         if (reset && focus_ < (*rows).size() && (*rows)[focus_].kind == RowKind::kAction && !(*rows)[focus_].disabled &&
             is_ctl_action((*rows)[focus_].id))
             out.edits.push_back(Edit{(*rows)[focus_].id, 0, 2, true});
@@ -1489,6 +1505,9 @@ std::vector<Item> Menu::panel_items(const std::string& fonts, const std::string&
             b.rect(8, 76, 624, 318, rgba(8, 16, 36, 255));
             card(FX0, Y0, FX1, card_h, content_.title);
             float y = Y0 + 30;
+            // (the rows and the button inside the card: a row's pitch 28 while they fit, else as much as fits -- ONLINE CUPS'
+            //  row made nine; the focused row's line sits in the right card's foot, never over a row or the button)
+            const float pitch = form_pitch(*rows, card_h), rowh = pitch - gap2, ty = (rowh - 12.0f) / 2.0f;
             for (std::size_t i = 0; i < n && i < 10; ++i) {
                 const Row& r = (*rows)[i];
                 const bool on = focus_known_ && i == focus_;
@@ -1505,33 +1524,27 @@ std::vector<Item> Menu::panel_items(const std::string& fonts, const std::string&
                     y += rh2 + 6 + gap2;
                     continue;
                 }
-                b.rect(FX0 + 4, y, FX1 - FX0 - 8, rh2, on ? faded(kFocusBar, 0.86f + 0.14f * pulse) : (i % 2 ? rgba(23, 42, 87, 240) : rgba(20, 38, 79, 240)));
-                if (on) b.rect(FX0 + 4, y, 4, rh2, kAccent);
-                b.text(r.label, FX0 + 14, y + 6, 120, 12, r.disabled ? kTextDim : on ? kText : kTextSoft, kItalic);
+                b.rect(FX0 + 4, y, FX1 - FX0 - 8, rowh, on ? faded(kFocusBar, 0.86f + 0.14f * pulse) : (i % 2 ? rgba(23, 42, 87, 240) : rgba(20, 38, 79, 240)));
+                if (on) b.rect(FX0 + 4, y, 4, rowh, kAccent);
+                b.text(r.label, FX0 + 14, y + ty, 120, 12, r.disabled ? kTextDim : on ? kText : kTextSoft, kItalic);
                 const std::string v = r.value < r.values.size() ? r.values[r.value] : std::string();
                 const float cx0 = FX0 + 150, cx1 = FX1 - 10;
                 const bool many = r.values.size() > 1 && !r.disabled;
                 if (many) {
-                    b.image(kImageArrowLeft, cx0, y + 7, 7, 10, on ? kAccent : faded(kTextSoft, 0.6f));
-                    b.image(kImageArrowRight, cx1 - 7, y + 7, 7, 10, on ? kAccent : faded(kTextSoft, 0.6f));
+                    b.image(kImageArrowLeft, cx0, y + ty + 1, 7, 10, on ? kAccent : faded(kTextSoft, 0.6f));
+                    b.image(kImageArrowRight, cx1 - 7, y + ty + 1, 7, 10, on ? kAccent : faded(kTextSoft, 0.6f));
                 }
-                b.text(v, cx0 + 10, y + 6, cx1 - cx0 - 20, 12, r.disabled ? kTextDim : kText, kTextRegular | kAlignCentre);
-                y += rh2 + gap2;
+                b.text(v, cx0 + 10, y + ty, cx1 - cx0 - 20, 12, r.disabled ? kTextDim : kText, kTextRegular | kAlignCentre);
+                y += pitch;
             }
-            if (n && focus_known_ && focus_ < n && (*rows)[focus_].kind != RowKind::kAction) {   // (the focused row's line)
-                const float dy = Y0 + card_h - 42;
-                b.rect(FX0 + 4, dy, FX1 - FX0 - 8, 36, rgba(10, 24, 60, 240));
-                b.rect(FX0 + 4, dy, 3, 36, kAccent);
-                const std::vector<std::string> lines = b.wrap((*rows)[focus_].description, FX1 - FX0 - 30, 10, kTextSmall, 2);
-                for (std::size_t k = 0; k < lines.size(); ++k) b.text(lines[k], FX0 + 16, dy + 5 + 13.0f * float(k), FX1 - FX0 - 30, 10, kTextSoft, kTextSmall);
-            }
+            const bool form_line = n && focus_known_ && focus_ < n && (*rows)[focus_].kind != RowKind::kAction;
             if (!content_.cards.empty()) {   // (the game's card: its title -- the track -- and its lines)
                 const Content::ScreenCard& c = content_.cards[0];
                 const float RX0 = 366, RX1 = 622;
                 card(RX0, Y0, RX1, card_h, c.title);
                 float ly = Y0 + 34;
                 for (const Content::ScreenLine& l : c.lines) {
-                    if (ly > Y0 + card_h - 14) break;
+                    if (ly > Y0 + card_h - (form_line ? 58.0f : 14.0f)) break;   // (above the focused row's line)
                     if (l.kind == 'i') {
                         b.text(l.a, RX0 + 12, ly, 110, 11, kTextSoft, kTextRegular);
                         b.text(l.b, RX0 + 120, ly, RX1 - RX0 - 132, 11, kText, kTextRegular | kAlignRight);
@@ -1542,6 +1555,14 @@ std::vector<Item> Menu::panel_items(const std::string& fonts, const std::string&
                         ly += 6;
                     }
                 }
+            }
+            if (form_line) {   // (the focused row's line: the right card's foot, over nothing of the rows or the button)
+                const float RX0 = 366, RX1 = 622, dy = Y0 + card_h - 42;
+                if (content_.cards.empty()) card(RX0, Y0, RX1, card_h, std::string());
+                b.rect(RX0 + 4, dy, RX1 - RX0 - 8, 36, rgba(10, 24, 60, 240));
+                b.rect(RX0 + 4, dy, 3, 36, kAccent);
+                const std::vector<std::string> lines = b.wrap((*rows)[focus_].description, RX1 - RX0 - 30, 10, kTextSmall, 2);
+                for (std::size_t k = 0; k < lines.size(); ++k) b.text(lines[k], RX0 + 16, dy + 5 + 13.0f * float(k), RX1 - RX0 - 30, 10, kTextSoft, kTextSmall);
             }
         } else if (content_.room && !content_.cards.empty()) {   // the ROOM: its players' card left (a car picture, the name, the car, the
                                                                  // ping), the game's cards right

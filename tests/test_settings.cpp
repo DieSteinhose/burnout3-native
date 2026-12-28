@@ -5501,6 +5501,80 @@ TEST(scene_depth_ini_key) {
     CHECK(from_ini(to_ini(s)).scene_depth == 1);
 }
 
+// CREATE GAME's form (1.6.1): with any choice focused nothing is laid over the button and no row runs into it; Enter on a
+// choice goes to the button, a second Enter acts; the mouse finds the rows and the button where they are drawn
+TEST(create_form_button_always_in_view) {
+    for (int rows = 6; rows <= 9; ++rows) {
+        Content c;
+        c.screen = true;
+        c.form = true;
+        c.title = "CREATE GAME";
+        Content::ScreenCard card;
+        card.title = "RANDOM";
+        c.cards.push_back(card);
+        Tab t{"T", {}};
+        for (int i = 0; i < rows; ++i) {
+            Row r;
+            r.id = std::uint32_t(100 + i);
+            r.kind = RowKind::kChoice;
+            r.label = "ROW" + std::to_string(i);
+            r.values = {"A", "B", "C"};
+            r.description = "Easier: a slammed player crashes as easily as in Road Rage. Original: the game's own rule.";
+            t.rows.push_back(r);
+        }
+        Row go;
+        go.id = 500;
+        go.kind = RowKind::kAction;
+        go.label = "GO";
+        t.rows.push_back(go);
+        c.tabs.push_back(t);
+        Menu m;
+        m.open();
+        m.set_panel_pointer(true);
+        m.update(c, Input{});
+        auto press = [&](auto set) {
+            Input in;
+            set(in);
+            in.seconds = 0.05f;
+            Frame f = m.update(c, in);
+            m.update(c, Input{});
+            return f;
+        };
+        for (int f = 0; f < rows; ++f) {
+            CHECK(int(m.focus()) == f);
+            const std::vector<Item> items = m.panel_items("", "", fallback_measure);
+            std::size_t label = items.size();
+            for (std::size_t i = 0; i < items.size(); ++i) if (items[i].kind == ItemKind::kText && items[i].text == "GO") label = i;
+            CHECK(label < items.size());
+            if (label >= items.size()) return;
+            const Item& b = items[label];
+            for (std::size_t i = label + 1; i < items.size(); ++i) {   // (what is laid after the button's word)
+                const Item& o = items[i];
+                const bool over = o.w > 0 && o.h > 0 && o.x < b.x + b.w && b.x < o.x + o.w && o.y < b.y + b.h && b.y < o.y + o.h;
+                CHECK(!over);
+            }
+            for (const Item& o : items)   // (the rows' words above the button's)
+                if (o.kind == ItemKind::kText && o.text.rfind("ROW", 0) == 0) {
+                    CHECK(o.y + o.h <= b.y);
+                    if (o.text == "ROW" + std::to_string(f)) {   // the mouse on this row's word: this row
+                        Input mi;
+                        mi.pointer = std::array<float, 2>{o.x + 2, o.y + o.h / 2};
+                        mi.pointer_moved = true;
+                        m.update(c, mi);
+                        CHECK(int(m.focus()) == f);
+                    }
+                }
+            if (f + 1 < rows) press([](Input& in) { in.down = true; });
+        }
+        for (int k = 0; k < rows; ++k) press([](Input& in) { in.up = true; });
+        CHECK(m.focus() == 0);
+        Frame f = press([](Input& in) { in.confirm = true; });
+        CHECK(int(m.focus()) == rows && f.edits.empty());
+        f = press([](Input& in) { in.confirm = true; });
+        CHECK(f.edits.size() == 1 && f.edits[0].id == 500 && f.edits[0].action);
+    }
+}
+
 // online keypad (2026-12-13): a grid of keys (8 a row, the last row's 3 wider): Right / Down move over the keys, Square
 // and Start send kGridDelete / kGridDone, the mouse focuses and types the key under it; a panel's choice row takes a
 // click on its arrows

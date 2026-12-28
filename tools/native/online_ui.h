@@ -1640,6 +1640,7 @@ private:
         }
         if (!room_overlay_on_) {
             room_overlay_on_ = true;
+            room_up_at_ = v;
             std::fprintf(stderr, "[online-ui] VBlank %llu: the ROOM screen up\n", static_cast<unsigned long long>(v));
             b3native::test_events::fire("room");   // [menus hook] (checks: a key that waits for the ROOM)
             if (menus_cs_timed_) {   // [menus hook] (the wall time from car select's end)
@@ -3067,6 +3068,13 @@ private:   // (this joiner's own READY, V; the network's flags: online's)
             if (platform::online_hosted_players() > 0) menus_room_space();
             break;
         case kRoomCross: {   // Cross (Enter) on the focused player: our player popup, not the EA menu [the player at a table
+            // (half a second after the ROOM came up -- by the host's press from RESULTS, say -- a Cross is the one meant for
+            //  the screen before: ignored, so a card does not open under it, MUTE on its cursor for the next press)
+            if (v < room_up_at_ + 30) {
+                std::fprintf(stderr, "[online-ui] VBlank %llu: the waiting room: a Cross %llu VBlanks after it came up: not taken\n", static_cast<unsigned long long>(v),
+                             static_cast<unsigned long long>(v - room_up_at_));
+                break;
+            }
                              // row as C func_00315170 takes it: func_002366D0 0x01E32AE0, the name at +0x4B8]
             const int row = room_focus();   // (the ROOM's focus: the row menus highlights)
             const b3host::gaddr e = b3host::call_guest<std::uint32_t>(0x002366D0u, 0x01E32AE0u, row) & 0x01FFFFFFu;
@@ -4624,6 +4632,7 @@ private:
     // TAKEDOWNS (online RACE): the form's row, the host's choice this run (CREATE / SAVE send it; a game made for another
     // reason has its own: online_room_rules.h takedowns_for)
     bool create_takedowns_ = false;
+    std::uint64_t room_up_at_ = 0;   // (the ROOM screen's last coming up: a Cross in its first half second not taken)
     void create_for(b3native::online_room::Why why) {
         create_why_ = why;
         if (const int k = b3native::online_room::takedowns_for(why); k >= 0) {

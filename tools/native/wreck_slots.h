@@ -18,6 +18,14 @@
 // its release, its slot out of the list, a linked partner unlinked; its body set to type 8 (a body part: never collided
 // nor updated) with no object and the removal mark, so UpdateActiveBodyList extracts it at the end of the frame. Below 64
 // it does nothing. Not in the online game (its network table of wrecks is the game's to keep). B3NATIVE_WRECK_GUARD=0: off.
+// fix161crash: a pile-up of Bumper to bumper KAMIKAZE traffic near the cars put all 64 wrecks in the frame's colliding
+// pairs (160 of them), none could go, and the game's CrashTrafficBody took "slot 64" (the memory after the slots: the
+// props at +0xC3900, prop 2's vtable cleared) -- the next physics update's prop loop called through 0. Now: (1) the safe
+// point: once a crash has found too few slots, at the start of each physics update for a while (Update 0x1B8F00: the
+// frame's pairs are made after it, from nothing) kHeadroom slots kept free the same way, which no pair can hold yet; (2) when CrashTrafficBody still
+// finds none and every wreck is in a pair, one in no pair with the body being crashed (the pair being answered now, whose
+// bodies its caller goes on using): the frame's other pairs with it see type 8 and do nothing (CollideAndRespondPair
+// 0x1B7220 returns on it first) -- the 65th slot never taken.
 #ifndef B3NATIVE_WRECK_SLOTS_H
 #define B3NATIVE_WRECK_SLOTS_H
 
@@ -40,6 +48,13 @@ namespace b3native {
 // still to reach them), then the farthest from its nearest race car (away2: the squared distance), an unlinked one at
 // rest before an unlinked moving one, before a linked one at rest, before a linked moving one.
 struct WreckCandidate { float away2 = 0.0f; bool linked = false, moving = false, in_pair = false; };
+// Which pairs keep a wreck where it is released (fix161crash): at the frame's start none (the frame's pairs are not made
+// yet); in the frame any of its pairs (the collision loop still to reach them); as the last resort only a pair with the
+// body being crashed (the one being answered now: its caller goes on using both bodies)
+enum class ReleaseAt { kFrameStart, kInFrame, kLastResort };
+inline bool wreck_kept(ReleaseAt at, bool in_any_pair, bool paired_with_crashing) {
+    return at == ReleaseAt::kInFrame ? in_any_pair : at == ReleaseAt::kLastResort ? paired_with_crashing : false;
+}
 inline int wreck_to_release(const std::vector<WreckCandidate>& c) {
     int best = -1;
     for (int pass = 0; pass < 4 && best < 0; ++pass)
@@ -63,13 +78,18 @@ private:
     using Entry = void (*)(const b3host::CallArgs&, b3host::CallResult&);
     static WreckSlots*& instance() { static WreckSlots* p = nullptr; return p; }
     static void crash_traffic(const b3host::CallArgs& a, b3host::CallResult& r);
-    bool release_one(b3host::gaddr mgr);
-    Entry crash_traffic_ = nullptr;
+    static void physics_update(const b3host::CallArgs& a, b3host::CallResult& r);
+    bool release_one(b3host::gaddr mgr, ReleaseAt at, b3host::gaddr crashing = 0);
+    Entry crash_traffic_ = nullptr, physics_update_ = nullptr;
     std::uint64_t released_ = 0;
+    unsigned pressed_ = 0;   // physics updates still to keep slots free in (kPressed since a crash last found too few)
 };
 
 namespace wreck_slots_detail {
 constexpr b3host::gaddr kCrashTrafficBody = 0x001B41D0u, kOnline = 0x01E65499u;   // [C UpdateActiveBodyList] D_01E65499
+constexpr b3host::gaddr kPhysicsUpdate = 0x001B8F00u;   // CB3PhysicsManager::Update (fix161crash: the safe point)
+constexpr unsigned kHeadroom = 8;                       // slots kept free at the frame's start (a pile-up's crashes in one frame)
+constexpr unsigned kPressed = 600;                      // ... for this many updates after a crash found too few: until then nothing changes below 64
 constexpr std::uint32_t kBodies = 0x70u, kBodyCount = 0x1CB70u, kSlots = 0x32D00u, kSlotBytes = 0x2430u, kSlotCount = 64u;
 constexpr std::uint32_t kList = 0xE6100u, kListCount = 0xE620Cu, kMaxBodies = (kBodyCount - kBodies) / 0x30u;
 constexpr std::uint32_t kPairs = 0xE6210u, kPairCount = 0xE9210u, kPairBytes = 0x30u, kMaxPairs = 256u;   // this frame's pairs
@@ -132,7 +152,9 @@ inline bool WreckSlots::install(HookTable& hooks) {
         return false;
     }
     std::string error;
-    if (!hooks.install("port:wreck_slots", {{kCrashTrafficBody, HookLayer::kPort, &crash_traffic, &crash_traffic_}}, &error)) {
+    std::vector<Hook> set = {{kCrashTrafficBody, HookLayer::kPort, &crash_traffic, &crash_traffic_}};
+    if (hooks.has_row(kPhysicsUpdate)) set.push_back({kPhysicsUpdate, HookLayer::kPort, &physics_update, &physics_update_});
+    if (!hooks.install("port:wreck_slots", set, &error)) {
         std::fprintf(stderr, "wreck_slots: %s: no wreck slot guard\n", error.c_str());
         return false;
     }
@@ -140,8 +162,9 @@ inline bool WreckSlots::install(HookTable& hooks) {
     return true;
 }
 
-// One wreck released as UpdateActiveBodyList releases one, its body left for it to extract
-inline bool WreckSlots::release_one(b3host::gaddr mgr) {
+// One wreck released as UpdateActiveBodyList releases one, its body left for it to extract; `at`: which pairs keep one
+// (wreck_kept), `crashing`: the body being crashed (the last resort)
+inline bool WreckSlots::release_one(b3host::gaddr mgr, ReleaseAt at, b3host::gaddr crashing) {
     using namespace wreck_slots_detail;
     const unsigned n = b3host::load<std::uint32_t>(mgr + kBodyCount);
     struct Pos { float x, z; };
@@ -152,11 +175,16 @@ inline bool WreckSlots::release_one(b3host::gaddr mgr) {
         const b3host::gaddr m = ga(b3host::load<std::uint32_t>(ga(b3host::load<std::uint32_t>(b + 0xCu)) + kMatrix));
         if (m) players.push_back({b3host::load<float>(m + 0x30u), b3host::load<float>(m + 0x38u)});
     }
-    std::vector<b3host::gaddr> paired;   // the bodies in this frame's colliding pairs
-    for (unsigned i = 0, np = b3host::load<std::uint32_t>(mgr + kPairCount); i < np && i < kMaxPairs; ++i) {
-        paired.push_back(ga(b3host::load<std::uint32_t>(mgr + kPairs + i * kPairBytes + 0x24u)));
-        paired.push_back(ga(b3host::load<std::uint32_t>(mgr + kPairs + i * kPairBytes + 0x28u)));
-    }
+    std::vector<b3host::gaddr> paired, with_crashing;   // the bodies in this frame's colliding pairs; those paired with `crashing`
+    if (at != ReleaseAt::kFrameStart)
+        for (unsigned i = 0, np = b3host::load<std::uint32_t>(mgr + kPairCount); i < np && i < kMaxPairs; ++i) {
+            const b3host::gaddr x = ga(b3host::load<std::uint32_t>(mgr + kPairs + i * kPairBytes + 0x24u));
+            const b3host::gaddr y = ga(b3host::load<std::uint32_t>(mgr + kPairs + i * kPairBytes + 0x28u));
+            paired.push_back(x);
+            paired.push_back(y);
+            if (crashing && x == crashing) with_crashing.push_back(y);
+            if (crashing && y == crashing) with_crashing.push_back(x);
+        }
     std::vector<WreckCandidate> c;
     std::vector<b3host::gaddr> bodies;
     for (unsigned i = 0; i < n && i < kMaxBodies; ++i) {
@@ -174,7 +202,8 @@ inline bool WreckSlots::release_one(b3host::gaddr mgr) {
             }
         }
         c.push_back({away2, b3host::load<std::uint32_t>(w + kLinked) != 0, std::fabs(b3host::load<float>(w + kSpeed)) > kAtRest,
-                     std::find(paired.begin(), paired.end(), b) != paired.end()});
+                     wreck_kept(at, std::find(paired.begin(), paired.end(), b) != paired.end(),
+                                std::find(with_crashing.begin(), with_crashing.end(), b) != with_crashing.end())});
         bodies.push_back(b);
     }
     const int k = wreck_to_release(c);
@@ -201,7 +230,10 @@ inline bool WreckSlots::release_one(b3host::gaddr mgr) {
     b3host::store<std::uint8_t>(b + 1u, 1);
     b3host::store<std::uint32_t>(b + 0xCu, 0);
     ++released_;
-    std::printf("wreck_slots: all crashed-traffic slots in use: wreck %08X released (%.0f m from the nearest race car; %llu so far)\n",
+    std::printf("wreck_slots: %s: wreck %08X released (%.0f m from the nearest race car; %llu so far)\n",
+                at == ReleaseAt::kFrameStart ? "crashed-traffic slots nearly all in use, at the frame's start"
+                : at == ReleaseAt::kInFrame ? "all crashed-traffic slots in use"
+                                            : "all crashed-traffic slots in use and every wreck in a collision: one in none with the car crashing",
                 w, double(std::sqrt(c[std::size_t(k)].away2 < 1e30f ? c[std::size_t(k)].away2 : 0.0f)),
                 static_cast<unsigned long long>(released_));
     std::fflush(stdout);
@@ -218,10 +250,30 @@ inline void WreckSlots::crash_traffic(const b3host::CallArgs& a, b3host::CallRes
         unsigned need = 1;
         if (veh && b3host::load<std::int8_t>(body) == 3)
             need += (b3host::load<std::uint32_t>(veh + kCab) != 0) + (b3host::load<std::uint32_t>(veh + kTrailer) != 0);
+        if (free_slots(mgr) < need) p->pressed_ = kPressed;
         for (int tries = 0; tries < 3 && free_slots(mgr) < need; ++tries)
-            if (!p->release_one(mgr)) break;
+            if (!p->release_one(mgr, ReleaseAt::kInFrame)) break;
+        for (int tries = 0; tries < 3 && free_slots(mgr) < need; ++tries)   // (fix161crash: never the 65th slot)
+            if (!p->release_one(mgr, ReleaseAt::kLastResort, body)) break;
+        if (free_slots(mgr) < need)
+            std::printf("wreck_slots: no crashed-traffic slot could be freed for wreck body %08X (%u free of %u)\n", body, free_slots(mgr), need);
     }
     p->crash_traffic_(a, r);
+}
+
+// CB3PhysicsManager::Update(manager, dt): at its start (the frame's pairs not made yet), kHeadroom slots kept free while
+// the slots are under pressure (a crash found too few in the last kPressed updates): a race or a Crash event that never
+// fills the 64 keeps every wreck the game keeps
+inline void WreckSlots::physics_update(const b3host::CallArgs& a, b3host::CallResult& r) {
+    using namespace wreck_slots_detail;
+    WreckSlots* p = instance();
+    const b3host::gaddr mgr = ga(a.gpr[0].w[0]);
+    if (mgr && p->pressed_ && b3host::load<std::uint8_t>(kOnline) == 0) {
+        --p->pressed_;
+        for (unsigned tries = 0; tries < kHeadroom && free_slots(mgr) < kHeadroom; ++tries)
+            if (!p->release_one(mgr, ReleaseAt::kFrameStart)) break;
+    }
+    p->physics_update_(a, r);
 }
 
 }  // namespace b3native

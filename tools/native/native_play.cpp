@@ -7882,7 +7882,7 @@ int main(int argc, char** argv) {
         }
         if (ai_options) ai_options->log_counts("the run");   // aiopts (B3_AI_OPTIONS_LOG=1)
         if (wreck_slots && wreck_slots->released())   // wreckguard
-            std::printf("native_play: wreck_slots: %llu wrecks released with all 64 crashed-traffic slots in use\n",
+            std::printf("native_play: wreck_slots: %llu wrecks released with the 64 crashed-traffic slots (nearly) all in use\n",
                         static_cast<unsigned long long>(wreck_slots->released()));
         if (party) {   // party1
             const auto& pc = party->counts();

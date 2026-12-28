@@ -240,6 +240,10 @@ bool NativePad::handle(const SDL_Event& e) {
             party_moon_keys_.store(0);
         }
         if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) focused_ = false;
+        // (a key the screen took as another as it went down -- the title's Enter as Start, the ROOM's Space, T, Esc -- held
+        //  as the focus went: its key-up never comes, the pad's keys are all let go; its swap let go too, or that key's
+        //  next key-up anywhere comes up as the other -- Cross held, the next Enter no press)
+        if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) room_swapped_.clear();
         if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST) MenuMouse::instance().focus_lost();   // orbitcam1: no stuck right-button drag
         if (e.type == SDL_EVENT_WINDOW_FOCUS_GAINED) focused_ = true;
         // online: paste into the game's keyboard while it is up (Ctrl+V, Cmd+V, Shift+Insert; the Deck's keyboard sends
@@ -1367,20 +1371,14 @@ std::array<std::uint8_t, 32> NativePad::test_report(const b3native::input::Gamep
 // translated as it went down comes up translated the same way (the room may be gone by then: no stuck Start). The window's
 // keys and a script's alike.
 std::uint16_t NativePad::room_key(std::uint16_t sc, bool down, bool plain) {
-    if (!down) {
-        for (auto& [from, to] : room_swapped_)
-            if (from == sc) { from = 0; return to; }
-        return sc;
-    }
+    if (!down) return room_swapped_.up(sc);
     // (a port panel up over the room -- its Options, the Leave question: Enter is its Cross, Esc its Back)
     if (room_keys_.load() == 0 || text_mode_.load() || !plain || panel_feed_.load()) return sc;   // (panel_feed_: a panel takes the pad)
     if (room_keys_.load() == kTitleKeys) {   // the title screen: Enter and Space press its Start (Esc still does)
         if (sc != SDL_SCANCODE_RETURN && sc != SDL_SCANCODE_KP_ENTER && sc != SDL_SCANCODE_SPACE) return sc;
         const std::uint16_t start = b3replay::prompt_keys(keys_.map(), false).scancode[std::size_t(PadButton::kStart)];
         if (!start) return sc;
-        for (auto& [from, to] : room_swapped_)
-            if (from == 0) { from = sc; to = start; return start; }
-        return sc;
+        return room_swapped_.take(sc, start) ? start : sc;
     }
     // [menus hook] §8 stage 4, the ROOM's keys (the shared frame's: the same on every screen): Space = Start (the host's;
     // a joiner's Space does nothing -- not Cross, the card), Enter stays Cross (the focused player's card), T = the chat
@@ -1389,29 +1387,25 @@ std::uint16_t NativePad::room_key(std::uint16_t sc, bool down, bool plain) {
     const bool esc = sc == SDL_SCANCODE_ESCAPE;
     if (space && (room_keys_.load() == 1 || room_keys_.load() == 2)) {   // (Space is ours, never the hidden page's -- review: a joiner's dropped,
         if (room_keys_.load() == 2) room_space_.fetch_add(1);                //  the host's our Start: the question, or the room's own START GAME)
-        for (auto& [from, to] : room_swapped_)
-            if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+        room_swapped_.take(sc, SDL_SCANCODE_UNKNOWN);
         return SDL_SCANCODE_UNKNOWN;
     }
     if (tkey && (room_keys_.load() == 1 || room_keys_.load() == 2)) {   // [menus hook] (d) the keyboard's T: ours (the chat typed in place;
         room_t_.fetch_add(1);                                             //  a pad's R1 still the room's: our chat keyboard)
-        for (auto& [from, to] : room_swapped_)
-            if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+        room_swapped_.take(sc, SDL_SCANCODE_UNKNOWN);
         return SDL_SCANCODE_UNKNOWN;
     }
     if (!(space || tkey || esc)) return sc;
     if (room_keys_.load() == 6) {   // [menus hook] (f) (mode 6, the pre-race band over the race's load: Esc -- Leave -- ours)
         if (!esc) return sc;
         results_esc_.fetch_add(1);
-        for (auto& [from, to] : room_swapped_)
-            if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+        room_swapped_.take(sc, SDL_SCANCODE_UNKNOWN);
         return SDL_SCANCODE_UNKNOWN;
     }
     if (room_keys_.load() == 5) {   // [menus hook] (mode 5, our RESULTS over the race's results: Esc -- Leave -- and T -- the chat -- are ours, never the page's)
         if (!esc && !tkey) return sc;
         (esc ? results_esc_ : results_t_).fetch_add(1);
-        for (auto& [from, to] : room_swapped_)
-            if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+        room_swapped_.take(sc, SDL_SCANCODE_UNKNOWN);
         return SDL_SCANCODE_UNKNOWN;
     }
     // (online redesign, the ROOM: Esc = Leave, as Esc is Back on the port's other screens; X stays Circle, the room's
@@ -1419,8 +1413,7 @@ std::uint16_t NativePad::room_key(std::uint16_t sc, bool down, bool plain) {
     // page's Triangle
     if (!esc) return sc;
     room_esc_.fetch_add(1);
-    for (auto& [from, to] : room_swapped_)
-        if (from == 0) { from = sc; to = SDL_SCANCODE_UNKNOWN; break; }
+    room_swapped_.take(sc, SDL_SCANCODE_UNKNOWN);
     return SDL_SCANCODE_UNKNOWN;
 }
 

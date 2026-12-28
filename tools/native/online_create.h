@@ -350,7 +350,12 @@ private:
     }
     void presence() {   // [C the creating page's Update: "<name>'s game", the status text, the buddies' presence]
         const gaddr ubuf = scratch_ + 0x80, name = scratch_ + 0x150, status = scratch_ + 0x1C0;   // (100 UTF-16, 100, 100 bytes)
-        b3host::call_guest<void>(0x00310180u, ubuf, text(0xC07), 0x01E9996Cu + 0xC);
+        // (func_00310180 takes the text by reference: the address of a word holding the name's address. The name's own
+        //  address made the name's first four letters the pointer: "u0rh" read as 0x68723075, a crash for most names of
+        //  four letters or more)
+        const gaddr name_ptr = scratch_ + 0x23C;
+        st(name_ptr, 0x01E9996Cu + 0xC);
+        b3host::call_guest<void>(0x00310180u, ubuf, text(0xC07), name_ptr);
         b3host::call_guest<void>(0x00213CB0u, ubuf, name, 100);
         b3host::call_guest<void>(0x00213CB0u, text(0xC08), status, 100);
         b3host::call_guest<void>(0x0035F0A0u, 0x01E3D390u, name, status, ld(0x004D1B70u + 4u * ld(0x004E2918u)));

@@ -24,6 +24,7 @@
 #ifndef B3REPLAY_NATIVEPAD_H
 #define B3REPLAY_NATIVEPAD_H
 
+#include "key_swaps.h"
 #include <string>
 #include <algorithm>
 #include <array>
@@ -338,7 +339,7 @@ private:
     std::atomic<int> room_esc_{0};            // roominput (the keyboard's Esc in the ROOM: its Leave)
     std::atomic<int> results_pad_chat_{0};    // [menus hook] (a pad's R1 on RESULTS)
     std::uint16_t room_key(std::uint16_t sc, bool down, bool plain);   // (the room's Enter / Esc translation)
-    std::pair<std::uint16_t, std::uint16_t> room_swapped_[4] = {};   // (a translated key down: its key, the key it was taken as)
+    b3replay::KeySwaps room_swapped_;   // (a translated key down: its key, the key it was taken as -- key_swaps.h)
     std::atomic<int> race_presses_{0};
     b3native::input::PageChord race_chord_;   // todrace: the chord's withholding, kept until released (under mu_)
     bool race_keys_safe_ = true, race_pad_safe_ = true;   // todrace: the bindings take nothing the pages read (under mu_)
